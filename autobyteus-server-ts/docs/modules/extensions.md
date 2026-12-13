@@ -309,7 +309,9 @@ On Linux one Docker archive supplies both the CLI on the host and Docker Engine 
 is unpacked on the host. The extension provisions the machine offline and writes `engine.json` last:
 `{ pins: { lima, cli, engine }, image: { file, sha256 } }`. The image is the Ubuntu cloud image used to create
 this machine. A newer base image applies only to new machines. A fresh setup cut short before the stamp is written
-is cleared on the next Install. The same applies to the unreleased pins-only stamp without an image.
+is cleared on the next Install. Only the exact unreleased 770 record is also disposable: its sole field is
+`pins`, with exactly four lowercase SHA-256 hashes (`lima`, `image`, `engine`, `cli`). A missing top-level
+`image` alone does not establish that format. Unknown or unreadable records block setup without deletion.
 
 **Update** keeps the machine, disk and kept computers' volumes. It downloads only changed programs. Before
 replacing any of them, it marks all changing pins `"replacing"` in the stamp. It stages Lima and the CLI beside

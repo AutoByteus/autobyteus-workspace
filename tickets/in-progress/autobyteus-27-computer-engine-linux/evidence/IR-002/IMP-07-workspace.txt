@@ -1,0 +1,626 @@
+IMP-07 / W01…05, W07…12 · 2026-12-13 UTC · Linux x64 · Node 22.23.2 · pnpm 10.28.2
+Workspace guards, server build via codegen:check, web typecheck and focused units (commands below)
+W 257da7a922483612fba5fc2fde88e6a30d07f969 over personal 631ac539d605f14134c66cd90d0b150687379dfc.
+env -i; private HOME, cache, tmp and checkout under /home/ryan-ai/hdd_drive/ab27/ir002.
+Existing dependencies, offline; no SDK dist copied, no install. Not clean-install proof.
+W06 server typecheck FAILED separately (see IMP-06). No live suite or real engine.
+No W production changes; scope is tests, harness helpers and module docs. W08 scripted
+failure messages are negative test inputs. W12 mounts common card/dialog mocks, not real UI.
+
+Key output by check:
+W01 Licensing is consistent. (9796 files)
+W02 Repository artifact hygiene check passed. (119257 files)
+W03 new reciprocal folder pairs: 0 (ticket, no warnings)
+W04 [check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+W05 Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+    autobyteus-web/generated/graphql.ts is current.
+W07 [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+W08 10 files / 163 passed (163)
+W09 [guard:web-boundary] Passed.
+W10 [guard:localization-boundary] Passed.
+W11 [audit:localization-literals] Passed with zero unresolved findings.
+W12 2 files / 14 passed (14)
+Non-fatal: experimental SQLite, Nuxt duplicate imports, module type warning, KaTeX DOM warning.
+Full command outputs follow; removed process names, terminal control codes and trailing whitespace.
+
+W01
+2026-12-13T04:35:54Z
+ 04:35:54 up 4 days, 14:57,  1 user,  load average: 1.63, 1.27, 0.63
+257da7a922483612fba5fc2fde88e6a30d07f969
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9796
+exit=0
+2026-12-13T04:36:04Z
+
+W02
+2026-12-13T04:36:04Z
+ 04:36:04 up 4 days, 14:57,  1 user,  load average: 1.77, 1.31, 0.65
+257da7a922483612fba5fc2fde88e6a30d07f969
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119257
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+2026-12-13T04:36:06Z
+
+W03
+2026-12-13T04:36:06Z
+ 04:36:06 up 4 days, 14:57,  1 user,  load average: 1.77, 1.31, 0.65
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /home/ryan-ai/hdd_drive/ab27/ir002/w
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 631ac539d605f14134c66cd90d0b150687379dfc
+base:      631ac539d605f14134c66cd90d0b150687379dfc
+candidate: 257da7a922483612fba5fc2fde88e6a30d07f969 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4746 source files in 17 scopes (base), 4746 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 49; depth 1 12/29/2; depth 2 12/29/2; depth 3 12/29/2
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 19; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2364; depth 1 83/672/77; depth 2 305/1935/114; depth 3 396/2475/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 466; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1615; depth 1 21/73/12; depth 2 165/948/73; depth 3 208/1192/82
+  total pairs: depth 1 95; depth 2 232; depth 3 266
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit=0
+2026-12-13T04:36:12Z
+
+W04
+2026-12-13T04:36:16Z
+ 04:36:16 up 4 days, 14:57,  1 user,  load average: 1.57, 1.28, 0.65
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm check:contract-dist
+
+> autobyteus-workspace@ check:contract-dist /home/ryan-ai/hdd_drive/ab27/ir002/w
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit=0
+2026-12-13T04:36:21Z
+
+W05
+2026-12-13T04:36:22Z
+ 04:36:22 up 4 days, 14:57,  1 user,  load average: 1.92, 1.36, 0.68
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm -C autobyteus-web codegen:check
+
+> autobyteus@1.5.16-beta.9 codegen:check /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web
+> node ./scripts/codegen-local.mjs --check
+
+
+> autobyteus-server-ts@0.1.1 prebuild /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 732ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Help us improve the Prisma ORM for everyone. Share your feedback in a short 2-min survey: https://pris.ly/orm/survey/release-5-22
+
+
+> autobyteus-server-ts@0.1.1 build /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:873048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+AgentFactory (Singleton) initialized.
+[STARTED] Parse Configuration
+[SUCCESS] Parse Configuration
+[STARTED] Generate outputs
+[STARTED] Generate to /home/ryan-ai/hdd_drive/ab27/ir002/t/codegen-local-ppw7Am/graphql.ts
+[STARTED] Load GraphQL schemas
+[SUCCESS] Load GraphQL schemas
+[STARTED] Load GraphQL documents
+[SUCCESS] Load GraphQL documents
+[STARTED] Generate
+[SUCCESS] Generate
+[SUCCESS] Generate to /home/ryan-ai/hdd_drive/ab27/ir002/t/codegen-local-ppw7Am/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+exit=0
+2026-12-13T04:37:01Z
+
+W07
+2026-12-13T04:43:17Z
+ 04:43:17 up 4 days, 15:04,  1 user,  load average: 0.79, 1.26, 0.95
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm -C autobyteus-web typecheck
+
+> autobyteus@1.5.16-beta.9 typecheck /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+
+> autobyteus@1.5.16-beta.9 prepare:shared-types /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 813ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 73.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 44.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0
+2026-12-13T04:45:38Z
+
+W08
+2026-12-13T04:45:42Z
+ 04:45:42 up 4 days, 15:07,  1 user,  load average: 1.94, 1.53, 1.09
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/computers/computer-folder-refusals.test.ts tests/unit/computers/shared-folders.test.ts tests/unit/computers/computer-engine.test.ts tests/unit/computers/computer-engine-role.test.ts tests/unit/computers/computer-manager.test.ts tests/unit/computers/computer-kept.test.ts tests/unit/computers/computer-container-spec.test.ts tests/unit/extensions/extension-manager.test.ts tests/unit/extensions/extension-availability.test.ts tests/unit/extensions/extension-stopping-listeners.test.ts --no-watch
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-13T04:46:38.376Z] [INFO] [computers] Computer cmp_7c56663fa4 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-13T04:46:38.501Z] [INFO] [computers] Computer cmp_17ba0cfcf4 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > Control input counts as use, at most one write a minute; the sweep runs once a minute once started
+[2026-12-13T04:46:39.186Z] [INFO] [computers] Computer cmp_0f8d0ab4a5 was not used for 2 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > a failed listing of the containers left in the engine is logged; the create goes on
+[2026-12-13T04:46:41.234Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > the provider is stopping with no computer: released, nothing is announced; never rejects
+[2026-12-13T04:46:42.359Z] [WARN] [computers] The computers were not stopped as the Computer Engine stopped: Error: unreadable
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > an engine stop that fails is logged; the next create starts it again
+[2026-12-13T04:46:43.563Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stdout | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > announces removed with each reason: destroyed by its agent, idle, asked by the application side
+[2026-12-13T04:46:44.631Z] [INFO] [computers] Computer cmp_f78cdf73f5 was not used for 30 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > a listener that throws is logged and changes nothing: the computer is still ready
+[2026-12-13T04:46:47.460Z] [WARN] [computers] A computer ready announcement listener failed for cmp_1f22a1febc: Error: listener failed
+
+ ✓ tests/unit/computers/computer-manager.test.ts (38 tests) 14014ms
+     ✓ refuses a fifth running computer of either kind, and an image Docker cannot find  827ms
+     ✓ an image not in the engine yet is pulled before the container starts; a pull the registry refuses is COMPUTER_IMAGE_UNKNOWN  570ms
+     ✓ a failed start removes the container, the pairing, the record and its new folders: import or Chromium never answering  508ms
+     ✓ runs an argument list only for the creating run, in the workspace, under `timeout`, with a backstop (UC-003)  342ms
+     ✓ timedOut: exit 124 or 137 after the limit, or the backstop; a program's own quick 124 is its exit code (FU-731-02)  429ms
+     ✓ destroy removes the container, unpairs and deletes the record, and keeps the folders  337ms
+     ✓ lists a run's own computers (list_computers) and gives the screen of a ready one only (data-contract §2)  566ms
+     ✓ removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays  630ms
+     ✓ a command that ran longer than the idle limit counts as use when it ends  336ms
+     ✓ a request from a computer's node keeps that computer in use; another peer's does nothing; throttled per node (DS-009)  320ms
+     ✓ stops the engine first, then removes every temporary computer and every computer peer no kept computer names; the containers go at the engine's next start  537ms
+     ✓ starts once for two creates, stays for the one left, stops after the last removal and starts again for the next create  610ms
+     ✓ an engine that does not start refuses the create as the role did and leaves no record or container; the next create tries again  518ms
+     ✓ the provider is stopping (Off, Update, Remove): released at once, every computer removed with computer_engine_stopped, no Docker call  931ms
+     ✓ FO-1: stopping while a computer's container starts: its record removed before the VM goes, no Docker call; the failed start ends COMPUTER_REMOVED_WHILE_STARTING  439ms
+     ✓ stopping during the engine's start: the listener does not wait for it; the endpoint that comes after is not used  502ms
+     ✓ an engine stop that fails is logged; the next create starts it again  394ms
+     ✓ announces ready once, with the computer's summary, in the step that writes ready; lists it for every caller  307ms
+     ✓ announces removed with each reason: destroyed by its agent, idle, asked by the application side  890ms
+     ✓ a removal whose container cannot be removed puts the ready record back; the next removal repeats it and announces once  414ms
+     ✓ the start sweep announces removed(node_restarted) only for records persisted ready, and removes every record (also one left removing)  934ms
+stdout | tests/unit/extensions/extension-manager.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:884241) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > refuses Install and Update when the catalog fetch does not verify, and keeps installed ones listed (V13)
+EXTENSIONS_CATALOG_UNVERIFIED: https://extensions.test/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > refuses Install and Update when the catalog fetch does not verify, and keeps installed ones listed (V13)
+EXTENSIONS_CATALOG_UNVERIFIED: https://extensions.test/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > refuses Install and Update when the catalog fetch does not verify, and keeps installed ones listed (V13)
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TypeError: fetch failed
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > refuses Install and Update when the catalog fetch does not verify, and keeps installed ones listed (V13)
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TypeError: fetch failed
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > contains a broken extension: Failed with a message, others work, nothing deleted (V12, AC-011)
+EXTENSION_FAILED: hello: Its installed files cannot be read: package/extension.json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > contains a broken extension: Failed with a message, others work, nothing deleted (V12, AC-011)
+EXTENSION_FAILED: other: status exploded
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > reads an unreadable state.json as everything Off and does not rewrite it until a change (V12-02)
+EXTENSIONS_STATE_UNREADABLE: /home/ryan-ai/hdd_drive/ab27/ir002/t/autobyteus-extensions-manager-f6KPB5/extensions/state.json: SyntaxError: Unexpected token 'g', "garbage" is not valid JSON; every installed extension is shown Off until it is changed
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-004: tells its stopping listeners before the part stops at Off, Update and Remove, and awaits them; not at the node's stop
+EXTENSION_STOPPING_LISTENER_FAILED: engine: a listener that throws changes nothing
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-004: tells its stopping listeners before the part stops at Off, Update and Remove, and awaits them; not at the node's stop
+EXTENSION_STOPPING_LISTENER_FAILED: engine: a listener that throws changes nothing
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-004: tells its stopping listeners before the part stops at Off, Update and Remove, and awaits them; not at the node's stop
+EXTENSION_STOPPING_LISTENER_FAILED: engine: a listener that throws changes nothing
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-001: the start sweep of unfinished installs > keeps an installed extension with no stale package; does nothing when state.json cannot be read
+EXTENSIONS_STATE_UNREADABLE: /home/ryan-ai/hdd_drive/ab27/ir002/t/autobyteus-extensions-manager-UR9AKz/crashed/extensions/state.json: SyntaxError: Unexpected token 'g', "garbage" is not valid JSON; every installed extension is shown Off until it is changed
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-001: the start sweep of unfinished installs > skips an extension that is busy: an Install running is never deleted
+EXTENSION_SWEEP_SKIPPED: hello: hello is being installed, updated or removed.
+
+ ✓ tests/unit/extensions/extension-manager.test.ts (36 tests) 1417ms
+stdout | tests/unit/computers/computer-kept.test.ts > New computer and its first start (DS-007, DS-008) > refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run
+[2026-12-13T04:46:56.140Z] [INFO] [computers] Computer Zwei stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > Stop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start`
+[2026-12-13T04:46:56.982Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-13T04:46:57.752Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-13T04:46:58.385Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-13T04:46:59.258Z] [INFO] [computers] Computer Research stops (user).
+
+stderr | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-13T04:46:59.346Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-13T04:47:00.337Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-13T04:47:00.560Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record
+[2026-12-13T04:47:01.721Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > an access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused
+[2026-12-13T04:47:03.638Z] [INFO] [computers] Computer Research stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-13T04:47:04.004Z] [INFO] [computers] Computer cmp_c9673cb776 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-13T04:47:04.050Z] [INFO] [computers] Computer Books stops (idle).
+
+stdout | tests/unit/computers/computer-kept.test.ts > agents and kept computers (C-F, DS-013) > an agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them
+[2026-12-13T04:47:07.531Z] [INFO] [computers] Computer Books stops (user).
+
+ ✓ tests/unit/computers/computer-kept.test.ts (19 tests) 14459ms
+     ✓ a plain computer: a stopped record, then a rebuild with its home volume and its listed folders at their VM paths  384ms
+     ✓ With AutoByteus: four named volumes, paired on its first start under its name, relayed; no ready announcement  370ms
+     ✓ refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run  2030ms
+     ✓ Stop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start`  717ms
+     ✓ a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start  1403ms
+     ✓ a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows  968ms
+     ✓ a start that fails leaves it stopped with the reason as its note  304ms
+     ✓ Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED  653ms
+     ✓ Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record  1181ms
+     ✓ Edit renames it (and its peer) and changes its folders; a taken name or a folder not listed is refused  874ms
+     ✓ an access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused  771ms
+     ✓ unused for 30 minutes: a kept computer is stopped, never removed  432ms
+     ✓ the provider stops (Off, Update, Remove): kept computers become stopped, temporary ones are removed; a start in flight ends  876ms
+     ✓ Restart now: temporary computers removed, kept ones stopped, the engine stopped once  674ms
+     ✓ the node's start: kept computers stopped and kept with their peers; one a Delete left removing is dropped  875ms
+     ✓ the engine was removed: kept computers and their peers are forgotten; workspaces stay; never rejects  552ms
+     ✓ an agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them  789ms
+     ✓ the user's Close removes a temporary computer of his own run, not an application's; the list labels its run  347ms
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-13T04:47:08.435Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-13T04:47:08.436Z] [WARN] [computers] Computer container cmp_a not removed at the engine's start: Error: rm failed
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > CRR-003 CR-6: after a failed start nothing counts as applied, and the next start passes the folders as they are now
+[2026-12-13T04:47:08.438Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > stop disconnects, asks the provider and logs a failure; the next start starts again (stop during start: in call order)
+[2026-12-13T04:47:08.490Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+ ✓ tests/unit/computers/computer-engine.test.ts (12 tests) 168ms
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > sets access (Read, write only where allowed) and removes a folder, telling the listeners; the files stay
+[2026-12-13T04:47:10.310Z] [WARN] [computers.shared-folders] A shared folder removal listener failed for Tax: Error: listener failed
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-13T04:47:10.476Z] [WARN] [computers.shared-folders] shared-folders.json cannot be read; the default list is used until the list changes: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-13T04:47:10.477Z] [WARN] [computers.shared-folders] Shared folder 1 in shared-folders.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-13T04:47:10.679Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-13T04:47:10.752Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-13T04:47:10.829Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+ ✓ tests/unit/computers/shared-folders.test.ts (10 tests) 2685ms
+     ✓ holds at most 10 added folders, also when two adds race  917ms
+     ✓ sets access (Read, write only where allowed) and removes a folder, telling the listeners; the files stay  319ms
+     ✓ hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access  349ms
+ ✓ tests/unit/computers/computer-engine-role.test.ts (25 tests) 16ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (10 tests) 64ms
+ ✓ tests/unit/computers/computer-container-spec.test.ts (4 tests) 6ms
+ ✓ tests/unit/extensions/extension-availability.test.ts (7 tests) 5ms
+ ✓ tests/unit/extensions/extension-stopping-listeners.test.ts (2 tests) 28ms
+
+ Test Files  10 passed (10)
+      Tests  163 passed (163)
+   Start at  04:45:44
+   Duration  88.40s (transform 3.36s, setup 703ms, import 4.60s, tests 32.86s, environment 1ms)
+
+exit=0
+2026-12-13T04:47:12Z
+
+W09
+2026-12-13T04:47:19Z
+ 04:47:19 up 4 days, 15:08,  1 user,  load average: 2.82, 1.94, 1.29
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.16-beta.9 guard:web-boundary /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+exit=0
+2026-12-13T04:47:19Z
+
+W10
+2026-12-13T04:47:20Z
+ 04:47:20 up 4 days, 15:08,  1 user,  load average: 2.82, 1.94, 1.29
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.16-beta.9 guard:localization-boundary /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit=0
+2026-12-13T04:47:20Z
+
+W11
+2026-12-13T04:47:21Z
+ 04:47:21 up 4 days, 15:08,  1 user,  load average: 2.82, 1.94, 1.29
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm -C autobyteus-web audit:localization-literals
+
+> autobyteus@1.5.16-beta.9 audit:localization-literals /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:884957) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit=0
+2026-12-13T04:47:22Z
+
+W12
+2026-12-13T04:47:28Z
+ 04:47:28 up 4 days, 15:08,  1 user,  load average: 2.60, 1.91, 1.28
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm -C autobyteus-web test:nuxt components/settings/extensions/__tests__/ExtensionCard.spec.ts components/settings/extensions/__tests__/ExtensionDialogs.spec.ts --maxWorkers=2 --run --no-watch
+
+> autobyteus@1.5.16-beta.9 test:nuxt /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/settings/extensions/__tests__/ExtensionCard.spec.ts components/settings/extensions/__tests__/ExtensionDialogs.spec.ts --maxWorkers=2 --run --no-watch
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/ab27/ir002/w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/extensions/__tests__/ExtensionDialogs.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/extensions/__tests__/ExtensionCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/extensions/__tests__/ExtensionCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/extensions/__tests__/ExtensionDialogs.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/extensions/__tests__/ExtensionDialogs.spec.ts (2 tests) 28ms
+ ✓ components/settings/extensions/__tests__/ExtensionCard.spec.ts (12 tests) 81ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  04:47:35
+   Duration  13.73s (transform 7.45s, setup 24.15s, collect 548ms, tests 109ms, environment 1.16s, prepare 645ms)
+
+exit=0
+2026-12-13T04:47:49Z
