@@ -1,0 +1,113 @@
+API-00 independent group pick (autobyteus-823)
+commit: ebd6b9df3a (base 0c5c22e231)
+written: 2026-12-13 17:55:56 CET, before reading implementation-handoff.md 'Test Impact Plan' (lines 144-196) or code-review-report.md
+command: python3 -I independent_catalog.py <wt> WORKTREE TEST-CATALOG.md --json; python3 -I touched.py <wt> 0c5c22e231
+
+autobyteus-runtime {'moved+edited': 13}
+codex-runtime {'moved+edited': 17}
+claude-runtime {'moved+edited': 18}
+antigravity-runtime {'moved+edited': 35}
+acp-runtime {}
+grok-runtime {'moved+edited': 5}
+deepseek-runtime {'moved+edited': 5}
+runtime-management {'moved+edited': 11, 'moved': 1}
+runtime-switch {'moved+edited': 20}
+agent-runs {'moved+edited': 86, 'moved': 2}
+streaming {'moved+edited': 24}
+conversation-view {'moved+edited': 26, 'moved': 7}
+composer {'moved+edited': 14}
+run-settings {'moved+edited': 16, 'moved': 2}
+background-tasks {'moved+edited': 11, 'moved': 1}
+compaction {'moved+edited': 15, 'moved': 1}
+token-usage {'moved+edited': 16, 'edited': 1}
+agent-tools {'moved+edited': 1}
+mcp-and-tool-lists {'moved+edited': 19, 'moved': 1}
+skills {'moved+edited': 16}
+memory {'moved+edited': 19, 'moved': 4}
+memory-sync {}
+work-journal {'moved+edited': 15}
+agent-definitions {'moved+edited': 23, 'moved': 3}
+agent-packages {'moved+edited': 7}
+teams {'moved+edited': 57, 'moved': 7, 'edited': 1}
+orgs {'edited': 1, 'moved+edited': 16, 'moved': 6}
+collaboration {'moved+edited': 48, 'moved': 3}
+run-history {'moved+edited': 26, 'moved': 13}
+restart-resume {'moved+edited': 5, 'moved': 1}
+context-files {'edited': 1, 'moved+edited': 15}
+user-files {'moved+edited': 21, 'moved': 3}
+file-explorer {'moved+edited': 7}
+workspaces {'moved+edited': 18, 'moved': 5}
+terminal {'moved+edited': 4}
+projects {'moved+edited': 43, 'moved': 2}
+app-catalog {'moved+edited': 9}
+app-runtime {'edited': 1, 'moved+edited': 4}
+app-config {'moved+edited': 11}
+app-pages {'moved+edited': 33}
+app-sdks {}
+computers {'moved+edited': 19, 'edited': 1, 'moved': 6}
+node-access {'moved+edited': 28, 'moved': 2}
+remote-access {'moved': 4, 'moved+edited': 2}
+remote-collaboration {'moved+edited': 64, 'moved': 1}
+extensions {'moved+edited': 9, 'moved': 1}
+llm-providers {'moved+edited': 17, 'moved': 1}
+settings {'moved+edited': 24, 'edited': 1, 'moved': 4}
+updates {'moved+edited': 13, 'moved': 1}
+migrations {'edited': 1, 'moved+edited': 10, 'moved': 2}
+server-lifecycle {'moved+edited': 9}
+phone {'moved+edited': 45, 'moved': 9}
+ios-app {'edited': 2}
+android-app {}
+desktop-shell {'moved+edited': 7}
+web-shell {'moved+edited': 16, 'moved': 1}
+message-gateway {}
+ts-llm {}
+ts-tools {}
+ts-agent {}
+ts-memory {}
+ts-other {'moved+edited': 2}
+stream-contracts {}
+build-release {'moved+edited': 11, 'moved': 2, 'edited': 1}
+others {'moved+edited': 23, 'moved': 7, 'added': 2}
+TOUCHED 55 UNTOUCHED ['acp-runtime', 'memory-sync', 'app-sdks', 'android-app', 'message-gateway', 'ts-llm', 'ts-tools', 'ts-agent', 'ts-memory', 'stream-contracts']
+NONTEST 74
+   25 autobyteus-server-ts/docs/modules
+   4 autobyteus-web/tests/e2e
+   3 autobyteus-server-ts/tests/e2e
+   3 autobyteus-server-ts/tests/fixtures
+   2 autobyteus-server-ts/docs/design
+   2 autobyteus-server-ts/tests/helpers
+   1 TEST-CATALOG.md
+   1 TESTING.md
+   1 autobyteus-ios/README.md
+   1 autobyteus-server-ts/docs/ARCHITECTURE.md
+   1 autobyteus-server-ts/docs/features
+   1 autobyteus-server-ts/scripts/prune-frozen-layer.mjs
+   1 autobyteus-server-ts/src/person-profile
+   1 autobyteus-server-ts/tests/unit
+   1 autobyteus-server-ts/typecheck-baseline.json
+   1 autobyteus-web/README.md
+   1 autobyteus-web/docs/agent_execution_architecture.md
+   1 autobyteus-web/docs/applications.md
+   1 autobyteus-web/docs/chat.md
+   1 autobyteus-web/docs/electron_packaging.md
+   1 autobyteus-web/docs/integrations.md
+   1 autobyteus-web/docs/memory.md
+   1 autobyteus-web/docs/projects.md
+   1 autobyteus-web/docs/remote_access.md
+   1 autobyteus-web/docs/settings.md
+   1 autobyteus-web/docs/workspace_layout.md
+   1 autobyteus-web/nuxt.config.ts
+   1 autobyteus-web/package.json
+   1 autobyteus-web/scripts/mobile-build-checks.mjs
+   1 autobyteus-web/tsconfig.cross-package-tests.json
+   1 autobyteus-web/typecheck-baseline.json
+   1 docs/design-cases.md
+   1 docs/ios_mobile_access.md
+   1 package.json
+   1 scripts/check-declared-imports.mjs
+   1 scripts/check_repository_artifact_hygiene.py
+   1 scripts/release_smoke.py
+   1 scripts/test-catalog/catalog.mjs
+   1 scripts/test-catalog/check.mjs
+   1 scripts/test-catalog/files.mjs
+   1 test-support/live-e2e/run-live-e2e.mjs

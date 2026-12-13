@@ -1,0 +1,41 @@
+Case: API-05
+Command: vitest list --filesOnly per key; package.json scripts per package key; pnpm -C .../templates/basic test
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+== vitest keys: `vitest list --filesOnly` with each key's selection, against the files `test-catalog:files` gives that key
+server-unit                    catalog 1251  selected 1250  not selected 1  extra 0
+      not selected: autobyteus-server-ts/tests/release/record-released-migration-order.test.ts
+server-integration             catalog  126  selected  126  not selected 0  extra 0
+server-e2e                     catalog  359  selected  359  not selected 0  extra 0
+server-real-release            catalog    1  selected    1  not selected 0  extra 0
+web-nuxt                       catalog  898  selected  898  not selected 0  extra 0
+web-electron                   catalog   69  selected   69  not selected 0  extra 0
+harness:conversation-order     catalog    3  selected    3  not selected 0  extra 0
+harness:native-input-history   catalog    1  selected    1  not selected 0  extra 0
+package:autobyteus-ts          catalog  440  selected  440  not selected 0  extra 0
+   (the one server-unit file not selected is the release tool that records migration order; it.runIf(RECORD_RELEASED_MIGRATION_ORDER=1), skipped in other runs)
+
+== package:<dir> keys whose documented command `pnpm -C <dir> test` does not run the listed files
+autobyteus-application-devkit: catalog lists 13 files under the key
+  scripts.test = pnpm --filter "@autobyteus/application-devkit..." run build && node --test tests/application-devkit.test.mjs tests/application-typecheck.test.mjs tests/application-release.test.mjs tests/autobyteus-installation.test.mjs tests/autobyteus-engine.test.mjs tests/autobyteus-cli-engine.test.mjs tests/application-config-engine.test.mjs tests/application-config-format.test.mjs tests/hidden-line-editor.test.mjs
+  scripts.test:engine-config = pnpm test:engine-config:prepare && node --test tests/application-config-export.test.mjs tests/application-config-command.test.mjs tests/application-config-terminal.test.mjs tests/application-config-lock-wait.test.mjs
+      NOT run by `pnpm -C autobyteus-application-devkit test`: autobyteus-application-devkit/tests/application-config-command.test.mjs
+      NOT run by `pnpm -C autobyteus-application-devkit test`: autobyteus-application-devkit/tests/application-config-export.test.mjs
+      NOT run by `pnpm -C autobyteus-application-devkit test`: autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs
+      NOT run by `pnpm -C autobyteus-application-devkit test`: autobyteus-application-devkit/tests/application-config-terminal.test.mjs
+
+autobyteus-application-devkit/templates/basic: `pnpm -C autobyteus-application-devkit/templates/basic test` in the fresh clone after `pnpm install --frozen-lockfile`
+
+> __PACKAGE_NAME__@0.1.0 test /private/tmp/api823.vk9A3Q/clone/autobyteus-application-devkit/templates/basic
+> vitest run
+
+sh: vitest: command not found
+ ELIFECYCLE  Test failed. See above for more details.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+exit 1
+
+== design-spec.md layer-key rule rows the implementation follows
+| 8 | `autobyteus-web/tests/e2e/**/*-cases.mjs` | `web-phone-case` | `test:e2e:mobile-shell --cases=<ids>` |
+| 18 | anything else | `package:<nearest folder with a package.json>` | `pnpm -C <dir> test` |
