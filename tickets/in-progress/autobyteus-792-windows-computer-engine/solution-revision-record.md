@@ -40,3 +40,9 @@
 - Trigger: `/api_e2e_engineer` API-REV-007 evidence request (AC-B15: Docker node on the PC, Docker Desktop and the user's WSL Linux still starting, Tailscale).
 - Decision: DEC-024. Other evidence for the Docker node's ways; a test-owned second distribution as a stand-in for the user's WSL Linux in the authorized run; Docker Desktop and Tailscale accepted untested for the beta; FU-792-12 before stable.
 - Approval: no requirement change; decided by the Solution Designer under the founder's delegation, founder informed. Design and review: unchanged.
+
+### SR-024 (2026-12-13): DEC-025, AC-B13 drop evidence
+
+- Trigger: `/api_e2e_engineer` evidence request (AC-B13 dropped file to the agent; notes on AC-B3 and DEC-024 part 2).
+- Decision: DEC-025. Real-PC upload plus MSP-101-1's agent read accepted; AC-B3's 127 sufficient; the automount-on coexistence check moved to FU-792-12.
+- Approval: no requirement or design change; Solution Designer under the founder's delegation, founder informed.

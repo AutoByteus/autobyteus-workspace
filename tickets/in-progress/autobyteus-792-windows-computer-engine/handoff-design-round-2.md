@@ -20,3 +20,4 @@
 - Round 7 (SR-021, 2026-12-13): CRR-005's CR-9 (the WSL desktop's program allowlist without chrome, socat and websockify; the archive check of programs and listeners; AC-B14 explicit) and CR-10 (the Windows own window's Computer Engine card from a local fallback, with Your AutoByteus's row and Shared folders whatever the engine's state) answered; P-34. CR-8 stays with implementation. Re-review requested from /architecture_reviewer.
 - Review result (2026-12-13): ARCH-REV-007 `Pass` (9.9) at `118ffd042b`. AR-021 corrected in B.5; AR-018 carried. The reviewer sent the implementation handoff to `/implementation_engineer`; recorded here, not repeated.
 - Evidence Decision (2026-12-13): DEC-024 for API-REV-007's AC-B15 request; FU-792-12 added. Sent to `/api_e2e_engineer`.
+- Evidence Decision (2026-12-13): DEC-025 (AC-B13 drop; AC-B3 note; FU-792-12 widened). Sent to `/api_e2e_engineer`.
