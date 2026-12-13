@@ -200,7 +200,7 @@
 </template>
 
 <script setup lang="ts">
-import WindowsFolderRefusal from '~/components/windowsSetup/WindowsFolderRefusal.vue'
+import WindowsFolderRefusal from '~/components/folderPicker/WindowsFolderRefusal.vue'
 import { pickFolderPath } from '~/composables/useNativeFolderDialog'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'

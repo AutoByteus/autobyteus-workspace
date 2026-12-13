@@ -66,6 +66,13 @@ describe('native folder input (REQ-001..005)', () => {
     expect(refusal.text()).toContain('Shared folders')
     expect(field().element.value).toBe('')
     expect(menu.emitted('select')).toBeUndefined()
+
+    showFolderDialog.mockResolvedValueOnce({ canceled: false, path: '/mnt/d/Shared' })
+    await refusal.get('button').trigger('click')
+    await flushPromises()
+    expect(menu.find('[data-testid="windows-folder-refusal"]').exists()).toBe(false)
+    expect(field().element.value).toBe('/mnt/d/Shared')
+    expect(document.activeElement).toBe(field().element)
   })
 
   it('labels the input and Browse; chooses text only, then reuses a known workspace on explicit apply', async () => {

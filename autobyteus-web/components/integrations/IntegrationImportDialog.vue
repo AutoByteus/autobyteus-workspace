@@ -95,7 +95,7 @@
 </template>
 
 <script setup lang="ts">
-import WindowsFolderRefusal from '~/components/windowsSetup/WindowsFolderRefusal.vue'
+import WindowsFolderRefusal from '~/components/folderPicker/WindowsFolderRefusal.vue'
 import { computed, nextTick, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'

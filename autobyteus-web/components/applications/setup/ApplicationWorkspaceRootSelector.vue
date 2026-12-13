@@ -83,7 +83,7 @@
 </template>
 
 <script setup lang="ts">
-import WindowsFolderRefusal from '~/components/windowsSetup/WindowsFolderRefusal.vue'
+import WindowsFolderRefusal from '~/components/folderPicker/WindowsFolderRefusal.vue'
 import { Icon } from '@iconify/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
