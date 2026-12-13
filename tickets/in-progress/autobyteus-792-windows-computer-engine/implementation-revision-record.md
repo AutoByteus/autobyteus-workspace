@@ -10,6 +10,7 @@
 | IR-004 | Architecture Reviewer, Part B round 1; Solution Designer SR-014 | IR4-F1…F4 | Design Impact, Large / High | SR-013/014, ARCH-REV-004 | Blocked for design correction |
 | IR-005 | Architecture Reviewer, Part B round 2; Solution Designer clarifications | IR4-F1…F4; AR-018 | Design Impact resolved, Large / High | ARCH-REV-006, SR-016…019 | Ready for independent code review |
 | IR-006 | Code Reviewer, CRR-001 round 1 | CR-1…CR-5 | Local Fix, Large / High | ARCH-REV-006, SR-011…019, CRR-001 | Ready for independent re-review |
+| IR-007 | Code Reviewer, CRR-003 round 3 after API-REV-004 | CR-6 / F-792-B1; CR-7 / F-792-B11 | Local Fix, Large / High | ARCH-REV-006, SR-011…020, CRR-002/003 | Ready for targeted re-review |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -51,3 +52,10 @@
 - CR-1 / CR-5 (REQ-B3, AC-B3, DS-B2/3): b1824c9554, 497adf32e7, 3909dd18bd. Pin the verified home share directory for the lifetime of mount, detect displacement and clean up empty mount points on failure. Separate held `--start` from short operations in `docker/wsl/autobyteus-wsl-start` and `electron/windows/wslHost.ts`. Scratch regression IMP-64 failed on prior code; IMP-75 passes, including reporting the swapped share.
 - CR-2 (REQ-B11): 64570e351e removes unsupported Windows discovery and copy in the devkit installation resolver and tests. CR-3 (B.10, C-W5): 84d9006efe builds the four Windows owners in application composition, injects IPC dependencies and tests start retry, authorization, folder mapping and the restart guard. CR-4 (REQ-B12): ffad281784 / 2be8978256 relocate WindowsFolderRefusal to folderPicker, adjust all five imports and exercise the list destination and choosing again.
 - IMP-67/69/70/71/77: devkit, Electron and Nuxt results and Electron baseline. IMP-73/74/76/78: cycle, import, licensing, artifact and renderer guards. See `implementation-handoff.md` for evidence, intermediate failures, render status and scope. No real mount, Windows install, release or beta. Verify pinned DrvFS mount, restart and isolation on authorized test-owned Windows before acceptance. UC-B6 still depends on 800 linux-x64.
+
+## IR-007 — Windows archive and reviewed desktop workflow
+
+- Code Reviewer, CRR-003 API/E2E failure-origin review round 3 (`code-review-report.md`, `code-review-revision-record.md`, 7e5824ad1e). Prior IR-006 / CRR-002 Pass 10/10 → API-REV-004 Fail 61.0% (F-792-B1 / F-792-B11) → CRR-003 Local Fix, category 1 reopened, no new scorecard → ready for targeted re-review. SR-011…020 plus B.5 correction 9e3edd79c7, ARCH-REV-006 Pass, DR N/A for B. Large / High unchanged.
+- CR-6, UC-B1/B8 REQ-B2 AC-B1/B12, 246ab8bf94: `electron/windows/wslArchive.ts` reopens non-append with exclusive creation only when missing, writes by verified byte position and retains rollback, truncation and integrity checks. `windowsStorage.spec.ts` asserts rollback and a stale, multi-chunk replacement. IMP-80 red with open-only change → IMP-81 3/3. IMP-83 type baseline matched. IMP-79,84–86: real Windows x64 reproduction passed 3/3 with the compiled fix; temporary test directory and limited task removed.
+- CR-7, AC-B11 and build gate, 65dccd40ae: append the CRR-003-reviewed 2be8978256 workflow digest and rationale to `scripts/desktop-package/check-release-trust.mjs`, nothing else. IMP-82 clean-clone witness 33/33; IMP-87 checks committed files, diff, licensing and hygiene.
+- See `implementation-handoff.md` for current status, checks, reused evidence and remaining limits. Full Windows setup and build-only CI are not proven by these local fixes. API/E2E to recheck both failures after review.
