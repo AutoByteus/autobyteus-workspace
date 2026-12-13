@@ -2,7 +2,7 @@
 
 The current code and `implementation-handoff.md` remain authoritative. This record locates each implementation round.
 
-**2026-12-13: IR-001 is historical, not validation or routing authority for v4. IR-002 is open.** See the [current checkpoint](implementation-handoff.md) for the Mac -819 hold. The original IR-001 handoff and IMP-01…06 table are preserved at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
+**2026-12-13: IR-001 is historical, not validation or routing authority for v4. IR-002 is open.** See the [current checkpoint](implementation-handoff.md) for the Mac -792 Part A hold. The original IR-001 handoff and IMP-01…06 table are preserved at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
 
 ## Revision Index
 
@@ -51,7 +51,8 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Current partial result: W `71f7cdc9c0` updates Linux module docs, focused server units and mechanical gates/adapters only. No W production edits. E untouched, still Mac only. Medium / High unchanged.
 - Trace: UC-001…009, especially REQ-003…005 and AC-003/006/007/010. See [current handoff](implementation-handoff.md) for files and outstanding paths. No acceptance claim.
 - Delta: W server `docs/modules/{computers,extensions}.md`, `tests/unit/computers/{computer-folder-refusals,shared-folders}.test.ts`, test platform selection, endpoint gate, real-engine adapter and host instructions under `tests/e2e/computers/helpers/`, six existing gates plus CEL and SKL. No E2E scenario/assertion or fixture changes. API/E2E owns intertwined VM cases and evidence.
-- Validation: none authorized or run. Wait for explicit PTM clearance through SD, verified Mac -819 fixed extensions main SHA, safe refresh and reconciliation before E port; no execution authority here. No downstream route now. Independent source review only after full implementation and implementation checks. DEC-013 real two-start and second-device proof, Linux and Mac checks and founder release gates remain open.
+- SD correction within IR-002: prerequisite is Mac -792 Part A, not -819. SD verified and rebased E to `d46741823de5342f2dc45d77b7072347654e91a3`. SD reports `computer-engine/server/index.mjs:233` classifies incomplete v4 without an image as disposable 770. PTM paused the port and shared edits pending Mac ownership and reconciliation. SD owns isolated investigation. No implementation-side E edits or runs. On authorized resume, adapt the literal `/tmp/ce-` scratch in E `tests/computer-engine.test.mjs:56` to dedicated Linux HDD storage before any run.
+- Validation: none authorized or run by Implementation. Wait for reconciliation and explicit PTM clearance through SD; no execution authority here. No downstream route now. Independent source review only after full implementation and implementation checks. DEC-013 real two-start and second-device proof, Linux and Mac checks and founder release gates remain open.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.
