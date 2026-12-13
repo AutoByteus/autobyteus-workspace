@@ -110,3 +110,10 @@
 | 2026-12-13 10:02:29 UTC | API-11 | Checkpoint |  | DEC-026 U5SoOO data/sockets 69/107/98. See API-11f-paths.txt. |
 | 2026-12-13 10:04:21 UTC | API-11 | Checkpoint |  | Reported focused reproduction first QEMU start in API-11f-first-start.txt; not Install result. |
 | 2026-12-13 10:06:04 UTC | API-11 | Stopped | Blocked | DEC-026 API-11f: first KVM boot reached Running, before Install returned both supervisors refused unidentified executable docker-compose. STOP and SD alert; no desktop request or pair. All 53 recorded IDs absent, port 34013 released, no scope/mount/socket residue; owned roots removed 10:05:57 UTC, 963,764,224 pre-existing B only. No retry. |
+| 2026-12-13 10:44:50 UTC | API-16 | Started |  | DEC-029 E5 only, preflight from 256/300 at 10:43 UTC; hard completion 11:27 UTC. |
+| 2026-12-13 10:49:52 UTC | API-16 | Checkpoint |  | Pre-dispatch update only; SD DEC-029 10:48/10:49 clarification after explicit pending SKL-L comparison. No prior live dispatch. Evidence API-11g-preflight.txt. |
+| 2026-12-13 10:50:52 UTC | API-16 | Completed | Pass | API-11g-preflight.txt: original receipts, SD corrections and post-update recheck. Same one pending dispatch. |
+| 2026-12-13 10:50:52 UTC | API-11 | Started |  | DEC-029 API-11g protected E5 SKL-L1→L2. ≥28 min live available. 11:19 stop/11:27 hard UTC. |
+| 2026-12-13 10:51:52 UTC | API-11 | Checkpoint |  | DEC-029 yrktop data/sockets 69/107/98. See API-11g-paths.txt. |
+| 2026-12-13 10:53:34 UTC | API-11 | Checkpoint |  | Reported changed-build first QEMU start in API-11g-first-start.txt; not Install result. |
+| 2026-12-13 10:55:27 UTC | API-11 | Stopped | Blocked | DEC-029 API-11g: setup-stopped extension log then guard refused helper parent before SKL-L1 result. No pull. Both terminal, 54 known IDs absent. Exact disposal 10:55:19. See API-11g-stop.txt. |

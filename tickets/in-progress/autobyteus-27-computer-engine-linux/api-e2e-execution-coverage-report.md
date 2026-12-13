@@ -280,3 +280,27 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-029 · API-11g changed E5 · 2026-12-13 UTC
+
+**Blocked, not an image failure or an acceptance pass.** [SD decision and continuity](handoff-evidence-sr029.md) · [cold build, intercepted controls, preflight and commands](evidence/API-linux/API-11g-preflight.txt) · [paths and disks](evidence/API-linux/API-11g-paths.txt) · [first-start receipt](evidence/API-linux/API-11g-first-start.txt) · [signed hashes, controllers, redacted live timeline, exits](evidence/API-linux/API-11g-controllers.txt) · [predicate and teardown](evidence/API-linux/API-11g-stop.txt).
+
+Medium / High reviewed route, ARCH-REV-007 → IR-005 CRR-006 **source** Pass. W fb15acfd34 with pending authorized SKL-L a94955ac…d59488 and E d633531330. Fresh isolated HDD-only build using existing dependencies. An application update before dispatch cleared the outer caller state. After SD confirmation, verified no prior dispatch, unchanged controls, ownership and hashes. The extra archive comparison correctly encountered the pending SKL-L delta; verified that file by direct cmp and SHA-256 per SD, other 2385 archived files equal. No duplicate job. Actual test-signed input 45153d68…8eb702 distinct from local archive 8e2708aa…9800d9. Exact E5 server a9144f01…307e4, manifest and page hashes in controller receipt.
+
+| Case | Surface | Result | Receipt and limits |
+| --- | --- | --- | --- |
+| API-16 | Protected preflight | Pass, limited | Original controls exercised with intercepted effects and independent cancellation; positive and negative helper checks. Live primary and guard armed before dispatch in exclusive scope. Not proof all legitimate parents are represented. |
+| API-11g SKL-L1 | UC-001; Linux AC-001, QR-003 | Blocked | QEMU 1058601, YAML and supplied seed optional:true, DHCP true. Lima Running at +59.701 s, creation to provisioning ≤73.253 s (<180 s). Cloud-init busy rename; observer 1059799 exit 0, eth0 UP with IPv4 and DHCP default route. Guest config unreadable, unit inactive, Result success, aggregate ConditionResult=no, specific tuple status 0 **not proof** of the precise skip. Setup-stopped extension log at 10:54:47.715Z, then install: computer-engine 1.0.0, **no** SKL-L1 result or complete stopped-ready ≤300s evidence. No direct CLI/daemon value. |
+| API-16 | Live identity | Blocked | At 10:54:47.839 UTC guard refused “helper outside private tree”. In the preserved predicate this is the QEMU capability helper's **parent executable**, not the VM identity. Predicate requires one of five exact capability vectors but did not record which, the refused PID, parent PID or executable path. No inference from nearby tracked commands. No exemption or signal on uncertainty. |
+| API-11g SKL-L2 | UC-003/004/007; Linux AC-002/003/007, 808:AC-012 | Not Tested | Disk 8:17 vs OS 8:34, data/expected sockets 69/107/98 bytes, Docker socket observed 98. Observer armed only. No desktop create, stream, download, desktop-ready, second boot or guest swap. 808:AC-001 named reads, 003 selections, 004 exact four grants/UID/root denial, 005 next-start three and 010 live visibility Not Proven. No evidence of actual mount refusal. Linux AC-012 upgrade outside scope. |
+
+**Teardown**: both controllers recorded the sole QEMU exit **before** the refusal; no VM TERM. Verified workers received individual pidfd TERM. P/G exits 90, C 1055923 reaped all (monitor 1055924 −15) and exited 1. All 54 recorded IDs absent twice; SSH port 35735, scope, mounts and bound sockets clear. Only owned fx, api, w removed by 10:55:19 UTC; 963,764,224 pre-existing B retained. Estimated peak 5,429,469,184 B, prior high 10,625,433,600 B. Available 22,908,796,928 B at arm, minimum 20,743,892,992 B; swap unchanged 5,070,848 B. Charge **271/300** through 10:58 UTC incl documentation, ≤29 min less further use.
+
+**No retry**. DEC-029 spent. SD alerted; additional live proof needs a safe verified parent model, explicit evidence decision and adequate remaining time. No host checks or plugin bypass. API-REV-001 Fail 47.1%, CRR-005 Blocked, FU-27-02 open, prior 11c–f distinct. No new completed round, waiver, release or attribution of earlier stops.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
