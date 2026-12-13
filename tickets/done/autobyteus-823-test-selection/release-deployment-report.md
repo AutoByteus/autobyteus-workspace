@@ -124,4 +124,14 @@ Revert the ticket's merge commit on `personal` if the moved layout stops a suite
 
 ## Final Status
 
-Finalization in progress when this commit was made; the outcome is in the "Finalization Record" below.
+`Completed`. The ticket is merged into `personal`, the skills change is merged into `autobyteus-agents` `main`, and no release or deployment is required.
+
+## Finalization Record
+
+- Archive commit: `4d574b72f6` on `codex/autobyteus-823-test-selection`, pushed. Before it was pushed: Secret Gate `PASS` (37 commits), hygiene, licensing and `check:test-catalog` `OK`.
+- Target at merge time: `origin/personal` still `fba99dbaf6`, the verified base. No re-integration, so no rerun or second verification.
+- Merge: `49445d1487` (`--no-ff`; parents `fba99dbaf6`, `4d574b72f6`). Its tree equals the ticket tip. Secret Gate on the merged state `PASS` (38 commits). Pushed to `origin/personal`.
+- Pipelines: the push to `personal` started no workflow run.
+- Skills: `AutoByteus/autobyteus-agents` pull request #237 merged 2026-12-13 21:06:57Z as `baa75f0852`. `main` requires one review; it was merged with the account's configured bypass, so it has no GitHub review (the diff was reviewed in CRR-001). The local checkout, left on `se-test-catalog-plan`, was clean; it is now on `main` at `baa75f0852`, and the merged local branch is deleted.
+- User's checkout (`autobyteus-workspace-superrepo`): fast-forwarded on `personal` from `959831e764` to `49445d1487`; its 7 modified and 43 untracked entries are untouched, no local file was in the way, and `check:test-catalog` passes there.
+- After this record: push it to `personal` and the ticket branch, fast-forward the user's checkout again, remove the ticket worktree and the local `codex/…` and `finalize/…` branches (the remote ticket branch is kept). Those results are in the terminal message.
