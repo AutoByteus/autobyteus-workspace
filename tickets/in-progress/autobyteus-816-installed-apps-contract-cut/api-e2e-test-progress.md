@@ -36,3 +36,5 @@ Execution: api-e2e-execution-coverage-report.md. Plan: api-e2e-coverage-investig
 | 2026-12-13 06:14 | API-09 | Checkpoint | Reused | CRR-002 pass. IMP-21 to 23 include updated component tests, rendered contrast, web typecheck, guards. Server command continues (4e95fe42c2). |
 | 2026-12-13 06:17 | API-03 | Checkpoint | — | SR-006 DEC-010. Add MSP-816-2 damaged FILE + older FILE on paired shell. Retain MSP-816-1 as two listing refusals. |
 | 2026-12-13 06:21 | API-02/03/04/06/09 | Paused | Not Tested | User requested pause while UI updates are underway. Stopped isolated server run; no next jobs. Retain prior checks; reassess UI impact before resuming. |
+| 2026-12-13 07:18 | Plan | Checkpoint | Not Tested | UI approval SR-008h; waiting for implementation review. No validation resumed. Plan updated for AC-014, AC-016..018. |
+| 2026-12-13 07:19 | Plan | Checkpoint | Clarified | SR-008i c4c91874cd supersedes conflicting words. Hold execution for reviewed handoff; interrupted server needs a complete run on revised source. |
