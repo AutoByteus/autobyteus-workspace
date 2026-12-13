@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// IMP-09 | AutoByteus tree 96a5d9b6b3 | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-web: node <this file> --output-dir=<new folder>
-// autobyteus-816 IR-001 implementation render check (not API/E2E sign-off). An isolated node of this worktree's build,
-// started under an allowlisted environment with a probe-owned HOME and data folder, holding four installs:
+// IMP-15 (extends IMP-09 from f5d74fda5f) | AutoByteus tree 9b0a67a1f8 | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-web: node <this file> --output-dir=<new folder>
+// autobyteus-816 IR-002 implementation render check (not API/E2E sign-off). An isolated node of this worktree's build,
+// started under an allowlisted environment with a probe-owned HOME and data folder, holding four applications:
 //   Lead Radar   LISTING record (acme/lead-radar 1.1.0), its manifest on frontend contract "6"  -> MADE_FOR_OLDER
 //   Drafts Probe FILE record (drafts-probe-0.9.0.tar.gz), manifestVersion "6"                     -> NEEDS_NEWER
 //   broken-probe a root from AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS, application.json not JSON      -> INVALID (no record)
-//   Folder Probe a root from AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS, runnable                       -> normal card
+//   Folder Probe in the same folder as broken-probe, runnable                                    -> normal card
 // A loopback HTTPS publisher signs a test list offering acme/lead-radar 1.2.0 (a runnable package). The page is opened in
 // headless Chrome through a Nuxt dev server with the launch owner credential; then a window without it reads the node.
 // Run from autobyteus-web: node <this file> --output-dir=<folder>
@@ -79,7 +79,8 @@ const buildPackage = async (root, label, { id, name, change }) => {
   return { packageRoot, manifestPath };
 };
 
-let ownedRoot, backend, frontend, browser, publisher;
+const fixture = path.join(webDir, 'pages/preview-816.vue');
+let ownedRoot, backend, frontend, browser, publisher, wroteFixture;
 try {
   ownedRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-816-render-')));
   const home = path.join(ownedRoot, 'home');
@@ -96,6 +97,7 @@ try {
   const broken = await buildPackage(ownedRoot, 'broken', { id: 'broken-probe', name: 'Broken Probe' });
   await fs.writeFile(broken.manifestPath, '{ not json');
   const folder = await buildPackage(ownedRoot, 'folder', { id: 'folder-probe', name: 'Folder Probe' });
+  await fs.cp(path.join(folder.packageRoot, 'applications'), path.join(broken.packageRoot, 'applications'), { recursive: true });
   const now = new Date().toISOString();
   await fs.writeFile(path.join(dataRoot, 'application-packages', 'registry.json'), JSON.stringify([
     { packageId: 'application-listing:acme/lead-radar', rootPath: lead.packageRoot, sourceKind: 'LISTING', listingId: 'acme/lead-radar', name: 'Lead Radar', version: '1.1.0', createdAt: now, updatedAt: now },
@@ -132,7 +134,7 @@ try {
   const backendEnv = childEnv(home, {
     APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
-    AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: [broken.packageRoot, folder.packageRoot].join(','),
+    AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: broken.packageRoot,
     AUTOBYTEUS_APPLICATIONS_LISTING_URL: `${publisherUrl}/applications-listing.json`,
     AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY: keys.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
     NODE_EXTRA_CA_CERTS: path.join(tls, 'cert.pem'), OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: 'http://127.0.0.1:9',
@@ -162,6 +164,7 @@ try {
     return { status: response.status, body: await response.json().catch(() => null) };
   };
   let phoneCredential;
+  const ownerRows = (await graphql(UNAVAILABLE)).data.listUnavailableApplications;
   await kase('R02', 'A paired phone\'s credential reads the same list, with no node message', async () => {
     assert((await rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true })).status === 200, 'phone access on');
     const pairing = await rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'tailscale', serverBaseUrl: 'https://desktop.tailnet.ts.net/mobile', serverName: 'Render Node' });
@@ -172,9 +175,24 @@ try {
     assert(!body.errors, 'no errors', body.errors?.map(e => e.extensions?.code ?? e.message));
     const rows = body.data.listUnavailableApplications;
     assert(rows.length === 3 && rows.every(row => row.detail === null), 'three rows, detail null', rows.map(row => [row.name, row.detail]));
-    return { rows: rows.map(row => [row.name, row.refusal, row.sourceKind, row.detail]) };
+    assert(rows.every((row, i) => row.applicationId === ownerRows[i].applicationId && row.packageId === ownerRows[i].packageId),
+      'SR-004: canonical IDs identical for phone and owner');
+    assert(ownerRows.every(row => row.detail), 'owner has diagnostic text');
+    return { canonicalIdsEqual: true, rows: rows.map(row => [row.name, row.refusal, row.sourceKind, row.detail]) };
   });
 
+  // Render the product screen within a Nuxt preview route. The phone shell itself is tested downstream.
+  await fs.writeFile(fixture, `<script setup lang="ts">
+import MobileApplicationsScreen from '~/components/mobile/applications/MobileApplicationsScreen.vue'
+definePageMeta({ layout: false })
+const opened = ref('')
+</script>
+<template>
+  <div :data-preview-opened="opened">
+    <MobileApplicationsScreen node-name="Preview" :connected="true" :in-pane="false" @open="opened = $event" />
+  </div>
+</template>`, { flag: 'wx' });
+  wroteFixture = true;
   frontend = start(process.execPath, [path.join(webDir, 'node_modules/nuxt/bin/nuxt.mjs'), 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
     childEnv(home, { NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl, NUXT_TELEMETRY_DISABLED: '1' }), path.join(outputDir, 'frontend.log'));
   await waitFor('frontend', async () => { if (exited(frontend)) throw new Error('frontend exited'); return fetch(`${frontendUrl}/rest/health`).then(r => r.ok).catch(() => false); });
@@ -223,6 +241,29 @@ try {
     assert(/Remove…/.test(menu), 'Remove in the env-root folder\'s ⋯', menu);
     await page.screenshot({ path: path.join(outputDir, 'R03-desktop-owner.png'), fullPage: true });
     return { attempts, names, lead, drafts, broken, menu };
+  });
+
+  await kase('R07', 'MobileApplicationsScreen at 390x844, paired phone; tap a refused app', async () => {
+    const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-US',
+      extraHTTPHeaders: { authorization: `Bearer ${phoneCredential}` } });
+    try {
+      const screen = await mobile.newPage();
+      screen.on('pageerror', error => browserErrors.push(`pageerror(mobile): ${error.message}`));
+      screen.on('console', message => { if (message.type() === 'error') browserErrors.push(`console(mobile): ${message.text()}`); });
+      await screen.goto(`${frontendUrl}/preview-816`, { waitUntil: 'domcontentloaded' });
+      const list = screen.locator(t('mobile-applications-list'));
+      const row = list.locator('li').filter({ hasText: 'Lead Radar' });
+      await row.waitFor({ timeout: 35000 });
+      const rows = await list.locator('li').allInnerTexts();
+      assert(rows.length === 4 && rows[0].includes('Folder Probe'), 'runnable then refused', rows);
+      assert((await text(row)).includes('Update it in AutoByteus on your computer.'), 'computer remedy', rows);
+      assert(await row.locator('button').count() === 0, 'not a button');
+      await row.tap();
+      assert(await screen.locator('[data-preview-opened]').getAttribute('data-preview-opened') === '', 'no open event');
+      assert(await screen.locator(t('mobile-applications-scroll')).evaluate(el => el.scrollWidth <= el.clientWidth), 'no horizontal overflow');
+      await screen.screenshot({ path: path.join(outputDir, 'R07-mobile.png') });
+      return { rows, opened: false, overflow: false };
+    } finally { await mobile.close(); }
   });
 
   await kase('R04', 'Update to 1.2.0: Updating…, then Lead Radar is a normal card with the same package id', async () => {
@@ -276,13 +317,30 @@ try {
     await phonePage.screenshot({ path: path.join(outputDir, 'R06-not-owner.png'), fullPage: true });
     await phoneContext.close();
     // The owner reads the phone does not make (the page's own) are refused as expected; anything else is a finding.
+    assert(!phoneErrors.length, 'no non-owner browser errors', phoneErrors);
     return { texts, browserErrorsOfThisWindow: phoneErrors };
+  });
+  await kase('R08', 'The owner removes the mixed folder from its refused card', async () => {
+    const folderId = ownerRows.find(row => row.name === 'broken-probe').packageId;
+    await card('broken-probe').locator(t('application-card-menu-button')).click();
+    await page.locator(t('application-card-remove')).click();
+    const dialog = await text(page.locator(t('application-remove-dialog')));
+    assert(dialog.includes('Folder Probe') && dialog.includes('broken-probe'), 'both names in confirmation', dialog);
+    await page.screenshot({ path: path.join(outputDir, 'R08-remove.png') });
+    await page.locator(t('application-remove-confirm')).click();
+    await card('broken-probe').waitFor({ state: 'detached', timeout: 15000 });
+    const data = (await graphql(UNAVAILABLE)).data;
+    const all = [...data.listApplications, ...data.listUnavailableApplications];
+    assert(!all.some(app => app.packageId === folderId) && all.some(app => app.name === 'Lead Radar'), 'only the target install removed');
+    assert(existsSync(broken.manifestPath), 'folder stays on disk');
+    return { dialog, remaining: all.map(app => app.name), folderPreserved: true };
   });
 } catch (error) {
   results.push({ id: 'setup', status: 'fail', error: error.stack ?? String(error) });
 } finally {
   await browser?.close().catch(() => undefined);
   await stop(frontend);
+  if (wroteFixture) await fs.unlink(fixture);
   await stop(backend);
   await new Promise(resolve => (publisher ? publisher.close(resolve) : resolve()));
   if (ownedRoot) await fs.rm(ownedRoot, { recursive: true, force: true });
