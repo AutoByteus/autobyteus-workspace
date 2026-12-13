@@ -1,0 +1,4 @@
+@autobyteus/application-backend-sdk 0.4.1 integrity matches sha512-L0EnYPtoHG7jncQRlLbrl {'predicateType': 'https://slsa.dev/provenance/v1'}
+@autobyteus/application-devkit 0.4.1 integrity matches sha512-/8qKGpVlr/vpnzp/po7OA {'predicateType': 'https://slsa.dev/provenance/v1'}
+@autobyteus/application-frontend-sdk 0.4.1 integrity matches sha512-eacKBaz7p7VBl6plnyCM4 {'predicateType': 'https://slsa.dev/provenance/v1'}
+@autobyteus/application-sdk-contracts 0.4.1 integrity matches sha512-L1Fnk/OlmSLRNJ3gc8FH0 {'predicateType': 'https://slsa.dev/provenance/v1'}

@@ -7,7 +7,7 @@ Large / High · independent architecture, source and test-code review; API/E2E.
 | DR-001 | CRR-007 after API-REV-003 | N/A | Blocked — Design Impact | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
 | DR-002 | CRR-009 after IR-005 / API-REV-004 | DR-001 blocked | Direct cycles resolved; real Tavily prerequisite open | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, release-notes.md, lead-radar-release-notes.md |
 | DR-003 | Founder confirmation and release request | DR-002 blocked | Partial release; Lead Radar pre-tag desktop UI failures → API/E2E | handoff-summary.md, release-deployment-report.md, docs-sync-report.md, release notes |
-| DR-004 | IR-006 / CRR-011, API-REV-006, CRR-012 | DR-003 partial | Integrated and verified; fix-forward release started | handoff-summary.md, release-deployment-report.md, docs-sync-report.md, panel-release-notes.md |
+| DR-004 | IR-006 / CRR-011, API-REV-006, CRR-012 | DR-003 partial | Released and verified: beta.9 / SDK 0.4.1 / Lead Radar 1.2.0 / signed listing | handoff-summary.md, release-deployment-report.md, docs-sync-report.md, panel-release-notes.md |
 
 ## DR-001 — latest base introduced a mandatory dependency check
 
@@ -25,4 +25,4 @@ Solution Designer selected beta under the founder's delegated decision and accep
 
 ## DR-004 — repair and fix-forward release
 
-CR-010 corrected in 5520d355c8, desktop ordering and regression proof in Lead Radar 2bab84a. Re-entered on independent review pass, merged beta.8 into cedb6ab1a3 at b0dbf9f1bf. Strict gate and impact checks passed. User verification stands. Solution Designer authorized the next beta containing the SDK source, SDK 0.4.1, then Lead Radar and the signed listing. See the DR-004 report; completion requires the published consumer proof and rollout.
+CR-010 corrected in 5520d355c8, desktop ordering and regression proof in Lead Radar 2bab84a. Re-entered on independent review pass, merged beta.8 into cedb6ab1a3 at b0dbf9f1bf. Strict gate and impact checks passed. User verification stands. Solution Designer authorized the next beta containing the SDK source, SDK 0.4.1, then Lead Radar and the signed listing. Published versions and signed listing verified. All four AutoByteus workflows, SDK tarballs and consumer, app archive, UI and both listing installs passed. No need for another provider key. See the DR-004 report and local checkout receipt for final commit and cleanup. Return through Solution Designer.
