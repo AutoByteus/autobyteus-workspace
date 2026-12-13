@@ -147,3 +147,9 @@
 - Design: a file install's Reinstall opens the existing Install-from-file dialog, and its Replace confirmation keeps the package id and the data. A folder install's Reinstall runs the existing `reload(packageId)`. Both show "Reinstalling…". Their line is "Needs reinstall" for any refusal except a newer AutoByteus. No server change.
 - Proof needed (API/E2E): a refused folder app fixed on disk, then Reinstall (reload), opens with its data and keys; a refused file app with a newer file, then Reinstall and Replace, does the same.
 - Delta: Small / Low (UI wiring to existing actions).
+
+### SR-008b: The same card, greyed, with the working card's own button (DEC-015, 2026-12-13)
+
+- Trigger: the founder: "you just show update version. Still the same button, but the card is grey … It's the same UI".
+- Design: the working card's layout, greyed. The button is the working card's Update button, identical (outlined white with blue text), and Reinstall is the same. No line when there is a button; one grey line when there is none. The filled blue button and the amber label are superseded.
+- Delta: Small / Low (styling and texts).
