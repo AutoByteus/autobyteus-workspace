@@ -75,13 +75,13 @@ export async function waitForHealth(port, timeoutMs, exited) {
   return false
 }
 
-export function portInUse(port) {
-  return new Promise((resolve) => {
-    const socket = net.connect({ host: '127.0.0.1', port })
-    // Mirrored WSL can leave an unused loopback port unanswered instead of refusing it.
-    socket.setTimeout(1_000, () => { socket.destroy(); resolve(false) })
-    socket.once('connect', () => { socket.destroy(); resolve(true) })
-    socket.once('error', () => resolve(false))
+/** A refused connection doesn't mean the address can be bound (mirrored WSL).
+ * Use the server's own listen operation, releasing the socket before returning. */
+export function probeServerBind(host, port) {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer(socket => socket.destroy())
+    probe.once('error', reject)
+    probe.listen(port, host, () => probe.close(error => error ? reject(error) : resolve()))
   })
 }
 

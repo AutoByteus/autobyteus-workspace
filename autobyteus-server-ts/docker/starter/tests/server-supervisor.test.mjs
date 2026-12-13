@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { afterEach, test } from 'node:test'
-import { exitCodeOf, portInUse } from '../server-process.mjs'
+import { exitCodeOf } from '../server-process.mjs'
 import { ServerSupervisor } from '../server-supervisor.mjs'
 import { freePort, makePackage, memoryLog, tempDir } from './fixtures.mjs'
 
@@ -73,31 +73,81 @@ test('a server that ignores SIGTERM is killed with its group after the stop limi
   assert.ok(log.entries.some((entry) => entry.event === 'server-stop-timeout'))
 })
 
-test('a start waits for the server port to be free, then starts anyway after the limit', async () => {
+test('a start waits for a successful bind without connecting to the current listener', async t => {
   const { pkg, port, supervisor, log } = await setUp({ portFreeMs: 400 })
-  const blocker = net.createServer().listen(port, '127.0.0.1')
+  let contacted = false
+  const blocker = net.createServer(socket => { contacted = true; socket.destroy() }).listen(port, '127.0.0.1')
+  t.after(() => { blocker.close(); return supervisor.stop() })
   await new Promise((resolve) => blocker.once('listening', resolve))
   setTimeout(() => blocker.close(), 200)
   const started = Date.now()
   await supervisor.start(pkg)
   assert.ok(Date.now() - started >= 150, 'waited for the port')
+  await waitForHealth(port)
+  assert.equal(contacted, false)
   assert.ok(!log.entries.some((entry) => entry.event === 'server-port-still-in-use'))
   await supervisor.stop()
 })
 
-test('a loopback SYN that never answers releases the probe after one second', async t => {
-  const socket = new EventEmitter()
-  socket.destroy = t.mock.fn()
-  socket.setTimeout = (ms, onTimeout) => {
-    assert.equal(ms, 1000)
-    if (onTimeout) socket.once('timeout', onTimeout)
+test('a held port at the deadline is logged, then the real bind reports the failure', async t => {
+  const { pkg, port, supervisor, log } = await setUp({ portFreeMs: 550 })
+  const blocker = net.createServer().listen(port, '127.0.0.1')
+  t.after(() => { blocker.close(); return supervisor.stop() })
+  await new Promise(resolve => blocker.once('listening', resolve))
+  const { exited } = await supervisor.start(pkg)
+  assert.notEqual((await exited).code, 0)
+  assert.equal(log.entries.filter(e => e.event === 'server-port-busy').length, 1)
+  assert.equal(log.entries.filter(e => e.event === 'server-port-still-in-use').length, 1)
+  assert.ok(log.entries.findIndex(e => e.event === 'server-port-still-in-use') < log.entries.findIndex(e => e.event === 'server-started'))
+})
+
+test('shutdown while waiting for the bind never launches a late server', async t => {
+  const { pkg, port, supervisor, log } = await setUp()
+  const blocker = net.createServer().listen(port, '127.0.0.1')
+  t.after(() => blocker.close())
+  await new Promise(resolve => blocker.once('listening', resolve))
+  const start = supervisor.start(pkg)
+  await sleep(50)
+  await supervisor.shutdown()
+  await assert.rejects(start, /stopping/)
+  assert.ok(!log.entries.some(e => e.event === 'server-started'))
+})
+
+test('a non-EADDRINUSE bind error ends the wait without retrying', async t => {
+  const { pkg, port, supervisor, log } = await setUp()
+  t.after(() => supervisor.stop())
+  const probe = new EventEmitter()
+  probe.listen = t.mock.fn(() => probe.emit('error', Object.assign(new Error('unavailable'), { code: 'EADDRNOTAVAIL' })))
+  t.mock.method(net, 'createServer', () => probe)
+  await supervisor.start(pkg)
+  await waitForHealth(port)
+  assert.equal(probe.listen.mock.callCount(), 1)
+  assert.ok(!log.entries.some(e => e.event === 'server-port-still-in-use'))
+})
+
+test('bind probe listens on the exact address and resolves only after close', async t => {
+  const { probeServerBind } = await import('../server-process.mjs')
+  const events = []
+  const probe = new EventEmitter()
+  probe.listen = (port, host, listening) => { events.push([port, host]); listening() }
+  probe.close = done => setImmediate(() => { events.push('closed'); done() })
+  t.mock.method(net, 'createServer', () => probe)
+  await probeServerBind('0.0.0.0', 42817)
+  assert.deepEqual(events, [[42817, '0.0.0.0'], 'closed'])
+})
+
+test('port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored', async t => {
+  const original = process.env.AUTOBYTEUS_WSL_NETWORKING
+  t.after(() => {
+    if (original === undefined) delete process.env.AUTOBYTEUS_WSL_NETWORKING
+    else process.env.AUTOBYTEUS_WSL_NETWORKING = original
+  })
+  for (const mode of [undefined, 'nat', 'mirrored']) {
+    if (mode === undefined) delete process.env.AUTOBYTEUS_WSL_NETWORKING
+    else process.env.AUTOBYTEUS_WSL_NETWORKING = mode
+    const { STARTER_LIMITS } = await import('../starter-paths.mjs?mode=' + mode)
+    assert.equal(STARTER_LIMITS.portFreeMs, mode ? 150_000 : 30_000)
   }
-  t.mock.method(net, 'connect', () => socket)
-  const busy = portInUse(42817)
-  assert.equal(socket.listenerCount('timeout'), 1)
-  socket.emit('timeout')
-  assert.equal(await busy, false)
-  assert.equal(socket.destroy.mock.callCount(), 1)
 })
 
 test('exitCodeOf reports a signal as 128 + its number', () => {

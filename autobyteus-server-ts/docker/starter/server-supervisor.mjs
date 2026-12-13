@@ -9,7 +9,7 @@
 //                server's exit code (supervisord starts it again);
 //   updating     between beginUpdate() and endUpdate() an exit is only a step result: UpdateRun
 //                awaits the `exited` promise start() returned.
-import { portInUse, sleep, spawnServer, stopServer } from './server-process.mjs'
+import { probeServerBind, sleep, spawnServer, stopServer } from './server-process.mjs'
 
 export class ServerSupervisor {
   #host
@@ -50,9 +50,9 @@ export class ServerSupervisor {
 
   /** Starts a package's server. Resolves once it is spawned, with its pid and its `exited` promise. */
   async start(serverPackage) {
-    if (this.#closed) throw new Error('The starter is stopping; no server is started')
     if (this.#child) throw new Error('A server is already running')
     await this.#waitForFreePort()
+    if (this.#closed) throw new Error('The starter is stopping; no server is started')
     const child = await spawnServer({
       packageDir: serverPackage.dir, host: this.#host, port: this.#port, dataDir: this.#dataDir,
       env: {
@@ -102,12 +102,26 @@ export class ServerSupervisor {
 
   async #waitForFreePort() {
     const deadline = Date.now() + this.#portFreeMs
-    while (await portInUse(this.#port)) {
-      if (Date.now() >= deadline) {
+    let nextLog = 0
+    while (!this.#closed) {
+      try {
+        await probeServerBind(this.#host, this.#port)
+        return
+      } catch (error) {
+        // Only a busy address can clear as the previous listener's sockets age.
+        // For any other failure, let the actual server report its startup error.
+        if (error.code !== 'EADDRINUSE') return
+      }
+      const now = Date.now()
+      if (now >= deadline) {
         this.#log('server-port-still-in-use', { port: this.#port, waitedMs: this.#portFreeMs })
         return
       }
-      await sleep(250)
+      if (now >= nextLog) {
+        this.#log('server-port-busy', { host: this.#host, port: this.#port, remainingMs: deadline - now })
+        nextLog = now + 5_000
+      }
+      await sleep(Math.min(250, deadline - now))
     }
   }
 }
