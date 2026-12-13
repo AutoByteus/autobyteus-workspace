@@ -5,6 +5,7 @@
  * Run this file alone, with an isolated HOME, TMPDIR, short checkout and a supervisor per the run's limits.
  */
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { removeOwnedTestRuntime } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -135,6 +136,13 @@ describe.skipIf(!ready)("SKL Linux: final C-2 on the same QEMU disk", () => {
       hidden.set(file, "not-shared");
     }
     const { description, built } = await enginePackage(pkg, "1.0.0");
+    const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
+    evidence("SKL-L-package", {
+      id: description.id, version: description.version, contractVersion: description.contractVersion,
+      signedInput: hash(built.bytes), server: hash(fs.readFileSync(path.join(pkg, "server", "index.mjs"))),
+      testManifest: hash(Buffer.from(JSON.stringify(description, null, 2))),
+      page: hash(fs.readFileSync(path.join(pkg, "ui", "index.html"))),
+    });
     catalog.publish([catalog.entry(description, built.bytes)]);
     const { platform, catalog: state } = await extensionList(node.url, true);
     expect({ platform, state }).toEqual({ platform: "linux-x64", state: "verified" });
@@ -171,6 +179,14 @@ describe.skipIf(!ready)("SKL Linux: final C-2 on the same QEMU disk", () => {
     for (const folder of [ro, projects]) expect(await rest("POST", added, 201, { path: folder })).toMatchObject({ path: folder, writable: false });
     expect(await rest("PATCH", added + "/projects", 200, { writable: true })).toMatchObject({ writable: true });
     const a = await create("ro");
+    const lima = await engine().limactl("--version");
+    const docker = await engine().docker("version", "--format", "{{.Client.Version}} {{.Server.Version}}");
+    evidence("SKL-L-versions", {
+      lima: lima.stdout.trim(), cliAndDaemon: docker.stdout.trim(), firstComputerMs: a.readyMs,
+    });
+    expect([lima.code, docker.code]).toEqual([0, 0]);
+    expect(lima.stdout).toMatch(/\b2\.3\.1\b/);
+    expect(docker.stdout.trim()).toBe("29.10.2 29.10.2");
     const b = await create("projects");
     const boot = await guest("cat", "/proc/sys/kernel/random/boot_id");
     const machine = await guest("cat", "/etc/machine-id");
