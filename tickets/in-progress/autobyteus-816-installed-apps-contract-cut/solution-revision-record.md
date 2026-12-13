@@ -126,3 +126,9 @@
 - Trigger: the founder, on the design reference: "Update needed, but no update yet. What is that? … updates needed, but no details … updates its folder. It's so strange." The contradiction was in the Solution Designer's own SR-007b Words table. The SR-007d review checked the design against that table, not the table against a user's reading.
 - Changes: the Words table rows plus rules 1–5. Labels: "Made for older AutoByteus", "Made for newer AutoByteus", "Broken". Details only on Broken. The folder footer becomes "Rebuild for this AutoByteus". The phone says "Check on your computer" without a known version.
 - Delta: words and one display rule (Details shown only for INVALID). Small / Low → `/implementation_engineer`. The Product Team updates its reference so the founder can see it.
+
+### SR-007f: The refused card's subtitle follows the working card's rule (2026-12-13)
+
+- I reviewed the SR-007e reference by reading every card as a user (label → footer), all states (VIS-002 and the live reference). Every label and footer pair is now consistent, and Details appear only on Broken.
+- One inconsistency remained. The working folder card (Signal Desk) says "From a folder", while the refused folder cards (Field Notes, Lab Console) showed a version, so "Rebuild for this AutoByteus" / "Fix its folder" had no context. The non-owner card showed a version where a working card shows nothing.
+- Change: the subtitle uses `ApplicationCard.sourceLabel`'s rule: the version for listing apps, "From a folder", "From a file", or nothing for non-owners. Small / Low.

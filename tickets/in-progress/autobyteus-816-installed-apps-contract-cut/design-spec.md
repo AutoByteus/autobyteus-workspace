@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-007e` (labels say what is wrong, footers what to do; Details only on Broken). Earlier: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Current solution revision ID: `SR-007f` (refused card subtitle follows the working card's rule). Earlier: `SR-007e` (labels say what is wrong, footers what to do; Details only on Broken). Earlier: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-007c, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -144,7 +144,7 @@ zh-CN for every string, as the translation guard requires:
 
 The texts of SR-007b in the SR-007b note above are history.
 
-The card shows the name, the installed version as "{installedVersion}" when known (no "Version" word, as on working cards; SR-007d), and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
+The card shows the name and, under it, **the same subtitle rule as the working card** (`ApplicationCard.sourceLabel`, SR-007f): a listing app shows its installed version bare; a folder install shows "From a folder"; a file install shows "From a file"; a non-owner window shows no subtitle. One rule for both cards, so "Rebuild for this AutoByteus", "Fix its folder" and "Reinstall its file" sit under the words that explain them. It also shows and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
 
 ## Removal / Decommission
 
