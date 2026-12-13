@@ -1,0 +1,93 @@
+# IMP-50-drops 2026-12-13T10:47:12Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web fc84bf20787aa82fcb24ad3ee360078c522850f6; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm test:nuxt --run --maxWorkers=1 useComposerFilePathDrop.spec.ts AgentUserInputForm.skillTagging.spec.ts ChatComposer.spec.ts AgentUserInputTextArea.spec.ts ChatMessageInput.spec.ts ContextFilePathInputArea.spec.ts
+
+> autobyteus@1.5.16-beta.11 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 useComposerFilePathDrop.spec.ts AgentUserInputForm.skillTagging.spec.ts ChatComposer.spec.ts AgentUserInputTextArea.spec.ts ChatMessageInput.spec.ts ContextFilePathInputArea.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/agentInput/__tests__/ContextFilePathInputArea.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/ContextFilePathInputArea.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/ContextFilePathInputArea.spec.ts (29 tests) 413ms
+stderr | components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.spec.ts (20 tests) 222ms
+stderr | components/chat/__tests__/ChatMessageInput.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/chat/__tests__/ChatMessageInput.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/chat/__tests__/ChatMessageInput.spec.ts (4 tests) 42ms
+stderr | components/chat/__tests__/ChatComposer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/chat/__tests__/ChatComposer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/chat/__tests__/ChatComposer.spec.ts (6 tests) 56ms
+stderr | components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts (4 tests) 49ms
+stderr | composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts > keeps internal explorer paths and routes OS drops in Windows
+[INFO] Drop event is from internal file explorer.
+
+stdout | composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts > keeps internal explorer paths and routes OS drops in native
+[INFO] Drop event is from internal file explorer.
+
+stdout | composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts > keeps internal explorer paths and routes OS drops in native
+[INFO] Drop event from native OS in Electron.
+
+stdout | composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts > keeps internal explorer paths and routes OS drops in native
+[INFO] Received native file paths from preload bridge: [ [32m'/native/note.txt'[39m ]
+
+stdout | composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts > keeps internal explorer paths and routes OS drops in remote
+[INFO] Drop event is from internal file explorer.
+
+stdout | composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts > keeps internal explorer paths and routes OS drops in remote
+[INFO] Drop event from native OS in browser, using filenames as fallback.
+
+ ✓ composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts (3 tests) 5ms
+
+ Test Files  6 passed (6)
+      Tests  66 passed (66)
+   Start at  11:47:15
+   Duration  17.20s (transform 4.26s, setup 13.38s, collect 816ms, tests 788ms, environment 905ms, prepare 521ms)
+
+# exit 0
