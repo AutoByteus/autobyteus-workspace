@@ -22,6 +22,20 @@ stop_desktop() {
   return 1
 }
 
+# The desktop leaves agents in independent sessions. Only this distribution's
+# vncuser belongs to the session; never use a process name as a kill target.
+end_user_session() {
+  local tasks i
+  tasks=$(pgrep -l -U 1000) || { [[ $? == 1 ]]; return; }
+  printf 'Ending remaining vncuser processes:\n%s\n' "$tasks"
+  pkill -TERM -U 1000 || [[ $? == 1 ]]
+  for ((i=0;i<50;i++)); do
+    pgrep -U 1000 >/dev/null || { [[ $? == 1 ]]; return; }
+    sleep .1
+  done
+  pkill -KILL -U 1000 || [[ $? == 1 ]]
+}
+
 stop_node() {
   local pid file=$root/starter.pid
   if [[ ! -L $root && -f $file && ! -L $file ]] &&
@@ -34,8 +48,10 @@ stop_node() {
       kill -0 "$pid" 2>/dev/null || break
       sleep .1
     done
+    (( i < 1300 )) || return 1
   fi
   stop_desktop
+  end_user_session
 }
 
 # Detach before mounting, including after a quit/reopen in the same WSL mount namespace.
@@ -72,13 +88,35 @@ clear_previous() {
   done
 }
 
+# Only this script creates the implicit mount point. Work on the directory
+# entry itself: no chown, chmod or recursive deletion in a user's home.
+prepare_home_share() {
+  local win=$1 owner first moved
+  if [[ ! -L $shared && -d $shared ]]; then
+    owner=$(stat -c '%u:%a' -- "$shared") || return 1
+    first=$(find -P "$shared" -mindepth 1 -maxdepth 1 -print -quit) || return 1
+    if [[ -z $first ]]; then
+      [[ $owner != 0:755 ]] || return 0
+      if [[ $owner != 0:* ]]; then rmdir -- "$shared" || return 1; fi
+    fi
+  fi
+  if [[ -L $shared || -e $shared ]]; then
+    moved="$shared.moved-$(date -u +%Y%m%dT%H%M%SZ)" || return 1
+    mv -nT -- "$shared" "$moved" || return 1
+    # mv -n can report success when the destination already existed.
+    [[ ! -L $shared && ! -e $shared ]] || return 1
+    /usr/bin/node -e 'console.log(JSON.stringify({share:process.argv[1],movedAside:process.argv[2]}))' "$win" "${moved##*/}" || return 1
+  fi
+  mkdir -m 0755 -- "$shared"
+}
+
 # Only clear_previous detaches the implicit share, from an actual mount record.
 # Its parent is vncuser's: pin the directory as this subshell's cwd, validate
 # that open directory, then keep it pinned until the mount helper returns.
 mount_home_share() (
   local win=$1 target=/proc/$BASHPID/cwd
+  prepare_home_share "$win" || return 1
   [[ ! -L $shared ]] || return 1
-  [[ -d $shared ]] || mkdir -- "$shared" || return 1
   cd -P -- "$shared" || return 1
   [[ $(/bin/pwd -P) == "$shared" && $(stat -c '%u:%a' .) == 0:755 ]] || return 1
   if ! mount --no-canonicalize -t drvfs "$win" "$target" -o rw,uid=1000,gid=1000; then
@@ -135,6 +173,7 @@ fi
 credential=${credential%$'\r'}
 [[ -n $credential ]] || { echo NO_LAUNCH_CREDENTIAL >&2; exit 3; }
 stop_desktop
+end_user_session
 [[ ! -L $root && ! -L /run/autobyteus && ! -L /run/user/1000 ]]
 install -d -m 0700 -o root -g root "$root"
 install -d -m 0700 -o vncuser -g vncuser /run/autobyteus /run/user/1000
@@ -176,7 +215,7 @@ mv -fT -- "$pidfile" "$root/starter.pid"
 export NODE_ENV=production BROWSER=/usr/local/bin/open-vnc-browser-url.sh
 export AUTOBYTEUS_DATA_DIR="$data" AUTOBYTEUS_NODE_DESKTOP_SOCKET=/run/autobyteus/vnc.sock
 export AUTOBYTEUS_DESKTOP_EMBEDDED_NODE AUTOBYTEUS_SERVER_HOST AUTOBYTEUS_SERVER_PORT
-export AUTOBYTEUS_WSL_NETWORKING=$mode
+export AUTOBYTEUS_WSL_NETWORKING=$mode AUTOBYTEUS_SHARED_ROOT_FROM_HOST=1
 if [[ $mode == mirrored ]]; then export AUTOBYTEUS_BIND_HOST=0.0.0.0
 else export AUTOBYTEUS_BIND_HOST=127.0.0.1; fi
 export AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL="$credential"

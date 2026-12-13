@@ -75,6 +75,16 @@ it('launches with argv and the three names only; the secret goes to stdin and ch
   expect(host.command).not.toHaveBeenCalled()
 })
 
+it('logs detached desktop processes from a clean stop without terminating WSL', async () => {
+  const { manager, host, exit } = fixture()
+  await manager.startServer()
+  const report = 'Ending remaining vncuser processes:\n42 ssh-agent\n43 gpg-agent\n44 xiccd'
+  host.asRoot.mockImplementationOnce(async () => { exit(); return report })
+  await manager.stopServer()
+  expect(log.info).toHaveBeenCalledWith(report)
+  expect(host.terminate).not.toHaveBeenCalled()
+})
+
 it('stops a previous healthy instance before even checking the port', async () => {
   get.mockReset().mockResolvedValue(ok)
   const { manager, calls } = fixture()

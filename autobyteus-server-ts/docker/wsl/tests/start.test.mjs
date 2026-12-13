@@ -2,7 +2,7 @@
 // tree and replace every mount, ownership, signal and process-launch operation.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -31,22 +31,47 @@ function setup(t, answer = 'echo nat') {
   const body = source.replaceAll(/(?<![a-zA-Z0-9_])\/(home|mnt|proc|run|tmp|var|usr|opt|etc)(?=\/)/g, dir + '/$1')
     .replace('export PATH=', 'export PATH=/bin:/usr/bin:')
     .replace('mv -fT', 'mv -f')
-    .replace(file('/usr/bin/node') + ' -e', process.execPath + ' -e')
+    .replaceAll(file('/usr/bin/node') + ' -e', process.execPath + ' -e')
+    .replaceAll(/\b(pgrep|pkill)\b/g, 'fixture_$1')
   assert.ok(body.includes(desktop) && body.includes(user))
   const mocks = `#!/bin/bash
 # Record both TERM and liveness probes. A fake process exits on the first probe.
 kill() { echo "signal $*" >> @/events; [[ $1 != -0 ]]; }
+fixture_pgrep() {
+  [[ -e @/daemons ]] || return 1
+  echo "probe $*" >> @/events
+  cat @/daemons
+}
+fixture_pkill() {
+  echo "sweep $*" >> @/events
+  if [[ $1 == -KILL || ! -e @/stubborn ]]; then rm -f @/daemons; fi
+}
+sleep() { echo "wait $*" >> @/events; }
+date() { echo 20261213T172000Z; }
+# macOS has no mv -T. Emulate the no-replace case, including a directory collision.
+mv() {
+  if [[ $1 == -nT ]]; then
+    [[ -e $4 || -L $4 ]] || command mv -- "$3" "$4"
+  else command mv "$@"; fi
+}
 chown() { echo "owner $*" >> @/events; }
 chmod() { echo "mode $*" >> @/events; }
 install() { mkdir -p "\${!#}"; }
 mountpoint() { [[ \${!#} == *'Old Folder' || \${!#} == */Busy || ( -e @/swap && \${!#} == "$shared" ) ]]; }
 umount() { echo "detach $*" >> @/events; [[ $* != *Busy* || $1 == -l ]]; }
 stat() {
-  if [[ $* == '-c %u:%a .' ]]; then
+  if [[ $1 == -c && $2 == %u:%a ]]; then
     if [[ -e @/not-root ]]; then echo 1000:755; else echo 0:755; fi
   elif [[ $1 == -c && $2 == %u && $3 == @/proc/* ]]; then
     cat "$3/uid"
   else command stat "$@"; fi
+}
+rmdir() {
+  if [[ \${!#} == "$shared" ]]; then
+    echo "rmdir $*" >> @/events
+    rm -f @/not-root
+  fi
+  command rmdir "$@"
 }
 mount() {
   echo "mount $*" >> @/events
@@ -98,8 +123,37 @@ function stopFixture(t, nodePid, desktopPid) {
     assert.equal(result.status, 0, result.stderr)
     return read('/events').split('\n').filter(Boolean)
   }
-  return { stop, file, write, proc }
+  return { stop, file, write, proc, run, read }
 }
+
+test('stop sweeps detached user sessions only after starter and desktop exit', t => {
+  const { stop, write } = stopFixture(t, '6', '9')
+  write('/daemons', '42 ssh-agent\n43 gpg-agent\n44 xiccd\n')
+  assert.deepEqual(stop(), [
+    'signal -TERM 6', 'signal -0 6', 'signal -TERM 9', 'signal -0 9',
+    'probe -l -U 1000', 'sweep -TERM -U 1000',
+  ])
+})
+
+test('only residual uid 1000 tasks get KILL after the five-second grace', t => {
+  const { stop, write } = stopFixture(t, '6', '9')
+  write('/daemons', '44 xiccd\n')
+  write('/stubborn', '')
+  const events = stop()
+  assert.equal(events.filter(line => line === 'wait .1').length, 50)
+  assert.equal(events.at(-1), 'sweep -KILL -U 1000')
+})
+
+test('start clears and logs orphan names before mapping folders, never on a short share call', t => {
+  const { run, read, file, write } = setup(t)
+  write('/daemons', '43 gpg-agent\n')
+  assert.equal(run(['--share', 'rw', 'D:\\Tax', file('/mnt/d/Tax')], '').status, 0)
+  assert.doesNotMatch(read('/events'), /sweep/)
+  const result = run()
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /43 gpg-agent/)
+  assert.match(read('/events'), /sweep -TERM -U 1000[\s\S]*mount --no-canonicalize/)
+})
 
 for (const [nodePid, desktopPid] of [['6', '9'], ['192', '23']]) {
   test('stop signals the verified starter ' + nodePid + ' before the desktop ' + desktopPid, t => {
@@ -148,6 +202,8 @@ for (const [command, mode] of [
     const server = read('/starter-env')
     assert.ok(server.includes('AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL=' + marker + '\n'))
     assert.ok(server.includes('AUTOBYTEUS_WSL_NETWORKING=' + mode))
+    assert.ok(server.includes('AUTOBYTEUS_SHARED_ROOT_FROM_HOST=1'))
+    assert.doesNotMatch(read('/desktop-env'), /AUTOBYTEUS_SHARED_ROOT_FROM_HOST/)
     assert.ok(server.includes('AUTOBYTEUS_BIND_HOST=' + (mode === 'mirrored' ? '0.0.0.0' : '127.0.0.1')))
     assert.doesNotMatch(server, /WAYLAND|PULSE_SERVER/)
     assert.equal(read('/home/autobyteus/data/.env'), 'kept')
@@ -200,22 +256,53 @@ test('a same-session rename at mount cannot redirect the implicit share', t => {
   assert.match(read('/events'), /^pinned$/m)
 })
 
-test('links and non-root implicit targets are not mounted or repaired through the user path', t => {
-  const { file, read, write, run, shared } = setup(t)
-  mkdirSync(file('/other'))
-  symlinkSync(file('/other'), shared[3])
-  for (const kind of ['link', 'non-root']) {
-    if (kind === 'non-root') {
-      rmSync(shared[3])
+const moved = 'AutoByteus-Shared.moved-20261213T172000Z'
+
+for (const kind of ['link', 'file', 'non-empty directory']) {
+  test('preserves a planted ' + kind + ' and mounts a new pinned directory', t => {
+    const { file, read, write, run, shared } = setup(t)
+    const saved = file('/home/vncuser/' + moved)
+    write('/target', 'untouched')
+    if (kind === 'link') symlinkSync(file('/target'), shared[3])
+    else if (kind === 'file') writeFileSync(shared[3], 'kept')
+    else {
       mkdirSync(shared[3])
-      write('/not-root', '')
+      writeFileSync(join(shared[3], '.hidden'), 'kept')
     }
     const result = run()
     assert.equal(result.status, 0, result.stderr)
-    assert.equal(JSON.parse(result.stdout).share, shared[2])
-    assert.doesNotMatch(read('/events'), /drvfs|AutoByteus-Shared/)
-    assert.equal(existsSync(shared[3]), true)
+    assert.deepEqual(JSON.parse(result.stdout), { share: shared[2], movedAside: moved })
+    if (kind === 'link') assert.equal(readlinkSync(saved), file('/target'))
+    else assert.equal(readFileSync(kind === 'file' ? saved : join(saved, '.hidden'), 'utf8'), 'kept')
+    assert.equal(read('/target'), 'untouched')
+    assert.match(read('/events'), /mount --no-canonicalize -t drvfs/)
+    assert.equal(run().stdout, '', 'the new root is reused')
+  })
+}
+
+test('replaces an empty user directory and keeps the new root-owned one', t => {
+  const { read, write, run, shared } = setup(t)
+  mkdirSync(shared[3])
+  write('/not-root', '')
+  for (let i = 0; i < 2; i++) {
+    const result = run()
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, '')
   }
+  assert.equal(read('/events').match(/^rmdir /gm)?.length, 1)
+  assert.equal(read('/events').match(/^mount --no-canonicalize/gm)?.length, 2)
+})
+
+test('a move-aside collision overwrites neither entry and does not mount', t => {
+  const { file, read, write, run, shared } = setup(t)
+  writeFileSync(shared[3], 'new')
+  write('/home/vncuser/' + moved, 'old')
+  const result = run()
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(JSON.parse(result.stdout), { share: shared[2], error: 'Mount failed' })
+  assert.equal(readFileSync(shared[3], 'utf8'), 'new')
+  assert.equal(readFileSync(file('/home/vncuser/' + moved), 'utf8'), 'old')
+  assert.doesNotMatch(read('/events'), /drvfs/)
 })
 
 test('only --start holds a launch, independent of the order of shares', t => {

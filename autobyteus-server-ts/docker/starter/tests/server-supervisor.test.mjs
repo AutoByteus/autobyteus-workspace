@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
 import { readFileSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { afterEach, test } from 'node:test'
-import { exitCodeOf } from '../server-process.mjs'
+import { exitCodeOf, portInUse } from '../server-process.mjs'
 import { ServerSupervisor } from '../server-supervisor.mjs'
 import { freePort, makePackage, memoryLog, tempDir } from './fixtures.mjs'
 
@@ -82,6 +83,21 @@ test('a start waits for the server port to be free, then starts anyway after the
   assert.ok(Date.now() - started >= 150, 'waited for the port')
   assert.ok(!log.entries.some((entry) => entry.event === 'server-port-still-in-use'))
   await supervisor.stop()
+})
+
+test('a loopback SYN that never answers releases the probe after one second', async t => {
+  const socket = new EventEmitter()
+  socket.destroy = t.mock.fn()
+  socket.setTimeout = (ms, onTimeout) => {
+    assert.equal(ms, 1000)
+    if (onTimeout) socket.once('timeout', onTimeout)
+  }
+  t.mock.method(net, 'connect', () => socket)
+  const busy = portInUse(42817)
+  assert.equal(socket.listenerCount('timeout'), 1)
+  socket.emit('timeout')
+  assert.equal(await busy, false)
+  assert.equal(socket.destroy.mock.callCount(), 1)
 })
 
 test('exitCodeOf reports a signal as 128 + its number', () => {

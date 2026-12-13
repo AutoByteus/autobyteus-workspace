@@ -150,7 +150,8 @@ export class WindowsServerManager extends BaseServerManager {
   private async stopDistribution(proc: ChildProcess | null) {
     const deadline = Date.now() + this.gracefulShutdownTimeoutMs
     try {
-      await this.services.host.asRoot(['--stop'], this.gracefulShutdownTimeoutMs)
+      const cleanup = await this.services.host.asRoot(['--stop'], this.gracefulShutdownTimeoutMs)
+      if (cleanup) logger.info(cleanup)
       if (!proc) return
       await waitForChildExit(proc, deadline - Date.now())
       if (proc.exitCode !== 0) throw new Error('WSL starter exited with ' + proc.exitCode)
