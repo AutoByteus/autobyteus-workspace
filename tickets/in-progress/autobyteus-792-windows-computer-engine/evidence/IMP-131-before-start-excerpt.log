@@ -1,0 +1,22 @@
+# IMP-131-before-start 2026-12-13T17:01:59Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine f5e0ffba17039183e4581cef7550d8019dca8a0f; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+d=autobyteus-server-ts/docker/wsl
+mkdir -p "$HOME/before/tests"
+git show 9b6d6d5ae3:$d/autobyteus-wsl-start > "$HOME/before/autobyteus-wsl-start"
+cp "$d/tests/start.test.mjs" "$HOME/before/tests/"
+node --test --test-name-pattern='clears and logs|preserves a planted|replaces an empty' "$HOME/before/tests/start.test.mjs"
+not ok 1 - start clears and logs orphan names before mapping folders, never on a short share call
+not ok 2 - preserves a planted link and mounts a new pinned directory
+    +   error: 'Mount failed',
+    error: 'Mount failed'
+not ok 3 - preserves a planted file and mounts a new pinned directory
+    +   error: 'Mount failed',
+    error: 'Mount failed'
+not ok 4 - preserves a planted non-empty directory and mounts a new pinned directory
+not ok 5 - replaces an empty user directory and keeps the new root-owned one
+    + '{"share":"C:\\\\Users\\\\Me\\\\AutoByteus-Shared","error":"Mount failed"}\n'
+    {"share":"C:\\Users\\Me\\AutoByteus-Shared","error":"Mount failed"}
+# pass 0
+# fail 5
+# exit 1
