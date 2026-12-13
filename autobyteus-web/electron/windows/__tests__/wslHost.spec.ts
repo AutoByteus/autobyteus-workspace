@@ -47,7 +47,7 @@ it('isolates every distribution-specific action and re-enters the test profile o
   spawn.mockClear()
   host.hold([], { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:34000', AUTOBYTEUS_SERVER_PORT: '34000' })
   await host.asRoot(['--stop'])
-  expect(command).toHaveBeenLastCalledWith(['-d', target.name, '-u', 'root', '--exec', '/usr/local/bin/autobyteus-wsl-start', '--stop'])
+  expect(command.mock.calls.at(-1)?.[0]).toEqual(['-d', target.name, '-u', 'root', '--exec', '/usr/local/bin/autobyteus-wsl-start', '--stop'])
   expect(spawn.mock.calls[0][1].at(-1)).toBe('--start')
   await host.terminate()
   command.mockResolvedValueOnce('75.50 332.01')

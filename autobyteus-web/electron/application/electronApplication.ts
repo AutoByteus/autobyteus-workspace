@@ -32,7 +32,8 @@ import {
   setNodeAutoUpdate,
 } from '../nodeRegistryStore'
 import { startWindowsNode } from './startWindowsNode'
-import { WindowsIpc, registerComputerAddresses, registerFolderDialogs } from '../windows/windowsIpc'
+import { composeWindowsServices } from './composeWindowsServices'
+import { registerComputerAddresses, registerFolderDialogs } from '../windows/windowsIpc'
 import type { NativeServerManager } from '../server/nativeServerManager'
 import type { WindowsServerManager } from '../server/windowsServerManager'
 import { ServerManagerFactory } from '../server/serverManagerFactory'
@@ -73,7 +74,7 @@ export class ElectronApplication {
   private readonly appUpdateController: AppUpdateController
   private readonly managedUpdates: ManagedUpdateSession | null
   private readonly shellWindowRegistry = new WorkspaceShellWindowRegistry()
-  private readonly windows?: WindowsIpc
+  private readonly windows?: ReturnType<typeof composeWindowsServices>
   private browserRuntime: BrowserRuntime | null = null
   private readonly shutdown = new ApplicationShutdown(() => this.stopResources(), () => logger.close(), process.platform === 'win32' ? 210000 : 30000,
     error => logger.error('Application shutdown incomplete', error))
@@ -84,7 +85,7 @@ export class ElectronApplication {
 
   constructor({ profile }: ElectronApplicationOptions) {
     this.profile = profile
-    if (process.platform === 'win32') this.windows = new WindowsIpc(this.shellWindowRegistry, profile)
+    if (process.platform === 'win32') this.windows = composeWindowsServices(this.shellWindowRegistry, profile)
     this.serverManager = ServerManagerFactory.createServerManager({
       clientEndpoint: profile.clientEndpoint,
       listenerPolicy: 'preserve-backend-default',
@@ -92,7 +93,7 @@ export class ElectronApplication {
       environmentPolicy: profile.name === 'e2e' ? 'isolated-baseline' : 'inherit-caller',
       developmentRendererOrigin: isDev ? new URL(this.getStartUrl()).origin : null,
       releaseVersion: app.getVersion(),
-    }, this.windows)
+    }, this.windows?.services)
     this.serverStatusManager = new ServerStatusManager(this.serverManager)
     this.managedUpdates = composeManagedUpdates({ shutdown: this.shutdown, serverGone: () => this.serverManager.isServerProcessGone(),
       notifyQuit: () => this.shellWindowRegistry.broadcast('app-quitting', undefined), report: error => logger.error('Managed update failed', error) })
@@ -323,7 +324,7 @@ export class ElectronApplication {
     registerComputerAddresses(this.shellWindowRegistry)
     const windows = this.windows
     const manager = windows && this.serverManager as WindowsServerManager
-    if (windows && manager) windows.install({
+    if (windows && manager) windows.ipc.install({
       info: () => manager.info(),
       restartWsl: () => manager.restartWsl(),
       retryStart: () => startWindowsNode(windows.setup, this.serverStatusManager, manager),
@@ -380,7 +381,7 @@ export class ElectronApplication {
         return { success: false, errorCode: 'unavailable' }
       }
     })
-    registerFolderDialogs(this.shellWindowRegistry, this.windows)
+    registerFolderDialogs(this.shellWindowRegistry, this.windows?.services.folders)
   }
 
   private installLifecycleHandlers(): void {

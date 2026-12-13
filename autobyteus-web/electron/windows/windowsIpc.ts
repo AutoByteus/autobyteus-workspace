@@ -2,27 +2,24 @@ import { networkInterfaces } from 'node:os'
 import type { IpcMainInvokeEvent } from 'electron'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
-import { app, dialog, ipcMain, shell as desktopShell } from 'electron'
-import type { FolderDialogResult, WindowsNodeInfo, WindowsSetupAction, WindowsSetupState, WslRestartResult } from '../../shared/windows'
+import { dialog, ipcMain, shell as desktopShell } from 'electron'
+import type { FolderDialogResult, WindowsNodeInfo, WindowsSetupAction, WslRestartResult } from '../../shared/windows'
 import { EMBEDDED_ENTRY_ID } from '../nodeRegistryTypes'
 import type { WorkspaceShellWindowRegistry } from '../shell/workspace-shell-window-registry'
 import { logger } from '../logger'
-import { WindowsSetup } from './windowsSetup'
-import { WindowsSharedFolders } from './windowsSharedFolders'
-import { WslArchive } from './wslArchive'
-import type { ElectronLaunchProfile } from '../launch-profile/electronLaunchProfile'
-import { windowsDistribution } from '../launch-profile/windowsDistribution'
-import { WslHost } from './wslHost'
+import type { WindowsSetup } from './windowsSetup'
+import type { WindowsSharedFolders } from './windowsSharedFolders'
 
-type Registry = Pick<WorkspaceShellWindowRegistry, 'getEntryIdForShell' | 'isOwnedMainFrame' | 'broadcast'>
+export type WindowsRegistry = Pick<WorkspaceShellWindowRegistry, 'getEntryIdForShell' | 'isOwnedMainFrame' | 'broadcast'>
+type DialogFolders = Pick<WindowsSharedFolders, 'mapPickedFolder' | 'pathForOpen'>
 const log = (message: string) => logger.warn(message)
 
-function shell(registry: Registry, event: IpcMainInvokeEvent) {
+function shell(registry: WindowsRegistry, event: IpcMainInvokeEvent) {
   if (!event.senderFrame || !registry.isOwnedMainFrame(event.sender.id, event.senderFrame)) throw new Error('Not an app window')
   return registry.getEntryIdForShell(event.sender.id)
 }
 
-export function registerComputerAddresses(registry: Registry) {
+export function registerComputerAddresses(registry: WindowsRegistry) {
   ipcMain.handle('this-computer:addresses', event => {
     shell(registry, event)
     if (process.platform !== 'win32') return { addresses: null }
@@ -32,12 +29,12 @@ export function registerComputerAddresses(registry: Registry) {
   })
 }
 
-export function registerFolderDialogs(registry: Registry, windows?: WindowsIpc) {
+export function registerFolderDialogs(registry: WindowsRegistry, folders?: DialogFolders) {
   // autobyteus-808 (Shared folders' Open): a folder opens in Finder / Files; anything but an existing folder is refused.
   ipcMain.handle('open-folder', async (event, folderPath: unknown) => {
     try {
-      if (windows && typeof folderPath === 'string' && shell(registry, event) === EMBEDDED_ENTRY_ID) {
-        folderPath = await windows.folders.pathForOpen(folderPath)
+      if (folders && typeof folderPath === 'string' && shell(registry, event) === EMBEDDED_ENTRY_ID) {
+        folderPath = await folders.pathForOpen(folderPath)
       }
       if (typeof folderPath !== 'string' || !path.isAbsolute(folderPath) || !(await fs.stat(folderPath)).isDirectory()) {
         return { success: false, error: 'Not a folder' }
@@ -50,38 +47,31 @@ export function registerFolderDialogs(registry: Registry, windows?: WindowsIpc) 
   })
   ipcMain.handle('show-folder-dialog', async event => {
     try {
-      return await folderDialog(windows && shell(registry, event) === EMBEDDED_ENTRY_ID
-        ? windows : undefined)
+      return await folderDialog(folders && shell(registry, event) === EMBEDDED_ENTRY_ID
+        ? folders : undefined)
     } catch (error) {
       return { canceled: true, path: null, error: error instanceof Error ? error.message : String(error) }
     }
   })
 }
 
-async function folderDialog(windows?: WindowsIpc): Promise<FolderDialogResult> {
+async function folderDialog(folders?: DialogFolders): Promise<FolderDialogResult> {
   const result = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
   if (result.canceled || !result.filePaths.length) return { canceled: true, path: null }
   const windowsPath = result.filePaths[0]
-  if (!windows) return { canceled: false, path: windowsPath }
-  const path = await windows.folders.mapPickedFolder(windowsPath)
+  if (!folders) return { canceled: false, path: windowsPath }
+  const path = await folders.mapPickedFolder(windowsPath)
   return path ? { canceled: false, path } : { canceled: true, path: null, refused: 'NOT_SHARED', windowsPath }
 }
 
 export class WindowsIpc {
-  readonly host: WslHost
-  readonly folders: WindowsSharedFolders
-  readonly setup: WindowsSetup
   private changing = false
 
-  constructor(private readonly windows: Registry, profile: ElectronLaunchProfile) {
-    const target = windowsDistribution(profile)
-    this.host = new WslHost(target)
-    this.folders = new WindowsSharedFolders(app.getPath('userData'), {
-      profile: app.getPath('home'), testRoot: target.root, roaming: app.getPath('appData'), local: process.env.LOCALAPPDATA!,
-    }, this.host, log)
-    this.setup = new WindowsSetup(this.host, new WslArchive(app.getVersion()),
-      (state: WindowsSetupState) => windows.broadcast('windows-setup:state', state), log)
-  }
+  constructor(
+    private readonly registry: WindowsRegistry,
+    private readonly setup: WindowsSetup,
+    private readonly folders: WindowsSharedFolders,
+  ) {}
 
   busy() { return this.changing }
 
@@ -96,7 +86,7 @@ export class WindowsIpc {
   install(actions: { info(): Promise<WindowsNodeInfo>; restartWsl(): Promise<WslRestartResult>; retryStart(): Promise<void> }) {
     const handle = (name: string, listener: (arg: any) => unknown, embeddedOnly = true) => {
       ipcMain.handle(name, (event, arg) => {
-        if (shell(this.windows, event) !== EMBEDDED_ENTRY_ID && embeddedOnly) throw new Error('Not the embedded window')
+        if (shell(this.registry, event) !== EMBEDDED_ENTRY_ID && embeddedOnly) throw new Error('Not the embedded window')
         return listener(arg)
       })
     }
