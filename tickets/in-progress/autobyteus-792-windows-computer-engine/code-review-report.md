@@ -14,15 +14,21 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-001…ARCH-REV-006
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md` at `b84306d694`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-005
+- Relevant Implementation Revision IDs: IR-005, IR-006
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: IR-005, "ready for independent source review, Large / High confirmed"
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review` (round 2). Round 1 was a `Full Review`.
+- Review Scope Evidence (round >1): IR-006 diff `9cb6fbe4bf..2be8978256`, excluding tickets: 17 files, +314/−95. Every change is in the files of CR-1…CR-5:
+  - the start script and its tests;
+  - the devkit lookup;
+  - `windowsIpc.ts`, plus the new composition file `composeWindowsServices.ts` and its spec;
+  - `wslHost.hold`;
+  - the refusal component's move and its five imports.
+  No data contract, spine or shared interface changed. The unaffected checks carry from CRR-001.
+- Trigger: IR-006, the Local Fix after CRR-001 (round 1 was IR-005)
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - Reviewed commit: source through `58b215dd36` (branch `codex/autobyteus-792-windows-computer-engine`, HEAD `b84306d694`), against the integrated base `origin/personal` `0c5c22e231` (merge-base `0c5c22e231`). `git diff 0c5c22e231 58b215dd36 -- ':!tickets'`: 143 files, +4227/−1302. Read with `git show <commit>:<path>`.
 
 ## Routing Classification Review
@@ -103,7 +109,7 @@
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each use case's changed path | 1 | Fail | All UCs trace as designed (table above), except REQ-B3's wall at a same-session restart (CR-1) | CR-1 |
+| Runtime correctness of each use case's changed path | 1 | Pass (CRR-002) | All UCs trace as designed. REQ-B3's wall now holds at a same-session restart (CR-1 resolved) | — |
 | Implementation matches approved behavior-defining supplemental artifacts | 1 | Pass | B.12 texts and screens; C-W5 messages; the setup failure codes | — |
 | Data contract followed | 2 | Pass | C-W1 is parsed strictly (`wslArchive.ts:23-34`): version, format, part names, sizes, sum, per-part and joined SHA-256. C-W2 is `{ folders: [{ windowsPath, writable }] }`, validated on read, written by temp file and rename. C-W3 round-trips are checked (`windowsPaths.ts:24-30`). The C-W5 types are in `shared/windows.ts`. `NodeNetwork.wslNetworking` is added in core and the web | — |
 | Persisted-data transition decision followed | 2 | Pass | C-W2 is new with no migration; native Windows data is untouched (`reset-server-data` refuses; `AppDataService` moved to `NativeServerManager`) | — |
@@ -118,18 +124,18 @@
 | No unjustified duplication | 4 | Pass | `node-starter.mjs` is the old `starter.mjs` moved, with one parameter added (diff checked) | — |
 | Empty indirection | 4 | Pass | `startWindowsNode` sequences setup → start → state; it is not a forwarder | — |
 | Authoritative Boundary Rule | 4 | Pass | No caller reaches both a boundary and its internal | — |
-| Dependency graph check | 5 | Fail | IMP-60 (`pnpm check:module-cycles --ticket` and integrated): no new reciprocal pairs. Disposition of its review flags: the `components/windowsSetup` edges are CR-4. In the `electron/windows` group, `application → windows`, `server → windows` (type) and `windows → launch-profile / electron (logger, nodeRegistryTypes)` follow the B.10 directions and add no two-way ownership. The forbidden `electron/windows → electron/server` edge is absent. The edges windowsIpc → wslHost / wslArchive / windowsDistribution are not in B.10 (CR-3) | CR-3 |
-| Visible dependencies | 5 | Fail | Folded into CR-3: the Windows owners are built inside `WindowsIpc`, not at the composition root | CR-3 |
-| Interface / command boundary clarity | 6 | Fail | CR-5 | CR-5 |
+| Dependency graph check | 5 | Pass (CRR-002; CR-3 resolved, IMP-73) | Round 1: IMP-60 (`pnpm check:module-cycles --ticket` and integrated): no new reciprocal pairs. Disposition of its review flags: the `components/windowsSetup` edges are CR-4. In the `electron/windows` group, `application → windows`, `server → windows` (type) and `windows → launch-profile / electron (logger, nodeRegistryTypes)` follow the B.10 directions and add no two-way ownership. The forbidden `electron/windows → electron/server` edge is absent. The edges windowsIpc → wslHost / wslArchive / windowsDistribution are not in B.10 (CR-3) | CR-3 |
+| Visible dependencies | 5 | Pass (CRR-002) | `composeWindowsServices` builds the Windows owners and passes them in (CR-3 resolved) | — |
+| Interface / command boundary clarity | 6 | Pass (CRR-002) | `--start` is explicit (CR-5 resolved) | — |
 | Separation of concerns and file responsibility | 7 | Pass | Each new file has one owner (B.9); no changed file over 500 | — |
-| File placement | 7 | Fail (Low) | CR-4 | CR-4 |
+| File placement | 7 | Pass (CRR-002) | moved to `components/folderPicker/` (CR-4 resolved) | — |
 | Flat-vs-over-split layout | 7 | Pass | `electron/windows/` as designed | — |
 | Naming quality | 8 | Pass | "Your AutoByteus", `sharesThisComputersFiles`, `isWindowsOwnWindow` are used with one meaning | — |
 | Patch-on-patch complexity | 9 | Pass | — | — |
 | Test scenarios and assertions | 11 | Pass | Scripted `wsl.exe` and start-script tests; DS-B3 failure orders (`windowsSharedFoldersStore.spec.ts`); the starter credential and release tests. CR-1 and CR-3 each name the test they need | — |
 | Fixtures and helpers | 11 | Pass | `windowsOperationFixture.ts` is shared | — |
 | No stale tests | 11 | Pass | `npm-before.spec.ts` removed with its code | — |
-| API/E2E readiness | 11 | Pass after CR-1 | The real-PC ACs depend on REQ-B3 holding | — |
+| API/E2E readiness | 11 | Pass (CRR-002) | The real-PC ACs depend on REQ-B3 holding | — |
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -156,7 +162,7 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | The Windows native start, IPC stop, `taskkill`, `getServerRoot`, `prepare-server.mjs` and `npm-before` are removed |
 | No legacy old-behavior retention in changed scope | Pass | — |
-| Dead code removed in the touched files and modules | Fail | CR-2 (devkit) |
+| Dead code removed in the touched files and modules | Pass (CRR-002) | CR-2 resolved |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
@@ -185,21 +191,54 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-1 (High) |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved) |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
-| 5 | `Dependency Graph And Direction` | 8 | CR-3 (Medium) |
-| 6 | `API / Interface / Query / Command Clarity` | 8 | CR-5 (Medium) |
-| 7 | `Separation Of Concerns And File Placement` | 9.5 | CR-4 (Low) |
+| 5 | `Dependency Graph And Direction` | 10 | — (CR-3 resolved) |
+| 6 | `API / Interface / Query / Command Clarity` | 10 | — (CR-5 resolved) |
+| 7 | `Separation Of Concerns And File Placement` | 10 | — (CR-4 resolved) |
 | 8 | `Naming Quality And Local Readability` | 10 | — |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | — |
-| 10 | `Cleanup Completeness` | 8 | CR-2 (Medium) |
+| 10 | `Cleanup Completeness` | 10 | — (CR-2 resolved) |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-- Overall: **9.1 / 10**. Fail: categories 1, 5, 6 and 10 are below the 9.2 bar.
+- Overall: **10 / 10** (CRR-002). Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-002 status: **all five findings are resolved and verified at `2be8978256`.** The CRR-001 text below is kept for history; the resolution evidence is under "Round 2 resolution".
+
+### Round 2 resolution (CRR-002)
+
+**CR-1 resolved.** `mount_home_share` (`autobyteus-wsl-start:78-92`) is a subshell that pins the directory as its working directory:
+- it refuses a link (l.80) and makes the folder with a plain `mkdir` as root (l.81), with umask 022, so it is mode 0755;
+- it runs `cd -P` (l.82), then checks the pinned directory's physical path and that it is `0:755` (l.83);
+- it mounts with `mount --no-canonicalize … /proc/$BASHPID/cwd` (l.84), so the target is the pinned inode, not a name;
+- it reports a moved directory as a failed share (l.91).
+
+Why a `vncuser` program can no longer redirect the mount:
+- A link in place at the `cd` gives a different physical path, so the share is refused.
+- A rename after the check moves the mount only within `vncuser`'s own home. It is the same folder with the same access, and it is reported as missing.
+- Moving the directory to another parent would need write permission on the root-owned directory itself, which `vncuser` does not have.
+
+`install -d` is no longer used for this share, and `remove_empty` no longer touches it. Tests: `start.test.mjs:139-169, 184` (rename at mount, link and non-root targets, failed mount); IMP-75 has 12 passing tests. One part can only be checked on the real PC (residual below): whether WSL's `mount.drvfs` helper passes the `/proc/<pid>/cwd` target through unresolved.
+
+**CR-2 resolved.** In `autobyteus-installation.ts`, the win32 branch of `standardAutoByteusInstallLocations` and its `environment` parameter are gone, and so is `WINDOWS_EXECUTABLE_NAME`. The texts at l.8 and in `fromFolder`'s error no longer name a Windows install folder. The test was updated.
+
+**CR-3 resolved.**
+- `electron/application/composeWindowsServices.ts` builds `WslHost`, `WindowsSharedFolders`, `WindowsSetup`, `WslArchive` and `WindowsIpc`.
+- `WindowsIpc` now receives `setup` and `folders` (`windowsIpc.ts` constructor) and imports them as types only.
+- The server manager gets `{ host, folders, busy }` (`electronApplication.ts`: `this.windows?.services`).
+- `registerFolderDialogs` takes only `mapPickedFolder` and `pathForOpen`.
+- IMP-73: no new pairs. The flagged edges follow B.10: composition → windows, server → windows (type only), windows → launch-profile (type only).
+- New `windowsIpc.spec.ts` covers the START_FAILED routing, the guards for other windows and foreign frames, the picker mapping and NOT_SHARED, Open, and the in-flight guard.
+
+**CR-4 resolved.** The component moved unchanged to `components/folderPicker/WindowsFolderRefusal.vue`, and all five picker imports were updated (IMP-73 l.42-46).
+
+**CR-5 resolved.** `WslHost.hold` passes `--start` (`wslHost.ts:57`). The script's short `--share` accepts only `/mnt/[a-z]/*` (l.122-125). `--start` alone reads the credential (l.126). The test at `start.test.mjs:171` shows that the order of the shares no longer matters.
+
+### Round 1 findings (CRR-001)
 
 ### CR-1 — High — category 1 — a program of the node's user can redirect root's AutoByteus-Shared mount (REQ-B3, AC-B3; S-2, C-1)
 
@@ -285,38 +324,26 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
-- `Local Fix` (implementation-owned) for CR-1…CR-5. Each is bounded to the files named. No requirement or design change is needed: CR-1 keeps the design's mount location and only changes how root mounts there.
+- CRR-002: Pass, so no classification applies. CRR-001 classified all five findings as a `Local Fix` (implementation-owned); IR-006 fixed them. Each is bounded to the files named. No requirement or design change is needed: CR-1 keeps the design's mount location and only changes how root mounts there.
 
 ## Recommended Recipient
 
-- Implementation engineer (`/implementation_engineer`, the Local Fix rule). After the fixes, the work comes back for source review, then API/E2E.
+- CRR-002: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
-- The real-PC checks (AC-B1…B15) are not yet run. AC-B3 should include a test-owned planted-link check after CR-1.
+- The real-PC checks (AC-B1…B15) are not yet run. AC-B3 should confirm that the AutoByteus-Shared mount lands on its pinned directory through WSL's `mount.drvfs` helper with a `/proc/<pid>/cwd` target. If feasible, it should also check a test-owned link planted before a Restart (see Latest Authoritative Result).
 - UC-B6's computers need autobyteus-800's `linux-x64` engine. Until it is published, the card shows "not available" (DS-B10, step 3).
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail**
+- Review Decision: **Pass** (CRR-002, round 2, Targeted Delta Review)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass` (AR-019 confirmed and applied to the AutoByteus-Shared mount point)
-- Score: overall 9.1 / 10. Categories below 10:
-  - category 1 = 7 (CR-1);
-  - category 5 = 8 (CR-3);
-  - category 6 = 8 (CR-5);
-  - category 7 = 9.5 (CR-4);
-  - category 10 = 8 (CR-2).
+- Material-Premise Gate: `Pass`. AR-019 is confirmed and is now applied to the AutoByteus-Shared mount point.
+- Score: overall 10 / 10; every category 10. CR-1…CR-5 are resolved.
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
+- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
 - Notes:
-  - Everything else traces as designed:
-    - DS-B3's narrow-first / widen-last order with every undo;
-    - the credential on stdin, never in WSLENV or another environment;
-    - the starter's release version;
-    - the `nat` / `mirrored` panels;
-    - the Unix-socket screen;
-    - the uninstaller's Keep / Remove;
-    - Mac and Linux unchanged.
-  - The rejected candidates C-2 and C-7…C-12 are recorded above with their reasons.
+  - For AC-B3 on the real PC, show that the AutoByteus-Shared mount lands on its pinned directory (`findmnt /home/vncuser/AutoByteus-Shared`). If feasible in the test-owned `e2e` distribution, also show that a link planted at that path by `vncuser` before a Restart is not followed. This confirms WSL's `mount.drvfs` helper with a `/proc/<pid>/cwd` target.
+  - Round 1 (CRR-001) failed at 9.1 on CR-1…CR-5.

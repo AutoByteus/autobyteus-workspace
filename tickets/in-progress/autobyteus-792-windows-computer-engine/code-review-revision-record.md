@@ -7,6 +7,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-005 (Part B) | N/A | Fail, 9.1/10 | CR-1, CR-2, CR-3, CR-4, CR-5 |
+| CRR-002 | `code-review-report.md` | Implementation Review, round 2 / IR-006 Local Fix | Fail, 9.1/10 | Pass, 10/10 | CR-1…CR-5 resolved |
 
 ## Revision Entries
 
@@ -44,3 +45,36 @@ None.
 - Material score or classification changes: Local Fix (implementation-owned) for all five.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the real-PC ACs are not yet run; UC-B6 waits for 800's `linux-x64` engine.
+
+### CRR-002 — IR-006 fixes verified: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`. Diff `9cb6fbe4bf..2be8978256`, excluding tickets: 17 files, all within the files of CR-1…CR-5. No data contract, spine or shared interface changed.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` at `445583e7bc` (IR-006)
+- Relevant solution revision IDs: SR-011…SR-019
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, 9.1/10 (CRR-001)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: all five findings are fixed and verified in the code at `2be8978256`.
+- Supported product scenario / material-premise basis changes: none. AR-019 now covers the AutoByteus-Shared mount point.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-1 | Open (High) | Resolved | IR-006, `b1824c9554`, `497adf32e7`, `3909dd18bd` | `autobyteus-wsl-start:78-92`: the directory is pinned as the working directory, checked for its physical path and `0:755`, and mounted with `--no-canonicalize` through `/proc/$BASHPID/cwd`; a moved directory is reported as a failed share. Tests at `start.test.mjs:139-169, 184`; IMP-75 has 12 passing tests |
+| CR-2 | Open (Medium) | Resolved | `64570e351e` | The win32 lookup, `WINDOWS_EXECUTABLE_NAME` and the stale texts are removed; the test is updated |
+| CR-3 | Open (Medium) | Resolved | `84d9006efe` | `composeWindowsServices.ts` builds the owners; `WindowsIpc` imports them as types only; `windowsIpc.spec.ts` covers its handlers; IMP-73 shows no new pairs |
+| CR-4 | Open (Low) | Resolved | `ffad281784` | Moved to `components/folderPicker/`; five imports updated |
+| CR-5 | Open (Medium) | Resolved | `b1824c9554` | `hold` passes `--start`; the short `--share` accepts `/mnt/[a-z]/*` only; test at `start.test.mjs:171` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: from 9.1 (Fail) to 10 (Pass)
+- Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - AC-B3 on the real PC should confirm that the mount lands on the pinned directory through WSL's `mount.drvfs` helper.
+  - UC-B6 waits for 800's `linux-x64` engine.
