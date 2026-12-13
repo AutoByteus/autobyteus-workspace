@@ -99,3 +99,20 @@ Canonical report: `design-review-report.md` (this folder).
   - in the design: the basis line, the Paths and Review Response rows for UC-013, the beta notes and the Visual State reason line.
   - Fix: reference the Words-table states instead of quoting them; reword REQ-002 and REQ-014 / AC-015.
 - Final for round 4: **Fail**, `Requirement Gap`, overall 9.8, category 1 = 8 (AR-004).
+
+## ARCH-REV-005
+
+- Date: 2026-12-13
+- Round: 5
+- Trigger: SR-007c (`a4f9b0ee7e`, `695ccac270`), answering ARCH-REV-004 AR-004.
+- Prior decision: Fail (`Requirement Gap`), ARCH-REV-004.
+- Decision: **`Pass`**.
+- Score: overall 10; all categories 10.
+- Prior-finding resolution, AR-004: resolved.
+  - REQ-002: the reason is in Details, owner only.
+  - REQ-014 / AC-015: no "You have".
+  - Every listed UC, REQ, AC and UI row, and the design lines, refer to Words-table states. A search finds no replaced text outside the Decisions history.
+- Suggestions taken: `isEmbeddedWindow`; `updateAvailable` derived from `availableVersionOf`; equality only on the card.
+- Residual:
+  - DEC-008, DEC-010 and DEC-011 quote replaced texts as history (suggest a "superseded by SR-007b" note on DEC-011);
+  - the line-13 baseline metadata says SR-001.
