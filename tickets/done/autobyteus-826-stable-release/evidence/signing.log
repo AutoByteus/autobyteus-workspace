@@ -1,0 +1,41 @@
+Pre-tag independent readiness
+13:00  up  5:48, 8 users, load averages: 48.17 41.68 36.63
+node scripts/desktop-package/check-release-trust.mjs
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16-beta.11',
+  sha: '147b717d2adc850e9f62fb85b885d5b4480469fc',
+  runId: 49095631383,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}
+Release helper opening lines (no witness in helper output)
+15:21  up  8:09, 8 users, load averages: 29.52 29.45 27.08
+bash scripts/desktop-release.sh release 1.5.16 --release-notes /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-826-stable-release/tickets/done/autobyteus-826-stable-release/release-notes.md --branch finalize/autobyteus-826-stable-release --no-push
+Updating autobyteus-web/package.json: 1.5.16-beta.11 -> 1.5.16
+Synced curated release notes to .github/release-notes/release-notes.md
+
+Independent readiness from canonical path on tagged commit
+15:21  up  8:10, 8 users, load averages: 32.36 29.80 27.30
+node scripts/desktop-package/check-release-trust.mjs
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16-beta.11',
+  sha: '147b717d2adc850e9f62fb85b885d5b4480469fc',
+  runId: 49095631383,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}
+15:50  up  8:38, 8 users, load averages: 8.42 12.52 16.23
+env DESKTOP_RELEASE_WITNESS_RUN_ID=49120892109 node scripts/desktop-package/check-release-trust.mjs
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16',
+  sha: '6bcf695aef5c2e70ac155325e87befad20a303ac',
+  runId: 49120892109,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}

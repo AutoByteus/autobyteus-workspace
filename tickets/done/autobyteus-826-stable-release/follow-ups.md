@@ -1,0 +1,5 @@
+# Follow-ups — autobyteus-826
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why outside this ticket | Urgent | Suggested Task | Sent |
+|---|---|---|---|---|---|---|---|
+| FU-001 | Delivery, release-deployment-report.md | The release helper's automatic desktop signing readiness invocation did not emit its witness when run in an aliased checkout. Check CLI entry detection for path aliases and fail closed on missing proof. | evidence/signing.log. The script calls the trust checker before bumping; the helper output went straight to version sync. The independent pre-tag signing checks on the same product and a post-tag check did produce the expected witness. No missing trust evidence for this release. | Existing release tooling; release request does not change code. | Yes — defense in depth on a signing gate | Verify automatic invocation across canonical and aliased checkout paths. Add regression coverage and require an explicit successful result before tagging. | /project_task_manager, 2026-12-13 (urgent, sent at once) |
