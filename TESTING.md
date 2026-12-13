@@ -70,7 +70,7 @@ decides them:
 | `web-electron` | `pnpm -C autobyteus-web test:electron` |
 | `web-phone-case` | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<ids> --output-dir=<fresh>` |
 | `web-probe` | `node <file>` |
-| `web-linux-install` | `go test ./...` in `autobyteus-web/linux-install` |
+| `web-linux-install` | `go test ./...` in `autobyteus-web/linux-install`, on Linux (some packages build only there) |
 | `web-nuxt` | `pnpm -C autobyteus-web test:nuxt <file> --run --maxWorkers=2` |
 | `harness:<name>` | `pnpm test:<name>` |
 | `scripts-python` | `python3 -m unittest <file>` |
