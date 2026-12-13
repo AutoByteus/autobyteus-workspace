@@ -2,6 +2,27 @@
 
 ## Review Round Meta
 
+### Round 3 — API/E2E Failure-Origin Review (CRR-003)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round; the scorecard below is the CRR-002 implementation result, now reopened by CR-6 and CR-7.
+- Current Code Review Revision ID: `CRR-003`. Review Scope: `N/A` (failure-origin round).
+- Trigger: API-REV-004, Fail, from `/api_e2e_engineer`. The run reviewed CRR-002 and IR-006 through `2be8978256`. Its run input was `ae327b1f13`, its evidence commit `a323baa5cc`, and its final report basis `f321e870a7`, after the design correction `9e3edd79c7`. Source is unchanged since `2be8978256`: `git diff 2be8978256 HEAD -- ':!tickets'` touches only tests, `TESTING.md` and `.gitleaks.toml`.
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`, Preliminary Classification l.400-401
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`. Relevant API/E2E Revision IDs: API-REV-004.
+- Failing Case IDs:
+  - **F-792-B1** (AC-B1, AC-B12; REQ-B2): the archive download on a real Windows PC with WSL;
+  - **F-792-B11** (AC-B11, the release build gate): the desktop signing witness, test (f) "repository drift".
+- Exact Failing Commands / Execution Mode:
+  - B1: setup Start and Try again in the LIMITED, medium-integrity e2e copy on D:, built from Windows CI 16675164082, with the DEC-022 loopback release URL. Repro: `node B-PC-repro.mjs`, run against the unmodified `wslArchive.js` taken from the Windows `app.asar`, on win32 x64 (Node v24.13.0) and on darwin arm64.
+  - B11: Desktop build_only 49112241661, the Linux x64 and arm64 jobs (83/84). Local: `node --test scripts/desktop-package/desktop-signing-witness.test.mjs` passes 33/33 at `0c5c22e231` and 32/33 at `ae327b1f13`.
+- Failure Evidence Paths (under `evidence/`):
+  - B1: `B-PC-start.log`, `B-PC-failure.png`, `B-PC-repro.log`, `B-PC-repro.mjs`, `B-PC-stage.log`, `B-PC-cleanup.log`;
+  - B11: `B-CI-linux.log`, `B-CI-repro.log`, `B-CI-local-check.log`, `B-CI-jobs.log`.
+- Design read for this round: `design-spec.md` B.5:220 as corrected at `9e3edd79c7`.
+
+### Rounds 1–2 — Implementation Review
+
 - Review Entry Point: `Implementation Review`
 - Requirements Doc Reviewed As Context: `requirements-doc.md` Part B (UC-B1…UC-B12, REQ-B1…REQ-B14, AC-B1…AC-B15, Scope Guardrail, DEC-001…DEC-021)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (W-*, P-* facts cited by the design; read where the design cites them)
@@ -207,6 +228,52 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 
 ## Findings
 
+CRR-003 status: **two new findings, CR-6 (High, category 1) and CR-7 (Medium, category 1), both implementation-owned.** They come from the API-REV-004 failures. CR-1…CR-5 stay resolved. The CRR-002 score of 10 no longer stands for category 1; the next implementation review rescores it.
+
+### Round 3 failure origin (CRR-003)
+
+#### CR-6 — High — category 1 — the archive download opens its file in append mode, which Windows will not truncate (F-792-B1; UC-B1, REQ-B2, AC-B1, AC-B12)
+
+- **Scenario basis.** UC-B1, the first start on a supported Windows PC. Setup downloads the WSL archive's parts into the download folder (DS-B1). The trigger is real: a user presses Start in the packaged app, and the API/E2E run did exactly that.
+- **Origin: implementation defect, plus an earlier review gap.**
+  - `WslArchive.fetch` (`autobyteus-web/electron/windows/wslArchive.ts:62`) opens the joined file with `open(file, 'a+')`. It then truncates through that handle at three points: `:72` (before each part it downloads), `:91` (the rollback after a failed part) and `:96` (the final length).
+  - On Windows, a handle opened in append mode does not allow `ftruncate`. `B-PC-repro.log` isolates this on the shipped module (SHA-256 `bd422fda…`):
+    - the control `a+` with `truncate(0)` gives `EPERM ftruncate errno -4048`, while `r+` with `truncate(0)` succeeds;
+    - all three scenarios fail with no part requested: fresh and partial at `:72`, and complete at `:96`.
+  - The same harness passes 3/3 on macOS. The real app shows the same error at 0 of 2,433,231,506 bytes on both Start and Try again (`B-PC-start.log`). No resume can ever succeed, so UC-B1 cannot complete on any Windows PC.
+- **A second, latent problem from the same mode.** In append mode, `handle.writeFile(value)` (`:84`) always writes at the end of the file. Today that is correct only because `:72` first cuts the file to `offset`. Once the handle allows truncation, every write must still land at `offset + written`. The fix must not rely on append semantics.
+- **Review gap.** This was detectable in source review. The module runs only on Windows, and its single test (`windowsStorage.spec.ts:28`) runs only on macOS and Linux hosts; no CI job runs the Electron unit tests on Windows. CRR-001 accepted that test as runtime evidence for a Windows-only file path without checking the open mode against Windows semantics. It should have flagged an append-mode handle combined with `truncate`. The CRR-001 and CRR-002 category 1 scores did not account for this.
+- **Required action (Local Fix):**
+  - Open the file without append mode: `r+`, creating the file first when it is missing. Do not use `w+` on an existing file, because that would discard verified parts.
+  - Write each chunk at an explicit position, `offset + written`.
+  - Keep the three truncations (`:72`, `:91`, `:96`) and the existing resume rules: only whole verified parts resume, and the joined hash is checked before import.
+  - Extend `windowsStorage.spec.ts` with a case that fails without positional writes. For example, leave stale bytes after a part that does not match, and assert that the result has no duplicated or stale bytes.
+  - Record a Windows run of the fixed module, through the `B-PC-repro.mjs` harness or the spec, if the implementation can reach the test PC. Otherwise the next API/E2E round's recheck of F-792-B1 is the Windows proof.
+
+#### CR-7 — Medium — category 1 — the workflow change does not append its reviewed signing-code version (F-792-B11; AC-B11; B.5:220 at `9e3edd79c7`)
+
+- **Contract basis.** `scripts/desktop-package/check-release-trust.mjs:17-20` says: "A change to any of these files appends its reviewed version here, in the same change; the last entry is the code a tag must carry." `.github/workflows/release-desktop.yml` is one of the five pinned files.
+  - 792 changes it in `91b14ac990`. The digest is `8eea9e62…` at base `0c5c22e231` and `d518d01c…` at `2be8978256` and HEAD.
+  - The last entry is still `7ad305aeb0` (`:28-29`).
+  - The witness test (f) and the Linux build gate therefore refuse, correctly (`B-CI-local-check.log`, `B-CI-repro.log`). The guard is valid and must not be weakened.
+- **Origin: implementation omission, plus a design omission now corrected and an earlier review gap.**
+  - The design did not name the entry until `9e3edd79c7`.
+  - The rule is stated in the repository file, and the workflow was in the reviewed diff. CRR-001 should have caught the missing entry. Because the `TESTING.md` rule requiring this local check (`29c4a1db2d`) came later, the local witness test was not part of the handoff's checks at the time.
+- **Workflow review, done here so the entry can be recorded (as 721's entry was).** `git diff 0c5c22e231 HEAD -- .github/workflows/release-desktop.yml` has four hunks:
+  - **l.610-631:** the new `build-wsl` job (needs `prepare-release`, `ubuntu-latest`). It has no `environment:`, no `secrets.*`, no `vars.*` and no job `permissions:`. It runs `scripts/release/build-wsl-archive.sh`, which uses no token, `gh`, `curl` or signing, and uploads the artifact `wsl-x64`.
+  - **l.740:** `publish-release` gains `needs: build-wsl`.
+  - **l.826-827 and l.847-848:** publish-release's two file lists gain `release-artifacts/wsl-x64/autobyteus-wsl-*-x64.json` and `…tar.gz.*`.
+  - **Unchanged:** the triggers (`on:`, l.3), the workflow permissions (`contents: write`, l.24), and `sign-linux-desktop` (l.676-700): its `if`, `needs`, its `environment: desktop-release-signing`, and its steps.
+  - The signer downloads only `pattern: linux-*`, so the `wsl-x64` artifact never reaches it.
+  - The tag-time asset check (`check-release-trust.mjs:72-74`) matches required assets by name, so the extra WSL assets do not affect it.
+  - **Confirmed:** the WSL job has no signing environment or secrets, and the triggers, permissions, signer job, its environment and its steps are unchanged.
+- **Required action (Local Fix, under the corrected B.5):**
+  - Append one entry to `reviewedSigningCode`, keeping the five-file shape of `7ad305aeb0` and changing only `[workflow]` to `d518d01c2975e5aacd29a917b5efee6fd7455bdcf8edf8f3ada74160475a2576`.
+  - Give it `reviewedAt: '2be8978256'`, the reviewed source commit carrying that digest, and a comment like 721's. It should cite this review, CRR-003: the WSL archive job (no signing environment or secrets) and publish-release's WSL assets; triggers, permissions, the signer job, its environment and steps unchanged.
+  - Do not edit existing entries, `signerFiles` or the witness test.
+  - If the workflow changes again before tagging, that version needs its own review and entry.
+  - Run `node --test scripts/desktop-package/desktop-signing-witness.test.mjs` locally before CI (`TESTING.md`, `29c4a1db2d`); it must pass 33/33.
+
 CRR-002 status: **all five findings are resolved and verified at `2be8978256`.** The CRR-001 text below is kept for history; the resolution evidence is under "Round 2 resolution".
 
 ### Round 2 resolution (CRR-002)
@@ -320,30 +387,41 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-003 added no follow-ups; both failures are in this ticket's scope (AC-B1, AC-B11).
 - Follow-ups this review added: None. FU-792-07, the same-user `/proc/<pid>/environ` and control-socket residual, is unchanged.
 
 ## Classification
 
+- **CRR-003 (failure-origin):** both are a `Local Fix`, owned by implementation.
+  - **CR-6 / F-792-B1:** an implementation defect, plus an earlier review gap. It is bounded to `wslArchive.ts` and its spec, and approved behavior does not change.
+  - **CR-7 / F-792-B11:** an implementation omission. The design is already corrected (`9e3edd79c7`) and the workflow review is done above, so no further design work is needed. The fix is a single entry in `check-release-trust.mjs`.
+  - Task size `Large` and architectural risk `High` are unchanged.
+  - After the fix: implementation review (a targeted delta on CR-6 and CR-7), then API/E2E rechecks F-792-B1 and F-792-B11 first.
 - CRR-002: Pass, so no classification applies. CRR-001 classified all five findings as a `Local Fix` (implementation-owned); IR-006 fixed them. Each is bounded to the files named. No requirement or design change is needed: CR-1 keeps the design's mount location and only changes how root mounts there.
 
 ## Recommended Recipient
 
+- CRR-003: `/implementation_engineer`.
 - CRR-002: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
+- CRR-003: no Mac or Linux test can show Windows file semantics. Until a Windows run of the fixed `wslArchive` exists, F-792-B1's recheck on the PC is the proof. The guest was never imported, so AC-B3's mount confirmation (below) is still open.
 - The real-PC checks (AC-B1…B15) are not yet run. AC-B3 should confirm that the AutoByteus-Shared mount lands on its pinned directory through WSL's `mount.drvfs` helper with a `/proc/<pid>/cwd` target. If feasible, it should also check a test-owned link planted before a Restart (see Latest Authoritative Result).
 - UC-B6's computers need autobyteus-800's `linux-x64` engine. Until it is published, the card shows "not available" (DS-B10, step 3).
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-002, round 2, Targeted Delta Review)
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`. AR-019 is confirmed and is now applied to the AutoByteus-Shared mount point.
-- Score: overall 10 / 10; every category 10. CR-1…CR-5 are resolved.
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Review Decision: **Fail: implementation `Local Fix`** (CRR-003, round 3, API/E2E Failure-Origin Review)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass`. UC-B1's real first start and the AC-B11 release build are approved behavior, reached through their real triggers.
+- Material-Premise Gate: `Pass`
+- Score: no scorecard for a failure-origin round. The CRR-002 10/10 is reopened in category 1 by CR-6 (High) and CR-7 (Medium); the next implementation review rescores it.
+- Failure Origin:
+  - **F-792-B1:** an implementation defect (CR-6: append mode, so `ftruncate` fails with EPERM on Windows), plus an earlier review gap.
+  - **F-792-B11:** an implementation omission (CR-7: no `reviewedSigningCode` entry for the changed workflow). The design omission was corrected at `9e3edd79c7`, and there was an earlier review gap. This review confirms the workflow is safe to record.
+- Recommended Recipient: `/implementation_engineer`
 - Notes:
+  - Earlier result: CRR-002 passed (10/10, Targeted Delta Review); API-REV-004 then failed at 61.0%.
   - For AC-B3 on the real PC, show that the AutoByteus-Shared mount lands on its pinned directory (`findmnt /home/vncuser/AutoByteus-Shared`). If feasible in the test-owned `e2e` distribution, also show that a link planted at that path by `vncuser` before a Restart is not followed. This confirms WSL's `mount.drvfs` helper with a `/proc/<pid>/cwd` target.
   - Round 1 (CRR-001) failed at 9.1 on CR-1…CR-5.

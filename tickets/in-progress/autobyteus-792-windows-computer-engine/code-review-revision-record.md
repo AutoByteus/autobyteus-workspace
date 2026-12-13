@@ -78,3 +78,37 @@ None.
 - Remaining risks or uncertainty:
   - AC-B3 on the real PC should confirm that the mount lands on the pinned directory through WSL's `mount.drvfs` helper.
   - UC-B6 waits for 800's `linux-x64` engine.
+
+### CRR-003 — API-REV-004 failure origin: two implementation Local Fixes
+
+- Canonical review report updated: `code-review-report.md` (round 3 meta, "Round 3 failure origin (CRR-003)", Classification, Latest Authoritative Result)
+- Review entry point and round: API/E2E Failure-Origin Review, round 3; no scorecard
+- Review scope: `N/A` (failure-origin). Source is unchanged since `2be8978256`.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` at `f321e870a7` (API-REV-004, Fail 61.0%); F-792-B1, F-792-B11
+- Relevant solution revision IDs: SR-011…SR-020; design correction `9e3edd79c7` (B.5:220)
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10/10 (CRR-002)
+- Current authoritative result: Fail, `Local Fix` owned by implementation
+- What changed in the review result and why:
+  - **CR-6 (High, cat 1), F-792-B1.** `wslArchive.ts:62` opens the file in `a+` mode, and Windows refuses `ftruncate` on that handle (`:72`, `:91`, `:96`; EPERM in `B-PC-repro.log`). Writes at `:84` rely on append mode. The fix needs a non-append handle (`r+`), positional writes and a spec case. This is also an earlier review gap: the code is Windows-only and its test runs only on macOS and Linux.
+  - **CR-7 (Medium, cat 1), F-792-B11.** The changed `release-desktop.yml` (digest `d518d01c…`) has no `reviewedSigningCode` entry, which `check-release-trust.mjs:17-20` requires. The design was corrected at `9e3edd79c7`. This review confirmed the workflow diff:
+    - the WSL job has no signing environment or secrets;
+    - the triggers, permissions, signer job, its environment and steps are unchanged.
+    The fix is one entry, `reviewedAt: '2be8978256'`. This is also an earlier review gap.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-1…CR-5 | Resolved | Resolved | IR-006 | Unchanged since CRR-002; no source change after `2be8978256` |
+
+- New or remaining finding IDs: CR-6 (High), CR-7 (Medium)
+- Material score or classification changes: the CRR-002 category 1 score is reopened; it is rescored at the next implementation review. Classification: `Local Fix` (implementation).
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - Windows file behavior needs a Windows run; F-792-B1's PC recheck is the proof.
+  - AC-B3's mount confirmation is still open, because the guest never imported.
