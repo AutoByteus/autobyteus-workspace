@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Current solution revision ID: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-007c, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -77,7 +77,7 @@ extend type Query { listUnavailableApplications: [UnavailableApplication!]! }
 
 | UC | Path (target) |
 | --- | --- |
-| UC-001/002/004/005 | Page opens → `applicationStore.fetchApplications` (one query: `listApplications` + `listUnavailableApplications`) → Installed renders catalog cards and `ApplicationUnavailableCard`s together, by name. The card's remedy comes from `refusal`, `source` and the owner-only listing item with `installedPackageId === packageId` (already fetched by the page): `updateAvailable` → **Update to <version>** → the page's existing update action → `updateListedApplication` → `updateListedPackage` (same package id) → catalog refresh → the app is now a normal card |
+| UC-001/002/004/005 | Page opens → `applicationStore.fetchApplications` (one query: `listApplications` + `listUnavailableApplications`) → Installed renders catalog cards and `ApplicationUnavailableCard`s together, by name. The card's remedy comes from `refusal`, `source` and the owner-only listing item with `installedPackageId === packageId` (already fetched by the page): `updateAvailable` → **Update <version>** → the page's existing update action → `updateListedApplication` → `updateListedPackage` (same package id) → catalog refresh → the app is now a normal card |
 | UC-003 | Phone screen → same store fetch → runnable rows, then `MobileUnavailableApplicationRow`s (not buttons). The empty state shows only when both lists are empty |
 | UC-006 | Card ⋯ → Remove… (owner window, `removable`) → `askRemove(target: RemovableApplication, pkg, listingItem)` where `RemovableApplication = { id: string; name: string; packageId: string }` (both `ApplicationCatalogEntry` and `UnavailableApplication` satisfy it). "Removed together" = names of catalog apps **and** unavailable apps with the same `packageId` (AR-003); the kind stays from the package item (`pkg.sourceKind`), with `folderMany` counted over both lists |
 | UC-013 | Non-owner window: no listing view, so the card shows its label and the Words-table non-owner text; no Update, no Remove, `detail` null (AR-002) |
@@ -113,7 +113,7 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 
 | State | Label | Desktop | Phone (line 1 / line 2) |
 | --- | --- | --- | --- |
-| MADE_FOR_OLDER, listing, update available | Update needed | Button **Update to {version}** | {availableVersion} available / Update on your computer (no known version: Update needed / Update on your computer) |
+| MADE_FOR_OLDER, listing, update available | Update needed | Button **Update {version}** | {availableVersion} available / Update on your computer (no known version: Update needed / Update on your computer) |
 | MADE_FOR_OLDER, listing, no runnable version | Update needed | No update yet | Update needed / Update on your computer |
 | MADE_FOR_OLDER, listing not verified or unreachable | Update needed | Can't check updates | Update needed / Update on your computer |
 | MADE_FOR_OLDER, file | Update needed | Install newer file | Update needed / Update on your computer |
@@ -122,11 +122,11 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 | Any refusal, window without the owner credential | (same label) | Owner can fix this (no button, no Remove, no detail) | — |
 | Update or Reinstall running | (same) | Updating… / Reinstalling… (button disabled) | — |
 | NEEDS_NEWER | Needs newer AutoByteus | Desktop window of its own embedded node (`appUpdateStore`): "Update AutoByteus to {available}" when an update is offered, else "Update AutoByteus"; other windows "Update AutoByteus" | Needs newer AutoByteus / Update on your computer |
-| INVALID | Broken | Listing, same version listed → button **Reinstall**; listing, newer version → **Update to {version}**; listing otherwise → "Can't check updates" / "No longer listed"; file → "Reinstall its file"; folder → "Fix its folder"; built-in → "Update AutoByteus". Always Details (owner, open) and Remove… when `removable` | Broken / Reinstall on your computer |
+| INVALID | Broken | Listing, same version listed → button **Reinstall**; listing, newer version → **Update {version}**; listing otherwise → "Can't check updates" / "No longer listed"; file → "Reinstall its file"; folder → "Fix its folder"; built-in → "Update AutoByteus". Always Details (owner, open) and Remove… when `removable` | Broken / Reinstall on your computer |
 
 SR-007b (founder 2026-12-13: "please make texts concise, only keep neccessary words"): labels and lines are short phrases without end periods. The version appears only on the button (desktop) or in the phone's line 1. The reason ("made for an older AutoByteus") is in Details, owner only. "You have {current}" is dropped. zh-CN follows the same brevity: 需要更新 / 更新到 {version} / {version} 可用 / 在电脑上更新 / 需要更新版 AutoByteus / 已损坏 / 重新安装 / 在电脑上重新安装 / 暂无更新 / 无法检查更新 / 已不在列表中 / 仅所有者可处理.
 
-The card shows the name, "Version {installedVersion}" when known, and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
+The card shows the name, the installed version as "{installedVersion}" when known (no "Version" word, as on working cards; SR-007d), and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
 
 ## Removal / Decommission
 
@@ -232,6 +232,15 @@ Classification of this delta: Medium / High (a new owner mutation over the data-
 
 ## Visual State Of A Refused App (SR-005, DEC-008)
 
+**Final styling (SR-007d): the Product Team's UI spec** `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/refused-app-look-816/tickets/done/refused-app-look-816/ui-ux-spec.md` (design repository `autobyteus-web-design`, branch `design/refused-app-look-816`, commit `05859a8a`), with its visual references VIS-001..VIS-018. It replaces the interim class list below. Main points:
+- the card is `bg-slate-100`, so it reads as a grey card and not a hole in the slate-50 page;
+- the tile is `!bg-slate-200 !text-slate-500`;
+- name, version, Details and remedy are `text-slate-600`, at least 4.5:1;
+- the Details message box is `bg-white`; the footer divider is `border-slate-200`; the spinner is `border-slate-300`;
+- the phone name is `text-slate-600`;
+- the Reinstall button uses exactly the Update button's classes.
+Reviewed by the Solution Designer against the Words table, the states and UC-013 on the founder's delegation ("if it's good then it's automatically approved"), 2026-12-13. Two text alignments with the working card came out of the review: the button says **Update {version}** (the working card's own "Update 1.3.0"), and the version shows bare, without "Version". The interim list below is history.
+
 The founder's idea: grey the card, keep Update bright. A refused app's card must read as "cannot be opened now" at a glance, so that Update is plainly the thing to click.
 
 Desktop `ApplicationUnavailableCard.vue`:
@@ -239,7 +248,7 @@ Desktop `ApplicationUnavailableCard.vue`:
 - **Icon tile:** greyed, with `grayscale opacity-60`, as the phone row's icon already is.
 - **Name:** `text-slate-500` instead of `text-slate-900`. **Version:** `text-slate-400` is too faint on slate-50, so it stays `text-slate-500`.
 - **The label line** (the Words-table label, amber icon and text) keeps full colour: it must stay readable.
-- **Update to {version}:** unchanged, full `bg-blue-600`. It is the only coloured control on the card. Its pending state ("Updating…") is unchanged.
+- **Update {version}:** unchanged, full `bg-blue-600`. It is the only coloured control on the card. Its pending state ("Updating…") is unchanged.
 - The text remedy (no version out, folder, file, built-in, non-owner), the error box, Details and the ⋯ Remove menu are unchanged.
 - **Never put opacity on the whole card.** It would dim the Update button and the reason with it, and drop text below 4.5:1 contrast.
 

@@ -105,3 +105,18 @@
 - Requirements: UC, REQ and AC rows refer to Words-table states instead of quoting texts. REQ-002 now has the reason in Details, owner only. REQ-014 and AC-015 drop "You have {current}". The persona row, the goal, line 30, UC-011 and the UI section are aligned.
 - Design: the basis line is at SR-007c; Paths UC-013, the Review Response, the beta notes, the Visual State label line and the DI-001 phone row are aligned.
 - No architecture change. The suggestions are taken into guidance: use `windowNodeContextStore.isEmbeddedWindow` for "its own embedded node", and derive `itemOfEntry.updateAvailable` from `availableVersionOf`.
+
+### SR-007d: Product Team styling approved; two text alignments (2026-12-13)
+
+- The founder asked the Solution Designer to review the Product Team's UI (http://127.0.0.1:3816/applications) and approve it if it is good.
+- The review covered the live reference with every state and the phone reference VIS-018. All texts match the Words table, and the states follow the design:
+  - the non-owner card has no ⋯, no Details and no button;
+  - Details is closed for MADE_FOR_OLDER and open for Broken;
+  - a failure shows the red box, then the button again;
+  - contrast is measured at 4.5:1 or more.
+- Approved as the final styling: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/refused-app-look-816/tickets/done/refused-app-look-816/ui-ux-spec.md` @ `05859a8a`.
+- Consistency changes, from comparing with the working card beside it:
+  - the button text "Update to {version}" becomes **"Update {version}"**, the working card's own wording;
+  - the version shows bare ("0.2.2"), not "Version 0.2.2", as on working cards.
+  The phone line "{version} available" is unchanged.
+- Delta: Small / Low (styling classes and two strings) → `/implementation_engineer`, together with the SR-007 work in progress.
