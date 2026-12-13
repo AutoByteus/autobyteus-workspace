@@ -181,10 +181,13 @@ test('only --start holds a launch, independent of the order of shares', t => {
   assert.ok(existsSync(file('/starter-env')))
 })
 
-test('failed implicit mount removes the empty mount point it made', t => {
+test('a failed implicit mount leaves no empty mount point on first start or restart', t => {
   const { run, shared } = setup(t)
-  const result = run(['--start', '--share', 'rw', 'C:\\Missing', shared[3]])
-  assert.equal(result.status, 0, result.stderr)
-  assert.equal(JSON.parse(result.stdout).share, 'C:\\Missing')
-  assert.equal(existsSync(shared[3]), false)
+  for (const existing of [false, true]) {
+    if (existing) mkdirSync(shared[3])
+    const result = run(['--start', '--share', 'rw', 'C:\\Missing', shared[3]])
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(JSON.parse(result.stdout).share, 'C:\\Missing')
+    assert.equal(existsSync(shared[3]), false)
+  }
 })

@@ -77,26 +77,24 @@ clear_previous() {
 # that open directory, then keep it pinned until the mount helper returns.
 mount_home_share() (
   local win=$1 target=/proc/$BASHPID/cwd
+  [[ ! -L $shared ]] || return 1
+  [[ -d $shared ]] || mkdir -- "$shared" || return 1
   cd -P -- "$shared" || return 1
   [[ $(/bin/pwd -P) == "$shared" && $(stat -c '%u:%a' .) == 0:755 ]] || return 1
-  mount --no-canonicalize -t drvfs "$win" "$target" -o rw,uid=1000,gid=1000 || return 1
+  if ! mount --no-canonicalize -t drvfs "$win" "$target" -o rw,uid=1000,gid=1000; then
+    # Also remove an empty mount point left by an earlier start. rmdir never follows a link.
+    if [[ . -ef $shared ]]; then rmdir -- "$shared" 2>/dev/null || :; fi
+    return 1
+  fi
 )
 
 share() {
   local access=$1 win=$2 dest=$3
   [[ $access == ro || $access == rw ]] || return 1
   if [[ $dest == "$shared" ]]; then
-    [[ $access == rw && ! -L $shared ]] || return 1
-    local created=false
-    if [[ ! -d $shared ]]; then
-      mkdir -- "$shared" || return 1
-      created=true
-    fi
-    if ! mount_home_share "$win"; then
-      if $created; then rmdir -- "$shared" 2>/dev/null || :; fi
-      return 1
-    fi
-    return 0
+    [[ $access == rw ]] || return 1
+    mount_home_share "$win"
+    return
   fi
   [[ $dest == /mnt/[a-z]/* ]] || return 1
   [[ $dest == "$(realpath -m -- "$dest")" ]] || return 1
