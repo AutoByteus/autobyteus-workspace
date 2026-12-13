@@ -1,0 +1,15 @@
+IMP-08-first | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | pre-298247ef77 working tree before changing continueFailedTurn.spec.ts
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+pnpm -C autobyteus-web typecheck
+9:19  up  2:07, 8 users, load averages: 6.39 7.44 9.87
+wt.log
+[typecheck] Nuxt app (tsconfig.json): 60 errors, exit 2, 43.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.4s
+services/runContinuation/__tests__/continueFailedTurn.spec.ts(29,39): error TS2345: Argument of type '{ runtimeKind: string; llmModelIdentifier: string; }' is not assignable to parameter of type 'ContinueTurnSwitchTo'.
+[typecheck] new test file with errors: services/runContinuation/__tests__/continueFailedTurn.spec.ts (1)
+[typecheck] production errors: 0; test-file errors: 86 in 36 files (baseline 85 in 35 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+exit 1

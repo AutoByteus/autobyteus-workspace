@@ -12,7 +12,7 @@ import { MemberAlreadySwitchedError, memberStillOn, type TeamMemberRuntimeSwitch
 /**
  * One member of a live Team switches runtime automatically (autobyteus-646 R-11), run by `RootTeamRun` inside its gate;
  * the rest of the Team keeps running. Its own checks first (R-12: the member is still on the failed launch with no
- * pending switch; the new launch validates as a fresh selection with its model's default settings), then the member's
+ * pending switch; the new launch validates as a fresh selection with the requested settings), then the member's
  * quiet stop (its handle stays registered and stopped), the commit of only that member into the Team tree with its
  * pending switch and cause, the handle's selection swapped in memory (the root's follow), then the continue message,
  * whose activation runs the member switch (`initializeReady`). A stop before the commit leaves the member on its old
@@ -34,7 +34,7 @@ export class TeamMemberRuntimeSwitch {
     const validation = await this.dependencies.validator.validate({
       context: selectionContextFor({ ...member.launchConfiguration, ...(member.pendingRuntimeSwitch ? { pendingRuntimeSwitch: member.pendingRuntimeSwitch } : {}) },
         { runtimeKind: request.launch.runtimeKind }, "available"),
-      selection: { llmModelIdentifier: request.launch.llmModelIdentifier, llmConfig: null },
+      selection: { llmModelIdentifier: request.launch.llmModelIdentifier, llmConfig: request.launch.llmConfig },
     });
     if (validation.kind !== "valid") return { kind: "failed", reason: inPlaceSwitchRefusal(request.launch.llmModelIdentifier, validation) };
     const control = await this.dependencies.memberControl(agentRunId);

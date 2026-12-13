@@ -31,8 +31,13 @@
       <!-- A run on another node: this node cannot change it (REQ-004). -->
       <p v-if="scope.kind === 'remote'" class="py-3 text-[0.9375rem] leading-6 text-slate-600" data-testid="mobile-run-settings-remote">{{ t('mobile.settings.remoteRun', { node: remoteView.remote.value?.nodeName ?? '' }) }}</p>
 
+      <div v-if="switchLines.length" class="my-2 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 text-sm text-amber-900" role="alert" data-testid="mobile-run-settings-switch">
+        <Icon icon="heroicons:exclamation-triangle" class="mt-3.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <span class="min-w-0 flex-1 whitespace-pre-line break-words py-3">{{ switchLines.join('\n') }}</span>
+        <button type="button" class="min-h-11 shrink-0 font-semibold text-blue-700" @click="store.refreshSwitched()">{{ t('runSettings.existing.refresh') }}</button>
+      </div>
       <MobileRuntimeModelRows
-        v-else-if="selection"
+        v-if="selection"
         :runtime-kind="selection.runtimeKind"
         :llm-model-identifier="selection.llmModelIdentifier"
         :seed-model-identifier="saved?.llmModelIdentifier ?? null"
@@ -59,6 +64,9 @@
 </template>
 
 <script setup lang="ts">
+import { useFollowRunLaunchChanges } from '~/composables/runSettings/useFollowRunLaunchChanges';
+import { switchedUnderEditNote } from '~/utils/runSettings/switchedUnderEditNote';
+import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed, onBeforeUnmount, watch } from 'vue';
 import { Icon } from '@iconify/vue';
@@ -86,6 +94,8 @@ const subjectLine = computed(() => mobileRunSubjectLine({
 
 const store = useExistingRunConfigStore();
 const draft = computed(() => store.draft);
+const { modelLabel } = useChatModelCatalog();
+useFollowRunLaunchChanges();
 /**
  * The open run's scope, the same object while it is the same run and member: a Save or a stop changes the open run's
  * context, which rebuilds an equal scope; a new one would read the run again (discarding the Save's own result) and
@@ -121,6 +131,18 @@ const scopeOf = () => {
   const found = current.planner.scopesByAddress[open.address];
   return found ? { saved: found.originalSelection, draft: found.draftSelection } : null;
 };
+const switchLines = computed(() => {
+  const current = draft.value, open = scope.value;
+  if (!current || open.kind === 'remote') return [];
+  const keys = current.kind === 'agent' ? ['/'] : Object.keys(current.planner.scopesByAddress);
+  const own = keys.flatMap(key => {
+    const launch = store.switchedUnderEdit[key];
+    const name = current.kind === 'agent' ? null : key === open.address ? displayName.value : key.split('/').at(-1) ?? key;
+    return launch ? [{ key, launch, name }] : [];
+  });
+  return switchedUnderEditNote(own, [], open.address, modelLabel);
+});
+
 const selection = computed<ExistingAgentRunSelection | null>(() => scopeOf()?.draft ?? null);
 const saved = computed<ExistingAgentRunSelection | null>(() => scopeOf()?.saved ?? null);
 

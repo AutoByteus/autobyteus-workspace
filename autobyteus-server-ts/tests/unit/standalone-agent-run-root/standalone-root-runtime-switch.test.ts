@@ -55,7 +55,7 @@ describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
     });
     await expect(root.switchAgentRuntime(HOST, request())).resolves.toEqual({ kind: "switched" });
     expect(s.order).toEqual(["checked", "quiet?", "stopped", "committed", "posted"]);
-    const input = { agentRunId: HOST, from: request().from, launch: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }, cause: CAUSE };
+    const input = { agentRunId: HOST, from: request().from, launch: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", llmConfig: null }, cause: CAUSE };
     expect(s.inPlaceSwitch.checkInPlaceRuntimeSwitch).toHaveBeenCalledWith(input);
     expect(s.inPlaceSwitch.switchRuntimeInPlace).toHaveBeenCalledWith(input);
     // R-15: the root's delegations now inherit the new launch.

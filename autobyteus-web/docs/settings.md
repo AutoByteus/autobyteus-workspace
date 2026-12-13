@@ -1064,6 +1064,18 @@ context (a New chat whose first send failed) has no saved settings and hides ⚙
 A cached history response may relock an in-flight view when activity appears,
 but it cannot unlock a run or replace the Settings-owned network read.
 
+**When the model switches during a run.** On desktop and phone, open Settings
+follows the current launch without a reload. `useFollowRunLaunchChanges` watches
+the held run's tree revision and rereads the saved configuration. Delegated
+agents and Team copies follow the new rows when their tree publishes them.
+Each agent's runtime, model and settings are compared with its original values.
+Unedited rows follow the switch immediately, even while another row has edits.
+
+If a switch changes a row you are editing, your draft stays visible. A note
+shows the new model and runtime, naming the member where applicable. Save waits
+until the conflict is resolved. **Refresh** replaces the affected drafts with
+the current values and keeps unrelated edits. A running copy stays locked.
+
 The saved-run view uses the start surfaces' visual language:
 
 - **Header:** icon, run name and a Running/Stopped badge. While the run is
@@ -1146,7 +1158,10 @@ The saved-run view uses the start surfaces' visual language:
       also shows the router's reason and **View decision**, which opens
       Settings -> Model Routing on Decisions with that decision in focus
       (`?section=model-routing&tab=decisions&decisionRun=<delegator run>&decisionCopy=<copy>&decisionAgent=<agent>`).
-      A user's model choice hides both (it is no longer the router's launch).
+      This link applies to a delegation decision. An automatic switch chosen by
+      the router shows its reason and **Model Router · runtime switch**, without
+      a decision link. A manual switch records `settings` and shows neither the
+      previous source nor a new source line.
   - **Copies another node runs** (the tree's `peer_agent` / `peer_team` rows):
     read-only rows with that node's chip, built from the row's `launch`, the node's
     answer (runtime, model, source and the router's reason). A copy

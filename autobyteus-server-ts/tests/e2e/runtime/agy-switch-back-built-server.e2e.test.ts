@@ -122,33 +122,33 @@ describe.runIf(ENABLED)("switching back to Antigravity: Org member, delegated co
   const orgAgents = (tree: Json): Json[] => tree.rootOrg.members.flatMap((member: Json) => "agentRunId" in member ? [member] : member.members);
   const orgAgent = (tree: Json, address: string): Json => orgAgents(tree).find((member) => member.address === address)!;
 
-  type Stream = Readonly<{ path: string; send(socket: WebSocket, agentRunId: string, content: string): void; turnEnded(message: Wire, agentRunId: string): boolean; failed(message: Wire): boolean }>;
+  type Stream = Readonly<{
+    path: string;
+    memberPath?: (id: string) => string;
+    send(socket: WebSocket, agentRunId: string, content: string): void;
+  }>;
   const agentStream = (runId: string): Stream => ({
     path: `/ws/agent/${runId}`,
     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
-    turnEnded: (message) => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED",
-    failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
   });
   const teamStream = (teamRunId: string): Stream => ({
     path: `/ws/agent-team/${teamRunId}`,
+    memberPath: (id) => `/ws/agent/${id}?root_kind=agent_team&root_run_id=${teamRunId}`,
     send: (socket, agentRunId, content) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }),
-    turnEnded: (message, agentRunId) => message.payload.agent_run_id === agentRunId && (message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED"),
-    failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
   });
   const orgStream = (orgRunId: string): Stream => ({
     path: `/ws/agent-org/${orgRunId}`,
+    memberPath: (id) => `/ws/agent/${id}?root_kind=agent_org&root_run_id=${orgRunId}`,
     send: (socket, agentRunId, content) => {
       const id = `e2e-${randomUUID()}`;
       socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agentRunId,
         command_id: id, content, context_file_paths: [], image_urls: [], message_id: id, dedupe_key: `agent_run_input:e2e:${id}` } }));
     },
-    turnEnded: (message, agentRunId) => message.type === "ROOT_EXECUTION_EVENT" && /turn_(completed|interrupted)/i.test(JSON.stringify(message.payload)) && JSON.stringify(message.payload).includes(agentRunId),
-    failed: (message) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted"),
   });
-  const openSocket = async (stream: Stream, label: string) => {
+  const openSocket = async (route: string, label: string) => {
     const messages: Wire[] = [];
     let closed = false;
-    const socket = new WebSocket(`ws://127.0.0.1:${new URL(server.serverUrl).port}${stream.path}`);
+    const socket = new WebSocket(`ws://127.0.0.1:${new URL(server.serverUrl).port}${route}`);
     sockets.push(socket);
     socket.on("message", (raw: unknown) => {
       try {
@@ -161,24 +161,29 @@ describe.runIf(ENABLED)("switching back to Antigravity: Org member, delegated co
     await until(() => messages.some((m) => m.type === "CONNECTED" || m.type === "ERROR") || closed, `${label}: CONNECTED`, 120_000);
     return { socket, messages, isClosed: () => closed };
   };
-  const talk = async (stream: Stream, agentRunId: string, content: string, label: string) => {
-    const { socket, messages } = await openSocket(stream, label);
-    stream.send(socket, agentRunId, content);
-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || stream.failed(m)), `${label}: turn end`, 120_000);
-    expect(messages.filter(stream.failed).map((m) => m.payload), `${label}: errors`).toEqual([]);
-    await wait(300);
-    socket.close();
-    return messages;
+  // The root takes the command and answers it. Only the member's own stream carries its turn (688 C-6).
+  const post = async (stream: Stream, agentRunId: string, content: string, label: string) => {
+    const root = await openSocket(stream.path, label);
+    const own = stream.memberPath ? await openSocket(stream.memberPath(agentRunId), label) : root;
+    const messages = () => own === root ? root.messages : [...root.messages, ...own.messages];
+    const errors = () => messages().filter(m => m.type === "ERROR" || (m.type === "AGENT_COMMAND_ACK" && m.payload.state !== "accepted"));
+    const completed = () => own.messages.some(m => m.type === "TURN_COMPLETED" || m.type === "TURN_INTERRUPTED");
+    try {
+      expect(errors(), label).toEqual([]);
+      expect(root.isClosed() || own.isClosed(), label).toBe(false);
+      stream.send(root.socket, agentRunId, content);
+      await until(() => completed() || errors().length > 0, `${label}: turn end or refusal`, 120_000);
+      await wait(500);
+      return { completed: completed(), errors: errors(), acks: root.messages.filter(m => m.type === "AGENT_COMMAND_ACK").map(m => m.payload) };
+    } finally {
+      root.socket.close();
+      if (own !== root) own.socket.close();
+    }
   };
-  /** A first message that is expected to fail: resolves with what happened instead of throwing on the server's error. */
-  const attempt = async (stream: Stream, agentRunId: string, content: string) => {
-    const { socket, messages, isClosed } = await openSocket(stream, "attempt");
-    if (messages.some((m) => m.type === "CONNECTED") && !messages.some((m) => m.type === "ERROR")) stream.send(socket, agentRunId, content);
-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || stream.failed(m)) || isClosed(), "attempt: outcome", 60_000);
-    await wait(500);
-    const completed = messages.some((m) => stream.turnEnded(m, agentRunId));
-    socket.close();
-    return { messages, completed, acks: messages.filter((m) => m.type === "AGENT_COMMAND_ACK").map((m) => m.payload) };
+  const talk = async (stream: Stream, agentRunId: string, content: string, label: string) => {
+    const result = await post(stream, agentRunId, content, label);
+    expect(result.errors, `${label}: errors`).toEqual([]);
+    expect(result.completed, label).toBe(true);
   };
 
   const active = (dir: string) => readRaw(path.join(dir, "raw_traces_active.jsonl"));
@@ -288,7 +293,7 @@ describe.runIf(ENABLED)("switching back to Antigravity: Org member, delegated co
     // segment 1 exists from hop 1, so the second switch archives into segment 2: a folder of that name makes the real archive step fail
     const secondSegment = path.join(dir(direct), "raw_traces_000002.jsonl");
     await fs.mkdir(secondSegment);
-    const failed = await attempt(stream, direct, "ECHO_INPUT");
+    const failed = await post(stream, direct, "ECHO_INPUT", "attempt");
     expect(failed.completed, "the failed start ends no turn").toBe(false);
     expect(JSON.stringify(failed.acks), "the user is told, and the reason is the archive step (not EEXIST)").toContain("EISDIR");
     expect(JSON.stringify(failed.acks)).not.toContain("EEXIST");

@@ -1,0 +1,27 @@
+# IMP-21 | AutoByteus 6568f0a3dc, then 7a0ec4479d | 2026-12-13 macOS arm64 Node 22 | pnpm test:nuxt run --maxWorkers=1 (exact args below); node scripts/typecheck.mjs (web) | 1 min load 60.83, 60.75, 48.74
+Isolated env -i temporary HOME and TMPDIR; two threads for UV, Rayon and Go; one Vitest worker.
+First check: the wrapper's root (a Vue fragment) has no classes. Select the real card and row via their test ids instead. Test-only change.
+ 6:05  up 11 days, 12:29, 9 users, load averages: 60.83 47.37 44.68
+> cross-env NUXT_TEST=true vitest run --maxWorkers=1 components/applications/__tests__/ApplicationUnavailableCard.spec.ts components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts
+ FAIL  components/applications/__tests__/ApplicationUnavailableCard.spec.ts > ApplicationUnavailableCard > mutes the card and icon without dimming the reason or Update (DEC-008)
+AssertionError: expected [] to deeply equal ArrayContaining{…}
+      Tests  1 failed | 31 passed (32)
+
+Rerun on the same components with the corrected selectors:
+ 6:05  up 11 days, 12:29, 9 users, load averages: 60.75 49.38 45.55
+> cross-env NUXT_TEST=true vitest run --maxWorkers=1 components/applications/__tests__/ApplicationUnavailableCard.spec.ts components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (24 tests) 115ms
+ ✓ components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts (8 tests) 19ms
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+   Duration  11.19s (transform 5.23s, setup 9.77s, collect 195ms, tests 134ms, environment 431ms, prepare 309ms)
+
+node scripts/typecheck.mjs
+Sun Dec 13 06:06:12 CET 2026
+ 6:06  up 11 days, 12:30, 9 users, load averages: 48.74 47.37 44.92
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 52.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 42.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

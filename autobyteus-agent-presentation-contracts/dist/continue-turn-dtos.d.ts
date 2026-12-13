@@ -6,6 +6,7 @@ import { z } from "zod";
 export declare const continueTurnSwitchToSchema: z.ZodObject<{
     runtime_kind: z.ZodString;
     llm_model_identifier: z.ZodString;
+    llm_config: z.ZodOptional<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodType<import("./schema-helpers.js").JsonValue, unknown, z.core.$ZodTypeInternals<import("./schema-helpers.js").JsonValue, unknown>>>>>;
 }, z.core.$strict>;
 export type ContinueTurnSwitchTo = Readonly<z.infer<typeof continueTurnSwitchToSchema>>;
 /**

@@ -18,6 +18,16 @@ const node = (overrides: Partial<RunMemberNode>): RunMemberNode => ({
 })
 
 describe('RunMemberRow with Model Routing (autobyteus-32)', () => {
+  it('shows the automatic switch reason but never a link to a decision', () => {
+    const wrapper = mount(RunMemberRow, { props: { expandedKeys: new Set<string>(), node: node({
+      sourceKey: 'model_router',
+      routing: { decision: { runId: 'pm-run', copy: '/se', agent: '/se/ie' }, taskKind: 'runtime switch', reason: 'Quota reached.' },
+    }) } })
+    expect(wrapper.text()).toContain('Model Router · runtime switch')
+    expect(wrapper.text()).toContain('Quota reached.')
+    expect(wrapper.find('[data-test="run-member-view-decision"]').exists()).toBe(false)
+  })
+
   it('names the delegator without offering a routing decision', () => {
     const wrapper = mount(RunMemberRow, { props: { expandedKeys: new Set<string>(), node: node({
       sourceKey: 'delegator', chooser: 'manager',

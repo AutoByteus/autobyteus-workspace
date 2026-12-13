@@ -1,0 +1,159 @@
+# IMP-09-render | 96a5d9b6b3 (working tree before commit) | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-web: env -i PATH=... HOME=<scratch> TMPDIR=... node <evidence>/IMP-09-render.mjs --output-dir=<new folder>
+{
+  "results": [
+    {
+      "id": "R01",
+      "title": "The node lists the refused applications, joined with their registry entries (owner)",
+      "status": "pass",
+      "detail": {
+        "unavailable": [
+          {
+            "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466175746f6279746575732d3831362d72656e6465722d644a655a6d6f253246706b672d62726f6b656e__62726f6b656e2d70726f6265",
+            "packageId": "application-local:%2Fprivate%2Fvar%2Ffolders%2F7w%2F9r4_s1_s42z3f7c136bpjf0r0000gn%2FT%2Fautobyteus-816-render-dJeZmo%2Fpkg-broken",
+            "name": "broken-probe",
+            "installedVersion": null,
+            "sourceKind": "LOCAL_PATH",
+            "removable": true,
+            "listingId": null,
+            "fileName": null,
+            "refusal": "INVALID",
+            "detail": "present"
+          },
+          {
+            "applicationId": "bundle-app__6170706c69636174696f6e2d66696c653a6472616674732d70726f6265__6472616674732d70726f6265",
+            "packageId": "application-file:drafts-probe",
+            "name": "Drafts Probe",
+            "installedVersion": null,
+            "sourceKind": "FILE",
+            "removable": true,
+            "listingId": null,
+            "fileName": "drafts-probe-0.9.0.tar.gz",
+            "refusal": "NEEDS_NEWER_AUTOBYTEUS",
+            "detail": "present"
+          },
+          {
+            "applicationId": "bundle-app__6170706c69636174696f6e2d6c697374696e673a61636d652f6c6561642d7261646172__6c6561642d7261646172",
+            "packageId": "application-listing:acme/lead-radar",
+            "name": "Lead Radar",
+            "installedVersion": "1.1.0",
+            "sourceKind": "LISTING",
+            "removable": true,
+            "listingId": "acme/lead-radar",
+            "fileName": null,
+            "refusal": "MADE_FOR_OLDER_AUTOBYTEUS",
+            "detail": "present"
+          }
+        ],
+        "runnable": [
+          "Folder Probe"
+        ],
+        "listing": {
+          "status": "VERIFIED",
+          "items": [
+            {
+              "listingId": "acme/lead-radar",
+              "version": "1.2.0",
+              "installedPackageId": "application-listing:acme/lead-radar",
+              "installedVersion": "1.1.0",
+              "updateAvailable": true,
+              "needsNewerAutoByteus": false,
+              "busy": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "R02",
+      "title": "A paired phone's credential reads the same list, with no node message",
+      "status": "pass",
+      "detail": {
+        "rows": [
+          [
+            "broken-probe",
+            "INVALID",
+            "LOCAL_PATH",
+            null
+          ],
+          [
+            "Drafts Probe",
+            "NEEDS_NEWER_AUTOBYTEUS",
+            "FILE",
+            null
+          ],
+          [
+            "Lead Radar",
+            "MADE_FOR_OLDER_AUTOBYTEUS",
+            "LISTING",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "R03",
+      "title": "Desktop owner window: every card with its words; the listing install offers Update to 1.2.0",
+      "status": "pass",
+      "detail": {
+        "attempts": 1,
+        "names": [
+          "broken-probe",
+          "Drafts Probe",
+          "Folder Probe",
+          "Lead Radar"
+        ],
+        "lead": {
+          "reason": "Needs an update. This version was made for an older AutoByteus.",
+          "version": "Version 1.1.0",
+          "button": "Update to 1.2.0"
+        },
+        "drafts": {
+          "reason": "Needs a newer AutoByteus.",
+          "remedy": "Update AutoByteus."
+        },
+        "broken": {
+          "reason": "Can't be opened.",
+          "detail": "Application manifest '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-816-render-dJeZmo/pkg-broken/applications/broken-probe/application.json' is not valid JSON."
+        },
+        "menu": "Remove…"
+      }
+    },
+    {
+      "id": "R04",
+      "title": "Update to 1.2.0: Updating…, then Lead Radar is a normal card with the same package id",
+      "status": "pass",
+      "detail": {
+        "busy": "Updating…",
+        "leadApp": {
+          "name": "Lead Radar",
+          "packageId": "application-listing:acme/lead-radar"
+        },
+        "stillRefused": [
+          "broken-probe",
+          "Drafts Probe"
+        ]
+      }
+    },
+    {
+      "id": "R05",
+      "title": "zh-CN: the refused cards read in Chinese with no raw message keys",
+      "status": "pass",
+      "detail": {
+        "drafts": "DP Drafts Probe 需要更新的 AutoByteus。 详细信息 请更新 AutoByteus。"
+      }
+    },
+    {
+      "id": "R06",
+      "title": "A window with a phone's credential (not the owner): the label and \"The node's owner can update it.\"; no ⋯, no Details",
+      "status": "pass",
+      "detail": {
+        "texts": [
+          "BR broken-probe Can't be opened. The node's owner can update it.",
+          "DP Drafts Probe Needs a newer AutoByteus. The node's owner can update it."
+        ],
+        "browserErrorsOfThisWindow": []
+      }
+    }
+  ],
+  "browserErrors": []
+}

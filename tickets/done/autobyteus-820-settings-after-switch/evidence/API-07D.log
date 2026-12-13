@@ -1,0 +1,11 @@
+API-07D Sun Dec 13 10:18:06 CET 2026 | worktree root 54cf2b8263 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:18  up  3:06, 8 users, load averages: 42.36 43.82 39.17
+clean node autobyteus-web/tests/e2e/turn-failure-demo-probe.mjs --output-dir=/tmp/api820.xzBNIx/demo
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 0
+turn-failure-demo iphone-440x956: 0 findings, 0 errors
+turn-failure-switch-demo iphone-440x956: 0 findings, 0 errors
+    "triggerText": "Model demo/sample-model"
+    "codexModels": [
+     "Sample Codex mini\nA sample model. Its answers are scripted.",
+     "Sample Codex fast\nA sample model. Its answers are scripted."
+    "refusalText": "Couldn’t switch: Sample Codex fast is not available on this node right now. Nothing changed."

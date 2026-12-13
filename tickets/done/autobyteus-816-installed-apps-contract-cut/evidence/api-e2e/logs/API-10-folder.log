@@ -1,0 +1,19 @@
+# API-10 folder Sun Dec 13 09:52:51 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:52  up  2:41, 8 users, load averages: 45.26 35.05 28.63
+278.7 /Applications/Xcode.app/Contents/Developer/usr/bin/git
+83.8 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+39.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+13.4 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared
+(node:77530) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Start 6 folder
+Search 1 done 3 leads
+Read folder {"searches":1,"leads":3,"drafts":3} non-default settings, one key, one record
+Test signed listing 1.2.0 0.3.0
+Start ticket folder
+Refused {"name":"Lead Radar","subtitle":"From a folder","action":"Reinstall","message":["Made for an older AutoByteus."],"detailPresent":true}
+Read folder {"searches":1,"leads":3,"drafts":3} non-default settings, one key, one record
+folder reopened, package and app IDs, old search/lead/draft fields, settings and vault ciphertext matched
+rc=0
+Sun Dec 13 09:53:25 CET 2026
+ 9:53  up  2:42, 8 users, load averages: 54.61 38.53 30.16

@@ -29,10 +29,19 @@ describe("ContinueTurnCommand", () => {
     expect(h.continueTurn).toHaveBeenCalledExactlyOnceWith({ target: h.target, turnId: "turn-1", switchTo: null });
   });
 
+  it("refuses a malformed settings object before a switch", async () => {
+    const h = harness();
+    const message = await h.command.run("run-1", { turn_id: "turn-1", switch_to: {
+      runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5", llm_config: ["bad"],
+    } });
+    expect(message.payload).toMatchObject({ outcome: "not_continuable" });
+    expect(h.continueTurn).not.toHaveBeenCalled();
+  });
+
   it("passes the picked model, and the node's words of a refused switch", async () => {
     const h = harness({ outcome: { outcome: "switch_refused", reason: "gpt-x can't run now" } });
-    const message = await h.command.run("run-1", { turn_id: "turn-1", switch_to: { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5" } });
-    expect(h.continueTurn).toHaveBeenCalledWith(expect.objectContaining({ switchTo: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5" } }));
+    const message = await h.command.run("run-1", { turn_id: "turn-1", switch_to: { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5", llm_config: { effort: "high" } } });
+    expect(h.continueTurn).toHaveBeenCalledWith(expect.objectContaining({ switchTo: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5", llmConfig: { effort: "high" } } }));
     expect(message.payload).toEqual({ agent_run_id: "run-1", turn_id: "turn-1", outcome: "switch_refused", reason: "gpt-x can't run now" });
   });
 
@@ -76,7 +85,7 @@ describe("ContinueTurnCommand", () => {
     const stopped = (traces: RunTraceFixture) => {
       const root = agentRootDouble("run-1");
       const real = continuationOverUnattachedRecorder();
-      const standaloneInputTarget = (agentRunId: string) => agentInputTargetOf({ kind: "agent", root: root as never }, agentRunId, async () => traces.dir);
+      const standaloneInputTarget = (agentRunId: string) => agentInputTargetOf({ kind: "agent", root: root as never }, agentRunId, async () => traces.dir, vi.fn());
       const command = new ContinueTurnCommand({ standaloneRuns: { inputRefusal: async () => null } as never, standaloneInputTarget, continuation: real.continuation });
       return { root, real, command };
     };

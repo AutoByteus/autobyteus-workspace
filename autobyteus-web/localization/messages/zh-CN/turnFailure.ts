@@ -30,7 +30,6 @@ const turnFailureMessages = {
   'turnFailure.picker.cancel': '取消',
   'turnFailure.picker.submit': '切换并继续',
   'turnFailure.picker.submitting': '正在切换…',
-  'turnFailure.picker.explain': '将本次运行切换到所选模型，然后继续失败的这一轮。',
   'turnFailure.picker.groupAria': '按运行时分组的模型',
 
   'turnFailure.notice.showFullMessage': '查看完整消息',

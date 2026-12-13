@@ -742,4 +742,72 @@ describe("FileApplicationBundleProvider", () => {
       applicationRootPath: path.join(builtInRoot, "applications", "sample-app"),
     });
   });
+  describe("refusal kind and name of a refused application (autobyteus-816, Data Contract A)", () => {
+    const backendManifestPath = () => path.join(builtInRoot, "applications", "sample-app", "backend", "bundle.json");
+    const rewriteBackendManifest = async (change: (manifest: Record<string, any>) => void): Promise<void> => {
+      const manifest = JSON.parse(await fs.readFile(backendManifestPath(), "utf8"));
+      change(manifest);
+      await writeFile(backendManifestPath(), JSON.stringify(manifest, null, 2));
+    };
+
+    it.each([
+      ["an older manifestVersion", { manifestVersion: "4" }, "MADE_FOR_OLDER_AUTOBYTEUS"],
+      ["a newer manifestVersion", { manifestVersion: "6" }, "NEEDS_NEWER_AUTOBYTEUS"],
+      ["an older ui.frontendSdkContractVersion (Lead Radar 1.1.0)", { ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "6" } }, "MADE_FOR_OLDER_AUTOBYTEUS"],
+      ["a newer ui.frontendSdkContractVersion", { ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "8" } }, "NEEDS_NEWER_AUTOBYTEUS"],
+      ["a ui.frontendSdkContractVersion that is not a number", { ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "seven" } }, "INVALID"],
+      ["an invalid slot key", { executionResourceSlots: [{ slotKey: "broken slot key", defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "sample-team" } }] }, "INVALID"],
+    ])("classifies %s", async (_case, manifestOverrides, refusal) => {
+      await writeBundle(builtInRoot, { manifestOverrides });
+
+      const snapshot = await buildProvider().getCatalogSnapshot();
+
+      expect(snapshot.applications).toHaveLength(0);
+      expect(snapshot.diagnostics).toEqual([
+        expect.objectContaining({ localApplicationId: "sample-app", refusal, name: "Sample App" }),
+      ]);
+    });
+
+    it.each([
+      ["an older backend bundle contractVersion", (manifest: Record<string, any>) => { manifest.contractVersion = "0"; }, "MADE_FOR_OLDER_AUTOBYTEUS"],
+      ["a newer backendDefinitionContractVersion", (manifest: Record<string, any>) => { manifest.sdkCompatibility.backendDefinitionContractVersion = "8"; }, "NEEDS_NEWER_AUTOBYTEUS"],
+      ["an older backend frontendSdkContractVersion", (manifest: Record<string, any>) => { manifest.sdkCompatibility.frontendSdkContractVersion = "6"; }, "MADE_FOR_OLDER_AUTOBYTEUS"],
+      ["a backend module format the node does not run", (manifest: Record<string, any>) => { manifest.moduleFormat = "cjs"; }, "INVALID"],
+    ])("classifies %s in the backend manifest", async (_case, change, refusal) => {
+      await writeBundle();
+      await rewriteBackendManifest(change);
+
+      const snapshot = await buildProvider().getCatalogSnapshot();
+
+      expect(snapshot.diagnostics).toEqual([
+        expect.objectContaining({ localApplicationId: "sample-app", refusal, name: "Sample App" }),
+      ]);
+    });
+
+    it("keeps the manifest name of an application refused after its files parsed (unresolved team member)", async () => {
+      await writeBundle(builtInRoot, { teamMemberRef: "missing-agent" });
+
+      const snapshot = await buildProvider().getCatalogSnapshot();
+
+      expect(snapshot.diagnostics).toEqual([
+        expect.objectContaining({ localApplicationId: "sample-app", refusal: "INVALID", name: "Sample App" }),
+      ]);
+    });
+
+    it.each([
+      ["application.json that is not JSON", "{ not json"],
+      ["a name that is blank", JSON.stringify({ manifestVersion: "4", id: "sample-app", name: "  " })],
+      ["a name that is not a string", JSON.stringify({ manifestVersion: "4", id: "sample-app", name: 7 })],
+      ["a JSON array", "[]"],
+    ])("gives no name for %s", async (_case, content) => {
+      await writeBundle();
+      await writeFile(path.join(builtInRoot, "applications", "sample-app", "application.json"), content);
+
+      const snapshot = await buildProvider().getCatalogSnapshot();
+
+      expect(snapshot.diagnostics).toEqual([
+        expect.objectContaining({ localApplicationId: "sample-app", name: null }),
+      ]);
+    });
+  });
 });

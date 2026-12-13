@@ -12,7 +12,7 @@ vi.mock('~/composables/useLocalization', async () => {
 
 const item = (fields: Partial<ApplicationListingItem> = {}): ApplicationListingItem => ({
   listingId: 'todo', name: 'Todo', description: 'Lists to do.', publisher: 'AutoByteus', version: '1.0.0', icon: null, translations: null,
-  needsNewerAutoByteus: false, installedPackageId: null, installedVersion: null, updateAvailable: false, busy: false, ...fields,
+  minimumAutoByteus: null, madeForOlderAutoByteus: false, needsNewerAutoByteus: false, installedPackageId: null, installedVersion: null, updateAvailable: false, busy: false, ...fields,
 })
 const render = (fields: Partial<ApplicationListingItem> = {}, props: { canInstall?: boolean; pending?: string | null; failure?: string | null } = {}) =>
   mount(ApplicationAvailableCard, {
@@ -47,6 +47,21 @@ describe('ApplicationAvailableCard', () => {
     const wrapper = render({}, { failure: 'The package signature did not verify.' })
     expect(wrapper.get('[data-testid="application-available-failed"]').text()).toContain('The package signature did not verify.')
     expect(has(wrapper, 'application-available-install')).toBe(true)
+  })
+
+  it('labels older releases without suggesting a host upgrade or offering Install', () => {
+    const wrapper = render({ madeForOlderAutoByteus: true })
+    const reason = wrapper.get('[data-testid="application-available-made-for-older"]')
+    expect(reason.text()).toBe('Made for an older AutoByteus')
+    expect(reason.attributes('title')).toBe('Todo was made for an older AutoByteus.')
+    expect(has(wrapper, 'application-available-install')).toBe(false)
+    expect(has(wrapper, 'application-available-needs-newer')).toBe(false)
+  })
+
+  it('names the known minimum on an unavailable release', () => {
+    const wrapper = render({ needsNewerAutoByteus: true, minimumAutoByteus: '9.9.9' })
+    expect(wrapper.get('[data-testid="application-available-needs-newer"]').text()).toBe('Needs AutoByteus 9.9.9+')
+    expect(has(wrapper, 'application-available-install')).toBe(false)
   })
 
   it('says it needs a newer AutoByteus in place of Install', () => {

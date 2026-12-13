@@ -1,13 +1,13 @@
+import { metadataSelection } from '~/stores/existingRunLaunchFollow'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
-import type { ExistingRunConfigDraft } from '~/types/agent/ExistingRunConfigDraft'
 import type {
   ExistingRunModelConfigSchemaState,
   ExistingRunModelOptionsState,
   ExistingAgentRunSelection,
 } from '~/types/agent/ExistingRunModelConfigDraft'
-import { runtimeChanged, selectionAllowed, cloneExistingRunModelConfig } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
+import { runtimeChanged, selectionAllowed } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
 import { createExistingTeamModelConfigDraft } from '~/services/runConfigEditing/existingTeamModelConfigDraft'
 import { createExistingAgentOrgModelConfigDraft } from '~/services/runConfigEditing/existingAgentOrgModelConfigDraft'
 import { createExistingAgentOrgWorkspaceDraft, existingAgentOrgWorkspacesDirty } from '~/services/runConfigEditing/existingAgentOrgWorkspaceDraft'
@@ -17,12 +17,6 @@ import { createExistingAgentOrgWorkspaceDraft, existingAgentOrgWorkspacesDirty }
  * Cancel and the re-read after a lifecycle change. Mixed into `existingRunConfigStore`.
  */
 const loadingSchemaState = (): ExistingRunModelConfigSchemaState => ({ status: 'loading', message: null })
-type ExistingAgentDraft = Extract<ExistingRunConfigDraft, { kind: 'agent' }>
-const metadataSelection = (metadata: ExistingAgentDraft['metadata']): ExistingAgentRunSelection => ({
-  runtimeKind: metadata.runtimeKind ?? 'autobyteus',
-  llmModelIdentifier: metadata.llmModelIdentifier,
-  llmConfig: cloneExistingRunModelConfig(metadata.llmConfig),
-})
 
 /**
  * Whether a scope's chosen model can be saved. The run's own model needs no options (its settings
@@ -67,6 +61,7 @@ export const existingRunConfigEditActions = {
   discardChanges(this: any): void {
     const draft = this.draft
     if (!draft || this.saving || this.reconciling) return
+    this.switchedUnderEdit = {}
     if (draft.kind === 'agent') {
       this.draft = { ...draft, draftSelection: metadataSelection(draft.metadata) }
     } else if (draft.kind === 'team') {

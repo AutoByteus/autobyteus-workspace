@@ -1,4 +1,5 @@
-import type { AgentInputTarget, FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
+import { continueTurnSwitchToSchema, type ContinueTurnSwitchTo } from "@autobyteus/agent-presentation-contracts";
+import type { AgentInputTarget, ContinueSwitchTo, FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 import type { StandaloneRunCommandPort } from "../../agent-execution/services/standalone-run-ports.js";
 import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 import { ServerMessage, ServerMessageType } from "./models.js";
@@ -31,7 +32,7 @@ export class ContinueTurnCommand {
     }
   }
 
-  private async continueOf(agentRunId: string, turnId: string, switchTo: { runtimeKind: string; llmModelIdentifier: string } | null): Promise<ServerMessage> {
+  private async continueOf(agentRunId: string, turnId: string, switchTo: ContinueSwitchTo | null): Promise<ServerMessage> {
     if (await this.dependencies.standaloneRuns.inputRefusal(agentRunId)) return result(agentRunId, turnId, NOT_CONTINUABLE);
     const target = await this.dependencies.standaloneInputTarget(agentRunId);
     if (!target) return result(agentRunId, turnId, NOT_CONTINUABLE);
@@ -42,11 +43,12 @@ export class ContinueTurnCommand {
 const result = (agentRunId: string, turnId: string, outcome: Parameters<typeof continueTurnResultOf>[2]): ServerMessage =>
   new ServerMessage(ServerMessageType.CONTINUE_TURN_RESULT, continueTurnResultOf(agentRunId, turnId, outcome));
 
-/** The picked model of a Continue: `null` for none, the runtime and model, or `invalid` for any other shape. */
-const readSwitchTo = (value: unknown): { runtimeKind: string; llmModelIdentifier: string } | null | "invalid" => {
+/** The Team and Org streams already validate this field as part of their envelopes. */
+export const switchChoiceOf = (pick: ContinueTurnSwitchTo | null | undefined): ContinueSwitchTo | null =>
+  pick ? { runtimeKind: pick.runtime_kind, llmModelIdentifier: pick.llm_model_identifier, llmConfig: pick.llm_config ?? null } : null;
+
+const readSwitchTo = (value: unknown): ContinueSwitchTo | null | "invalid" => {
   if (value === null || value === undefined) return null;
-  const pick = value as Record<string, unknown>;
-  const runtimeKind = typeof pick.runtime_kind === "string" ? pick.runtime_kind.trim() : "";
-  const llmModelIdentifier = typeof pick.llm_model_identifier === "string" ? pick.llm_model_identifier.trim() : "";
-  return runtimeKind && llmModelIdentifier ? { runtimeKind, llmModelIdentifier } : "invalid";
+  const pick = continueTurnSwitchToSchema.safeParse(value);
+  return pick.success ? switchChoiceOf(pick.data) : "invalid";
 };

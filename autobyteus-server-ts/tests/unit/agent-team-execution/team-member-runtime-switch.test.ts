@@ -34,6 +34,15 @@ const failedCoordinator = async () => {
 };
 
 describe("RootTeamRun.switchAgentRuntime", () => {
+  it("persists the selected settings of a personal switch and passes them to the member", async () => {
+    const f = await failedCoordinator();
+    const launch = { ...request().launch, llmConfig: { effort: "high" } };
+    expect(await f.root.switchAgentRuntime("run-coordinator", { ...request(), launch, cause: null })).toEqual({ kind: "switched" });
+    const stored = await f.dependencies.executionTreeStore.read(f.teamMemoryDir, ROOT);
+    expect(stored!.rootTeam.members.find(member => member.agentRunId === "run-coordinator")!.launchConfiguration).toMatchObject(launch);
+    expect(f.handles.get("run-coordinator")!.handle.replaceSelection).toHaveBeenCalledWith(expect.objectContaining(launch));
+  });
+
   it("stops the member quietly, commits its launch and pending switch with the cause, swaps its selection and posts the continue message", async () => {
     const f = await failedCoordinator();
     const coordinator = f.handles.get("run-coordinator")!;

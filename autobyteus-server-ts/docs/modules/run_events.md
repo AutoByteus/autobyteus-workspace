@@ -156,6 +156,14 @@ after a reload, and the person can continue it.
   picked model it has the target's root switch the agent in place first, as a person's switch (no cause), and posts the notice as one action. The answer is a
   `CONTINUE_TURN_RESULT` to the client that asked, with one of seven outcomes: `accepted`, `already_continued`, `not_continuable`, `already_switched`,
   `switch_refused`, `not_accepted`, `switched_not_continued`. A run of another node (a peer row) and an application's run refuse it.
+- **Who learns of a switch.** The person's switch passes the selected model settings;
+  a usage-limit switch uses the model's defaults. Both go through `switchReportingTo`
+  in `compositions/live-agent-root-of.ts`. After `switched` or `switched_not_posted`
+  the root reports its change through the same `rowChanged` path as a Settings save.
+  This updates the agent or Team and the trees that contain it, including an Org
+  unit's container and a delegated copy's parent. A refusal sends no such change.
+  The command result goes only to the requester; other open Settings views follow
+  the tree change, not the command result.
 - **Native keeps the input.** When a native LLM call fails, the turn's accepted input stays in the working context (its text; its media is dropped,
   because the runtime cannot tell a refused image from a usage limit), so Continue has something to continue from.
 

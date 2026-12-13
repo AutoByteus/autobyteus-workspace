@@ -48,22 +48,23 @@
              cannot change, a failed stop or save. -->
         <p
           v-if="note"
-          class="-mt-2 mb-4 flex items-center gap-1.5 text-xs"
+          class="-mt-2 mb-4 flex items-start gap-1.5 text-xs"
           :class="note.tone === 'warning' ? 'text-amber-700' : note.tone === 'error' ? 'text-red-600' : 'text-gray-500'"
           :role="note.tone === 'info' ? 'status' : 'alert'"
           data-test="existing-run-note"
         >
           <Icon :icon="note.tone === 'info' ? 'heroicons:lock-closed' : 'heroicons:exclamation-triangle'" class="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-          <span>{{ note.text }}</span>
-          <button
-            v-if="note.refresh"
-            type="button"
-            class="rounded px-1 font-medium text-blue-600 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
-            data-test="existing-run-refresh"
-            @click="emit('refresh')"
-          >
-            {{ $t('runSettings.existing.refresh') }}
-          </button>
+          <span class="min-w-0 whitespace-pre-line break-words">{{ note.text }}
+            <button
+              v-if="note.refresh"
+              type="button"
+              class="rounded px-1 font-medium text-blue-600 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+              data-test="existing-run-refresh"
+              @click="emit('refresh')"
+            >
+              {{ $t('runSettings.existing.refresh') }}
+            </button>
+          </span>
         </p>
 
         <RunSubjectCard
@@ -196,6 +197,7 @@ const props = withDefaults(defineProps<{
   dirty: boolean
   /** Every agent with unsaved edits; they may not be on screen. */
   unsavedNames?: readonly string[]
+  switchLines?: readonly string[]
   canSave: boolean
   saving: boolean
   saved: boolean
@@ -274,6 +276,7 @@ const saveText = computed(() => {
 
 const note = computed(() => {
   if (props.state === 'refresh_required') return { tone: 'warning', text: props.saveError ?? t('runSettings.existing.refreshNote'), refresh: true }
+  if (props.switchLines?.length) return { tone: 'warning', text: props.switchLines.join('\n'), refresh: true }
   if (props.stop.error) return { tone: 'error', text: props.stop.error, refresh: false }
   if (props.saveError) return { tone: 'error', text: props.saveError, refresh: false }
   if (props.delegatedNotice) return { ...props.delegatedNotice, refresh: false }

@@ -5,6 +5,7 @@ import { ApplicationPackageError } from "../../../../../src/application-packages
 const service = {
   view: vi.fn(async () => ({ status: "verified", items: [] })),
   install: vi.fn(async () => ({ status: "verified", items: [] })),
+  reinstall: vi.fn(async () => ({ status: "verified", items: [] })),
   update: vi.fn(async () => ({ status: "verified", items: [] })),
 };
 vi.mock("../../../../../src/api/graphql/studio-application-api-services.js", () => ({ getStudioApplicationListing: () => service }));
@@ -26,6 +27,7 @@ describe("ApplicationListingResolver", () => {
     await expect(resolver.applicationListing(true, context("phone"))).rejects.toMatchObject(refused);
     await expect(resolver.installListedApplication("acme/todo", context("phone"))).rejects.toMatchObject(refused);
     await expect(resolver.updateListedApplication("acme/todo", context("phone"))).rejects.toMatchObject(refused);
+    await expect(resolver.reinstallListedApplication("acme/todo", context("phone"))).rejects.toMatchObject(refused);
     for (const operation of Object.values(service)) expect(operation).not.toHaveBeenCalled();
   });
 
@@ -38,6 +40,15 @@ describe("ApplicationListingResolver", () => {
     const listing = await new ApplicationListingResolver().applicationListing(true, context("owner"));
     expect(service.view).toHaveBeenCalledWith(true);
     expect(listing).toEqual({ status: "UNREACHABLE", items: [expect.objectContaining({ listingId: "acme/todo", installedVersion: "1.0.0", translations: null })] });
+  });
+
+  it("reinstalls only for the owner and returns the listing view", async () => {
+    const resolver = new ApplicationListingResolver();
+    expect(await resolver.reinstallListedApplication("acme/todo", context("owner"))).toEqual({ status: "VERIFIED", items: [] });
+    expect(service.reinstall).toHaveBeenCalledWith("acme/todo");
+    service.reinstall.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", "Use Update."));
+    await expect(resolver.reinstallListedApplication("acme/todo", context("owner")))
+      .rejects.toMatchObject({ message: "Use Update.", extensions: { code: "APPLICATION_PACKAGE_REFUSED" } });
   });
 
   it("reports a refusal with its code and reason", async () => {

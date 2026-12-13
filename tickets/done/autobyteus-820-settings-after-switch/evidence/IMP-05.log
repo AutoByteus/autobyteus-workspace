@@ -1,0 +1,10 @@
+IMP-05 | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | 7fb8a10014 server/contract tree (web changed during run)
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+env -i PATH="$PATH" HOME="$d/home" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts test:unit
+9:21  up  2:09, 8 users, load averages: 16.18 10.21 10.64
+su.log
+ Test Files  1242 passed | 5 skipped (1247)
+      Tests  10718 passed | 9 skipped (10727)
+   Duration  837.65s (transform 20.89s, setup 40.91s, import 346.13s, tests 342.04s, environment 65ms)
+exit 0
