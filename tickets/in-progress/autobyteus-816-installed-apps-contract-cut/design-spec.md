@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (releases in scope, DEC-006)
 - Requirements: `requirements-doc.md` at SR-001, approved within the direction (founder informed). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -17,7 +17,7 @@
 ## Task Size And Architectural Risk
 
 - `task_size`: **Medium**. Several files across the server (catalog diagnostics, one read), the web (Applications page card, phone row, store and query), and the Proofline repository (version and contract bump), all within existing owners.
-- `architectural_risk`: **High**.
+- `architectural_risk`: **High** (a release is part of the ticket, DEC-006).
   - It adds a new GraphQL read contract and a new diagnostic field.
   - The founder's data rides on the existing update path over a refused package (U-1, proven by AC-002/003).
   - It ends in a release.
@@ -147,6 +147,14 @@ Nothing is removed. The page watcher (`index.vue` ~206-211) that refetches when 
      - AC-009 for Proofline.
    - Before and after: counts of searches, leads and drafts; settings; key present; one package record per app; one data folder.
    - Also AC-002/003 against **beta.9 unchanged** (the build on the founder's Mac) for the manual path the founder may use before the fix ships.
+
+## Release Plan (DEC-006, SR-002)
+
+The releases are part of this ticket. Each follows its repository's RELEASE.md and checks, then:
+1. **AutoByteus beta** `v1.5.16-beta.N` (the next free after beta.9) from `personal` after the merge. The notes (REQ-011) say: "Apps made for an earlier AutoByteus now stay in your Applications list, marked Needs an update. Click Update when a newer version is listed (Lead Radar 1.2.0 is; Proofline 0.3.0 is out with this release). Your app's data, settings and keys are kept." The SDK is not republished (no SDK source change), so the compatibility table is unchanged.
+2. **Proofline 0.3.0**: `package.json` version committed on `main`, tag `v0.3.0`, `release.yml` builds `proofline-0.3.0.tar.gz` and `.sha256` on Linux (no AppleDouble). Verify the members are only `./applications/proofline/…` and `./README.md`.
+3. **Listing**: a PR on `AutoByteus/autobyteus-applications` sets `autobyteus/proofline` to 0.3.0, `packageUrl`, `sha256` and `requires` frontend 7. After it is merged, the maintainers' "Release the listing" signs it. Verify the signature and a fresh install plus a 0.2.2 → 0.3.0 update on an isolated node of the new beta (AC-013).
+4. Order: the beta first, so the card exists when the listing offers 0.3.0. A node still on beta.9 sees Proofline 0.3.0 as an installable listing entry but its refused 0.2.2 has no card there. The founder's Lead Radar can also use the proven manual path (AC-003) on beta.9.
 
 ## Design Walk
 

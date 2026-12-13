@@ -20,3 +20,13 @@
 - Design: the refusal kind on catalog diagnostics; a new `listUnavailableApplications` read; a desktop card with Update from the listing view; a phone row; Proofline bumped to SDK 0.4.1 / contract 7 / 0.3.0.
 - Classification: Medium / High, so architecture review.
 - Remaining gaps: U-1 (proof), U-2 (Proofline on 0.4.1), U-3 (Nebius key in the test vault).
+
+### SR-002: Releases in scope
+
+- Trigger: the founder (2026-12-13): "Please design solution this ticket needs release as well".
+- Changes:
+  - DEC-006 decided: release, beta channel under the standing delegation;
+  - REQ-012 and AC-013 added;
+  - the design gains a "Release Plan": AutoByteus beta → Proofline 0.3.0 → listing PR and signed list.
+- Approval: the founder's words. The intended app behavior is unchanged.
+- Routing: the revised package goes to the architecture reviewer, who already holds SR-001.

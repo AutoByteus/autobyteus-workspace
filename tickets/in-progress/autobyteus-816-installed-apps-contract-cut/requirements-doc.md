@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (Solution Designer within the direction, founder informed); DEC-001 and DEC-006 are `Needs user` and block nothing in this round (see Decisions)
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (the founder put the releases in scope, DEC-006)
 - Package identifier: `autobyteus-816-installed-apps-contract-cut`
 - Request / ticket: Project Task autobyteus-816 (item A of autobyteus-812), project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
@@ -117,6 +117,7 @@ As in the template: every blocking finding cites a UC, REQ or AC. New policy or 
 | REQ-009 | Updating Proofline 0.2.2 to 0.3.0 keeps its settings (model) and vault keys (Nebius, NCBI) | UC-010 | Must | The founder's setup | To prove | Task item 1 |
 | REQ-010 | Proofline's release is prepared as Lead Radar 1.2.0's was: tag build, GitHub release with `.tar.gz` and `.sha256`, listing PR (`version`, `packageUrl`, `sha256`, `requires` frontend 7), and the signed list. Published only on the founder's word | UC-009 | Must | Task item 1 | Proofline RELEASE.md | Task, DEC-005 |
 | REQ-011 | The next AutoByteus beta's release notes say what happens to installed apps of the previous contract, and what to do | UC-011 | Must | beta.7/8 notes were wrong | — | Task item 4 |
+| REQ-012 | This ticket releases: the AutoByteus beta with the fix, then Proofline 0.3.0 (GitHub release, listing PR merged, signed list released), each after its RELEASE.md checks; done when both are out and a fresh node shows Proofline 0.3.0 installable and a refused 0.2.2 updatable from the listing | UC-001, UC-009, UC-010, UC-011 | Must | The founder: "this ticket needs release as well" | — | DEC-006 |
 
 ## Acceptance Criteria
 
@@ -133,6 +134,7 @@ As in the template: every blocking finding cites a UC, REQ or AC. New policy or 
 | AC-009 | REQ-009 | UC-010 | Refused Proofline 0.2.2 listing install with model setting and keys; a listing that offers 0.3.0 (test listing or the real PR's entry) | Update → 0.3.0 opens with the same model and keys | — | Isolated node |
 | AC-010 | REQ-010 | UC-009 | Release preparation | Evidence package for the PM: built `.tar.gz` and `.sha256` (members only `applications/proofline/…` and `README.md`, no AppleDouble entries), listing PR content ready; nothing published | Publication only on the founder's word | Delivery |
 | AC-011 | REQ-011 | UC-011 | Next beta notes | Notes state the behavior and the remedy | — | Delivery |
+| AC-013 | REQ-012 | UC-001, UC-009, UC-010 | After both releases | The beta's release is out (all workflows green, assets verified); Proofline 0.3.0's release assets and SHA-256 verified; the listing offers 0.3.0 (signature verified); on an isolated node of the new beta, a refused Proofline 0.2.2 shows Update to 0.3.0 and a refused Lead Radar 1.1.0 shows Update to 1.2.0 from the live listing | A failed release job publishes nothing; fix forward with the next version | Delivery |
 | AC-012 | — | UC-012 | Runnable apps | Existing tests of the page, phone screen and listing pass unchanged | — | Existing suites |
 
 ## UI, Interaction, And Experience Requirements
@@ -189,7 +191,7 @@ None.
 | DEC-003 | Show apps refused for other reasons, and keep Remove on refused cards | Consistency | — | Yes: "never vanish silently" applies to every refusal, and Remove is the owner's cleanup | Solution Designer | Decided |
 | DEC-004 | Phone: show the state, update on the computer | 781 keeps installs on the computer | — | As stated | Solution Designer | Decided |
 | DEC-005 | Order of work | The founder can only update with the fix | The visible state is the only way the founder can update; the founder (2026-12-13): "the task here now is to fix both applications" | Implementation round 1 carries both, the AutoByteus fix first; the Lead Radar proof with it | Solution Designer (the founder: "you are the solution designer") | Decided |
-| DEC-006 | Publication: AutoByteus beta with the fix, Proofline 0.3.0 release, listing PR merge, signed list | Hard to undo | — | Evidence to the founder directly in this conversation (he asked that the PM not be in the loop for the solution); publish only on his word | Founder | Needs user (at delivery) |
+| DEC-006 | Publication: AutoByteus beta with the fix, Proofline 0.3.0 release, listing PR merge, signed list | Hard to undo; the ticket's done state | Release in this ticket vs. merge only | The founder (2026-12-13): "Please design solution this ticket needs release as well". The releases are in scope and part of done. Channel: **beta** (next free `v1.5.16-beta.N` after beta.9), decided by the Solution Designer under the founder's standing delegation (`semantic-global/founder-rule-release-decision-delegated.md`; a stable release stays his). Order: AutoByteus beta (the fix; notes per REQ-011) → Proofline 0.3.0 GitHub release → listing PR (`autobyteus/proofline` 0.3.0, `requires` frontend 7) merged and the signed list released. Each follows its repository's RELEASE.md checks; the SDK is not republished (no SDK source change) | Founder (release); Solution Designer (channel, under delegation) | Decided: release (beta) |
 
 ## Traceability
 
