@@ -2,7 +2,7 @@
 
 The current code and `implementation-handoff.md` remain authoritative. This record locates each implementation round.
 
-**2026-12-13: IR-001 is historical, not validation or routing authority for v4. IR-002 received CRR-002 Fail. IR-003 is ready for independent source re-review, not API/E2E or delivery.** See the [current handoff](implementation-handoff.md) for the corrected Mac -792 Part A landing, FU-27-02 and DEC-014/015. The original IR-001 handoff and IMP-01…06 table are preserved at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
+**2026-12-13: IR-001 is historical, not validation or routing authority for v4. IR-003 received CRR-003 Pass before the API-11/11b guest failures. IR-004 requires new independent source review, not live start or delivery.** See the [current handoff](implementation-handoff.md) for the reconciled A2 landing, FU-27-02 and DEC-020. The original IR-001 handoff and IMP-01…06 table are preserved at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
 
 ## Revision Index
 
@@ -11,6 +11,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | IR-001 | Architecture reviewer, ARCH-REV-002 pass (then ARCH-REV-003 pass on SR-008) | N/A | `Initial Baseline` | SR-007, SR-008; ARCH-REV-002, ARCH-REV-003 | Steps 2–4 of the design's sequence built before 808's merge; ready for code review; rebase onto 808 and Phase 2 pending |
 | IR-002 | Architecture reviewer, ARCH-REV-005 Pass after 808 landing; SD/PTM clearance | AR27-004…006 in design; AR27-007 editorial; A1/A2 dependency | `Design Impact` recovery | SR-012…016; ARCH-REV-004/005; CRR/API-REV/DR N/A for this revision | Linux v4 port on corrected E main, W support and checks; independent review required; FU-27-02 FAILED/open |
 | IR-003 | /code_reviewer, CRR-002 Fail on IR-002 | CR27-001 High, CR27-002 Medium | `Local Fix` | SR-012…016; ARCH-REV-004/005; CRR-002; API-REV/DR N/A | E listing and unit expectations corrected, 2/2 affected tests and packed static comparisons pass. Independent re-review required. |
+| IR-004 | API-11b → SD SR-019, ARCH-REV-006 Pass, SR-020 exact A2 landing | DI-27-boot | `Design Impact` recovery | SR-012/013, SR-015…021; ARCH-REV-005/006; CRR-003 prior only; API-REV/DR N/A | A2 shared setting inherited; Linux tests and README aligned, E checks passed within scope. Renewed source review required. |
 
 ## Revision Entries
 
@@ -62,6 +63,17 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - [IMP-10](evidence/IR-003/IMP-10-listing.txt) reproduced all three mismatches on the original. Two focused units pass. All three comparisons true on the new v4 tar, including exact CEL-02 expression; no live collection or execution. Reuse unchanged IR-002 evidence, not the old digest. [IMP-11](evidence/IR-003/IMP-11-budget.txt) removed exact ir003 scratch, no VM or clone, 33 min cumulative reserved, ≤3h27 left less other use.
 - **Medium / High confirmed**, return to independent source review. No visual or live pass. FU-27-02 remains FAILED/open. All [execution gates](handoff-execution-gate.md), DEC-013/014/015, immediate stop/report, Mac, 808 and founder conditions stand.
 
+### IR-004 — Ubuntu early network-online wait, 2026-12-13
+
+- Trigger: [API/E2E report](api-e2e-execution-coverage-report.md) round 1 API-11/11b on pre-A2 guest, failed network-online service. Linux SD [DI-27-boot](solution-revision-record.md), SR-019 → /architecture_reviewer [ARCH-REV-006 Pass](design-review-report.md), SR-020 [A2 clearance](handoff-implementation-a2-clearance.md). **Design Impact** recovery. SR-012 approved, SR-013/015…018 preserved except as superseded. No new architecture finding. CRR-003 Pass applied to IR-003 only. Linux API-REV and DR N/A.
+- Prior: E `93885237a9` selected the pinned image without its Ubuntu template setting. Two live failures, DEC-019 spent. No upgrade or boot proof. UC-001/003/004/007/009, REQ-001/003/004/005/008/009, AC-001/003/007/010/012, QR-003 and 808:AC-012. No authority change.
+- Current E: SD verified main `c279b6aa56a791280c6424fb7d74684b047e7d0b` (Mac -792 A2) and rebased to `612257306e`. Integrated E `92ba78f9c1dff018d72c59878776ee9d3b5502fd` keeps the single inherited root quoted string in server/index.mjs:321–322 with no second edit. README and tests/computer-engine.test.mjs only (+40/−16): check exact Linux setup, grants, changed Running list and retained empty maintenance after populated shares, including unchanged/image-only no rewrite. Mac test untouched, server 776/790 nonempty. No W source changes by Implementation this round.
+- W evidence `8b50576f6f` [IMP-12](evidence/IR-004/IMP-12-engine.txt), [IMP-13](evidence/IR-004/IMP-13-pack-validate.txt), [IMP-14](evidence/IR-004/IMP-14-budget.txt). E 75 selected pass, deliberate timeout #25 not run per SD, reuse unchanged old path only; v4 pack and four Linux 2.3.1 validator inputs pass. No VM. Removed verified ir004, 104/240 active minutes reserved, cumulative observed high 10,625,433,600 B.
+- **Medium / High confirmed**, fresh independent Code Review required; reviewer to report outcome to Linux SD for PTM. FU-27-02 FAILED/open. [Execution gate](handoff-execution-gate.md) fully applies incl. immediate stops, three milestone reports, HDD isolation and 25,000,000,000 B cap. API/E2E only after gates, plan update and preflight: one DEC-020 changed-build attempt; DEC-021 / SR-021 requires direct first-boot optional flag and condition skip, readiness and separate boot/Install timing. No old retry. Before later upgrade verify older checksums and retained-image 2.3.0 parser, no retrieval here. Guest networking, paired folders, upgrade, Mac and founder gates remain. No release authority.
+
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.
 Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
