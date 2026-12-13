@@ -5,7 +5,7 @@ import type { EngineKind } from './engine-protocol.js';
 
 // An AutoByteus installation: a place on the developer's machine that carries a built
 // AutoByteus server (the engine) the devkit can run.
-//   installation: a desktop app (macOS .app, Windows install folder, extracted Linux
+//   installation: a desktop app (macOS .app or extracted Linux
 //                 AppImage). Its executable runs the engine in Node mode and it has a version.
 //   serverFolder: a built `autobyteus-server-ts` folder (a repository checkout). The
 //                 developer's own Node runs the engine; there is no version.
@@ -22,7 +22,6 @@ const RELEASES_URL = 'https://github.com/AutoByteus/autobyteus-workspace/release
 const SERVER_PACKAGE_NAME = 'autobyteus-server-ts';
 const MAC_APP_NAME = 'AutoByteus.app';
 const MAC_EXECUTABLE_NAME = 'AutoByteus';
-const WINDOWS_EXECUTABLE_NAME = 'AutoByteus.exe';
 const LINUX_EXECUTABLE_NAME = 'autobyteus';
 
 const HOW_TO_POINT = `Install AutoByteus (${RELEASES_URL}) or point to one with --autobyteus <path> `
@@ -113,15 +112,13 @@ const fromFolder = async (location: string, origin: string): Promise<AutoByteusI
   if (await readServerPackageName(location) === SERVER_PACKAGE_NAME) {
     return serverFolder(location, origin);
   }
-  for (const executableName of [WINDOWS_EXECUTABLE_NAME, LINUX_EXECUTABLE_NAME]) {
-    const executable = path.join(location, executableName);
-    if (await pathKind(executable) === 'file') {
-      return installedApp({ location, executable, resourcesRoot: path.join(location, 'resources') });
-    }
+  const executable = path.join(location, LINUX_EXECUTABLE_NAME);
+  if (await pathKind(executable) === 'file') {
+    return installedApp({ location, executable, resourcesRoot: path.join(location, 'resources') });
   }
   throw new AutoByteusInstallationNotFoundError(
     `${origin} '${location}' is not an AutoByteus installation. Pass an installed AutoByteus app `
-    + '(macOS AutoByteus.app, the Windows install folder, an extracted Linux AppImage folder) '
+    + '(macOS AutoByteus.app or an extracted Linux AppImage folder) '
     + 'or a built autobyteus-server-ts folder.',
   );
 };
@@ -154,12 +151,9 @@ const classifyLocation = async (location: string, origin: string, platform: Node
   return fromFolder(location, origin);
 };
 
-// Where the desktop installers put AutoByteus: macOS `/Applications` or `~/Applications`;
-// Windows the per-user default of the NSIS installer (`perMachine: false`). Linux has none
-// (an AppImage is given by path after extraction).
+// Only macOS has standard install locations. Linux takes an extracted AppImage by path.
 export const standardAutoByteusInstallLocations = (input: {
   platform: NodeJS.Platform;
-  environment: NodeJS.ProcessEnv;
   homeDirectory: string;
 }): string[] => {
   if (input.platform === 'darwin') {
@@ -167,11 +161,6 @@ export const standardAutoByteusInstallLocations = (input: {
       path.join('/Applications', MAC_APP_NAME),
       path.join(input.homeDirectory, 'Applications', MAC_APP_NAME),
     ];
-  }
-  if (input.platform === 'win32') {
-    const localAppData = input.environment.LOCALAPPDATA?.trim()
-      || path.join(input.homeDirectory, 'AppData', 'Local');
-    return [path.join(localAppData, 'Programs', 'AutoByteus')];
   }
   return [];
 };
@@ -207,7 +196,6 @@ export const resolveAutoByteusInstallation = async (input: InstallationLookupOpt
   if (platform === 'win32') throw noWindowsEngine();
   const candidates = input.standardLocations ?? standardAutoByteusInstallLocations({
     platform,
-    environment,
     homeDirectory: input.homeDirectory ?? os.homedir(),
   });
   for (const candidate of candidates) {
