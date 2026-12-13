@@ -246,6 +246,7 @@
 //                  query, WebSocket and notifications), start on tap, Reload page, setup from the phone and from the computer,
 //                  a stop on the computer, node restarts, outside links, the iPad split, and the phone's removal:
 //                  `mobile-applications-781-cases.mjs` (its own node apps781, after 738's cases; about 4 minutes).
+//   MSP-816-2     An older file and a damaged one on their own node: distinct labels and remedies.
 //   MSP-816-1     Two refused listing installs on their own node: guidance only, no listing request or launch.
 //   MSP-789-1…2 autobyteus-789  Phone Configure for an application's settings (Lead Radar's own: help text, the choice and
 //                  check-box sheets, a field sheet, Save only after a change, a refusal at the setting) and another

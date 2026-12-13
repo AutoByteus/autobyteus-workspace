@@ -1,5 +1,6 @@
 // MSP-816-1 (AC-005). A list of only refused installs is not an empty list.
-// Run: pnpm test:e2e:mobile-shell --cases=MSP-816-1 after the server and mobile builds.
+// MSP-816-2 (AC-006, DEC-010). A damaged file has a different remedy from an old file.
+// Run: pnpm test:e2e:mobile-shell --cases=MSP-816-1,MSP-816-2 after the server and mobile builds.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -12,7 +13,7 @@ const installs = [
 
 // Stand in for a node that accepted these packages before the contract cut.
 // No listing service: the phone must get the rows from the node, not the list.
-const seedOlderInstalls = async (dataDir) => {
+const seedRefusedInstalls = async (dataDir, sourceKind) => {
   const folder = path.join(dataDir, 'application-packages');
   const records = [];
   for (const { id, name, version } of installs) {
@@ -20,17 +21,20 @@ const seedOlderInstalls = async (dataDir) => {
     const manifest = JSON.parse(await fs.readFile(pkg.manifestPath, 'utf8'));
     manifest.name = name;
     manifest.ui.frontendSdkContractVersion = '6';
-    await fs.writeFile(pkg.manifestPath, JSON.stringify(manifest));
+    const damaged = sourceKind === 'FILE' && id === 'proofline';
+    await fs.writeFile(pkg.manifestPath, damaged ? '{' : JSON.stringify(manifest));
     const listingId = `autobyteus/${id}`;
     const now = new Date().toISOString();
-    records.push({ packageId: `application-listing:${listingId}`, sourceKind: 'LISTING', rootPath: pkg.packageRoot,
-      listingId, name, version, createdAt: now, updatedAt: now });
+    const record = { sourceKind, rootPath: pkg.packageRoot, createdAt: now, updatedAt: now };
+    records.push(sourceKind === 'LISTING'
+      ? { ...record, packageId: `application-listing:${listingId}`, listingId, name, version }
+      : { ...record, packageId: `application-file:${id}`, fileName: `${id}-${version}.tar.gz` });
   }
   await fs.writeFile(path.join(folder, 'registry.json'), JSON.stringify(records));
 };
 
 /** Also used against the two actual packages in the one-time release transition check. */
-export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executablePath, outputDir }) => {
+export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executablePath, outputDir, sourceKind = 'LISTING' }) => {
   const host = '192.168.77.32';
   const base = `http://${host}:${node.port}`;
   const settings = await node.rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true });
@@ -56,11 +60,15 @@ export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executab
     assert.equal(await page.getByTestId('mobile-applications-empty').count(), 0);
     assert.equal(await rows.count(), installs.length);
     const styles = [];
-    for (const { name } of installs) {
-      const row = rows.filter({ has: page.getByText(name, { exact: true }) });
-      assert.equal(await row.getAttribute('data-refusal'), 'MADE_FOR_OLDER_AUTOBYTEUS');
-      assert.equal(await row.getByTestId('mobile-unavailable-application-reason').innerText(), 'Needs an update.');
-      assert.equal(await row.getByTestId('mobile-unavailable-application-remedy').innerText(), 'Update it in AutoByteus on your computer.');
+    for (const { id, name } of installs) {
+      const damaged = sourceKind === 'FILE' && id === 'proofline';
+      // A broken JSON manifest has no trusted display name. Look for its local ID instead.
+      const row = rows.filter({ has: page.getByText(damaged ? id : name, { exact: true }) });
+      assert.equal(await row.getAttribute('data-refusal'), damaged ? 'INVALID' : 'MADE_FOR_OLDER_AUTOBYTEUS');
+      assert.equal(await row.getByTestId('mobile-unavailable-application-reason').innerText(),
+        damaged ? 'Its files have a problem.' : 'Needs an update.');
+      assert.equal(await row.getByTestId('mobile-unavailable-application-remedy').innerText(),
+        damaged ? 'See why in AutoByteus on your computer.' : 'Update it in AutoByteus on your computer.');
       assert.equal(await row.locator('a,button,[role="button"]').count(), 0);
       // DEC-008: mute the tile, not the reason or the row as a whole.
       const style = await row.evaluate(element => {
@@ -81,20 +89,22 @@ export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executab
       assert.equal(await page.getByTestId('mobile-application-screen').isVisible(), false);
       assert.equal(await list.isVisible(), true);
     }
-    await page.screenshot({ path: path.join(outputDir, 'MSP-816-1.png') });
+    await page.screenshot({ path: path.join(outputDir, sourceKind === 'LISTING' ? 'MSP-816-1.png' : 'MSP-816-2.png') });
     assert.deepEqual(forbidden, []);
     return { rows: await rows.allInnerTexts(), styles, forbidden };
   } finally { await browser.close(); }
 };
 
 export const runMobileApplications816Cases = async ({ runCase, serverAt, freePort, chromium, executablePath, outputDir }) => {
-  await runCase('MSP-816-1', async () => {
-    const node = await serverAt('apps816', await freePort());
+  const check = async sourceKind => {
+    const node = await serverAt(`apps816-${sourceKind}`, await freePort());
     try {
       await node.stop();
-      await seedOlderInstalls(node.dataDir);
+      await seedRefusedInstalls(node.dataDir, sourceKind);
       await node.start();
-      return await checkRefusedApplicationsOnPhone({ node, chromium, executablePath, outputDir });
+      return await checkRefusedApplicationsOnPhone({ node, chromium, executablePath, outputDir, sourceKind });
     } finally { await node.stop(); }
-  });
+  };
+  await runCase('MSP-816-1', () => check('LISTING'));
+  await runCase('MSP-816-2', () => check('FILE'));
 };
