@@ -15,3 +15,23 @@ I check every refused card and phone row of the Product Team's reference against
 9. **A phone row shows the name plus the info sentence,** never an instruction the phone cannot carry out. It does not open the app.
 10. **The same idea uses the same words on the whole page.** For example, "Needs AutoByteus {minimum}+" on the Available card goes with "Update AutoByteus {minimum}+" on a refused card. zh-CN exists for every string.
 11. **Read aloud,** name → info → button makes sense for every card.
+
+## Result: reference `design/refused-app-look-816` @ 5ddcf8e4 (2026-12-13)
+
+Checked: the live grid (VIS-002), the popovers VIS-023, 026 and 027, the phone VIS-021, and the designer's state list.
+
+| Rule | Result |
+| --- | --- |
+| 1 Working card, greyed, no text lines | Pass |
+| 2 One subtitle rule | Pass (Field Notes and Lab Console "From a folder", Weekly Digest "From a file", Quote Builder none) |
+| 3 Info icon after every refused name; reason, plus why there is no button; node message owner-only | Pass (Draft Ledger "Made for an older AutoByteus. No new version yet."; Quote Builder "… Only the node's owner can fix it." with no message) |
+| 4 A button only when it acts; no disabled buttons; the working card's button | Pass (Draft Ledger, Snippet Vault and Quote Builder have none) |
+| 5 Text matches action | Pass (Update {version}; Reinstall; Update AutoByteus 1.5.17+ → Settings → Updates, VIS-025) |
+| 6 No promise without substance | Pass |
+| 7 ⋯ actions only, none for non-owners | Pass |
+| 8 Busy and failure as on working cards | Pass |
+| 9 Phone shows the info sentence | Pass |
+| 10 Same idea, same words | **One fix:** the popover said "Needs AutoByteus 1.5.17 or newer." while the Available card and the button say "1.5.17+". The cause was my own spec. Corrected to "Needs AutoByteus 1.5.17+." (SR-008h); the designer changes the one string at integration |
+| 11 Read aloud | Pass |
+
+**Approved** (with the SR-008h string), under the founder's standing instruction "if everything is consistent, then it's approved automatically". The engineer's pause is cleared.

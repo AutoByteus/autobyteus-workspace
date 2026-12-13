@@ -180,3 +180,7 @@
 
 - Trigger: the founder: "when there's no version, then why there's still update button? What's the reason?"
 - Design: no disabled buttons. A card shows its button only when the click acts now for this viewer. Otherwise there is no button, and the info icon says why (no new version yet / no longer listed / only the node's owner can fix it). The phone row shows that sentence. Supersedes SR-008f. Small / Low.
+
+### SR-008h: UI approved (2026-12-13)
+
+- `ui-consistency-checklist.md`: all 11 rules pass, with one string aligned (the popover's "Needs AutoByteus {minimum}+."). Approved on the founder's standing instruction. The Product Team integrates its reference. The implementation engineer resumes with SR-007 (server) plus the final UI (SR-007d to SR-008h).
