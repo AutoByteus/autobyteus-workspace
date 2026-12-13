@@ -37,3 +37,4 @@
 - Changed: DS-B12 (the node's port across a stop), DS-B5 (CR-16), B.5, B.15; SR-026.
 - Classification: Large / High, unchanged. Route: `/architecture_reviewer`.
 - Review result: ARCH-REV-009 `Pass` (9.95). AR-023 corrected in DS-B12. Implementation handoff sent by the reviewer; recorded here, not repeated.
+- IR-011 (2026-12-13): DS-B12 part 1 names every desktop transport (two sessions; one owned agent for C1 and the axios probes, destroyed client-side; no `Connection: close`); portFreeMs owner `starter-paths.mjs`. No behavior change.
