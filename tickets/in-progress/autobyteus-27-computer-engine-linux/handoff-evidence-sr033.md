@@ -67,3 +67,22 @@ After that boot, positively prove: exactly three 9p mounts matching this boot's 
 FU-27-05 stays a follow-up (a harmless boot-log line after a removal) unless the rerun shows any effect beyond that line. Everything else in DEC-033 steps 1–4 is unchanged. On any other genuine fault or unexplained result, stop, clean up, report, and do not start another run.
 
 Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision, second-start clarification).
+
+### 20:30 UTC · Remaining Linux validation cleared as one programme (same DEC-033)
+
+Basis: API-11k passed SKL-L1→L2 (fc43ef9f1f, db2850cf36). Signed Install, real pull twice, both DEC-013 starts, 808:AC-012 rows 001/003/004/005/010. FU-27-05 had no effect beyond the boot-log line. The founder directed independent continuation with no external limits (L42). API/E2E asked for decisions on the rest.
+
+**Cleared now, in this order, serially (one heavy job, one VM), without a further SD round trip between items:**
+1. **SKL-L1→L3**: capacity and 11th-folder refusal, 2 vs 12 folders warm timing, Remove, and the rest of API-11 (aliases, unavailable/pending, access changes). Allowance widened to **one** stale removed-folder mount line **per start that follows a removal**, under the same four conditions as the 20:05 section, checked per boot. After each such boot, positively check: mounts equal the configuration, nothing mounted at removed paths, and fstab rewritten. Prove the per-boot rule on the API-11j/11k inert replays first, including refusing two lines in one boot.
+2. **CEL-02…13**: screen View/Control, timed command, stop, Off, Update, Remove and the interruption cases. API/E2E writes the CEL stop rules itself; no need to send them to SD first. Deliberate interruptions are expected only inside the case's scripted window, for that case's own verified VM and processes. Prove each rule on inert or recorded input before the live case and record the rules in the plan. F27-IMAGE: the real pull has since completed twice, so it no longer holds CEL. The API-11c origin stays Unclear in the code review record and is not reclassified.
+3. **API-14** older-program update: fetch only the exact older pinned descriptors (Lima 2.3.0, Docker 29.10.1) into ab27/downloads, each verified against its upstream checksum before use. Include the actual guest swap and the partial-failure controls.
+4. **API-13** pairing, relay and import under DEC-017/018: synthetic loopback provider only. Use the matching amd64 node image, or a verified-equivalent guest-only overlay per SR-018. No host Docker, real keys or vault.
+5. **API-15** card and dialogs in en/zh-CN by the DEC-016 renderer method; **API-09/10** desktop suites as planned; **API-05/06** prerequisite matrix only through the test-owned host seams, never by removing or changing host packages, KVM or settings.
+
+**Standing rules for the programme:**
+- DEC-033 isolation and storage rules are unchanged: HDD ab27 only, 25 GB envelope, 22 GB tripwire, no host Docker, founder services or data, host settings or swap tuning. Swap and elapsed time are observed only.
+- **Harness-only faults** (the monitor, test client or fixture), when the cause is identified and reproduced without the product: API/E2E may fix them, prove the fix on inert input, record it and continue with one rerun of that case. Test changes go to code review with the result.
+- **Product findings, an unexplained result, or any isolation or safety doubt:** stop, clean up, report to SD and wait.
+- Report per item: case result, criteria proven, evidence path. Milestone messages are only needed for stops and item completion.
+
+Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision, remaining programme).
