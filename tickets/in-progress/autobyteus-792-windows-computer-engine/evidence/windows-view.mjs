@@ -118,11 +118,14 @@ try {
   const id = (name) => page.getByTestId(name)
   const show = (...args) => page.evaluate(args => window.show(...args), args)
   const snap = async name => {
-    await page.evaluate(()=>document.fonts.ready)
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise(resolve => requestAnimationFrame(()=> requestAnimationFrame(resolve)))
+    })
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), true, name)
     const text = await page.locator('body').innerText()
     assert(!/windowsNetwork\.|windowsSetup\.|windowsFirstStart\.|wslNetwork\.|computers\./.test(text))
-    await page.screenshot({path:join(out,name+'.png'),fullPage:true})
+    await page.screenshot({path:join(out,name+'.png')})
     evidence.checks.push(name)
   }
   await page.goto(url)
@@ -157,7 +160,7 @@ try {
   await snap('phone')
   await show('docker')
   await page.getByText("can't list the ways to reach Studio",{exact:false}).waitFor()
-  await page.setViewportSize({width:930,height:770})
+  await page.setViewportSize({width:930,height:665})
   await snap('docker')
   await id('wsl-setup-restart').click()
   assert((await page.getByRole('alertdialog').innerText()).includes('Docker Desktop'))
