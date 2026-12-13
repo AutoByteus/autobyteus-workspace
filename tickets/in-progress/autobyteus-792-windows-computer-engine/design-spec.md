@@ -331,7 +331,7 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
 | `windows-setup:get-state` / event `windows-setup:state` | — | `WindowsSetupState` (below) | `WindowsSetup` → `windowsSetupStore` | below |
 | `windows-setup:choose-drive` | `{ drive: 'D' }` | `WindowsSetupState` | renderer → `WindowsSetup` | — |
 | `windows-setup:act` | `{ action: 'turnOnWsl' \| 'tryAgain' \| 'checkAgain' \| 'restartNow' \| 'later' }` | `WindowsSetupState` | renderer → `WindowsSetup` | `{ action: 'tryAgain' }` |
-| `your-autobyteus:get-info` | — | `{ version: string, drive: string, diskBytes: number, wslNetworkingRequested: 'mirrored' \| 'nat', wslConfigNewerThanVm: boolean }` | `WindowsServerManager` + `WslHost` → `ComputersManager.vue`, `WslNetworkSetupCard.vue` | `{ version: '1.5.17', drive: 'D', diskBytes: 6012000000, wslNetworkingRequested: 'mirrored' }` |
+| `your-autobyteus:get-info` | — | `{ version: string, drive: string, diskBytes: number, wslNetworkingRequested: 'mirrored' \| 'nat', wslConfigNewerThanVm: boolean }` | `WindowsServerManager` + `WslHost` → `ComputersManager.vue` (version, drive, disk), `WslNetworkSetupCard.vue` (the two networking fields: the restart line, AR-018) | `{ version: '1.5.17', drive: 'D', diskBytes: 6012000000, wslNetworkingRequested: 'mirrored', wslConfigNewerThanVm: true }` |
 | `your-autobyteus:restart-wsl` | — | `{ ok: true }` or `{ ok: false, code: 'STOP_FAILED' \| 'SHUTDOWN_FAILED' \| 'START_FAILED', detail }` | the setup card → `WindowsServerManager.restartWsl` (DS-B12) | `{ ok: true }` |
 | `get-server-status` / existing status events | — | existing `ServerStatus`, plus `'updating'` with `targetVersion` | `WindowsServerManager` → `serverStore` | `{ status: 'updating', targetVersion: '1.5.17' }` |
 | `restart-server` (existing) | — | existing | renderer → `WindowsServerManager.restart` | — |
@@ -520,7 +520,10 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
 
 **The Computer Engine card in the Windows app's own window (CR-10):** Your AutoByteus's row and Shared folders belong to Your AutoByteus, not to the engine: the row restarts the node, and Shared folders are the only way its agents see Windows folders (DS-B3; the folder picker's refusal points there). So in that window `ExtensionsManager.vue` always shows the Computer Engine card:
 - from the catalog entry when there is one;
-- otherwise from a fixed local description (`windowsEngineCardFallback`: id `computer-engine`, the engine's name and summary from the existing message keys, state `notAvailable` with the existing "not available for this computer yet" reason). It offers no install.
+- otherwise from a fixed local description (`windowsEngineCardFallback`: id `computer-engine`, state `notAvailable`, shown with the card's existing unavailable pill). It offers no install. It lives only in the Windows own window's presentation, never in `extensionsStore`. The catalog's text is not there, and `extensions.card.notAvailable` needs a platform list, so it has three new message keys (IR-008, decided by the Solution Designer under DEC-009):
+  - `extensions.computerEngine.name`: "Computer Engine" / "计算机引擎";
+  - `extensions.computerEngine.summary`: "Runs computers for you and your agents." / "为你和你的智能体运行计算机。" (the opening of Product's Windows card description);
+  - `extensions.computerEngine.notAvailableYet`: "The Computer Engine is not available for this computer yet." / "这台电脑暂时还不能使用计算机引擎。"
 
 In both cases, whatever the engine's state, the card shows the Your AutoByteus row and the Shared folders list (`ComputerEnginePanels`' Shared folders part, now rendered for this window without an installed engine). The Computers list and New computer stay with the installed, turned-on engine, as on the Mac. Other windows and other platforms are unchanged: no entry means no card. Tests: a catalog with no entry, an entry without `linux-x64`, an installed engine turned off and on, each in the Windows own window and in a Mac window.
 4. If the install fails, the card shows the existing failure with Try again.
@@ -541,7 +544,7 @@ It runs once per `freshlySetUp`. If the app is closed before it runs, the user i
   - the node listens on `0.0.0.0`, as the Mac's embedded node does;
   - Phone access, pairing and today's "allow phones on this network" admission work unchanged. Devices arrive with their own address (mirrored mode is not a proxy; AC-B15 confirms it in the node's log);
   - the port is fixed (`backendPortAvailability.ts`), so the firewall rule stays valid.
-- **The Wi-Fi way's readiness and Allow (AR-016 item 2; owner `utils/phoneAccess/phoneConnectionWays.ts`):** the PC cannot reach the node through its own Wi-Fi address (P-30), so a probe from the PC proves nothing. For a node reporting `wslNetworking: 'mirrored'`:
+- **The Wi-Fi way's readiness and Allow (AR-016 item 2; owner `utils/phoneAccess/phoneConnectionWays.ts`):** the PC cannot reach the node through its own Wi-Fi address (P-30), so a probe from the PC proves nothing. For a node reporting `wslNetworking: 'mirrored'` **seen from the PC itself (kind `embedded`)** (AR-018): a window on another computer (kind `remote`) keeps today's probe, which also catches a missing firewall rule; `local_container` is unchanged (its node reports `null`).
   - `local_network` is **ready** when the node reports a local-network address and that network is **allowed**; no probe from the PC is required.
   - When it is reported but **not allowed**, `wifiAllowOffer` offers Allow directly (it does not wait for a `network_refused` probe answer). Allow calls today's `PUT /remote-access/network/local-networks/<id>`.
   - The phone's own connection is the proof; the panel's "the phone could not connect" help adds "check the firewall step".
