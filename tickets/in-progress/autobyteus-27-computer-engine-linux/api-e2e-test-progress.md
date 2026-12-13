@@ -68,3 +68,16 @@
 | 2026-12-13 06:58:55 UTC | API-11 | Checkpoint |  | Reported changed-candidate first QEMU start in API-11c-first-start.txt; not Install result. |
 | 2026-12-13 07:09:01 UTC | API-11 | Stopped | Blocked | DEC-020 API-11c 07:00:44.832 UTC. L1 installed ready stopped 136.604s; L2 first create returned COMPUTER_START_FAILED after 92.966s, image HEAD failed; no paired proof or guest swap. Supervisor exit 90; SD alerted on receipt after output delay. No retry. |
 | 2026-12-13 07:09:01 UTC | API-16 | Checkpoint |  | 07:08:40 UTC exact teardown verified for QEMU 952843 and 953933, observer 953375, helpers, sockets, mounts, logs and private scratch; original 963,764,224 B only. API-11c-stop.txt, 130/240 active minutes incl reporting. |
+| 2026-12-13 07:22:10 UTC | API-16 | Checkpoint |  | DEC-022 sole focused API-11d. 137/240 + from 07:14:43 UTC; renewed preflight. Existing failure remains. |
+| 2026-12-13 07:24:28 UTC | API-07a | Started |  | API-11d prerequisite E4 repack, same signed-input sources. |
+| 2026-12-13 07:24:29 UTC | API-07a | Completed | Pass | API-11d-pack.txt verified three files + pack/server/page hashes against reviewed E. |
+| 2026-12-13 07:24:57 UTC | API-11d-observer | Started |  | Inert diagnostic channel messages, no I/O to an endpoint or guest. |
+| 2026-12-13 07:25:22 UTC | API-11d-observer | Completed | Pass | Inert exclusions, delivery and redaction passed; no network. |
+| 2026-12-13 07:28:34 UTC | API-11 | Started |  | API-11d monitored DEC-022, W4/E4 same pending signed tar and version logging; scratch-only observer armed at private launch. 08:42 UTC reserve. No automatic retry. |
+| 2026-12-13 07:28:36 UTC | API-16 | Checkpoint |  | 2026-12-13T07:28:34.980+00:00 API-11d W/E test launch scratch_B 3156983808 MemAvailable_B 23072714752 swapUsed_B 5070848 stopAt_B 261070848 vm_B 16106127360 load 1.65380859375 |
+| 2026-12-13 07:29:51 UTC | API-11 | Checkpoint |  | DEC-022 actual runtime OgMKuT, path lengths 69/107/98. Second-disk proof API-11d-paths.txt. |
+| 2026-12-13 07:32:01 UTC | API-11 | Checkpoint |  | Reported focused reproduction first QEMU start in API-11d-first-start.txt; not Install result. |
+| 2026-12-13 07:33:53 UTC | API-11 | Checkpoint |  | 2026-12-13T07:33:50.615+00:00 install result installed 140343.638125 True 0; not desktop proof. |
+| 2026-12-13 07:37:18 UTC | API-11 | Stopped | Blocked | DEC-022. Wrapper session 58990 unexpected exit 143; no inner exit cause notice. Intervention: 07:35:33 UTC SIGTERM verified QEMU 972540. Engine API 200 → aborted AFTER stop; not proof of registry failure or pull completion. API-11c L2 Fail retained. |
+| 2026-12-13 07:37:18 UTC | API-16 | Checkpoint |  | 07:36:59 UTC disposal verified. 970732 and 972540 absent, readers exit 0. No matched survivors; 969693 scoped SIGTERM and absence. 963,764,224 pre-existing B only. 160/240 through cleanup. API-11d-stop.txt. |
+| 2026-12-13 07:39:13 UTC | API-REV-001 | Completed | Fail | 47.1%; F27-IMAGE (11c), separate F27-SUPERVISION (11d). 160 min through cleanup + 4 reporting reserve = 164/240 before further use. SD permits records/source reading and review documentation only. STOP remains. |

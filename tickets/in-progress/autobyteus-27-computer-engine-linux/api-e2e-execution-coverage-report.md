@@ -1,5 +1,7 @@
 # API/E2E execution coverage report — autobyteus-27 / Mac -800
 
+**Current: API-REV-001 Fail, 47.1%; [latest result](#preliminary-classification-and-latest-authoritative-result). Documentation-only failure-origin review under STOP. Earlier checkpoints below are chronological.**
+
 ## Round and routing classification
 
 Reopened round 1, 2026-12-13 UTC. [Investigation and rebase rerun plan](api-e2e-coverage-investigation.md) API-12 · [progress](api-e2e-test-progress.md) · [execution gate](handoff-execution-gate.md). CRR-003, Reviewed, Medium / High; on Pass proportional test-code review Required. No completed API-REV yet. Earlier cases and scores at d65455b311 concern the old contract only; no approval carried. [Implementation evidence](implementation-handoff.md) reused by check ID. New evidence folder: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/API-linux/. No release authority.
@@ -65,7 +67,92 @@ Source Pass only: W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 / E 92ba78f9c1dff01
 | API-11c L2 | AC-003,007, 808:AC-012 | same VM, first create | same command SKL-L2 create ro | W4 + logging, E4 | Fail | API-11c-{boot2,results,stop}.txt | PID 953933 Lima running 30.927 s, COMPUTER_START_FAILED at 92.966 s: desktop image HEAD request failed, message ends at colon | No /host refusal or timeout text in marker. Origin unresolved. Running versions, grant counts, retention, swap and pair not proven; immediate supervisor STOP. |
 | API-16 | QR-003, safety | observe and verify exact cleanup | DEC-020/021 supervised, no new probe | W4/E4 | Pass (teardown) | API-11c-stop.txt | both QEMUs and observer absent; no active owned listeners, mounts or sockets; 963,764,224 pre-existing B only | Owner notified on obtaining output, delayed vs automated stop. 130/240 charged. |
 
-**Paused after DEC-020.** No new execution or diagnosis. [Evidence](evidence/API-linux/API-11c-stop.txt) distinguishes the two boots. No software acceptance or complete round result. The stopped setup and usable guest IPv4 do not prove a successful image retrieval or 808 paired grants.
+**Paused after DEC-020.** No new execution or diagnosis. [Evidence](evidence/API-linux/API-11c-stop.txt) distinguishes the two boots. No software acceptance or complete round result. The installed setup and usable guest IPv4 do not prove a successful image retrieval or 808 paired grants.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+## DEC-022 cases
+
+| ID | UC / AC | Surface | Command or steps | Env | Result | Evidence | Look for | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-11d-observer | DEC-022 | diagnostic integrity | private clean node ../api/inert.mjs in ab27/w | Node 22.23.2 | Pass | API-11d-method.txt | PASS inert | No real response claim. |
+| API-07a (DEC-022) | AC-001,009 | recheck E4 pack | same pack command in API-11c-pack.txt | Node 22.23.2 | Pass | API-11d-pack.txt, API-11d-results.txt | f0605f53…, test tar 39438923…, server 0ebe3971… | Same reviewed server/page. |
+| API-11d L1 | AC-001, QR-003 | fresh KVM and Docker setup | API-11d-method.txt exact command | W4, E4, scratch launcher | Pass (Install only) | API-11d-boot1.txt, API-11d-results.txt | 140.344 s stopped ready; 114.581 s creation to provisioning; QEMU 970732 | ConditionResult=no, expected tuple present non-negated but status 0, not negative. No proof of specific skip cause. |
+| API-11d L2 | AC-002/003/007, 808:AC-012 | same VM, first create | same isolated launcher, no extra request | W4/E4 | Blocked | API-11d-{paths,boot2,results,method,stop}.txt | 972540 running 41.331 s, DHCP and DNS configured, Engine HTTP 200 response opened. Unexpected supervisor command exit 143 | No child exit or deadline attribution. Image request aborted after manual safety stop. No completed desktop or pair. API-11c L2 remains Fail. |
+| API-16 (DEC-022) | safety | supervision and exact disposal | see API-11d-method.txt | ab27 | Interrupted; cleanup verified | API-11d-stop.txt | Last sample 07:35:15.802; SIGTERM 07:35:33; known IDs absent, no known residuals | Continuous monitoring through shutdown not established. 160/240 through teardown, no retry. |
+
+## Outstanding cases on STOP
+
+| ID | UC / AC | Surface / intended step | Status and dependency |
+| --- | --- | --- | --- |
+| API-03 (post-test edits) | all | final test typechecks, graph and artifact checks | Next Round: new checks prohibited under STOP. API-03b remains failed, not reclassified or waived. |
+| API-05/06 | 002,003,007,009 | prerequisite matrix; isolated missing-tool and access transitions | Not Tested live on A2. Reused IMP-12 scripted evidence only. No namespace or host changes. |
+| API-08 | 001,003,005,008,009 | CEL lifecycle, failure, race, command and recovery | Next Round: resume only after origin review and new clearance. CEL-01 separate. |
+| API-09/10 | 003,005,006 | PLC/DSK/RDC/SMG/CFA | Not Tested: real engine desktop unavailable. CEL-03, PLC-02, RDC-03 intentional cases not executed; no assertions credited. |
+| API-11 remaining | 004,007 | L2 pair, L3 capacity/Remove, aliases and warm timings | Not Tested beyond first create. Halted, not skipped passes. |
+| API-13 | 003,008 | private node + relay, peer and import | Not Tested: network unresolved, no approved equivalent overlays prepared; DEC-017/018 constraints in force. |
+| API-14 | 005,008,009 | retained cases, older-program upgrade and actual daemon swap | Not Tested: no paired setup, no earlier pins fetched or validated, no overlap budget established. Only CPU x64 planned. |
+| API-15 | 001,002,005,007…009 | card, dialogs, bridge and page en/zh-CN | Not Tested: DEC-016 renderer method not executed before STOP. No full Electron proof. |
+
+## Acceptance-Criteria Proof
+
+Critical for x64 unless stated. Cases and specific file markers are in the tables above. No substitution by host P-22, a guest address, a status code alone or another architecture.
+
+| Criterion | Cases | Result | Direct observation and limit |
+| --- | --- | --- | --- |
+| AC-001 | API-01,07,11c/d L1 | Not Proven (partial) | Two real ready, enabled, stopped Installs with progress and no prompt; local verified engine inputs only. Missing real failed transfer and cleanup; unmet condition not identified positively. |
+| AC-002 | API-04,11c/d,08–10,13 | Not Proven | **Fail** on 11c create; neither kind demonstrated ready. No control, timed command, paired node, import or relay. |
+| AC-003 | API-02,11 | Not Proven | No computer binds, host-owner write or guest-root denial observed. |
+| AC-004 | API-01,08,14,16 | Not Proven | Test teardown does not prove the product's 5 s stop, interrupted start or kept state. |
+| AC-005 | API-01,02,08,14 | Not Proven | No real live Off/Update/Remove with retained and temporary computers. |
+| AC-006 | API-01,04–06 | Not Proven (partial) | CEL-01 seven refusals, no host calls; scripted checks do not replace isolated missing-tool and access-loss coverage. |
+| AC-007 | API-02,11 | Not Proven | All five mandatory 808 rows outstanding; no full capacity/refusal run. |
+| AC-008 | DEC-006 | Not Proven, outside x64 approval | Linux arm64 deferred separately; no inference. |
+| AC-009 | API-07a/b; IR-004 IMP-13 E08 | Proven (x64) | v4 listing, Linux x64 and Darwin platform array, licences and pins verified. See API-07b-pins.txt and API-11d-pack.txt. |
+| AC-010 | API-01,02,11,15 | Not Proven | Only script/units, no real change/reuse, cancellation or user controls. |
+| AC-011 | API-02,09/10,13,14 | Not Proven | Both kept lifecycles, rebuilt identity, pairing and sweeps pending. |
+| AC-012 (Linux) | API-01,14 | Not Proven | No actual old→new transition, same-image retention, daemon swap, marker recovery or UI proof. |
+| AC-013 | API-02,07,15 | Not Proven | Static pack and unit fixtures, no isolated renderer, card control effects or frame fit. |
+| QR-001 | API-08,11 | Not Proven | No warm desktop timing. |
+| QR-002 | API-07b,11c/d L1 | Not Proven (partial) | 963,742,513 B of inputs; no running engine after setup. Last-computer-close resource behavior not reached. |
+| QR-003 | API-11c/d L1 | Not Proven (partial) | Installed 136.604 / 140.344 s ≤300 s, creation bounds <180 s. Local inputs not normal internet transfer. First-boot condition status 0, not negative. |
+| QR-004 | API-11 L3 | Not Proven | No warm two vs twelve comparison. |
+
+**808:AC-012 on final C-2 (API-11, both attempts).** 001 Not Proven: OS sdc2 vs synthetic roots sdb1 proven in paths files, no two named reads. 003 Not Proven: no two distinct selections inside running computers. 004 Not Proven: no exact four exports, read-only remount denial or host UID. 005 Not Proven: no next-start three-export removal or private negatives. 010 Not Proven: no live add/change observations within 5 s. A startup before the guest desktop request is not an export inventory.
+
+## Final confidence and broader validation
+
+| Category | Repository | Final | Evidence, residual uncertainty and next proof |
+| --- | ---: | ---: | --- |
+| Requirement proof | 30% | 35% | Signed Install works; create failed. Need both real kinds and all retained flows. |
+| Changed boundary execution | 40% | 60% | Real QEMU, stop, DHCP and guest Engine API. Verify image success, mounts and update. |
+| Cross-boundary integration | 25% | 50% | Catalog → node → extension → guest observed, not a usable container or relay. |
+| Environment/identity | 50% | 65% | Real KVM, verified pins, isolated node and disks; controlled input path, supervision loss and node identities outstanding. |
+| Failure/lifecycle/recovery | 45% | 45% | Real startup failures and scripted defenses, no successful recovery of a kept computer. |
+| User surface | 25% | 25% | Static text and unit components only. Need real authorized renderer flow. |
+| Durable regression coverage | 45% | 50% | Linux test reaches the guest. Remaining fixtures, assertions and independent test review not complete. |
+
+Equal-weight mean: **37.1% → 47.1%** (330 / 7 final). Broader validation **Required; attempted and now Blocked**. Missing high-risk journeys dominate. STOP excludes further execution, not a waiver. The app itself was not opened. No new release-build workflow input or clean-install proof claimed.
+
+## Coverage, persistence and cleanup
+
+- W `autobyteus-server-ts/tests/e2e/computers/` at 83ff948238: added Linux SKL companion, helpers engine-test-paths, engine-older-pins and qemu-shares; updated engine-test-node and CEL/SKL gates. Current pending `computer-engine-linux-folders-live.e2e.test.ts` adds input hashes and version checks (file SHA a94955ac…d59488; same c/d, versions never reached). Pending `computer-engine-shared-kept-live.e2e.test.ts` SKL-11 changes **not run**. No source/test changes staged in this evidence handoff. No temporary observer or bootstrap edits retained as executable code.
+- KVM, Lima, extension, signed local catalog verification and the isolated built server were real. The signer, disposable identities, scripted tool caller and host-Docker refusal recorder were fixtures; no real providers or founder settings. Seeded engine files came from verified pre-existing HDD cache. Desktop requests followed the normal digest-locked path, no pre-pull. A guest HTTP status is not a registry result.
+- Persistence: scripted exact 770-only rebuild and current record/marker handling, v3 role refusal, no new migration or compatibility route. Direct usability and destructive boundaries still need API-14 real proof. No delivery authority.
+- Cleanup: API-11/11b/11c/11d stop receipts cover each run; pre-existing downloads untouched. No known run resources left. API-11d supervisor continuity ended before manual closure. No separate child return code proven. No PID-only action. Temporary diagnostics removed with isolated w/api. Earlier preservation encountered Git lock EEXIST; no lock removed. SD cleared documentation-only preservation after checking absence. No storage failure inferred.
+
+## Preliminary classification and latest authoritative result
+
+**API-REV-001 · Fail · 47.1% · Medium / High.** Request focused failure-origin review, not successful-test review. See [revision record](api-e2e-revision-record.md). Do not merge, release or run another trial on this result.
+
+1. **F27-IMAGE — API-11c L2, UC-003/004/007, AC-002/003/007 and 808:AC-012.** Expected first ready plain computer on reviewed signed package; [actual error](evidence/API-linux/API-11c-results.txt) COMPUTER_START_FAILED after 92,965.52 ms, desktop digest HEAD request failed. The public reason ends at 300 characters; no underlying cause established. Product behavior failed in a real environment; possible transport/environment dependency, origin **unclear**. Reviewer to distinguish from implementation/test defects using evidence only. Do not assign to the digest, DNS, authentication or timeout without evidence. FU-27-03 addresses the shared message, not missing readiness.
+2. **F27-SUPERVISION — API-11d interruption, API-16.** Distinct validation-environment/supervision issue, recommended API/E2E ownership pending review. [Wrapper result](evidence/API-linux/API-11d-method.txt) 143 without a final supervisor record; [manual safety stop](evidence/API-linux/API-11d-stop.txt). No proof of a deadline, sender or reason. Guest API 200 response started; aborted event followed safety intervention. Not an independent reproduction of F27-IMAGE, not a pass. Before any future authorized attempt, require reliable independent stop/monitor continuity and a decision on the missing condition proof.
+3. **API-03b / FU-27-02 (not F27-SUPERVISION)**: separate pre-existing server typecheck failure with base evidence; open Mac -822. No new check or waiver.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.
