@@ -31,6 +31,7 @@ import {
   saveNodeRegistrySnapshot,
   setNodeAutoUpdate,
 } from '../nodeRegistryStore'
+import { startWindowsNode } from './startWindowsNode'
 import { WindowsIpc, registerComputerAddresses, registerFolderDialogs } from '../windows/windowsIpc'
 import type { NativeServerManager } from '../server/nativeServerManager'
 import type { WindowsServerManager } from '../server/windowsServerManager'
@@ -320,9 +321,15 @@ export class ElectronApplication {
     registerBrowserShellIpcHandlers(ipcMain, () => this.browserRuntime)
     ipcMain.handle('get-server-status', () => this.serverStatusManager.getStatus())
     registerComputerAddresses(this.shellWindowRegistry)
-    this.windows?.install(this.serverManager as WindowsServerManager, this.serverStatusManager)
+    const windows = this.windows
+    const manager = windows && this.serverManager as WindowsServerManager
+    if (windows && manager) windows.install({
+      info: () => manager.info(),
+      restartWsl: () => manager.restartWsl(),
+      retryStart: () => startWindowsNode(windows.setup, this.serverStatusManager, manager),
+    })
     ipcMain.handle('restart-server', async () => {
-      if (this.windows && !(this.serverManager as WindowsServerManager).canRestart()) return this.serverStatusManager.getStatus()
+      if (manager && !manager.canRestart()) return this.serverStatusManager.getStatus()
       return this.serverStatusManager.restartServer()
     })
     ipcMain.handle('check-server-health', async () => this.serverStatusManager.checkServerHealth())
@@ -445,7 +452,7 @@ export class ElectronApplication {
 
     this.openNodeWindow(EMBEDDED_ENTRY_ID)
     this.appUpdateController.startAutoCheck()
-    const startup = this.windows ? this.windows.start(this.serverStatusManager) : this.serverStatusManager.initializeServer()
+    const startup = this.windows ? startWindowsNode(this.windows.setup, this.serverStatusManager) : this.serverStatusManager.initializeServer()
     void startup.catch((error) => {
       logger.error('Server initialization failed in background:', error)
     })

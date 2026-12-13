@@ -3,9 +3,7 @@ import type { IpcMainInvokeEvent } from 'electron'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { app, dialog, ipcMain, shell as desktopShell } from 'electron'
-import type { FolderDialogResult, WindowsSetupAction, WindowsSetupState } from '../../shared/windows'
-import type { WindowsServerManager } from '../server/windowsServerManager'
-import type { ServerStatusManager } from '../server/serverStatusManager'
+import type { FolderDialogResult, WindowsNodeInfo, WindowsSetupAction, WindowsSetupState, WslRestartResult } from '../../shared/windows'
 import { EMBEDDED_ENTRY_ID } from '../nodeRegistryTypes'
 import type { WorkspaceShellWindowRegistry } from '../shell/workspace-shell-window-registry'
 import { logger } from '../logger'
@@ -72,7 +70,7 @@ async function folderDialog(windows?: WindowsIpc): Promise<FolderDialogResult> {
 export class WindowsIpc {
   readonly host: WslHost
   readonly folders: WindowsSharedFolders
-  private readonly setup: WindowsSetup
+  readonly setup: WindowsSetup
   private changing = false
 
   constructor(private readonly windows: Registry, profile: ElectronLaunchProfile) {
@@ -87,18 +85,6 @@ export class WindowsIpc {
 
   busy() { return this.changing }
 
-  async start(status: ServerStatusManager, retry = false) {
-    if (retry) this.setup.retryStart()
-    else await this.setup.ensureSetUp()
-    try {
-      await status.initializeServer()
-      this.setup.started()
-    } catch (error) {
-      this.setup.startFailed(error)
-      throw error
-    }
-  }
-
   private async change(code: string, operation: () => Promise<object | void>) {
     if (this.changing) return { ok: false, code, detail: 'A folder change is in progress.' }
     this.changing = true
@@ -107,7 +93,7 @@ export class WindowsIpc {
     finally { this.changing = false }
   }
 
-  install(manager: WindowsServerManager, status: ServerStatusManager) {
+  install(actions: { info(): Promise<WindowsNodeInfo>; restartWsl(): Promise<WslRestartResult>; retryStart(): Promise<void> }) {
     const handle = (name: string, listener: (arg: any) => unknown, embeddedOnly = true) => {
       ipcMain.handle(name, (event, arg) => {
         if (shell(this.windows, event) !== EMBEDDED_ENTRY_ID && embeddedOnly) throw new Error('Not the embedded window')
@@ -118,14 +104,13 @@ export class WindowsIpc {
     handle('windows-setup:choose-drive', ({ drive }) => this.setup.chooseDrive(drive))
     handle('windows-setup:act', async ({ action }: { action: WindowsSetupAction }) => {
       if (action === 'tryAgain' && this.setup.snapshot().failure?.code === 'START_FAILED') {
-        await manager.stopServer()
-        void this.start(status, true).catch(error => log(String(error)))
+        void actions.retryStart().catch(error => log(String(error)))
         return this.setup.snapshot()
       }
       return this.setup.act(action)
     })
-    handle('your-autobyteus:get-info', () => manager.info(), false)
-    handle('your-autobyteus:restart-wsl', () => manager.restartWsl(), false)
+    handle('your-autobyteus:get-info', () => actions.info(), false)
+    handle('your-autobyteus:restart-wsl', () => actions.restartWsl(), false)
     handle('windows-shared-folders:pick', async () => {
       const result = await folderDialog()
       return this.folders.pick(result.path)
