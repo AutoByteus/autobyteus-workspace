@@ -1,6 +1,6 @@
 # API/E2E Execution Coverage Report — autobyteus-27 Computer Engine on Linux hosts
 
-**HOLD all live starts — 2026-12-13.** See Latest Authoritative Result and [Current operating limits](api-e2e-coverage-investigation.md). The cases, proof, commands and scores below describe the old contract only. They are not approval, working test directions or a confidence score for the 808-based Linux build. No API/E2E result has been forwarded.
+**Await approved source handoff — 2026-12-13.** See Latest Authoritative Result and the [SR-016 execution gate](handoff-execution-gate.md). The cases, proof, commands and scores below describe the old contract only. They are not approval, working test directions or a confidence score for the 808-based Linux build. No API/E2E result has been forwarded.
 
 ## Round
 
@@ -125,7 +125,7 @@ A note on the run itself: a diagnostic node (08:00–08:02) overlapped API-05's 
 
 ## Latest Authoritative Result
 
-- **No current validation result.** Await fresh reviewed Linux x64 code handoff. The PTM clarification additionally holds **all live starts** pending explicit relay on guest elevation and successive machines. No host elevation. No current-contract run, clone, preflight or milestone has occurred in API/E2E.
+- **No current validation result.** DEC-015 lifts the clarification hold. API/E2E alone may start bounded keyless Linux x64 validation after the approved source handoff. Successive disposable VMs require exact teardown before replacement; preserve the same VM across paired checks. Guest-only noninteractive root is limited to offline Docker setup, v4 guest swap and the Read remount check. No host elevation. No current-contract run, clone, preflight or milestone has occurred in API/E2E.
 - **DEC-014 supersedes DEC-011.** The only CEL/SKL clone location is `/home/ryan-ai/hdd_drive/ab27/w` if free. Unique unprefixed six-character leaf under `autobyteus-server-ts/tests/.tmp/`; verify ownership, resolved containment and actual data and both socket paths or stop. All scratch under `/home/ryan-ai/hdd_drive/ab27/`. Follow the investigation's Current operating limits, including immediate stop/report on any new I/O error or timeout without retry.
 - Keyless only, including DEC-010's relay requirement. DEC-013 applies to 808:AC-012; the Linux AC-012 guest swap is separate. All remain unproven for this port. Gaps, QEMU mount refusal or different swap go immediately to Solution Designer as Design Impact for PTM. No delivery or release authority.
 - Carry in every milestone, handoff and release report:
