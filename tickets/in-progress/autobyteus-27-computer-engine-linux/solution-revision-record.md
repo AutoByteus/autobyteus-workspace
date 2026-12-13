@@ -33,7 +33,7 @@
 | SR-027 | Design Impact | API-11f W a2b10f29d1 | L36 DI-27-probe, DEC-027/028 | DEC-026 consumed, live STOP | Design ready for re-review; execution hold | UC-001/003/004/005/007/008/009, REQ-001/008/009, AC-001/002/003/007/012, QR-003, 808:AC-012 | Same x64 approval, independent Medium / High review; no blanket process allowance |
 | SR-028 | Execution authority | Founder directs correction after time-limit explanation | L37, DEC-028 | ARCH-REV-007 Pass held | Implementation hold lifted, live gate separate | SR-027 private readiness; timing only | 300 cumulative active minutes, all other limits unchanged |
 | SR-029 | Evidence Decision | IR-005, CRR-006 Pass | L38, DEC-029 | E5 live hold | Protected first E5 trial after preflight | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Actual signed guest and unchanged pinned desktop, same-machine grants, no waiver |
-| SR-030 | Evidence environment | API-11g blocked W 24d45bd285 | L39, DEC-030 | DEC-029 spent | Direct Linux host check missing in monitor; execution held | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | No asserted parent attribution, no additional time or acceptance |
+| SR-030 | Evidence environment | API-11g blocked W 24d45bd285 | L39, DEC-030 | DEC-029 spent | Direct Linux host check missing in monitor; user directed one protected replacement | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | No asserted parent attribution, no additional time or acceptance |
 
 ## Revision Entries
 
@@ -294,4 +294,4 @@ Founder directly answered the bounded time question in this conversation (L37 / 
 
 ### SR-030 — 2026-12-13 · API-11g parent classification and remaining authority
 
-[Evidence L39](investigation-notes.md), [DEC-030](requirements-doc.md), [method](handoff-evidence-sr030.md), [gate](handoff-execution-gate.md). No change to SR-012 x64 intent, SR-027 design, ARCH-REV-007 or IR-005 CRR-006 source Pass. API-11g's guard covers Lima but not the package's own Node version call. The actual rejected parent was not recorded. No completed install assertion, desktop or paired proof. No rerun authority assumed; user asked on number of supervised runs only. Prior API-REV-001, CRR-005 and FU-27-02 stand. No waiver or release.
+[Evidence L39](investigation-notes.md), [DEC-030](requirements-doc.md), [method](handoff-evidence-sr030.md), [gate](handoff-execution-gate.md). No change to SR-012 x64 intent, SR-027 design, ARCH-REV-007 or IR-005 CRR-006 source Pass. API-11g's guard covers Lima but not the package's own Node version call. The actual rejected parent was not recorded. No completed install assertion, desktop or paired proof. After the hold in b55ab1deeb, founder directly answered the scope question by directing continuation (L39). SD clears one replacement within existing time only after exact role and safety preflight. No automatic retry or added minutes. Prior API-REV-001, CRR-005 and FU-27-02 stand. No waiver or release.
