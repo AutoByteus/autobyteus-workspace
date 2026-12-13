@@ -144,7 +144,7 @@ test('a same-session rename at mount cannot redirect the implicit share', t => {
   write('/proc/self/mounts', 'x ' + shared[3] + ' 9p rw\n')
   const result = run()
   assert.equal(result.status, 0, result.stderr)
-  assert.equal(result.stdout, '')
+  assert.deepEqual(JSON.parse(result.stdout), { share: shared[2], error: 'Mount failed' })
   assert.ok(existsSync(file('/original')), 'swap was exercised')
   assert.match(read('/events'), /detach -- .*AutoByteus-Shared/)
   assert.match(read('/events'), /^pinned$/m)

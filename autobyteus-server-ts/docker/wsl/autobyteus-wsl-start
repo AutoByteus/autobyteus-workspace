@@ -86,6 +86,9 @@ mount_home_share() (
     if [[ . -ef $shared ]]; then rmdir -- "$shared" 2>/dev/null || :; fi
     return 1
   fi
+  # The mount cannot follow a replacement link. If the pinned directory moved,
+  # report the missing share rather than claiming success or chasing the new name.
+  [[ $(/bin/pwd -P) == "$shared" ]]
 )
 
 share() {
