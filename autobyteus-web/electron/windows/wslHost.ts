@@ -2,7 +2,7 @@ import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child
 import { win32 as path } from 'node:path'
 import { promisify } from 'node:util'
 
-import type { windowsDistribution } from './windowsDistribution'
+import type { windowsDistribution } from '../launch-profile/windowsDistribution'
 
 const runFile = promisify(execFile)
 const wsl = 'wsl.exe'

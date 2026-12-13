@@ -1,7 +1,7 @@
 import { setImmediate } from 'node:timers/promises'
 import { it, expect, vi } from 'vitest'
 import { ArchiveMismatch } from '../wslArchive'
-import { windowsDistribution } from '../windowsDistribution'
+import { windowsDistribution } from '../../launch-profile/windowsDistribution'
 import { WindowsSetup, setupDrives } from '../windowsSetup'
 
 const GB = 1e9

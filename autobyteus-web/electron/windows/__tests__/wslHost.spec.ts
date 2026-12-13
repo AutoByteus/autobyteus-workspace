@@ -1,5 +1,5 @@
 import { it, expect, vi } from 'vitest'
-import { windowsDistribution, wslResumeEnvironment } from '../windowsDistribution'
+import { windowsDistribution, wslResumeEnvironment } from '../../launch-profile/windowsDistribution'
 import { WslHost } from '../wslHost'
 
 const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }))

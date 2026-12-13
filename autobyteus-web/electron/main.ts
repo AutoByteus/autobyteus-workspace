@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { wslResumeEnvironment } from './windows/windowsDistribution'
+import { wslResumeEnvironment } from './launch-profile/windowsDistribution'
 import { signalLinuxLaunchReady } from './launch-profile/linuxLaunchReady'
 import { getCanonicalBaseDataPath } from './appDataPaths'
 import { configureElectronLogger } from './logger'

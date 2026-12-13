@@ -11,7 +11,7 @@ import { WindowsSetup } from './windowsSetup'
 import { WindowsSharedFolders } from './windowsSharedFolders'
 import { WslArchive } from './wslArchive'
 import type { ElectronLaunchProfile } from '../launch-profile/electronLaunchProfile'
-import { windowsDistribution } from './windowsDistribution'
+import { windowsDistribution } from '../launch-profile/windowsDistribution'
 import { WslHost } from './wslHost'
 
 type Registry = Pick<WorkspaceShellWindowRegistry, 'getEntryIdForShell' | 'isOwnedMainFrame' | 'broadcast'>

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { win32 as path } from 'node:path'
-import type { ElectronLaunchProfile } from '../launch-profile/electronLaunchProfile'
+import type { ElectronLaunchProfile } from './electronLaunchProfile'
 
 const resumePrefix = '--resume-wsl-e2e='
 
