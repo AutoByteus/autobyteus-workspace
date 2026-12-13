@@ -44,3 +44,12 @@ Ticket: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-2
 - /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/API-linux/API-11d-method.txt
 
 Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only · Evidence Decision after CRR-005. Not a new design or implementation route.
+
+### DEC-023 local correction · 07:49 UTC · no live clearance
+
+[Stopped inert fixture](evidence/API-linux/API-16-s23-stop.txt): index fault before release. Seven recorded IDs absent and owned s23 removed by 07:48:39. Linux SD authorizes **one corrected private inert proof only**, after this verified cleanup. Carry 176/240 plus 1 min SD allowance = **177/240**. Keep the existing proof time target and all limits. Same owner, six cases, stops and reporting. No real launch, diagnosis on the machine, timeout induction or release.
+
+- Separate scalar event and role-indexed writers and verify range, non-aliasing and round-trip for every slot and reader in memory before forking. Reinitialize all controls. Preserve error/exit evidence on every path including emergency shutdown. Do not mask an unexpected exception.
+- Distinguish the simulated wrapper from loss of the actual collector. The original fixture's identity test depends on the collector remaining the parent, and its receipt lives there. Do not rely on that assertion after reparenting or drop identity checks. Account for the common failure risk in the plan; this is **not** permission to kill a real tool session or to expand the scenarios. No progression until SD assesses the proof.
+
+Route confirmed for this correction: get_handoff_rules → /api_e2e_engineer, same DEC-023.

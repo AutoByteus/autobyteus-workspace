@@ -248,3 +248,5 @@ DEC-021, [L30](investigation-notes.md) and [observer handoff](handoff-evidence-s
 ### SR-023 — 2026-12-13 · Safe execution before desktop evidence
 
 [DEC-023](requirements-doc.md) and [L32](investigation-notes.md): [API/E2E local fix and inert proof](handoff-evidence-sr023.md) only. CRR-005 found separate loss of supervision, not a proven cause for API-11c. Require independent protection and exit evidence even on loss of the controlling process. Preserve the original unresolved failure, partial startup evidence, all DEC-013 and networking requirements and the open -822 gate. No new real run, waiver or speculative source change. SR-012 x64 REQ-001/004/005, SR-019 ARCH-REV-006, IR-004 CRR-004 unchanged. No reapproval or repeat design review.
+
+SR-023 addendum: API-16 failed at scalar indexing before releasing inert work; see L32 and [correction](handoff-evidence-sr023.md). Verified disposal, one corrected inert proof only. No live authority.
