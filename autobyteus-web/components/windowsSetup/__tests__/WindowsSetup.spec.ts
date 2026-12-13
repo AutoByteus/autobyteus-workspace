@@ -1,3 +1,4 @@
+import { stubWindowsLock } from '~/utils/__tests__/windowsOperationFixture'
 import { afterEach, beforeEach, it, expect, vi } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -24,6 +25,9 @@ const state = (): WindowsSetupState => ({
   progress: { doneBytes: 0, totalBytes: 2e9 },
 })
 let view: VueWrapper
+let locks: ReturnType<typeof stubWindowsLock>
+beforeEach(() => { locks = stubWindowsLock() })
+afterEach(() => locks.mockRestore())
 const original = window.electronAPI
 const act = vi.fn()
 const restart = vi.fn()
@@ -33,7 +37,9 @@ beforeEach(() => {
   window.electronAPI = {
     actWindowsSetup: act, restartWsl: restart,
     getWindowsSetupState: async () => state(), onWindowsSetupState: () => () => {},
-    getYourAutoByteusInfo: vi.fn().mockResolvedValue({ wslNetworkingRequested: 'mirrored' }),
+    getYourAutoByteusInfo: vi.fn()
+      .mockResolvedValueOnce({ wslNetworkingRequested: 'mirrored', wslConfigNewerThanVm: true })
+      .mockResolvedValue({ wslNetworkingRequested: 'mirrored', wslConfigNewerThanVm: false }),
   } as any
 })
 afterEach(() => { view?.unmount(); window.electronAPI = original; vi.useRealTimers() })
@@ -108,11 +114,23 @@ it('uses the fixed port and warns before an explicit WSL restart, then shows the
   await flushPromises()
   expect(view.text()).toContain('Saved.')
   expect(view.text()).toContain('-LocalPorts 34567')
-  await view.get('[data-testid="wsl-restart"]').trigger('click')
+  await view.get('[data-testid="wsl-setup-restart"]').trigger('click')
   expect(view.get('[role="alertdialog"]').text()).toContain('Docker Desktop')
   expect(restart).not.toHaveBeenCalled()
   await view.get('[data-testid="wsl-restart-confirm"]').trigger('click')
   await flushPromises()
   expect(restart).toHaveBeenCalledOnce()
   expect(view.text()).toContain('Windows did not turn on mirrored networking')
+})
+
+it('explains Docker discovery instead of declaring its published port unreachable; re-reads on focus', async () => {
+  view = mount(WslNetworkSetupCard, { props: { port: 29695, dockerName: 'Work' } })
+  await flushPromises()
+  expect(view.text()).toContain("can't list the ways to reach Work")
+  expect(view.text()).not.toContain('Windows lets only this PC')
+  expect(view.text()).toContain('-LocalPorts 29695')
+  window.dispatchEvent(new Event('focus'))
+  await flushPromises()
+  expect(view.text()).toContain('Windows did not turn on mirrored networking')
+  expect(restart).not.toHaveBeenCalled()
 })

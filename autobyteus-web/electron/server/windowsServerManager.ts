@@ -1,5 +1,5 @@
 import type { ChildProcess } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -14,7 +14,7 @@ import type { EmbeddedServerLaunchConfig } from './embeddedServerLaunchConfig'
 import { ShutdownIncompleteError, waitForChildExit } from './managedBackendStop'
 
 export type WindowsServices = {
-  host: Pick<WslHost, 'terminate' | 'asRoot' | 'command' | 'distribution' | 'hold'>
+  host: Pick<WslHost, 'terminate' | 'asRoot' | 'command' | 'distribution' | 'hold' | 'vmStartedAt'>
   folders: Pick<WindowsSharedFolders, 'shareArguments'>
   busy(): boolean
 }
@@ -46,8 +46,12 @@ export class WindowsServerManager extends BaseServerManager {
   async info(): Promise<WindowsNodeInfo> {
     const disk = await this.services.host.distribution()
     if (!disk) throw new Error('AutoByteus is not set up')
-    const config = await readFile(join(homedir(), '.wslconfig'), 'utf8').catch(() => '')
-    return { ...disk, version: this.version, wslNetworkingRequested: requestedNetworking(config) }
+    const file = join(homedir(), '.wslconfig')
+    const config = await readFile(file, 'utf8').catch(() => '')
+    const wslNetworkingRequested = requestedNetworking(config)
+    const wslConfigNewerThanVm = wslNetworkingRequested === 'mirrored'
+      && (await stat(file)).mtimeMs > await this.services.host.vmStartedAt()
+    return { ...disk, version: this.version, wslNetworkingRequested, wslConfigNewerThanVm }
   }
 
   protected async prepareStart(signal: AbortSignal) {
@@ -78,7 +82,7 @@ export class WindowsServerManager extends BaseServerManager {
     proc.stderr.on('data', capture)
     proc.stdout.on('data', capture)
     this.once('healthy', clear)
-    this.setupProcessHandlers(() => detail ? '\n' + detail.trim() : '')
+    this.setupProcessHandlers({ startupDetail: () => detail ? '\n' + detail.trim() : '', reportCleanExit: true })
     proc.once('exit', clear)
     proc.stdin.on('error', () => logger.warn('WSL startup input was closed'))
     proc.stdin.end(this.newLaunchCredential() + '\n')

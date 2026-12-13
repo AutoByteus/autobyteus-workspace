@@ -27,7 +27,7 @@ export type WindowsSetupState = {
   resumed?: boolean
   freshlySetUp: boolean
 }
-export type WindowsNodeInfo = { version: string; drive: string; diskBytes: number; wslNetworkingRequested: 'mirrored' | 'nat' }
+export type WindowsNodeInfo = { version: string; drive: string; diskBytes: number; wslNetworkingRequested: 'mirrored' | 'nat'; wslConfigNewerThanVm: boolean }
 export type WslRestartResult = WindowsResult<'STOP_FAILED' | 'SHUTDOWN_FAILED' | 'START_FAILED'>
 export type WindowsDesktop = {
   getWindowsSetupState(): Promise<WindowsSetupState>

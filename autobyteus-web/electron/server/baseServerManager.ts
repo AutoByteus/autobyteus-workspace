@@ -316,7 +316,7 @@ export abstract class BaseServerManager extends EventEmitter {
   /**
    * Set up event handlers for the server process.
    */
-  protected setupProcessHandlers(startupDetail?: () => string): void {
+  protected setupProcessHandlers(options?: { startupDetail: () => string; reportCleanExit: boolean }): void {
     if (!this.serverProcess) return
     const process = this.serverProcess
     const generation = this.startupGeneration
@@ -374,8 +374,8 @@ export abstract class BaseServerManager extends EventEmitter {
       this.ready = false
       this.serverProcess = null
       if (closedBeforeHealth && !this.stopPromise) {
-        void this.diagnoseExitedStartup(generation, httpStartupFailure ?? new Error(`Server process exited before health was available (code ${code ?? 'unknown'})${startupDetail?.() ?? ''}`))
-      } else if (!this.stopPromise && (startupDetail || (code !== 0 && code !== null))) {
+        void this.diagnoseExitedStartup(generation, httpStartupFailure ?? new Error(`Server process exited before health was available (code ${code ?? 'unknown'})${options?.startupDetail() ?? ''}`))
+      } else if (!this.stopPromise && (options?.reportCleanExit || (code !== 0 && code !== null))) {
         this.emit('error', new Error(`Server process exited with code ${code}`))
       }
       if (this.stopPromise || !closedBeforeHealth) this.emit('stopped');

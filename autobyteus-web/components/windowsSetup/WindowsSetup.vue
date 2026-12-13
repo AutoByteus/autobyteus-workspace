@@ -59,7 +59,9 @@ const visible = computed(() => server.status !== ServerStatus.SHUTTING_DOWN && (
 const details = computed(() => update.value?.message || server.errorMessage || server.healthCheckStatus)
 const line = computed(() => server.status === ServerStatus.UPDATING
   ? t('windowsSetup.updating', { version: server.targetVersion ?? '' })
-  : t(server.status === ServerStatus.RESTARTING ? 'windowsSetup.restarting' : 'windowsSetup.starting'))
+  : t(server.status === ServerStatus.RESTARTING
+    ? setup.wslRestarting ? 'windowsSetup.restartingWsl' : 'windowsSetup.restarting'
+    : 'windowsSetup.starting'))
 
 let timer: ReturnType<typeof setTimeout>
 async function copy(text: string) {

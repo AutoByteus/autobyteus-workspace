@@ -48,6 +48,13 @@ it('isolates every distribution-specific action and re-enters the test profile o
   host.hold([], { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:34000', AUTOBYTEUS_SERVER_PORT: '34000' })
   await host.asRoot(['--stop'])
   await host.terminate()
+  command.mockResolvedValueOnce('75.50 332.01')
+  const before = Date.now()
+  const started = await host.vmStartedAt()
+  expect(started).toBeGreaterThanOrEqual(before - 75500)
+  expect(started).toBeLessThanOrEqual(Date.now() - 75500)
+  expect(command).toHaveBeenLastCalledWith(['-d', target.name, '-u', 'root', '--exec', '/usr/bin/cat', '/proc/uptime'])
+  await expect(host.vmStartedAt()).rejects.toThrow('uptime')
   for (const argv of [spawn.mock.calls[0][1], ...command.mock.calls.map(args => args[0])]) {
     expect(argv).toContain(target.name)
     expect(argv).not.toContain('AutoByteus')

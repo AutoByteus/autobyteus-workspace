@@ -5,6 +5,8 @@ import { WindowsServerManager, requestedNetworking } from '../windowsServerManag
 import { ServerStatusManager } from '../serverStatusManager'
 
 const { get, log } = vi.hoisted(() => ({ get: vi.fn(), log: { child: vi.fn(), info: vi.fn(), error: vi.fn(), warn: vi.fn() } }))
+const settings = vi.hoisted(() => ({ readFile: vi.fn(), stat: vi.fn() }))
+vi.mock('node:fs/promises', async importOriginal => ({ ...await importOriginal<typeof import('node:fs/promises')>(), ...settings }))
 vi.mock('axios', () => ({ default: { get } }))
 vi.mock('../../logger', () => { log.child.mockReturnValue(log); return { logger: log } })
 vi.mock('node:timers/promises', () => ({ setTimeout: (ms: number) => new Promise(resolve => setTimeout(resolve, ms)) }))
@@ -31,6 +33,7 @@ function fixture() {
     asRoot: vi.fn(async () => { calls.push('stop'); exit(); return '' }),
     command: vi.fn(async ([action]) => { calls.push(action); if (action === '--terminate') exit(1); return '' }),
     distribution: vi.fn(),
+    vmStartedAt: vi.fn(),
   }
   const updates = {
     getStatus: vi.fn().mockResolvedValue({ version: '1.5.17' }),
@@ -157,4 +160,19 @@ it.each(['STOP_FAILED', 'SHUTDOWN_FAILED', 'START_FAILED'])('stops at the failin
 it('reads the requested setting only from wsl2', () => {
   expect(requestedNetworking('[Wsl2]\r\n networkingMode = Mirrored # saved')).toBe('mirrored')
   expect(requestedNetworking('[wsl2]\n#networkingMode=mirrored\n[other]\nnetworkingMode=mirrored')).toBe('nat')
+})
+
+it('re-reads config age against the VM, even after an external restart and a later edit', async () => {
+  const { host, manager } = fixture()
+  host.distribution.mockResolvedValue({ drive: 'D', diskBytes: 123 })
+  settings.readFile.mockResolvedValue('[wsl2]\nnetworkingMode=mirrored')
+  settings.stat.mockResolvedValue({ mtimeMs: 200 })
+  host.vmStartedAt.mockResolvedValueOnce(100).mockResolvedValue(300)
+  expect(await manager.info()).toMatchObject({ wslNetworkingRequested: 'mirrored', wslConfigNewerThanVm: true })
+  expect(await manager.info()).toMatchObject({ wslNetworkingRequested: 'mirrored', wslConfigNewerThanVm: false })
+  settings.stat.mockResolvedValue({ mtimeMs: 400 })
+  expect((await manager.info()).wslConfigNewerThanVm).toBe(true)
+  settings.readFile.mockRejectedValueOnce(new Error('ENOENT'))
+  expect(await manager.info()).toMatchObject({ wslNetworkingRequested: 'nat', wslConfigNewerThanVm: false })
+  expect(host.vmStartedAt).toHaveBeenCalledTimes(3)
 })

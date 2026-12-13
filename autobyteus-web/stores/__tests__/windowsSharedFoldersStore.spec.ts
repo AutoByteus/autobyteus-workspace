@@ -1,5 +1,7 @@
+import { stubWindowsLock } from '~/utils/__tests__/windowsOperationFixture'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { useWindowsSetupStore } from '../windowsSetupStore'
 import { useWindowsSharedFoldersStore } from '../windowsSharedFoldersStore'
 import type { AddedFolder } from '~/utils/computersClient'
 
@@ -7,6 +9,9 @@ const core = vi.hoisted(() => ({ list: vi.fn(), add: vi.fn(), remove: vi.fn(), s
 vi.mock('~/utils/computersClient', () => ({ sharedFoldersClient: core }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({}) }) }))
 
+let locks: ReturnType<typeof stubWindowsLock>
+beforeEach(() => { locks = stubWindowsLock() })
+afterEach(() => locks.mockRestore())
 const original = window.electronAPI
 beforeEach(() => { setActivePinia(createPinia()); vi.clearAllMocks() })
 afterEach(() => { window.electronAPI = original })
@@ -136,4 +141,21 @@ it('a refusal changes nothing and retains the reason', async () => {
   expect(await store.pick()).toBeUndefined()
   expect(store.issue).toEqual({ code: 'OURS', detail: 'D:\\AutoByteus' })
   verify('', 'absent')
+})
+
+it('a second window cannot restart WSL mid-grant, including while core is handling Add', async () => {
+  const { store } = await fixture('absent', '')
+  const restart = vi.fn().mockResolvedValue({ ok: true })
+  window.electronAPI.restartWsl = restart
+  const other = useWindowsSetupStore(createPinia())
+  core.add.mockImplementationOnce(async () => {
+    await other.restartWsl()
+    expect(other.restartError).toContain('busy')
+    expect(restart).not.toHaveBeenCalled()
+    return row('read')
+  })
+  await store.add((await store.pick())!)
+  await other.restartWsl()
+  expect(restart).toHaveBeenCalledOnce()
+  expect(other.restartError).toBe('')
 })

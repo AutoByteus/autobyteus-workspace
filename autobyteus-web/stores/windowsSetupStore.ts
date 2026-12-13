@@ -1,3 +1,4 @@
+import { windowsOperation } from '~/utils/windowsOperation'
 import { defineStore } from 'pinia'
 import { computed, shallowRef } from 'vue'
 import type { WindowsSetupAction, WindowsSetupState } from '~/shared/windows'
@@ -6,7 +7,6 @@ import type { WindowsSetupAction, WindowsSetupState } from '~/shared/windows'
 export const useWindowsSetupStore = defineStore('windowsSetup', () => {
   const state = shallowRef<WindowsSetupState | null>(null)
   const fresh = computed(() => state.value?.freshlySetUp && state.value.step === 'ready')
-  const wslRestarted = shallowRef(false)
   const wslRestarting = shallowRef(false)
   const restartError = shallowRef('')
   let installed = false
@@ -31,11 +31,11 @@ export const useWindowsSetupStore = defineStore('windowsSetup', () => {
     wslRestarting.value = true
     restartError.value = ''
     try {
-      const result = await window.electronAPI.restartWsl()
-      if (result.ok) wslRestarted.value = true
-      else restartError.value = result.detail
+      const result = await windowsOperation(() => window.electronAPI.restartWsl(),
+        () => ({ ok: false as const, code: 'STOP_FAILED' as const, detail: 'AutoByteus is busy.' }))
+      if (!result.ok) restartError.value = result.detail
     } catch (error) { restartError.value = String(error) }
     finally { wslRestarting.value = false }
   }
-  return { wslRestarted, wslRestarting, restartError, restartWsl, state, fresh, connect, disconnect, act, choose, takeFirstInstall }
+  return { wslRestarting, restartError, restartWsl, state, fresh, connect, disconnect, act, choose, takeFirstInstall }
 })

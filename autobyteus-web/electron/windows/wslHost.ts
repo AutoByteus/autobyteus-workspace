@@ -25,6 +25,14 @@ export class WslHost {
   constructor(readonly target: ReturnType<typeof windowsDistribution>) {
     this.rootArgs = ['-d', target.name, '-u', 'root', '--exec', '/usr/local/bin/autobyteus-wsl-start']
   }
+  async vmStartedAt() {
+    // All distributions on this PC share the WSL kernel. Read from our own distribution only.
+    const raw = await this.command(['-d', this.target.name, '-u', 'root', '--exec', '/usr/bin/cat', '/proc/uptime'])
+    const seconds = Number.parseFloat(raw)
+    if (!Number.isFinite(seconds) || seconds < 0) throw new Error('WSL did not report its uptime')
+    return Date.now() - seconds * 1000
+  }
+
   terminate() { return this.command(['--terminate', this.target.name]) }
 
   private executable(file: string) {

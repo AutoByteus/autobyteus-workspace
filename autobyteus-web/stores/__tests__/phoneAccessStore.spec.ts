@@ -425,7 +425,7 @@ describe('phoneAccessStore — remote node, Wi-Fi/LAN network refused (D-6, REQ-
   const REMOTE_BASE_URL = 'http://192.168.9.50:29695';
 
   const remoteNetwork = (overrides: Partial<NodeNetwork> = {}): NodeNetwork => ({
-    computerName: 'Remote Computer',
+    computerName: 'Remote Computer', wslNetworking: null,
     runsInContainer: false,
     configuredBaseUrl: null,
     tailscale: null,
@@ -641,6 +641,7 @@ describe('792 Windows Phone access', () => {
       await store.load();
       expect(store.kind).toBe(local ? 'local_container' : 'remote');
       expect(store.wslNetworking).toBe(local ? 'nat' : null);
+      if (local) expect(store.wslPort).toBe(29695); // never the Docker node's port (8001)
       expect(store.recommendedWay).toBeNull();
     });
 

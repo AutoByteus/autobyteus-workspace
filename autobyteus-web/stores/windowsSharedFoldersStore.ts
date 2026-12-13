@@ -1,3 +1,4 @@
+import { windowsOperation } from '~/utils/windowsOperation'
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -54,7 +55,7 @@ export const useWindowsSharedFoldersStore = defineStore('windowsSharedFolders', 
   }
 
   function load() {
-    return loading ??= reconcile().catch(error => {
+    return loading ??= windowsOperation(reconcile, busy).catch(error => {
       console.warn('[Windows shared folders] load check failed; retry at next launch', error)
     })
   }
@@ -89,10 +90,12 @@ export const useWindowsSharedFoldersStore = defineStore('windowsSharedFolders', 
     grants.value = 'remove' in change ? rest : [...rest, { ...change, linuxPath }]
   }
 
+  function busy(): never { throw new Error('AutoByteus is busy.') }
+
   async function change<T>(work: () => Promise<T>): Promise<T> {
     if (changing.value) throw new Error('A folder change is in progress.')
     changing.value = true
-    try { await load(); return await work() }
+    try { await load(); return await windowsOperation(work, busy) }
     finally { changing.value = false }
   }
 

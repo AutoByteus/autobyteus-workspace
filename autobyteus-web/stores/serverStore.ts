@@ -1,3 +1,5 @@
+import { windowsOperation } from '~/utils/windowsOperation'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useLocalization } from '~/composables/useLocalization'
 import { defineStore } from 'pinia'
 import axios from 'axios'
@@ -343,14 +345,16 @@ export const useServerStore = defineStore('server', {
       
       if (this.status === ServerStatus.UPDATING || this.status === ServerStatus.RESTARTING) return
       console.log('serverStore: Initiating server restart.')
-      this.diagnostic = undefined
-      this.statusMessage = ''
-      this.status = ServerStatus.RESTARTING; // Optimistically update UI
-      this.errorMessage = ''
-      
       try {
-        // The backend will now handle the full restart process.
-        // The onServerStatus listener will catch the final RUNNING or ERROR state.
+        if (!useWindowNodeContextStore().nodeSharesThisComputer) {
+          // A refused Windows restart must leave the running UI intact.
+          await windowsOperation(async () => { await window.electronAPI.restartServer() }, () => {})
+          return
+        }
+        this.diagnostic = undefined
+        this.statusMessage = ''
+        this.status = ServerStatus.RESTARTING
+        this.errorMessage = ''
         await window.electronAPI.restartServer()
       } catch (error) {
         console.error('serverStore: Failed to trigger Agent Server restart:', error)

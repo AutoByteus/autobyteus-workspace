@@ -114,13 +114,14 @@ describe('native folder input (REQ-001..005)', () => {
     expect(menu.emitted('select')).toEqual([[{ kind: 'folder', rootPath: '/owned/new' }]])
   })
 
-  it.each<FolderResult>([
+  // Include malformed desktop responses outside the typed IPC contract.
+  it.each([
     { canceled: true, path: null }, { canceled: false, path: null },
     { canceled: false, path: '' }, { canceled: true, path: '/ignored' },
   ])('preserves typed input and selection silently for cancel/empty: %j', async (result) => {
     const menu = await mountForm()
     await field().setValue('/owned/typed')
-    showFolderDialog.mockResolvedValue(result)
+    showFolderDialog.mockResolvedValue(result as FolderResult)
     await browse().trigger('click')
     await flushPromises()
     expect(field().element.value).toBe('/owned/typed')
