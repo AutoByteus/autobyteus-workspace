@@ -1,8 +1,12 @@
 # autobyteus-27-computer-engine-linux · SR-016 execution gate · 2026-12-13
 
-**Current: bounded keyless Linux x64 validation cleared after review.** This supersedes previous run holds, subsequent brief clarification hold, old scratch exceptions and any wider run instructions. It is not a review pass, runtime result or release order.
+**PTM clarification 2026-12-13 — temporary pause:** Hold live work and any execution that could use incidental tool temporary files outside ab27 pending Mac PTM ruling. E `93885237a9` limactl environment omits TMPDIR; PTM reports /tmp on tmpfs with SSD-backed swap. No outside write observed. No outside scratch, workaround, host change or privilege. Unaffected review may continue; keep cumulative accounting (~39 active minutes reported at API preflight, no new scratch or VM).
+
+**Underlying authorization: bounded keyless Linux x64 validation after review.** This supersedes previous run holds, subsequent brief clarification hold, old scratch exceptions and any wider run instructions. It is not a review pass, runtime result or release order.
 
 **STOP immediately on ANY new I/O error or timeout during work. No automatic retry past it.** Alert Linux SD immediately for PTM → Mac. State time, phase, exact error, last good operation, elapsed time, scratch use and outstanding test resources from available evidence. No extra diagnostics, privilege or destructive cleanup. For any scope, ownership or budget uncertainty, do not start the step; pause and ask via PTM. No separate founder request.
+
+Use the absolute SKILL.md paths listed for each role first, not constructed sibling paths or paths relative to a ticket checkout. PTM cleared the two known reference misses. A known missing reference alone is not a storage incident. Flag an unavailable required reference as a missing prerequisite rather than skipping it. Unexplained loss of expected data or any ambiguous storage fault still requires the immediate STOP and alert above.
 
 ## Authority, baseline and order
 
