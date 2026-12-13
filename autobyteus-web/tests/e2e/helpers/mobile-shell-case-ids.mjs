@@ -12,9 +12,13 @@
  */
 export const CASE_ID_PATTERN = /(?:runCase|journey)\('([A-Z]+-\d+(?:-\d+)?)'/g;
 
-/** The `*-cases.mjs` modules a probe source imports, by file name. */
+/**
+ * The `*-cases.mjs` modules a probe source imports, as the relative specifiers it imports them by (`./a-cases.mjs`,
+ * `../orgs/b-cases.mjs`: the case modules sit in their feature groups' folders, autobyteus-823). Resolve each against the
+ * probe's folder.
+ */
 export const caseModulesOf = (probeSource) =>
-  [...probeSource.matchAll(/from '\.\/([\w-]+-cases\.mjs)'/g)].map((match) => match[1]);
+  [...probeSource.matchAll(/from '(\.{1,2}\/[^']*-cases\.mjs)'/g)].map((match) => match[1]);
 
 /** The IDs found in more than one place: `[id, [file, …]]`, for sources given as `{ name, text }`. */
 export const duplicateCaseIds = (sources) => {

@@ -22,13 +22,26 @@ describe('mobile-shell probe case IDs', () => {
     expect(duplicateCaseIds([source('a-cases.mjs', 'MSP-546-1', 'MSP-546-2'), source('b-cases.mjs', 'MSP-547-1', 'MSP-546')])).toEqual([]);
   });
 
-  it('finds no duplicate in the probe and the case modules it imports today', () => {
-    const dir = path.resolve(__dirname, '../..');
+  it('names the case modules a probe imports from its own folder and from other folders, as relative specifiers', () => {
+    const probe = [
+      "import { runA } from './a-cases.mjs';",
+      "import {\n  runB,\n} from '../orgs/b-cases.mjs';",
+      "import { helper } from '../helpers/not-a-case-module.mjs';",
+      "// `c-cases.mjs` named in a comment is not an import",
+    ].join('\n');
+    expect(caseModulesOf(probe)).toEqual(['./a-cases.mjs', '../orgs/b-cases.mjs']);
+  });
+
+  it('finds no duplicate in the probe and every case module it imports today', () => {
+    const dir = path.resolve(__dirname, '../../phone');
     const probe = readFileSync(path.join(dir, 'mobile-shell-probe.mjs'), 'utf8');
     const modules: string[] = caseModulesOf(probe);
+    const imported = [...probe.matchAll(/from '([^']*-cases\.mjs)'/g)].map((match) => match[1]);
     expect(modules.length).toBeGreaterThan(0);
+    expect(modules).toEqual(imported);
+    expect(modules.some((specifier) => specifier.startsWith('../'))).toBe(true);
     const sources = [{ name: 'mobile-shell-probe.mjs', text: probe },
-      ...modules.map((name) => ({ name, text: readFileSync(path.join(dir, name), 'utf8') }))];
+      ...modules.map((specifier) => ({ name: path.basename(specifier), text: readFileSync(path.resolve(dir, specifier), 'utf8') }))];
     expect(duplicateCaseIds(sources)).toEqual([]);
   });
 });

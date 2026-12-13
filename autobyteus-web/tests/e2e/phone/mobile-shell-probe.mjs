@@ -353,7 +353,7 @@ const selected = typeof arg('cases') === 'string' ? new Set(arg('cases').split('
 {
   const probeFile = fileURLToPath(import.meta.url);
   const probeSource = readFileSync(probeFile, 'utf8');
-  const files = [probeFile, ...caseModulesOf(probeSource).map(name => path.join(path.dirname(probeFile), name))];
+  const files = [probeFile, ...caseModulesOf(probeSource).map(specifier => path.resolve(path.dirname(probeFile), specifier))];
   const duplicates = duplicateCaseIds(files.map(file => ({ name: path.basename(file), text: readFileSync(file, 'utf8') })));
   if (duplicates.length) {
     console.error(`mobile-shell probe: duplicate case IDs ${duplicates.map(([id, files]) => `${id} (${files.join(', ')})`).join('; ')}`);
