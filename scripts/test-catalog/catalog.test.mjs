@@ -31,12 +31,24 @@ const check = (text, files, extraPaths = []) => {
 
 test('isTestFile: the definition, tickets excluded', () => {
   for (const yes of ['a/x.test.ts', 'a/x.spec.ts', 'a/x.test.tsx', 'a/x.spec.mjs', 'a/x.test.mts', 'a/x.test.js', 'a/x.spec.jsx',
-    'autobyteus-web/tests/e2e/foo-probe.mjs', 'autobyteus-web/tests/e2e/phone/x-cases.mjs', 'scripts/tests/test_x.py', 'linux-install/a_test.go']) {
+    'autobyteus-web/tests/e2e/foo-probe.mjs', 'autobyteus-web/tests/e2e/phone/x-cases.mjs', 'scripts/tests/test_x.py', 'linux-install/a_test.go',
+    'autobyteus-application-frontend-sdk/tests/application-startup.type-test.ts',
+    'autobyteus-web/scripts/electron-launch/__tests__/launchPorts.node-test.mjs',
+    'autobyteus-ios/AutoByteusMobileCoreTests/CantReachReasonTests.swift',
+    'autobyteus-ios/AutoByteusMobileUITests/AutoByteusMobileUITests.swift',
+    'autobyteus-android/app/src/test/java/org/autobyteus/mobile/MainActivityManifestTest.kt',
+    'autobyteus-android/app/src/androidTest/java/org/autobyteus/mobile/DesktopFullScreenWindowTest.kt']) {
     assert.equal(isTestFile(yes), true, yes);
   }
   for (const no of ['a/x.ts', 'a/x.test.json', 'a/x.test.cjs', 'autobyteus-web/tests/e2e/fixtures/a.mjs', 'autobyteus-web/tests/e2e/helpers/a.mjs',
     'autobyteus-web/tests/e2e/x/fixtures/a.mjs', 'autobyteus-web/tests/x.mjs', 'scripts/tests/x_test.py', 'a/go_test.txt',
-    'tickets/done/x/a.test.ts', 'autobyteus-web/tickets/x/a.test.ts']) {
+    'tickets/done/x/a.test.ts', 'autobyteus-web/tickets/x/a.test.ts',
+    'a/x.type-test.js', 'a/x.node-test.js', 'tickets/x/a.node-test.mjs',
+    'autobyteus-ios/AutoByteusMobileCoreTests/Media/StubNodeProtocol.swift', 'autobyteus-ios/AutoByteusMobile/AppTests.txt',
+    'tickets/x/autobyteus-ios/ATests.swift', 'other/ATests.swift',
+    'autobyteus-android/app/src/test/java/org/autobyteus/mobile/media/TinyHttpServer.kt',
+    'autobyteus-android/app/src/androidTest/java/org/autobyteus/mobile/media/RangeFileServer.kt',
+    'autobyteus-android/app/src/main/java/org/autobyteus/mobile/LatestTest.kt']) {
     assert.equal(isTestFile(no), false, no);
   }
 });
@@ -120,8 +132,10 @@ test('a group\'s other prose and the sections after Groups are not read as lines
 });
 
 test('layerOf: each row of the ordered rule, first match wins', () => {
-  const pkg = (dir) => ['autobyteus-ts', 'applications/brief-studio', 'autobyteus-message-gateway'].includes(dir);
+  const pkg = (dir) => ['autobyteus-ts', 'applications/brief-studio', 'autobyteus-message-gateway', 'autobyteus-application-frontend-sdk'].includes(dir);
   const rows = [
+    ['autobyteus-web/scripts/isolated-app/__tests__/cli.node-test.mjs', 'node-test'],
+    ['autobyteus-server-ts/tests/unit/x.node-test.mjs', 'node-test'],
     ['autobyteus-server-ts/tests/real-release/voice.real-release.test.ts', 'server-real-release'],
     ['autobyteus-server-ts/docker/starter/tests/node-starter.test.mjs', 'server-starter'],
     ['autobyteus-server-ts/tests/e2e/projects/x.e2e.test.ts', 'server-e2e'],
@@ -139,6 +153,10 @@ test('layerOf: each row of the ordered rule, first match wins', () => {
     ['test-support/conversation-order/x.spec.ts', 'harness:conversation-order'],
     ['scripts/tests/test_release_smoke.py', 'scripts-python'],
     ['scripts/module-cycles/check.test.mjs', 'scripts-node'],
+    ['autobyteus-android/app/src/test/java/org/autobyteus/mobile/MainActivityManifestTest.kt', 'android-unit'],
+    ['autobyteus-android/app/src/androidTest/java/org/autobyteus/mobile/DesktopFullScreenWindowTest.kt', 'android-device'],
+    ['autobyteus-ios/AutoByteusMobileCoreTests/CantReachReasonTests.swift', 'ios'],
+    ['autobyteus-application-frontend-sdk/tests/application-startup.type-test.ts', 'package:autobyteus-application-frontend-sdk'],
     ['autobyteus-ts/tests/unit/llm/x.test.ts', 'package:autobyteus-ts'],
     ['applications/brief-studio/frontend-src/x.test.ts', 'package:applications/brief-studio'],
   ];

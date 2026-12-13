@@ -7,16 +7,21 @@ import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * A test file, outside `tickets/` and any `/tickets/` folder: `*.test|spec.(js|jsx|ts|tsx|mjs|mts)`; a `.mjs` under
- * `autobyteus-web/tests/e2e/` outside `fixtures/` and `helpers/` (a browser probe or phone case module); `test_*.py`;
- * `*_test.go`.
+ * A test file, outside `tickets/` and any `/tickets/` folder: `*.test|spec.(js|jsx|ts|tsx|mjs|mts)`; `*.type-test.ts`
+ * (compiled by its package's `test`); `*.node-test.mjs` (`node:test`); a `.mjs` under `autobyteus-web/tests/e2e/`
+ * outside `fixtures/` and `helpers/` (a browser probe or phone case module); `test_*.py`; `*_test.go`; a `*Tests.swift`
+ * under `autobyteus-ios/` (XCTest); a `*Test.kt` under `autobyteus-android/app/src/test/` or `.../androidTest/` (JUnit).
  */
 export function isTestFile(path) {
   if (path.startsWith('tickets/') || path.includes('/tickets/')) return false;
   return /\.(test|spec)\.(js|jsx|ts|tsx|mjs|mts)$/.test(path)
+    || /\.type-test\.ts$/.test(path)
+    || /\.node-test\.mjs$/.test(path)
     || /^autobyteus-web\/tests\/e2e\/(?!(.*\/)?(fixtures|helpers)\/).*\.mjs$/.test(path)
     || /(^|\/)test_[^/]*\.py$/.test(path)
-    || /_test\.go$/.test(path);
+    || /_test\.go$/.test(path)
+    || /^autobyteus-ios\/.*Tests\.swift$/.test(path)
+    || /^autobyteus-android\/app\/src\/(test|androidTest)\/.*Test\.kt$/.test(path);
 }
 
 /** Every test file in the working tree, tracked or untracked but not ignored, repository-relative and sorted. */
@@ -140,10 +145,13 @@ export function resolve(lines, files, statPath) {
 
 /**
  * The layer key of a test file: the name of the command family that runs it (TESTING.md "Test layers" gives each key's
- * command). First match wins. `hasPackageJson(folder)` answers whether a folder holds a package.json.
+ * command). First match wins: a `*.node-test.mjs` file name decides its runner wherever it is, and the native apps,
+ * which have no package.json, come before the package walk. `hasPackageJson(folder)` answers whether a folder holds a
+ * package.json.
  */
 export function layerOf(path, hasPackageJson) {
   const s = 'autobyteus-server-ts/'; const w = 'autobyteus-web/';
+  if (path.endsWith('.node-test.mjs')) return 'node-test';
   if (path.startsWith(`${s}tests/real-release/`)) return 'server-real-release';
   if (path.startsWith(`${s}docker/starter/tests/`)) return 'server-starter';
   if (path.startsWith(`${s}tests/e2e/`)) return 'server-e2e';
@@ -158,6 +166,9 @@ export function layerOf(path, hasPackageJson) {
   if (harness) return `harness:${harness[1]}`;
   if (/^scripts\/tests\/test_[^/]*\.py$/.test(path)) return 'scripts-python';
   if (path.startsWith('scripts/')) return 'scripts-node';
+  if (path.startsWith('autobyteus-android/app/src/test/')) return 'android-unit';
+  if (path.startsWith('autobyteus-android/app/src/androidTest/')) return 'android-device';
+  if (path.startsWith('autobyteus-ios/')) return 'ios';
   let dir = path.replace(/\/[^/]*$/, '');
   while (dir.includes('/') && !hasPackageJson(dir)) dir = dir.replace(/\/[^/]*$/, '');
   return `package:${hasPackageJson(dir) ? dir : '.'}`;

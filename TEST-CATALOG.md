@@ -17,8 +17,10 @@ path", "Using the test catalog") says how a ticket uses this catalog and where e
   gets a new group in the same ticket.
 
 **A test file** is any of these, outside `tickets/` and any `/tickets/` folder: a `*.test.*` or `*.spec.*` file
-(`js`, `jsx`, `ts`, `tsx`, `mjs`, `mts`); a `.mjs` under `autobyteus-web/tests/e2e/` outside `fixtures/` and
-`helpers/` (a browser probe or a phone case module); a `test_*.py`; a `*_test.go`.
+(`js`, `jsx`, `ts`, `tsx`, `mjs`, `mts`); a `*.type-test.ts` (compiled by its package's `test`); a `*.node-test.mjs`
+(`node:test`); a `.mjs` under `autobyteus-web/tests/e2e/` outside `fixtures/` and `helpers/` (a browser probe or a
+phone case module); a `test_*.py`; a `*_test.go`; a `*Tests.swift` under `autobyteus-ios/` (XCTest); a `*Test.kt` under
+`autobyteus-android/app/src/test/` or `autobyteus-android/app/src/androidTest/` (JUnit).
 
 **The format** of each group, under `## Groups`:
 
@@ -1010,6 +1012,23 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/phoneAccess/`
   - `autobyteus-web/utils/remoteAccess/__tests__/phone/`
 
+### `ios-app`: iOS app (native wrapper)
+- Proves: The native wrapper's core logic, its hosted transport-security decision and its simulator UI smoke.
+- Needed when: Changes to `autobyteus-ios/`, or to a phone screen or the demo build its UI tests drive.
+- Code: `autobyteus-ios/`
+- Folders:
+  - `autobyteus-ios/AutoByteusMobileAppHostedTests/`
+  - `autobyteus-ios/AutoByteusMobileCoreTests/`
+  - `autobyteus-ios/AutoByteusMobileUITests/`
+
+### `android-app`: Android app (native wrapper)
+- Proves: The Android wrapper's connection, pairing, media, web-shell policies and data migration on the JVM, and its window, insets, downloads and media player on a device.
+- Needed when: Changes to `autobyteus-android/`, or to a phone screen its device tests drive.
+- Code: `autobyteus-android/`
+- Folders:
+  - `autobyteus-android/app/src/androidTest/`
+  - `autobyteus-android/app/src/test/`
+
 ### `desktop-shell`: Desktop app shell
 - Proves: The Electron shell: launch profiles, embedded browser, local files, server process.
 - Needed when: Changes to the desktop app outside applications and updates.
@@ -1130,6 +1149,9 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/scripts/build-release/`
   - `autobyteus-web/linux-install/`
   - `autobyteus-web/scripts/__tests__/build-release/`
+  - `autobyteus-web/scripts/electron-e2e/__tests__/`
+  - `autobyteus-web/scripts/electron-launch/__tests__/`
+  - `autobyteus-web/scripts/isolated-app/__tests__/`
   - `autobyteus-web/tests/integration/build-release/`
   - `scripts/application-sdk/`
   - `scripts/desktop-package/`
