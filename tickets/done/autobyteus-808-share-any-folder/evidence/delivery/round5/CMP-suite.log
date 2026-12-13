@@ -1,0 +1,13 @@
+Selected test and summary lines from cmp-test.log (no provider or service output).
+ ✓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-01 (AC-003, QR-002): create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on the host 23619ms
+ ✓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-02 (581 QR-002): the relay adds at most 1 s to the time to the first streamed content 6047ms
+ ✓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-03 (AC-003): delegation into the computer; the answer and its file arrive; folders, transcript; nothing leaked 8397ms
+ ✓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-04 (AC-004): another run is refused; the creator's destroy leaves nothing but the folders 1569ms
+ ✓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-05 (581 AC-003): the host unpairs a running computer; its next call is refused before any provider call 8093ms
+ ✓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-06 (AC-004, DS-009): a delegated run working on the computer's node is use, with no run_in_computer 73562ms
+ ✓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-07 (AC-004 restart): after a host crash with a computer alive and its record lost, the next start removes it 13750ms
+ ✓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-08: sharing the home folder is refused and creates nothing 208ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  03:36:05
+   Duration  140.88s (transform 185ms, setup 144ms, import 122ms, tests 140.07s, environment 0ms)

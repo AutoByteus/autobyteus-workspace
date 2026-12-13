@@ -6,6 +6,8 @@
 | DR-002 | CRR-010 Pass after API-REV-004 | DR-001 blocked, resolved on 3d8ddd65d6 | Blocked: new beta.8 locale conflicts | release-deployment-report.md |
 | DR-003 | CRR-012 Pass after API-REV-005 | DR-002 resolved at 38db0eeebc | Blocked: Design Impact, published host accepts incompatible engine | release-deployment-report.md, docs-sync-report.md, handoff-summary.md |
 | DR-004 | CRR-014 Pass after API-REV-006 | DR-003 resolved by DEC-045 | Integrated checks pass, awaiting founder Mac gate | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md |
+| DR-005 | Founder approval for the final Mac run | DR-004 awaiting owner | Install, CEL-03 and CMP pass; /opt and manual checks pending | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, evidence/delivery/round5 |
+| DR-006 | Finalize request and DEC-046 | DR-005 Mac evidence accepted | Verified for finalization; no release | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md |
 
 ## DR-001 — integration blocked
 
@@ -58,3 +60,28 @@ Final verification awaits the founder's permission, final Mac Install,
 CEL-03, CMP, /opt and manual checks (DEC-040). AC-012 remains a Linux
 gate (DEC-041). No rollout to reverse, no release, no finalization or
 worktree cleanup, no terminal return.
+
+## DR-005 — final Mac live checks passed; native steps open
+
+Large / High, Code Review. Founder approved the Mac gate and delegated
+test-folder creation. Checkpoint dcb88d966d, origin/personal fea66302fa
+merged at de94fdfc50, extensions eeb89b5, skills c30007e. No overlap,
+341 tests and impact checks passed. Isolated final-package Install,
+CEL-03, Remove and CMP-01…08 passed; zero host Docker calls. VM removed,
+test disk detached, no test processes left. See release-deployment-report.md
+DR-005 and evidence/delivery/round5. No new long-lived docs impact.
+
+Waiting for native macOS authentication for /opt (request closed, no folder
+created) and manual UI checks under DEC-040 before personal. No waiver;
+AC-012 remains a Linux gate under DEC-041. No finalization, release,
+rollout, ticket cleanup or terminal receipt.
+
+## DR-006 — verification accepted and finalization requested
+
+Large / High, Code Review. Founder custom-folder acceptance and explicit
+finalization request. SR-028 / DEC-046 at ebaafabd89 closes the remaining Mac
+gate with the /opt and native OS residuals named in release-deployment-report.md.
+DR-005 evidence retained; AC-012 is still the separate Linux gate under
+DEC-041. All bases re-fetched unchanged. Neither the decision nor archiving
+changes the product. Finalization only, no release. See DR-006 there for
+the three repositories, checkout updates and cleanup.

@@ -1,4 +1,191 @@
-# Delivery report — autobyteus-808 · DR-004
+# Delivery report — autobyteus-808 · DR-006
+
+## DR-006 — verified for finalization
+
+**Verified.** Large / High, Code Review. The founder accepted the custom
+folder evidence and requested finalization. Solution Designer captured
+DEC-046 in SR-028 (ebaafabd89, requirements and revision record only).
+No product change or rerun. This supersedes DR-005's outstanding checks.
+
+- **Integration:** re-fetched all targets before this round and after
+  verification. Unchanged: workspace origin/personal fea66302fa, extensions
+  origin/main ac4ed3d, skills origin/main 9473526, all ancestors of the
+  respective candidates. No new base commits. The integrated DR-005 checks
+  apply to de94fdfc50, engine eeb89b5 and skill c30007e. Only records in
+  the workspace and CR-11 documentation in extensions since the live run.
+- **Evidence judgment:** DR-003 original criterion matrix plus DR-004 and
+  DR-005 deltas, CRR-013, CRR-014 and API-REV-006 (95.0% final) stand.
+  The final Mac install, CEL-03, CEL-08 and 8/8 CMP passed on the actual
+  candidate. All applicable verification gates are closed as follows.
+  - AC-001/009/016: founder to delivery, “No need please as long as
+    custom folder tested it's a pass”. Rechecked CEL-03 (round5/CEL-evidence.json
+    under evidence/delivery and the suite at computer-engine-live.e2e.test.ts:361).
+    POST accepts the test disk folder with 201 and writable=false. Its file
+    reads at /home/autobyteus/shared/inputs. To disambiguate “written” in
+    DEC-046: the host wrote the fixture; the guest write to this **read-only**
+    mount failed as expected (touch=1). The **writable** guest case is
+    evidence/api-e2e/round6/SKL-03.json: alpha reads, touch=1, inputs
+    write=0, saved and hostOwned, no broad roots. SKL-01-access.json:
+    temporary location write 400, test disk 200. Round 2 SKL-01 rejects
+    a test .ssh for credentials. **DEC-046** accepts these results instead
+    of /opt. A real share outside the three earlier Mac roots was not run.
+  - AC-007/008: evidence/api-e2e/round2/AE-03-row.log and
+    SharedFolderRow.spec.ts:42,47 show both platform calls with the right
+    path. SKL/SKL-04.json: invoices and other immediately usable, writes
+    w1=0 and w2=0, runningUnchanged, waitingAny=false. SKL-01.json: missing,
+    keptWithFile. AC-008 meets its specified tests. **DEC-046** accepts
+    AC-007's native Finder step unverified; neither macOS Finder nor the
+    system clipboard was exercised. The risk is the OS action beyond the
+    existing tested bridge call. No further admin or UI request.
+  - AC-012: **DEC-041**, Linux build acceptance before that build releases,
+    not a Linux pass here. No other verification gap. Keep FU-808-01…06.
+    Solution Designer sends both merged hashes via the PM for Linux.
+- **Decision:** finalize only. RELEASE.md on origin/personal fea66302fa,
+  no deviation. No release, version bump, signing, production catalog change,
+  tag, publication or deployment. No rollout to reverse. To undo source
+  changes, revert via a reviewed follow-up on each affected branch, never
+  rewrite published history. Do not mix the version-4 engine with a host
+  lacking its contract. Release notes retained for future use only.
+- **Archive:** tickets/done/autobyteus-808-share-any-folder/. Historical
+  in-progress and test-machine paths in evidence describe where it ran;
+  ticket-relative files now live under the archive.
+
+## DR-006 — repository finalization
+
+Verify and archive first, then scan and push each ticket branch. Use the
+workspace --no-ff finalization branch from origin/personal; for side repos,
+follow the 770 precedent: linear extensions main, skills main via merge PR.
+Record the resulting hashes, checkout updates and cleanup below.
+
+---
+
+## DR-005 — prior record (pending Mac checks resolved by DEC-046)
+
+
+## DR-005 — final Mac verification in progress
+
+Large / High, Code Review. DR-004's SR-027 / DEC-045, ARCH-REV-004,
+IR-008, CRR-013, API-REV-006 and CRR-014 pass chain stands. This round
+continues the separate pre-personal gate: the founder said “Yes you go
+ahead” to the isolated Mac install and checks including billable CMP, then
+asked delivery to create the test folder. Neither was a release decision.
+
+### New base and impact
+
+- Fetched all three bases. Local checkpoint **dcb88d966d** protects DR-004
+  docs and records; `git merge --no-ff fea66302fa` → **de94fdfc50**
+  on codex/autobyteus-808-share-any-folder. No conflict or resolution.
+  Three new origin/personal commits since 7f37c1d1c5. No side-repo delta:
+  extensions eeb89b5 contains ac4ed3d, skills c30007e contains 9473526.
+  Extensions' two pending doc/comment edits do not change computer-engine.
+- `git diff --name-only 7f37c1d1c5 dcb88d966d` vs
+  `git diff --name-only dcb88d966d de94fdfc50`: 797 vs 25 paths, no
+  intersection. R5 below = **evidence/delivery/round5/**; own.txt and
+  incoming.txt exclude tickets (139 vs 7). SDK 0.4.1 metadata, devkit
+  engine minimum beta.7 → beta.9, template dependencies for newly generated
+  applications and development guide only. No incoming tests, harness,
+  dependency lock, migrations or shared registry changes. No 808 test
+  scaffolds from that template. No incoming test through ticket code.
+  Server src and tests unchanged from b107081ab4; web changes since then
+  limited to docs/settings.md and package.json. No new behavior on the
+  shared-folder or contract path, no new rule for DESIGN, TESTING or RELEASE.
+- R5 logs include exact commands, refs and results. Serial on Node 22.23.1.
+  `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py`,
+  `pnpm check:contract-dist`, `pnpm -C autobyteus-web codegen:check`:
+  exit 0. Strict `pnpm check:module-cycles` against fea66302fa: 0 new
+  or removed reciprocal pairs; same three nonblocking review groups as DR-004.
+  Server and web `pnpm -C <package> typecheck`: 0 production errors; test
+  baselines unchanged (848 in 275 files, 85 in 35 respectively). Targeted
+  tests **341 passed in 34 files**, server 243/20, Nuxt 92/13, preload 6/1;
+  see server-units.log, web-units.log and preload.log for the file lists.
+  No full-suite replay. Retain the prior AC table and API-REV-006 final
+  95.0% by impact; the additional evidence below does not rescore that review.
+
+### Mac evidence on de94fdfc50 + eeb89b5
+
+- Separate detached clone in /private/tmp/ab808w, frozen offline install
+  (no downloads), no global install. Isolated homes, data, disk and
+  verified downloads (R5 clone, checkout, deps, pins). Server built and
+  `pnpm test-vault status` READY, provider inventory omitted. No real app,
+  user folders, host Docker or live nodes used. One heavy run at a time,
+  no load wait per founder direction recorded in DEC-044.
+- **Install and CEL-03 passed**; R5 CEL.log and CEL-evidence.json. Three
+  focused cases (10 filtered, not passes). Real Computer Engine installed
+  through a loopback test catalog in 146002 ms, enabled, ready, stopped.
+  First start including pull 130389 ms; second 2217 ms. Exactly the
+  read-only external inputs, writable test AutoByteus-Shared and computers
+  directory in the guest. Only inputs and workspace bound into the
+  computer; test file readable, touch exit 1, workspace owner matches Mac
+  user. Chrome 156 and RFB 003.008; 2 s limit timed out in 2212 ms.
+  CEL-08 Remove left no extension, computer, machine or VM processes;
+  test volume detached and no host Docker calls. These prove the install,
+  live execution and disk case, not the separate /opt or Finder actions.
+- **CMP-01…08 passed** in 140.88 s; R5 CMP.log, CMP-command.txt
+  (exact command transcript, includes temporary wrapper and image script
+  selection), CMP-suite.log (test and summary lines) and CMP-evidence.json
+  (selected value-free results, transcript count rather than paths; no
+  message text or raw provider output). The test helper's own guest reported
+  exactly two virtiofs shares: the clone's server tests/.tmp and the
+  dedicated cmp-temp. Only that guest's socket, CLI and config were used.
+  The pinned Chrome image and beta.9 server image went into this guest
+  only; the image script installed the candidate server and workspace dists
+  in the disposable node image (SHA-256 cb3ef480…).
+  - 01/02: inputs read-only, ready in 8050 ms. Four relayed runtimes and
+    two direct turns completed. Five timing pairs: direct median 416 ms,
+    relayed 413 ms, delta −3 ms within the 1000 ms limit.
+  - 03: delegated report matches, six transcripts, input read and touch=1.
+    No hits for 11 identifiers across files (633200640 bytes), 60
+    processes, environment, tool results, workspace, run memory or relay log.
+  - 04–06: two COMPUTER_NOT_YOURS refusals, files kept after destroy, no
+    volumes left. Unpaired call refused with zero new relay lines. Delegated
+    answer advanced last use by 65229 ms with zero run_in_computer calls.
+  - 07/08: no peers or records on restart, orphan container still there at
+    restart and **gone on next create**. Home rejected with
+    COMPUTER_SHARED_FOLDER_INVALID; no new record/peer. Zero host Docker
+    calls and zero remaining guest computers; helper stopped and VM removed.
+- R5 cleanup.log and opt-status.log: test guest gone, test disk detached;
+  no test processes left. The first process check counted its own parent
+  shell in a pipeline; the standalone check was clear before and after
+  moving the four owned scratch paths to Trash by exact name. Trash was
+  not emptied. The five unrelated dist folders in the ticket worktree
+  remain untouched.
+
+### Remaining Mac checks — user authentication and native UI
+
+**Waiting, not a software failure or an accepted evidence waiver.** DEC-040
+requires a real location outside the previous roots. The founder delegated
+folder creation. Delivery tried to create a private random directory directly
+under /opt, not /opt/homebrew. /opt is root-owned, mode 0755, and
+noninteractive authorization was unavailable. The macOS administrator prompt
+was not answered during validation and was withdrawn before pausing. No
+folder was created; no permission changes or workaround. The founder need
+only authenticate locally to allow creation, not prepare test data or give
+anyone a password.
+
+- AC-001/009/016: pick that new folder and read its test file from a real
+  computer, reject Read, write there, reject a dummy .ssh in **test** HOME.
+  Record results before removing the exact fixture and empty directory.
+- AC-007/008: the founder's by-hand Finder and Copy path checks remain
+  separate from mocked platform calls. Use a fresh isolated desktop as in
+  API-REV-003 DSK-APP with this candidate, not the running app. Verify
+  Open on AutoByteus-Shared and immediate use of a new Invoices folder;
+  Open, Copy path and Remove from list on a test entry, keeping its file.
+  No owner Finder, clipboard or desktop interaction in this run.
+- Classification: pending user-only steps already identified by DEC-040 and
+  API-REV-003; delivery retains verification. No code change, missing
+  automated coverage request, design change or upstream classification
+  indicated. Do not retry paid tests merely to resume the UI check.
+  Refresh the three bases before finalization; reassess only new impacts.
+  AC-012 remains the separate Linux build gate (DEC-041).
+- RELEASE.md on origin/personal fea66302fa, unchanged, no deviation. No
+  release requested. Draft notes still current. No archive, final commit,
+  push, target merge, checkout update, signing, publication, deployment,
+  rollout, rollback or ticket cleanup. No terminal delivery receipt.
+
+---
+
+## DR-004 — prior record (owner authorization and live checks superseded above)
+
 
 **Waiting for founder authorization and the final Mac checks before personal.**
 The version-3 compatibility failure in DR-003 is **resolved**. The integrated

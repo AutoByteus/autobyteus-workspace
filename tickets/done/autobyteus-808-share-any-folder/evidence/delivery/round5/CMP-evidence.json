@@ -1,0 +1,181 @@
+{
+  "CMP-01": {
+    "readyMs": 8050,
+    "sharedFolders": [
+      {
+        "name": "inputs",
+        "pathInComputer": "/home/autobyteus/shared/inputs",
+        "access": "read"
+      }
+    ],
+    "turns": {
+      "autobyteus": {
+        "model": "claude-haiku-5-5",
+        "completed": true,
+        "errors": []
+      },
+      "claude_agent_sdk": {
+        "model": "haiku",
+        "completed": true,
+        "errors": []
+      },
+      "codex_app_server": {
+        "model": "gpt-5.6-luna",
+        "completed": true,
+        "errors": []
+      },
+      "grok_build": {
+        "model": "grok-4.20-0309-non-reasoning",
+        "completed": true,
+        "errors": []
+      }
+    },
+    "directTurns": {
+      "autobyteus": {
+        "model": "claude-haiku-5-5",
+        "completed": true
+      },
+      "claude_agent_sdk": {
+        "model": "haiku",
+        "completed": true
+      }
+    },
+    "relayedPaths": [
+      "anthropic/apiKey POST /v1/messages -> 200",
+      "anthropic/apiKey POST /v1/messages -> 200",
+      "anthropic/apiKey POST /v1/messages -> 200",
+      "openai/apiKey POST /v1/responses -> 200",
+      "xai/apiKey GET /v1/models -> 200",
+      "xai/apiKey GET /v1/api-key -> 200",
+      "xai/apiKey GET /v1/models -> 200",
+      "xai/apiKey GET /v1/api-key -> 200",
+      "xai/apiKey POST /v1/chat/completions -> 200",
+      "xai/apiKey POST /v1/responses -> 200"
+    ],
+    "c5LinesDuringDirectTurns": [
+      {
+        "fromComputer": true,
+        "relay": "xai",
+        "path": "/v1/chat/completions",
+        "status": 200
+      }
+    ]
+  },
+  "CMP-02": {
+    "model": "claude-haiku-5-5",
+    "directFirstContentMs": [
+      416,
+      458,
+      458,
+      373,
+      400
+    ],
+    "relayedFirstContentMs": [
+      408,
+      497,
+      413,
+      414,
+      413
+    ],
+    "directMedianMs": 416,
+    "relayedMedianMs": 413,
+    "addedMedianMs": -3
+  },
+  "CMP-03": {
+    "referenceContentMatches": true,
+    "workspaceFile": "report-8e3222e1.md",
+    "sharedReadOnly": "shared input\ntouch=1",
+    "leakScan": {
+      "needleIds": 11,
+      "computerFiles": {
+        "bytes": 633200640,
+        "hits": []
+      },
+      "processes": {
+        "count": 60,
+        "bytes": 19024,
+        "hits": []
+      },
+      "containerEnv": [],
+      "workspace": {
+        "hits": {},
+        "files": 1,
+        "links": 0
+      },
+      "runMemory": {
+        "hits": {},
+        "files": 50,
+        "links": 0
+      },
+      "c5Log": [],
+      "toolResults": []
+    },
+    "transcriptCount": 6
+  },
+  "CMP-04": {
+    "otherRunCodes": [
+      "COMPUTER_NOT_YOURS",
+      "COMPUTER_NOT_YOURS"
+    ],
+    "anonymousVolumes": 3,
+    "destroyResult": {
+      "removed": true,
+      "foldersKept": true
+    },
+    "after": {
+      "containers": [],
+      "volumesLeft": [],
+      "computerPeers": 0,
+      "records": 0,
+      "workspaceKept": true,
+      "runMemoryKept": true,
+      "transcriptsKept": true
+    }
+  },
+  "CMP-05": {
+    "firstTurn": true,
+    "afterUnpair": {
+      "completed": true,
+      "refusedAsNotPaired": true
+    },
+    "c5LinesAfterUnpair": 0,
+    "destroy": {
+      "removed": true,
+      "foldersKept": true
+    },
+    "containersLeft": 0
+  },
+  "CMP-06": {
+    "delegatedAnswer": true,
+    "lastUsedAtAdvancedMs": 65229,
+    "runInComputerCalls": 0,
+    "destroy": {
+      "removed": true,
+      "foldersKept": true
+    }
+  },
+  "CMP-07": {
+    "aliveWhileDown": true,
+    "recordsBeforeRestart": 0,
+    "afterStart": {
+      "computerPeers": 0,
+      "records": 0,
+      "peersOfThatNode": 0,
+      "foldersKept": true,
+      "container": true
+    },
+    "afterNextCreate": {
+      "container": false
+    }
+  },
+  "CMP-08": {
+    "homeFolderShared": "COMPUTER_SHARED_FOLDER_INVALID",
+    "left": {
+      "records": 0,
+      "computerPeers": 0
+    }
+  },
+  "CMP-host-docker": {
+    "hostDockerCalls": []
+  }
+}

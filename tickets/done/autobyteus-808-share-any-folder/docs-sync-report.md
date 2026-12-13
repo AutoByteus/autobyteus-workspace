@@ -1,4 +1,26 @@
-# Docs sync — autobyteus-808 · DR-004
+# Docs sync — autobyteus-808 · DR-006
+
+**Confirmed current.** Large / High, Code Review. SR-028 at ebaafabd89
+records the founder's custom-folder acceptance and DEC-046 native check
+decision. No change to behavior, contract, guides, release notes, or
+the instructions for Linux. All bases unchanged since DR-005. Retain the
+DR-004 edits and CR-11 doc corrections. No publication.
+
+## DR-005 — impact check retained
+
+
+**No new guide change.** Large / High, Code Review. Checkpoint dcb88d966d
+preserved the DR-004 workspace edits before merging origin/personal
+fea66302fa at de94fdfc50. No overlap. SDK 0.4.1 metadata, devkit defaults
+and its guide do not change sharing, extension compatibility, lifecycle or
+the instructions below. Server and web implementation and tests unaffected.
+DESIGN.md, TESTING.md, RELEASE.md, extension/skills bases unchanged.
+The Mac install, disk test and CMP support the existing guide wording;
+AC-013 still passes. No changes to the draft release notes or Linux handoff.
+See release-deployment-report.md DR-005 and evidence/delivery/round5.
+The separate /opt and manual checks remain open.
+
+## DR-004 — guide updates retained
 
 **Updated for the integrated candidate.** Large / High, Code Review. Trigger:
 SR-027, ARCH-REV-004, IR-008 and CRR-013, API-REV-006 and CRR-014. These

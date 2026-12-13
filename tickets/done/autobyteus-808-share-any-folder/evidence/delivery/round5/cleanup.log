@@ -1,0 +1,16 @@
+Sun Dec 13 02:39:59 UTC 2026
+de94fdfc50 / eeb89b5; CEL and CMP passed. CEL disk /Volumes/cel413b7a detached.
+CMP guest ps result empty. Test guest d and v absent.
+Processes referencing test clone, homes, downloads or guest (excluding check): 1
+Initial guard halted before Trash: the piped process check included the parent shell. Rechecked without pipeline below.
+Sun Dec 13 02:40:09 UTC 2026
+de94fdfc50 / eeb89b5; CEL and CMP passed. CEL disk /Volumes/cel413b7a detached.
+CMP guest ps result empty. Test guest d and v absent.
+Processes referencing test clone, homes, downloads or guest (excluding check): 0
+Moved test-owned /private/tmp/ab808w to Trash by exact name; original absent.
+Moved test-owned /private/tmp/ab808t to Trash by exact name; original absent.
+Moved test-owned /private/tmp/ab808e to Trash by exact name; original absent.
+Moved test-owned /private/tmp/ab808d to Trash by exact name; original absent.
+Trash not emptied.
+Processes referencing test clone, homes, downloads or guest (excluding check): 0
+Sun Dec 13 02:40:09 UTC 2026
