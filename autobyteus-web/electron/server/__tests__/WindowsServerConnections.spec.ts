@@ -74,12 +74,13 @@ it.each([false, true])('uses one keep-alive connection for health and C1, drains
   const bridge = new ServerStatusManager(manager)
   try {
     await manager.startServer()
-    await bridge.checkServerHealth()
     expect(authenticated).toEqual(refused ? [true, true] : [true])
     if (refused) {
       expect(JSON.parse(posted)).toEqual({ version })
       expect(bridge.getStatus().diagnostic).toMatchObject({ kind: 'update-failed', message: 'New image required' })
     }
+    // The failure is delivered on the ready transition, before the next status snapshot.
+    await bridge.checkServerHealth()
     expect(requests).toEqual([
       '/rest/health keep-alive', '/rest/health keep-alive', '/rest/node-update keep-alive',
       ...(refused ? ['/rest/node-update keep-alive'] : []), '/rest/health keep-alive',
