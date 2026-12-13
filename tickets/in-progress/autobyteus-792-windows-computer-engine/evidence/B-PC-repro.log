@@ -1,0 +1,27 @@
+# B-PC, ae327b1f13, unmodified dist/electron/windows/wslArchive.js extracted from the windows-x64 original app.asar as B-PC-original.cjs; node B-PC-repro.mjs
+Sun Dec 13 13:19:22 UTC 2026
+bd422fda51e65f7e7eea19f446d1ad1b794ef051c711a0e934ab0acd2b1ba884  B-PC-original.cjs
+a33d821ebd55f93daea94aaea2b4948fce151ffb1796b4a399f9fc02138b4d46  B-PC-repro.mjs
+platform darwin arm64 v22.23.1 cwd /private/tmp/ab792_pc.jv5k8a
+original module SHA256 bd422fda51e65f7e7eea19f446d1ad1b794ef051c711a0e934ab0acd2b1ba884
+control open a+ truncate(0) ok
+control open r+ truncate(0) ok
+fresh PASS part requests 1
+partial PASS part requests 1
+complete PASS part requests 0
+failed scenarios 0
+Sun Dec 13 13:19:34 UTC 2026
+task=ab-api792r4 RunLevel=Limited, script B-PC-repro.mjs
+SUCCESS: Attempted to run the scheduled task "ab-api792r4".
+platform win32 x64 v24.13.0 cwd D:\autobyteus-test\api792r4
+original module SHA256 bd422fda51e65f7e7eea19f446d1ad1b794ef051c711a0e934ab0acd2b1ba884
+control open a+ truncate(0) EPERM ftruncate errno -4048
+control open r+ truncate(0) ok
+fresh FAIL part requests 0 EPERM: operation not permitted, ftruncate
+    at async WslArchive.fetch (D:\autobyteus-test\api792r4\B-PC-original.cjs:73:17)
+partial FAIL part requests 0 EPERM: operation not permitted, ftruncate
+    at async WslArchive.fetch (D:\autobyteus-test\api792r4\B-PC-original.cjs:73:17)
+complete FAIL part requests 0 EPERM: operation not permitted, ftruncate
+    at async WslArchive.fetch (D:\autobyteus-test\api792r4\B-PC-original.cjs:102:13)
+failed scenarios 3
+Task exit=1

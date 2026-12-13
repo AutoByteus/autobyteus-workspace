@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-792 — Parts A and B
 
-Current assessment: API-REV-004 (Part B) Blocked, waiting on DEC-023. See the latest result below. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
+Current assessment: API-REV-004 (Part B) Fail, 61.0%: Windows setup and Linux release guard. See the latest result below. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
 
 ## Round and routing — historical baseline
 
@@ -286,7 +286,7 @@ All seven applicable, equal weight, conditional on DEC-022's substituted proof a
 | B-ART | Exact root /private/tmp/b792-ylSiU9; verify b,w,s owners before removal | Pass | B-ART-cleanup.log: Zero running commands with the test root. Root removed, including clones, packaged outputs, test data, homes and raw logs. Evidence retained in ticket. |
 | B-ART | Staged and review-base diff checks, changed path check, licensing and repository artifact hygiene | Pass | B-ART-final.log: no production changes; licensing consistent, artifact hygiene passed, longest path 200/200. |
 
-### Acceptance-Criteria Proof — Part B, API-REV-004
+### Acceptance-Criteria Proof — Part B before DEC-023 (historical)
 
 "Not Proven" includes constraints where the platform portion is still missing, even if scripted checks pass. The lack of an authorized environment is not a failing Windows behavior. No pending DEC-023 request is an accepted risk.
 
@@ -318,7 +318,7 @@ All seven applicable, equal weight, conditional on DEC-022's substituted proof a
 
 Relevant receipts remain valid across subsequent test-only commits. B-ART ticket graph is unchanged by the final WindowsSetup.spec.ts. The SDK and packaged builds are not the Windows or hosted release proof. Test-review decision: reviewed route, proportional test review due after a passing result, not requested while blocked.
 
-### Final confidence — Part B
+### Local confidence before DEC-023 — Part B
 
 | Category | % | Basis after local journeys |
 | --- | ---: | --- |
@@ -330,8 +330,92 @@ Relevant receipts remain valid across subsequent test-only commits. B-ART ticket
 | User surface | 50 | Actual packaged Mac first window and remote and paired-phone file views. No real Windows window or screen. |
 | Durable regressions | 96 | Six targeted test files including the stale contract and baseline repairs, separate red/green receipts. Platform operations still need external execution. |
 
-### Latest Authoritative Result
+### Local checkpoint before DEC-023
 
 **API-REV-004 Part B: Blocked — 59.0% (413/7), not a Pass or a Windows failure.** Broader validation Required; independent local work complete, Windows and CI portions Blocked on DEC-023. No unresolved local assertion or observed product defect. No ordinary application, user data, host Docker, WSL, credentials, signing, dispatch or release used. Temporary clones and app state were removed; B-ART-cleanup.log identifies the exact root and commits. Previously present untracked build folders in the assigned worktree left alone. Small log and JSON excerpts retained rather than build outputs, credential-bearing runtime state or full scratch trees.
 
 Resume on the Solution Designer's DEC-023 reply. Arrange B-CI receipts via Delivery, then only authorized environments for B-PC, B-OFF, B-NSIS and B-NET; retain DEC-022 limits, no user installs or settings changes by implication. No other user-only or waived proof claimed. Carry forward unchanged cases. This result is not a delivery handoff.
+
+### DEC-023 continuation — environment and Cases, API-REV-004
+
+At ae327b1f13 the Solution Designer authorized the CI and isolated PC environments; the earlier Blocked result above is the checkpoint before this decision. No other change to the tested tree. AC-B2 and AC-B10 remain open before stable, not exercised on the founder's PC. No broadening of the DEC-022 fixture or the authority to use user data.
+
+| Case | Command / environment | Result | Evidence / interpretation |
+| --- | --- | --- | --- |
+| B-PC | Readiness only. ssh autobyteus-windows; PowerShell -NoProfile; compare Win32_ComputerSystem.UserName to WindowsIdentity, Get-PSDrive C,D, test path checks, wsl --list --verbose | Pass | B-PC-ready.log: matching logged-in user, C: 20.23 GB and D: 126.68 GB free, no .wslconfig; the existing four distros were stopped. This is not a launch or an AC-B1 result. |
+| B-OFF / B-NSIS | WSL-off continuation and production installer Keep/Remove | Not Tested | AC-B2 and B10: Accepted Unverified Risk for beta (DEC-023c). FU-792-11 requires both before stable. No installer or PC reboot. |
+| B-CI | Linux x64 build_only 49112241661, job 151074880880 at ae327b1f13, native/signed-record step: node --test scripts/desktop-package/*.test.mjs | Fail | B-CI-linux.log: 83/84, (f) in desktop-signing-witness.test.mjs:81, .github/workflows/release-desktop.yml no longer matches the latest reviewed SHA-256. Linux x64 packaging not reached (AC-B11). |
+| B-CI | Filter (f) at the base and candidate from git archive of the five guarded inputs and desktop-package tests; env -i, scratch HOME, node --test --test-name-pattern="repository drift" scripts/desktop-package/desktop-signing-witness.test.mjs | Fail | B-CI-repro.log: base 0c5c22e231 exit 0, ticket ae327b1f13 exit 1. Guard and test unchanged. Workflow changed 8eea9e62… → d518d01c… (new WSL job, publish dependency and asset globs). Expected: a reviewed workflow under RELEASE.md:47–49. No pin changes, no exemptions. |
+| B-CI | Linux arm64 build_only, job 151074880941, same step at ae327b1f13 | Fail | B-CI-linux.log: also 83/84, same (f). One drift finding, not two independent defects. No Linux AppImage on either CPU. |
+| B-CI | Application SDK push verify 49112239201 / 151074460077 | Pass | B-CI-jobs.log: four packages verified, npm publication skipped. |
+| B-CI | Both snapshots: node --test scripts/desktop-package/desktop-signing-witness.test.mjs, scratch HOME | Fail | B-CI-local-check.log: base 33/33, candidate 32/33. The identical gate catches this on macOS, with no release service. Portable pre-CI check now required in TESTING.md (29c4a1db2d); no automatic pin update. |
+| B-CI | 49112241661 / 151074880923 at ae327b1f13: gh api artifact 16675164082/zip; verify GitHub bytes + digest, latest.yml SHA-512, extract embedded 7z payload (workspace 7zip-bin), inspect resources and unpack app.asar with workspace @electron/asar | Pass | B-CI-windows-x64.log: installer 144,251,417 bytes; unpacked 737,990,239 bytes; no resources/server. Only unpacked e2e copy uses loopback for WslArchive; never run installer. No claim about public retrieval. |
+| B-CI | Server Docker 49112254036 build_only via Delivery, same SHA, inspect job and step conclusions via gh api | Pass | B-CI-jobs.log: both image builds, index check and both extracted server-package verifications succeeded. Move beta tag, wait for release and upload to release skipped. No local or founder Docker. |
+| B-CI | 49112241661 / 151074880961: gh api artifact 16675887517/zip. Check ZIP bytes and digest, exact filenames, lengths and SHA-256 for each part (≤1,900,000,000) and concatenation in manifest order | Pass | B-CI-wsl-x64.log: two parts, 2,433,231,506 bytes joined, SHA-256 16c9e3f4…; unpackedBytes 5,844,172,800. Runner archive checks passed. This is branch output, not the public beta. |
+| B-PC | Windows SDK lookup, Node 24.13.0, D:\autobyteus-test\api792r4. scp test copy and ae327b1f13's autobyteus-installation.ts as .mts, SHA-256 verify before extraction. node devkit-check.mjs invokes resolveAutoByteusInstallation with the actual AutoByteus.exe, its folder and no explicit path, empty env | Pass | B-PC-stage.log: each AutoByteusInstallationNotFoundError matches REQ-B11 exactly. No installer; no installed or implicit app lookup. |
+| B-PC | scp WSL manifest and parts; Get-FileHash SHA256, Get-Item sizes, profile, isolated-launch.json, disks and WSL before | Pass | B-PC-stage.log: exact manifest SHA-256 b2ade6f1…, exact parts, empty profile, contract 2, 20.23 GB C: free. |
+| B-PC | Windows first launch D:\autobyteus-test\api792r4. schtasks /SC ONCE /IT /RL LIMITED, immediate /Run, e2e profile, backend 42817, read-only setup-state watcher from owned renderer on 127.0.0.1:42818; DEC-022 WslArchive source base only → 127.0.0.1:42819 | Fail | B-PC-start.log: medium integrity, WSL already on, D: sole eligible drive. Manifest fetched with exact size; DOWNLOAD_FAILED: EPERM ftruncate at 0 bytes. No payload GET or import. AC-B1 failed before Running; drive fit (B4) demonstrated. |
+| B-PC | Owned packaged window: read windows-step-download, click [data-testid=windows-try-again] once, record onWindowsSetupState events and failure detail | Fail | B-PC-failure.png and B-PC-start.log: the offered recovery repeats EPERM, 0 bytes. Download:running → failed in 1 ms. The text points to connectivity, but no part request reached the fixture. The app cannot complete setup. |
+| B-PC | Close only the e2e webContents, inspect task, exit, fixture GETs and WSL | Pass | B-PC-start.log: exit 0, task Ready, no guest, both attempts reached manifest only. Does not prove a running guest stops. |
+| B-PC | node B-PC-repro.mjs with unmodified dist/electron/windows/wslArchive.js from the original app.asar as B-PC-original.cjs. Five-byte Response, no network. Run from private scratch on Mac and same LIMITED task on D: | Fail | B-PC-repro.log: module SHA-256 bd422fda… identical. macOS 3/3 pass. Windows 0/3: fresh and partial fail at JS:73 (TS:72) and even a complete valid download fails at JS:102 (TS:96); all EPERM before a part request. Same-directory fs.open a+ → truncate(0) EPERM, r+ control succeeds. No reason to bypass download, pre-seed or import manually. |
+| B-PC | Confirm owned process and ports gone, task Ready, no guest or reparse points, check marker and task action, delete task ab-api792r4 and D:\autobyteus-test\api792r4, recheck WSL, disk and paths | Pass | B-PC-cleanup.log vs B-PC-ready.log: both absent, no WSL import, four original distributions Stopped. C: 20.23 GB free. No installer, config, firewall, reboot, WSL shutdown, user app or Docker access. |
+| B-NET | NAT, saved, mirrored and restore with a real device | Next Round | The app fails before its node exists. No value or authority to test a substitute host or change networking on this run. DEC-023(d) remains the limit; no Docker Desktop coexistence. |
+| B-PC | Post-import checks: isolation, shares, Files, sign-in browser/control, later start/Restart, idle and shutdown | Next Round | B1 stops before import. Retry only after correcting the archive writer and checking the corrected Windows package. No manual import or substitution of the earlier design distros. |
+| B-CI | Inspect gh api actions/runs/{id}, /jobs and desktop /artifacts at completion | Fail | B-CI-jobs.log and Delivery receipt DEL-B-CI.md (3b64574f41): both macOS, Windows, WSL, SDK and Server Docker passed. Desktop overall failed only on the two Linux drift checks. Signed Linux release and GitHub publication skipped. |
+| B-ART | Verify isolated scratch identity and inventory, remove only its named contents and empty root; check staged diff and delta from run input; licensing and repository artifact hygiene | Pass | B-ART-continuation.log: 6.2 GB private scratch removed, licensing and hygiene passed. No running probe, listener or CI watcher left. |
+
+#### Reproduction details — B-PC, 2026-12-13
+
+- Version 1.5.16-beta.11 is **a label**, not a retrieval from a published release. Windows and WSL artifacts came from run 49112241661 at ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66. On macOS arm64 the private scratch root was /private/tmp/ab792_pc.jv5k8a. Extract the NSIS embedded 7z payload without executing NSIS. The test copy used resources/app unpacked by @electron/asar from resources/app.asar, leaving the original aside. Only dist/electron/windows/wslArchive.js's releases base changed, from the GitHub download URL to http://127.0.0.1:42819/. Served only the same CI manifest and verified parts at /v1.5.16-beta.11/ and their exact names. No interception of file operations, Windows answers or IPC.
+- ssh autobyteus-windows; recheck console, WSL inventory, paths and free space. Task ab-api792r4 /SC ONCE /IT /RL LIMITED, immediate /Run from the logged-in user. Wrapper confirmed medium integrity and WSL already on. Start copy\AutoByteus.exe with a system-only environment plus AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE=e2e, AUTOBYTEUS_ELECTRON_DATA_ROOT=D:\autobyteus-test\api792r4\profile, AUTOBYTEUS_ELECTRON_SERVER_PORT=42817, TEMP/TMP under the test folder. Controls on 127.0.0.1:42818 only, verified PID, no installed instance. Use getWindowsSetupState and onWindowsSetupState from the app window. The e2e distribution would be AutoByteus-E2E-b600248c9aa18e4e8030; registration was never reached.
+- Timings UTC from B-PC-start.log: app PID at 13:17:59.591; observed check by 13:18:06.124; WSL already on and D: selected by 13:18:07.353; automatic proceed at 13:18:08.908; failed by 13:18:09.257 (9.666 s from PID). The retry supplied precise step transitions: check 830 ms, wsl → download 1,908 ms including the drive-choice interval, download 1 ms; setup, import and server start never began. No ten-minute idle time measured. During this aborted run the free-space difference from immediately before launch to exit was 757,760 bytes on C:, not evidence of full-install usage.
+- To isolate the fixture, extract dist/electron/windows/wslArchive.js from the **original** app.asar as B-PC-original.cjs, place it next to evidence/B-PC-repro.mjs in a private folder, then run node B-PC-repro.mjs. Same module hash on both hosts. Both archive access checks and the five-byte fixture ran in the temporary folder only. The tiny reproducer is retained instead of packaging application bytes, control endpoints or test disks.
+
+### Acceptance-Criteria Proof — Part B, API-REV-004 after DEC-023
+
+This table supersedes the local checkpoint. All B criteria are treated as critical for their applicable milestone. Failure to reach a downstream scenario is **not** a failed assertion about that scenario.
+
+| AC | Result | Cases, evidence and remaining proof |
+| --- | --- | --- |
+| B1 | Not Proven — failed | B-PC-start.log, B-PC-failure.png, B-PC-repro.log. The first download and Try again both stop before any payload request. No Running state or completed-install disk/timing result. DEC-022 real release retrieval still belongs to beta. |
+| B2 | Accepted Unverified Risk (DEC-023c) | IMP-69, B-UI-failures.log only. WSL-off prompt, reboot and continuation remain open before stable, FU-792-11. |
+| B3 | Not Proven | B-PC failed before the guest. Keep CR-1 residual: findmnt of /home/vncuser/AutoByteus-Shared and a vncuser write through to Windows; if feasible, an owned link in its place before Restart must leave the share missing. Also mount inventory, interop off, drive-mount denial, ro/rw. Nested isolation when 800 lands. |
+| B4 | Proven | B-PC-start.log real eligible D: and drive line; e2e intentionally restricts selection to D:. Ranking and C: reserve proven by IMP-69 and IMP-49; no-fit and Check again by B-UI-failures.log. |
+| B5 | Not Proven | IMP-17 and IMP-69 remain scripted evidence. No successful first start, hence no reopening with data, timing or Restart. Real version switch at beta per DEC-022. |
+| B6 | Not Proven | B-PC exit 0 only for the failed setup. Ten minutes idle and clean node stop need a running guest. Nested computer stop awaits 800. |
+| B7 | Not Proven | B-PC-ready.log, B-PC-stage.log and B-PC-cleanup.log: unchanged WSL inventory across attempted setup, no installed app, user data or Docker operation. Repeat across successful setup, runtime and teardown. |
+| B8 | Not Proven | IMP-31/46/49 and B-UI-row cover scripted grants, dialogs and DS-B10 unavailable. Actual Windows grant/access changes and Restart now/Later await B1. Nested use awaits 800. |
+| B9 | Proven | Scripted screens under IMP-69 and B-UI-failures.log, plus actual failed download view in B-PC-failure.png. Presentation is not proof of recovery; B1 fails. |
+| B10 | Accepted Unverified Risk (DEC-023c) | B-NSIS Not Tested, production Keep/Remove on disposable Windows required before stable, FU-792-11. |
+| B11 | Not Proven — failed gate | B-MAC, B-SHELL, B-ENGINE, B-RFB, B-API and B-PEER stand; no breaking engine contract edit. B-CI-linux.log: both Linux architectures stopped by the release workflow drift guard. |
+| B12 | Not Proven — failed start | B-CI-windows-x64.log and B-PC-stage.log prove the artifact size, absent resources/server and the real Windows devkit refusal. B-ENGINE and B-SDK stand. Required working app fails B1. |
+| B13 | Not Proven | B-UI, IMP-77, B-API, B-MOBILE stand; real Windows Files, drop, inside/outside workspace and NOT_SHARED message require B1. |
+| B14 | Not Proven | B-RFB proves Unix transport. No actual screen control, test sign-in, agent tool list, desktop memory, sudo or listeners check. DEC-022 substitutes test-page control for completing login; no account or key. |
+| B15 | Not Proven | B-API-route, B-PEER, IMP-49 and B-UI cover controlled network states. Could not reach B-NET. Need NAT, saved, mirrored, real source/device credential, applicable Tailscale/mDNS and restoration under DEC-023(d), not a change to the user's other distros or Docker Desktop. |
+
+DEC-022 and DEC-023 answer the evidence request. No further decision or user-only claim; no authorization inferred beyond them. DEC-023(e) moves nested parts of B3/B6/B8 to the 800 integration, not the current beta. The pre-stable B2/B10 work remains open.
+
+### Preliminary Classification — focused failure-origin review requested
+
+1. **F-792-B1 — Local Fix, implementation recommended.** AC-B1/B12, REQ-B2. Expected a verified part transfer, joined digest, import and Running. On Windows the handle opened with a+ in autobyteus-web/electron/windows/wslArchive.ts:62 does not permit the truncate calls at 72 and 96. The rollback path at 91 also uses that handle (not independently reached). This is not a network transfer failure. B-PC-repro.log isolates both breakpoints; compatible behavior on macOS explains why existing tests passed there. Require writable truncation and correct offset handling on the actual Windows filesystem, preserving partial recovery, checks and no duplicate bytes. No change to the approved behavior.
+2. **F-792-B11 — Local Fix, implementation recommended with explicit workflow review.** AC-B11 and release build gate. Test (f) is correct. The five-file version in scripts/desktop-package/check-release-trust.mjs still describes the pre-792 workflow (reviewedAt 7ad305aeb0); only .github/workflows/release-desktop.yml differs. Review those changes under RELEASE.md and the checker's contract before recording a new reviewed version. Do not edit the existing review, weaken the gate or generate an automatic approval. See B-CI-linux.log and B-CI-repro.log. The pre-dispatch rule in TESTING.md (29c4a1db2d) catches the same failure locally.
+
+Both findings are in the changed implementation boundary, not the repaired PN-08 baseline. Code Reviewer confirms the origin and owner; the six durable test edits await proportional review after a passing validation round. Do not retry the same CI input or use the signed-release path as a workaround. Next: first run the two reproducers on reviewed corrected inputs; verify the Windows writer including rollback and both Linux build gates; only then resume the dependent cases on eligible artifacts. Reuse unchanged evidence by impact.
+
+### Final validation confidence — Part B, API-REV-004
+
+| Category | % | Basis and next useful evidence |
+| --- | ---: | --- |
+| Requirements and acceptance | 40 | Actual fresh start fails, blocking most Windows requirements. Repeat on a corrected artifact. |
+| Changed-boundary directness | 70 | Real package, native installer payload inspection, app, devkit, OS handle and CI gates; no guest-side execution yet. |
+| Cross-boundary integration | 50 | Real renderer, fixture and filesystem stop short of import. Need WSL, shares and Wi-Fi with that app. |
+| Environment and identity | 82 | Approved real Windows x64, matching session and medium integrity, exact CI bytes and controlled profile. No populated guest or mirrored setup yet. |
+| Failure, lifecycle and recovery | 45 | Retry and even complete-file recovery fail. Clean failed exit only; running-node restart/quit remain uncertain. |
+| User surface | 50 | Real first-start and recovery UI; working node, folders, screen and physical phone flows blocked. |
+| Durable coverage | 90 | Six targeted tests, scripted suites and real release drift guard. Real Windows truncation needs native regression execution, not just Mac runs. |
+
+**61.0% = 427/7.** Scope scored excludes DEC-023(c)'s accepted pre-stable risks and later gates. Compared with 56.4% post-repository and 59.0% at the decision checkpoint, the authorized target added direct evidence and exposed two failures. Broader validation Required, run through branch CI and the real desktop where possible. Neither the average nor the environment approval overrides a failure.
+
+### Latest Authoritative Result
+
+**API-REV-004 (Part B), Fail, 61.0%, Large / High.** B-PC failed to download on the real Windows PC (AC-B1, B12). B-CI blocked both Linux desktop builds at the reviewed-workflow guard (AC-B11). The two failures are independent. Route to Code Reviewer for failure-origin review first, not to Delivery. See the latest Acceptance-Criteria Proof for the dependent cases that did not run, DEC-022/023 and FU-792-11. No user action or release decision is requested by API/E2E.

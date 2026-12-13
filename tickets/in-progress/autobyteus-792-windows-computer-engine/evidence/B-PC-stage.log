@@ -1,0 +1,25 @@
+# B-PC, DEC-023(b), ae327b1f13: D: new test folder, scp and check digests of test copy, host devkit and WSL manifest/parts.
+Sun Dec 13 13:15:55 UTC 2026
+owner=ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66 directory=D:\autobyteus-test\api792r4 c=20229189632 d=126683348992
+Sun Dec 13 13:16:12 UTC 2026
+copy.tgz sha256=C5442984147E3FA08CAD4C33ACCCF82CC8D8E3A4B8991CC3E3FF9CFAB10A07BD
+autobyteus-installation.mts sha256=3AA40E88D7717314B731AE611EB6225567F2298E779E88254C25C1A9B1F54135
+extraction completed, Cfree=20229033984 Dfree=125619621888
+v24.13.0 win32 D:\autobyteus-test\api792r4\copy\AutoByteus.exe resources/server absent
+D:\autobyteus-test\api792r4\copy\AutoByteus.exe refused: AutoByteus for Windows has no engine for the devkit: on Windows, AutoByteus runs in its own Linux. Use an AutoByteus on macOS or Linux, or `--autobyteus <a built autobyteus-server-ts folder>`.
+D:\autobyteus-test\api792r4\copy refused: AutoByteus for Windows has no engine for the devkit: on Windows, AutoByteus runs in its own Linux. Use an AutoByteus on macOS or Linux, or `--autobyteus <a built autobyteus-server-ts folder>`.
+no explicit path refused: AutoByteus for Windows has no engine for the devkit: on Windows, AutoByteus runs in its own Linux. Use an AutoByteus on macOS or Linux, or `--autobyteus <a built autobyteus-server-ts folder>`.
+Sun Dec 13 13:17:25 UTC 2026
+wsl-x64\autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.001 bytes=1900000000 SHA256=2e48e056b8dc7063a656487b3a01b90d1038068962e083808ec13c869bb2503d verified
+wsl-x64\autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002 bytes=533231506 SHA256=dbceaf0d91b1ab185562cecaf4d6c64d72b8a820d247c36ba2d9b28082218c5a verified
+manifest exact, profile empty=True Cfree=20228919296 Dfree=123194773504
+{"isolatedLaunchContract":2}
+  NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2

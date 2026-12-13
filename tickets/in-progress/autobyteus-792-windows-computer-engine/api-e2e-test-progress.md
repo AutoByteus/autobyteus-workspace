@@ -89,3 +89,37 @@ Part A / API-REV-001. Plan: api-e2e-coverage-investigation.md. Cases and results
 | 2026-12-13 13:38:39 | B-ART | Completed | Pass | B-ART-cleanup.log Zero running commands with the test root. Root removed, including clones, packaged outputs, test data, homes and raw logs. Evidence retained in ticket. |
 | 2026-12-13 13:40:30 | B-ART | Started |  | Staged diff, licensing and hygiene; before records commit |
 | 2026-12-13 13:40:35 | B-ART | Completed | Pass | B-ART-final.log, staged diff and paths, licensing and hygiene. |
+| 2026-12-13 13:54:18 | B-PC | Started |  | Read-only readiness: is the approved interactive user logged in? No launch, task or WSL yet. |
+| 2026-12-13 13:54:36 | B-PC | Checkpoint |  | B-PC-ready.log: matching logged-in user, no .wslconfig; four stopped distros, C: 20.23 GB and D: 126.68 GB free. No task, launch or host changes. |
+| 2026-12-13 13:56:20 | B-PC | Completed | Pass | Preflight only, B-PC-ready.log; test app NOT run. D: and console available, node 24.13.0 on host; recheck before executing. |
+| 2026-12-13 13:56:30 | B-CI | Started |  | Delivery desktop build_only 49112241661, SDK 49112239201; inspect SHA, jobs, artifacts and checksums before Windows use. |
+| 2026-12-13 13:58:07 | B-CI | Checkpoint |  | Verified exact SHA ae327b1f13 for Desktop 49112241661, Server Docker 49112254036, Application SDK 49112239201; Windows jobs 151074880923 and 151074880961 running. |
+| 2026-12-13 14:00:09 | B-CI | Checkpoint |  | Linux x64 / Check native and signed-record units: CI 83/84; (f) workflow drift. Compare with 0c5c22e231; no pin edits. |
+| 2026-12-13 14:00:09 | B-CI | Started |  | Linux x64 (f) isolated snapshot A/B test in private temp folders. |
+| 2026-12-13 14:00:18 | B-CI | Completed | Fail | B-CI-repro.log: base passes, ticket fails in the same repository drift assertion as B-CI-linux.log (83/84). No policy edits. |
+| 2026-12-13 14:00:34 | B-CI | Checkpoint |  | Linux arm64 151074880941 fails same (f), 83/84; SDK verified and publish skipped. Windows jobs still building. |
+| 2026-12-13 14:03:03 | B-CI | Started |  | Validate portable pre-CI test command on the same two exact snapshots. |
+| 2026-12-13 14:03:07 | B-CI | Completed | Fail | B-CI-local-check.log: portable whole witness file 33/33 base vs 32/33 ticket; only (f) fails. TESTING.md requires this before dispatch on all hosts. |
+| 2026-12-13 14:06:15 | B-CI | Started |  | Fetch windows-x64 artifact from exact release job via gh api and validate bytes. |
+| 2026-12-13 14:06:59 | B-CI | Completed | Pass | B-CI-windows-x64.log. ZIP digest and installer checksum match. NSIS never run. No resources/server. Isolated copy, WslArchive URL substituted only. |
+| 2026-12-13 14:07:29 | B-CI | Started |  | Fetch wsl-x64 artifact from exact release job via gh api and validate bytes. |
+| 2026-12-13 14:10:32 | B-CI | Checkpoint |  | Server Docker 49112254036 successful: two image builds and packages; tag movement and release asset uploads skipped. WSL CI green, independent 2.43 GB retrieval in progress. |
+| 2026-12-13 14:15:55 | B-CI | Completed | Pass | B-CI-wsl-x64.log: ZIP 16675887517 digest, manifest, two parts and concatenation verified, joined 2433231506; CI rejoin job passed. |
+| 2026-12-13 14:15:55 | B-PC | Started |  | Limited D: staging and Windows devkit against unpacked copy; host preflight passed at 13:15 UTC. |
+| 2026-12-13 14:16:28 | B-PC | Completed | Pass | B-PC-stage.log: Windows v24.13.0 devkit refused exe, directory, no path. D: staged; resources/server absent. |
+| 2026-12-13 14:16:28 | B-PC | Started |  | Transfer and verify two WSL parts under D:; no launch until checks pass. |
+| 2026-12-13 14:17:43 | B-PC | Completed | Pass | B-PC-stage.log: profile empty, contract 2, manifest and both parts match; all unrelated distros stopped. |
+| 2026-12-13 14:17:43 | B-PC | Started |  | First start on Windows, D: e2e copy on port 42817; LIMITED interactive ab-api792r4. Watch owned app control port 42818 and WslArchive fixture 42819. |
+| 2026-12-13 14:18:25 | B-PC | Completed | Fail | B-PC-start.log: ordinary Windows token, WSL done D: selected; DOWNLOAD_FAILED Error EPERM operation not permitted ftruncate at 0 bytes. No WSL import. Investigate before retry. |
+| 2026-12-13 14:18:34 | B-PC | Started |  | Try again from owned renderer. Recheck error on existing 0-byte file; inspect only this app window. |
+| 2026-12-13 14:18:49 | B-PC | Completed | Fail | B-PC-start.log Try again: download running → failed in 1 ms; 0/2433231506; same EPERM ftruncate. Screenshot B-PC-failure.png. |
+| 2026-12-13 14:18:49 | B-PC | Started |  | Quit failed first start normally. Confirm owned process and node state. No import performed. |
+| 2026-12-13 14:19:05 | B-PC | Completed | Pass | B-PC-start.log: window.close on isolated window, app exit 0, parent task Ready; two manifest GETs, no part, no guest, no other distro running. |
+| 2026-12-13 14:19:22 | B-PC | Started |  | Original, unmodified WslArchive from app.asar: deterministic 5-byte response fresh, partial and complete; compare OS file handles with D: limited task vs macOS. |
+| 2026-12-13 14:19:49 | B-PC | Completed | Fail | B-PC-repro.log: D: LIMITED untouched module fresh and partial fail JS:73; complete fails JS:102. a+ EPERM vs r+ ok. Same 3 pass on Mac. |
+| 2026-12-13 14:19:49 | B-PC | Started |  | Cleanup by exact ownership: delete isolated task and staging root after checking no import and no owned processes, compare distributions and disks. |
+| 2026-12-13 14:20:08 | B-PC | Completed | Pass | B-PC-cleanup.log: isolated task and exact D: root removed; no listeners, process or guest; C: 20.23 GB free. Four original distros stopped, no .wslconfig. Firewall untouched. |
+| 2026-12-13 14:20:08 | B-CI | Checkpoint |  | Windows first start failed before import; collect remaining independent CI receipts. |
+| 2026-12-13 14:23:56 | B-CI | Completed | Fail | B-CI-jobs.log final results. Desktop failed on both Linux CPUs only. Mac arm64/Intel, Windows x64, WSL archive, SDK and Server Docker completed successfully; release/publish skipped. Watches ended. |
+| 2026-12-13 14:23:56 | B-ART | Started |  | Remove exact scratch root after all jobs end; staged checks on records, logs, repro and guide change. |
+| 2026-12-13 14:24:30 | B-ART | Completed | Pass | B-ART-continuation.log: verified scratch removed; trimmed trailing log blanks; staged/review snapshot checks, licensing and hygiene passed. No background tasks. |

@@ -1,0 +1,20 @@
+# B-ART 2026-12-13 DEC-023 continuation, Darwin arm64, ticket HEAD 29c4a1db2d60b9f471c805f205984aec13ee365d; Sun Dec 13 13:23:56 UTC 2026
+Verified original CI module under private scratch, all owned app processes and CI watcher ended.
+bd422fda51e65f7e7eea19f446d1ad1b794ef051c711a0e934ab0acd2b1ba884  /private/tmp/ab792_pc.jv5k8a/B-PC-original.cjs
+6.2G /private/tmp/ab792_pc.jv5k8a
+Removed only verified scratch contents and empty root /private/tmp/ab792_pc.jv5k8a
++ git diff --cached --check
++ git diff --check ae327b1f13
++ git diff --name-only ae327b1f13 HEAD
+.gitleaks.toml
+TESTING.md
+tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/DEL-B-CI.md
+tickets/in-progress/autobyteus-792-windows-computer-engine/release-deployment-report.md
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9856
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119773
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js

@@ -1,0 +1,12 @@
+# B-PC, DEC-023(b), ae327b1f13: before/after. Verify owner, absent e2e distribution, no processes, no reparse points, schtasks /Delete only ab-api792r4 and remove only D:\autobyteus-test\api792r4.
+Sun Dec 13 13:19:49 UTC 2026
+root ownership verified; task ready; app and listeners absent; no e2e registration; no links
+Sun Dec 13 13:19:56 UTC 2026
+root ownership verified; task ready; app and listeners absent; no e2e registration; no links
+SUCCESS: The scheduled task "ab-api792r4" was successfully deleted.
+{"taskRemaining":false,"rootRemaining":false,"wslConfig":false,"Cfree":20227923968,"Dfree":126684401664}
+  NAME                STATE           VERSION
+* Ubuntu              Stopped         2
+  autobyteus-proto    Stopped         2
+  autobyteus-test     Stopped         2
+  docker-desktop      Stopped         2
