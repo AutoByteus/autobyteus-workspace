@@ -304,3 +304,28 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-030 · API-11h · 2026-12-13 UTC
+
+**Blocked by host swap safety threshold during VM creation.** [SD decision](handoff-evidence-sr030.md) · [preflight, roles and commands](evidence/API-linux/API-11h-preflight.txt) · [path and backing disks](evidence/API-linux/API-11h-paths.txt) · [signed hashes, controller and watch timelines](evidence/API-linux/API-11h-controllers.txt) · [stop, waits, verification and disposal](evidence/API-linux/API-11h-stop.txt).
+
+Medium / High reviewed route unchanged. W c6b83cb438 on personal de78c96233, designated pending SKL-L file a94955ac…d59488; E d633531330 on c279b6aa56. Clean new server build with existing dependencies on HDD only. All 2,385 other archived server src, computers and package files compared equal. Repacked v4 1.0.0 local archive 8e2708aa…9800d9 matched IMP-18, three files compared byte-for-byte. The signed test catalog used input 6deb75ec…bf37e7, exact E5 server a9144f01…307e4, manifest and page hashes in controller receipt. No new persistent code, provider, host Docker, extra image or substitution.
+
+| Case | Surface | Result | Receipt and limits |
+| --- | --- | --- | --- |
+| API-16 | Independent role and cancellation checks | Pass, intercepted only | Verified original monitor source hashes against the prior receipts before the targeted scratch correction. Both classifiers reproduced the prior predicate refusal with synthetic input and distinguished direct exact system QEMU --version under the verified built server from the five private Lima helpers and real guests. Pinned Node binary, private cwd, dist entry, observer, server launch vector including loopback, dynamic port and folders-paths data identity, process lineage, birth, handles and guest consistency. Negative controls, cancellation, peer loss and terminal evidence passed. No live direct helper enrolled in these receipts; no claim about the API-11g parent. |
+| API-11h SKL-L1 | UC-001; Linux AC-001, QR-003 | Blocked | Live signed Install entered “creating the virtual machine” at 18:20:54.232Z. Host swap STOP at 18:20:56.934 UTC before any verified guest generation. No boot, condition, network, CLI/daemon or stopped-ready Install evidence in this attempt; not a timeout or a product failure. |
+| API-11h SKL-L2 | UC-003/004/007; Linux AC-002/003/007 and 808:AC-012 | Not Tested | Both path/device checks established 8:17 vs OS 8:34, root and projected sockets 69/107/98 bytes. Observer armed only, no request, stream, completion or usable desktop. No 808:AC-001 named read, 003 selections, 004 exact four grants/UID/root denial, 005 next-start three or 010 visibility evidence. No guest Docker swap or Linux AC-012 upgrade attempted. |
+
+**Threshold and termination.** Before release G MemAvailable 23,253,917,696 B, VM budget 16,106,127,360 B, swap used 5,066,752 B. Absolute stop 261,066,752 B. Primary first observed 266,629,120 B (+261,562,368), guard 271,671,296 B. Peak through termination 308,531,200 B (+303,464,448), minimum available RAM 22,645,587,968 B. Both protectors stopped immediately and SD was alerted. Only verified individual pidfd TERM, including in-flight limactl children; no identified VM requiring TERM. C 1137700 reaped all, P/G both terminated 90 by 18:20:57.552 UTC. No host diagnosis, attribution, configuration changes or retry.
+
+**Disposal.** Both checks found all 27 recorded IDs gone, no dedicated scope, mounts or bound private sockets. No recorded TCP ports for independent per-port verification. Only verified fx, api, w removed at 18:21:23 UTC, host swap used then 308,502,528 B. Estimated simultaneous peak 4,890,677,248 B, prior high 10,625,433,600 B; prior downloads unchanged at aggregate 963,764,224 B. Charge **284/300** through 18:24:01 UTC incl reporting. ≤16 min left, below 23 min required even if separately cleared.
+
+**DEC-030 spent.** No new execution. SD evidence decision pending; no previous failed or interrupted case reclassified. API-REV-001 Fail 47.1%, CRR-005 Blocked, FU-27-02 and F27-IMAGE unresolved. No new completed round, waiver or release.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.

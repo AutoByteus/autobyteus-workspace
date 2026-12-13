@@ -117,3 +117,8 @@
 | 2026-12-13 10:51:52 UTC | API-11 | Checkpoint |  | DEC-029 yrktop data/sockets 69/107/98. See API-11g-paths.txt. |
 | 2026-12-13 10:53:34 UTC | API-11 | Checkpoint |  | Reported changed-build first QEMU start in API-11g-first-start.txt; not Install result. |
 | 2026-12-13 10:55:27 UTC | API-11 | Stopped | Blocked | DEC-029 API-11g: setup-stopped extension log then guard refused helper parent before SKL-L1 result. No pull. Both terminal, 54 known IDs absent. Exact disposal 10:55:19. See API-11g-stop.txt. |
+| 2026-12-13 18:15:01 UTC | API-16 | Started | | DEC-030 275/300: preparation before 18:17:01, dispatch by 18:21:00, live stop 18:34:00, hard end 18:40:00 UTC. |
+| 2026-12-13 18:18:25 UTC | API-16 | Completed | Pass | API-11h preflight, exact direct built-server version helper and denial controls passed. No claim for 11g. |
+| 2026-12-13 18:18:25 UTC | API-11 | Started |  | DEC-030 E5 one protected SKL-L1→L2. Over 15 min live window, stop 18:34 UTC. |
+| 2026-12-13 18:19:24 UTC | API-11 | Checkpoint |  | DEC-030 RzpK99 data/sockets 69/107/98. See API-11h-paths.txt. |
+| 2026-12-13 18:21:31 UTC | API-11 | Stopped | Blocked | DEC-030 swap threshold: STOP before verified QEMU start. Both terminal, 27 recorded IDs gone twice. Exact disposal 18:21:23. No retry; API-11h-stop.txt. |
