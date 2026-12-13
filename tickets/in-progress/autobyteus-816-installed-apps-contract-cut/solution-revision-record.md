@@ -61,3 +61,9 @@
 
 - Trigger: API/E2E, `evidence/api-e2e/logs/API-01-vault.log` (no Nebius key ID in the test vault).
 - Decision: AC-008 is proved with stand-ins on an isolated node, plus a recorded check that the application code is unchanged since 0.2.2. The real model reply is accepted untested scope. ASM-002 is closed (false). AC-008's environment wording is aligned.
+
+### SR-005: Greyed refused card, bright Update (DEC-008, the founder's idea, 2026-12-13)
+
+- Trigger: the founder: "why not make the card like grey, but make the update version itself light".
+- Changes: design-spec "Visual State Of A Refused App". The card surface becomes slate-50, the icon greyed, the name slate-500. The reason line and the Update button keep full colour; no opacity on the whole card. The phone row is greyed to match.
+- Behavior and contracts unchanged. Delta classified Small / Low → `/implementation_engineer` directly; API/E2E reruns only the card and phone-row visual checks.

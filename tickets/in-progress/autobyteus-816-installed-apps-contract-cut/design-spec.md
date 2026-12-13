@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Current solution revision ID: `SR-005` (DEC-008: greyed card, bright Update). Earlier: `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-003, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -201,6 +201,25 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 | L-1 | Status, REQ-010, AC-010 and the basis line now agree with DEC-006 / REQ-012 / AC-013 | requirements; design basis |
 | L-2 | The beta notes no longer claim Proofline 0.3.0; delivery adds the line after the listing step | Release Plan |
 | Suggestions | Update pending state taken (Words). A package that yields neither an app nor a diagnostic (no `applications/` folder) stays as today: follow-up FU-001. Reading version fields before shape checks belongs to DEC-001 | Words; follow-ups.md |
+
+## Visual State Of A Refused App (SR-005, DEC-008)
+
+The founder's idea: grey the card, keep Update bright. A refused app's card must read as "cannot be opened now" at a glance, so that Update is plainly the thing to click.
+
+Desktop `ApplicationUnavailableCard.vue`:
+- **Card surface:** `bg-slate-50` (light grey) instead of `bg-white`, with the same border and no shadow (`shadow-none`), so it sits back from the runnable white cards.
+- **Icon tile:** greyed, with `grayscale opacity-60`, as the phone row's icon already is.
+- **Name:** `text-slate-500` instead of `text-slate-900`. **Version:** `text-slate-400` is too faint on slate-50, so it stays `text-slate-500`.
+- **The reason line** ("Needs an update…", amber icon and text) is unchanged: it must stay readable.
+- **Update to {version}:** unchanged, full `bg-blue-600`. It is the only coloured control on the card. Its pending state ("Updating…") is unchanged.
+- The text remedy (no version out, folder, file, built-in, non-owner), the error box, Details and the ⋯ Remove menu are unchanged.
+- **Never put opacity on the whole card.** It would dim the Update button and the reason with it, and drop text below 4.5:1 contrast.
+
+Phone `MobileUnavailableApplicationRow.vue`: the icon is already `opacity-60`; add `grayscale`. The name becomes `text-slate-500`, the amber reason stays, and the remedy stays `text-slate-500`. The row still does not open.
+
+Behavior, words, data and tests of behavior are unchanged. Specs that assert classes, and the reference screenshots of the card and the phone row, are updated.
+
+Classification of this delta: Small / Low (styling of two components, no contract), so it goes to implementation directly. The package as a whole keeps its passed architecture review (ARCH-REV-003).
 
 ## Design Impact Response (IR-001 DI-001)
 

@@ -1,0 +1,13 @@
+(node:55420) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.1.0 0.2.2
+Start 6 seed
+Installed {
+  'lead-radar': 'bundle-app__6170706c69636174696f6e2d6c697374696e673a6175746f6279746575732f6c6561642d7261646172__6c6561642d7261646172',
+  proofline: 'bundle-app__6170706c69636174696f6e2d6c697374696e673a6175746f6279746575732f70726f6f666c696e65__70726f6f666c696e65'
+}
+Search 1 done 3 leads
+Search 2 done 3 leads
+Search 3 done 3 leads
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.1.0"],["autobyteus/proofline","0.2.2"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"067fa4fba12132428e94b084cfbee6d5ec1e1e1f14881f4ec02c608ee70e9e0e"}
+Stopped snapshot saved

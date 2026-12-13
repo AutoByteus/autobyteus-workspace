@@ -1,0 +1,12 @@
+Sun Dec 13 05:53:05 CET 2026
+Proofline c61d41b vs 546bdc0 git diff --exit-code; compare live checkout to git show too
+b84c2098bf813eaa3ead3e62d032a3788966e1665de55a609d36eb60ae93a037  src/backend/agent.js
+a2d186ec10cc7eb59f7586568145028bba6c705d7afb67a652b895ebcb1831a4  src/backend/model-client.js
+c3f3a609ffcc8c951fa6c2855721111f56c13b8d6d227bd605ca4f08910fc28f  src/backend/sources/http.js
+1f927ff5a9ddc6eac16220e192fd3dae91c0eb4cbc145584369c1f9e25ab0d36  src/backend/sources/match.js
+a4b4563f271d0c422a1414b2daefb4340c59cfe8f622ba7edcc8bfdfa77d5906  src/backend/sources/ncbi.js
+74f13ad9c8c5fc3e046d4741366a7e2bc490e38990cd554541888e6c59556f12  src/backend/sources/opentargets.js
+5dd262da26d196224d02e46a8e7c95534e954a8051de0e5aa8133ac88975e26f  src/backend/sources/pubmed.js
+a0ccad6b0c626ac1e7edbb91e2d974764aecf614f4694bd0a92fd0ce0a85e467  src/backend/sources/trials.js
+deb28535e97e85ddeed8be0a04a1fe00fe2e506a9dbfda9bc75412b9f0d1798b  src/backend/sources/uniprot.js
+IDENTICAL

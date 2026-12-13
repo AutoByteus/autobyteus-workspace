@@ -1,0 +1,18 @@
+(node:67552) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.2.0 0.2.2
+Start ticket button
+Owner row Lead Radar LISTING 1.1.0 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Owner row Proofline LISTING 0.2.2 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Refused: LR Lead Radar Version 1.1.0 Needs an update. This version was made for an older AutoByteus. Details Update to 1.2.0
+Refused: PR Proofline Version 0.2.2 Needs an update. This version was made for an older AutoByteus. Details A newer version is not out yet.
+One click restored Lead Radar 1.2.0
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/proofline","0.2.2"],["autobyteus/lead-radar","1.2.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","detailsDigest":"067fa4fba12132428e94b084cfbee6d5ec1e1e1f14881f4ec02c608ee70e9e0e"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: false
+Lead Radar frame opened with all three searches
+Test signed listing 1.2.0 0.3.0
+Refused: PR Proofline Version 0.2.2 Needs an update. This version was made for an older AutoByteus. Details Update to 0.3.0
+One click restored Proofline 0.3.0
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.0"],["autobyteus/proofline","0.3.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"067fa4fba12132428e94b084cfbee6d5ec1e1e1f14881f4ec02c608ee70e9e0e"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: true
+Proofline opened without configuration changes

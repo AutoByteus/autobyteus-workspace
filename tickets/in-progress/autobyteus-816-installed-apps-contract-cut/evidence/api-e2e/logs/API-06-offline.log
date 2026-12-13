@@ -1,0 +1,7 @@
+(node:75695) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.2.0 0.2.2
+Start ticket offline
+Owner row Lead Radar LISTING 1.1.0 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Owner row Proofline LISTING 0.2.2 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Refused: LR Lead Radar Version 1.1.0 Needs an update. This version was made for an older AutoByteus. Details Can't check for a newer version right now.
