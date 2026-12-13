@@ -17,7 +17,7 @@
  *   removed by the idle sweep, folders kept.
  * - PLC-04 (AC-004 restart, DS-003): a new manager on the same data removes the computer a closed manager left.
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS or Linux, the test engine (autobyteus-770, `helpers/test-engine.ts`): its Docker socket
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on an Apple silicon Mac or Linux x86_64, the test engine (autobyteus-770, `helpers/test-engine.ts`): its Docker socket
  * COMPUTER_LIVE_E2E_DOCKER_HOST (`unix://…/docker.sock`) and its own `docker` client COMPUTER_LIVE_E2E_DOCKER_COMMAND (an
  * absolute path; never the host's Docker), as `helpers/test-engine-host.mjs` prints them, and PLAIN_COMPUTER_LIVE_E2E_IMAGE: a base image with the Chromium switch (for example
  * `autobyteus-local/chrome-vnc:739-default`, built from the base image repository's branch) loaded into that engine.
@@ -47,7 +47,7 @@ const GATE = process.env.RUN_COMPUTER_LIVE_E2E === "1";
 const IMAGE = process.env.PLAIN_COMPUTER_LIVE_E2E_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.PLAIN_COMPUTER_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const ENGINE = testEngineEndpoint();
-const READY = GATE && Boolean(IMAGE) && ENGINE !== null && ["darwin", "linux"].includes(process.platform);
+const READY = GATE && Boolean(IMAGE) && ENGINE !== null;
 const SUFFIX = randomUUID().slice(0, 8);
 const DATA_ROOT = path.join(testRuntimeRoot, `plain-computer-live-${SUFFIX}`);
 const ENDPOINT = { dockerCommand: ENGINE?.dockerCommand ?? "", dockerHost: ENGINE?.dockerHost ?? "", dockerConfig: path.join(DATA_ROOT, "docker-config") };

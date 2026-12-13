@@ -24,14 +24,16 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { buildTestPackage, type TestDescription } from "../../../fixtures/extension-packages.js";
 import { Publisher, sha256 } from "../../applications/helpers/listing-harness.js";
+import { ENGINE_TEST_PLATFORM } from "./engine-test-platform.js";
 
 type Json = Record<string, any>;
 const execFileAsync = promisify(execFile);
 
 export type EngineEndpoint = Readonly<{ dockerCommand: string; dockerHost: string; dockerConfig: string }>;
 
-/** The test engine named by the suite's settings, or `null` when they do not name a usable one. */
+/** Only opted-in suites on a supported host may configure the test engine, even during collection. */
 export const testEngineEndpoint = (): EngineEndpoint | null => {
+  if (!ENGINE_TEST_PLATFORM || process.env.RUN_COMPUTER_LIVE_E2E !== "1") return null;
   const dockerHost = process.env.COMPUTER_LIVE_E2E_DOCKER_HOST?.trim() ?? "";
   const dockerCommand = process.env.COMPUTER_LIVE_E2E_DOCKER_COMMAND?.trim() ?? "";
   if (!dockerHost.startsWith("unix:///") || !path.isAbsolute(dockerCommand)) return null;

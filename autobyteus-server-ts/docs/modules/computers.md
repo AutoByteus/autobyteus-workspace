@@ -156,7 +156,9 @@ in Settings → Extensions → Computer Engine. `SharedFolders` owns it; it is s
   AutoByteus-Shared and the node's computers folder are always shared writable with the machine; "Read" inside
   AutoByteus-Shared is enforced by the container's read-only bind. A computer gets only the shares requested
   for that computer, not every folder in the machine. Changing an added folder's access changes its mount point
-  at the next engine start.
+  at the next engine start. On Linux the engine uses 9p with `cache: mmap` on each mount so changes on the host
+  become visible without restarting the computer. QEMU enforces the read-only flag for added Read folders on
+  the host, even for root in the virtual machine. Docker binds from the VM paths, not the original host paths.
 - **Waiting**: the engine's machine gets the list's folders at its start (`hostFolders`); an added folder that the
   running machine does not have (`waiting: "add"`) or has with the other access (`"access"`) is usable after the
   engine restarts (Restart now, or when the running computers have stopped). Agents get
@@ -295,10 +297,15 @@ manager's queue.
 
 ## The Computer Engine
 
-Computers run in the extension that provides the role `computer-engine` (contract version 4, [extensions.md](./extensions.md);
-the package `computer-engine` in `AutoByteus/autobyteus-extensions`: Lima vz with rootful Docker Engine inside, Apple
-silicon Macs). Core never imports it: `ComputerEngineRole` reaches it through `ExtensionManager.enabledProvider` and
-`callAction`.
+Computers run in the extension that provides the role `computer-engine` (contract version 4). The
+[`computer-engine` package](./extensions.md#computer-engine-computer-engine) runs Docker Engine as root inside a
+Lima virtual machine: vz on Apple silicon Macs, QEMU with KVM on Linux x86_64. Core never imports the package:
+`ComputerEngineRole` reaches it through `ExtensionManager.enabledProvider` and `callAction`.
+
+On Linux, loss of access to `/dev/kvm` leaves a running machine with unchanged shares alone. A start that needs
+to boot the machine, including to apply different shares, checks access again. If access is missing, the start
+fails with instructions for restoring it; the engine does not use software emulation or return an endpoint
+with stale shares.
 
 - **Start** with the first computer: `start { hostFolders }`, each `{ path, writable, mountPoint }`
   (`SharedFolders.hostFolders`: AutoByteus-Shared and the computers folder writable, the added folders that pass their

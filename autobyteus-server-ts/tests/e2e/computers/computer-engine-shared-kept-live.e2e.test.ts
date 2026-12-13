@@ -72,6 +72,7 @@ import { disposeHarness } from "../applications/helpers/listing-harness.js";
 import { removeOwnedTestRuntime } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { COMPUTER_ENGINE_ID, TestExtensionCatalog, extensionItem, extensionList, extensionMutation, settledExtension } from "./helpers/test-engine.js";
 import { EngineTestNode, engineOf, enginePackage, evidenceWriter, until, wait, type Json, type ToolOutcome } from "./helpers/engine-test-node.js";
+import { ENGINE_TEST_PLATFORM } from "./helpers/engine-test-platform.js";
 
 const GATE = process.env.RUN_COMPUTER_ENGINE_LIVE_E2E === "1";
 const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE?.trim() ?? "";
@@ -81,7 +82,7 @@ const NODE_IMAGE_1 = process.env.COMPUTER_ENGINE_LIVE_E2E_NODE_IMAGE_1?.trim() ?
 const NODE_IMAGE_2 = process.env.COMPUTER_ENGINE_LIVE_E2E_NODE_IMAGE_2?.trim() ?? "";
 const EVIDENCE_DIR = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const OLD = { lima: "lima-2.3.0-Darwin-arm64.tar.gz", sums: "lima-2.3.0-SHA256SUMS", engine: "docker-29.10.1-linux-aarch64.tgz", cli: "docker-29.10.1-darwin-aarch64.tgz" };
-const READY = GATE && process.platform === "darwin" && process.arch === "arm64" && path.isAbsolute(PACKAGE)
+const READY = GATE && ENGINE_TEST_PLATFORM?.id === "darwin-arm64" && path.isAbsolute(PACKAGE)
   && fs.existsSync(path.join(PACKAGE, "extension.json")) && path.isAbsolute(DOWNLOADS)
   && Object.values(OLD).every((file) => fs.existsSync(path.join(DOWNLOADS, file)))
   && path.isAbsolute(NODE_IMAGES) && fs.existsSync(NODE_IMAGES) && Boolean(NODE_IMAGE_1) && Boolean(NODE_IMAGE_2);

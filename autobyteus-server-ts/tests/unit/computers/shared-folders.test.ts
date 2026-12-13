@@ -25,7 +25,7 @@ const make = (...parts: string[]) => {
 const listOf = () => new SharedFolders({
   store: new SharedFoldersStore(dataDir),
   engine: { applied: () => applied },
-  places: { appDataDir: dataDir, testVault: null, home, platform: "darwin" },
+  places: { appDataDir: dataDir, testVault: null, home },
 });
 const refusalOf = async <T extends Error>(promise: Promise<unknown>, type: new (...args: never[]) => T) => {
   const error = await promise.then(() => null, (caught: unknown) => caught);
@@ -149,6 +149,10 @@ describe("the folders the VM gets and how computers' folders resolve (DS-001, DS
       { path: tax, writable: false, mountPoint: `/host/r${tax}` },
       { path: computers(), writable: true, mountPoint: `/host/w${computers()}` },
     ]);
+    await list.setAccess("Tax", true);
+    expect((await list.hostFolders())[1]).toEqual({ path: tax, writable: true, mountPoint: `/host/w${tax}` });
+    await list.setAccess("Tax", false);
+    expect((await list.hostFolders())[1]).toEqual({ path: tax, writable: false, mountPoint: `/host/r${tax}` });
   });
 
   it("an agent's {name}: an added folder, autobyteus-shared, or a folder directly in AutoByteus-Shared; ambiguous when both", async () => {

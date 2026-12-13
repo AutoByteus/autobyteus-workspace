@@ -1,9 +1,9 @@
 /**
- * The Computer Engine end to end on this Mac (autobyteus-770): a test-owned BUILT node (this worktree's `dist/app.js`, its
+ * The Computer Engine end to end (autobyteus-770): a test-owned BUILT node (this worktree's `dist/app.js`, its
  * own data root) installs the shipped Computer Engine package from a test-signed catalog, and agents' computers run in
  * the engine's virtual machine. Real tool calls (the scripted AGY evaluator sends `CALL_TOOL:`), the node's real
  * Extensions routes, the real Lima virtual machine and Docker inside it. The node's PATH starts with a recording `docker`
- * that answers as a Mac without Docker would: computers never call the host's Docker (REQ-006, AC-005).
+ * that answers as a host without Docker would: computers never call the host's Docker (REQ-006, AC-005).
  *
  * Cases:
  * - CEL-01 (AC-006, AC-005 Off, AC-008 platform; C-3), no virtual machine: create_computer is refused, with the code and
@@ -46,8 +46,9 @@
  *   no `limactl` or host agent (listed every 250 ms for 20 s), no virtual machine and neither folder is left; create is
  *   refused "install it". It ends the engine removed through the product.
  *
- * Gate: RUN_COMPUTER_ENGINE_LIVE_E2E=1 on macOS and a built server (`pnpm -C autobyteus-server-ts build`); for CEL-02…13
- * also Apple silicon, COMPUTER_ENGINE_LIVE_E2E_PACKAGE (the extensions repository's `computer-engine` folder; the test
+ * Gate: RUN_COMPUTER_ENGINE_LIVE_E2E=1 and a built server (`pnpm -C autobyteus-server-ts build`). CEL-01 supports
+ * Apple silicon Macs and Linux x86_64. CEL-02…13 use a Mac disk image and require an Apple silicon Mac,
+ * COMPUTER_ENGINE_LIVE_E2E_PACKAGE (the extensions repository's `computer-engine` folder; the test
  * packs it as 1.0.0 and, for the Updates, as 1.0.1, 1.0.2 and 1.0.3) and optionally COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS (a folder of the
  * pinned files, named as the package's PINS; without it, Install downloads about 1 GB from upstream). The machine uses
  * all CPUs, half the memory and up to 100 GB of disk while it runs; the plain computer image (1.1 GB) is pulled inside it
@@ -81,13 +82,13 @@ import {
   type EngineEndpoint,
 } from "./helpers/test-engine.js";
 import { EngineTestNode, SHORT_HEX, engineOf, enginePackage as packedEngine, evidenceWriter, until, wait, type Json } from "./helpers/engine-test-node.js";
+import { ENGINE_TEST_PLATFORM } from "./helpers/engine-test-platform.js";
 
 const GATE = process.env.RUN_COMPUTER_ENGINE_LIVE_E2E === "1";
 const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE?.trim() ?? "";
 const DOWNLOADS = process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS?.trim() ?? "";
 const EVIDENCE_DIR = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
-const ON_MAC = process.platform === "darwin";
-const VM_READY = GATE && ON_MAC && process.arch === "arm64" && path.isAbsolute(PACKAGE)
+const VM_READY = GATE && ENGINE_TEST_PLATFORM?.id === "darwin-arm64" && path.isAbsolute(PACKAGE)
   && fs.existsSync(path.join(PACKAGE, "extension.json"));
 const VM_CASE = 1_800_000;
 const TEXT = {
@@ -108,7 +109,7 @@ class TestNode extends EngineTestNode {
 }
 const enginePackage = (version: string) => packedEngine(PACKAGE, version);
 
-describe.skipIf(!(GATE && ON_MAC))("the Computer Engine's refusals on a node without one (autobyteus-770 CEL-01)", () => {
+describe.skipIf(!GATE || !ENGINE_TEST_PLATFORM)("the Computer Engine's refusals on a node without one (autobyteus-770 CEL-01)", () => {
   const catalog = new TestExtensionCatalog();
   let node: TestNode;
 
@@ -147,7 +148,7 @@ describe.skipIf(!(GATE && ON_MAC))("the Computer Engine's refusals on a node wit
     await refusal("the list cannot be read", { code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.cannotRead }, false);
     catalog.publish([]);
     await refusal("the verified list does not offer the engine", { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.notOffered }, false);
-    const otherPlatform = platform === "darwin-x64" ? "darwin-arm64" : "darwin-x64";
+    const otherPlatform = "win32-x64";
     await offered(standInEngineDescription(otherPlatform));
     await refusal(`offered for ${otherPlatform} only`, { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.platform(platform) });
     await offered({ ...standInEngineDescription(platform), contractVersion: 5 });
@@ -248,7 +249,10 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     catalog.publish(entries.slice(-1));
     expect((await extensionList(node.url, true)).catalog).toBe("verified");
   };
-  const lima = (sub: string) => [path.join(node.home, sub), fs.existsSync(path.join(node.home, sub))] as const;
+  const nodeHomeLima = () => [".lima", ENGINE_TEST_PLATFORM!.limaCache].map((sub) => {
+    const folder = path.join(node.home, sub);
+    return [folder, fs.existsSync(folder)] as const;
+  });
 
   beforeAll(async () => {
     await catalog.start();
@@ -338,7 +342,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     const listed = await limactl("list", "--json");
     const summary = { installMs, progress: seen, item: { state: item.state, enabled: item.enabled, ready: item.ready, message: item.message, installedVersion: item.installedVersion },
       log, sizesKiB: { ...sizes, machine: machineKiB }, shortDir: node.shortDir.replace(node.dataRoot, "<data>"), limaList: listed.stdout.trim(),
-      machineProcesses: machineProcesses(), nodeHomeLima: [lima(".lima"), lima("Library/Caches/lima")].map(([p, e]) => ({ path: p.replace(node.home, "<home>"), exists: e })),
+      machineProcesses: machineProcesses(), nodeHomeLima: nodeHomeLima().map(([p, e]) => ({ path: p.replace(node.home, "<home>"), exists: e })),
       hostDockerCalls: node.hostDockerCalls() };
     evidence("CEL-02", summary);
     expect(item).toMatchObject({ state: "installed", enabled: true, ready: true, message: TEXT.stopped, installedVersion: "1.0.0" });
@@ -369,9 +373,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     expect(record).toMatchObject({ state: "ready", node: null });
     const processes = machineProcesses();
     const vmsDuring = virtualMachineCount();
-    const vmMounts = (await limactl("shell", "--workdir", "/", "c", "findmnt", "-rn", "-t", "virtiofs", "-o", "TARGET,OPTIONS")).stdout
-      .trim().split("\n").filter(Boolean).map((line) => { const [target, options] = line.split(" "); return { target, readOnly: /(^|,)ro(,|$)/.test(options ?? "") }; })
-      .sort((a, b) => a.target!.localeCompare(b.target!));
+    const vmMounts = await engine().vmMounts();
     const computers = fs.realpathSync(path.join(node.runtimeRoot, "computers"));
     const container = `autobyteus-${first.computerId}`;
     const containerMounts = (JSON.parse((await docker("inspect", container, "--format", "{{json .Mounts}}")).stdout) as Json[])
@@ -581,7 +583,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     const refused = await node.callTool("create_computer", {});
     const left = { extension: fs.existsSync(node.extensionFolder), machine: fs.existsSync(node.shortDir), machineProcesses: machineProcesses() };
     evidence("CEL-08", { left, refused: { code: refused.code, message: refused.message },
-      nodeHomeLima: [lima(".lima"), lima("Library/Caches/lima")].map(([, e]) => e), hostDockerCalls: node.hostDockerCalls() });
+      nodeHomeLima: nodeHomeLima().map(([, e]) => e), hostDockerCalls: node.hostDockerCalls() });
     expect(left).toEqual({ extension: false, machine: false, machineProcesses: [] });
     expect(refused).toMatchObject({ ok: false, code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.notInstalled });
     expect(node.hostDockerCalls()).toEqual([]);
@@ -659,7 +661,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
         createResult: { ok: refused.ok, code: refused.code, message: refused.message }, recordsAfterRefusal, processesAfterRemove: watched,
         item: item?.state, left, virtualMachines: { before: machinesBefore, after: machinesAfter },
         refusedAfter: { code: refusedAfter.code, message: refusedAfter.message },
-        nodeHomeLima: [lima(".lima"), lima("Library/Caches/lima")].map(([, e]) => e), hostDockerCalls: node.hostDockerCalls() });
+        nodeHomeLima: nodeHomeLima().map(([, e]) => e), hostDockerCalls: node.hostDockerCalls() });
       expect(atRemove.processes.some(isLimactlStart)).toBe(true);
       expect(answer.errors ?? [], "Remove is not refused with EXTENSION_STOP_FAILED").toEqual([]);
       expect(removeMs, "Remove answers within the part's 5 s stop bound and the folders' deletion").toBeLessThanOrEqual(10_000);
