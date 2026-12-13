@@ -234,3 +234,31 @@ N/A (first round).
 - Score change: 9.9 → 9.95. Category 9 = 9.5 (AR-022); every other category 10.
 - Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
 - Remaining risks or uncertainty: implementation notes 1–4 (the flag inside `ensureSharedRoot`, mountinfo unescaping, the computer dialogs, the order of the uid sweep); FU-792-07, -11 and -12; UC-B6 waits on 800.
+
+### ARCH-REV-009: Round 9, SR-026
+
+- Canonical design review report: `tickets/in-progress/autobyteus-792-windows-computer-engine/design-review-report.md` (section "Round 9: SR-026 Resolution Review")
+- Review round and trigger: round 9. SR-026 @ `9b5e510031`, answering CRR-011's Design Impact finding CR-15 (P-36 measures its Hold (a)–(d)), with CR-16's rule stated in DS-B5.
+- Relevant solution revision IDs: SR-026
+- Prior authoritative decision: Pass (ARCH-REV-008, 9.95)
+- Current authoritative decision: Pass
+- What changed in the review result:
+  - CR-15 is resolved, checked against `server-process.mjs` `portInUse`, `server-supervisor.mjs` and P-36;
+  - CR-16's rule and AR-022 are resolved;
+  - one new Low: part (1) closes only `defaultSession`, while the main process also reaches the node through the `NODE_REQUEST_PARTITION` session and through `axios`'s kept-alive agent.
+
+#### Prior Finding Resolution
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| CR-15 | Resolved (AR-023 for part 1's transports) | DS-B12 "the node's port across a stop"; P-36; B.5 |
+| CR-16 (rule) | Resolved | DS-B5 |
+| AR-022 | Resolved | B.4, B.5, escalation trigger |
+
+- New finding IDs: AR-023 (Low).
+- Score change: 9.95 → 9.95. Category 11 = 9.5 (AR-023); every other category 10.
+- Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
+- Remaining risks or uncertainty:
+  - a restart can still take up to about 2 minutes when a connection opens during the stop window (part 2 bounds it);
+  - FU-792-07, -11, -12;
+  - UC-B6 waits on 800.

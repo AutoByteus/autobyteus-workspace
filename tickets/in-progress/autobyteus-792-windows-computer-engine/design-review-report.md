@@ -1,8 +1,8 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `fcf137d2da`, SR-025 (cumulative SR-022…SR-025); round 7 was at `118ffd042b`, SR-021; round 6 was at `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `9b5e510031`, SR-026; round 8 was at `fcf137d2da`, SR-025; round 7 was at `118ffd042b`, SR-021; round 6 was at `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
 
-**Latest: round 8, ARCH-REV-008, `Pass` (9.95), with one Low (AR-022).** See "Round 8" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
+**Latest: round 9, ARCH-REV-009, `Pass` (9.95), with one Low (AR-023).** See "Round 9" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -42,6 +42,26 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 9: SR-026 Resolution Review (ARCH-REV-009)
+
+- Trigger: SR-026 @ `9b5e510031`, answering code review CRR-011's Design Impact finding CR-15 (the starter read an unanswered SYN as a free port, so in mirrored mode the server's bind failed while Windows still held the port). P-36 measures CRR-011's Hold (a)–(d). CR-16 is an implementation Local Fix; DS-B5 now states its rule. The design is reviewed from round 8 (`fcf137d2da`), which includes IR-010's B.5 alignment. The base is merged, 0 commits behind.
+- Evidence checked:
+  - the starter: `S/docker/starter/server-process.mjs` l.78-86 (`portInUse`: a connect to `127.0.0.1` with CR-14's 1 s timeout read as free); `server-supervisor.mjs` `#waitForFreePort`;
+  - the desktop's transports to the node:
+    - the window, on `session.defaultSession`;
+    - the main process's node requests: `nodeRequestFetch` through Chromium on its own in-memory session `NODE_REQUEST_PARTITION` (`desktopPrivateNetwork.ts:15-18`), used by `nodeUpdateClient`, `nodeConnectService` and `electronApplication`;
+    - the health checks: `axios` in `baseServerManager.ts:222` and `HealthChecker.ts:29`, on Node's HTTP agent, which keeps connections alive by default in the Node of Electron 42;
+  - `baseServerManager.waitForServerReady` (a slow-start warning, no failing timeout, so the starter's 150 s wait fits);
+  - P-36 (`evidence/P-36-probe1.log`, `P-36-probe2.log`); CRR-011 CR-15 and CR-16.
+
+| ID | Resolution in SR-026 | Verified against | Status |
+| --- | --- | --- | --- |
+| CR-15 | Two owners. **(1) The desktop releases its connections** before DS-B5 step 1 and again after the stop, on every path (Quit, Restart, `restart-wsl`, the start rule), so a relay's `FIN_WAIT_2`/`TIME_WAIT` does not land on the node's port (P-36 probe 2). **(2) The starter's "port free" is a bind probe** of the server's own host and port: `EADDRINUSE` retries every 250 ms, other errors end the wait, and no timeout means free. The bound is 30 s, and 150 s on a WSL node (P-36: `TIME_WAIT` 110-124 s). At the bound, the existing failure path. No new text. | The bind probe tests the same operation the server must do (Node sets the same socket options for both), so it is right on every starter node. P-36 (a) shows it sees the Windows-side entries. A Docker node's real busy port still waits, then fails as before. Part (2) bounds the outcome whatever part (1) misses. | Resolved (part 1's list of transports: AR-023) |
+| CR-16 (rule) | DS-B5: `stop()` runs for any hold this manager launched whose stop it has not requested, even after the held process exited; nothing launched means no call; a healthy stop is never forced. | DS-B5 | Resolved (the code is CR-16's Local Fix) |
+| AR-022 | B.4, B.5's core and web lists, "Left alone" and the escalation trigger now record DS-B3a's gated change. | B.4 l.184, B.5, l.172 | Resolved |
+
+- **AR-023 (Low, category 11).** Part (1) closes `session.defaultSession` only, but the main process reaches the node through two other transports. See Findings.
 
 ## Round 8: SR-025 Resolution Review (ARCH-REV-008)
 
@@ -559,7 +579,18 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Findings
 
-Round 8 (ARCH-REV-008): CR-13 is resolved, as is CR-12's premise (round-8 table). AR-018 and AR-021 are resolved. AR-022 (Low) is open and can be fixed in passing.
+Round 9 (ARCH-REV-009): CR-15 is resolved, as are CR-16's rule and AR-022 (round-9 table). AR-023 (Low) is open and can be fixed in passing.
+
+### AR-023 — Low — category 11 (Design Walk): part (1) of "the node's port across a stop" names one of the desktop's three transports
+
+- DS-B12's part (1) calls `session.defaultSession.closeAllConnections()`, and says the main process's own requests to the node "keep no idle connection (closed with it)". They are not closed with it:
+  - `nodeRequestFetch` sends the main process's node requests through Chromium on its own session, `session.fromPartition(NODE_REQUEST_PARTITION)` (`desktopPrivateNetwork.ts:15-18`). It is used by `nodeUpdateClient` (DS-B4), `nodeConnectService` and `electronApplication`. That session has its own pool, and `defaultSession.closeAllConnections()` does not touch it.
+  - The health checks use `axios` (`baseServerManager.ts:222`, `HealthChecker.ts:29`) on Node's HTTP agent, which keeps connections alive by default.
+- Either kind of connection, left open when WSL stops, is a `CLOSE_WAIT` like P-36 probe 1's six, and leaves the relay's entries on the port. Part (2) still bounds the wait, so the start does not fail, but the restart can take about two minutes, the delay part (1) exists to avoid.
+- The fix stays with the same owner and order (`WindowsServerManager.stop()`, before step 1 and after the stop): close the node-request session too, and give the health checks no kept-alive connection (an agent without keep-alive, or `Connection: close`). Add both to the desktop test.
+- Also, part (2) says "Docker and Mac nodes get the same, more exact check". Only Docker and WSL nodes run the starter; a Mac embedded node does not. Say "Docker nodes".
+
+Round 8 (ARCH-REV-008): CR-13 and CR-12's premise were resolved. AR-022 (Low) was open.
 
 ### AR-022 — Low — category 9 (Owner-To-File Mapping): the change scope still says core's computer path is left alone
 
@@ -840,6 +871,24 @@ Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 were open. AR-013 and AR-014 a
 
 ## Review Scorecard
 
+Round 9 (ARCH-REV-009):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 10 | — (CR-15: transition, retry and quick reopen covered) |
+| 2 | Data Contract And Persisted Data | 10 | — |
+| 3 | Data-Flow Spines | 10 | — (DS-B5 with CR-16's rule; the port across a stop) |
+| 4 | Boundary Encapsulation | 10 | — |
+| 5 | Ownership Overlap And Reuse | 10 | — (the desktop owns its connections; the starter owns "port free") |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | 10 | — |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — (AR-022 resolved) |
+| 10 | Removal And Legacy | 10 | — (CR-14's timeout meaning removed) |
+| 11 | Design Walk | 9.5 | AR-023 (Low) |
+
+Overall: 9.95 / 10. Every category is at or above 9.5.
+
 Round 8 (ARCH-REV-008):
 
 | # | Category | Score | Open finding IDs |
@@ -968,6 +1017,8 @@ Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
+Round 9: none (`Pass`).
+
 Round 8: none (`Pass`).
 
 Round 7: none (`Pass`).
@@ -983,6 +1034,8 @@ Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: t
 Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
+
+Round 9: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
 Round 8: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
@@ -1006,6 +1059,17 @@ Round 4: `/implementation_engineer` (Pass), then the informational notice to the
 - Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Pass` (ARCH-REV-009, SR-026 at `9b5e510031`). CR-15, CR-16's rule and AR-022 are resolved. AR-023 (Low) can be fixed in passing.
+- Material-Premise Gate: `Pass`. CR-15's premises, which CRR-011 held, are now measured (P-36 (a)–(d)).
+- Score: overall 9.95 / 10. Category 11 = 9.5 (AR-023); every other category 10.
+- Implementation notes (not findings):
+  1. **The bind probe:** listen on exactly the host and port the server will use (`AUTOBYTEUS_BIND_HOST` or `0.0.0.0`) with Node's `net` server, the same socket options as the server's own bind, and close it before the server starts. Do not probe with a fixed `127.0.0.1`.
+  2. **The bound:** take 150 s only when `AUTOBYTEUS_WSL_NETWORKING` is set, and log each `EADDRINUSE` retry once per few seconds, not every 250 ms.
+  3. **CR-16:** keep the "launched, stop not requested" state in `WindowsServerManager` alone, and clear it only when `--stop` has run, so a second Quit does not repeat it.
+  4. **API/E2E's recheck** (DS-B12): the NAT → mirrored transition, its retry, a quick reopen after a mirrored quit, and a reopen from clean. Add a Restart with the window open and the Phone access panel polling, so that the main process's transports (AR-023) are exercised too.
+
+## Round 8 Result (ARCH-REV-008, superseded)
 
 - Review Decision: `Pass` (ARCH-REV-008, SR-025 at `fcf137d2da`). CR-13 is resolved, as is CR-12's premise. AR-018 and AR-021 are resolved. AR-022 (Low) can be fixed in passing.
 - Material-Premise Gate: `Pass`. CR-13's premises are measured (B-PC-007-link) and read (`ensureSharedRoot`'s `mkdir`); CR-12's is P-35.

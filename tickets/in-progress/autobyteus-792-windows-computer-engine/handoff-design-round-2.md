@@ -36,3 +36,4 @@
 - Evidence: P-36 (two probes on the PC with the test Linux; `.wslconfig` restored, all distributions Stopped).
 - Changed: DS-B12 (the node's port across a stop), DS-B5 (CR-16), B.5, B.15; SR-026.
 - Classification: Large / High, unchanged. Route: `/architecture_reviewer`.
+- Review result: ARCH-REV-009 `Pass` (9.95). AR-023 corrected in DS-B12. Implementation handoff sent by the reviewer; recorded here, not repeated.
