@@ -37,8 +37,8 @@ describe('MobileUnavailableApplicationRow', () => {
     ['MADE_FOR_OLDER from a folder', { sourceKind: 'LOCAL_PATH' }, 'Needs an update.', 'Update it in AutoByteus on your computer.'],
     ['MADE_FOR_OLDER built in', { sourceKind: 'BUILT_IN', removable: false }, 'Needs an update.', 'Update AutoByteus on your computer.'],
     ['NEEDS_NEWER', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }, 'Needs a newer AutoByteus.', 'Update AutoByteus on your computer.'],
-    ['INVALID', { refusal: 'INVALID' }, 'Can\'t be opened.', 'Check it in AutoByteus on your computer.'],
-    ['INVALID built in', { refusal: 'INVALID', sourceKind: 'BUILT_IN', removable: false }, 'Can\'t be opened.', 'Update AutoByteus on your computer.'],
+    ['INVALID', { refusal: 'INVALID' }, 'Its files have a problem.', 'See why in AutoByteus on your computer.'],
+    ['INVALID built in', { refusal: 'INVALID', sourceKind: 'BUILT_IN', removable: false }, 'Its files have a problem.', 'Update AutoByteus on your computer.'],
   ])('%s', (_case, fields, reason, remedy) => {
     const wrapper = mount(MobileUnavailableApplicationRow, { props: { application: refused(fields as Partial<UnavailableApplication>) } });
     expect(wrapper.text()).toContain('Lead Radar');

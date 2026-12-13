@@ -148,9 +148,9 @@ describe('ApplicationUnavailableCard', () => {
     expect(find(wrapper, 'application-unavailable-update').exists()).toBe(false)
   })
 
-  it('INVALID: can\'t be opened, with the node\'s message open under Details for the owner', () => {
+  it('INVALID: the files have a problem, with the node\'s message open under Details for the owner', () => {
     const wrapper = render({ application: refused({ refusal: 'INVALID', detail: 'Application manifest is not valid JSON.' }) })
-    expect(reason(wrapper)).toBe('Can\'t be opened.')
+    expect(reason(wrapper)).toBe('Its files have a problem.')
     expect(remedy(wrapper).exists()).toBe(false)
     const details = find(wrapper, 'application-unavailable-details')
     expect(details.attributes('open')).toBeDefined()
