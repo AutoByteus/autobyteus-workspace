@@ -38,3 +38,11 @@
 - Windows 11 Home 23H2, build 22631, 64-bit; Intel i5-9300H; 15.9 GB RAM; `HypervisorPresent` True (WSL 2 running, so `VirtualizationFirmwareEnabled` reads False).
 - WSL 2.6.3.0, kernel 6.6.87.2-1, WSLg 1.0.71. Distributions: `Ubuntu` (Running, 2, default) and `docker-desktop` (Stopped, 2), so Docker Desktop is installed. `wsl.exe` output over SSH is UTF-16; `$env:WSL_UTF8=1` makes it readable.
 - Disks: C: 95.9 GB used and 18.7 GB free; D: 29.7 GB used and 140.2 GB free. Docker Desktop's `docker_data.vhdx` is 12.5 GB on C:.
+- More read-only checks (2026-12-13):
+  - `happy` is in Administrators, and the SSH session is elevated (an admin key). The app itself runs unelevated.
+  - There is no `%USERPROFILE%\.wslconfig`, so WSL defaults apply (NAT networking, localhost forwarding).
+  - Windows features: `VirtualMachinePlatform` and `Microsoft-Windows-Subsystem-Linux` are enabled (1); `HypervisorPlatform` is disabled (2).
+  - WSL is the Store package 2.6.3.0. The Ubuntu disk is at `C:\Users\happy\AppData\Local\wsl\{a0e76c5d…}`, Docker Desktop's at `C:\Users\happy\AppData\Local\Docker\wsl\main`.
+  - AutoByteus is installed at `%LOCALAPPDATA%\Programs\AutoByteus` and **running** (7 processes). It is the founder's and is never touched.
+  - D: holds the founder's folders `D:\autobyteus` (an old source checkout) and `D:\autobyteus-org`. They are never touched; test data goes in a new folder of our own.
+  - Not testable on this PC: turning WSL on for the first time, because it is already on. Microsoft documents that `wsl --install` needs an administrator and a restart; this is to be cited in the recommendation.
