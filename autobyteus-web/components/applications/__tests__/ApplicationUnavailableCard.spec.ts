@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ApplicationUnavailableCard from '../ApplicationUnavailableCard.vue'
+import ApplicationIconTile from '../ApplicationIconTile.vue'
 import type { UnavailableApplication } from '~/stores/applicationStore'
 import type { ApplicationListingItem } from '~/types/applicationListing'
 import { tApplicationsPage } from '~/test-support/applicationsPageTexts'
@@ -35,6 +36,17 @@ const NEEDS_UPDATE = 'Needs an update. This version was made for an older AutoBy
 
 /** autobyteus-816: every row of the design's Words table (desktop), the update action and Remove. */
 describe('ApplicationUnavailableCard', () => {
+  it('mutes the card and icon without dimming the reason or Update (DEC-008)', () => {
+    const wrapper = render({ listingItem: listed() })
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['bg-slate-50', 'shadow-none']))
+    expect(wrapper.classes()).not.toContainEqual(expect.stringMatching(/^(opacity-|grayscale)/))
+    expect(wrapper.getComponent(ApplicationIconTile).classes()).toEqual(expect.arrayContaining(['grayscale', 'opacity-60']))
+    expect(wrapper.get('h3').classes()).toContain('text-slate-500')
+    expect(find(wrapper, 'application-unavailable-version').classes()).toContain('text-slate-500')
+    expect(find(wrapper, 'application-unavailable-reason').classes()).toContain('text-amber-800')
+    expect(find(wrapper, 'application-unavailable-update').classes()).toContain('bg-blue-600')
+  })
+
   it('names the application with its version and a neutral tile; it has no Open and no running state', () => {
     const wrapper = render()
     expect(wrapper.get('h3').text()).toBe('Lead Radar')

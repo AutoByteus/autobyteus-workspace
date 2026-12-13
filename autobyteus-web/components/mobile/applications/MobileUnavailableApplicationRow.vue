@@ -7,9 +7,9 @@
     :data-testid="`mobile-unavailable-application-row-${application.id}`"
     :data-refusal="application.refusal"
   >
-    <ApplicationIconTile :application="{ name: application.name, iconAssetPath: null }" size="row" class="mt-0.5 opacity-60" />
+    <ApplicationIconTile :application="{ name: application.name, iconAssetPath: null }" size="row" class="mt-0.5 grayscale opacity-60" />
     <span class="min-w-0 flex-1">
-      <span class="block min-w-0 truncate text-base font-semibold leading-6 text-slate-900">{{ application.name }}</span>
+      <span class="block min-w-0 truncate text-base font-semibold leading-6 text-slate-500">{{ application.name }}</span>
       <span class="mt-0.5 block text-sm font-medium leading-5 text-amber-800" data-testid="mobile-unavailable-application-reason">{{ reason }}</span>
       <span class="mt-0.5 block text-sm leading-5 text-slate-500" data-testid="mobile-unavailable-application-remedy">{{ remedy }}</span>
     </span>

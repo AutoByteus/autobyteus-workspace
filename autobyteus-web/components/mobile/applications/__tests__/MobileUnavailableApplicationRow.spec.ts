@@ -11,6 +11,7 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
 }));
 
 import MobileUnavailableApplicationRow from '../MobileUnavailableApplicationRow.vue';
+import ApplicationIconTile from '~/components/applications/ApplicationIconTile.vue';
 
 const refused = (fields: Partial<UnavailableApplication> = {}): UnavailableApplication => ({
   id: 'lead', packageId: 'lead', name: 'Lead Radar', installedVersion: '1.1.0', sourceKind: 'LISTING', removable: true,
@@ -19,6 +20,16 @@ const refused = (fields: Partial<UnavailableApplication> = {}): UnavailableAppli
 
 /** autobyteus-816 (UC-003, REQ-005): the phone's Words: the label and what to do on the computer. */
 describe('MobileUnavailableApplicationRow', () => {
+  it('mutes the icon and name but keeps the reason and remedy legible (DEC-008)', () => {
+    const wrapper = mount(MobileUnavailableApplicationRow, { props: { application: refused() } });
+    expect(wrapper.classes()).not.toContainEqual(expect.stringMatching(/^(opacity-|grayscale)/));
+    expect(wrapper.getComponent(ApplicationIconTile).classes()).toEqual(expect.arrayContaining(['grayscale', 'opacity-60']));
+    const name = wrapper.findAll('span').find((span) => span.text() === 'Lead Radar');
+    expect(name?.classes()).toContain('text-slate-500');
+    expect(wrapper.get('[data-testid="mobile-unavailable-application-reason"]').classes()).toContain('text-amber-800');
+    expect(wrapper.get('[data-testid="mobile-unavailable-application-remedy"]').classes()).toContain('text-slate-500');
+  });
+
   it.each([
     ['MADE_FOR_OLDER from the list', {}, 'Needs an update.', 'Update it in AutoByteus on your computer.'],
     ['MADE_FOR_OLDER from a file', { sourceKind: 'FILE' }, 'Needs an update.', 'Update it in AutoByteus on your computer.'],

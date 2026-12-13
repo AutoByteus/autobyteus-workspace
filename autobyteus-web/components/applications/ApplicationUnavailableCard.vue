@@ -8,14 +8,14 @@
     data-testid="application-unavailable-card"
     :data-application-id="application.id"
     :data-refusal="application.refusal"
-    class="relative flex h-full w-full flex-col rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm"
+    class="relative flex h-full w-full flex-col rounded-xl border border-slate-200 bg-slate-50 p-5 text-left shadow-none"
   >
     <div class="flex flex-1 flex-col">
       <div class="flex items-start gap-4">
-        <ApplicationIconTile :application="{ name: application.name, iconAssetPath: null }" size="card" />
+        <ApplicationIconTile :application="{ name: application.name, iconAssetPath: null }" size="card" class="grayscale opacity-60" />
 
         <div class="min-w-0 flex-1" :class="canRemove ? 'pr-7' : ''">
-          <h3 class="max-w-full truncate text-lg font-semibold text-slate-900">{{ application.name }}</h3>
+          <h3 class="max-w-full truncate text-lg font-semibold text-slate-500">{{ application.name }}</h3>
           <p v-if="application.installedVersion" class="mt-0.5 truncate text-xs tabular-nums text-slate-500" data-testid="application-unavailable-version">
             {{ $t('applicationsPage.unavailable.version', { version: application.installedVersion }) }}
           </p>
