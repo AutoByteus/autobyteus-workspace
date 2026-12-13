@@ -1,0 +1,408 @@
+# API-08-unit-set | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:53:17Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api08.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+pnpm -C autobyteus-server-ts exec vitest run <26 files> --no-watch
+
+ RUN  v4.1.12 /tmp/api98r4/gate/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api98r4/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession.verifyResumable > is the typed error for a session the CLI does not have, and its error result and exit fail no turn
+Claude run 'run-1' dropped a 'result' frame: result frame while no canonical turn is active.
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession.verifyResumable > is the typed error for a session the CLI does not have, and its error result and exit fail no turn
+Claude process for run 'run-1' exited: Error: CLAUDE_PROCESS_EXITED: Claude Code ended unexpectedly.
+    at ClaudeSessionProcess.runPump (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-process.ts:110:30)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession.verifyResumable > throws an auth failure as it is: no lost session
+Claude run 'run-1' dropped a 'result' frame: result frame while no canonical turn is active.
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession.verifyResumable > throws an auth failure as it is: no lost session
+Claude process for run 'run-1' exited: Error: CLAUDE_PROCESS_EXITED: Claude Code ended unexpectedly.
+    at ClaudeSessionProcess.runPump (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-process.ts:110:30)
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession.verifyResumable > throws the same answer for another session as it is: no lost session
+Claude run 'run-1' dropped a 'result' frame: result frame while no canonical turn is active.
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession.verifyResumable > throws the same answer for another session as it is: no lost session
+Claude process for run 'run-1' exited: Error: CLAUDE_PROCESS_EXITED: Claude Code ended unexpectedly.
+    at ClaudeSessionProcess.runPump (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-process.ts:110:30)
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession streaming lifecycle > closes the opened process and fails the turn when system-instruction persistence fails
+Claude input for run 'run-1' failed before send: Error: persist failed
+    at Object.<anonymous> (/tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:327:36)
+    at Object.Mock [as capture] (file:///tmp/api98r4/gate/clone/node_modules/.pnpm/@vitest+spy@4.1.12/node_modules/@vitest/spy/dist/index.js:332:34)
+    at captureClaudeSystemInstructions (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-system-instruction-capture.ts:14:75)
+    at ClaudeSession.handleProcessOpened (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:367:5)
+    at Object.onOpened (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:130:34)
+    at ClaudeSessionProcess.open (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-process.ts:86:18)
+    at ClaudeSession.submitInput (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:237:7)
+    at start (/tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:156:20)
+    at /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:334:20
+    at file:///tmp/api98r4/gate/clone/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession streaming lifecycle > enriches a failed process open with bounded redacted stderr diagnostics
+Claude input for run 'run-1' failed before send: Error: Claude Code process exited with code 1
+Claude Code diagnostics:
+Authorization: Bearer [redacted]
+ANTHROPIC_API_KEY=[redacted]
+--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons
+    at enrichClaudeRuntimeErrorWithDiagnostics (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-process-diagnostics.ts:79:10)
+    at ClaudeSessionProcess.open (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-process.ts:93:13)
+    at ClaudeSession.submitInput (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:237:7)
+    at start (/tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:156:20)
+    at /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:492:5
+    at file:///tmp/api98r4/gate/clone/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession process lifetime > fails the active turn visibly on an unexpected exit and reopens with resume on the next input (AC-009)
+Claude process for run 'run-1' exited: Error: Claude Code process terminated by signal SIGKILL
+    at /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:952:16
+    at file:///tmp/api98r4/gate/clone/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession process lifetime > treats a conflicting provider UUID as fatal for the process and fails the active turn
+Claude process for run 'run-1' exited: Error: CLAUDE_PROVIDER_SESSION_ID_CONFLICT: Claude returned a different provider session identity.
+    at ClaudeProviderSessionLifecycle.confirmProviderSessionId (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-provider-session-lifecycle.ts:82:13)
+    at ClaudeSession.handleFrame (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:392:37)
+    at Object.onFrame (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:131:32)
+    at ClaudeSessionProcess.runPump (/tmp/api98r4/gate/clone/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-process.ts:102:26)
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession process lifetime > marks still-running background tasks stopped on unexpected exit (REQ-009, AC-011)
+Claude process for run 'run-1' exited: Error: killed
+    at /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:1004:112
+    at /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:1013:11
+    at file:///tmp/api98r4/gate/clone/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession token usage > marks the first observation after a reopen following an unexpected exit, but never a create generation
+Claude process for run 'run-1' exited: Error: Claude Code process terminated by signal SIGKILL
+    at /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:1122:16
+    at file:///tmp/api98r4/gate/clone/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stdout | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession compaction (real SDK frame shapes) > records one operation for an auto compaction with 30 s keepalives (AC-023)
+Claude compaction 7a12debe-56a1-4b84-ba8d-c69fd6973df9 suppressed 3 repeated compacting status frame(s).
+
+stderr | tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession compaction (real SDK frame shapes) > closes an open operation as process_exited before the terminal turn error (SCN-020)
+Claude process for run 'run-1' exited: Error: Claude Code process terminated by signal SIGKILL
+    at /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:1607:15
+    at file:///tmp/api98r4/gate/clone/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts (59 tests) 647ms
+stdout | tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > rejects segment lifecycle without an exact turn instead of inventing a fallback turn
+Memory file missing: /tmp/api98r4/gate/tmp/runtime-memory-accumulator-yXgQLY/raw_traces_active.jsonl
+
+stderr | tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > does not substitute the active turn for an input row without its exact turn identity
+Memory file missing: /tmp/api98r4/gate/tmp/runtime-memory-accumulator-eklQQ3/raw_traces_active.jsonl
+
+stderr | tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > does not create a fallback turn for a segment without exact turn identity
+Memory file missing: /tmp/api98r4/gate/tmp/runtime-memory-accumulator-4JV2Eb/raw_traces_active.jsonl
+
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts (30 tests) 112ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts (11 tests) 25ms
+stdout | tests/app-data-migrations/remove-external-runtime-working-context-snapshots/remove-external-runtime-working-context-snapshots-migration.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/app-data-migrations/remove-external-runtime-working-context-snapshots/remove-external-runtime-working-context-snapshots-migration.test.ts > RemoveExternalRuntimeWorkingContextSnapshotsMigration > preserves snapshots when metadata is invalid or mismatched and reports actionable failures
+Failed reading run metadata for invalid-run: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+stderr | tests/app-data-migrations/remove-external-runtime-working-context-snapshots/remove-external-runtime-working-context-snapshots-migration.test.ts > RemoveExternalRuntimeWorkingContextSnapshotsMigration > preserves snapshots when metadata is invalid or mismatched and reports actionable failures
+Failed reading run metadata for mismatched-directory: Run metadata identity or required fields are invalid.
+
+ ✓ tests/app-data-migrations/remove-external-runtime-working-context-snapshots/remove-external-runtime-working-context-snapshots-migration.test.ts (4 tests) 69ms
+stdout | tests/unit/agent-memory/agent-run-memory-recorder.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:8134) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/unit/agent-memory/agent-run-memory-recorder.test.ts > AgentRunMemoryRecorder > records an input's row and normalized events without a stream subscriber
+Memory file missing: /tmp/api98r4/gate/tmp/agent-run-memory-recorder-3un00h/raw_traces_active.jsonl
+
+ ✓ tests/unit/agent-memory/agent-run-memory-recorder.test.ts (10 tests) 94ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts (11 tests) 410ms
+stdout | tests/unit/run-history/projection/preface-notice-order.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > external, the founder's stored shape: notice (seq 1, .697) then input (seq 2, .696) reads input, notice, reply
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-vZNYOa/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > external, the notice stored first with the same time as its input (the read path's time sort keeps the stored order at a tie): input, notice, reply
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-o6WpOy/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > external, already stored input first (the notice's publication came after the input's write): unchanged
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-f73ErU/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > external, an input admitted before a notice opened its own turn, then appended into that turn: input first, as it showed live (SR-006, ARCH-REV-003 N-5)
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-hsOnqC/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > external, a notice that opened its own turn and an input appended to that turn later: unchanged
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-niQOSA/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > native AutoByteus: the notice and its input written one after the other > in the same millisecond: input, notice, reply
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-5Ow9nu/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > native AutoByteus: the notice and its input written one after the other > a millisecond apart: input, notice, reply
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-hLhxme/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > native AutoByteus: the notice and its input written one after the other > far apart (a slow write): input, notice, reply
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-AeUDY3/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > native AutoByteus: the notice and its input written one after the other > a native notice written under another source event (not a preface) keeps its place
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-oeRL73/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > a runtime hand-over stored by native before autobyteus-654 > an existing stored run: one Runtime changed row (the marker), then the input and the reply
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-gJOjtQ/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > a runtime hand-over stored by native before autobyteus-654 > an external runtime's hand-over (the marker only; the accumulator never records the preface) is unchanged
+Memory file missing: /tmp/api98r4/gate/tmp/preface-notice-order-Lrwryl/run-1/raw_traces_manifest.json
+
+ ✓ tests/unit/run-history/projection/preface-notice-order.test.ts (11 tests) 37ms
+stdout | tests/unit/agent-execution/agent-run-event-time.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:8221) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-execution/agent-run-event-time.test.ts (5 tests) 48ms
+stdout | tests/unit/agent-memory/runtime-switch-recorder.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts (11 tests) 94ms
+stdout | tests/agent-work-journal/services/work-journal-run-updater.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:8242) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > a burst of events is merged into at most one more update; other events do not update
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'codex_app_server',
+  runId: 'run-1',
+  turnId: 'turn-1',
+  eventType: 'SEGMENT_CONTENT',
+  segmentId: 's',
+  reason: 'PAYLOAD_INVALID'
+}
+
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts (6 tests) 39ms
+ ✓ tests/unit/agent-execution/backends/codex/events/codex-compaction-abandon.test.ts (12 tests) 72ms
+stdout | tests/unit/agent-memory/external-runtime-memory-writer.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts (8 tests) 39ms
+stdout | tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts > a stopped tool call read back from the node (autobyteus-609 D-D2) > Codex: a command still running when the user stops the turn reads Stopped; a command that failed reads Failed
+Memory file missing: /tmp/api98r4/gate/tmp/stopped-tool-read-back-qcf4M9/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts > a stopped tool call read back from the node (autobyteus-609 D-D2) > a runtime that reports the call interrupted (TOOL_EXECUTION_INTERRUPTED, as Claude and Antigravity do) reads Stopped
+Memory file missing: /tmp/api98r4/gate/tmp/stopped-tool-read-back-yYnmWZ/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts > a stopped tool call read back from the node (autobyteus-609 D-D2) > native AutoByteus: a call open when the turn is interrupted (reason user_interrupt) reads Stopped; a failed call reads Failed
+Memory file missing: /tmp/api98r4/gate/tmp/stopped-tool-read-back-5oj3AF/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts > a stopped tool call read back from the node (autobyteus-609 D-D2) > native AutoByteus: a call open when the turn is interrupted (reason the run was shut down) reads Stopped; a failed call reads Failed
+Memory file missing: /tmp/api98r4/gate/tmp/stopped-tool-read-back-KHx2zX/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts > a stopped tool call read back from the node (autobyteus-609 D-D2) > a stored result with only an interruption's error text reads Stopped; a denial stays denied
+Memory file missing: /tmp/api98r4/gate/tmp/stopped-tool-read-back-ouyeIv/run-1/raw_traces_manifest.json
+
+ ✓ tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts (5 tests) 31ms
+stdout | tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:8290) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts > Claude provider-initiated turns back to back > delivers and records the second turn's text and reports running while it works (AC-001, AC-003)
+Platform detection: Windows=false
+App root directory: /tmp/api98r4/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+stdout | tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts > Claude provider-initiated turns back to back > delivers and records the second turn's text and reports running while it works (AC-001, AC-003)
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts (2 tests) 124ms
+stdout | tests/unit/agent-execution/input-shown-preface.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-execution/input-shown-preface.test.ts (10 tests) 28ms
+stdout | tests/unit/agent-execution/runtime-switch-failed-attempts.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:8326) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-execution/runtime-switch-failed-attempts.test.ts (4 tests) 64ms
+stdout | tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts (9 tests) 34ms
+stdout | tests/unit/restart-resume/restart-notice.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/restart-resume/restart-notice.test.ts (7 tests) 7ms
+stdout | tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts > system task notification memory trace (REQ-003, ARCH-F-004) > does not record notices from other producers (history behavior unchanged)
+Memory file missing: /tmp/api98r4/gate/tmp/runtime-memory-notice-xiwFlw/raw_traces_active.jsonl
+
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts (6 tests) 15ms
+ ✓ tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts (12 tests) 27ms
+stdout | tests/unit/agent-memory/message-sender-recording.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > S-3: the packet records no user trace; its row step's notice is the one notice trace, from system.task_delegation, with its id
+Memory file missing: /tmp/api98r4/gate/tmp/message-sender-recording-KtB2rC/agents/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > S-5: each peer owner's message is a user trace naming its own node; read back, each user message carries it
+Memory file missing: /tmp/api98r4/gate/tmp/message-sender-recording-bkzubd/agents/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > the person's own message has no peer_owner_node key, and reads back without one
+Memory file missing: /tmp/api98r4/gate/tmp/message-sender-recording-MBCy2l/agents/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > autobyteus-688 REQ-A5: an agent's direct message carries the one inter-agent origin, and its user trace keeps the sender's run
+Memory file missing: /tmp/api98r4/gate/tmp/message-sender-recording-y5XG96/agents/run-1/raw_traces_manifest.json
+
+ ✓ tests/unit/agent-memory/message-sender-recording.test.ts (4 tests) 15ms
+stdout | tests/unit/run-history/projection/runtime-switch-chat-history.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/run-history/projection/runtime-switch-chat-history.test.ts > the chat of a run that switched agent runtimes (reload) > a run that never switched reads its active file only, as before
+Memory file missing: /tmp/api98r4/gate/tmp/runtime-switch-chat-nGgSzD/agents/run-1/raw_traces_manifest.json
+
+ ✓ tests/unit/run-history/projection/runtime-switch-chat-history.test.ts (5 tests) 42ms
+stdout | tests/unit/agent-execution/backends/antigravity/agy-native-argument-persistence.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-native-argument-persistence.test.ts (2 tests) 17ms
+stdout | tests/unit/runtime-handover-notices/runtime-handover-notice-transition.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/runtime-handover-notices/runtime-handover-notice-transition.test.ts (3 tests) 40ms
+stdout | tests/unit/agent-memory/external-runtime-user-message-identity.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/external-runtime-user-message-identity.test.ts > the identity of a stored external-runtime user message > stores message_id and dedupe_key from the input's row, and the projection returns them
+Memory file missing: /tmp/api98r4/gate/tmp/external-user-identity-de56y6/agents/run-1/raw_traces_manifest.json
+
+stderr | tests/unit/agent-memory/external-runtime-user-message-identity.test.ts > the identity of a stored external-runtime user message > writes no identity keys for a message without identity, and an older record without them still loads
+Memory file missing: /tmp/api98r4/gate/tmp/external-user-identity-Dyznkn/agents/run-1/raw_traces_manifest.json
+
+ ✓ tests/unit/agent-memory/external-runtime-user-message-identity.test.ts (2 tests) 9ms
+stdout | tests/unit/run-history/projection/runtime-switch-marker-units.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/run-history/projection/runtime-switch-marker-units.test.ts (3 tests) 10ms
+
+ Test Files  26 passed (26)
+      Tests  252 passed (252)
+   Start at  19:53:18
+   Duration  27.26s (transform 5.37s, setup 1.15s, import 20.99s, tests 2.15s, environment 2ms)
+
+pnpm -C autobyteus-ts exec vitest run tests/unit/memory/raw-trace-id.test.ts --no-watch --reporter=verbose
+
+ RUN  v4.1.12 /tmp/api98r4/gate/clone/autobyteus-ts
+
+ ✓ tests/unit/memory/raw-trace-id.test.ts > raw-trace ids written in the same millisecond > createRawTraceId keeps the time and adds a random part 2ms
+ ✓ tests/unit/memory/raw-trace-id.test.ts > raw-trace ids written in the same millisecond > two user inputs of one turn get different ids 4ms
+ ✓ tests/unit/memory/raw-trace-id.test.ts > raw-trace ids written in the same millisecond > two traces of one type in one turn, appended without an id, get different ids 1ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  19:53:46
+   Duration  526ms (transform 349ms, setup 69ms, import 366ms, tests 8ms, environment 0ms)
+
+# exit 0  (2026-12-13T19:53:46Z)

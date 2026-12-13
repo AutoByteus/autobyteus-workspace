@@ -1,0 +1,58 @@
+# API-07-shipped-layout | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:53:05Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api07.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+pnpm --filter autobyteus-server-ts deploy /tmp/api98r4/gate/out/server-package --legacy --prod
+ WARN  Shared workspace lockfile detected but configuration forces legacy deploy implementation.
+Packages are copied from the content-addressable store to the virtual store.
+  Content-addressable store is at: /tmp/api98r4/gate/home/.local/share/pnpm/store/v10
+  Virtual store is at:             ../out/server-package/node_modules/.pnpm
+Progress: resolved 1, reused 0, downloaded 0, added 0
+autobyteus-web                           |  WARN  deprecated crypto-js@4.2.0
+Progress: resolved 1340, reused 0, downloaded 0, added 0
+ WARN  24 deprecated subdependencies found: @babel/plugin-proposal-class-properties@7.18.6, @babel/plugin-proposal-object-rest-spread@7.20.7, @graphql-tools/prisma-loader@8.0.17, @npmcli/move-file@2.0.1, are-we-there-yet@3.0.1, gauge@4.0.4, glob@10.5.0, glob@7.2.3, glob@8.1.0, har-validator@5.1.5, inflight@1.0.6, lodash.get@4.4.2, lodash.isequal@4.5.0, mkdirp@0.5.1, node-domexception@1.0.0, npmlog@6.0.2, phin@3.7.1, request@2.88.2, rimraf@3.0.2, tar@6.2.1, tsconfck@3.1.6, unplugin-vue-router@0.19.2, uuid@3.4.0, whatwg-encoding@3.1.1
+Progress: resolved 1648, reused 0, downloaded 0, added 0, done
+ WARN  Issues with peer dependencies found
+autobyteus-web
+└─┬ nuxt 3.21.11
+  └─┬ @nuxt/cli 3.37.0
+    └── ✕ unmet peer @nuxt/schema@^4.4.6: found 3.21.11
+.                                        | +346 ++++++++++++++++++++++++++++++++
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0,                               │
+│   autobyteus-ts@file:autobyteus-ts.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+--- deployed package: layout
+LICENSE
+README.md
+application-packages
+dist
+docker
+node_modules
+package.json
+prisma
+-rw-r--r-- 1 nobody nogroup 6973 Dec 13 19:53 dist/agent-memory/store/external-runtime-memory-writer.js
+autobyteus-ts in the deployed package:
+lrwxrwxrwx 1 nobody nogroup 119 Dec 13 19:53 node_modules/autobyteus-ts -> .pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+/tmp/api98r4/gate/out/server-package/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+/tmp/api98r4/gate/out/server-package/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/memory/models/raw-trace-item.js
+--- is it the workspace's core? (it must be a copy inside the package, not the workspace link)
+yes: inside the deployed package
+--- probe, normal mode
+probe mode=normal root=/tmp/api98r4/gate/out/server-package node=v22.23.5
+owner module resolved to /tmp/api98r4/gate/out/server-package/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/memory/models/raw-trace-item.js
+PASS 1 compiled writer: imports createRawTraceId from "autobyteus-ts/memory/models/raw-trace-item.js", id: input.id ?? createRawTraceId(); no node:crypto, randomUUID or template
+PASS 2 owner createRawTraceId(1720000000123) = rt_1720000000123_9aa4cd0b-bd2f-4fbc-bae3-e70b871318f6
+PASS 3 built writer, user + assistant + turn failure in one millisecond: rt_1720000000123_2c4a7d03-b1b9-4f17-bc6c-de0cb30ddec8 rt_1720000000123_887a2137-df3f-4a0b-bb85-391944a69c5e rt_1720000000123_b91c130d-c1c5-43ac-9edb-08b89bf037b5
+PASS 4 stored line 1 equals the old-template record byte for byte with the uuid masked: {"id":"rt_<ms>_<uuid>","ts":1600000000.5,"turn_id":"turn-1","seq":1,"trace_type":"user","content":"hello","source_event":"test-user"}
+PASS 5 supplied id kept: rt_runtime_switch_abc123; a build alone writes nothing (3 records)
+PASS 6 a writer recreated on the same folder adds a fourth distinct id: rt_1720000000123_39fdc720-f0e9-49bd-b0da-90251e6111c4
+--- probe, sentinel mode
+probe mode=sentinel root=/tmp/api98r4/gate/out/server-package node=v22.23.5
+owner module resolved to /tmp/api98r4/gate/out/server-package/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/memory/models/raw-trace-item.js
+PASS 7 with only the owner export replaced for the writer: appendRawTrace and appendTurnFailure store id "rt_SENTINEL_FROM_OWNER"; a supplied id is still kept (rt_runtime_switch_keepme)
+# exit 0  (2026-12-13T19:53:09Z)

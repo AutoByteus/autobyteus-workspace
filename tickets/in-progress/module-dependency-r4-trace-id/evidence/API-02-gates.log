@@ -1,0 +1,13 @@
+# API-02-gates | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:46:57Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api02.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9816
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119636
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0  (2026-12-13T19:47:00Z)

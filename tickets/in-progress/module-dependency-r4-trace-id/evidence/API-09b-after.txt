@@ -1,0 +1,7 @@
+# API-09b-after | 4a37360bcd | 2026-12-13T19:55:41Z | git status of the fresh clone after the API-09/API-09b probes (temporary files removed, writer restored)
+# git status --porcelain (fresh clone)
+?? autobyteus-application-backend-sdk/dist/
+?? autobyteus-application-frontend-sdk/dist/
+?? autobyteus-application-sdk-contracts/dist/
+# git diff --stat (fresh clone, tracked files)
+# (empty diff = tracked files unchanged)
