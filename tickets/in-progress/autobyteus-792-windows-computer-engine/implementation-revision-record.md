@@ -12,6 +12,7 @@
 | IR-006 | Code Reviewer, CRR-001 round 1 | CR-1…CR-5 | Local Fix, Large / High | ARCH-REV-006, SR-011…019, CRR-001 | Ready for independent re-review |
 | IR-007 | Code Reviewer, CRR-003 round 3 after API-REV-004 | CR-6 / F-792-B1; CR-7 / F-792-B11 | Local Fix, Large / High | ARCH-REV-006, SR-011…020, CRR-002/003 | Ready for targeted re-review |
 | IR-008 | CRR-005 after API-REV-005; Solution Designer and Architecture Reviewer | CR-8 / F-792-B6, CR-9 / F-792-B14, CR-10 / F-792-DS10 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-007, SR-021/022, CRR-004/005 | Ready for targeted re-review |
+| IR-009 | Code Reviewer, CRR-007 after API-REV-006 | CR-11 / F-792-B14-CI | Local Fix, Large / High | ARCH-REV-007, SR-021/022, CRR-006/007 | Ready for targeted re-review |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -68,3 +69,9 @@
 - CR-9 / F-792-B14 (UC-B6/B11, AC-B14), `cf81e6fcb2`: six-program desktop, exact archive checks and a local sign-in page followed by loopback and per-owner listener checks. IMP-90/99, IMP-100 → 101. Actual joined-image run required on the fresh runner.
 - CR-10 / F-792-DS10 (UC-B1/B3/B5/B10, AC-B5/B8/B13), `8c27d35656` and `7f7b6d3d8d`: Windows presentation-only engine fallback with localized copy, core shares and own row regardless of availability, narrow menu alignment. IMP-91 → 92, 94 → 96, 97–98. Web/server baselines, signing witness, cycles and repository checks IMP-93/95/99/102–104.
 - Ready for targeted source review of all three. See `implementation-handoff.md` for evidence, base-merge coverage, isolation limits and remaining live checks. No new Windows or CI acceptance result.
+
+## IR-009 — Give the desktop archive check the WSL browser environment
+
+- Code Reviewer, [CRR-007](code-review-revision-record.md) failure-origin round 7, [report](code-review-report.md) at `2c69130437`. IR-008 / CRR-006 Pass (10/10) → API-REV-006 Fail (65.0%) → CRR-007 Fail (CR-11, category 11 reopened, no new scorecard). SR-021/022, ARCH-REV-007 Pass; DR N/A for B. Large / High unchanged. Local Fix ready for targeted re-review.
+- CR-11 / F-792-B14-CI (UC-B11, REQ-B13, AC-B14, C-W1 / DS-B2 / DS-B11): `7d064d3609` changes only the disposable desktop invocation in `autobyteus-server-ts/docker/wsl/check-archive.sh` and its explanation. Use the existing Docker-node profile to stand in for WSL's kernel, not a browser sandbox bypass. No product, host, static check or assertion changes.
+- IMP-105 red → IMP-106 green on recorded arguments, IMP-108 isolated delta. See [handoff](implementation-handoff.md) for gates and remaining limits. Only the corrected branch's fresh build_only job with real sandboxed Chromium and listeners can prove the fix. Then API/E2E needs the matched pair for the PC rechecks.
