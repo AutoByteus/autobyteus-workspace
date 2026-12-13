@@ -35,6 +35,7 @@ graph TD
 ### 1. Frontend Client
 Built with **Nuxt 3** and **Vue 3**, the frontend is responsible for state management, UI rendering, and real-time event handling.
 *   **State Management**: Uses Pinia stores to manage concerns like `agentRunStore`, `fileExplorerStore`.
+*   **GraphQL for the current app:** `plugins/30.apollo.client.ts` creates and registers the Apollo client on each Nuxt app. Callers use `getApolloClient()` from `utils/apolloClient.ts`, which reads the current app and throws if no client was bound. The plugin and reader both import the typed field key from `utils/apollo/clientBinding.ts`. Importing the reader does not import startup code or create a client.
 *   **Real-time Updates**: heavily relies on WebSockets for streaming agent responses and file system events.
 
 ### 2. Backend Server

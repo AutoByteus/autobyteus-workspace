@@ -13,3 +13,6 @@ Review outcome for SR-003: ARCH-REV-001 Pass 10.0/10, no findings, Small/Low con
 
 ## SR-004 · Evidence · 2026-12-12
 FU-002 isolation findings IMP-13/14; urgent follow-up sent to user. Requirements SR-001, design SR-002, ARCH-REV-001 pass, scope and classification unchanged. UC-002–004 AC-002/003: do not rely on interrupted run or unisolated focused run alone. Carry private network constraint into all downstream checks. No change to rules or product.
+
+## SR-005 · Finalization authority · 2026-12-13
+DR-001/002 local verification, hold → user “yes” to finalize Round 2 into personal after refreshed validation. DEC-003 in requirements-doc.md and round-2-finalization-approval.md supersedes prior merge/push hold for this increment only. SR-001 requirements and SR-002 design, UC-001–004, AC-001–003, Small/Low and all reviews unchanged. Preserve SR-004 isolation and refresh by impact. Resume Delivery; no release or next stage.

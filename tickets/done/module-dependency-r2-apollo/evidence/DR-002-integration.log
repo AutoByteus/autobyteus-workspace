@@ -1,0 +1,626 @@
+# DR-002 · 2026-12-13 UTC · filtered evidence / commands · local integration only
+Pre-refresh HEAD 59bce494f61ca05bbf55c7f20438e80d7d22d7b8
+Checkpoint acc26e39e379d58453784ce1b9601bde589df231
+Target 147b717d2adc850e9f62fb85b885d5b4480469fc
+Tested 43810e2e29e76642bfddd976ed73aa08a14d0c33
+Linux aarch64 · Node 22.23.5 · root pnpm 10.28.2, web 10.28.1 · Chromium 156.0.8078.129
+All test/build processes use SR-004. $D = fresh temporary directory. No real providers.
+# Wrapper and passive status listener (history.cjs)
+#!/bin/bash
+set -euo pipefail
+export D=$D
+before=$(readlink /proc/self/ns/net)
+exec env -i PATH="$D/bin:/tmp/pnpmbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOME=$D/home TMPDIR=$D/tmp COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 NUXT_TELEMETRY_DISABLED=1 LANG=C.UTF-8 unshare --user --map-root-user --net -- bash -ec '
+ip link set lo up
+after=$(readlink /proc/self/ns/net)
+echo "netns $1 -> $after"
+test "$1" != "$after"
+ip -brief link show up
+test "$(ip -o link show up | cut -d: -f2 | xargs)" = lo
+test -z "$(ip -o addr show | grep -vE "^[0-9]+: lo " || :)"
+test -z "$(ip route list)"
+test -z "$(ip -6 route list | grep -v "dev lo" || :)"
+echo "Verified private loopback only; no external routes"
+shift
+exec "$@"
+' iso "$before" "$@"
+
+// Passive listener, no routing or response changes. Capture only operation name, surface and status.
+if(process.argv[1]?.endsWith('/tests/e2e/mobile-shell-probe.mjs')){
+  const pw=require('node:module').createRequire(process.argv[1])('playwright-core')
+  const launch=pw.chromium.launch.bind(pw.chromium)
+  pw.chromium.launch=async(...args)=>{
+    const browser=await launch(...args)
+    const create=browser.newContext.bind(browser)
+    browser.newContext=async(...opts)=>{
+      const ctx=await create(...opts)
+      const kind=opts[0]?.isMobile?'phone':'desktop'
+      let n=0
+      ctx.on('response', r=>{
+        if(n>=8||r.request().method()!=='POST'||!r.url().includes('/graphql'))return
+        try{
+          const op=r.request().postDataJSON().operationName
+          if(['ListWorkspaceRunHistory','ListCollaborationRootHistory'].includes(op)){
+            ++n;console.log('[history]',kind,op,r.status())
+          }
+        }catch{}
+      })
+      return ctx
+    }
+    return browser
+  }
+}
+
+
+# strict
+# pnpm check:module-cycles
+ 10:24:59 up 18 min,  0 user,  load average: 1.17, 2.88, 3.71
+
+> autobyteus-workspace@ check:module-cycles .
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 147b717d2adc850e9f62fb85b885d5b4480469fc
+base:      147b717d2adc850e9f62fb85b885d5b4480469fc
+candidate: 43810e2e29e76642bfddd976ed73aa08a14d0c33 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4755 source files in 17 scopes (base), 4756 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 49; depth 1 12/29/2; depth 2 12/29/2; depth 3 12/29/2
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 19; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2366; depth 1 83/672/77; depth 2 305/1936/114; depth 3 396/2476/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 466; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1622 -> 1623; depth 1 21/73/12 -> 21/72/11; depth 2 165/954/73 -> 166/955/72; depth 3 208/1199/82 -> 209/1200/81
+  total pairs: depth 1 95 -> 94; depth 2 232 -> 231; depth 3 266 -> 265
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-web depth 1: plugins <-> utils
+  gone autobyteus-web depth 2: plugins <-> utils
+  gone autobyteus-web depth 3: plugins <-> utils
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+# reach
+147b717d2adc850e9f62fb85b885d5b4480469fc typescript 5.9.3, vue compiler-sfc 3.5.44 4755 {
+  files: 1622,
+  depths: {
+    '1': { modules: 21, edges: 73, pairs: 12 },
+    '2': { modules: 165, edges: 954, pairs: 73 },
+    '3': { modules: 208, edges: 1199, pairs: 82 }
+  }
+}
+1 { T: 0, V: 5, D: 0 } { T: 0, V: 1, D: 0 } [
+  {
+    file: 'autobyteus-web/utils/apolloClient.ts',
+    line: 3,
+    kind: 'V',
+    target: 'autobyteus-web/plugins/30.apollo.client.ts'
+  }
+]
+2 { T: 0, V: 1, D: 0 } { T: 0, V: 1, D: 0 } [
+  {
+    file: 'autobyteus-web/utils/apolloClient.ts',
+    line: 3,
+    kind: 'V',
+    target: 'autobyteus-web/plugins/30.apollo.client.ts'
+  }
+]
+3 { T: 0, V: 1, D: 0 } { T: 0, V: 1, D: 0 } [
+  {
+    file: 'autobyteus-web/utils/apolloClient.ts',
+    line: 3,
+    kind: 'V',
+    target: 'autobyteus-web/plugins/30.apollo.client.ts'
+  }
+]
+readers 84
+file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 136 plugin true reader true
+file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 135 plugin true reader false
+value-file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 133 plugin true reader true
+value-file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 132 plugin true reader false
+43810e2e29e76642bfddd976ed73aa08a14d0c33 typescript 5.9.3, vue compiler-sfc 3.5.44 4756 {
+  files: 1623,
+  depths: {
+    '1': { modules: 21, edges: 72, pairs: 11 },
+    '2': { modules: 166, edges: 955, pairs: 72 },
+    '3': { modules: 209, edges: 1200, pairs: 81 }
+  }
+}
+readers 84
+file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 1 plugin false reader true
+file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 136 plugin true reader false
+value-file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 1 plugin false reader true
+value-file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 133 plugin true reader false
+
+# keys
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:7:import { BOUND_APOLLO_CLIENT_KEY } from '~/utils/apollo/clientBinding';
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:12:type ApolloBinding = Pick<NuxtApp, typeof BOUND_APOLLO_CLIENT_KEY>;
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:14:export function buildBoundApolloClient(
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:91:  nuxtApp[BOUND_APOLLO_CLIENT_KEY] = client;
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:101:  const client = buildBoundApolloClient(() => {
+HEAD:autobyteus-web/utils/apollo/clientBinding.ts:3:export const BOUND_APOLLO_CLIENT_KEY = '__boundApolloClient'
+HEAD:autobyteus-web/utils/apollo/clientBinding.ts:7:    [BOUND_APOLLO_CLIENT_KEY]?: ApolloClient<NormalizedCacheObject>
+HEAD:autobyteus-web/utils/apolloClient.ts:3:import { BOUND_APOLLO_CLIENT_KEY } from '~/utils/apollo/clientBinding'
+HEAD:autobyteus-web/utils/apolloClient.ts:7:  const boundClient = useNuxtApp()[BOUND_APOLLO_CLIENT_KEY]
+
+# secret
+secret gate: scanning 20 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+# Exact invocations and excerpts; exit codes below
+
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119503
+Path-length threshold: 200
+
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9816
+
+# $D/iso pnpm check:contract-dist
+netns net:[4026532572] -> net:[4026532959]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+# $D/iso pnpm -C autobyteus-application-sdk-contracts build
+netns net:[4026532572] -> net:[4026533081]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+
+# $D/iso pnpm -C autobyteus-application-frontend-sdk build
+netns net:[4026532572] -> net:[4026532959]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+
+# $D/iso pnpm -C autobyteus-server-ts typecheck
+netns net:[4026532572] -> net:[4026533081]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+# $D/iso pnpm -C autobyteus-web typecheck
+netns net:[4026532572] -> net:[4026532959]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+# $D/iso pnpm -C autobyteus-web codegen:check
+netns net:[4026532572] -> net:[4026533081]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+autobyteus-web/generated/graphql.ts is current.
+
+# $D/iso pnpm -C autobyteus-web test:nuxt plugins/__tests__/apollo.client.spec.ts stores/__tests__/personProfileStore.spec.ts stores/__tests__/projectStore.spec.ts stores/__tests__/projectRunsStore.spec.ts stores/__tests__/runHistoryStore.spec.ts stores/__tests__/runHistoryReadWindow.spec.ts stores/__tests__/agentOrgHistoryApollo.spec.ts stores/__tests__/agentOrgInspectionApollo.spec.ts stores/__tests__/applicationListingStore.spec.ts stores/__tests__/applicationStore.spec.ts stores/__tests__/extensionsStore.spec.ts stores/__tests__/applicationsPageStore.spec.ts stores/__tests__/existingRunConfigStore.spec.ts pages/__tests__/applications-recovery.spec.ts components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts components/mobile/newRun/__tests__/MobileSettingRows.spec.ts components/mobile/newRun/__tests__/MobileNewRun.spec.ts components/mobile/views/__tests__/MobileRunSettings.spec.ts composables/__tests__/useRuntimeScopedModelSelection.spec.ts components/conversation/__tests__/TurnFailureSwitchPicker.spec.ts components/conversation/segments/__tests__/TurnFailureSegment.spec.ts services/runContinuation/__tests__/continueFailedTurn.spec.ts scripts/__tests__/mobileBuildChecks.spec.ts --run --maxWorkers=2 --reporter=verbose
+netns net:[4026532572] -> net:[4026532959]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+ ✓ stores/__tests__/existingRunConfigStore.spec.ts > existingRunConfigStore > ignores a follow response for the previous run 1ms
+ ✓ stores/__tests__/projectRunsStore.spec.ts > projectRunsStore > reads every Project when shown (DS-001) 10ms
+ ✓ stores/__tests__/applicationStore.spec.ts > applicationStore > reads the installed applications the node refused with the same query, sorted by name (autobyteus-816) 1ms
+ ✓ stores/__tests__/extensionsStore.spec.ts > extensionsStore (Settings → Extensions of this window's node) > shows the owner note when the node refuses this credential (REQ-005) 1ms
+ ✓ stores/__tests__/applicationListingStore.spec.ts > applicationListingStore (the Applications page, the signed listing) > Reinstall is serialized, updates the listing and never calls Remove 2ms
+ ✓ stores/__tests__/projectStore.spec.ts > projectStore > reports the backend-not-ready state as an error 1ms
+ ✓ stores/__tests__/projectStore.spec.ts > projectStore > creates a project and inserts it into the sorted cache 2ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > reads the registered client only from the current app and fails explicitly when unbound 36ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > resolves the endpoint on each request and reports GraphQL errors 7ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > surfaces network errors through uiErrorStore 8ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > autobyteus-661 CR-T6-004: the node refuses this desktop's credential (401 NODE_CREDENTIAL_INVALID) > a desktop window bound to a remote node reports it and shows the approved text, never the raw 401 5ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > autobyteus-661 CR-T6-004: the node refuses this desktop's credential (401 NODE_CREDENTIAL_INVALID) > CR-T6-005: after the credential is forgotten (401 NODE_CREDENTIAL_REQUIRED): the approved text, nothing raw, no report 19ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > autobyteus-661 CR-T6-004: the node refuses this desktop's credential (401 NODE_CREDENTIAL_INVALID) > a browser or phone window keeps its own handling (no desktop credential) 4ms
+ ✓ stores/__tests__/runHistoryReadWindow.spec.ts > the run history read window (one value per store; null reads every run) > reads 6 per agent by default 8ms
+ Test Files  26 passed (26)
+      Tests  387 passed (387)
+Vitest case counts by spec:
+{
+  "stores/__tests__/runHistoryStore.spec.ts": 64,
+  "stores/__tests__/existingRunConfigStore.spec.ts": 35,
+  "components/conversation/segments/__tests__/TurnFailureSegment.spec.ts": 19,
+  "components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts": 6,
+  "components/mobile/views/__tests__/MobileRunSettings.spec.ts": 14,
+  "stores/__tests__/agentOrgHistoryApollo.spec.ts": 85,
+  "stores/__tests__/projectRunsStore.spec.ts": 11,
+  "stores/__tests__/applicationsPageStore.spec.ts": 13,
+  "components/conversation/__tests__/TurnFailureSwitchPicker.spec.ts": 12,
+  "stores/__tests__/applicationStore.spec.ts": 8,
+  "components/mobile/newRun/__tests__/MobileSettingRows.spec.ts": 9,
+  "stores/__tests__/extensionsStore.spec.ts": 10,
+  "composables/__tests__/useRuntimeScopedModelSelection.spec.ts": 8,
+  "stores/__tests__/agentOrgInspectionApollo.spec.ts": 17,
+  "stores/__tests__/applicationListingStore.spec.ts": 9,
+  "stores/__tests__/projectStore.spec.ts": 13,
+  "components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts": 5,
+  "plugins/__tests__/apollo.client.spec.ts": 6,
+  "stores/__tests__/runHistoryReadWindow.spec.ts": 7,
+  "components/mobile/newRun/__tests__/MobileNewRun.spec.ts": 7,
+  "components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts": 4,
+  "stores/__tests__/personProfileStore.spec.ts": 3,
+  "pages/__tests__/applications-recovery.spec.ts": 5,
+  "services/runContinuation/__tests__/continueFailedTurn.spec.ts": 5,
+  "scripts/__tests__/mobileBuildChecks.spec.ts": 8,
+  "components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts": 4
+}
+
+# $D/iso pnpm test:conversation-order --maxWorkers=2
+netns net:[4026532572] -> net:[4026533081]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+
+# $D/iso pnpm -C autobyteus-web build:mobile-web
+netns net:[4026532572] -> net:[4026532959]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+The /mobile build holds no demo code.
+
+# $D/iso env NODE_OPTIONS=--require=$D/history.cjs pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-01,MSP-15,MSP-07,MSP-38,MSP-73,MSP-66,MSP-61,MSP-62,MSP-63,MSP-64,MSP-65,MSP-67,MSP-68,MSP-69,MSP-70,MSP-71,MSP-72,MSP-778-1,MSP-83-2,MSP-83-4,MSP-83-5,MSP-83-6,MSP-816-1,MSP-816-2,MSP-781-1,MSP-781-2,MSP-781-3,MSP-781-4,MSP-789-1,MSP-789-2 --output-dir=$D/phone
+netns net:[4026532572] -> net:[4026533079]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+[mobile-shell] MSP-01 …
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[mobile-shell] MSP-01 Pass
+[mobile-shell] MSP-15 Pass
+[mobile-shell] MSP-07 Pass
+[mobile-shell] MSP-38 Pass
+[mobile-shell] MSP-73 Pass
+[mobile-shell] MSP-66 Pass
+[mobile-shell] MSP-61 Pass
+[mobile-shell] MSP-62 Pass
+[mobile-shell] MSP-63 Pass
+[mobile-shell] MSP-64 Pass
+[mobile-shell] MSP-65 Pass
+[mobile-shell] MSP-67 Pass
+[mobile-shell] MSP-68 Pass
+[mobile-shell] MSP-69 Pass
+[mobile-shell] MSP-70 Pass
+[mobile-shell] MSP-71 Pass
+[mobile-shell] MSP-72 Pass
+[mobile-shell] MSP-778-1 Pass
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 Pass
+[mobile-shell] MSP-816-1 Pass
+[mobile-shell] MSP-816-2 Pass
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-781-2 Pass
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-781-4 Pass
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 Pass
+mobile-shell probe: Pass
+
+# $D/iso pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=$D/listing
+netns net:[4026532572] -> net:[4026532959]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+
+# $D/iso node autobyteus-web/tests/e2e/turn-failure-desktop-probe.mjs --output-dir=$D/desktop
+netns net:[4026532572] -> net:[4026533079]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+TF-D-01: Pass
+TF-D-02: Pass
+TF-D-03: Pass
+TF-D-04: Pass
+TF-D-05: Pass
+TF-D-06: Pass
+TF-D-07: Pass
+turn-failure desktop probe: Pass
+
+# $D/iso node autobyteus-web/tests/e2e/turn-failure-desktop-probe.mjs --settings=all --output-dir=$D/paired
+netns net:[4026532572] -> net:[4026532959]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+SW-agent: Pass
+SW-team: Pass
+SW-org: Pass
+SW-copy: Pass
+SW-dirty: Pass
+SW-draft: Pass
+SW-crew: Pass
+turn-failure desktop probe: Pass
+
+# $D/iso autobyteus-ios/scripts/prepare-demo-web.sh --build
+netns net:[4026532572] -> net:[4026533079]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+The demo answers all 276 compiled operations (handled or listed as unreachable).
+Demo web content copied to ./autobyteus-ios/DemoWeb (13M).
+
+# $D/iso node autobyteus-web/tests/e2e/turn-failure-demo-probe.mjs --output-dir=$D/demo
+netns net:[4026532572] -> net:[4026532959]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+turn-failure-demo iphone-440x956: 0 findings, 0 errors
+turn-failure-switch-demo iphone-440x956: 0 findings, 0 errors
+
+# Exit codes · end time UTC
+strict exit=0 10:25:10
+hygiene exit=0 10:25:13
+license exit=0 10:25:15
+contracts exit=0 10:25:20
+sdk exit=0 10:25:21
+frontend exit=0 10:25:23
+servertypes exit=0 10:26:56
+webtypes exit=0 10:29:48
+codegen exit=0 10:30:37
+nuxt exit=0 10:32:04
+order exit=0 10:33:06
+mobilebuild exit=0 10:33:57
+phone exit=0 10:40:12
+listing exit=0 10:41:25
+desktop exit=0 10:42:32
+paired exit=0 10:43:48
+demobuild exit=0 10:44:45
+demo exit=0 10:45:17
+
+# phone mobile-shell-probe.json
+result Pass cleanup {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}
+cases {
+  "MSP-01": "Pass",
+  "MSP-15": "Pass",
+  "MSP-07": "Pass",
+  "MSP-38": "Pass",
+  "MSP-73": "Pass",
+  "MSP-66": "Pass",
+  "MSP-61": "Pass",
+  "MSP-62": "Pass",
+  "MSP-63": "Pass",
+  "MSP-64": "Pass",
+  "MSP-65": "Pass",
+  "MSP-67": "Pass",
+  "MSP-68": "Pass",
+  "MSP-69": "Pass",
+  "MSP-70": "Pass",
+  "MSP-71": "Pass",
+  "MSP-72": "Pass",
+  "MSP-778-1": "Pass",
+  "MSP-83-2": "Pass",
+  "MSP-83-4": "Pass",
+  "MSP-83-5": "Pass",
+  "MSP-83-6": "Pass",
+  "MSP-816-1": "Pass",
+  "MSP-816-2": "Pass",
+  "MSP-781-1": "Pass",
+  "MSP-781-2": "Pass",
+  "MSP-781-3": "Pass",
+  "MSP-781-4": "Pass",
+  "MSP-789-1": "Pass",
+  "MSP-789-2": "Pass"
+}
+unknown browser errors 0
+MSP-01 {
+  "result": "Pass",
+  "seconds": 15.3,
+  "desktopIds": [
+    "project_task_manager_12a6909357cc4fe29250273441a292b9",
+    "approver_d4b4094151684e08b663d1fc1233e373",
+    "delivery_team_567a79ac29ac4df5923756001058ac2d",
+    "delivery_org_eec44a4e19dc401aba06add294d2eeab",
+    "review_org_5cefe895add744f3847e0b72b83c9726",
+    "fact_checker_d4e67afa292644878c03b335ed911fce",
+    "fact_checker_8b437fad49bd4a91a7c2d1eca4cec84c",
+    "fact_checker_f59eee8f76b54c8ab2cdb7aeed60cc98"
+  ],
+  "phoneIds": [
+    "project_task_manager_12a6909357cc4fe29250273441a292b9",
+    "approver_d4b4094151684e08b663d1fc1233e373",
+    "delivery_team_567a79ac29ac4df5923756001058ac2d",
+    "delivery_org_eec44a4e19dc401aba06add294d2eeab",
+    "review_org_5cefe895add744f3847e0b72b83c9726",
+    "fact_checker_d4e67afa292644878c03b335ed911fce",
+    "fact_checker_8b437fad49bd4a91a7c2d1eca4cec84c",
+    "fact_checker_f59eee8f76b54c8ab2cdb7aeed60cc98"
+  ],
+  "foldBefore": "Show older (3)",
+  "foldOpen": "Show fewer",
+  "ages": [
+    "now",
+    "now",
+    "now",
+    "now",
+    "now",
+    "now",
+    "now",
+    "now"
+  ],
+  "desktopFold": "Show older (3)"
+}
+MSP-15 {
+  "result": "Pass",
+  "seconds": 29.5,
+  "inProjects": [
+    null,
+    null
+  ],
+  "whileSwitching": [
+    null,
+    null,
+    null
+  ],
+  "switchSeconds": 12.378,
+  "maxPolls": 4,
+  "workspacesReads": [
+    {
+      "dt": 89,
+      "window": 6
+    }
+  ]
+}
+MSP-816-1 rows ['LR\nLead Radar\nMade for an older AutoByteus.', 'PR\nProofline\nMade for an older AutoByteus.'] forbidden []
+MSP-816-2 rows ['LA\nLater\nMade for a newer AutoByteus.', 'LR\nLead Radar\nMade for an older AutoByteus.', 'PR\nproofline\nIts files are damaged.'] forbidden []
+applications cleanup {'browserClosed': True, 'linkServerClosed': True, 'nodeStopped': True}
+
+# listing result.json
+result Pass cleanup {'firstBackend': 'terminated:16751', 'frontend': 'terminated:16865', 'backend': 'terminated:17946', 'tempRoot': 'removed'}
+cases {
+  "P01": "Pass",
+  "P02": "Pass",
+  "P03": "Pass",
+  "P04": "Pass",
+  "P05": "Pass",
+  "P06": "Pass",
+  "P07": "Pass",
+  "P08": "Pass",
+  "P09": "Pass",
+  "P10": "Pass",
+  "P11": "Pass",
+  "P12": "Pass",
+  "P13": "Pass",
+  "P14": "Pass"
+}
+browser errors (count only, before verdict allowances): 8
+
+# desktop turn-failure-desktop-probe.json
+result Pass cleanup {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}
+cases {
+  "TF-D-01": "Pass",
+  "TF-D-02": "Pass",
+  "TF-D-03": "Pass",
+  "TF-D-04": "Pass",
+  "TF-D-05": "Pass",
+  "TF-D-06": "Pass",
+  "TF-D-07": "Pass"
+}
+browser errors (count only, before verdict allowances): 0
+
+# paired turn-failure-desktop-probe.json
+result Pass cleanup {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}
+cases {
+  "SW-agent": "Pass",
+  "SW-team": "Pass",
+  "SW-org": "Pass",
+  "SW-copy": "Pass",
+  "SW-dirty": "Pass",
+  "SW-draft": "Pass",
+  "SW-crew": "Pass"
+}
+browser errors (count only, before verdict allowances): 0
+
+# demo turn-failure-demo.json
+iphone-440x956 0 findings, 0 errors
+
+# Selected application and recovery observations
+MSP-61 opened Stopped · in Delivery Team reopened Grok Build continued True
+MSP-778-1 same launch lines live and reopened True tools ['list_available_agent_runtimes', 'list_available_agents', 'delegate_task']
+MSP-83-5 [
+  {
+    "order": "continue-first",
+    "continued": 1,
+    "answered": [
+      {
+        "phone": "a",
+        "outcome": "accepted"
+      },
+      {
+        "phone": "b",
+        "outcome": "already_continued"
+      }
+    ],
+    "a": null,
+    "b": "Already continued."
+  },
+  {
+    "order": "switch-first",
+    "continued": 1,
+    "answered": [
+      {
+        "phone": "a",
+        "outcome": "already_continued"
+      },
+      {
+        "phone": "b",
+        "outcome": "accepted"
+      }
+    ],
+    "a": null,
+    "b": null
+  }
+]
+listing unexpected browser errors 0 product findings 0
+P11 {
+  "title": "A phone's credential in a browser: installed apps open, the owner note, no owner controls (AC-007)",
+  "result": "Pass",
+  "ms": 1030,
+  "note": "This AutoByteus does not control Embedded Node yet. Connect it in Nodes to install, update or remove applications.",
+  "ownerControls": 0,
+  "ownerReadsRefused": [
+    "graphql GetApplicationListing",
+    "graphql GetApplicationPackages"
+  ]
+}
+P12 {
+  "title": "A desktop window bound to a node that needs connecting: the owner note names the node, no owner request (AC-007, DS-001)",
+  "result": "Pass",
+  "ms": 2974,
+  "note": "This AutoByteus does not control Studio Node yet. Connect it in Nodes to install, update or remove applications.",
+  "ownerControls": 0,
+  "requests": [
+    "graphql GetExtensions",
+    "GET /rest/health",
+    "GET /rest/health",
+    "GET /rest/health",
+    "GET /rest/health",
+    "GET /rest/health",
+    "GET /rest/health",
+    "graphql ListApplications",
+    "graphql ListWorkspaceRunHistory",
+    "graphql ListCollaborationRootHistory",
+    "graphql GetAllWorkspaces",
+    "graphql GetAgentDefinitions",
+    "graphql GetAgentTeamDefinitions",
+    "graphql GetAgentOrgDefinitions",
+    "GET /rest/health"
+  ]
+}
+
+# demo turn-failure-switch-demo.json
+iphone-440x956 0 findings, 0 errors
+
+# Additional commands and post-validation checks
+Reach: REF=<commit> node --input-type=module < the JS block under investigation-notes.md "Measured baseline and reproduction", NUL separators printed as colons.
+Keys: git grep -nE '__boundApolloClient|BOUND_APOLLO_CLIENT_KEY|NuxtAppLike|buildBoundApolloClient\(' HEAD -- 'autobyteus-web/**/*.ts' ':!**/__tests__/*'
+After nuxt prepare: grep -F BOUND_APOLLO_CLIENT_KEY autobyteus-web/.nuxt/{imports,types/imports}.d.ts — no matches.
+Secret: scripts/check_secrets.sh origin/personal..HEAD (committed changes only).
+2026-12-13 10:45:34 UTC after browser checks:
+  git fetch origin personal and git ls-remote --heads origin refs/heads/personal: 147b717d2adc850e9f62fb85b885d5b4480469fc
+  git rev-parse HEAD: 43810e2e29e76642bfddd976ed73aa08a14d0c33
+  git rev-list --left-right --count origin/personal...HEAD: 0 20
+  git merge-base --is-ancestor 147b717d2adc850e9f62fb85b885d5b4480469fc HEAD: exit 0
+  lsns check after teardown: none of the SR-004 test network namespaces remain.
+  No tracked diff after testing; untracked delivery plan and three existing SDK dist folders. No archive or remote write.
