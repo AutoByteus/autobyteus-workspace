@@ -1,8 +1,33 @@
-# API-08-file | AB 1d1d02fef0 + DEC-007 docs only, Proofline 546bdc0 | 2026-12-13 macOS arm64 Node 22 | bash api-05-run.sh file
-(node:80349) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# API-08 chat Sun Dec 13 10:08:38 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+10:08  up  2:57, 8 users, load averages: 25.33 32.05 33.58
+95.5 node
+79.1 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+75.8 node
+42.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+(node:22521) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 Start 9 file
 beta.9 file install 200 Proofline
 Setup disabled until configured; key Set; model changed
-Six sections, synthetic source, verified claims, chat answer; model request records [{"n":2,"at":"2026-12-13T05:03:29.236Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":2,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":["uniprot_lookup","opentargets_target","pubmed_search","trials_search"]},{"n":3,"at":"2026-12-13T05:03:29.241Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":7,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":[]},{"n":4,"at":"2026-12-13T05:03:29.245Z","path":"/v1/chat/completions","kind":"writer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":7,"invented":1,"sources":1},"toolCalls":[]},{"n":5,"at":"2026-12-13T05:03:29.730Z","path":"/v1/chat/completions","kind":"answer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":1,"invented":0,"sources":1,"fullTextPassages":0},"toolCalls":[]}]
+Chrome without viewport override {
+  outerWidth: 1420,
+  outerHeight: 910,
+  innerWidth: 1420,
+  innerHeight: 823
+}
+Question sent with Ask, visible answer: [stand-in] S1 answers: This entirely imaginary record exists for a software display check…
+1
+
+✓
+
+[stand-in] UniProt TEST816 (Example entry): function
+
+“This entirely imaginary record exists for a software display check with nine”
+1
+UniProt
+Function
+Six sections, synthetic source, verified claims, chat answer; model request records [{"n":2,"at":"2026-12-13T09:08:53.834Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":2,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":["uniprot_lookup","opentargets_target","pubmed_search","trials_search"]},{"n":3,"at":"2026-12-13T09:08:53.840Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":7,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":[]},{"n":4,"at":"2026-12-13T09:08:53.843Z","path":"/v1/chat/completions","kind":"writer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":7,"invented":1,"sources":1},"toolCalls":[]},{"n":5,"at":"2026-12-13T09:08:54.306Z","path":"/v1/chat/completions","kind":"answer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":1,"invented":0,"sources":1,"fullTextPassages":0},"toolCalls":[]}]
 Vault: 1 encrypted entry. No plaintext in data root or server output.
+rc=0
+Sun Dec 13 10:09:04 CET 2026
+10:09  up  2:57, 8 users, load averages: 33.35 33.39 34.01

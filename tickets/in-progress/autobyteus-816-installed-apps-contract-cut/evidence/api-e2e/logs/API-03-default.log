@@ -1,0 +1,181 @@
+# API-03 shell Sun Dec 13 08:36:41 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 8:36  up  1:25, 8 users, load averages: 10.22 10.11 11.46
+55.5 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+40.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+26.2 (Renderer)
+25.4 Renderer)
+> autobyteus@1.5.16-beta.9 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-installed-apps-contract-cut/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --output-dir=/private/tmp/a816e/mobile
+[mobile-shell] MSP-01 Pass
+[mobile-shell] MSP-15 Pass
+[mobile-shell] MSP-02 Pass
+[mobile-shell] MSP-03 Pass
+[mobile-shell] MSP-04 Pass
+[mobile-shell] MSP-05 Pass
+[mobile-shell] MSP-06 Pass
+[mobile-shell] MSP-07 Pass
+[mobile-shell] MSP-38 Pass
+[mobile-shell] MSP-08 Pass
+[mobile-shell] MSP-33 Pass
+[mobile-shell] MSP-36 Pass
+[mobile-shell] MSP-16 Fail: a tap on the workspace file shows its text in the phone's file viewer
+[mobile-shell] MSP-43 Pass
+[mobile-shell] MSP-47 Pass
+[mobile-shell] MSP-48 Pass
+[mobile-shell] MSP-49 Pass
+[mobile-shell] MSP-59 Pass
+[mobile-shell] MSP-78 Pass
+[mobile-shell] MSP-104 Pass
+[mobile-shell] MSP-94 Pass
+[mobile-shell] MSP-95 Pass
+[mobile-shell] MSP-96 Pass
+[mobile-shell] MSP-97 Pass
+[mobile-shell] MSP-102 Pass
+[mobile-shell] MSP-103 Pass
+[mobile-shell] MSP-685-1 Pass
+[mobile-shell] MSP-105 Pass
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 Pass
+[mobile-shell] MSP-60-1 Pass
+[mobile-shell] MSP-14 Pass
+[mobile-shell] MSP-10 Pass
+[mobile-shell] MSP-11 Fail: locator.waitFor: Timeout 30000ms exceeded.
+[mobile-shell] MSP-12 Pass
+[mobile-shell] MSP-20 Pass
+[mobile-shell] MSP-09 Pass
+[mobile-shell] MSP-19 Pass
+[mobile-shell] MSP-17 Fail: a tap on a file outside the workspace opens it read-only (autobyteus-436); still no composer
+[mobile-shell] MSP-73 Pass
+[mobile-shell] MSP-18 Pass
+[mobile-shell] MSP-66 Pass
+[mobile-shell] MSP-60 Pass
+[mobile-shell] MSP-74 Pass
+[mobile-shell] MSP-61 Pass
+[mobile-shell] MSP-62 Pass
+[mobile-shell] MSP-63 Pass
+[mobile-shell] MSP-64 Pass
+[mobile-shell] MSP-65 Pass
+[mobile-shell] MSP-67 Pass
+[mobile-shell] MSP-68 Pass
+[mobile-shell] MSP-69 Pass
+[mobile-shell] MSP-70 Pass
+[mobile-shell] MSP-71 Pass
+[mobile-shell] MSP-72 Pass
+[mobile-shell] MSP-80 Pass
+[mobile-shell] MSP-81 Pass
+[mobile-shell] MSP-82 Pass
+[mobile-shell] MSP-83 Pass
+[mobile-shell] MSP-84 Pass
+[mobile-shell] MSP-85 Pass
+[mobile-shell] MSP-86 Pass
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-88 Pass
+[mobile-shell] MSP-684-1 Pass
+[mobile-shell] MSP-119 Pass
+[mobile-shell] MSP-120 Pass
+[mobile-shell] MSP-654-1 Pass
+[mobile-shell] MSP-121 Pass
+[mobile-shell] MSP-778-1 Pass
+[mobile-shell] MSP-123 Pass
+[mobile-shell] MSP-124 Pass
+[mobile-shell] MSP-685-2 Pass
+[mobile-shell] MSP-685-3 Pass
+[mobile-shell] MSP-13 Pass
+[mobile-shell] MSP-21 Pass
+[mobile-shell] MSP-22 Pass
+[mobile-shell] MSP-23 Pass
+[mobile-shell] MSP-24 Pass
+[mobile-shell] MSP-25 Pass
+[mobile-shell] MSP-26 Pass
+[mobile-shell] MSP-34 Pass
+[mobile-shell] MSP-27 Pass
+[mobile-shell] MSP-35 Pass
+[mobile-shell] MSP-28 Pass
+[mobile-shell] MSP-29 Pass
+[mobile-shell] MSP-30 Pass
+[mobile-shell] MSP-89 Pass
+[mobile-shell] MSP-91 Pass
+[mobile-shell] MSP-92 Pass
+[mobile-shell] MSP-31 Pass
+[mobile-shell] MSP-37 Pass
+[mobile-shell] MSP-90 Pass
+[mobile-shell] MSP-101-4 Pass
+[mobile-shell] MSP-56 Pass
+[mobile-shell] MSP-57 Pass
+[mobile-shell] MSP-58 Pass
+[mobile-shell] MSP-704-1 Pass
+[mobile-shell] MSP-39 Pass
+[mobile-shell] MSP-40 Pass
+[mobile-shell] MSP-41 Pass
+[mobile-shell] MSP-42 Pass
+[mobile-shell] MSP-44 Pass
+[mobile-shell] MSP-45 Pass
+[mobile-shell] MSP-46 Pass
+[mobile-shell] MSP-100 Pass
+[mobile-shell] MSP-101 Pass
+[mobile-shell] MSP-50 Pass
+[mobile-shell] MSP-51 Pass
+[mobile-shell] MSP-52 Pass
+[mobile-shell] MSP-108 Pass
+[mobile-shell] MSP-110 Pass
+[mobile-shell] MSP-109 Pass
+[mobile-shell] MSP-111 Pass
+[mobile-shell] MSP-112 Pass
+[mobile-shell] MSP-113 Pass
+[mobile-shell] MSP-114 Pass
+[mobile-shell] MSP-115 Pass
+[mobile-shell] MSP-116 Pass
+[mobile-shell] MSP-117 Pass
+[mobile-shell] MSP-118 Pass
+[mobile-shell] MSP-53 Pass
+[mobile-shell] MSP-55 Pass
+[mobile-shell] MSP-122 Pass
+[mobile-shell] MSP-101-1 Pass
+[mobile-shell] MSP-101-2 Pass
+[mobile-shell] MSP-101-3 Pass
+[mobile-shell] MSP-75 Pass
+[mobile-shell] MSP-76 Pass
+[mobile-shell] MSP-77 Pass
+[mobile-shell] MSP-99 Pass
+[mobile-shell] MSP-83-1 Fail: live: the reset time in the viewer's zone (Europe/Berlin)
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 Pass
+[mobile-shell] MSP-93 Pass
+[mobile-shell] MSP-738-1 Pass
+[mobile-shell] MSP-738-2 Pass
+[mobile-shell] MSP-738-3 Pass
+[mobile-shell] MSP-816-1 Pass
+[mobile-shell] MSP-816-2 Pass
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-781-2 Pass
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-781-4 Pass
+[mobile-shell] MSP-781-5 Pass
+[mobile-shell] MSP-781-6 Pass
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 Pass
+[mobile-shell] MSP-781-8 Pass
+[mobile-shell] MSP-781-7 Pass
+[mobile-shell] MSP-32 Pass
+mobile-shell probe: Fail
+rc=1
+Sun Dec 13 09:45:56 CET 2026
+ 9:45  up  2:34, 8 users, load averages: 39.71 34.28 25.43
+MSP-16 {"result": "Fail", "seconds": 179.4, "error": "a tap on the workspace file shows its text in the phone's file viewer", "details": {"opened": {"viewer": 1, "text": false, "query": {"row": "team:delivery_team_0a91e4474ba84a488336987b150e55f7", "screen": "files", "workspace": "agent_ws_a59cda3a33228d27f90c342464dac7f41d1d347ed1a15bc125d6599ff76c13af", "file": "drafts/draft-v3.txt"}, "status": 0}, "consoleLines": ["error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED", "error: Failed to load resource: the server responded with a status of 404 (Not Found)", "error: Failed to load resource: the server responded with a status of 400 (Bad Request)"]}}
+MSP-11 {"result": "Fail", "seconds": 32.8, "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"mobile-artifacts\"]') to be visible\n", "details": null}
+MSP-17 {"result": "Fail", "seconds": 108.2, "error": "a tap on a file outside the workspace opens it read-only (autobyteus-436); still no composer", "details": {"orgRunId": "delivery_org_3ab005f6db404be1bc0a445e726249a3", "task": {"address": "/changelog_helper", "agentRunId": "changelog_helper_c7dfccf3a966467cbfc5e67d0d9e7fe9", "teamRunId": null}, "echoed": true, "terminated": true, "taskKey": "org:delivery_org_3ab005f6db404be1bc0a445e726249a3/agent:changelog_helper_c7dfccf3a966467cbfc5e67d0d9e7fe9", "before": {"links": 2, "composer": 1, "status": 0}, "after": {"status": 0, "composer": 0, "urlChanged": true, "nodeFile": "/private/tmp/a816e/tmp/mobile-shell-probe-VAWwAe/alpha/outside-426/old-notes.txt", "viewer": 0, "text": false}, "backToList": {"backs": [{"step": 0, "count": 0, "enabled": null, "screen": null, "query": "?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_3ab005f6db404be1bc0a445e726249a3&mode=history&memberAddress=/changelog_helper&agentRunId=changelog_helper_c7dfccf3a966467cbfc5e67d0d9e7fe9&screen=files&nodeFile=/private/tmp/a816e/tmp/mobile-shell-probe-VAWwAe/alpha/outside-426/old-notes.txt"}], "list": 0}}}
+MSP-83-1 {"result": "Fail", "seconds": 3.2, "error": "live: the reset time in the viewer's zone (Europe/Berlin)", "details": {"facts": {"turnId": "fake-thread-30490-1-turn-30490-1", "open": "true", "title": "Codex App Server usage limit reached", "reset": null, "guidance": "Switch the model, or continue later.", "continueButton": true, "switchButton": true, "runtimeMessage": "You've hit your usage limit. Try again later.", "refusal": null, "picker": false}, "expected": "12:40 PM"}}
+MSP-816-1 {"result": "Pass", "seconds": 7.7, "rows": ["LR\nLead Radar\nMade for an older AutoByteus.", "PR\nProofline\nMade for an older AutoByteus."], "styles": [{"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}, {"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}], "forbidden": []}
+MSP-816-2 {"result": "Pass", "seconds": 7.1, "rows": ["LA\nLater\nMade for a newer AutoByteus.", "LR\nLead Radar\nMade for an older AutoByteus.", "PR\nproofline\nIts files are damaged."], "styles": [{"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}, {"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}, {"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}], "forbidden": []}
+MSP-16 net::ERR_NAME_NOT_RESOLVED https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs/loader.js
+Summary: {'cases': {'MSP-01': 'Pass', 'MSP-15': 'Pass', 'MSP-02': 'Pass', 'MSP-03': 'Pass', 'MSP-04': 'Pass', 'MSP-05': 'Pass', 'MSP-06': 'Pass', 'MSP-07': 'Pass', 'MSP-38': 'Pass', 'MSP-08': 'Pass', 'MSP-33': 'Pass', 'MSP-36': 'Pass', 'MSP-16': 'Fail', 'MSP-43': 'Pass', 'MSP-47': 'Pass', 'MSP-48': 'Pass', 'MSP-49': 'Pass', 'MSP-59': 'Pass', 'MSP-78': 'Pass', 'MSP-104': 'Pass', 'MSP-94': 'Pass', 'MSP-95': 'Pass', 'MSP-96': 'Pass', 'MSP-97': 'Pass', 'MSP-102': 'Pass', 'MSP-103': 'Pass', 'MSP-685-1': 'Pass', 'MSP-105': 'Pass', 'MSP-688-1': 'Pass', 'MSP-688-2': 'Pass', 'MSP-60-1': 'Pass', 'MSP-14': 'Pass', 'MSP-10': 'Pass', 'MSP-11': 'Fail', 'MSP-12': 'Pass', 'MSP-20': 'Pass', 'MSP-09': 'Pass', 'MSP-19': 'Pass', 'MSP-17': 'Fail', 'MSP-73': 'Pass', 'MSP-18': 'Pass', 'MSP-66': 'Pass', 'MSP-60': 'Pass', 'MSP-74': 'Pass', 'MSP-61': 'Pass', 'MSP-62': 'Pass', 'MSP-63': 'Pass', 'MSP-64': 'Pass', 'MSP-65': 'Pass', 'MSP-67': 'Pass', 'MSP-68': 'Pass', 'MSP-69': 'Pass', 'MSP-70': 'Pass', 'MSP-71': 'Pass', 'MSP-72': 'Pass', 'MSP-80': 'Pass', 'MSP-81': 'Pass', 'MSP-82': 'Pass', 'MSP-83': 'Pass', 'MSP-84': 'Pass', 'MSP-85': 'Pass', 'MSP-86': 'Pass', 'MSP-87': 'Pass', 'MSP-88': 'Pass', 'MSP-684-1': 'Pass', 'MSP-119': 'Pass', 'MSP-120': 'Pass', 'MSP-654-1': 'Pass', 'MSP-121': 'Pass', 'MSP-778-1': 'Pass', 'MSP-123': 'Pass', 'MSP-124': 'Pass', 'MSP-685-2': 'Pass', 'MSP-685-3': 'Pass', 'MSP-13': 'Pass', 'MSP-21': 'Pass', 'MSP-22': 'Pass', 'MSP-23': 'Pass', 'MSP-24': 'Pass', 'MSP-25': 'Pass', 'MSP-26': 'Pass', 'MSP-34': 'Pass', 'MSP-27': 'Pass', 'MSP-35': 'Pass', 'MSP-28': 'Pass', 'MSP-29': 'Pass', 'MSP-30': 'Pass', 'MSP-89': 'Pass', 'MSP-91': 'Pass', 'MSP-92': 'Pass', 'MSP-31': 'Pass', 'MSP-37': 'Pass', 'MSP-90': 'Pass', 'MSP-101-4': 'Pass', 'MSP-56': 'Pass', 'MSP-57': 'Pass', 'MSP-58': 'Pass', 'MSP-704-1': 'Pass', 'MSP-39': 'Pass', 'MSP-40': 'Pass', 'MSP-41': 'Pass', 'MSP-42': 'Pass', 'MSP-44': 'Pass', 'MSP-45': 'Pass', 'MSP-46': 'Pass', 'MSP-100': 'Pass', 'MSP-101': 'Pass', 'MSP-50': 'Pass', 'MSP-51': 'Pass', 'MSP-52': 'Pass', 'MSP-108': 'Pass', 'MSP-110': 'Pass', 'MSP-109': 'Pass', 'MSP-111': 'Pass', 'MSP-112': 'Pass', 'MSP-113': 'Pass', 'MSP-114': 'Pass', 'MSP-115': 'Pass', 'MSP-116': 'Pass', 'MSP-117': 'Pass', 'MSP-118': 'Pass', 'MSP-53': 'Pass', 'MSP-55': 'Pass', 'MSP-122': 'Pass', 'MSP-101-1': 'Pass', 'MSP-101-2': 'Pass', 'MSP-101-3': 'Pass', 'MSP-75': 'Pass', 'MSP-76': 'Pass', 'MSP-77': 'Pass', 'MSP-99': 'Pass', 'MSP-83-1': 'Fail', 'MSP-83-2': 'Pass', 'MSP-83-3': 'Pass', 'MSP-83-4': 'Pass', 'MSP-83-5': 'Pass', 'MSP-83-6': 'Pass', 'MSP-93': 'Pass', 'MSP-738-1': 'Pass', 'MSP-738-2': 'Pass', 'MSP-738-3': 'Pass', 'MSP-816-1': 'Pass', 'MSP-816-2': 'Pass', 'MSP-781-1': 'Pass', 'MSP-781-2': 'Pass', 'MSP-781-3': 'Pass', 'MSP-781-4': 'Pass', 'MSP-781-5': 'Pass', 'MSP-781-6': 'Pass', 'MSP-789-1': 'Pass', 'MSP-789-2': 'Pass', 'MSP-781-8': 'Pass', 'MSP-781-7': 'Pass', 'MSP-32': 'Pass'}, 'unknownBrowserErrors': 6}
+Cleanup: {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}
+MSP-16 phone console: Failed to load resource: net::ERR_NAME_NOT_RESOLVED
+MSP-16 phone pageerror: Event
+MSP-16 phone pageerror: Event
+MSP-16 phone pageerror: Event
+MSP-11 phone pageerror: Event
+MSP-17 phone pageerror: Event

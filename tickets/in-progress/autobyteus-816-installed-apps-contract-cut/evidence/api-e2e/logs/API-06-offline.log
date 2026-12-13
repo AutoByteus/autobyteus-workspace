@@ -1,8 +1,23 @@
-# API-06-offline | AB 1d1d02fef0 + DEC-007 docs only, Proofline 546bdc0 | 2026-12-13 macOS arm64 Node 22 | bash api-05-run.sh offline
-(node:75695) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# API-06 offline Sun Dec 13 09:58:33 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:58  up  2:47, 8 users, load averages: 34.75 43.60 35.53
+87.0 node
+50.2 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+42.6 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+16.8 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus
+(node:54890) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 Test signed listing 1.2.0 0.2.2
 Start ticket offline
 Owner row Lead Radar LISTING 1.1.0 MADE_FOR_OLDER_AUTOBYTEUS detail present
 Owner row Proofline LISTING 0.2.2 MADE_FOR_OLDER_AUTOBYTEUS detail present
-Refused: LR Lead Radar Version 1.1.0 Needs an update. This version was made for an older AutoByteus. Details Can't check for a newer version right now.
+Refused {"name":"Lead Radar","subtitle":"1.1.0","action":"Update 1.2.0","message":["Made for an older AutoByteus."],"detailPresent":true}
+Refused {"name":"Proofline","subtitle":"0.2.2","action":"","message":["Made for an older AutoByteus.","No new version yet."],"detailPresent":true}
+Test signed listing 1.2.0 0.2.2
+Delisted, no offer {"listingId":"autobyteus/lead-radar","installedVersion":"1.1.0","version":null,"installedPackageId":"application-listing:autobyteus/lead-radar","updateAvailable":false}
+Refused {"name":"Lead Radar","subtitle":"1.1.0","action":"","message":["Made for an older AutoByteus.","No longer listed."],"detailPresent":true}
+Test signed listing 1.2.0 0.2.2
+After publisher stopped {"status":"UNREACHABLE","items":[{"listingId":"autobyteus/lead-radar","installedVersion":"1.1.0","version":null,"installedPackageId":"application-listing:autobyteus/lead-radar","updateAvailable":false},{"listingId":"autobyteus/proofline","installedVersion":"0.2.2","version":null,"installedPackageId":"application-listing:autobyteus/proofline","updateAvailable":false}]}
+Refused {"name":"Lead Radar","subtitle":"1.1.0","action":"","message":["Made for an older AutoByteus.","Can't reach the app list."],"detailPresent":true}
+rc=0
+Sun Dec 13 09:58:58 CET 2026
+ 9:58  up  2:47, 8 users, load averages: 37.05 43.45 35.71

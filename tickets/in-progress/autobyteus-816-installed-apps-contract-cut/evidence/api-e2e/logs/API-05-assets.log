@@ -1,5 +1,4 @@
-# API-05-assets | AB 1d1d02fef0 + DEC-007 docs only, Proofline 546bdc0 | 2026-12-13 macOS arm64 Node 22 | bash api-05-assets.sh
-API-05 release inputs for AB 1d1d02fef0 PF 546bdc0; gh release download/verify; Darwin arm64 Sun Dec 13 05:45:55 CET 2026
+API-05 release inputs for AB 649016a6f1 PF bc136f4; gh release download/verify; Darwin arm64 Sun Dec 13 07:50:25 CET 2026
 lead-radar-1.1.0.tar.gz: OK
 AutoByteus/autobyteus-lead-radar v1.1.0 743d710edd506c2251ad948c562768579d398addd8e9df8b82ddf932565e3d2c
 lead-radar-1.2.0.tar.gz: OK

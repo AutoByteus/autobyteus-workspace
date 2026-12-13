@@ -1,6 +1,6 @@
 // Dev proxy with owner credential as in the repository's existing browser journeys. Never a real user node.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { cards } from './api-06-cards.mjs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 const { A, R, P }=process.env;
@@ -29,51 +29,38 @@ export const web=async (boot,mode)=>{
       env.NODE_OPTIONS='--import '+P+'/tickets/done/autobyteus-application/probes/redirect-preload.mjs --import '+process.env.E+'/scripts/api-08-sources.mjs';
     }
     node=await boot(env);
-    web=await startStudioWeb(webDir,port,node.baseUrl,node.credential);
-    browser=await chromium.launch({executablePath,headless:true});
-    page=await browser.newPage({viewport:{width:1420,height:910},locale:'en-US'});
+    const paired = mode==='paired';
+    web=await startStudioWeb(webDir,port,node.baseUrl,paired?'':node.credential);
+    browser=await chromium.launch({executablePath,headless:true,args:file?['--window-size=1420,910']:[]});
+    page=await browser.newPage({viewport:file?null:{width:1420,height:910},locale:'en-US'});
     page.setDefaultTimeout(45000);
     await page.addInitScript(()=>{try{localStorage.setItem('autobyteus.localization.preference-mode','en')}catch{}});
+    if(paired){
+      await node.rest('PUT','/remote-access/settings',{phoneAccessEnabled:true});
+      const p=await node.rest('POST','/remote-access/pairing-sessions',{connectionWay:'tailscale',serverBaseUrl:'https://desktop.tailnet.ts.net/mobile',serverName:'Test Node'});
+      const exchange=await node.rest('POST','/remote-access/pairing-exchanges',{pairingCode:p.body.payload.pairingCode,serverBaseUrl:p.body.mobileUrl.split('?')[0],deviceName:'Test browser'});
+      assert(exchange.body.credential);
+      await page.setExtraHTTPHeaders({authorization:'Bearer '+exchange.body.credential});
+    }
+    const remote=async()=>{
+      // Emulate just the window binding at the renderer's preload boundary; no simulated route, stores or GraphQL.
+      await page.addInitScript(()=>{
+        if(window!==window.top)return;
+        window.electronAPI={
+          getWindowContext:async()=>({windowId:2,entryId:'remote-test'}),
+          getNodeRegistrySnapshot:async()=>({version:1,nodes:['embedded-local','remote-test'].map((id,i)=>({
+            id,name:'Test '+i,nodeType:i?'remote':'embedded',baseUrl:location.origin,
+            createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),
+          }))}),
+          checkServerHealth:async()=>(await fetch('/rest/health')).ok,
+        };
+      });
+    };
     const to=async (id='')=>{
       await page.goto(web.url+'/applications'+(id?'/'+encodeURIComponent(id):''),{waitUntil:'domcontentloaded',timeout:120000});
       await page.getByTestId(id?'application-configuration-section':'applications-installed').waitFor({timeout:100000});
     };
-    const screen=async name=>page.screenshot({path:R+'/'+name+'.png',fullPage:true});
-    const refused=name=>page.getByTestId('application-unavailable-card').filter({has:page.getByRole('heading',{name,exact:true})});
-    const check=async (name,version,expected)=>{
-      const card=refused(name);
-      await card.getByText(expected,{exact:true}).waitFor();
-      const text=(await card.innerText()).replace(/\s+/g,' ');
-      assert(text.includes('Needs an update.')&&text.includes(version));
-      assert.equal(await card.getByRole('button',{name:'Open',exact:true}).count(),0);
-      if(!expected.startsWith('Update to'))assert.equal(await card.getByTestId('application-unavailable-update').count(),0);
-      console.log('Refused:',text);
-    };
-    const visual=async name=>{
-      const style=await refused(name).evaluate(card=>{
-        const tile=getComputedStyle(card.querySelector('.grayscale'));
-        const root=getComputedStyle(card);
-        const child=id=>getComputedStyle(card.querySelector('[data-testid="application-unavailable-'+id+'"]'));
-        return {surface:root.backgroundColor,opacity:root.opacity,filter:root.filter,shadow:root.boxShadow,
-          name:getComputedStyle(card.querySelector('h3')).color,version:child('version').color,reason:child('reason').color,
-          tileOpacity:tile.opacity,tileFilter:tile.filter,button:child('update').backgroundColor,buttonOpacity:child('update').opacity};
-      });
-      console.log('DEC-008 computed styles',JSON.stringify(style));
-      assert.equal(style.opacity,'1');assert.equal(style.filter,'none');assert.equal(style.buttonOpacity,'1');
-      assert.equal(style.tileOpacity,'0.6');assert.equal(style.tileFilter,'grayscale(1)');
-      assert.equal(style.name,style.version);assert.notEqual(style.name,style.reason);
-      assert.notEqual(style.surface,'rgb(255, 255, 255)');assert.notEqual(style.button,style.surface);
-    };
-    const update=async (name,version)=>{
-      const button=refused(name).getByTestId('application-unavailable-update');
-      assert.equal((await button.innerText()).trim(),'Update to '+version);
-      await button.click();
-      const normal=page.getByTestId('application-card').filter({hasText:name});
-      await normal.waitFor();
-      await refused(name).waitFor({state:'detached'});
-      console.log('One click restored',name,version);
-      await screen('API-06-after-'+version);
-    };
+    const screen=async name=>page.screenshot({path:R+'/'+name+'.png',fullPage:false,animations:'disabled'});
     const enter=async (id,setup=false)=>{
       await to(id);
       const button=page.getByTestId('application-page-enter');
@@ -94,6 +81,6 @@ export const web=async (boot,mode)=>{
       return await waitFor('application frame',()=>page.frames().find(f=>f.url().includes('/application-pages/'+encodeURIComponent(id)+'/')),60000);
     };
     const debug=async()=>console.log('Visible words:',(await page.locator('body').innerText()).slice(-900).replaceAll('test-key-not-real','[dummy]'));
-    return {page,stop,to,screen,check,visual,update,enter,debug,records};
+    return {page,stop,to,screen,...cards(page,screen),remote,enter,debug,records};
   }catch(e){await stop();throw e;}
 };

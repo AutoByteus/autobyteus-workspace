@@ -1,0 +1,145 @@
+# API-02 diag Sun Dec 13 08:34:13 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 8:34  up  1:22, 8 users, load averages: 13.67 10.56 11.87
+81.0 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+28.4 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+17.4 codex
+10.8 /bin/bash
+ ✓ tests/e2e/secret-management/test-vault-editing.e2e.test.ts > editable test vault E2E (autobyteus-779) > TVE-01 saves new and replaced provider keys into the vault; a read-only test server reads them and refuses a save 5061ms
+ ✓ tests/e2e/secret-management/test-vault-editing.e2e.test.ts > editable test vault E2E (autobyteus-779) > TVE-02 saves a web-search provider key into the vault 1991ms
+ ✓ tests/e2e/secret-management/test-vault-editing.e2e.test.ts > editable test vault E2E (autobyteus-779) > TVE-03 refuses an MCP secret with SECRET_VAULT_READ_ONLY and leaves the vault unchanged 1953ms
+ ✓ tests/e2e/secret-management/test-vault-editing.e2e.test.ts > editable test vault E2E (autobyteus-779) > TVE-04 deleting a custom provider removes its key from the shared vault 1938ms
+ ✓ tests/e2e/secret-management/test-vault-editing.e2e.test.ts > editable test vault E2E (autobyteus-779) > TVE-05 an invalid edit value, or the edit setting without a selector, stops startup 2908ms
+ ✓ tests/e2e/secret-management/test-vault-editing.e2e.test.ts > editable test vault E2E (autobyteus-779) > TVE-06 (DI-001) a Settings-written .env line never makes a node editable and does not stop a node without a selector 5348ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated 1749ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification 2845ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts > Agent-runtime update notifications and automatic runtime updates (real studio server, embedded node, scripted CLIs) > API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once 6532ms
+ ✓ tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts > Remote MCP server credentials through the built server > sends the header or token on preview, save, import and tool calls, and rejects token plus Authorization 334ms
+ ✓ tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts > Remote MCP server credentials through the built server > re-registers saved credentials at startup after a restart and keeps sending them 2174ms
+ ✓ tests/e2e/secret-management/removed-remote-provider-leftover-startup.e2e.test.ts > upgrade start with removed remote AutoByteus provider leftovers > starts normally, keeps other providers working, lists the host key as deletable custom data, and leaves the vault row inert 5601ms
+ Test Files  4 passed (4)
+      Tests  12 passed (12)
+   Duration  52.12s (transform 7.16s, setup 264ms, import 9.24s, tests 41.82s, environment 0ms)
+rc=0
+Sun Dec 13 08:35:06 CET 2026
+ 8:35  up  1:23, 8 users, load averages: 10.73 10.11 11.62
+Temporary observation only: ChildProcess.spawn, SIGTERM, exit and close elapsed (ms). No timeout or assertion changes.
+SIGTERM to clean close ms: [40, 39, 38, 50, 42, 38, 41, 42, 45, 42, 39, 46, 52]
+built 5964 spawn wallMs 1 clockMs 1
+built 6647 spawn wallMs 1 clockMs 0
+built 6647 kill:SIGTERM wallMs 1905 clockMs 1904
+built 6647 exit:0 wallMs 1945 clockMs 1945
+built 6647 close:0 wallMs 1945 clockMs 1945
+built 5964 kill:SIGTERM wallMs 5014 clockMs 5014
+built 5964 exit:0 wallMs 5053 clockMs 5053
+built 5964 close:0 wallMs 5053 clockMs 5053
+built 6705 spawn wallMs 0 clockMs 1
+built 6705 kill:SIGTERM wallMs 1950 clockMs 1950
+built 6705 exit:0 wallMs 1988 clockMs 1989
+built 6705 close:0 wallMs 1988 clockMs 1989
+built 7362 spawn wallMs 0 clockMs 0
+built 7362 kill:SIGTERM wallMs 1901 clockMs 1901
+built 7362 exit:0 wallMs 1951 clockMs 1950
+built 7362 close:0 wallMs 1951 clockMs 1951
+built 7401 spawn wallMs 1 clockMs 0
+built 7401 kill:SIGTERM wallMs 1895 clockMs 1895
+built 7401 exit:0 wallMs 1937 clockMs 1936
+built 7401 close:0 wallMs 1937 clockMs 1936
+built 7434 spawn wallMs 0 clockMs 0
+built 7434 exit:1 wallMs 1448 clockMs 1447
+built 7434 close:1 wallMs 1448 clockMs 1448
+built 7705 spawn wallMs 0 clockMs 0
+built 7705 exit:1 wallMs 1458 clockMs 1458
+built 7705 close:1 wallMs 1458 clockMs 1458
+built 8252 spawn wallMs 0 clockMs 0
+built 8252 kill:SIGTERM wallMs 1900 clockMs 1900
+built 8252 exit:0 wallMs 1937 clockMs 1937
+built 8252 close:0 wallMs 1938 clockMs 1937
+built 8434 spawn wallMs 0 clockMs 0
+built 8434 kill:SIGTERM wallMs 1646 clockMs 1646
+built 8434 exit:0 wallMs 1687 clockMs 1687
+built 8434 close:0 wallMs 1687 clockMs 1687
+built 8467 spawn wallMs 0 clockMs 1
+built 8467 kill:SIGTERM wallMs 1676 clockMs 1676
+built 8467 exit:0 wallMs 1718 clockMs 1718
+built 8467 close:0 wallMs 1718 clockMs 1718
+codexVersion 9162 spawn wallMs 1 clockMs 0
+codexVersion 9162 exit:0 wallMs 42 clockMs 40
+codexVersion 9162 close:0 wallMs 42 clockMs 40
+claudeVersion 9164 spawn wallMs 1 clockMs 0
+claudeVersion 9164 exit:0 wallMs 37 clockMs 40
+claudeVersion 9164 close:0 wallMs 37 clockMs 40
+agyVersion 9165 spawn wallMs 1 clockMs 0
+agyVersion 9165 exit:0 wallMs 37 clockMs 40
+agyVersion 9165 close:0 wallMs 37 clockMs 40
+codex 9173 spawn wallMs 1 clockMs 0
+codexVersion 9174 spawn wallMs 0 clockMs 0
+codexVersion 9174 exit:0 wallMs 38 clockMs 40
+codexVersion 9174 close:0 wallMs 38 clockMs 40
+claudeVersion 9175 spawn wallMs 0 clockMs 0
+claudeVersion 9175 exit:0 wallMs 36 clockMs 20
+claudeVersion 9175 close:0 wallMs 36 clockMs 20
+agyVersion 9176 spawn wallMs 0 clockMs 0
+agyVersion 9176 exit:0 wallMs 35 clockMs 40
+agyVersion 9176 close:0 wallMs 35 clockMs 40
+agy 9184 spawn wallMs 0 clockMs 0
+agy 9184 exit:0 wallMs 1546 clockMs 1460
+agy 9184 close:0 wallMs 1546 clockMs 1460
+agyVersion 9189 spawn wallMs 1 clockMs 0
+agyVersion 9189 exit:0 wallMs 53 clockMs 40
+agyVersion 9189 close:0 wallMs 53 clockMs 40
+agyVersion 9190 spawn wallMs 0 clockMs 0
+agyVersion 9190 exit:0 wallMs 37 clockMs 40
+agyVersion 9190 close:0 wallMs 37 clockMs 40
+agy 9191 spawn wallMs 0 clockMs 0
+agy 9191 exit:0 wallMs 40 clockMs 40
+agy 9191 close:0 wallMs 40 clockMs 40
+agy 9192 spawn wallMs 0 clockMs 0
+claude 9193 spawn wallMs 0 clockMs 0
+agy 9192 exit:1 wallMs 36 clockMs 40
+agy 9192 close:1 wallMs 36 clockMs 40
+agy 9192 kill:SIGKILL wallMs 37 clockMs 40
+claude 9193 exit:0 wallMs 638 clockMs 600
+claude 9193 close:0 wallMs 639 clockMs 600
+claudeVersion 9194 spawn wallMs 1 clockMs 0
+claudeVersion 9194 exit:0 wallMs 51 clockMs 40
+claudeVersion 9194 close:0 wallMs 51 clockMs 40
+claude 9195 spawn wallMs 1 clockMs 0
+claude 9195 exit:0 wallMs 643 clockMs 620
+claude 9195 close:0 wallMs 643 clockMs 620
+claudeVersion 9197 spawn wallMs 0 clockMs 0
+claudeVersion 9197 exit:0 wallMs 37 clockMs 20
+claudeVersion 9197 close:0 wallMs 37 clockMs 20
+codex 9173 exit:SIGTERM wallMs 6857 clockMs 3906480
+codex 9173 close:SIGTERM wallMs 6857 clockMs 3906480
+codex 9206 spawn wallMs 1 clockMs 0
+codex 9206 exit:0 wallMs 2162 clockMs 2060
+codex 9206 close:0 wallMs 2162 clockMs 2060
+codexVersion 9208 spawn wallMs 0 clockMs 0
+codexVersion 9208 exit:0 wallMs 41 clockMs 40
+codexVersion 9208 close:0 wallMs 42 clockMs 40
+codexVersion 9210 spawn wallMs 0 clockMs 0
+codexVersion 9210 exit:0 wallMs 36 clockMs 40
+codexVersion 9210 close:0 wallMs 36 clockMs 40
+codex 9211 spawn wallMs 0 clockMs 0
+codex 9211 exit:SIGTERM wallMs 37 clockMs 20
+codex 9211 close:SIGTERM wallMs 38 clockMs 20
+built 10221 spawn wallMs 1 clockMs 1
+built 10221 kill:SIGTERM wallMs 2267 clockMs 2267
+built 10221 exit:0 wallMs 2311 clockMs 2311
+built 10221 close:0 wallMs 2312 clockMs 2311
+built 10266 spawn wallMs 0 clockMs 0
+built 10266 kill:SIGTERM wallMs 2085 clockMs 2085
+built 10266 exit:0 wallMs 2127 clockMs 2127
+built 10266 close:0 wallMs 2127 clockMs 2127
+built 10306 spawn wallMs 1 clockMs 1
+built 10306 kill:SIGTERM wallMs 2035 clockMs 2035
+built 10306 exit:0 wallMs 2074 clockMs 2074
+built 10306 close:0 wallMs 2074 clockMs 2074
+built 10343 spawn wallMs 1 clockMs 1
+built 10343 kill:SIGTERM wallMs 1695 clockMs 1695
+built 10343 exit:0 wallMs 1741 clockMs 1741
+built 10343 close:0 wallMs 1741 clockMs 1741
+built 10377 spawn wallMs 0 clockMs 1
+built 10377 kill:SIGTERM wallMs 1710 clockMs 1710
+built 10377 exit:0 wallMs 1762 clockMs 1762
+built 10377 close:0 wallMs 1762 clockMs 1762

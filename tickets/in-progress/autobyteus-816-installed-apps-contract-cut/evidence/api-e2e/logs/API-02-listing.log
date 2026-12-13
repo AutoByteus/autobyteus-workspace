@@ -1,27 +1,136 @@
-# API-02-listing | AB 1d1d02fef0 + DEC-007 docs only, Proofline 546bdc0 | 2026-12-13 macOS arm64 Node 22 | See command below; committed durable test aa646d9f56
-Sun Dec 13 06:03:49 CET 2026
-IMP-18 built server; API-02 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/application-listing --no-watch --reporter=verbose --maxWorkers=1
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008) 3671ms
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-11 Update keeps data, value and secret; Remove clears the vault and keeps the data; Install again finds the data (AC-004, AC-005, REQ-007) 4578ms
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-12 keeps a list install and a file install across a node restart, and Update and Remove work after it (REQ-006) 9756ms
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014) 3587ms
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-14 leaves nothing behind when a first install fails a check (AC-003, QR-001) 2159ms
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-15 installs from a folder in place, reloads it, and Remove clears the vault and leaves the folder; no GitHub link remains (AC-009, AC-005) 7486ms
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003) 28318ms
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-17 refuses an upload over 100 MiB with 413 and its reason, installing nothing, and the node keeps answering (QR-004) 3308ms
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010) 4988ms
- ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-19 uses a registry the released version wrote: the folder install as it is, a GitHub-era row not read and dropped by the next write 7690ms
- ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-01 lists the verified entry, installs it and runs it with a configuration and a secret (AC-001, AC-002, AC-012) 929ms
- ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-02 offers the update of a higher version and keeps identity, value and secret (AC-004) 821ms
- ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-03 refuses an update whose bytes do not match the listing, leaving the installed version working (AC-004 alternate, AC-003) 18ms
- ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-04 refuses a package that holds two applications, leaving the installed version working (AC-003) 35ms
- ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-05 Remove takes the application, its vault entry and its folder away; the card is back to Install (AC-005) 34ms
- ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-06 uses nothing from a listing signed with another key, or an unreachable one, and installed applications stay (AC-006) 876ms
- ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-07 shows an entry that needs an unknown contract as needing a newer AutoByteus, and refuses a direct request (AC-007) 18ms
- ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-08 installs from a file, asks for replace, keeps the configuration on replace, and Remove clears the vault (AC-015, AC-005) 1604ms
- ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-09 refuses a file that holds a link, or is not an archive, installing nothing (AC-003, AC-015 alternate) 15ms
- ✓ tests/e2e/applications/application-listing-contract-cut.e2e.test.ts > API-816-1 shows a refused listing install to a paired phone without diagnostics, then recovers it in place 6086ms
+# API-02 listing Sun Dec 13 07:51:10 CET 2026 3af94f4eb2 Darwin arm64 Node v22.23.1
+ 7:51  up 39 mins, 8 users, load averages: 6.11 8.22 20.00
+78.3 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+40.7 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+21.4 /System/Library/PrivateFrameworks/CacheDelete.framework/deleted_helper
+18.3 /sbin/launchd
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-installed-apps-contract-cut/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-installed-apps-contract-cut/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:19545) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008) 6179ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-11 Update keeps data, value and secret; Remove clears the vault and keeps the data; Install again finds the data (AC-004, AC-005, REQ-007) 4891ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-12 keeps a list install and a file install across a node restart, and Update and Remove work after it (REQ-006) 10594ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014) 3756ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-14 leaves nothing behind when a first install fails a check (AC-003, QR-001) 2204ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-15 installs from a folder in place, reloads it, and Remove clears the vault and leaves the folder; no GitHub link remains (AC-009, AC-005) 3597ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003) 28905ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-17 refuses an upload over 100 MiB with 413 and its reason, installing nothing, and the node keeps answering (QR-004) 3231ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010) 5402ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-19 uses a registry the released version wrote: the folder install as it is, a GitHub-era row not read and dropped by the next write 8115ms
+(node:28795) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-01 lists the verified entry, installs it and runs it with a configuration and a secret (AC-001, AC-002, AC-012) 813ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-02 offers the update of a higher version and keeps identity, value and secret (AC-004) 715ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-03 refuses an update whose bytes do not match the listing, leaving the installed version working (AC-004 alternate, AC-003) 20ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-04 refuses a package that holds two applications, leaving the installed version working (AC-003) 31ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-05 Remove takes the application, its vault entry and its folder away; the card is back to Install (AC-005) 39ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-06 uses nothing from a listing signed with another key, or an unreachable one, and installed applications stay (AC-006) 742ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-07 shows an entry that needs an unknown contract as needing a newer AutoByteus, and refuses a direct request (AC-007) 17ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-08 installs from a file, asks for replace, keeps the configuration on replace, and Remove clears the vault (AC-015, AC-005) 1492ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts > application listing and file install through the built Studio server > API-46-09 refuses a file that holds a link, or is not an archive, installing nothing (AC-003, AC-015 alternate) 17ms
+(node:29585) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-listing-contract-cut.e2e.test.ts > API-816-1 shows a refused listing install to a paired phone without diagnostics, then recovers it in place 5603ms
+ ✓ tests/e2e/applications/application-listing-contract-cut.e2e.test.ts > API-816-2 rechecks a signed Reinstall offer after damage and restores only the same version 5438ms
+
  Test Files  3 passed (3)
-      Tests  20 passed (20)
-   Start at  05:49:23
-   Duration  89.54s (transform 127ms, setup 178ms, import 105ms, tests 88.65s, environment 0ms)
+      Tests  21 passed (21)
+   Start at  07:51:10
+   Duration  95.27s (transform 156ms, setup 195ms, import 105ms, tests 94.21s, environment 0ms)
+
+rc=0
+Sun Dec 13 07:52:46 CET 2026
+ 7:52  up 41 mins, 8 users, load averages: 13.73 10.46 19.57
