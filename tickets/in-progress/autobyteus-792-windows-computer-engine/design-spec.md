@@ -502,7 +502,7 @@ It runs once per `freshlySetUp`. If the app is closed before it runs, the user i
 
 | Owner (file) | Decides | Holds / writes | Starts | Does not own |
 | --- | --- | --- | --- | --- |
-| `WslHost` (`electron/windows/wslHost.ts`) | how `wsl.exe` is called: UTF-8, `-d AutoByteus`, `-u root`/`autobyteus`, `--exec` with an argument array | nothing | held and short processes | what to run, when |
+| `WslHost` (`electron/windows/wslHost.ts`) | how `wsl.exe` is called: UTF-8, `-d AutoByteus`, `-u root` (the start script and its short calls), `--exec` with an argument array | nothing | held and short processes | what to run, when |
 | `WindowsSetup` (`windowsSetup.ts`) | the first-start steps and C-W5 state, the drive rule (another drive first; C: only with 10 GB left; stop before C: < 5 GB), the UC-B8 outcomes | the `RunOnce` entry while a restart is pending | WSL enabling, download, import | the node's start and life |
 | `WslArchive` (`wslArchive.ts`) | C-W1: the version, the parts' and whole SHA-256 | the downloads (deleted after import) | — | where they go (C-W4 from `WindowsSetup`) |
 | `WindowsSharedFolders` (`windowsSharedFolders.ts`) | the Windows refusals; what the Linux may see (C-W2); the share arguments | C-W2; the mounts (through `autobyteus-wsl-start`) | — | names, computers' access (core `SharedFolders`); the order of DS-B3 (the store) |
