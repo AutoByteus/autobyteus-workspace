@@ -71,3 +71,9 @@
 ### Evidence decision DEC-009 (2026-12-13, no revision)
 
 - The whole checks run now, serially, under the founder's never-pause rule; the order is in DEC-009.
+
+### SR-005 addendum: Product Team design pass (2026-12-13)
+
+- The founder asked for a simple UI design from the Product Team. It was delegated to `/product_team` (team run `product_team_8ceb616cc44d495a9f77bf9c16af1988`, coordinator `product_ui_ux_designer_11becfff3bde46fe9507cdf2744c77dc`).
+- Scope: styling of the refused card in states (a)–(h) and of the phone row only; no words or behavior change.
+- The interim SR-005 styling is built meanwhile so the release is not held up. The Product Team's approved spec replaces or confirms it before code review closes, and goes to `/implementation_engineer` as the final styling.
