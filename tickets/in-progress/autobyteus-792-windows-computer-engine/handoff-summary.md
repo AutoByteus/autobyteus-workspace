@@ -1,6 +1,23 @@
 # autobyteus-792 — delivery handoff
 
-## DR-002 · Corrected Part A — use this round only
+## DR-003 · Part A2 only — current integration for Linux and 801
+
+SR-003, IR-003 and API-REV-003. Small / Low, direct. Re-fetched both
+bases, unchanged. Mac Lima descriptions mark the Ubuntu 26.04 interface
+optional at boot. AC-A5 verified on the same real Mac test VM disk:
+first boot 15.2278 s, update 6.1062 s; each skipped wait-online.
+AC-A1…4 stand. See release-deployment-report.md DR-003 for the paired
+receipts and DEC-010. No SKL-11 diagnosis, Linux or Windows signoff.
+No release. Linux must rebase, apply the setting to its own description
+and verify on Linux. Workspace and ticket remain active for Part B.
+
+Delivered: extensions main **c279b6aa56a791280c6424fb7d74684b047e7d0b**.
+Linux and 801 should use this hash. Includes 8b1482dc2b plus README only.
+Extension checkout updated, netplan branch and temporary worktree removed.
+
+---
+
+## DR-002 · Prior Part A correction, included in DR-003
 
 **Do not use d46741823d for Linux or 801.** SR-002 / IR-002 /
 API-REV-002. Small / Low, direct. Re-fetched both targets unchanged.

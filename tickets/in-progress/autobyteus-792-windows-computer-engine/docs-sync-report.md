@@ -1,5 +1,23 @@
 # Docs sync — autobyteus-792
 
+## DR-003 · Part A2, Ubuntu boot (SR-003)
+
+Small / Low, direct; IR-003, API-REV-003. Updated extensions README.md,
+Computer Engine and Tests: the Mac description uses Lima's quoted
+`param.internal_netplanOptional` for Ubuntu 26.04, not a network shutdown.
+Documented the optional `TEST_LIMACTL` path to a verified Lima 2.3.1
+validator and the distinction between parsing and real boots. Compared
+vmYaml and its three callers, package test #4, IMP-11/13, and the two
+A-BOOT-pair guest observations. Only README changed after verification.
+
+No change to the stamp policy, image, contract, catalog, release order,
+workspace software, DESIGN.md, TESTING.md or RELEASE.md. Existing project
+rules cover the test isolation and package workflow. No claim for Linux,
+Windows or the cause of the earlier SKL-11 timeout. No release notes
+needed for this independent source merge.
+
+---
+
 ## DR-002 · Corrected Part A (SR-002)
 
 The DR-001 description of a pins object without image is superseded.

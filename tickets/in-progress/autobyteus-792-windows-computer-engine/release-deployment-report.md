@@ -1,5 +1,101 @@
 # Delivery report — autobyteus-792
 
+## DR-003 · Part A2 only — Ubuntu boot (SR-003)
+
+**Completed: independent extensions main integration.** Small / Low, direct;
+architecture, code and post-test reviews Not Applicable. REQ-A3, AC-A5,
+SR-003 and DEC-010. IR-003 on codex/autobyteus-792-netplan at
+8b1482dc2be817ffb62d5efb911100964f44d036. API-REV-003 evidence at
+90604e9f614adb241d7985f388d8f9f8b44571b9 on the active workspace branch.
+No Part B approval or Windows work in this round.
+
+### Integration and verification from evidence
+
+Both worktrees clean at entry. Fetched extensions origin/main 331725ecd9
+and workspace origin/personal 631ac539d6. Both were ancestors; zero
+incoming commits. No merge conflicts, checkpoint, base-impact reruns or
+fresh VM exercise by delivery. Inspected the two-file change, boot probe
+and receipts below (relative to evidence/), not just the review score.
+API-REV-003 72.5% repository → 95% final. The repository alone cannot
+prove guest behavior. Required broader validation completed; **AC-A5
+proven**, no outstanding evidence gap or manual acceptance required.
+
+- IMP-10 reproduced the prior YAML omission, not a Mac boot failure.
+  IMP-11: pinned Lima 2.3.1 validated both vm.yaml and the instance
+  lima.yaml. The string `"true"` is under param. Containerd system/user
+  remain disabled and containerd still follows mounts. Same writer at
+  setup, in-place update and normal start.
+- A-PINS.log verifies all five archives. A-BOOT-pair.log shows contract 4,
+  server SHA-256 2f70509f8931a1f2c2b7632f52a1da3e6cc90729df7d412d4571b7b498b5cffc,
+  matching the reviewed source. Apple silicon, vz, Ubuntu 26.04, no
+  shared folders, isolated test data. Same disk device 16777233, inode
+  914826723 and birth time; same image. First setup transferred four
+  files; only Docker Engine changed on update. Guest Docker answered
+  29.10.1 then 29.10.2. Both hooks returned ready and stopped.
+- These are the two boot intervals on the **same replacement disk**,
+  timed between VM start and Docker installation/update progress events,
+  not whole-hook durations. Both compared to 180 s per AC-A5 (first
+  creation's internal deadline is 600 s). Load figures are one-minute
+  averages at the beginning and end of each interval.
+
+| Phase and receipt | Boot | Load | Boot ID prefix | Guest observation |
+| --- | ---: | --- | --- | --- |
+| First, A-BOOT-pair-first.log | 15.2278 s | 26.55 → 23.14 | 1bc8fc879ffc | optional: true; wait-online skipped at 3.551841 s |
+| Update, A-BOOT-pair-update.log | 6.1062 s | 21.93 → 20.81 | c5b2e30c42fa | optional: true; wait-online skipped at 3.046712 s |
+
+Both serial streams contained 618 new bytes, distinct hashes, one Ubuntu
+banner each and zero failure matches. The sparse streams alone do not
+explain the absence of a wait. Each boot-specific journal explicitly
+shows the skip; Result=success and the service start timestamp was zero.
+
+A-BOOT-preflight.log records a process-matcher error before Node.
+A-BOOT.log: an earlier install succeeded, then the observer looked for
+diffdisk and got ENOENT. No update on that fixture; no mixing results.
+DEC-010 authorized one heavy run at a time without a load wait, including
+a fresh pair after the observer correction. This was not an evidence
+waiver. Both test machines and exact scratch roots removed, no remaining
+VM/client processes. This proves one pair, not the cause of SKL-11 or
+Linux/Windows performance.
+
+AC-A1…4 stand by impact: IMP-12 51/51 including #4 and 21 nested
+cases, none skipped. Count the validator case once. #14–17 cover the
+770 exception, refusals and selective update; #18–20 cover start and
+mounts. Retain DR-002's packed record proof and IMP-02's unaffected 37
+non-engine tests. IMP-13 corrected 500 effective / 586 nonblank lines
+unchanged. No migration, ownership or contract change. A-ART-r3 passed.
+
+### Scope and release decision
+
+Independent extensions main only per SR-003. Workspace RELEASE.md at
+631ac539d6, AutoByteus Extensions section and extensions README, no
+deviation. No tag, release, signing, production catalog change,
+publication, rollout or deployment. No rollout to reverse. If needed,
+correct the isolated YAML change on main rather than undoing Part A's
+record protections. Linux must rebase and test its own x64 description.
+Leave codex/autobyteus-792-windows-computer-engine active for Part B;
+no workspace target change, archive, checkout update or cleanup due.
+
+### DR-003 results — 2026-12-13
+
+- After verification, refreshed both bases again. No incoming changes.
+  The only delta after 8b1482dc2b was README.md. Confirmed the three
+  changed names portable, git diff --check clean, no manifest or catalog
+  changes. Gitleaks on origin/main..HEAD with the workspace .gitleaks.toml
+  and --redact passed before both branch and target pushes.
+- Pushed codex/autobyteus-792-netplan, re-fetched main, checked ancestry
+  and remote SHA, then pushed the linear fast-forward of 331725ecd9 to
+  **c279b6aa56a791280c6424fb7d74684b047e7d0b**. Confirmed by git ls-remote.
+  Use this extensions main hash for the Linux rebase and 801. No workflow
+  for the SHA at check, no tag or dispatch.
+- /Users/normy/autobyteus_org/autobyteus-extensions on main updated
+  with git merge --ff-only origin/main to the same SHA, clean before and
+  after. Package and tests match 8b1482dc2b. After exact SHA and clean
+  tree checks, removed the merged netplan branch remotely and locally
+  and its temporary worktree. No active background work. The workspace
+  ticket and its branch remain open; only local ticket records changed.
+
+---
+
 ## DR-002 · Part A corrective delivery (SR-002)
 
 **Completed: corrected independent merge. DR-001 / d46741823d is
