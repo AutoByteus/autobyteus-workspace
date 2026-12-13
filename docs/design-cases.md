@@ -49,6 +49,8 @@ Principle 1.
 
 - **Again in autobyteus-628 (ARCH-REV-001 AR-001):** the design put a server time on "every agent presentation message, carried by three streams". Only the Org stream carries that message. `/ws/agent` has its own mapper and parser, and the Team stream its own member DTOs. The founder's run was a Team member, so its frames would still have had no time. Fix (SR-005): a table of the three boundaries, each with its writer, reader and an example frame, and one field definition on the shared payload schemas that all three build on. Lesson: when a value must reach every client, list each wire shape the client receives, not the one you read first.
 
+- **Again in autobyteus-27 (ARCH-REV-004 AR27-004):** the Linux host check always said “Install again”. That action exists after a failed Install, not after losing KVM access on an installed engine. The same part hook serves Install and Update and is not told which one called it. Fix: keep the one host check but let status, start and setup supply truthful next steps; on retained setup do not guess a button. Walk the failure through the installed reader and card actions before naming the next click.
+
 ### Case 3: A Reader Of Derived Data Left Out (autobyteus-191, F-002; autobyteus-275, CR-002; autobyteus-269, F-001; autobyteus-278, F-005; autobyteus-280, AR-003; autobyteus-732, SR-011)
 
 Principle 11.
@@ -359,6 +361,8 @@ Principles 5 (persisted-data decision from the readers and writers) and 15 (one 
 - **Why it mattered:** every phone that had saved a nameless computer would show the wrong name after updating, with no way for the user to fix it.
 - **Notice it by:** a persisted-data decision that cites the field list but not each writer of each field and the value it wrote when it had nothing to write (a default, a placeholder, an empty string); a new reader whose meaning for "absent" differs from the old writer's.
 - **Again in autobyteus-810 (CRR-001 CR-001):** the public types for an application's declared settings were derived from the declaration's shape: "a field with a `default` always has a value", so non-null. The host's reader (`readForBackend`) answers `null` whenever a saved value no longer satisfies the declaration, default or not; the guide already said so. Typed code such as `values.region.toUpperCase()` would compile and fail after an app update changed a field's options. The fix types every declared value `| null`. The prototype checked the types against a stand-in SDK, never against what the host returns. A type that promises a value is a data contract too: derive it from the code that produces the value, not from the declaration that describes it.
+
+- **Again in autobyteus-27 (ARCH-REV-004 AR27-005/006):** writing the program hashes last did not protect the old package: after a partial engine update it could read matching old hashes from the same data directory and start mixed programs. Mark each changing hash before mutation, atomically replace the record, and check readiness with **both** readers before retry. Trace the installed manifest too: a rejected publish that cannot restore it leaves Install, not Update; a successful publish with failed cleanup is success with a warning (autobyteus-808 SR-025).
 
 ### Case 25: "The Latest File" Taken By Position, Not At The Moment It Is Read (autobyteus-316 → autobyteus-583, PRB-001)
 

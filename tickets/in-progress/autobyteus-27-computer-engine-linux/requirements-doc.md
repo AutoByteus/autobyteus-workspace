@@ -3,15 +3,16 @@
 ## Document Status
 
 - Status: `Approved` for linux-x64 (SR-012); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-012
+- Current solution revision ID: SR-013 (design and evidence only; unchanged x64 intent SR-012)
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder
 - Requirements owner: Solution Designer
-- Date: 2026-12-12
+- Date: 2026-12-13
 - Prior SR-002 approval: User (the founder), 2026-12-12, in the Solution Designer's conversation, after the Phase 1 recommendation: "continue to work … your job is to make sure that the computer … features completely working on the current system … Linux, this is why you receive this task". Read as: yes to using this machine (DEC-007) and to the recommended DEC-001 (distribution QEMU) and DEC-004 (Linux roots); the founder was told this reading and can correct it. DEC-006 (arm64) is not answered.
 - SR-012: Linux adoption of 808, not a Linux redesign. Approved by Linux Solution Designer within the Task direction, 2026-12-12, message “I’ve approved Linux x64 requirements SR-012” (DEC-012); incorporates the following supplements. Parent 770 REQ-011/UC-011/AC-010 approved 2026-12-11. DEC-004/008 withdrawn; DEC-006 remains separate.
-- Behavior-defining inputs: Mac 808 approved by its Solution Designer 2026-12-12 under founder delegation, requirements SR-016 baseline (header SR-020, clarifications through SR-022, `1232126e22`), corrected AC-004/005 SR-023 `fd8519f495` from that designer directly; approved `shared-folders-flow.md` SR-016 (copy `507a322ab2`), mock `0ef290c6`. Technical input: ARCH-REV-002/SR-018 plus CR-6, not a Linux pass. See investigation SR-012 for paths and provenance. Unprefixed IDs below are Linux.
+- Behavior-defining inputs: [merged 808](../../done/autobyteus-808-share-any-folder/requirements-doc.md) approved by its Solution Designer under founder delegation (SR-016, current header SR-028 clarifications incl. SR-023 and DEC-043/045), approved flow SR-016 (unchanged) and mock `0ef290c6`. Technical input: merged 808 design through SR-027, including SR-025 and CR-6; this is not Linux approval. AC evidence method DEC-013 below confirmed on 2026-12-13 by 808 SD and PTMs. Unprefixed IDs below are Linux.
+
 - Authorities read: solution-designer SKILL, requirements-engineering, handoff, ticket-scope, finding-the-cause, project-documents; AGENTS (workspace/server/web), TESTING.md, Task and comments, Mac direction and supplements above.
 
 ## Problem And Desired Outcome
@@ -78,11 +79,13 @@ UC-006; preserve 770's tools, screen, refusal, workspace, limits and isolation e
 
 ### Prerequisites
 
-- Active HOLD on the old contract, including all builds/tests/probes and keyless checks. 808 already assigned to Mac. Review this design now; await PTM-confirmed 808 landings on **both** workspace personal and extensions main, then both rebases and renewed Linux review before integrated runs. No merge or release without founder, 808 and Mac checks; coordinate both repos via PTM before any merge.
+- PTM resume 2026-12-13. 808 landed, both bases verified and both branches rebased (investigation L10). 808 SR-025 supplies AR27-005/006 shared recovery. Fresh independent Linux architecture review is required **before** implementation, builds or checks, including keyless. Never run old jobs.
+- **Package hold: Mac autobyteus-819** owns unreadable C-D protection and changed-program-only downloads (L12). No parallel edits or ports to the shared package. Require PTM-coordinated fixed extensions main SHA, verification, safe base refresh and reconciliation before Linux package work or integrated checks. Review the dependency now; re-review any material difference. No Linux fork or duplicate prerequisite. No new fixture/run authority.
+- No merge, tag, publication, catalog change or release without explicit founder authorization through Mac PTM and Mac checks. Tell PTM before either merge. Order when separately approved: app reading v4 → one package 1.0.0 → catalog.
 
 ### Review Authority
 
-Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needing the founder.
+Blocking findings cite a REQ/AC/UC here; changed intended behavior re-enters requirements approval; product direction remains the founder’s.
 
 ## Requirements
 
@@ -118,18 +121,23 @@ Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needi
 
 ### Exact 808:AC-012 / DEC-041 crosswalk (not Linux AC-012)
 
-Linux AC-003/007 require **all five on real Linux QEMU, final C-2** before Linux release. PTM receives per-row evidence; not 808's own merge gate. Corrections below per 808 SR-023.
+Linux AC-003/007 require **all five on real Linux QEMU, final C-2** before Linux release. PTM receives per-row evidence. Use the corrected 808 SR-023 assertions and the Linux evidence decision DEC-013 under 808 DEC-041 below; this is not a pass.
 
-| 808 AC | 808 REQ / UC | Linux acceptance (no substitute) |
+| 808 AC | 808 REQ / UC | Linux acceptance (no stand-in for VM proof) |
 | --- | --- | --- |
-| 001 | 001,005 / 001,003 | List allowed test folders in the home, on another disk, outside old Mac roots at `/opt/<t>`, and on Linux under `/home` and `/tmp`. Each file readable at `/home/autobyteus/shared/<name>`. |
+| 001 | 001,005 / 001,003 | Two distinct listed test folders: synthetic HOME/projects under /home and a Read folder outside test HOME on the HDD. Read both sentinels by name at `/home/autobyteus/shared/<name>`. Record actual HDD vs OS device proof. Original /opt and /tmp cases: report residuals below. |
 | 003 | 005 / 009 | Two computers, different selections: each sees only its workspace, its own shared names and its node memory if applicable among host binds. |
-| 004 | 003 / 006 | Two added folders (Read and Read, write); **exactly four** host exports including writable computers and `~/AutoByteus-Shared`. Root cannot write Read even after remount,rw attempt. Computer writes Read, write; host user owns file. |
-| 005 | 003 / 006 | Same VM; use additions outside home. Nothing else visible: no home or other home folders except AutoByteus-Shared; no other AutoByteus data (DB, settings, keys, logs), only computers. |
+| 004 | 003,017 / 006,014 | Read outside synthetic HOME, Read, write inside; **exactly four** host exports including writable computers and `~/AutoByteus-Shared`. Guest root cannot write Read before or after a remount,rw attempt; no broad roots in VM or container mounts. Computer writes Read, write; host user owns file. |
+| 005 | 003 / 006 | Same VM, **next start** after removing the inside-HOME addition (DEC-013). Check the complete inventory again, including absence of the removed grant. Nothing else visible: no home or other home folders except AutoByteus-Shared; no other AutoByteus data (DB, settings, keys, logs), only computers. |
 | 010 | 010 / 008 | While computer runs, host adds a file and changes an existing file; both contents visible in ≤5 s each. |
 
 - Linked conditions: 808 REQ-002 and Linux REQ-004 apply at add **and** use, including aliases. Refuse home and ancestors; protected entries, app data and test vault including inside/containing them; credential-folder names anywhere per 808; never under `/proc /sys /dev /run /boot /root /lost+found /cdrom`. Reject overlaps. No access beyond listing; missing, ambiguous and pending handled by 808; no agent permission changes. Read, write only inside home or `/media/*` or `/mnt/*`, never hidden, ~/Applications, program or system folders. Check 808 AC-002/011/016 refusals and AC-017 (12 exports start; 11th addition refused); not substitutes for the five.
-- HDD-only and isolation outrank convenient fixtures. No writing system locations or reading real secrets. If an exact case cannot be staged safely it remains unproved: request evidence decision and report unmet AC or required difference immediately via PTM as Design Impact, not a waiver.
+- DEC-013 evidence method under 808:DEC-041 (2026-12-13). Test-owned scratch only, not a way to bypass access policy. Confirm `findmnt`/device identities on that run: HDD distinct from OS counts even if both fixtures are on it. If not confirmed, report the gap. Separate real results from automated Linux path eligibility checks. No system paths, privileged mounts, additional disk or real home data. Any missing required proof or divergence goes immediately to PTM as Design Impact.
+- Carry these three exact lines in the Linux handoff **and** release report for Mac PTM, regardless of server test results:
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
 
 ## UI, Interaction, And Experience Requirements
 
@@ -157,7 +165,7 @@ Linux AC-003/007 require **all five on real Linux QEMU, final C-2** before Linux
 | Lima 2.3.1 Linux | QEMU driver; `qemu-system-<arch>`, `qemu-img`, `ssh` on PATH | Lima source | — |
 | QEMU (distribution) | ≥ 6.2 recommended | Lima source; Ubuntu 26.04 has 10.2.1 | version spread (R-L4) |
 | KVM | `/dev/kvm` openable | P-2 | seat ACL (R-L1) |
-| Extension contract v3 | unchanged v3 envelope; 808 role supersedes draft | 770 C-1; 808 C-C/D | — |
+| Extension contract v4 | `computer-engine` declares `contractVersion: 4`; earlier hosts cannot install, no old pairs or broad roots | 808 SR-027/DEC-045, C-C/D and C-J | preserve packer and role gate |
 
 ## Supplemental Artifacts
 
@@ -168,7 +176,7 @@ Linux AC-003/007 require **all five on real Linux QEMU, final C-2** before Linux
 | `evidence/P-2c/summary.md` | 9p freshness and read speed (asked by 808) | REQ-005, DEC-009 | historical | evidence |
 | `folder-sharing-handoff-to-mac.md` | what went to the Mac's 808 | UC-004, REQ-005 | sent | evidence |
 
-See also investigation SR-012 inventory (approved Mac supplements, authorities, review evidence and scope).
+See also investigation SR-012/013 inventories (approved Mac supplements, authorities, review evidence and scope).
 
 ## Assumptions
 
@@ -192,10 +200,11 @@ SR-003…010 history is indexed in the revision record. DEC-004/008 proposals we
 | DEC-006 | linux-arm64: how to prove it | AC-008; a supported platform | A: an arm64 Linux machine with KVM (a Raspberry Pi 5 with 8 GB, or a Linux arm64 machine the founder has) reached as a node / B: offer `linux-x64` only now, `linux-arm64` its own Task when such a machine exists (narrows REQ-011: needs the founder) / C: ship `linux-arm64` untested | arm64 differs in what can break: UEFI firmware package, `qemu-system-aarch64`, KVM on arm64 boards, the image. Shipping it untested (C) offers a platform we never ran. **Recommend A if the founder has or buys such a machine; otherwise B.** | Founder | Needs user |
 | DEC-008 | May a shared folder be a root itself (all of `/mnt`, `/tmp`; on the Mac `/Volumes`, `/private`)? | the container should never get a root (Mac PTM point 3) | today `within` accepts equality / strictly inside a root | A root whole gives a computer everything under it (other drives, every temp file); nothing needs that. **Strictly inside a root, on both OS** (one-line tightening, unit tests). Mac PTM agrees (2026-12-12: the root rule came with 770's a43d212707, in no release; no stored computer has an equal-root folder). Conditions: the refusal says what to pick instead (a folder inside it); per-platform tests through `platform` (equal-root refused, inside accepted, Mac roots unchanged); a Mac delta list sent to the PTM when the design is final; the Mac's real-VM checks (CEL-03, CMP) rerun before the merge, arranged by the Mac PTM. | Founder (asked by the PTM) | Withdrawn from 27 (SR-004): 808 decides what may be shared |
 | DEC-009 | The read-only 9p mounts' cache | REQ-005 / 808's REQ-010: a host change must show in a running computer within 5 s | Lima's default `fscache` / `mmap` / `none`; measured in P-2c (`evidence/P-2c/summary.md`) | `fscache` never showed changed contents within 30 s (new and deleted files were at once); `mmap` and `none` showed every change at the first poll (≈0.08 s); 100 MB read: `mmap` 0.17 s, `none` 1.1 s. **`mmap` on every 9p mount, set explicitly.** Lima applies a changed option one boot late, so it is in the VM description from 1.0.0. | Solution Designer | Decided (P-2c) |
-| DEC-010 | Evidence for AC-002's computers with AutoByteus (CMP-01…08, DSK-06/07) on Linux: this machine has no test vault | the Linux network path, pairing and relay inside the QEMU VM are unproven; provider calls are made by the host node and are OS-independent (770) | (a) the founder provisions the vault; (b) a keyless probe: pairing and one relayed call to a test-owned scripted provider stand-in; (c) accept as unverified | (c) is rejected: AC-002 names these features and a Linux-only failure would be invisible. **(b) is required only after the hold gates**: it proves the Linux-specific part (the VM network, pairing, relay, the amd64 node image) without keys. (a) is asked of the founder; if the vault is provisioned before Phase 2 ends, CMP and DSK-06/07 also run as written. Keys only through the vault (Mac PTM condition). | Solution Designer (evidence); the founder for (a) | Decided: (b); (a) requested |
+| DEC-010 | Evidence for AC-002's computers with AutoByteus (CMP-01…08, DSK-06/07) on Linux: this machine has no test vault | the Linux network path, pairing and relay inside the QEMU VM are unproven; provider calls are made by the host node and are OS-independent (770) | (a) the founder provisions the vault; (b) a keyless probe: pairing and one relayed call to a test-owned scripted provider stand-in; (c) accept as unverified | (c) is rejected: AC-002 names these features and a Linux-only failure would be invisible. **(b) is required after review and package gates**: it proves the Linux-specific part (the VM network, pairing, relay, the amd64 node image) without keys. (a) is asked of the founder; if the vault is provisioned before Phase 2 ends, CMP and DSK-06/07 also run as written. Keys only through the vault (Mac PTM condition). | Solution Designer (evidence); the founder for (a) | Decided: (b); (a) requested |
 | DEC-011 | Where the Phase 2 clone may live | the CEL suite needs the data root's real path ≤ 69 bytes on Linux, so the clone path ≤ 26 bytes; `…/hdd_drive/ab27/w` gives 73 | `/home/ryan-ai/hdd_drive/w` (68 bytes) | The founder's rule (DEC-007) is the HDD, not the SSD; `ab27/` was the Solution Designer's own convention. `/home/ryan-ai/hdd_drive/w` is on the HDD (checked free 2026-12-12), test-owned, deleted by its exact path afterwards and named in the cleanup report. | Solution Designer | Decided |
-| DEC-007 | Use this machine | Task constraint 1 | Phase 1 recommendation; founder: “my SSD … possibly broken … better to use just normal disk” | QEMU installed by founder. Test data HDD only under `/home/ryan-ai/hdd_drive/ab27/` plus DEC-011, ≤25 GiB peak, one heavy at a time, exact cleanup and report, no host nodes or Docker. | Founder | Yes, 2026-12-12; HOLD now applies |
-| DEC-012 | Adopt 808 vs maintain earlier read-only and disposable update | Older AC contradicts kept computers and inherited access | Task, approved flow, corrected 808 AC-004/005 and CR-6 | Adopt Mac behavior and all Linux gate rows; no second Linux policy, no destructive update. HOLD incl. DEC-010 until review and both rebases. | Linux Solution Designer within founder direction | Decided |
+| DEC-007 | Use this machine | Task constraint 1 | Phase 1 recommendation; founder: “my SSD … possibly broken … better to use just normal disk” | QEMU installed by founder. Test data HDD only under `/home/ryan-ai/hdd_drive/ab27/` plus DEC-011, ≤25 GiB peak, one heavy at a time, exact cleanup and report, no host nodes or Docker. | Founder | Yes, 2026-12-12; subject to current gates |
+| DEC-012 | Adopt 808 vs maintain earlier read-only and disposable update | Older AC contradicts kept computers and inherited access | Task, approved flow, corrected 808 AC-004/005 and CR-6 | Adopt Mac behavior and all Linux gate rows; no second Linux policy, no destructive update. Old-contract hold superseded only as stated in Prerequisites. | Linux Solution Designer within founder direction | Decided |
+| DEC-013 | Linux evidence for AC-003/007, 808:AC-001/004/005 under DEC-041 | HDD-only; outside synthetic HOME the writable rule excludes the HDD scratch path | Privileged fixture rejected; VM evidence on two ordinary HDD entries, next-start negative inventory, automated eligibility checks | Same C-C transport regardless of prefix. Prove real live rights together then no remaining home access. Only the three specific location gaps above remain for reporting even on success. No waiver of isolation, supported paths, second-disk proof or VM gate. | Linux SD, 808 SD direct 2026-12-13 ruling and PTM relaying Mac confirmation; user notice “The 808 owner accepted a two-start check” | Decided, proof pending |
 
 ## Traceability
 
@@ -217,4 +226,4 @@ Use one 808 mechanism including C-C/D, DS-015 and CR-6. Linux-specific decisions
 
 ## Readiness Check
 
-Use cases, guardrails, continuity, crosswalk, verification intent and decisions complete for x64. No 808 landing or Linux runtime result implied. Approved SR-012 as above. AC-008/DEC-006 separate.
+Use cases, guardrails, continuity, crosswalk, verification intent and decisions complete for x64. 808 landed. No Linux runtime result implied; package edits await 819. Approved SR-012 as above. AC-008/DEC-006 separate.
