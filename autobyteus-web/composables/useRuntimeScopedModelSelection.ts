@@ -1,8 +1,8 @@
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
-import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
 import { computed, ref, watch, type Ref } from 'vue'
 import {
   DEFAULT_AGENT_RUNTIME_KIND,
+  type AgentRunConfig,
   type AgentRuntimeKind,
 } from '~/types/agent/AgentRunConfig'
 import {
@@ -71,7 +71,7 @@ export const loadRuntimeProviderGroupsForSelection = async (
 
 export const useRuntimeScopedModelSelection = (params: {
   runtimeKind: Ref<string | null | undefined>
-  allowed?: Readonly<Ref<readonly Pick<ChatModelOption, 'runtimeKind' | 'llmModelIdentifier'>[] | null | undefined>>
+  allowed?: Readonly<Ref<readonly Pick<AgentRunConfig, 'runtimeKind' | 'llmModelIdentifier'>[] | null | undefined>>
   inheritedRuntimeKind?: Ref<string | null | undefined>
   allowBlankRuntime?: boolean
   useDefaultRuntimeFallback?: boolean
