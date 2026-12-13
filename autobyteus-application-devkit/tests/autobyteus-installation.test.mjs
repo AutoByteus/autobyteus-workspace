@@ -54,10 +54,10 @@ test('an extracted Linux AppImage folder is an installation', async () => {
   assert.equal(installation.serverRoot, path.join(squashfsRoot, 'resources', 'server'));
 });
 
-test('a Windows install folder is an installation', async () => {
+test('non-Windows lookup preserves recognition of explicit older installation layouts', async () => {
   const root = await tempDirectory('windows');
   const installRoot = await createWindowsInstall(root);
-  const installation = await resolveAutoByteusInstallation({ explicitPath: installRoot, environment: {} });
+  const installation = await resolveAutoByteusInstallation({ explicitPath: installRoot, environment: {}, platform: 'darwin' });
   assert.equal(installation.kind, 'installation');
   assert.equal(installation.executable, path.join(installRoot, 'AutoByteus.exe'));
   assert.equal(installation.serverRoot, path.join(installRoot, 'resources', 'server'));
@@ -243,17 +243,19 @@ test('no standard location finds nothing, even with AutoByteus installed on this
 // Without `standardLocations` the lookup uses standardAutoByteusInstallLocations for the platform,
 // as the real command does: shown on Windows and Linux, whose locations follow the given
 // environment and home and so never reach this machine's own installation.
-test('without given locations the standard install location is found on Windows, and a missing one says how to install', async () => {
+test('Windows refuses installed and missing engines, but not a built server; Linux keeps its message', async () => {
   const windowsHome = await tempDirectory('win-home');
   const localAppData = path.join(windowsHome, 'AppData', 'Local');
-  await createWindowsInstall(path.join(localAppData, 'Programs'));
-  const windows = await resolveAutoByteusInstallation({
-    explicitPath: null,
-    environment: { LOCALAPPDATA: localAppData },
-    platform: 'win32',
-    homeDirectory: windowsHome,
-  });
-  assert.equal(windows.location, path.join(localAppData, 'Programs', 'AutoByteus'));
+  const windows = { explicitPath: null, environment: { LOCALAPPDATA: localAppData }, platform: 'win32', homeDirectory: windowsHome };
+  const expected = /AutoByteus for Windows has no engine for the devkit:.*macOS or Linux.*--autobyteus/;
+  await assert.rejects(resolveAutoByteusInstallation(windows), expected);
+  const location = await createWindowsInstall(path.join(localAppData, 'Programs'));
+  await assert.rejects(resolveAutoByteusInstallation(windows), expected);
+  await assert.rejects(resolveAutoByteusInstallation({ ...windows, explicitPath: location }), expected);
+  await assert.rejects(resolveAutoByteusInstallation({ ...windows, environment: { AUTOBYTEUS_INSTALLATION: location } }), expected);
+  const fake = await createFakeServerFolder(path.join(windowsHome, 'autobyteus-server-ts'));
+  const built = await resolveAutoByteusInstallation({ ...windows, explicitPath: fake.location });
+  assert.equal(built.kind, 'serverFolder');
 
   await assert.rejects(
     () => resolveAutoByteusInstallation({

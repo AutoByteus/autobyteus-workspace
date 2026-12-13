@@ -126,10 +126,21 @@ const fromFolder = async (location: string, origin: string): Promise<AutoByteusI
   );
 };
 
-const classifyLocation = async (location: string, origin: string): Promise<AutoByteusInstallation> => {
+const noWindowsEngine = () => new AutoByteusInstallationNotFoundError(
+  'AutoByteus for Windows has no engine for the devkit: on Windows, AutoByteus runs in its own Linux. '
+  + 'Use an AutoByteus on macOS or Linux, or `--autobyteus <a built autobyteus-server-ts folder>`.',
+);
+
+const classifyLocation = async (location: string, origin: string, platform: NodeJS.Platform): Promise<AutoByteusInstallation> => {
   const kind = await pathKind(location);
   if (kind === null) {
     throw new AutoByteusInstallationNotFoundError(`${origin} '${location}' does not exist. ${HOW_TO_POINT}`);
+  }
+  if (platform === 'win32') {
+    if (kind === 'directory' && await readServerPackageName(location) === SERVER_PACKAGE_NAME) {
+      return serverFolder(location, origin);
+    }
+    throw noWindowsEngine();
   }
   if (kind === 'file') {
     if (path.extname(location).toLowerCase() === '.appimage') {
@@ -182,24 +193,26 @@ export const resolveAutoByteusInstallation = async (input: InstallationLookupOpt
   homeDirectory?: string;
 }): Promise<AutoByteusInstallation> => {
   const environment = input.environment ?? process.env;
+  const platform = input.platform ?? process.platform;
   if (input.explicitPath) {
-    return classifyLocation(path.resolve(input.explicitPath), '--autobyteus');
+    return classifyLocation(path.resolve(input.explicitPath), '--autobyteus', platform);
   }
   const fromEnvironment = environment[AUTOBYTEUS_INSTALLATION_ENVIRONMENT_VARIABLE]?.trim();
   if (fromEnvironment) {
     return classifyLocation(
       path.resolve(fromEnvironment),
-      `The ${AUTOBYTEUS_INSTALLATION_ENVIRONMENT_VARIABLE} environment variable`,
+      `The ${AUTOBYTEUS_INSTALLATION_ENVIRONMENT_VARIABLE} environment variable`, platform,
     );
   }
+  if (platform === 'win32') throw noWindowsEngine();
   const candidates = input.standardLocations ?? standardAutoByteusInstallLocations({
-    platform: input.platform ?? process.platform,
+    platform,
     environment,
     homeDirectory: input.homeDirectory ?? os.homedir(),
   });
   for (const candidate of candidates) {
     if (await pathKind(candidate) !== null) {
-      return classifyLocation(candidate, 'The standard install location');
+      return classifyLocation(candidate, 'The standard install location', platform);
     }
   }
   throw new AutoByteusInstallationNotFoundError(`No AutoByteus installation found. ${HOW_TO_POINT}`);
