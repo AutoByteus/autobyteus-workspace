@@ -1,6 +1,8 @@
 # autobyteus-27-computer-engine-linux · SR-013 · 2026-12-13
 
-**Architecture Design Complete — renewed independent review requested.** `task_size=Medium`, `architectural_risk=High`. Bounded Linux delta to an existing package and test adapters, but real writable grants, shutdown, retained data, upgrade across owners and a shared release surface. Linux ARCH-REV-004 rejected SR-012. PTM resumed design and review after 808 merged. **Mac -819 package hold still active**, including after any review Pass. This is not a build, validation or release instruction.
+**Architecture Design Complete — renewed independent review requested.** `task_size=Medium`, `architectural_risk=High`. Bounded Linux delta to an existing package and test adapters, but real writable grants, shutdown, retained data, upgrade across owners and a shared release surface. Linux ARCH-REV-004 rejected SR-012. PTM resumed design and review after 808 merged. The former package hold and grant references below are historical only. This is not a build, validation or release instruction.
+
+> Historical review handoff, ARCH-REV-005 complete. Current gate, 2026-12-13: [SR-016](handoff-execution-gate.md) supersedes package hold and previous scratch guidance. Only the current execution gate governs live validation.
 
 ## Request and authority
 
@@ -49,7 +51,7 @@ Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.
 Unproven on real Linux: folder under /tmp.
 
-- DEC-007/011: isolated nodes, data under /home/ryan-ai/hdd_drive/ab27/ only plus dedicated short clone /home/ryan-ai/hdd_drive/w if free, ≤25 GiB peak, one heavy run at a time, exact cleanup and report. Never touch founder desktop 29695, docker-8001/8002, host Docker, user data or ports. DEC-010 mandatory gated keyless pairing/relay after clearance; real provider checks only with authorized test vault and live gates. No keys in files, chat or logs.
+- DEC-007/014 supersedes DEC-011. All test scratch, HOME, temporary files, caches, build/test outputs and any test clone must be inside `/home/ryan-ai/hdd_drive/ab27/`. No outside clone, symlink shortcut or external fixture. Optional dedicated clone `/home/ryan-ai/hdd_drive/ab27/w` only if free. Verify ownership and resolved containment, refuse pre-existing/foreign paths, and verify actual Linux data root ≤69 bytes and both full socket paths <108 bytes before any live use; otherwise stop and report. Isolated nodes, ≤25,000,000,000 bytes for all simultaneous scratch, no overlapping clones, one heavy run at a time, exact cleanup and report. Never touch founder desktop 29695, docker-8001/8002, host Docker, user data or ports. DEC-010 mandatory gated keyless pairing/relay after clearance; real provider checks only with authorized test vault and live gates. No keys in files, chat or logs.
 - Escalate an unmet AC, /host/r or /host/w refusal or different in-place Docker swap immediately as **Design Impact** to Linux SD → PTM → Mac. Never weaken isolation. Mac delta in design step 9: PTM coordinates Mac Install, CEL-03/CMP and required checks on final shared changes. Tell PTM before either merge. **No merge, tag, publication, catalog change or release without explicit founder authorization via Mac PTM and Mac gates.** 801 order: app reading v4 → one package → catalog.
 
 ## Route

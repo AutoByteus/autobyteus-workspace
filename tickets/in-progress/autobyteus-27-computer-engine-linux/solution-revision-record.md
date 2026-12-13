@@ -19,6 +19,7 @@
 | SR-013 | Design + evidence | Linux ARCH-REV-004 Fail; 808 merged, PTM resume | AR27-004,005,006 High; L10–18 | SR-012 x64 Approved, design Needs Revision | Approved unchanged, design Ready for review | UC-001…009, DEC-013 | Medium / High; independent review now; shared package on hold for Mac -819 |
 | SR-014 | Landing evidence | Mac -792 A d46741823d | L19–20, A1/A2 | SR-013 ARCH-REV-005 Pass | Design unchanged, integration Blocked | UC-001/005/009, REQ-008/009, AC-005/012 | A1 incomplete; A2 selection confirmed; corrected landing required |
 | SR-015 | Landing evidence | Mac -792 A correction 331725ecd9 | L21, SR-014 rerun | A1 gap, port blocked | A1/A2 isolated findings cleared; PTM hold remains | UC-001/005/009 | 31/31; no Linux build or acceptance |
+| SR-016 | Execution gate | PTM after SR-015 | L22 / DEC-014 | Port held | Bounded port/build and keyless validation after review | UC-001…009, environment only | Strict ab27 scratch, DEC-014/015 |
 
 ## Revision Entries
 
@@ -197,3 +198,11 @@ Unproven on real Linux: folder under /tmp.
 
 - PTM requested scoped E rebase and SR-014 reproduction only. [Investigation L21](investigation-notes.md), [receipt](evidence/P-792A/corrected-landing.md) and [log](evidence/P-792A/331725ecd9.txt): corrected E 331725ecd9, 6/6 formerly destructive cases now refused, 2/2 expected clears, 7/7 previous refusals retained, 16/16 selections correct. No remaining exception within this reproduction. A1/A2 isolated findings cleared.
 - UC-001/005/009, REQ-008/009, AC-005/012. Prerequisite and design status notes only. X64 approval SR-012, design SR-013 ARCH-REV-005 unchanged. No approval of a Linux port or runtime result. One result to PTM; wait for explicit reconciliation and clearance, maintain DEC-013 and founder/Mac gates.
+
+### SR-016 — bounded resumption, no change of intent or architecture (2026-12-13)
+
+PTM relayed founder/Mac direction to resume the existing x64 assignment at E 331725ecd9 only. Approval SR-012, design SR-013 ARCH-REV-005 and IR-002 ownership unchanged. No repeated review or new implementation package. [Execution gate](handoff-execution-gate.md) and [run request](real-run-request.md) supersede earlier holds and DEC-011 location exception. DEC-014 and L22: all test scratch, including any clone, inside ab27 only; verify real ownership and socket lengths or stop. Gate notes updated in requirements, design and historical architecture handoff. No new product behavior or reapproval. The initial port-only gate did not authorize VM runs. The separate DEC-015 below now applies.
+
+PTM space clarification in this round (L23): 25 GB = **25,000,000,000 bytes**, all simultaneous scratch combined. No overlapping clones, no SSD. Port/build owner informed. This is a hard ceiling, not a requirement, additional provisioning or approval for live work.
+
+Final gate DEC-015: founder YES via Mac and Linux PTMs on 2026-12-13 (L24), then explicit confirmation of both guest-only privilege and successive machines. The brief clarification hold is superseded. Only after team gates, under the exact execution handoff. No new design route, product approval, merger or release. Preserve immediate stop and separate milestone reporting.
