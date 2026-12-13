@@ -42,6 +42,12 @@
 - **E10** The phone's `MobileRunSettings.vue` uses the same `useExistingRunConfigStore`, so it has E3/E4's behavior.
 - **E11** The `switch_to` schema is shared by `autobyteus-team-stream-contracts` (`team-control-message-dtos.ts:34`) and `autobyteus-collaboration-stream-contracts` (`root-execution-view-dtos.ts:166`). The web sends it from `AgentStreamingService.ts` and `teamClientMessageFactory.ts`. The contract packages track `dist/`.
 
+- **E12** (Read) Sources a switch records:
+  - `runtime-selection-rule.ts:149-154` `inPlaceSwitchLaunchSource(cause)`: a person's switch (`cause` null) records `settings` (`SETTINGS_LAUNCH_SOURCE`). A Model Routing switch records `model_router` with `choiceReason` (the cause's reason, or "Chosen by the Model Router.") and `taskKind` "runtime switch" (`AUTOMATIC_SWITCH_TASK_KIND`). Otherwise it records `agent_history` or `node_fallback` (`RuntimeSwitchCause.chosenBy`).
+  - It is used by both the Team committer and `standalone-in-place-runtime-switch.ts:74`.
+  - The web shows `settings` with no origin text (`runMemberTree.ts:80`).
+  - "View decision" comes from the delegator's decision locator for the row (`delegatedLaunchRows.ts:209`). The decision log holds delegation decisions; switches go to the separate `SwitchRecordLog`. So "View decision" beside a switch's `model_router` source would open the old delegation decision.
+
 ## Supplement inventory
 - `evidence/founder-7-conversation.png`, `founder-8-settings.png`, `founder-9-switch-form.png`: the founder's screenshots; evidence only.
 
