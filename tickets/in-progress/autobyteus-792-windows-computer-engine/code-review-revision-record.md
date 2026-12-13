@@ -322,3 +322,35 @@ None.
 - Material score or classification changes: CRR-008's category 1 is reopened. Classification: Design Impact, with Local Fixes carried in the same implementation round.
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: CR-13's permanent path is not reproduced; CR-14 is measured once.
+
+### CRR-010 — IR-010 fixes verified: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 10
+- Review scope: `Full Re-Audit` of the IR-010 delta (`9b6d6d5ae3..f5e0ffba17`, 21 files); unchanged areas carry from CRR-008.
+  - Why: `sharedRoot.missing` is a new field in a shared data shape, the shared-folders spine changes, and the fix builds on CR-1's.
+  - The merge `d510c48fcd` brings only `tickets/`.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` at `2fc4d5d3ba` (IR-010); CR-12, CR-13, CR-14
+- Relevant solution revision IDs: SR-025
+- Relevant architecture-review revision IDs: ARCH-REV-008
+- Relevant implementation revision IDs: IR-010
+- Relevant API/E2E revision IDs: API-REV-007
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-009, failure-origin)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: all three findings are fixed as SR-025 says, and verified in the code and tests (below). The structural checks rerun for the delta raise no new finding.
+- Supported product scenario / material-premise basis changes: P-35 (the desktop's detached daemons) and DS-B3a are in the design.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-12 | Open (High) | Resolved | IR-010, `3f36881ffa` | `autobyteus-wsl-start:27-37, 51, 175-176`: a uid sweep (TERM, 5 s, KILL) after the starter and desktop, and before start; a starter that does not stop returns 1 (forced path). `windowsServerManager.ts:153-154` logs it. `start.test.mjs:129-156`; IMP-112 red, IMP-113 and IMP-115 green |
+| CR-13 | Open (High, Design Impact) | Resolved | SR-025, IR-010, `3f36881ffa`, `b760e354e7`, `487b474358`, `ec3edef201`, `f5e0ffba17` | `prepare_home_share` (`autobyteus-wsl-start:93-111`) makes the name right without following it. Core is gated by the flag: no `mkdir`, `missing` from `lstat` plus exact `mountinfo`, and not offered to computers. The web shows the missing row and Restart help in en and zh, and New/Edit leave out a missing root. Script, core and web tests (IMP-114 and IMP-119 red, then green); IMP-126 rendered |
+| CR-14 | Open (Medium) | Resolved | IR-010, `3f36881ffa` | `server-process.mjs:82`: a 1 s connect timeout resolves `false`. `server-supervisor.test.mjs:88` |
+| CR-1…CR-11 | Resolved | Resolved | — | Unchanged; signing-pinned files unchanged since CR-7's entry |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 returns to 10; overall 10 (Pass)
+- Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty: PC proof pending (cold and idle quit to `Stopped`, shared-root failure and recovery, mirrored opening time).

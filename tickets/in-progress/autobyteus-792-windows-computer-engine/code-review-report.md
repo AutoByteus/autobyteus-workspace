@@ -2,6 +2,22 @@
 
 ## Review Round Meta
 
+### Round 10 — Implementation Review (CRR-010)
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-010`. Current Review Round: 10.
+- Review Scope: `Full Re-Audit` of this round's changes; areas unchanged since CRR-008 carry. The trigger: CR-13 adds a field to a shared data shape (`SharedFoldersView.sharedRoot.missing`), changes the shared-folders spine, and builds on CR-1's mount fix. So every structural check and the whole scorecard were rerun against the IR-010 delta.
+- Review Scope Evidence: IR-010 source diff `9b6d6d5ae3..f5e0ffba17`, 21 files, +411/−68; evidence `cd61200393`, handoff `2fc4d5d3ba`. By finding:
+  - **CR-12:** `autobyteus-wsl-start` (`end_user_session`, stop order) and `windowsServerManager.ts` (logs `--stop`'s output).
+  - **CR-13:** `autobyteus-wsl-start` (`prepare_home_share`, the flag), core `shared-folders.ts` and `computer-composition.ts`, and web `computersClient.ts`, `sharedFoldersStore.ts`, `SharedFoldersPanel.vue`, `SharedFolderRow.vue`, `ComputerDialogs.vue` and the en/zh-CN `sharedFolders.ts` messages.
+  - **CR-14:** `server-process.mjs`.
+  - The tests of each.
+  - The design basis is SR-025 (DS-B2's mount point, DS-B3a, DS-B5 step 1 and Quit, P-35), with ARCH-REV-008 Pass.
+  - **Merge** `d510c48fcd`: the incoming side changes only `tickets/`, so there is nothing to rerun where the two sides meet.
+  - The signing-pinned files are unchanged since CR-7's entry; the only diff is that entry itself.
+- Trigger: IR-010, after CRR-009
+- Prior Review Round Reviewed: 9 (CRR-009, failure-origin, Fail)
+- Relevant Implementation Revision IDs: IR-010. Relevant Solution Revision IDs: SR-025. Relevant Architecture Review Revision IDs: ARCH-REV-008.
+
 ### Round 9 — API/E2E Failure-Origin Review (CRR-009)
 
 - Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round. Review Scope: `N/A`. Current Code Review Revision ID: `CRR-009`.
@@ -293,7 +309,7 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved; CR-6, CR-7 resolved in CRR-004; CR-8 resolved in CRR-006) |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved; CR-6, CR-7 resolved in CRR-004; CR-8 resolved in CRR-006; CR-12, CR-14 resolved in CRR-010) |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -305,9 +321,58 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 | 10 | `Cleanup Completeness` | 10 | — (CR-2 resolved) |
 | 11 | `Tests And API/E2E Readiness` | 10 | — (CR-11 resolved in CRR-008) |
 
-- Overall: **10 / 10** (CRR-008). CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
+- Overall: **10 / 10** (CRR-010, Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-010 status: **CR-12, CR-13 and CR-14 are resolved and verified at `f5e0ffba17`.** Every finding (CR-1…CR-14) is resolved in the code. The PC proof is next.
+
+### Round 10 resolution (CRR-010)
+
+**CR-12 resolved** (`3f36881ffa`), against DS-B5 step 1:
+- **New step:** `end_user_session` (`autobyteus-wsl-start:27-37`) lists `pgrep -l -U 1000`, prints it, sends `pkill -TERM -U 1000`, waits up to 5 s, then sends `pkill -KILL -U 1000`. It selects by uid only, with no path or name as the target, so it is AR-019-safe.
+- **Order:** `stop_node` runs the starter first, then `stop_desktop`, then `end_user_session`.
+- **A starter that does not stop:** the starter loop now returns 1 when it runs its full 130 s (`:51`). `--stop` then exits non-zero without sweeping, and Electron takes the forced path (DS-B5 step 3).
+- **At start:** `--start` runs `stop_desktop` and then `end_user_session` before anything else (`:175-176`), so no session accumulates.
+- **Logging:** `windowsServerManager.ts:153-154` logs `--stop`'s report. A clean stop never calls `wsl --terminate`.
+- **Tests:** `start.test.mjs:129-156` checks the order, KILL only for processes left after the grace, and the sweep at start but never on a short share call. IMP-112 is red, IMP-113 and IMP-115 green.
+
+**CR-13 resolved** (`3f36881ffa`, `b760e354e7`, `487b474358`, `ec3edef201`, `f5e0ffba17`), against DS-B2 and DS-B3a:
+- **Mount point (`prepare_home_share`, `autobyteus-wsl-start:93-111`):** only the script makes it, and it always acts on the name, never through it.
+  - A root-owned, `0755`, empty folder is used as it is.
+  - Another owner's empty folder is removed with `rmdir`, which fails on a link.
+  - Anything else (a link, a file, a non-empty folder) is renamed aside with `mv -nT`, which renames the name. The script then checks the name is gone, so a no-clobber collision cannot pass, and reports `movedAside` as JSON.
+  - Then `mkdir -m 0755` as root.
+  - A swap at any step fails closed: `rmdir` or `mkdir` fails, or the pinned check in `mount_home_share` refuses. Nothing is deleted.
+- **Core** (gated by `AUTOBYTEUS_SHARED_ROOT_FROM_HOST`, read once in `computer-composition.ts`):
+  - `ensureSharedRoot` no longer runs `mkdir` on a WSL node.
+  - `missing` is `!hasHostMount`: `lstat` must show a real folder, and `/proc/self/mountinfo` field 5, unescaped, must equal the path exactly.
+  - A missing root is not offered to computers (`presentSharedRoot`, `byName`, `byPath`), and `refuseNested` still reserves its location without consulting a planted link.
+  - The flag reaches the server, because the starter spawns it with `...process.env` (`server-supervisor.mjs:58-59`).
+  - Without the flag nothing changes, and `missing` is `false`.
+- **Web:**
+  - `sharedFoldersStore.rootFolder` carries the root's `missing`. The panel no longer hard-codes `missing: false`.
+  - In the Windows own window, the row shows the Missing pill, "{path} · not shared right now" and the Restart help in en and zh-CN, as in DS-B3a. It offers no access choice, and drops the "put files here" hint and the menu note.
+  - `ComputerDialogs` offers no missing folder, and hides the empty fieldset.
+  - An older server without the field reads as present.
+- **Tests:**
+  - script: a planted link, a file, a non-empty folder, an empty `vncuser` folder, a move-aside collision, and a failed drvfs mount (`start.test.mjs:245-330`);
+  - core: no `mkdir` anywhere in the flow; a plain folder, partial mount matches, a link with a matching mount record; unchanged without the flag (`shared-folders.test.ts:65-105`);
+  - web: `SharedRoot.spec.ts`.
+  - Results: core 79/79, web 61/61; IMP-114 and IMP-119 are red before the fix.
+- **Rendered:** IMP-126 shows the missing and restored states in en and zh, and New computer.
+
+**CR-14 resolved** (`3f36881ffa`):
+- `portInUse` (`server-process.mjs:82`) has a 1 s `setTimeout` that destroys the socket and resolves `false`, so `#waitForFreePort`'s 30 s bound holds.
+- Test `server-supervisor.test.mjs:88` covers a loopback SYN that is never answered.
+
+**Re-audit notes** (the structural checks for this delta):
+- **Data contract:** `sharedRoot.missing` is additive and gated, with one writer (`view()`) and its readers (`computersClient` → store → row, panel, dialogs).
+- **Ownership:** the mount point now has one owner (the script). The share's state is owned by the running Linux, read through `mountinfo`.
+- **Dependencies:** IMP-129 finds no new reciprocal pair, and the four earlier group dispositions stand.
+- **Sizes:** all files are under 500 lines. `shared-folders.ts` grows from 375 to 411; the start script is 222.
+- **No compatibility branches:** the flag selects WSL behavior; it is not a version fallback.
+- **Test Plan And Placement:** `N/A — no test catalog`.
 
 CRR-009 status: **three new findings.**
 - CR-12: High, category 1, an implementation `Local Fix`, plus a DS-B5 premise correction.
@@ -717,6 +782,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- CRR-010: Pass, so no classification applies.
 - **CRR-009 (failure-origin):**
   - **CR-13:** `Design Impact`, owned by the Solution Designer.
   - **CR-12:** an implementation `Local Fix`. The Solution Designer corrects DS-B5's reliance on P-23 in the same handoff.
@@ -741,6 +807,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-010: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-009: `/solution_designer` (Design Impact), with CR-12 and CR-14 for the next implementation handoff.
 - CRR-008: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-007: `/implementation_engineer`.
@@ -752,6 +819,10 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-010: nothing here has run on the PC. With a fresh matched build_only pair, API/E2E needs:
+  - a cold quit and an idle quit, both reaching `Stopped` within about 20 s;
+  - the refused-link and drvfs-failure display, and Restart recovery (including the moved-aside name);
+  - a mirrored opening's time.
 - CRR-009:
   - CR-12's elimination leaves only the three daemons as candidates. The proof is a cold quit reaching `Stopped` after the cleanup.
   - CR-13's permanent-failure path is Read, not reproduced; a test for it should be part of the fix.
@@ -774,10 +845,16 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail: `Design Impact` (CR-13), with implementation `Local Fix`es (CR-12, CR-14)** (CRR-009, round 9, API/E2E Failure-Origin Review)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass`. Quit, the shared root after a refused link (AR-019), and a mirrored-mode start are approved behavior, reached through their real triggers.
-- Material-Premise Gate: `Fail` for two premises:
+- Review Decision: **Pass** (CRR-010, round 10, Full Re-Audit of the IR-010 delta)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`. P-35 corrects P-23 for DS-B5, and DS-B3a covers the shared root's presence.
+- Score: overall 10 / 10; every category 10. CR-1…CR-14 are resolved, and there are no open `Low` findings.
+- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Next: a fresh matched build_only pair, then on the PC first: the cold and idle quit reaching `Stopped`, the shared root's refused-link and drvfs-failure display with Restart recovery, and a mirrored opening's time.
+
+Previous result (CRR-009, failure-origin): Fail, `Design Impact` (CR-13) with implementation `Local Fix`es (CR-12, CR-14).
+- Material-Premise Gate (CRR-009): `Fail` for two premises:
   - P-23 as relied on by DS-B5: the Linux does not stop once the desktop has run (CR-12);
   - DS-B2:448's missing-state rule, which does not cover the shared root (CR-13).
 - Score: no scorecard for a failure-origin round. CRR-008's 10/10 is reopened in category 1 by CR-12 (High) and CR-14 (Medium); CR-13 is a design finding.
@@ -785,8 +862,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
   - **F-792-B6-residual:** leftover desktop-session daemons (`ssh-agent`, `gpg-agent`, `xiccd`) keep WSL running. An implementation gap against a premise that did not hold (CR-12); not reasonably detectable in source review.
   - **F-792-B3-display:** a design gap (CR-13): the shared root has no presence state, and the node's own `mkdir` can make a failure permanent. A partial review gap.
   - **Transition:** the starter's `portInUse` has no connect timeout (CR-14), latent and exposed by mirrored WSL.
-- Recommended Recipient: `/solution_designer`
-- Next: the design decision on CR-13 and DS-B5's text, then implementation of CR-12…CR-14, a targeted implementation review, and API/E2E rechecks of the cold quit, the refused link and drvfs failure display, and a mirrored opening, first.
+- Recommended Recipient (CRR-009): `/solution_designer`
 
 Previous result (CRR-008): Pass, 10/10, Targeted Delta Review; sent to `/api_e2e_engineer`.
 
