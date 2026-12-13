@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for linux-x64 (SR-012); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-020 (landing evidence only; unchanged x64 intent SR-012 and design SR-019)
+- Current solution revision ID: SR-021 (boot evidence clarification only; unchanged x64 intent SR-012 and design SR-019)
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder
@@ -212,6 +212,7 @@ SR-003…010 history is indexed in the revision record. DEC-004/008 proposals we
 | DEC-018 | AC-002/011/012 matching amd64 node; API-13/14 | Neither archive nor fresh install authority; matching image and peak unproven | Verified matching package or proven equivalent guest-only overlay, never blind base reuse | **Both versions held through network resolution.** 808 SD accepts an equivalent private guest overlay only with verified equivalence and peak per [SR-018](handoff-evidence-sr018.md). No VM kept waiting, no fresh install, export, host Docker or waiver. Record gaps separately from unaffected results. | Linux SD, PTM and 808 SD 2026-12-13, L26–27 | Conditional method; no image result |
 | DEC-019 | AC-001,003,007 and 808:AC-012 / SKL-L1 | Guest wait-online failure stopped first Install; no cause or final install result | One monitored reproduction, not blind retries, no timeout bypass | [SR-018](handoff-evidence-sr018.md): capture bounded sanitized guest and Lima boot evidence from launch. If healthy, finish same-machine paired cases. Same safety stops; stop/report immediately on recurrence. Technical decisions with Linux SD under existing limits. | Founder direct 2026-12-13, confirmed via PTMs, Linux SD L27 | Consumed by API-11b; STOP; no scope or release change |
 | DEC-020 | After second guest wait-online failure / API-11b | No usable Install result, no pair or swap | Same real evidence required; not another unchanged retry or an accepted gap | Design Impact. Resolve the boot description, then after reconciliation and review prove a fresh monitored Install, paired folder starts and retained upgrade on the corrected build. Keep deadlines, safety checks and DEC-013…018. No untested scope accepted. | Linux SD 2026-12-13, L28, [SR-019](handoff-architecture-sr019.md) | Technical disposition only. No live start on prior source. |
+| DEC-021 | API-11 / DI-27-boot · AC-001, QR-003; retained paths AC-010/012 | A2 uses an optional NIC for early wait, not an optional network | Observe the expected condition skip on the real Linux guest, not a forced service execution | [SR-021](handoff-evidence-sr021.md) requires direct evidence of optional=true and skip by condition on first boot, elapsed boot plus separate Install timing, actual readiness and usable networking. A genuine failure remains an immediate stop. No privilege, run, budget or timing exception. | Linux SD 2026-12-13 after Mac 792 owner clarification, L30 | Evidence only, not a start instruction or result |
 
 ## Traceability
 

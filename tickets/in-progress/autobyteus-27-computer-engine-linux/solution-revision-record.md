@@ -24,6 +24,7 @@
 | SR-018 | Evidence Decision | API-11 first Install stop; founder direction and 808 owner | L27, DEC-018/019 | Stopped, teardown complete | One diagnostic retry by API/E2E; node step still gated | UC-001/003/004/005/007…009, Linux AC-001/002/003/007/011/012 and 808:AC-012 | Unchanged intent and safety boundaries |
 | SR-019 | Design | API-11b, DEC-019 exhausted; Mac -792 A2 coordination | DI-27-boot, L28, DEC-020 | SR-013 design needs revision at VM description | x64 requirements Approved unchanged, revised design Ready | UC-001/003/004/007/009; AC-001/003/007/010/012, QR-003, 808:AC-012 | Medium / High; renewed review. No E edit before verified A2 rebase, no stale run. |
 | SR-020 | Landing evidence | Mac -792 Part A2; ARCH-REV-006 Pass | L29, DI-27-boot / DEC-020 | Implementation held for exact landing | Rebased; existing implementation assignment cleared | UC-001/003/004/007/009, AC-001/003/007/010/012, 808:AC-012 | Design unchanged. Source review and real Linux evidence outstanding. |
+| SR-021 | Evidence Decision | Mac 792 owner API-REV-003 clarification | L30, DEC-021 | SR-020 reconciled; DEC-020 pending real proof | Same gates, specify Linux guest evidence | UC-001/003/007/009, AC-001/010/012, QR-003 | Report optional NIC + condition skip, readiness and actual deltas, no bypass |
 
 ## Revision Entries
 
@@ -233,3 +234,7 @@ REQ-001/003/004/005/008/009, QR-003. DEC-020: same proof and safety boundaries, 
 [ARCH-REV-006](architecture-review-revision-record.md) passed SR-019; Linux SD [verified and rebased](evidence/P-20-792-A2-rebase.md) E on PTM-relayed A2 c279b6aa56 → Linux 612257306e. L29: same shared stanza for x64 with no second edit. REQ-001/003/004/005/008/009, QR-003; no acceptance or scope change to SR-012, no revision of the reviewed design or duplicate route. [Execution gate](handoff-execution-gate.md) and [A2 notice](handoff-implementation-a2-clearance.md) lift only the waiting condition. Fresh checks and independent source review before API/E2E. No claim of Mac or Linux runtime proof or release authority.
 
 SR-020 supplement (L29): [Part A isolated checks repeated on A2](evidence/P-792A/part-a2-recheck.md), 31/31; separately Mac owner reports vz first/update success. No design, approval or routing change; Linux KVM checks remain required.
+
+### SR-021 — 2026-12-13 · First-boot evidence
+
+DEC-021, [L30](investigation-notes.md) and [observer handoff](handoff-evidence-sr021.md): for API-11 the expected skip is evidence, not a failed service or permission to ignore one. Record it directly and keep the original real Install, networking and upgrade proof. REQ-001/003/009. SR-012 intent, SR-019 design, ARCH-REV-006 and DEC-020 unchanged; no reapproval or replacement source route. Only after routed independent source Pass, no execution now.
