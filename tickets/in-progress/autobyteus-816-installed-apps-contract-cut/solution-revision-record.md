@@ -56,3 +56,8 @@
 - No behavior change. Classification unchanged (Medium / High).
 - Also: FU-002 is widened. The AutoByteus server itself pins `tar` 7.5.22, which has many high advisories below 8.0.0. The server uses it for package files and skill archives; it filters links, but the PAX and DoS advisories remain. Sent as urgent.
 - Routing: architecture review (round 3).
+
+### Evidence decision DEC-007 (2026-12-13, no revision of requirements or design)
+
+- Trigger: API/E2E, `evidence/api-e2e/logs/API-01-vault.log` (no Nebius key ID in the test vault).
+- Decision: AC-008 is proved with stand-ins on an isolated node, plus a recorded check that the application code is unchanged since 0.2.2. The real model reply is accepted untested scope. ASM-002 is closed (false). AC-008's environment wording is aligned.
