@@ -6,9 +6,9 @@ import type { TreeNode } from '~/utils/fileExplorer/TreeNode'
 /**
  * Resolves the file paths a drop onto a message textarea should insert as text:
  * file-explorer nodes (absolute, under the active workspace), native files in Electron,
- * or plain file names in a browser.
+ * or plain file names in a remote window. Windows uploads through Context Files instead.
  */
-export function useComposerFilePathDrop() {
+export function useComposerFilePathDrop(attachFiles: (files: File[]) => void) {
   const windowNodeContextStore = useWindowNodeContextStore()
   const workspaceStore = useWorkspaceStore()
 
@@ -36,6 +36,11 @@ export function useComposerFilePathDrop() {
         console.error('Failed to parse dropped node data:', error)
         return []
       }
+    }
+
+    if (windowNodeContextStore.isWindowsOwnWindow && dataTransfer.files.length > 0) {
+      attachFiles(Array.from(dataTransfer.files))
+      return []
     }
 
     if (windowNodeContextStore.sharesThisComputersFiles && dataTransfer.files.length > 0 && window.electronAPI) {

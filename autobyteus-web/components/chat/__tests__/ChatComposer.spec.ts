@@ -1,3 +1,4 @@
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -27,6 +28,7 @@ const buildTarget = (overrides: Partial<ComposerTarget> = {}) => {
   }
 }
 
+const attachFiles = vi.fn()
 const mountComposer = (target: ComposerTarget, props: Record<string, unknown> = {}) => mount(ChatComposer, {
   props: { target, placeholder: 'Ask anything', skillOptions: [], ...props },
   slots: {
@@ -35,7 +37,7 @@ const mountComposer = (target: ComposerTarget, props: Record<string, unknown> = 
   },
   global: {
     stubs: {
-      ContextFilePathInputArea: { template: '<div data-test="context-files" />' },
+      ContextFilePathInputArea: { template: '<div data-test="context-files" />', methods: { attachFiles } },
       VoiceInputButton: { template: '<button data-test="mic" />' },
       VoiceInputStatusRow: true,
     },
@@ -45,6 +47,18 @@ const mountComposer = (target: ComposerTarget, props: Record<string, unknown> = 
 
 describe('ChatComposer', () => {
   beforeEach(() => setActivePinia(createPinia()))
+
+  it('sends a Windows textarea drop to the same attachment area, not to the text', async () => {
+    useWindowNodeContextStore().nodeSharesThisComputer = false
+    const target = buildTarget()
+    const wrapper = mountComposer(target)
+    const file = new File(['report'], 'report.txt')
+    await wrapper.get('textarea').trigger('drop', { dataTransfer: { files: [file], getData: () => '' } })
+    await flushPromises()
+    expect(attachFiles).toHaveBeenCalledWith([file])
+    expect(target.context.requirement).not.toContain('report.txt')
+    wrapper.unmount()
+  })
 
   it('keeps the footer order: left group, then model controls, mic and send last', () => {
     const wrapper = mountComposer(buildTarget())

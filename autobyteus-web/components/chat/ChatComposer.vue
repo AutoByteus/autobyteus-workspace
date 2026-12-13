@@ -6,7 +6,7 @@
     data-test="chat-composer"
   >
     <div class="overflow-hidden rounded-t-xl">
-      <ContextFilePathInputArea :target="target" />
+      <ContextFilePathInputArea ref="attachments" :target="target" />
     </div>
 
     <div class="border-t border-gray-100">
@@ -25,6 +25,7 @@
           :skills-all-installed="skillsAllInstalled"
           :mention-source="mentionSource"
           :autofocus="autofocus"
+          @attach-files="attachments?.attachFiles($event)"
           @submit="activatePrimaryAction"
         />
 
@@ -56,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useSlots } from 'vue'
+import { computed, ref, useSlots, useTemplateRef } from 'vue'
 import ContextFilePathInputArea from '~/components/agentInput/ContextFilePathInputArea.vue'
 import { useComposerVoiceTarget } from '~/composables/voiceInput/useComposerVoiceTarget';
 import VoiceInputButton from '~/components/voiceInput/VoiceInputButton.vue'
@@ -72,6 +73,7 @@ import { useToasts } from '~/composables/useToasts'
 import { hasSendableDraft, resolveAgentPrimaryAction } from '~/services/runSubmission/agentPrimaryAction'
 import { AgentStatus } from '~/types/agent/AgentStatus'
 
+const attachments = useTemplateRef<InstanceType<typeof ContextFilePathInputArea>>('attachments')
 const props = withDefaults(defineProps<{
   target: ComposerTarget | null
   placeholder: string
