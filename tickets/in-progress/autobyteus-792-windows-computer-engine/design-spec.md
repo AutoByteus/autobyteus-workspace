@@ -128,6 +128,8 @@ Nothing changes on the Mac or Linux, in the extension contract, in core's comput
 
 - **Modify:**
   - `autobyteus-web/electron/server/windowsServerManager.ts`: it launches through `WslHost`;
+  - the Windows packaging: `autobyteus-web/package.json` (`build:electron:windows`), `build/scripts/build.ts` (`extraResources`), `.github/workflows/release-desktop.yml` (the Windows job), `autobyteus-web/scripts/prepare-server.mjs` (removed when unused);
+  - `autobyteus-application-devkit/src/engine/autobyteus-installation.ts` and its tests; `DESIGN.md` rule 9's third exception (one sentence);
   - `serverManagerFactory.ts`: no change in shape;
   - the desktop's start sequence (`electron/main.ts` area): Windows runs `WindowsSetup` before the server manager when AutoByteus's Linux is not set up;
   - the web's `ComputersManager.vue`: Your AutoByteus row, Windows only;
@@ -144,7 +146,7 @@ Nothing changes on the Mac or Linux, in the extension contract, in core's comput
   - the node-update contracts;
   - `computer-folders.ts` (no edit; the Linux team's DEC-008 is untouched);
   - the Mac and Linux desktop managers;
-  - the `resources/server` bundle in the Windows app. It stays for the devkit's engine entry (DESIGN rule 9, third exception), but the app no longer starts it as a node.
+  - (changed at SR-010, DEC-015) the `resources/server` bundle is **removed from the Windows app** (see B.11).
 - **Follow-ups:**
   - FU-792-01: replacing AutoByteus's Linux base while keeping its data (when the image's system level moves);
   - FU-792-02: an import of native-Windows 1.5.8 data, if users ask (DEC-013);
@@ -305,7 +307,16 @@ Each refusal gives its reason text, as 808 does.
 ## B.11 Removal Plan
 
 - On Windows, the native start path of `WindowsServerManager` (the spawn of `dist/app.js` with `ELECTRON_RUN_AS_NODE`) is replaced by the held `wsl.exe` process. The Windows-only code that served it is removed: `forceStop`'s `taskkill` of the native tree becomes the end of the held process.
-- The `resources/server` bundle stays (devkit, rule 9 third exception).
+- **The Windows app's server bundle (DEC-015, SR-010).** The Windows build stops preparing and bundling it:
+  - `package.json` `build:electron:windows` drops `pnpm prepare-server`;
+  - `prepare-server:windows` and `scripts/prepare-server.mjs` are removed when nothing else uses them;
+  - `build/scripts/build.ts` `extraResources` `resources/server` (l. 247-249, 456) apply to mac and linux only;
+  - `.github/workflows/release-desktop.yml`'s Windows job drops its Prisma engine and server-root checks (l. 579-600);
+  - `WindowsServerManager.getServerRoot` goes.
+
+  The implementation lists every reader of `resources/server` or `getServerRoot` on Windows with its disposition before removing, and the reviewer checks that list.
+- **The devkit (`autobyteus-application-devkit`).** `standardAutoByteusInstallLocations` returns none for `win32` (`autobyteus-installation.ts` l. 160-163). An installation without `resources/server` refuses: "This AutoByteus has no engine for the devkit: on Windows, AutoByteus runs in its own Linux. Use an AutoByteus on macOS or Linux (`--autobyteus <path>`)." It ships as the devkit's next breaking version; npm publication is a separate release decision.
+- **DESIGN.md rule 9, third exception:** one sentence added, that the Windows app carries no engine since autobyteus-792 (DEC-015), on the founder's word.
 - Nothing else becomes dead. Mac and Linux managers are unchanged.
 
 ## B.12 UI (integrated design, two corrections under DEC-009's delegation)
@@ -346,7 +357,8 @@ These go to the Product UI/UX Designer as a result correction. They are copy and
 - **UC-B6:** unchanged core path; the Linux engine (800) in the node; KVM in WSL (P-16); `kvm` group (C-W1).
 - **UC-B7:** DS-B7.
 - **UC-B8:** the checks in DS-B8 (Windows 10 → "needs Windows 11"; ARM → not supported yet; virtualization off; managed PC: the prompt refused → Try again with the reason).
-- **UC-B9:** Mac and Linux files untouched (B.5).
+- **UC-B9:** Mac and Linux files untouched (B.5); their server bundle and the devkit's Mac/Linux entry unchanged.
+- **REQ-B11 (DEC-015):** the Windows build without the server; the devkit's Windows refusal (B.11).
 - **Open:**
   - the mount namespace for root's drvfs mounts without systemd (W-07 was with systemd; the implementation checks that a mount made by `wsl -u root` is visible to the held node process, else it uses `nsenter -t 1 -m`);
   - the archive's measured size.
