@@ -248,7 +248,7 @@ at the `send_message_to` / `delegate_task` boundary, one text per tool (answer b
 keeps its own text for definition and configuration callers. Every result and refusal
 text is catalogued once (wording §7.3, M-01..M-50; the different-Task refusal M-06 was withdrawn
 by autobyteus-492, M-46..M-50 are the `node` refusals) and checked against the source by
-`tests/unit/agent-collaboration/result-catalogue.test.ts`.
+`tests/unit/agent-collaboration/collaboration/result-catalogue.test.ts`.
 
 Agent/team authors should not copy dynamic member addresses or tool schemas into
 `agent.md` or `team.md`. This is model guidance, not runtime enforcement or a

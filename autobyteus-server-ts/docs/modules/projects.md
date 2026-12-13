@@ -1382,7 +1382,7 @@ Coverage:
   change publication (`project-change-{publisher,publication,hub}.test.ts`),
   Task roots (`task-root-view.test.ts`) and the current Task of Task workers
   (`task-worker-current-tasks.test.ts`).
-- `tests/unit/api/graphql/project-tasks-schema.test.ts`: the GraphQL Task
+- `tests/unit/api/graphql/projects/project-tasks-schema.test.ts`: the GraphQL Task
   schema, including `taskWorkerTasks`.
 - `tests/unit/agent-collaboration/task-execution-status.test.ts`: the live
   status of task executions in actual Agent, Team and Org roots.
@@ -1391,7 +1391,7 @@ Coverage:
 - `tests/unit/projects/project-task-search.test.ts` and `tests/e2e/projects/project-task-search.e2e.test.ts`: Task search,
   its delete cleanup and its GraphQL/MCP transports, with a deterministic stand-in model.
 - `tests/unit/context-files` (preserved)
-- `tests/architecture/projects-boundaries.test.ts`
+- `tests/architecture/others/projects-boundaries.test.ts`
 - `tests/e2e/projects/{projects-graphql,project-task-boundaries,project-mutation-node-locality,projects-startup-migration}.e2e.test.ts`.
   The startup-migration e2e covers both startup entrypoints, the gate before
   and after, and retry.

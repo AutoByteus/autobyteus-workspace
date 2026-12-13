@@ -339,7 +339,7 @@ const main = async () => {
     ids['Broken Picture'] = broken.id;
     const logged = stack.backend.output.split('\n').filter((line) => line.includes('DEFINITION_AVATAR_IGNORED'));
     assert(logged.length === 1 && logged[0].includes('is not a PNG picture'), 'the reason is logged once', logged);
-    // A request without a credential (401) and a peer's (403): tests/unit/api/rest/definition-avatars.test.ts; this
+    // A request without a credential (401) and a peer's (403): tests/unit/api/rest/agent-definitions/definition-avatars.test.ts; this
     // process attaches the owner credential to every loopback request.
     return { checked, broken: { name: broken.name, avatarUrl: broken.avatarUrl }, log: logged.map((l) => l.trim().slice(0, 240)) };
   });

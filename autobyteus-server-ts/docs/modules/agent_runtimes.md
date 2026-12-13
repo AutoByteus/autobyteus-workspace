@@ -278,7 +278,7 @@ used-up limits covering it). AutoByteus providers are read by
   `usage-limits/`, from the recorded answers in
   `tests/fixtures/usage-limits/`), `tests/unit/available-agent-runtimes/`
   (service, concurrency, matching, dependency direction),
-  `tests/unit/api/graphql/agent-runtimes-resolver.test.ts`,
+  `tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts`,
   `tests/unit/application-platform/`.
 - E2E on a real studio server with scripted CLIs
   (`tests/fixtures/agent-runtimes-fake-cli.mjs`, selected through

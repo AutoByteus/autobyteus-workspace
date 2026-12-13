@@ -495,7 +495,7 @@ pnpm codegen         # generates from a running server: BACKEND_GRAPHQL_BASE_URL
 ```
 
 Both `:local` commands build the server first (the schema is printed from its build), so a stale build cannot give a false pass.
-The server's architecture test `tests/architecture/web-generated-graphql-current.test.ts` runs the same check against the schema
+The server's architecture test `tests/architecture/others/web-generated-graphql-current.test.ts` runs the same check against the schema
 built from source, so `pnpm -C autobyteus-server-ts test:unit` fails when the file is behind.
 
 ## Declared Imports

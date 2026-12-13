@@ -27,9 +27,9 @@ MODULE_EXTENSIONS = frozenset({".js", ".mjs", ".cjs", ".ts", ".mts", ".tsx", ".v
 BUILD_OUTPUT_PARTS = frozenset({"node_modules", "dist", ".nuxt", ".output", "electron-dist"})
 # Files whose import-like strings are fixture text, not imports of this repository.
 TRACKED_IMPORT_FIXTURE_FILES = {
-    "autobyteus-server-ts/tests/architecture/app-data-migration-boundaries.test.ts":
+    "autobyteus-server-ts/tests/architecture/others/app-data-migration-boundaries.test.ts":
         "writes a synthetic source tree to a temporary folder and checks its imports",
-    "autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts":
+    "autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts":
         "writes synthetic projects to temporary folders and checks their imports",
 }
 STATIC_IMPORT_RE = re.compile(

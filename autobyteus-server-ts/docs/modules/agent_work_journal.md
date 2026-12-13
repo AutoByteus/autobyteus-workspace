@@ -259,7 +259,7 @@ The raw traces keep both records (autobyteus-560).
 A converter is pure (no clock, no I/O, no model) and only rephrases what the record holds; the line
 links to the raw record, which keeps the original tool name and data.
 
-**Guards.** `tests/agent-work-journal/rendering/platform-completeness.test.ts` reads the platform's tool
+**Guards.** `tests/agent-work-journal/rendering/work-journal/platform-completeness.test.ts` reads the platform's tool
 registry: every current platform tool needs a converter or an entry on the (empty) "generic on purpose"
 list, so a new tool fails the test until someone decides. `neutral-vocabulary.test.ts` checks that the
 same job reads the same words on every runtime.
