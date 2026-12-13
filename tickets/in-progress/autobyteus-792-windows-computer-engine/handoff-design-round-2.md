@@ -48,3 +48,4 @@
 - Classification: Large / High. Route: `/architecture_reviewer`.
 - ARCH-REV-010 `Fail` (9.77): AR-024, AR-025. Fixed in SR-030 (DS-B2 step 0); re-review requested.
 - Review result: ARCH-REV-011 `Pass` (10/10). Residual written in step 0. Implementation handoff sent by the reviewer; recorded here, not repeated.
+- Note for the next merge of personal (PM, 2026-12-13): autobyteus-823 (test catalog) is on personal. Merging gives 4 conflicts, plus 8 test files that `pnpm check:test-catalog` refuses until they are moved into group folders; keep this branch's deletion of `npm-before.spec.ts`. Details: `tickets/done/autobyteus-823-test-selection/handoff-summary.md` on personal (DEL-11). For `/delivery_engineer`.
