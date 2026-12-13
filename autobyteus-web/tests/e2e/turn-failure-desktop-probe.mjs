@@ -49,6 +49,9 @@ const arg = (name, fallback) => {
   const value = process.argv.find(item => item.startsWith(`--${name}=`));
   return value ? value.slice(name.length + 3) : fallback;
 };
+// --settings=all (or comma-separated case names) runs the paired switch matrix instead of TF-D.
+const settings = arg('settings', '');
+let provider;
 const outputDir = path.resolve(webDir, arg('output-dir', 'test-results/turn-failure-desktop'));
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
   || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
@@ -99,7 +102,9 @@ const startServer = async () => {
     env: { PATH: process.env.PATH, HOME: home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'test', LOG_LEVEL: 'WARN', HTTP_ACCESS_LOG_MODE: 'off',
       AUTOBYTEUS_SERVER_HOST: baseUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, CODEX_APP_SERVER_COMMAND: codexFake, CODEX_FAKE_STATE: stateFile,
       CODEX_FAKE_LOG: turnLog, CODEX_FAKE_MODEL: MODEL, CODEX_FAKE_RESET_AT: RESET_AT,
-      ANTIGRAVITY_CLI_COMMAND: agyFake, AGY_FAKE_CASE: 'linked_skills', ...probeNodeEnvironment() } });
+      ...probeNodeEnvironment(), ...(settings
+        ? { ANTIGRAVITY_CLI_COMMAND: path.join(root, 'absent'), LMSTUDIO_HOSTS: provider.origin, OLLAMA_HOSTS: 'http://127.0.0.1:9' }
+        : { ANTIGRAVITY_CLI_COMMAND: agyFake, AGY_FAKE_CASE: 'linked_skills' }) } });
   child.stdout.pipe(log); child.stderr.pipe(log);
   child.once('close', () => log.end());
   children.add(child);
@@ -156,19 +161,23 @@ await fs.mkdir(workspaceDir, { recursive: true });
 try {
   assert(existsSync(appEntry), 'Build the worktree server first: pnpm -C autobyteus-server-ts build');
   await fs.writeFile(path.join(dataDir, '.env'), `AUTOBYTEUS_SERVER_HOST=${baseUrl}\nAPP_ENV=test\nLOG_LEVEL=WARN\nHTTP_ACCESS_LOG_MODE=off\n`);
-  await setCodex('limit');
+  if (settings) provider = await (await import('./fixtures/switch-settings-model.mjs')).startSwitchModel();
+  await setCodex(settings ? 'ok' : 'limit');
   server = await startServer();
-  const definitionId = (await gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',
-    { i: { name: AGENT, role: 'coder', description: 'Fails with the usage limit (turn failure probe)', instructions: 'Help.', toolNames: [],
-      defaultLaunchConfig: { runtimeKind: 'codex_app_server', llmModelIdentifier: MODEL, llmConfig: null } } })).createAgentDefinition.id;
-  const created = (await gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',
-    { i: { agentDefinitionId: definitionId, workspaceRootPath: workspaceDir, autoExecuteTools: true, runtimeKind: 'codex_app_server', llmModelIdentifier: MODEL } })).createAgentRun;
-  assert(created.success, created.message);
-  const runId = created.runId;
-  evidence.runId = runId;
-  const firstFrames = await say(runId, 'Please run the build and fix what breaks.', 'TURN_FAILED');
-  evidence.firstTurnFailed = firstFrames.filter(frame => frame.type === 'TURN_FAILED').map(frame => frame.payload);
-  assert(evidence.firstTurnFailed.length === 1, 'one TURN_FAILED for the failed turn', evidence.firstTurnFailed);
+  let runId;
+  if (!settings) {
+    const definitionId = (await gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',
+      { i: { name: AGENT, role: 'coder', description: 'Fails with the usage limit (turn failure probe)', instructions: 'Help.', toolNames: [],
+        defaultLaunchConfig: { runtimeKind: 'codex_app_server', llmModelIdentifier: MODEL, llmConfig: null } } })).createAgentDefinition.id;
+    const created = (await gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',
+      { i: { agentDefinitionId: definitionId, workspaceRootPath: workspaceDir, autoExecuteTools: true, runtimeKind: 'codex_app_server', llmModelIdentifier: MODEL } })).createAgentRun;
+    assert(created.success, created.message);
+    runId = created.runId;
+    evidence.runId = runId;
+    const firstFrames = await say(runId, 'Please run the build and fix what breaks.', 'TURN_FAILED');
+    evidence.firstTurnFailed = firstFrames.filter(frame => frame.type === 'TURN_FAILED').map(frame => frame.payload);
+    assert(evidence.firstTurnFailed.length === 1, 'one TURN_FAILED for the failed turn', evidence.firstTurnFailed);
+  }
 
   const frontendLog = createWriteStream(path.join(outputDir, 'frontend.log'));
   frontend = spawn('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], { cwd: webDir, detached: true,
@@ -182,7 +191,9 @@ try {
   const open = async (colorScheme = 'light') => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US', timezoneId: 'UTC', colorScheme });
     await attachToBrowserContext(context);
-    await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
+    await context.addInitScript(origin => {
+      if (location.origin === origin) localStorage.setItem('autobyteus.localization.preference-mode', 'en');
+    }, new URL(frontendUrl).origin);
     const page = await context.newPage();
     page.on('pageerror', error => note(`pageerror: ${error.message}`));
     page.on('console', message => { if (message.type() === 'error') note(`console: ${message.text()}`); });
@@ -221,12 +232,26 @@ try {
   })));
   const conversationText = () => page.locator('[data-testid="agent-event-monitor"]').first().innerText().then(text => text.replace(/\s+/g, ' '));
   const runCase = async (id, fn) => {
+    if (settings && id.startsWith('TF-D-')) return;
     try { evidence.cases[id] = { result: 'Pass', ...(await fn()) }; }
     catch (error) { evidence.cases[id] = { result: 'Fail', error: error.message, details: error.details ?? null }; await shot(`${id}-fail`).catch(() => undefined); }
     console.log(`${id}: ${evidence.cases[id].result}${evidence.cases[id].error ? ` (${evidence.cases[id].error})` : ''}`);
   };
 
   await page.goto(`${frontendUrl}/workspace`, { waitUntil: 'domcontentloaded', timeout: 240_000 });
+
+  if (settings) {
+    await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined);
+    const { runSwitchSettings } = await import('./switch-settings-cases.mjs');
+    await runSwitchSettings({ settings, provider, runCase, gql, baseUrl, frontendUrl, workspaceDir, chromium, executablePath,
+      page, shot, assert, waitFor, setCodex, turnsOf, note, restart: async () => {
+        evidence.outage = { from: new Date().toISOString() };
+        await stopServer();
+        server = await startServer();
+        evidence.outage.to = new Date().toISOString();
+      } });
+    assert(Object.keys(evidence.cases).length, 'no settings cases selected');
+  }
 
   await runCase('TF-D-01', async () => {
     await selectRun();
@@ -517,6 +542,7 @@ try {
     if (!exited(child)) { child.kill('SIGTERM'); await Promise.race([new Promise(resolve => child.once('close', resolve)), sleep(10_000)]); if (!exited(child)) child.kill('SIGKILL'); }
     children.delete(child);
   }
+  provider?.close();
   await fs.rm(root, { recursive: true, force: true }).catch(() => undefined);
   evidence.cleanup = { frontendExited: !frontend || exited(frontend), serversLeft: children.size, rootRemoved: !existsSync(root) };
   evidence.finishedAt = new Date().toISOString();
