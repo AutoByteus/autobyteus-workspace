@@ -1,6 +1,6 @@
-# Implementation handoff — autobyteus-792 Part B • IR-007
+# Implementation handoff — autobyteus-792 Part B • IR-008 in progress
 
-**Ready for targeted re-review after CRR-003. Large / High, confirmed.** Windows now uses an app-owned WSL distribution instead of a bundled native node. The implementation and local checks are on `codex/autobyteus-792-windows-computer-engine` through `65dccd40ae` (target `origin/personal`, integrated through `0c5c22e231`). This is not a release or full Windows acceptance. Parts A and A2 were delivered separately through extensions main `c279b6aa56` / DR-003; no Part B change there.
+**Partial local fix after CRR-005; not ready for handoff. Large / High, confirmed.** Windows now uses an app-owned WSL distribution instead of a bundled native node. The implementation and local checks are on `codex/autobyteus-792-windows-computer-engine` through `0360d85b63` (target `origin/personal`, integrated through `0c5c22e231`). This is not a release or full Windows acceptance. Parts A and A2 were delivered separately through extensions main `c279b6aa56` / DR-003; no Part B change there.
 
 ## Basis, round and routing
 
@@ -9,9 +9,29 @@
 - IR-005: rework after IR-004 Design Impact, `implementation-revision-record.md` IR-005. Triggers IR4-F1…F4 and AR-018; AR-008/019/020 constraints included. CRR, API-REV and DR were N/A at that handoff. B.3 confirmed by the distribution and mount boundary, cross-process owner handoff, platform lifecycle and release pipeline. No downgrade or direct-route self-review. No new design decision pending.
 - Primary IR-005 commits: `a77cd4272a` starter; `c9c916bd75` server/desktop/network; `e8eff1636c` packaging/devkit; `91b14ac990` WSL layer/archive; `f50b0e0b26` Electron lifecycle; `e2def35ba7` test profile; `cd982944b9` and `e3ebd9c48d` renderer; `fc84bf2078` VM/config comparison, transaction guard and corrected Phone UI; `bddc68be31` text-box drops; `3766033872` application composition; `58b215dd36` distribution identity in launch-profile.
 
-## IR-007 — current implementation and rework basis
+## IR-008 — partial rework, not a handoff
 
-**Ready for targeted Code Review of CR-6 and CR-7, not a Pass.** See [implementation-revision-record.md](implementation-revision-record.md) IR-007. The Windows app, app-owned Linux, grant boundary and lifecycle are in the cumulative UC-B1…B12 trace below. IR-006 passed CRR-002 (10/10). [API-REV-004](api-e2e-revision-record.md) then failed at 61.0% ([execution report](api-e2e-execution-coverage-report.md), F-792-B1 and F-792-B11). [CRR-003](code-review-revision-record.md), [failure-origin report](code-review-report.md) at `7e5824ad1e`, reopened category 1 for two implementation-owned fixes. No new scorecard. SR-011…020, ARCH-REV-006 Pass, approved DEC-022/023 and corrected B.5:220 at `9e3edd79c7` apply. DR N/A for B; DEL-B-CI was a build-only check.
+- **Authority:** [CRR-004](code-review-revision-record.md) passed IR-007 (10/10). [API-REV-005](api-e2e-revision-record.md) confirmed initial transfer and import to Running in 125.2 s, 9p mounting, and the Linux build checks. It failed at 67.4% on three new findings. See [execution report](api-e2e-execution-coverage-report.md) and [CRR-005](code-review-report.md) round 5 at `001ca1358c`. SR-021 at `118ffd042b` pending architecture review for CR-9 and CR-10; Solution Designer separately authorized only CR-8 now. Large / High unchanged (B.3), ARCH-REV-006 for unchanged DS-B5, DR N/A for B.
+- **CR-8 / F-792-B6, UC-B3/B5, REQ-B6 / AC-B6:** the real starter had PID 6 ([isolation](evidence/B-PC-005-isolation.log), lines 146, 176). In `0360d85b63`, `autobyteus-server-ts/docker/wsl/autobyteus-wsl-start` accepts positive, non-padded decimal PIDs including single digits for both stop functions. The starter still has to match executable, UID and full argv. No changes to signal order, fallback, clock budgets or the desktop check. The new `tests/start.test.mjs` fixture creates redirected proc records and logs TERM and liveness probes instead of sending real signals.
+
+### IR-008 Test Impact Plan
+
+N/A — no test catalog. See [coverage investigation](implementation-coverage-investigation.md) IR-008. No base merge. Keep prior Electron process-call checks (IMP-69); those mocks do not execute the script. Backend only for CR-8, no rendered change.
+
+### Checks Run — IR-008, CR-8
+
+Mac arm64 26.5.2, Node 22.23.1. From `autobyteus-server-ts/docker/wsl`, isolated HOME and TMPDIR.
+
+| ID | Command / commit | AC-B6 evidence |
+| --- | --- | --- |
+| IMP-88 | `node --test --test-name-pattern='stop signals the verified starter' tests/start.test.mjs`, 118ffd042b with the new fixture only | [Expected red](evidence/IMP-88-low-pid-red.log): 1 failed, 1 passed. PID 6/9 recorded no signals; PID 192/23 worked. |
+| IMP-89 | `bash -n autobyteus-wsl-start && node --test tests/start.test.mjs`, 0360d85b63 | [Pass](evidence/IMP-89-wsl-stop.log): 16/16, including starter before desktop for both PID lengths, zero/leading-zero rejection and skipped identities with wrong uid, executable or command line. |
+
+No real process, guest or PC exercised. API/E2E still needs regular quit and quit after ten idle minutes, clean held process exit 0 without forced termination, on a safe rebuilt image. **Do not start the prior image for these checks.** No CR-9/10 changes or downstream handoff pending the architecture decision.
+
+## IR-007 — previous rework (CRR-004 Pass)
+
+**Historical submission, subsequently verified in CRR-004 and API-REV-005.** See [implementation-revision-record.md](implementation-revision-record.md) IR-007. The Windows app, app-owned Linux, grant boundary and lifecycle are in the cumulative UC-B1…B12 trace below. IR-006 passed CRR-002 (10/10). [API-REV-004](api-e2e-revision-record.md) then failed at 61.0% ([execution report](api-e2e-execution-coverage-report.md), F-792-B1 and F-792-B11). [CRR-003](code-review-revision-record.md), [failure-origin report](code-review-report.md) at `7e5824ad1e`, reopened category 1 for two implementation-owned fixes. No new scorecard. SR-011…020, ARCH-REV-006 Pass, approved DEC-022/023 and corrected B.5:220 at `9e3edd79c7` apply. DR N/A for B; DEL-B-CI was a build-only check.
 
 - **Classification:** B.3 Large / High confirmed. The task still changes the trust boundary, published archive and lifecycle; this fix is limited to the downloader, its tests and the reviewed record. No new requirements, migration, compatibility path, design escalation or direct-route self-review. No new public interfaces, dependencies, shared shapes or unused code. Source sizes below the guardrails. Scope Guardrail respected.
 - **CR-6, UC-B1/B8, REQ-B2, AC-B1/B12, `246ab8bf94`:** `autobyteus-web/electron/windows/wslArchive.ts` reopens a download with `r+`; only ENOENT creates with exclusive `wx+`, so existing bytes are not truncated on open. Each write specifies `offset + written`, advances by actual bytes written and finishes short writes before reporting progress. The three truncations (before replacement, rollback and final length), whole-part resume and independent joined hash stay intact. The existing on-disk file remains directly usable. `windowsStorage.spec.ts` verifies the exact prefix after rollback and replaces a corrupt second part plus stale bytes with two chunks, requesting only part two.
