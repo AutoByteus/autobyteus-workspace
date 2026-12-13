@@ -35,3 +35,15 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 - /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/API-linux/API-11h-stop.txt
 
 Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision).
+
+### 19:37 UTC · API-11i follow-on clarification (same DEC-033)
+
+API/E2E asked whether one more monitored SKL-L1→L2 with the corrected test client is covered after the API-11i stop. **Yes, one run, start now, no further confirmation needed.** Basis, read by Linux SD in [API-11i stop](evidence/API-linux/API-11i-stop.txt), [API-17 probe](evidence/API-linux/API-17-probe-headers.txt), [API-18](evidence/API-linux/API-18-race.txt) and W 1e919e0bee:
+
+- API-11i proved real Linux signed Install: installed, ready, stopped in 93.7 s with 0 processes and 0 host Docker calls (Linux AC-001 Install part). The first plain create was running (guest image API HTTP 200, scratch still growing) when the scripted caller got "fetch failed" at 301 s.
+- Cause reproduced on loopback without a VM: Node fetch's 300 s response-header wait in the scripted test client (`tests/fixtures/agy-failure-cli.mjs`). Old client fails at 301.3 s, fixed client succeeds at 310.6 s. The only other user of the raised timeout passes 3/3. This is a harness fault with an identified cause, so the rerun is not a blind repeat. No product, design or requirement change.
+- Run: fresh candidate at W 1e919e0bee plus the designated pending SKL-L file, E d633531330. DEC-033 steps 1–4 apply unchanged: same protections, isolation, storage envelope, serial job and one VM, and the same stop rules. Download completion, usable desktop and both DEC-013 folder starts must each be proven on their own. Nothing is inferred from API-11i beyond its Install result.
+- If this run stops on a genuine fault or an unexplained result, report it and wait for an SD decision. Do not start another run.
+- The fixture change is a durable test change. It follows the normal API/E2E → code review route with the rest of the validation result. FU-27-04 (real-runtime callers with a 300 s header wait) stays a recorded out-of-scope follow-up.
+
+Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision clarification).
