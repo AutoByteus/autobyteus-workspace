@@ -69,7 +69,7 @@ suite('per-call TPS across real server and browser', () => {
   it('renders the newest qualifying model-call TPS of the exact run', async () => {
     const root = path.resolve('..');
     const { code, output } = await new Promise<{ code: number | null; output: string }>((resolve, reject) => {
-      const child = spawn(process.execPath, [path.join(root, 'autobyteus-web/tests/e2e/token-meter-tps-probe.mjs'),
+      const child = spawn(process.execPath, [path.join(root, 'autobyteus-web/tests/e2e/token-usage/token-meter-tps-probe.mjs'),
         '--output-dir', outputDir, '--backend-url', url.origin, '--run-id', runId,
         '--file', path.join(dataDir, 'workspace', 'tool.txt')], { cwd: root, env: process.env });
       let output = '';

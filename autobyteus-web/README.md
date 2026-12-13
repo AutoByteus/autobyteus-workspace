@@ -395,7 +395,7 @@ required workspace contracts and running `pnpm -C autobyteus-web exec nuxt prepa
 pnpm -C autobyteus-web test:e2e:projects-navigation --output-dir <fresh-evidence-directory>
 ```
 
-The durable `tests/e2e/projects-primary-navigation-probe.mjs` CLI uses a free-port
+The durable `tests/e2e/projects/projects-primary-navigation-probe.mjs` CLI uses a free-port
 Nuxt server, fresh headless Chrome and temporary fixture pages. It checks the
 real default layout and both navigation consumers: the exact order with
 Projects and Applications always shown, Projects routing/new-subroute active state

@@ -139,7 +139,7 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", () 
     const manifest = path.join(fixture.dataDir, "browser-manifest.json");
     const output = process.env["AGY_ERROR_EVIDENCE_DIR"] ?? path.join(fixture.dataDir, "browser-evidence");
     await fs.writeFile(manifest, JSON.stringify({ serverUrl: String(fixture.url), runs, cases }));
-    const probe = path.resolve("../autobyteus-web/tests/e2e/runtime-error-transport-probe.mjs");
+    const probe = path.resolve("../autobyteus-web/tests/e2e/agent-runs/runtime-error-transport-probe.mjs");
     const child = spawn(process.execPath, [probe, "--manifest", manifest, "--output-dir", output], { stdio: ["ignore", "pipe", "pipe"] });
     let log = "";
     child.stdout.on("data", (data) => { log += String(data); }); child.stderr.on("data", (data) => { log += String(data); });

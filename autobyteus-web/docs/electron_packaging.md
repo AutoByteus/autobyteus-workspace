@@ -471,7 +471,7 @@ Every desktop build ships the AutoByteus product licence. `build/scripts/product
 - `PRODUCT_COPYRIGHT` is the electron-builder `copyright` value. It becomes the macOS About-panel line (`NSHumanReadableCopyright`) and the Windows `LegalCopyright` file property. Do not override the About panel in code.
 - The build preflight in `build/scripts/build.ts` fails if any of the three source files is missing.
 
-`tests/integration/product-license-packaging.integration.test.ts` covers this contract. The licensing model itself is defined in the root `LICENSING.md`. `scripts/check_licensing.py` guards it and runs as a gate in every release workflow.
+`tests/integration/build-release/product-license-packaging.integration.test.ts` covers this contract. The licensing model itself is defined in the root `LICENSING.md`. `scripts/check_licensing.py` guards it and runs as a gate in every release workflow.
 
 ### Platform Targets
 
@@ -602,7 +602,7 @@ the following together:
 4. the versioned notice filename, package/commit provenance, corresponding-source
    links, upstream license contents, and helper constants;
 5. generic web, Electron renderer, and packaged application notice outputs; and
-6. `tests/integration/novnc-package-contract.integration.test.ts`, focused VNC
+6. `tests/integration/computers/novnc-package-contract.integration.test.ts`, focused VNC
    lifecycle coverage, Nuxt generation, and a desktop package smoke build.
 
 Do not move to a future stable noVNC release merely because its version is newer.
@@ -1384,7 +1384,7 @@ Synthetic archive-timestamp hazards are not proof of an actual installed failure
 These destination/resource rules do not change runtime release assets, local
 model policy, the `transcribe` action's result shape or the extension's saved settings. See
 [Projects](projects.md#optional-local-voice-destination) for Project/Task authoring scope
-and the [composer voice lifetime regression](../tests/e2e/composer-voice-lifetime-probe.mjs)
+and the [composer voice lifetime regression](../tests/e2e/extensions/composer-voice-lifetime-probe.mjs)
 for repeatable renderer/native-browser coverage and its evidence limits.
 
 ## Related Documentation

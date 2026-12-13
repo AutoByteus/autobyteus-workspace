@@ -626,7 +626,7 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
   `runMemberTree.spec.ts`, `startModelDefaults.spec.ts`;
   `components/run-settings/__tests__/OrgLaunchPage.spec.ts`, `RunMembersLine.spec.ts`
 - Browser probe: `pnpm test:e2e:run-settings-live`
-  (`tests/e2e/run-settings-live-probe.mjs`): Agent/Team/Org Run and **+**,
+  (`tests/e2e/run-settings/run-settings-live-probe.mjs`): Agent/Team/Org Run and **+**,
   member overrides, Fast mode, first-send `@`, saved-run stop/Cancel/Save with
   server readback, start-surface tools and control geometry. It runs in an owned
   temp data root and needs Chrome, logged-in `claude` and `codex` CLIs and a
@@ -635,11 +635,11 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
 - `components/chat/__tests__/composer/ChatComposer.spec.ts`, `chatComposerMenus.spec.ts`
 - `components/chat/__tests__/run-settings/ChatThinkingControl.spec.ts`, `chatThinkingMenu.spec.ts`,
   `ChatWorkspaceMenu.spec.ts`; `utils/__tests__/run-settings/llmThinkingConfigAdapter.spec.ts`
-- Browser probe: `pnpm test:e2e:chat-composer-polish` (`tests/e2e/chat-composer-polish-probe.mjs`)
+- Browser probe: `pnpm test:e2e:chat-composer-polish` (`tests/e2e/composer/chat-composer-polish-probe.mjs`)
 - `composables/popover/__tests__/useAnchoredPopover.spec.ts`;
   `components/chat/__tests__/composer/ChatMessageInput.spec.ts`, `ChatModelMenu.spec.ts`
 - Browser probe: `pnpm test:e2e:chat-composer-menus-open-upward`
-  (`tests/e2e/chat-composer-menus-open-upward-probe.mjs`). It needs Chrome, a
+  (`tests/e2e/composer/chat-composer-menus-open-upward-probe.mjs`). It needs Chrome, a
   logged-in `claude` CLI and a prior `pnpm -C autobyteus-server-ts build`.
 - `composables/chat/__tests__/run-settings/useChatModelCatalog.spec.ts`,
   `useChatModelCatalog.refresh.spec.ts`; model-list refresh:
@@ -650,7 +650,7 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
   `services/runConfigEditing/__tests__/existingRunModelOptionsState.spec.ts`,
   `stores/__tests__/run-settings/existingRunModelOptionsActions.spec.ts`,
   `stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts`
-- Browser probe: `node tests/e2e/model-list-journeys-probe.mjs --output-dir <fresh dir>`
+- Browser probe: `node tests/e2e/llm-providers/model-list-journeys-probe.mjs --output-dir <fresh dir>`
   (the Claude CLI changes while the app runs: new-run picker, a stopped Team
   member's settings, the saved run's locked menu, discovered-provider refresh, a
   failing CLI at refresh and at first open). `--cli scripted` (default) needs no
@@ -671,13 +671,13 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
   `components/agentInput/__tests__/CollaboratorAddFailureNotice.spec.ts`,
   `utils/collaboration/__tests__/memberDisplayName.spec.ts`
 - Browser probe: `pnpm test:e2e:cross-scope-agent-mentions`
-  (`tests/e2e/cross-scope-agent-mentions-live-probe.mjs`): `@` in standalone,
+  (`tests/e2e/collaboration/cross-scope-agent-mentions-live-probe.mjs`): `@` in standalone,
   Team and Org runs, briefing with `send_message_to`, "From <Sender>:" live and
   on replay, the add-failure notice and the Agent-root lifecycle. It runs in an
   owned temp data root on a real runtime. It needs Chrome, a logged-in runtime
   CLI and a prior `pnpm -C autobyteus-server-ts build`; case F01 needs LM Studio.
 - Browser probe: `pnpm test:e2e:composer-mention-discoverability`
-  (`tests/e2e/composer-mention-discoverability-probe.mjs`): native selection,
+  (`tests/e2e/composer/composer-mention-discoverability-probe.mjs`): native selection,
   editing/undo/paste, keyboard menus, completed upload-client retention,
   rejection/acceptance, context switching, wrapping/scroll/resize, English/zh-CN
   and forced colors. It needs installed dependencies, Nuxt preparation, built

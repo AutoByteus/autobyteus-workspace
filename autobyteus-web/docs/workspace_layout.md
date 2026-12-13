@@ -202,8 +202,8 @@ Durable unit/component coverage for this policy lives near the relevant sources:
 - `components/tabs/__tests__/TabList.spec.ts`
 - `layouts/__tests__/default-drawer.spec.ts`
 - `composables/__tests__/web-shell/useAccessibleDrawer.spec.ts`
-- `tests/e2e/workspace-responsive-probe.mjs`
-- `tests/e2e/workspaces-sidebar-dock-probe.mjs`
+- `tests/e2e/workspaces/workspace-responsive-probe.mjs`
+- `tests/e2e/workspaces/workspaces-sidebar-dock-probe.mjs`
 - `components/layout/LeftSidebarStrip.vue`
 - `components/layout/RightSidebarStrip.vue`
 - `layouts/__tests__/default.spec.ts`
