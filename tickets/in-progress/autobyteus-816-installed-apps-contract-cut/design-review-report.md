@@ -2,93 +2,114 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-004 status line; requirements unchanged since SR-003; DEC-006 decided: beta under the founder's delegation; DEC-001 stays the founder's)
-- Upstream Investigation Notes: `investigation-notes.md` (E-1..E-15)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001..SR-004)
-- Reviewed Design Spec: `design-spec.md` (**SR-004**, commits `157bc2c813` and `ed0e7c4140`; handoff at `d2a7848866`), section "Design Impact Response (IR-001 DI-001)"
-- Supplemental Task Artifacts Reviewed:
-  - `handoff-architecture-review-sr004.md`;
-  - `implementation-revision-record.md` (IR-001, DI-001);
-  - `evidence/implementation/IMP-11-identity.log`;
-  - `follow-ups.md` (FU-001..FU-003).
-- Relevant Solution Revision IDs: SR-001, SR-002, SR-003, SR-004
+- Upstream Requirements Doc: `requirements-doc.md` at SR-007b, commit `d0c2d7e29b` (UC-014, REQ-013..REQ-015, AC-014..AC-016, DEC-011; SR-007b rewords UC-005, REQ-004, REQ-013, REQ-015, AC-006, AC-014, AC-016 and the UI desktop row)
+- Upstream Investigation Notes: `investigation-notes.md` (E-1..E-19; E-16..E-19 new)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001..SR-007a)
+- Reviewed Design Spec: `design-spec.md`
+  - SR-007 at `84070ec84b` (handoff `5c1e0f9ede`): "SR-007: Version Numbers And Reinstall", Words.
+  - SR-007a at `cc2c70f32d`: the Words table rewritten short, at the founder's request.
+  - **SR-007b** at `e962e15f05` / `d0c2d7e29b`: replaces SR-007a. Only the necessary words; the Words table is declared the single authority for texts.
+  - SR-005 and SR-006 (Small / Low deltas, routed direct) were read for context.
+- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr007.md`; `follow-ups.md` (FU-004)
+- Relevant Solution Revision IDs: SR-005, SR-006, SR-007, SR-007a, SR-007b
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: the implementation engineer's design impact DI-001 (IR-001), answered by the Solution Designer as SR-004
-- Prior Review Round Reviewed: 2 (ARCH-REV-002, Pass, with L-3)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis:
-  - I diffed the design documents `54818c0d4a..d2a7848866`.
-  - Code checked at base `fea66302fa`:
-    - `buildLocalApplicationPackageId` (`application-package-root-summary.ts:61-62`, `application-local:` + the encoded absolute path);
-    - `Application.packageId` and `id` returned by `listApplications`, which has no owner check (`api/graphql/types/application.ts:26-34, 58-63`);
-    - the IMP-11 reproduction (the same `packageId` for owner and phone; `detail` null for the phone).
-  - The implementation code on the branch was not reviewed here; that is code review.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: SR-007 (DEC-011: version numbers, Reinstall); SR-007a, then SR-007b, joined the same round.
+- Prior Review Round Reviewed: 3 (ARCH-REV-003, Pass, nothing open)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis (code on the branch, read at the cited lines):
+  - `application-listing-service.ts` (whole file: `view`, `update`, `requireRunnableEntry`, `itemOfEntry`);
+  - `application-package-command-service.ts:130-260` (`updateListedPackage`, `installListed`, `installStaged`, `withBusy`);
+  - `application-catalog-transition-service.ts:42-46, 78, 119, 156-178` and `application-catalog-transition-plan.ts`;
+  - `file-application-bundle-provider.ts:146-153, 189-200` (diagnostic id; the folder name must equal the manifest id);
+  - web `appUpdateStore.ts` and `windowNodeContextStore.ts:55` (`isEmbeddedWindow`).
 
 ## Routing Classification Review
 
-- `Medium` / `High`, unchanged. Review is justified.
-- Approval: SR-004 changes wording only; requirements approval is unchanged. Not `Pending`.
+- `Medium` / `High`: a new owner mutation over the update path that keeps the founder's data. Review is justified.
+- SR-007a and SR-007b are words-only amendments and join the same round.
 
-## Prior Findings Rechecked First
+## The Solution Designer's Two Questions
 
-| ID | Round-2 state | SR-004 | Status |
-| --- | --- | --- | --- |
-| L-3 | "No Remove" for a record-less folder contradicted `removable` | The Words row and the Design Walk row say Remove follows `removable`, which the registry entry sets for this folder | **Resolved** |
-| AR-001..AR-003, L-1, L-2 | Resolved in round 2 | Unchanged | Resolved |
+### 1. Is the update transition safe when the old copy is INVALID?
 
-## DI-001 — Folder paths in identifiers for non-owners
+**Yes, for the supported trigger.** Traced:
+- An INVALID diagnostic's `applicationId` is `buildCanonicalApplicationId(packageId, <folder name>)` (`file-application-bundle-provider.ts:146-153`).
+- A valid application must have `manifest.id === <folder name>` (`:197`).
+- Reinstall keeps the package id (`updateListedPackage` → `installListed("update", …, packageId, existing)`). The listed package has the same folder, so the reinstalled valid app has the **same** canonical id as the old invalid one.
+- The transition puts the package's invalid ids into `oldInvalidApplicationIds` (`application-catalog-transition-service.ts:78, 119`). The plan's `goneApplicationIds` excludes ids present in the candidate (`application-catalog-transition-plan.ts`), so the app is not gone. Its secrets and link trust stay (`:156-178`). This is the same mechanism MADE_FOR_OLDER → Update already relies on (E-9).
+- The new package is validated before the swap (`installStaged` → `validatePackageRoot`). A rollback restores the files and the record. `withBusy` stops Reinstall and Update from running together.
+- Not reachable, so not a finding: a broken copy whose app folder was renamed by hand inside the managed install root would make the old id "gone". Only manual tampering with a folder AutoByteus manages gets there.
+- AC-016 proves the supported case on a node. That is the right proof.
 
-- **The problem was in my own round-2 verdict.** ARCH-REV-002's Data Contract B said "No folder path reaches a non-owner". That was wrong. I checked only the `source`, `listingId` and `fileName` fields. A `LOCAL_PATH` package's id is `application-local:<encoded absolute path>`, and the canonical application id is built from it. IMP-11 shows the phone receives it. The implementation engineer was right to stop on the contradiction.
-- **The SR-004 decision holds.**
-  - `listApplications` has returned the same `packageId` and `id` to every caller since before this ticket (`application.ts:58-63`, no owner check). So refused apps carrying the same identifiers add no new kind of exposure; they extend an existing contract to more rows of the same kind.
-  - One identity per app is right (Principle 10). The card, Remove, the listing join and the store all key on it. A second, display-only ID for non-owners would split identity for one read.
-  - Making folder ids opaque to non-owners would be a new security posture for the whole identity contract. In review that is a requirement question, not a design correction, and it belongs outside this ticket. FU-003 records it with evidence; not urgent is a fair call, since the exposure is on the node's own clients and predates the ticket.
-  - `detail` stays owner-only, and the design now gives the right reason: it is free text (file names, parse errors).
-- Verdict: **Pass**. The corrected wording in Data Contract B ("Identifiers and non-owners") is accurate against the code.
+### 2. Should the resolver compose two services, or use a narrow port?
 
-## Phone "No Runnable Version" Cell
+**The resolver should compose them.**
+- Nothing in the domain asks the question. The API layer joins two reads for one response, which is a composition, not a dependency.
+- A port would need an asker in `application-bundles`, and there is none (Case 45: a port lives with its asker).
+- The API layer already imports both `application-bundles` and `application-packages/listing` (`application-listing.ts`). So no folder edge is new, and `application-bundles` does not import `listing`.
 
-- The cell is now "Update it in AutoByteus on your computer.". That matches AC-005 and REQ-005 ("where an update is the remedy").
-- The phone has no listing view (the listing is owner-only), so it cannot know whether a version is out. The desktop says that.
-- Pass.
+## SR-007 Architecture Verdict
 
-## Use Cases, Data Contract, Spines, Ownership, Dependencies, Interfaces, Files, Removal
+| Item | Verdict | Notes |
+| --- | --- | --- |
+| Contract B `availableVersion` | Pass | Public listing data, from the verified in-memory copy (`SignedList.current()`), with no network call on a phone read. The rule is "runs here and is higher" |
+| `availableVersionOf` ownership | Pass | It sits in the listing service, beside `itemOfEntry`. Suggestion: make `itemOfEntry`'s `updateAvailable` use the same helper, so the rule is in one place, as the design says |
+| `reinstall(listingId)` | Pass | It mirrors `update`: listing questions in the listing service; install state, busy and the transition in the command service. Refusals are named |
+| `reinstallListedApplication` | Pass | Owner-only, beside `updateListedApplication`, with the same return |
+| Web `reinstall` and card condition | Pass | Suggestion: the card compares the version strings, and the server uses `compareReleaseVersions`. Both strings come from the same listing entry (the record copies `entry.version`), so they agree in practice |
+| NEEDS_NEWER versions | Pass | "The desktop window of its own embedded node" exists as `windowNodeContextStore.isEmbeddedWindow`; implementation should use it. SR-007b makes it text only ("Update AutoByteus to {available}" / "Update AutoByteus"), with no link |
+| Dependencies | Pass | No new folder edge. Keep `check:module-cycles --ticket` current |
+| FU-004 (exact minimum) | Accepted | An app's own manifest cannot carry it without the same break (E-17) |
 
-Unchanged from ARCH-REV-002, all Pass:
-- UC-001..UC-013 confirmed.
-- The source and removability come from the registry snapshot entry.
-- `RemovableApplication`; "removed together" over both lists.
-- No new folder edge.
-- Nothing removed.
+## SR-007b Words Verdict
 
-SR-004 touches only the contract's comment and rationale, one Words cell, and the L-3 rows.
+`Fail` (AR-004, narrowed).
+- The Words table (SR-007b) is complete and clear. It also settles the two decisions I would have raised against SR-007a:
+  - the reason ("made for an older AutoByteus") is in Details, owner only;
+  - NEEDS_NEWER is text only, and "You have {current}" is dropped.
+- Declaring the Words table the single authority for texts is the right structure.
+- But the approved requirements and ACs still state the replaced texts in many places, and in two places they state replaced behavior. Implementation and API/E2E test against those ACs.
 
-## Release Plan Verdict
+## Findings
 
-Pass, unchanged. FU-002 (`tar` 7.5.22 high advisories in the server and devkit) is correctly a separate, urgent follow-up. This ticket does not change the extraction path, and the upgrade needs its own tests and an SDK release.
+### AR-004 — The requirements and ACs still state words and behavior that SR-007b replaced (Medium; category 1; Requirement Gap)
 
-## Design Walk Verdict
+- Protects: UC-001..UC-004, UC-011, UC-013; REQ-002, REQ-003, REQ-005, REQ-014, REQ-015; AC-001, AC-004, AC-005, AC-007, AC-015.
+- **Behavior contradictions** (not only wording):
+  1. **REQ-002 (Must)**, UC-001, AC-001 and the persona row (line 38) require the reason in plain words on the marked app. REQ-002's scope includes UC-003, the phone. SR-007b puts the reason in Details, owner only, so the phone and non-owner windows show no reason. Reword REQ-002 to the decided behavior: the reason in Details, for the owner.
+  2. **REQ-014 and AC-015** still require "You have {current}.", which SR-007b drops. AC-015 is a test criterion that would now fail against the design.
+- **Quoted texts that are superseded** (requirements-doc at `d0c2d7e29b`):
+  - "Needs an update" in lines 25 and 30, UC-001..UC-004, UC-011, UC-013, REQ-002, AC-001, AC-004 and AC-005;
+  - "A newer version is not out yet" in UC-002, REQ-003 and AC-004;
+  - "Update it in AutoByteus on your computer" in UC-003, REQ-005, AC-005 and the UI phone row;
+  - "Install a newer version of its file" in UC-004;
+  - "The node's owner can update it." in UC-013 and AC-007;
+  - REQ-015's "Install its file again." and "Fix its folder. See why below." vs the table's "Reinstall its file" and "Fix its folder".
+- **In the design spec:**
+  - the basis line still says requirements "at SR-003";
+  - the Paths row UC-013 (line 83) and the Review Response row (line 201) still say "The node's owner can update it.";
+  - the beta notes (Release Plan, line 163) say "marked Needs an update";
+  - the Visual State section's "The reason line ('Needs an update…')" (line 240).
+- Proportionate fix: replace the quoted texts in UC, REQ and AC rows with the Words-table state they refer to (for example "the 'update available' label and button of the Words table"), so one place holds the words. Reword REQ-002 and REQ-014 / AC-015 to the decided behavior.
+- Why Medium: AC-015 and REQ-002 contradict the design on behavior, and AC-001, AC-004, AC-005 and AC-007 assert texts the table replaced. A sentence in the revision record saying the table supersedes them does not change the ACs themselves.
+- Classification: `Requirement Gap`. The fix is in the requirements, within the founder's direction, so the Solution Designer can approve it. No architecture change is needed.
 
-`Pass`. My walks:
-- **Non-owner phone over a refused folder app.** Row with the label and the computer remedy; `packageId` / `applicationId` are as for a runnable folder app; `detail` is null. This is consistent with the stated contract.
-- **Owner, record-less folder.** Folder remedy and Remove… (`removable` true) → `removeApplicationPackage` drops the root from the setting.
-- **Phone, listing with no runnable version.** The computer remedy line.
+## Use Cases And Behavior Basis
 
-## Material Premise Validation
-
-None needed: no new finding rests on an assumed scenario. DI-001's trigger is reproduced (IMP-11).
-
-## Review Decision
-
-**`Pass`.** No open findings.
+| UC ID | Review Status | Notes |
+| --- | --- | --- |
+| UC-001..UC-004, UC-011, UC-013 | Needs Correction | AR-004 (stale texts; REQ-002's reason) |
+| UC-005 | Needs Correction | AR-004 (REQ-014 / AC-015 "You have {current}") |
+| UC-014 (Reinstall) | Confirmed | Transition traced above |
+| UC-002, UC-004, UC-006..UC-012 | Confirmed | Unchanged |
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 10 | — |
+| 1 | Use Cases And Behavior Basis | 8 | AR-004 |
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
@@ -100,19 +121,18 @@ None needed: no new finding rests on an assumed scenario. DI-001's trigger is re
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: 10 / 10. No known finding is open; this does not mean nothing could be missing.
+Overall: 9.8 / 10. Category 1 is below the 9.5 bar.
 
 ## Residual Risks And Suggestions (not findings)
 
-1. FU-003: folder paths in ids for non-owners. This is an existing contract, and the decision belongs to the founder or a later ticket.
-2. FU-002: the `tar` upgrade, urgent, separate.
-3. Version-first parsing is left to DEC-001; FU-001 (a package yielding nothing) is accepted.
-4. Implementation resumes from IR-001. Recheck both identities and owner operations, as its record says, and run `check:module-cycles --ticket` (IMP-04 exists; keep it current).
+1. Use `windowNodeContextStore.isEmbeddedWindow` for "its own embedded node".
+2. Derive `itemOfEntry.updateAvailable` from `availableVersionOf`.
+3. A hand-renamed app folder inside a managed install would be "gone" on Reinstall. This is not product-supported.
+4. FU-001..FU-004 stand as recorded.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Material-Premise Gate: `Pass`
-- Score: overall 10; all categories 10.
-- Low findings: none open. L-3 is resolved.
-- Correction of record: ARCH-REV-002's "no folder path reaches a non-owner" is withdrawn. The design's SR-004 wording is the authority.
+- Review Decision: **`Fail`**, `Requirement Gap`.
+- SR-007's architecture (Reinstall, `availableVersion`, the composition) passes. SR-007b's Words table passes.
+- AR-004 concerns only the requirements and ACs that still state replaced words, plus two replaced behaviors: REQ-002's visible reason, and REQ-014 / AC-015's "You have {current}".
+- Score: overall 9.8. Category 1 = 8 (AR-004); all others 10.

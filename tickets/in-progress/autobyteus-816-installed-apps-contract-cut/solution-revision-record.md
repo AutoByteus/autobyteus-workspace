@@ -99,3 +99,9 @@
 ### SR-007b: Only the necessary words (2026-12-13)
 
 - The founder: "please make texts concise, only keep neccessary words". Labels: "Update needed", "Needs newer AutoByteus", "Broken". Buttons: "Update to {version}", "Reinstall". Phone line 2: "Update / Reinstall on your computer". "You have {current}" is dropped, and the reason moves into Details. Words only. The design-spec Words table is the authority; earlier quoted texts in the requirements doc are superseded by it.
+
+### SR-007c: ARCH-REV-004 AR-004 (requirement gap) fixed (2026-12-13)
+
+- Requirements: UC, REQ and AC rows refer to Words-table states instead of quoting texts. REQ-002 now has the reason in Details, owner only. REQ-014 and AC-015 drop "You have {current}". The persona row, the goal, line 30, UC-011 and the UI section are aligned.
+- Design: the basis line is at SR-007c; Paths UC-013, the Review Response, the beta notes, the Visual State label line and the DI-001 phone row are aligned.
+- No architecture change. The suggestions are taken into guidance: use `windowNodeContextStore.isEmbeddedWindow` for "its own embedded node", and derive `itemOfEntry.updateAvailable` from `availableVersionOf`.

@@ -69,3 +69,33 @@ Canonical report: `design-review-report.md` (this folder).
   - `detail` stays owner-only, for the right reason.
 - Phone "no runnable version" cell: matches AC-005. Pass.
 - New findings: none.
+
+## ARCH-REV-004
+
+- Date: 2026-12-13
+- Round: 4
+- Trigger: SR-007 (DEC-011: `availableVersion`, Reinstall, NEEDS_NEWER versions; handoff `5c1e0f9ede`) and the words-only amendment SR-007a (`cc2c70f32d`), reviewed together.
+- Prior decision: Pass (ARCH-REV-003).
+- Decision: **`Fail`**, `Requirement Gap`.
+- Score: overall 9.8. Category 1 = 8 (AR-004); all others 10.
+- The Solution Designer's questions:
+  - Reinstall over an INVALID copy is safe: the diagnostic id is the canonical id of the same folder, which a valid manifest must match, so the app is not gone and its secrets stay.
+  - Resolver composition: right; no port is needed, and there is no new edge.
+- New finding AR-004 (Medium, category 1): SR-007a's words contradict the approved requirements and ACs:
+  - REQ-002, UC-001, AC-001: the reason in plain words now moves to Details; where and for whom is undecided;
+  - REQ-005, UC-003, AC-005 and the UI section: the phone words;
+  - UC-005, REQ-004, AC-006: "Its files have a problem";
+  - REQ-015 folder words;
+  - UC-013, AC-007 and the design's Paths row vs "Only the node's owner can fix this.";
+  - the design basis line "at SR-003".
+  - Also open: whether NEEDS_NEWER's "button-styled link or text" is a link, and its target.
+- Suggestions:
+  - `isEmbeddedWindow`;
+  - `itemOfEntry` should use `availableVersionOf`;
+  - the card's version equality vs `compareReleaseVersions`.
+- Same round, SR-007b (`e962e15f05`, `d0c2d7e29b`) replaces SR-007a. The Words table is now the single authority, and it settles both open decisions: the reason is in Details, owner only; NEEDS_NEWER is text only, with no "You have". AR-004 stays open, narrowed:
+  - REQ-002 (Must, reason in plain words, phone in scope) and REQ-014 / AC-015 ("You have {current}") contradict the decided behavior;
+  - AC-001, AC-004, AC-005, AC-007, UC-001..UC-004, UC-011, UC-013, REQ-003, REQ-005 and REQ-015 still quote replaced texts;
+  - in the design: the basis line, the Paths and Review Response rows for UC-013, the beta notes and the Visual State reason line.
+  - Fix: reference the Words-table states instead of quoting them; reword REQ-002 and REQ-014 / AC-015.
+- Final for round 4: **Fail**, `Requirement Gap`, overall 9.8, category 1 = 8 (AR-004).

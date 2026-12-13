@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
-- Requirements: `requirements-doc.md` at SR-003, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
+- Current solution revision ID: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Requirements: `requirements-doc.md` at SR-007c, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
   - AutoByteus DESIGN.md and `docs/design-cases.md` (Case 45: a port lives with its asker);
@@ -80,7 +80,7 @@ extend type Query { listUnavailableApplications: [UnavailableApplication!]! }
 | UC-001/002/004/005 | Page opens → `applicationStore.fetchApplications` (one query: `listApplications` + `listUnavailableApplications`) → Installed renders catalog cards and `ApplicationUnavailableCard`s together, by name. The card's remedy comes from `refusal`, `source` and the owner-only listing item with `installedPackageId === packageId` (already fetched by the page): `updateAvailable` → **Update to <version>** → the page's existing update action → `updateListedApplication` → `updateListedPackage` (same package id) → catalog refresh → the app is now a normal card |
 | UC-003 | Phone screen → same store fetch → runnable rows, then `MobileUnavailableApplicationRow`s (not buttons). The empty state shows only when both lists are empty |
 | UC-006 | Card ⋯ → Remove… (owner window, `removable`) → `askRemove(target: RemovableApplication, pkg, listingItem)` where `RemovableApplication = { id: string; name: string; packageId: string }` (both `ApplicationCatalogEntry` and `UnavailableApplication` satisfy it). "Removed together" = names of catalog apps **and** unavailable apps with the same `packageId` (AR-003); the kind stays from the package item (`pkg.sourceKind`), with `folderMany` counted over both lists |
-| UC-013 | Non-owner window: no listing view, so the card shows its label and "The node's owner can update it."; no Update, no Remove, `detail` null (AR-002) |
+| UC-013 | Non-owner window: no listing view, so the card shows its label and the Words-table non-owner text; no Update, no Remove, `detail` null (AR-002) |
 | UC-007/008 | No code change: `updateListedPackage` over the refused package; the transition keeps the invalid app's secrets (E-9), and Lead Radar's own migration runs at its first start |
 | UC-009/010 | Proofline 0.3.0 package → install from file or listing → Update from the 0.2.2 listing record keeps the package id, so the configuration and vault secrets stay |
 | UC-011 | Release notes of the next beta (delivery) |
@@ -160,7 +160,7 @@ Nothing is removed. The page watcher (`index.vue` ~206-211) that refetches when 
 ## Release Plan (DEC-006, SR-002)
 
 The releases are part of this ticket. Each follows its repository's RELEASE.md and checks, then:
-1. **AutoByteus beta** `v1.5.16-beta.N` (the next free after beta.9) from `personal` after the merge. The notes (REQ-011) say: "Apps made for an earlier AutoByteus now stay in your Applications list, marked Needs an update. Click Update when a newer version is listed (Lead Radar 1.2.0 is). Your app's data, settings and keys are kept." The SDK is not republished (no SDK source change), so the compatibility table is unchanged.
+1. **AutoByteus beta** `v1.5.16-beta.N` (the next free after beta.9) from `personal` after the merge. The notes (REQ-011) say: "Apps made for an earlier AutoByteus now stay in your Applications list, marked "Update needed". Click Update when a newer version is listed (Lead Radar 1.2.0 is). Your app's data, settings and keys are kept." The SDK is not republished (no SDK source change), so the compatibility table is unchanged.
 2. **Proofline 0.3.0**: `package.json` version committed on `main`, tag `v0.3.0`, `release.yml` builds `proofline-0.3.0.tar.gz` and `.sha256` on Linux (no AppleDouble). Verify the members are only `./applications/proofline/…` and `./README.md`.
 3. **Listing** (after it is out, delivery adds one line to the beta's release notes: "Proofline 0.3.0 is now listed."): a PR on `AutoByteus/autobyteus-applications` sets `autobyteus/proofline` to 0.3.0, `packageUrl`, `sha256` and `requires` frontend 7. After it is merged, the maintainers' "Release the listing" signs it. Verify the signature and a fresh install plus a 0.2.2 → 0.3.0 update on an isolated node of the new beta (AC-013).
 4. Order: the beta first, so the card exists when the listing offers 0.3.0. A node still on beta.9 sees Proofline 0.3.0 as an installable listing entry but its refused 0.2.2 has no card there. The founder's Lead Radar can also use the proven manual path (AC-003) on beta.9.
@@ -170,7 +170,7 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 | Use case | Result | Note |
 | --- | --- | --- |
 | UC-001 founder's Lead Radar | Pass | Card from B, Update from the listing view, same package id, data kept (E-8, E-10) |
-| UC-002 Proofline before 0.3.0 is listed | Pass | `updateAvailable` false and `needsNewerAutoByteus` true on the 0.2.2 entry → "A newer version is not out yet" |
+| UC-002 Proofline before 0.3.0 is listed | Pass | `updateAvailable` false and `needsNewerAutoByteus` true on the 0.2.2 entry → Words-table state "MADE_FOR_OLDER, listing, no runnable version" |
 | UC-003 phone | Pass | Non-owner read, `detail` null, rows shown |
 | UC-004 file install | Pass | source FILE → file remedy; no listing join |
 | UC-005 damaged package | Pass | INVALID; owner sees the message |
@@ -198,7 +198,7 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 | Finding | Answer | Where |
 | --- | --- | --- |
 | AR-001 source from record presence | Source, listing id, file name and removability come from the registry snapshot entry (`mapPackageRecordEntry` decides them); the version from the LISTING record; the existing `ApplicationPackageSourceKind` enum is reused; Words rows for BUILT_IN and a folder without a record | Data Contract B; server spine; Ownership; Words |
-| AR-002 non-owner window | UC-013: label + "The node's owner can update it."; no Update, no Remove, no detail | Paths; Words; requirements UC-013, AC-007 |
+| AR-002 non-owner window | UC-013: label + the Words-table non-owner text; no Update, no Remove, no detail | Paths; Words; requirements UC-013, AC-007 |
 | AR-003 Remove over refused apps | Input `RemovableApplication = { id, name, packageId }`; "removed together" counts catalog and unavailable apps of the package; `folderMany` over both | Paths UC-006; requirements REQ-006, AC-007 |
 | L-1 | Status, REQ-010, AC-010 and the basis line now agree with DEC-006 / REQ-012 / AC-013 | requirements; design basis |
 | L-2 | The beta notes no longer claim Proofline 0.3.0; delivery adds the line after the listing step | Release Plan |
@@ -237,7 +237,7 @@ Desktop `ApplicationUnavailableCard.vue`:
 - **Card surface:** `bg-slate-50` (light grey) instead of `bg-white`, with the same border and no shadow (`shadow-none`), so it sits back from the runnable white cards.
 - **Icon tile:** greyed, with `grayscale opacity-60`, as the phone row's icon already is.
 - **Name:** `text-slate-500` instead of `text-slate-900`. **Version:** `text-slate-400` is too faint on slate-50, so it stays `text-slate-500`.
-- **The reason line** ("Needs an update…", amber icon and text) is unchanged: it must stay readable.
+- **The label line** (the Words-table label, amber icon and text) keeps full colour: it must stay readable.
 - **Update to {version}:** unchanged, full `bg-blue-600`. It is the only coloured control on the card. Its pending state ("Updating…") is unchanged.
 - The text remedy (no version out, folder, file, built-in, non-owner), the error box, Details and the ⋯ Remove menu are unchanged.
 - **Never put opacity on the whole card.** It would dim the Update button and the reason with it, and drop text below 4.5:1 contrast.
@@ -254,7 +254,7 @@ Classification of this delta: Small / Low (styling of two components, no contrac
 | --- | --- |
 | Non-owner refused folder rows carry the folder path in `packageId` and `applicationId` | Kept, by decision: the same identifiers as `listApplications` gives runnable apps today, under the same access. No second ID scheme. The earlier wording is withdrawn (Data Contract B, "Identifiers and non-owners"). The existing exposure is FU-003 |
 | ARCH-REV-002 L-3: Remove for a folder without a record | Remove follows `removable` everywhere. The registry entry marks this folder removable, so the card offers Remove…; the Words row and the Design Walk row are corrected |
-| Phone "no runnable version" cell vs AC-005 | The phone always says "Update it in AutoByteus on your computer." for MADE_FOR_OLDER, as AC-005 states and as implemented. The Words table is corrected |
+| Phone "no runnable version" cell vs AC-005 | Superseded by SR-007b: the phone lines are the Words table's |
 
 ## Guidance For Implementation
 
