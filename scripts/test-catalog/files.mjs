@@ -8,14 +8,15 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { layerOf, listTestFiles, packageJsonIn, parseCatalog, repositoryRoot, resolve, statIn } from './catalog.mjs';
+import { layerOf, listTestFiles, parseCatalog, repositoryRoot, resolve, runnersIn, statIn } from './catalog.mjs';
 
 export function main(argv, { cwd, stdout, stderr }) {
-  let root; let text; let files;
+  let root; let text; let files; let runners;
   try {
     root = repositoryRoot(cwd);
     text = readFileSync(join(root, 'TEST-CATALOG.md'), 'utf8');
     files = listTestFiles(root);
+    runners = runnersIn(root, files);
   } catch (error) {
     stderr.write(`test-catalog:files: cannot read its inputs: ${error.message}\n`);
     return 2;
@@ -33,12 +34,11 @@ export function main(argv, { cwd, stdout, stderr }) {
   if (unknown.length) { stderr.write(`test-catalog:files: unknown group id(s): ${unknown.join(', ')}\n`); return 1; }
   const { lineOf, problems } = resolve(catalog.lines, files, statIn(root));
   if (problems.length) stderr.write(`test-catalog:files: warning: the catalog check finds ${problems.length} problem(s); run pnpm check:test-catalog\n`);
-  const hasPackageJson = packageJsonIn(root);
   for (const id of ids) {
     const mine = files.filter((f) => lineOf.get(f)?.group === id);
     const byLayer = new Map();
     for (const f of mine) {
-      const key = layerOf(f, hasPackageJson);
+      const key = layerOf(f, runners);
       byLayer.set(key, [...(byLayer.get(key) ?? []), f]);
     }
     stdout.write(`## ${id}: ${known.get(id).title} (${mine.length} files)\n`);

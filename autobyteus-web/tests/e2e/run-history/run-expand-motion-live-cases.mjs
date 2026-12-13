@@ -15,6 +15,7 @@
 //           (Runs → Workspaces → Runs) and unfolded, the same rows show, the unfold reads nothing
 //           (`GetAgentRunCollaboration`), and a delegated row clicked in the list is selected. Whether the fold survived
 //           the view switch is recorded (it resets today: the disclosure state belongs to the Runs view's instance).
+// test-catalog-run: --cases RXM-001,RXM-002,RXM-003
 
 export const RXM_CASES = ['RXM-001', 'RXM-002', 'RXM-003']
 const FRAMES = 4

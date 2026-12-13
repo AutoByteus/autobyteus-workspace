@@ -9,6 +9,7 @@
 //       delete waits for the runs it delegated), the Projects view lists the Project's Agent run as the server does and never
 //       the Org (no Org run carries a Project), and each Task's line on the Projects page still opens its worker.
 // Every part runs, and the case fails with each part that failed. `h` is the probe's helpers.
+// test-catalog-run: --cases SDV-08
 import { randomUUID } from 'node:crypto';
 
 export const orgLookupsCase = (h) => async () => {

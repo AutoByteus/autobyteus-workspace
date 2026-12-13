@@ -6,6 +6,7 @@
 //   - PMU-024 drops the page's `/ws/projects` connection for a while (a lost network) to prove the reconnect re-read;
 //   - PMU-024 holds the run's collaboration-stream frames that close a Task's rows (the tree change removing them, SR-084), so the still-shown summary is
 //     clicked after the Task closed (the "closed just before the click" edge, DEC-006 / VIS-010).
+// test-catalog-run: --cases PMU-020,PMU-021,PMU-022,PMU-023,PMU-024,PMU-025
 import { randomUUID } from 'node:crypto';
 
 const INDIGO_700 = 'rgb(67, 56, 202)';

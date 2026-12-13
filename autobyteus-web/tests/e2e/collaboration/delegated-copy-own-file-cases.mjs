@@ -21,6 +21,7 @@
 //           which resumes its own conversation on that model. (Antigravity locks auto-approve on, and the Grok replay
 //           offers one model, hence the two Teams.)
 // Run alone: pnpm -C autobyteus-web test:e2e:delegated-copy-own-file --output-dir <fresh dir>
+// test-catalog-run: --cases DCR-001,DCR-002,DCR-003
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'

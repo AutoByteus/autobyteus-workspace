@@ -21,6 +21,7 @@
 //   WVC-004 (DS-002; design Risks: the phone and the desktop share runHistoryStore) The desktop in the Runs view reads with
 //           null; the paired phone (/mobile, Phone Access) reads the complete history too (null, autobyteus-277 DS-001),
 //           and the desktop's window stays null after the phone's reads.
+// test-catalog-run: --cases WVC-001,WVC-002,WVC-003,WVC-004
 import fs from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'

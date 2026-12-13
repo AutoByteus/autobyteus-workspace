@@ -29,6 +29,7 @@
 //             - the existing run's and the Team member's composers show no "Improve skills";
 //             - both runs resume on their own conversations.
 // Run alone: pnpm -C autobyteus-web test:e2e:skill-improvement-removal --output-dir <fresh dir>
+// test-catalog-run: --cases SIR-001,SIR-002
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'

@@ -1,5 +1,6 @@
 // End-to-end tests of `check:test-catalog` and `test-catalog:files` (autobyteus-823) on temporary git repositories: exit
-// codes 0, 1 and 2, their output, an untracked test file, and an unknown group id.
+// codes 0, 1 and 2, their output, an untracked test file, a deleted one, the browser case-module refusals, the run line,
+// and an unknown group id.
 // Run: node --test scripts/test-catalog/*.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -42,8 +43,8 @@ function fixture(t) {
   write('TEST-CATALOG.md', CATALOG);
   write('autobyteus-server-ts/tests/alpha/a.test.ts');
   write('autobyteus-server-ts/tests/alpha/e2e-like/b.integration.test.ts');
-  write('autobyteus-web/tests/e2e/alpha/alpha-probe.mjs');
-  write('autobyteus-web/tests/e2e/alpha/alpha-cases.mjs');
+  write('autobyteus-web/tests/e2e/alpha/alpha-probe.mjs', "import { run } from './alpha-cases.mjs';\n");
+  write('autobyteus-web/tests/e2e/alpha/alpha-cases.mjs', '// Alpha cases.\n// test-catalog-run: --cases ALP-1,ALP-2\nexport const run = 1;\n');
   write('pkg/package.json', '{}');
   write('pkg/tests/c.test.ts');
   execFileSync('git', ['-C', dir, 'add', '.']);
@@ -74,6 +75,43 @@ test('check: exit 1 names an untracked test file outside every line, and a line 
     'check:test-catalog: 2 problem(s)',
     '',
   ].join('\n'));
+});
+
+test('check: a test file deleted from disk but not from the index is not counted (a plain rm)', (t) => {
+  const { dir } = fixture(t);
+  rmSync(join(dir, 'pkg/tests/c.test.ts'));
+  const r = run('check.mjs', dir);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.equal(r.out, 'TEST-CATALOG.md:22: `pkg/tests/` covers no test file\ncheck:test-catalog: 1 problem(s)\n');
+});
+
+test('check: exit 1 names a case module that no probe imports', (t) => {
+  const { dir, write } = fixture(t);
+  write('autobyteus-web/tests/e2e/alpha/alpha-probe.mjs', '');
+  const r = run('check.mjs', dir);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.equal(r.out, 'case module `autobyteus-web/tests/e2e/alpha/alpha-cases.mjs` is imported by no probe; no command runs it\ncheck:test-catalog: 1 problem(s)\n');
+});
+
+test('check: exit 1 names a case module of another probe than the phone\'s with no run line or two; the phone\'s need none', (t) => {
+  const { dir, write } = fixture(t);
+  const refusal = 'case module `autobyteus-web/tests/e2e/alpha/alpha-cases.mjs` does not declare the arguments of '
+    + '`autobyteus-web/tests/e2e/alpha/alpha-probe.mjs` that run it; give it one line `// test-catalog-run: <arguments>` '
+    + '(`(none)` when `node autobyteus-web/tests/e2e/alpha/alpha-probe.mjs` runs it)\ncheck:test-catalog: 1 problem(s)\n';
+  write('autobyteus-web/tests/e2e/alpha/alpha-cases.mjs', 'export const run = 1;\n');
+  const none = run('check.mjs', dir);
+  assert.equal(none.code, 1, none.out + none.err);
+  assert.equal(none.out, refusal);
+  write('autobyteus-web/tests/e2e/alpha/alpha-cases.mjs', '// test-catalog-run: --cases ALP-1\n// test-catalog-run: --cases ALP-2\n');
+  const two = run('check.mjs', dir);
+  assert.equal(two.code, 1, two.out + two.err);
+  assert.equal(two.out, refusal);
+  write('TEST-CATALOG.md', CATALOG.replace('  - `autobyteus-web/tests/e2e/alpha/`', '  - `autobyteus-web/tests/e2e/alpha/`\n  - `autobyteus-web/tests/e2e/phone/`'));
+  write('autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs', "import { x } from '../alpha/alpha-cases.mjs';\n");
+  const phone = run('check.mjs', dir);
+  assert.equal(phone.code, 0, phone.out + phone.err);
+  const files = run('files.mjs', dir, 'alpha');
+  assert.match(files.out, /^web-phone-case \(1\)\n  autobyteus-web\/tests\/e2e\/alpha\/alpha-cases\.mjs$/m);
 });
 
 test('check: exit 1 on a catalog it cannot parse', (t) => {
@@ -110,10 +148,10 @@ test('files: each file of the named groups under its layer key, groups in the or
     '  autobyteus-server-ts/tests/alpha/e2e-like/b.integration.test.ts',
     'server-unit (1)',
     '  autobyteus-server-ts/tests/alpha/a.test.ts',
-    'web-phone-case (1)',
-    '  autobyteus-web/tests/e2e/alpha/alpha-cases.mjs',
     'web-probe (1)',
     '  autobyteus-web/tests/e2e/alpha/alpha-probe.mjs',
+    'web-probe-case:autobyteus-web/tests/e2e/alpha/alpha-probe.mjs --cases ALP-1,ALP-2 (1)',
+    '  autobyteus-web/tests/e2e/alpha/alpha-cases.mjs',
     '',
   ].join('\n'));
 });

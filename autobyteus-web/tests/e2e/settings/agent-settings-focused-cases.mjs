@@ -17,6 +17,7 @@
 //   AFS-003 (AC-004, AC-005) A stopped Team: edit one member and Save, the others unchanged; "Team settings": change the Team's
 //           model and Save: a follower's next message runs on it, the customized member's on its own.
 // Run alone: pnpm -C autobyteus-web test:e2e:agent-settings-focused --output-dir <fresh dir>
+// test-catalog-run: --cases AFS-001,AFS-002,AFS-003
 import { randomUUID } from 'node:crypto'
 
 export function registerAgentSettingsFocusedCases(h) {

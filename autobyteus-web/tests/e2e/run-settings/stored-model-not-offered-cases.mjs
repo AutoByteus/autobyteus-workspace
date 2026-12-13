@@ -13,6 +13,7 @@
 //          the start goes on as without the check (AGY itself needs its list to launch, so it may fail with its own
 //          discovery error, as before G-5); the times are recorded.
 // Alone: pnpm -C autobyteus-web test:e2e:delegated-launch-defaults --cases G5-001,G5-002,G5-003 --output-dir <fresh dir>
+// test-catalog-run: --cases G5-001,G5-002,G5-003
 
 export const registerStoredModelNotOfferedCases = (h) => {
   const { defineCase, assert, waitFor, delay, sel, settle, shot, gql, typeAndSend, conversationText, openSettings, backToConversation,

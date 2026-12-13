@@ -2,6 +2,7 @@
 // node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=all --output-dir=<fresh>
 // Filter: --settings=agent,team,org,copy,dirty,draft,crew. One device switches, the other holds Settings.
 // The two browsers never share credentials. Only the scripted provider and Codex process are fakes.
+// test-catalog-run: --settings=all
 import { ownerHeaders } from '../fixtures/probe-node-access.mjs';
 import { readRunTree } from '../fixtures/run-tree.mjs';
 

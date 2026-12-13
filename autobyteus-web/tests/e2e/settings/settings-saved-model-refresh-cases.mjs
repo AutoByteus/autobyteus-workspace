@@ -7,6 +7,7 @@
 // SSR-003 explicit network failures/read-only recovery. AGY has no model-specific settings: thinking/fast
 // are not attributed to AGY. SSR-004 exercises real Grok catalog/schema reasoning with the same scripted backend.
 // Fast mode remains covered by the mounted configurable-schema regression (not offered by these CLIs).
+// test-catalog-run: --cases SSR-001,SSR-002,SSR-003,SSR-004
 export function registerSavedRefreshCases(h) {
   const { defineCase, assert, waitFor, delay, sel, startManagerChat, callFromComposer, address,
     agentTree, objectsIn, pick, teamCopies, membersOf, openSettings, backToConversation,

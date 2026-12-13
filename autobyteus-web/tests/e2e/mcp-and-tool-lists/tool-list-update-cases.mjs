@@ -15,6 +15,7 @@
 //           - the run is stopped; Edit → add list_projects back → Save; the user's next message restores the run, the
 //             third card says "Now available: list_projects.", and list_projects works again (AC-006).
 // Run alone: pnpm -C autobyteus-web test:e2e:tool-list-updates --output-dir <fresh dir>
+// test-catalog-run: --cases TLU-001
 import { randomUUID } from 'node:crypto'
 
 const ALPHA = 'list_projects'

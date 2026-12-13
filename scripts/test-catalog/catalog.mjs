@@ -1,10 +1,11 @@
 // The test catalog's one reader (autobyteus-823): the format of TEST-CATALOG.md, the test-file definition, the listing of
 // test files, the resolution of each test file to its folder line with every invariant problem, and the layer key of a
-// file. Pure functions apart from listTestFiles (git); check.mjs and files.mjs own output and exit codes.
+// file. Pure functions apart from listTestFiles and runnersIn (git and the files they read); check.mjs and files.mjs own
+// output and exit codes.
 // Run the tests: node --test scripts/test-catalog/*.test.mjs
 import { execFileSync } from 'node:child_process';
-import { existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, normalize } from 'node:path';
 
 /**
  * A test file, outside `tickets/` and any `/tickets/` folder: `*.test|spec.(js|jsx|ts|tsx|mjs|mts)`; `*.type-test.ts`
@@ -24,10 +25,13 @@ export function isTestFile(path) {
     || /^autobyteus-android\/app\/src\/(test|androidTest)\/.*Test\.kt$/.test(path);
 }
 
-/** Every test file in the working tree, tracked or untracked but not ignored, repository-relative and sorted. */
+/**
+ * Every test file in the working tree, tracked or untracked but not ignored, repository-relative and sorted. A tracked
+ * file deleted from disk but not yet from the index is not listed: the check sees a plain `rm` before it is staged.
+ */
 export function listTestFiles(root) {
   const out = execFileSync('git', ['-C', root, 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], { maxBuffer: 1 << 28 });
-  return [...new Set(out.toString('utf8').split('\0').filter((p) => p && isTestFile(p)))].sort();
+  return [...new Set(out.toString('utf8').split('\0').filter((p) => p && isTestFile(p) && existsSync(join(root, p))))].sort();
 }
 
 /** The repository that holds `cwd` (git's top level). */
@@ -40,9 +44,66 @@ export function statIn(root) {
   return (path) => { try { const s = statSync(join(root, path)); return s.isDirectory() ? 'dir' : 'file'; } catch { return null; } };
 }
 
-/** A `hasPackageJson` for layerOf() under `root`. */
-export function packageJsonIn(root) {
-  return (folder) => existsSync(join(root, folder, 'package.json'));
+export const PHONE_PROBE = 'autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs';
+const E2E = 'autobyteus-web/tests/e2e/';
+const isCaseModule = (path) => path.startsWith(E2E) && path.endsWith('-cases.mjs');
+const CASE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]*-cases\.mjs)\1/g;
+const RUN_LINE = /^\s*\/\/\s*test-catalog-run:(.*)$/gm;
+
+/** The `-cases.mjs` modules a file imports (static `from` and dynamic `import()`), resolved against its folder. */
+export function caseImportsOf(importer, text) {
+  return [...text.matchAll(CASE_IMPORT)].map((m) => normalize(join(dirname(importer), m[2])));
+}
+
+/** The arguments each `// test-catalog-run: <arguments>` line of a case module declares (`(none)` gives ''). */
+export function runLinesOf(text) {
+  return [...text.matchAll(RUN_LINE)].map((m) => (m[1].trim() === '(none)' ? '' : m[1].trim()));
+}
+
+/**
+ * The runners layerOf() reads where the path alone does not decide a file's command, from the files themselves:
+ * - `probeOf(caseModule)`: the probe that imports the case module, directly or through other case modules (the phone
+ *   probe when it is one of several, else the first by path), or null;
+ * - `runArgsOf(caseModule)`: the arguments its one `// test-catalog-run:` line declares ('' for `(none)`), or null
+ *   when it has no such line or more than one;
+ * - `scriptsOf(dir)`: the `scripts` of `<dir>/package.json` ({} without one); `hasPackageJson(dir)`.
+ * `files` are the repository's test files (listTestFiles); the probes and case modules are those under
+ * `autobyteus-web/tests/e2e/`. `read(path)` reads a repository-relative file (tests pass their own).
+ */
+export function runnersIn(root, files, read = (path) => readFileSync(join(root, path), 'utf8')) {
+  const importers = new Map(); const runLines = new Map();
+  for (const file of files) {
+    if (!file.startsWith(E2E) || !file.endsWith('.mjs')) continue;
+    const text = read(file);
+    for (const imported of caseImportsOf(file, text)) importers.set(imported, [...(importers.get(imported) ?? []), file]);
+    if (isCaseModule(file)) runLines.set(file, runLinesOf(text));
+  }
+  const probeOf = (caseModule) => {
+    const probes = new Set(); const seen = new Set([caseModule]); const queue = [caseModule];
+    while (queue.length) {
+      for (const importer of importers.get(queue.shift()) ?? []) {
+        if (seen.has(importer)) continue;
+        seen.add(importer);
+        if (isCaseModule(importer)) queue.push(importer); else probes.add(importer);
+      }
+    }
+    return probes.has(PHONE_PROBE) ? PHONE_PROBE : ([...probes].sort()[0] ?? null);
+  };
+  const scripts = new Map();
+  const scriptsOf = (dir) => {
+    if (!scripts.has(dir)) {
+      let parsed = {};
+      try { parsed = JSON.parse(read(join(dir, 'package.json'))).scripts ?? {}; } catch { parsed = {}; }
+      scripts.set(dir, parsed);
+    }
+    return scripts.get(dir);
+  };
+  return {
+    probeOf,
+    runArgsOf: (caseModule) => { const lines = runLines.get(caseModule) ?? []; return lines.length === 1 ? lines[0] : null; },
+    scriptsOf,
+    hasPackageJson: (dir) => existsSync(join(root, dir, 'package.json')),
+  };
 }
 
 const GROUP_HEADING = /^### `([^`]*)`: (.+)$/;
@@ -143,23 +204,31 @@ export function resolve(lines, files, statPath) {
   return { lineOf, problems };
 }
 
+/** Whether a package script's text names `path`: the path bounded by a space, a quote, or the text's start or end. */
+export function scriptNames(text, path) {
+  const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[\\s'"])${escaped}($|[\\s'"])`).test(text);
+}
+
 /**
  * The layer key of a test file: the name of the command family that runs it (TESTING.md "Test layers" gives each key's
- * command). First match wins: a `*.node-test.mjs` file name decides its runner wherever it is, and the native apps,
- * which have no package.json, come before the package walk. `hasPackageJson(folder)` answers whether a folder holds a
- * package.json.
+ * command; a key's command runs every file listed under it). First match wins. The path decides most keys; `runners`
+ * (runnersIn) decides a case module's key by the probe that imports it and the arguments it declares, and a package
+ * file's key by the script that names it. A `*.node-test.mjs` file name decides its runner wherever it is, and the
+ * native apps and the devkit template, which no package `test` runs, come before the package walk.
  */
-export function layerOf(path, hasPackageJson) {
+export function layerOf(path, runners) {
   const s = 'autobyteus-server-ts/'; const w = 'autobyteus-web/';
   if (path.endsWith('.node-test.mjs')) return 'node-test';
   if (path.startsWith(`${s}tests/real-release/`)) return 'server-real-release';
+  if (path.startsWith(`${s}tests/release/`)) return 'server-release-record';
   if (path.startsWith(`${s}docker/starter/tests/`)) return 'server-starter';
   if (path.startsWith(`${s}tests/e2e/`)) return 'server-e2e';
   if (path.startsWith(`${s}tests/integration/`) || (path.startsWith(`${s}tests/`) && path.endsWith('.integration.test.ts'))) return 'server-integration';
   if (path.startsWith(`${s}tests/`)) return 'server-unit';
   if (path.startsWith(`${w}electron/`)) return 'web-electron';
-  if (path.startsWith(`${w}tests/e2e/`) && path.endsWith('-cases.mjs')) return 'web-phone-case';
-  if (path.startsWith(`${w}tests/e2e/`) && path.endsWith('.mjs')) return 'web-probe';
+  if (isCaseModule(path)) return caseModuleKey(path, runners);
+  if (path.startsWith(E2E) && path.endsWith('.mjs')) return 'web-probe';
   if (path.startsWith(`${w}linux-install/`)) return 'web-linux-install';
   if (path.startsWith(w)) return 'web-nuxt';
   const harness = path.match(/^test-support\/([^/]+)\//);
@@ -169,7 +238,35 @@ export function layerOf(path, hasPackageJson) {
   if (path.startsWith('autobyteus-android/app/src/test/')) return 'android-unit';
   if (path.startsWith('autobyteus-android/app/src/androidTest/')) return 'android-device';
   if (path.startsWith('autobyteus-ios/')) return 'ios';
+  if (path.startsWith('autobyteus-application-devkit/templates/')) return 'devkit-template';
+  return packageKey(path, runners);
+}
+
+/**
+ * A case module runs inside the probe that imports it: `web-phone-case` for the phone probe; otherwise
+ * `web-probe-case:<probe> <arguments>`, the arguments its one `// test-catalog-run:` line declares. A module that no
+ * probe imports, or that declares no arguments or two, gets a key saying so (check:test-catalog refuses both).
+ */
+function caseModuleKey(path, runners) {
+  const probe = runners.probeOf(path);
+  if (!probe) return 'web-probe-case:(imported by no probe)';
+  if (probe === PHONE_PROBE) return 'web-phone-case';
+  const args = runners.runArgsOf(path);
+  if (args === null) return `web-probe-case:${probe} (no single test-catalog-run line)`;
+  return args ? `web-probe-case:${probe} ${args}` : `web-probe-case:${probe}`;
+}
+
+/**
+ * The nearest folder with a package.json (or `.`): `package:<dir>` when its `test` script names the file or no script
+ * does; `package-script:<dir>#<script>` when another script names it and `test` does not (the first such by name).
+ */
+function packageKey(path, runners) {
   let dir = path.replace(/\/[^/]*$/, '');
-  while (dir.includes('/') && !hasPackageJson(dir)) dir = dir.replace(/\/[^/]*$/, '');
-  return `package:${hasPackageJson(dir) ? dir : '.'}`;
+  while (dir.includes('/') && !runners.hasPackageJson(dir)) dir = dir.replace(/\/[^/]*$/, '');
+  if (!runners.hasPackageJson(dir)) dir = '.';
+  const relative = dir === '.' ? path : path.slice(dir.length + 1);
+  const scripts = runners.scriptsOf(dir);
+  const naming = Object.keys(scripts).sort().filter((name) => scriptNames(String(scripts[name]), relative));
+  if (!naming.length || naming.includes('test')) return `package:${dir}`;
+  return `package-script:${dir}#${naming[0]}`;
 }

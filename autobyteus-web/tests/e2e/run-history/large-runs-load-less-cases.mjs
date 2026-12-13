@@ -24,6 +24,7 @@
 //           list); a message arriving live is shown once with no new request; after a stop and a resume from the
 //           composer (a new live sequence) the list is reloaded and equals the stored log.
 // Run alone: pnpm -C autobyteus-web test:e2e:large-runs-load-less --output-dir <fresh dir>
+// test-catalog-run: --cases LRL-001,LRL-002,LRL-003,LRL-004,LRL-005
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'

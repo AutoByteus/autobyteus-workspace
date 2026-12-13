@@ -3,6 +3,7 @@
 // Only this computer's Voice Input (its availability read and its transcribe action on the embedded node) is a
 // deterministic fixture, by request.
 // Chrome synthetic input and permission grant are NOT physical mic/OS/model proof.
+// test-catalog-run: --voice-input
 import assert from 'node:assert/strict'
 
 export async function runProjectVoiceCases({ page, context, goto, api, node, runCase, waitFor, screenshot }) {
