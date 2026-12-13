@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import ChatWorkspaceMenu from '../ChatWorkspaceMenu.vue'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -25,7 +25,10 @@ const mountForm = async () => {
   wrapper = mount(ChatWorkspaceMenu, {
     props: { workspace: { kind: 'existing', workspaceId: 'known' } },
     attachTo: document.body,
-    global: { mocks: { $t: (key: string) => localizationRuntime.translate(key) } },
+    global: {
+      mocks: { $t: (key: string) => localizationRuntime.translate(key) },
+      stubs: { NuxtLink: RouterLinkStub },
+    },
   })
   await openForm()
   return wrapper
@@ -64,6 +67,7 @@ describe('native folder input (REQ-001..005)', () => {
     const refusal = menu.get('[data-testid="windows-folder-refusal"]')
     expect(refusal.text()).toContain('D:\\Contracts')
     expect(refusal.text()).toContain('Shared folders')
+    expect(menu.getComponent(RouterLinkStub).props('to')).toBe('/settings?section=extensions&extension=computer-engine#shared-folders')
     expect(field().element.value).toBe('')
     expect(menu.emitted('select')).toBeUndefined()
 

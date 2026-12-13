@@ -50,7 +50,6 @@ try {
        step:'download',steps:{wsl:'done',download:'running',setUp:'waiting',start:'waiting'},failure:null,
        status:'running',progress:{doneBytes:812000000,totalBytes:2481000000}}
     window.calls = []
-    const again = () => window.calls.push("pick-again")
     let update
     window.electronAPI = {
       getWindowsSetupState:async()=>state, onWindowsSetupState:fn=>{update=fn; return ()=>{}},
@@ -72,7 +71,7 @@ try {
       <WslNetworkSetupCard v-if="mode==='phone'||mode==='docker'" :port="29695" :docker-name="mode==='docker'?'Studio':undefined"/>
       <template v-else>
         <YourAutoByteusRow class="rounded-xl border border-slate-200"/>
-        <WindowsFolderRefusal path="D:\\Contracts\\Regional accounts\\2026\\Signed agreements and renewal schedules" @again="again"/>
+        <WindowsFolderRefusal path="D:\\Contracts"/>
       </template>
     </main>
   </template>`)
@@ -168,23 +167,8 @@ try {
   await id('wsl-restart-confirm').click()
   await page.getByText('Windows did not turn on mirrored networking',{exact:false}).waitFor()
   assert.deepEqual(await page.evaluate(()=>window.calls), ['checkAgain','tryAgain','restart-wsl'])
-  await page.setViewportSize({width:364,height:720})
-  await show('row')
-  const refusal = id('windows-folder-refusal')
-  await refusal.getByText('Share this folder first').waitFor()
-  assert.match(await refusal.getByRole('link').getAttribute('href'), /section=extensions&extension=computer-engine#shared-folders$/)
-  const retry = refusal.getByRole('button',{name:'Choose another folder'})
-  await retry.focus()
-  await snap('picker')
-  await page.keyboard.press('Enter')
-  assert.equal(await page.evaluate(()=>window.calls.at(-1)), 'pick-again')
-  await page.evaluate(()=>window.zh())
-  await refusal.getByText('请先共享这个文件夹').waitFor()
-  await snap('picker-zh')
-  await refusal.getByRole('button',{name:'选择其他文件夹'}).click()
-  assert.equal(await page.evaluate(()=>window.calls.filter(x=>x==='pick-again').length), 2)
   await page.setViewportSize({width:930,height:665})
-  await show('docker')
+  await page.evaluate(()=>window.zh())
   await snap('phone-zh')
   await show('row')
   await id('computer-own-more').click()
