@@ -1,8 +1,8 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `9b5e510031`, SR-026; round 8 was at `fcf137d2da`, SR-025; round 7 was at `118ffd042b`, SR-021; round 6 was at `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `69453a66e6`, SR-029; round 9 was at `9b5e510031`, SR-026; round 8 was at `fcf137d2da`, SR-025; round 7 was at `118ffd042b`, SR-021; round 6 was at `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind at round 9; at round 10 `origin/personal` is 15 commits ahead, all autobyteus-98 (`autobyteus-ts/src/agent/loop`, `autobyteus-server-ts/src/agent-work-journal/rendering` and docs), none in Part B's files).
 
-**Latest: round 9, ARCH-REV-009, `Pass` (9.95), with one Low (AR-023).** See "Round 9" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
+**Latest: round 10, ARCH-REV-010, `Fail` (Design Impact; 9.77), AR-024 (Medium) and AR-025 (Low).** See "Round 10" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -42,6 +42,28 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 10: SR-029 Resolution Review (ARCH-REV-010)
+
+- Trigger: SR-029 @ `69453a66e6`, answering code review CRR-013's Design Impact findings CR-17 (the desktop's Windows bind preflight refuses a WSL node's restart after the mirrored switch) and CR-18 (`closeAllConnections()` leaves the window's WebSockets open; the Windows screen shows no slow-start notice). Also checked since round 9: SR-027 (IR-011: DS-B12 part 1 names every transport, no `Connection: close`, `portFreeMs`'s owner) and SR-028 (DEC-026, an evidence decision). Classification Large / High, unchanged; requirements unchanged; copy under DEC-009.
+- Evidence checked:
+  - `W/electron/server/baseServerManager.ts` l.76-81 (`waitForPortToBeFree`, 5 s on win32), l.123-135 (`startAttempt`: `prepareStart`, then the port check, then the launch), l.47 (`startupWarningAfterMs` 100 s, not a deadline), l.440-452 (`startup-delayed`);
+  - `W/electron/server/backendPortAvailability.ts` (`PortConflictError`, "Backend port {port} is in use"; the exclusive binds; `inspectPortOwner` after the wait);
+  - `W/electron/server/portOwnerInspector.ts` (the existing owner of "who listens on port P": `lsof` on darwin/linux, `inspection: 'unavailable'` elsewhere) and `W/types/serverStatus.ts` (`PortConflictDiagnostic`: `owners {pid, executable}`, `inspection`);
+  - `W/electron/server/windowsServerManager.ts` imports (`../windows/wslHost`, `../windows/windowsSharedFolders` as types); `W/electron/windows/*.ts` import nothing from `../server`;
+  - `W/electron/server/serverStatusManager.ts` l.32-36 and `W/stores/serverStore.ts` l.83-92, 320-328 (`startup-delayed` reaches the window only as `statusMessage` during STARTING/RESTARTING; nothing else sets it);
+  - `W/components/windowsSetup/WindowsSetup.vue` (`line`: `restartingWsl` / `restarting` / `starting`; no status message shown), `W/localization/messages/en/windowsSetup.ts` l.110;
+  - `S/docker/starter/starter-paths.mjs` l.29 (`portFreeMs` 30 s / 150 s today), `server-supervisor.mjs` l.104-117;
+  - CRR-013 CR-17, CR-18 (`code-review-report.md`); `netstat`'s state column is localized on non-English Windows ("ABHÖREN"/"LAUSCHEND" for `LISTENING` on German Windows; [Microsoft netstat (de)](https://learn.microsoft.com/de-de/previous-versions/windows/it-pro/windows-xp/bb490947(v=technet.10)), [windows-faq.de](https://www.windows-faq.de/2026/09/20/welches-programm-belegt-welchen-port/), [administrator.de](https://administrator.de/forum/netstat-automatisiert-auswerten-351543.html)); REQ-B9 (Windows 11 on x64, no display-language limit).
+
+| ID | Resolution in SR-029 / SR-027 | Verified against | Status |
+| --- | --- | --- | --- |
+| AR-023 | DS-B12 part 1 names `defaultSession`, the `NODE_REQUEST_PARTITION` session and one owned keep-alive agent used by C1's client, the `axios` health checks and the private-network proxy's polling; no `Connection: close`, with the reason; B.5 lists the files. | DS-B12 part 1; B.5; CRR-012 (`windowsServerManager.ts:40-65, 186-216`) | Resolved |
+| CR-17 | DS-B2 step 0: `WindowsServerManager` overrides `waitForPortToBeFree`; "busy" = a non-WSL Windows program listening on the port (`netstat -ano -p TCP/TCPv6`, `tasklist`); WSL's own excluded; a program found → the existing "Backend port {port} is in use" with name and pid; nothing found → the guest's bind probe decides; every start path, NAT and mirrored; new `electron/windows/windowsPortHolder.ts`. | The owner is right: the Linux owns the port, so the desktop asks only "does a Windows program hold it", and the guest's bind probe owns the rest. The order holds (`prepareStart`'s start rule runs first, l.126-131). Under NAT a still-running Linux's `wslrelay.exe` is excluded, and the start rule stops a healthy one first. The new edge `electron/server/windowsServerManager` → `electron/windows/windowsPortHolder` follows existing ones and closes no cycle. **But the rule keys on the word `LISTENING`, which `netstat` localizes, and leaves a failed read undecided (AR-024); the reuse of the existing port-conflict contract is not named (AR-025).** | Open (AR-024, AR-025) |
+| CR-18 | The node closes the window's WebSockets; the switch's ~120 s `TIME_WAIT` is accepted once per PC (RFC 6455 §7.1.1: a client close still lets the server close TCP first); WSL bound 300 s (Windows' maximum `TcpTimedWaitDelay`); `WindowsSetup.vue` shows `restartingWslNote` during `restart-wsl` and `takingLonger` after `startup-delayed`. | The acceptance is a product-visible wait inside DEC-009's copy delegation and the switch is user-initiated and rare. The 300 s bound fits: the desktop has no start deadline (`startupWarningAfterMs` 100 s is informational; `gracefulShutdownTimeoutMs` is the stop's). `startup-delayed` already reaches the window as `serverStore.statusMessage`, so the note needs no new IPC. | Resolved |
+
+- **AR-024 (Medium, category 11).** The Windows listener rule reads the localized state word, and does not say what a failed `netstat`/`tasklist` read means. See Findings.
+- **AR-025 (Low, category 5).** Name the existing `PortConflictError` / `PortConflictDiagnostic` as the refusal's contract, and the holder's imports. See Findings.
 
 ## Round 9: SR-026 Resolution Review (ARCH-REV-009)
 
@@ -575,9 +597,36 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Review Decision
 
-`Fail`.
+Round 10 (ARCH-REV-010): `Fail` (Design Impact, AR-024).
 
 ## Findings
+
+Round 10 (ARCH-REV-010): AR-023 and CR-18 are resolved; CR-17's direction is right, with AR-024 (Medium) open in its rule and AR-025 (Low) in its contract.
+
+### AR-024 — Medium — category 11 (Design Walk): the Windows listener rule depends on Windows' display language, and a failed read is undecided
+
+- Protects: AC-B5 / UC-B3 / UC-B12 (Restart and every start keep the busy-port refusal; CR-17's required action "keep the busy-port protection"), REQ-B9 (Windows 11 on x64; no display-language limit).
+- Problem:
+  1. DS-B2 step 0 defines a holder as "a `LISTENING` entry on `:<port>`". `netstat` prints its state column in the display language (German Windows: "ABHÖREN"; sources above), and in the console's OEM code page. On such a PC a parser written to the spec finds no holder when a Windows program really holds the port.
+  2. The design does not say what happens when `netstat.exe` or `tasklist.exe` fails, times out, or cannot name a pid's image. That choice decides between refusing a start and running it, so it is not left to implementation.
+- Walk (supported trigger: a Windows 11 PC in German with another program on 42817, the case CR-17 keeps):
+  - before SR-029 the base's exclusive bind refused it on any language, with "Backend port 42817 is in use";
+  - with step 0 as written, nothing is found and the start runs. In mirrored mode the guest's bind gets `EADDRINUSE`, the starter waits the full 300 s, then the server fails: "isn't responding" after five minutes, with no program named. Under NAT the Linux binds inside its VM, the relay cannot take the Windows port, and the desktop's health checks reach the other program. `waitForServerReady` has no failing deadline, so the window stays on "Starting" with the "taking longer" note.
+  - So the refusal regresses from a named, immediate error to a long wait or an endless one.
+- Proportionate response (the Solution Designer chooses):
+  - define a listening row by fields that do not depend on the language, for example a `TCP` row whose local address ends in `:<port>` and whose foreign address is `0.0.0.0:0` or `[::]:0` (Windows prints these only for listening sockets), with the pid from the last column. Or read the listener table through a language-independent source, such as `Get-NetTCPConnection -State Listen -LocalPort <port>` (`OwningProcess`), at the cost of a PowerShell start.
+  - From `tasklist`, read only the CSV's first field, the image name.
+  - State the failure rule. One consistent choice: a failed or timed-out read is logged and treated as "nothing found", so the guest's bind probe decides, as the design already does for every case step 0 cannot see. A listener whose image cannot be read counts as a foreign holder with its pid only, unless the design prefers otherwise.
+  - Add a localized `netstat` line, a failed read and an unnamed pid to the parser's tests.
+
+### AR-025 — Low — category 5 (Ownership And Reuse): the refusal's existing contract is implied, not named
+
+- The existing owners are `PortConflictError` (`backendPortAvailability.ts`, the message "Backend port {port} is in use") and `PortConflictDiagnostic` (`types/serverStatus.ts`: `owners: {pid, executable}[]`, `inspection`). The window's Copy details already renders it. `portOwnerInspector.ts` is the existing reader of port owners, for darwin and linux only.
+- DS-B2 step 0 says "the existing … with the program's name and pid in the details", which implies these, but does not name them. Without the names, an implementation could add a second error or diagnostic shape.
+- Fix in writing:
+  - `windowsPortHolder.ts` returns the non-WSL owners in `PortConflictDiagnostic['owners']`'s shape and imports only `types/serverStatus` and Node, nothing from `electron/server`;
+  - `WindowsServerManager`'s override throws the existing `PortConflictError` with `inspection: 'available'`;
+  - `portOwnerInspector.ts` stays darwin/linux. Alternatively, place the Windows reader as its win32 branch; either is fine once it is stated.
 
 Round 9 (ARCH-REV-009): CR-15 is resolved, as are CR-16's rule and AR-022 (round-9 table). AR-023 (Low) is open and can be fixed in passing.
 
@@ -871,6 +920,24 @@ Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 were open. AR-013 and AR-014 a
 
 ## Review Scorecard
 
+Round 10 (ARCH-REV-010):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 10 | — (every start path named for step 0; CR-18's wait accepted with its screen) |
+| 2 | Data Contract And Persisted Data | 10 | — |
+| 3 | Data-Flow Spines | 10 | — (DS-B2 step order matches `startAttempt`) |
+| 4 | Boundary Encapsulation | 10 | — |
+| 5 | Ownership Overlap And Reuse | 9.5 | AR-025 (Low) |
+| 6 | Dependency Graph | 10 | — (`electron/server` → `electron/windows` only; no reverse edge) |
+| 7 | Interface Boundaries | 10 | — |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — (B.5 lists `windowsPortHolder.ts`, `starter-paths.mjs`, `WindowsSetup.vue` and its keys) |
+| 10 | Removal And Legacy | 10 | — (the base's bind preflight is replaced for the WSL node only) |
+| 11 | Design Walk | 8 | AR-024 (Medium) |
+
+Overall: 9.77 / 10. Category 11 is below 9.5, so the round fails.
+
 Round 9 (ARCH-REV-009):
 
 | # | Category | Score | Open finding IDs |
@@ -1017,6 +1084,8 @@ Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
+Round 10: `Design Impact` (AR-024; AR-025 Low). Not recurring: both are new in SR-029's step 0.
+
 Round 9: none (`Pass`).
 
 Round 8: none (`Pass`).
@@ -1034,6 +1103,8 @@ Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: t
 Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
+
+Round 10: Solution Designer (`Fail`).
 
 Round 9: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
@@ -1059,6 +1130,13 @@ Round 4: `/implementation_engineer` (Pass), then the informational notice to the
 - Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Fail` (ARCH-REV-010, SR-029 at `69453a66e6`), `Design Impact`. AR-023 and CR-18 are resolved. CR-17's direction is right; its listener rule must not depend on Windows' display language, and a failed read needs a stated outcome (AR-024, Medium). AR-025 (Low) names the existing port-conflict contract.
+- Material-Premise Gate: `Pass`. AR-024's trigger is a supported PC (REQ-B9 sets no language) and the case CR-17 keeps; `netstat`'s localized state column is documented (sources in Round 10).
+- Score: overall 9.77 / 10. Category 11 = 8 (AR-024); category 5 = 9.5 (AR-025); every other category 10.
+- For the next round: AR-024's response is a few sentences in DS-B2 step 0 plus three parser tests; AR-025 is one sentence. Nothing else needs to change.
+
+## Round 9 Result (ARCH-REV-009, superseded)
 
 - Review Decision: `Pass` (ARCH-REV-009, SR-026 at `9b5e510031`). CR-15, CR-16's rule and AR-022 are resolved. AR-023 (Low) can be fixed in passing.
 - Material-Premise Gate: `Pass`. CR-15's premises, which CRR-011 held, are now measured (P-36 (a)–(d)).

@@ -81,3 +81,9 @@
 - Design: DS-B2 step 0 (CR-17): on Windows a WSL node's port is busy only when a non-WSL Windows program listens on it (`netstat`/`tasklist`), replacing the base's exclusive-bind preflight, for every start path; the guest's bind probe decides the rest. DS-B12 (CR-18): the window's WebSockets are closed by the node (Electron's `closeAllConnections()` leaves them; a client-side WebSocket close would still let the server close TCP first), so the NAT → mirrored switch's ~120 s wait is accepted, once per PC; WSL bound raised to 300 s (Windows' maximum `TIME_WAIT`); `WindowsSetup.vue` shows a note (`restartingWslNote`, `takingLonger`; copy under DEC-009).
 - Evidence: the reviewer's PC evidence (B-REPRO-009-guest-bind, B-REPRO-009-electron-websocket, B-NET-009-*); Hold (a) is answered by the design (the same check runs on a cold open), (b) by the listener table (the VM case shows no Windows entry).
 - Approval: no requirement change; UI copy under DEC-009. Classification unchanged: Large / High. Review: re-review by `/architecture_reviewer`.
+
+### SR-030 (2026-12-13): ARCH-REV-010 findings AR-024, AR-025
+
+- Trigger: `/architecture_reviewer` ARCH-REV-010 `Fail` (9.77) on SR-029: AR-024 (Medium: the `LISTENING` word is localized; no failure rule), AR-025 (Low: name the reused contract). CR-18 and CR-17's direction accepted.
+- Design: DS-B2 step 0: listening rows recognized by their fields (local `:<port>`, foreign `0.0.0.0:0` / `[::]:0`, pid last column), `tasklist` first CSV field, 5 s limits; failure rule (failed read → nothing found, the Linux decides; unreadable image → foreign holder by pid); the refusal is `PortConflictError` / `PortConflictDiagnostic` with `inspection: 'available'`; `windowsPortHolder.ts` imports nothing from `electron/server`; `portOwnerInspector.ts` stays darwin/linux; parser tests extended.
+- Approval: none renewed. Classification unchanged. Review: re-review by `/architecture_reviewer`.

@@ -262,3 +262,31 @@ N/A (first round).
   - a restart can still take up to about 2 minutes when a connection opens during the stop window (part 2 bounds it);
   - FU-792-07, -11, -12;
   - UC-B6 waits on 800.
+
+### ARCH-REV-010: Round 10, SR-029
+
+- Canonical design review report: `tickets/in-progress/autobyteus-792-windows-computer-engine/design-review-report.md` (section "Round 10: SR-029 Resolution Review")
+- Review round and trigger: round 10. SR-029 @ `69453a66e6`, answering CRR-013's Design Impact findings CR-17 (the desktop's Windows bind preflight refuses a WSL node's restart after the mirrored switch) and CR-18 (the window's WebSockets stay open; no notice on the Windows screen). Also checked: SR-027 (IR-011, AR-023's transports) and SR-028 (DEC-026). The base drift (15 commits of autobyteus-98) touches none of Part B's files.
+- Relevant solution revision IDs: SR-027, SR-028, SR-029
+- Prior authoritative decision: Pass (ARCH-REV-009, 9.95)
+- Current authoritative decision: Fail (Design Impact)
+- What changed in the review result:
+  - AR-023 is resolved (DS-B12 part 1 names all three transports; no `Connection: close`);
+  - CR-18 is resolved (the wait is accepted with its screen; the 300 s bound fits a start with no desktop deadline; `startup-delayed` already reaches the window as `statusMessage`);
+  - CR-17's direction is right (the Linux owns the port; the desktop asks only whether a Windows program holds it), but its rule keys on `netstat`'s localized `LISTENING` and leaves a failed read undecided (AR-024), and the existing `PortConflictError`/`PortConflictDiagnostic` contract is not named (AR-025).
+
+#### Prior Finding Resolution
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| AR-023 | Resolved | DS-B12 part 1; B.5 |
+| CR-17 | Open as AR-024, AR-025 | DS-B2 step 0; `backendPortAvailability.ts`; `portOwnerInspector.ts`; `types/serverStatus.ts` |
+| CR-18 | Resolved | DS-B12 part 2 and the waiting note; `baseServerManager.ts` l.47, 440-452; `serverStore.ts` l.320-328 |
+
+- New finding IDs: AR-024 (Medium), AR-025 (Low).
+- Score change: 9.95 → 9.77. Category 11 = 8 (AR-024); category 5 = 9.5 (AR-025); every other category 10.
+- Recommended recipient: `/solution_designer`.
+- Remaining risks or uncertainty:
+  - the switch's ~120 s wait, accepted once per PC (CR-18);
+  - FU-792-07, -11, -12;
+  - UC-B6 waits on 800.
