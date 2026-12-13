@@ -32,3 +32,24 @@ Canonical report: `design-review-report.md` (this folder).
 - Release Plan: Pass (delegation verified; order; the beta.9 statement holds).
 - Prior-finding resolution: None (first round).
 - Residual suggestions: version fields first in the parser; packages yielding nothing stay invisible; Update pending state on the card.
+
+## ARCH-REV-002
+
+- Date: 2026-12-13
+- Round: 2
+- Trigger: Solution Designer, revised package SR-003 (commit `54818c0d4a`), answering ARCH-REV-001.
+- Prior decision: Fail (`Design Impact`), ARCH-REV-001.
+- Base: unchanged (`fea66302fa`). Only ticket documents changed since round 1, so the round-1 graph and evidence are reused.
+- Decision: **`Pass`**.
+- Score: overall 9.95. Category 11 = 9.5 (L-3, wording); all others 10.
+- Prior-finding resolution:
+  - AR-001: resolved. Source, listing id / file name and removable come from the registry snapshot entry; the existing enum is reused.
+  - AR-002: resolved (UC-013).
+  - AR-003: resolved (`RemovableApplication`; "together" counted over both lists).
+  - L-1 and L-2: resolved.
+- New findings:
+  - L-3 (Low, wording): the Words and Design Walk rows say "no Remove" for a record-less folder. The design's own `removable` field (`isRemovable`) is true there, and removing it works today (the root is dropped from the setting). Remove follows `removable`.
+- Residual:
+  - version-first parsing is left to DEC-001;
+  - FU-001 is accepted;
+  - the module-cycle check is to run in implementation.
