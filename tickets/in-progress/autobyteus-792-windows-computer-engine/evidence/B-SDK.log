@@ -1,0 +1,124 @@
+# B-SDK .github/workflows/release-application-sdk.yml verify local. Fresh --no-local --depth 1 clone s with scratch sdk-home, sdk-tmp. No registry writes.
+# B-SDK • excerpts in order, raw exit 0
+Sun Dec 13 12:18:32 UTC 2026
+13:18  up  6:07, 8 users, load averages: 31.25 34.95 35.96
+Darwin arm64
+cwd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine HEAD f8e930896dab0849a30409a98e5d4c4925f1efad
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir bash /private/tmp/b792-ylSiU9/fresh-sdk /private/tmp/b792-ylSiU9 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine f8e930896dab0849a30409a98e5d4c4925f1efad
+Cloning into '/private/tmp/b792-ylSiU9/s'...
+HEAD is now at f8e930896 test(792): baseline fix PN-08 to read each peer run’s history frames (FU-737-02)
+f8e930896dab0849a30409a98e5d4c4925f1efad
+/private/tmp/b792-ylSiU9/s
+Sun Dec 13 12:19:55 UTC 2026
+13:19  up  6:08, 8 users, load averages: 33.22 34.33 35.60
+Darwin arm64
+v22.23.1
+10.28.2
++ export RUNNER_TEMP=/private/tmp/b792-ylSiU9/sdk-tmp
++ RUNNER_TEMP=/private/tmp/b792-ylSiU9/sdk-tmp
++ echo 'runner'\''s npm: 10.9.8'
+runner's npm: 10.9.8
++ python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+Ran 11 tests in 5.782s
+OK
++ mkdir -p /private/tmp/b792-ylSiU9/sdk-tmp/publish-job-npm
++ npm install --prefix /private/tmp/b792-ylSiU9/sdk-tmp/publish-job-npm --no-audit --no-fund 'npm@^11.5.1'
++ export PATH=/private/tmp/b792-ylSiU9/sdk-tmp/publish-job-npm/node_modules/.bin:/private/tmp/b792-ylSiU9/bin:/Users/normy/.codex/packages/standalone/releases/0.177.4-aarch64-apple-darwin/codex-path:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/User
++ PATH=/private/tmp/b792-ylSiU9/sdk-tmp/publish-job-npm/node_modules/.bin:/private/tmp/b792-ylSiU9/bin:/Users/normy/.codex/packages/standalone/releases/0.177.4-aarch64-apple-darwin/codex-path:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy
++ test /private/tmp/b792-ylSiU9/sdk-tmp/publish-job-npm/node_modules/.bin/npm = /private/tmp/b792-ylSiU9/sdk-tmp/publish-job-npm/node_modules/.bin/npm
++ echo 'the publish job'\''s npm: 11.21.3'
+the publish job's npm: 11.21.3
++ python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+Ran 11 tests in 6.614s
+OK
++ pnpm install --frozen-lockfile
+Done in 8.3s using pnpm v10.28.2
++ pnpm -C autobyteus-application-sdk-contracts build
++ pnpm -C autobyteus-application-frontend-sdk build
++ pnpm -C autobyteus-application-backend-sdk build
++ pnpm -C autobyteus-application-devkit build
++ pnpm -C autobyteus-application-sdk-contracts test
+# tests 15
+# pass 15
+# fail 0
+# skipped 0
++ pnpm -C autobyteus-application-frontend-sdk test
+# tests 46
+# pass 46
+# fail 0
+# skipped 0
++ pnpm -C autobyteus-application-backend-sdk test
+ ✓ tests/launch-profile.test.ts (4 tests) 5ms
+ ✓ tests/application-agent-target-address.test.ts (6 tests) 4ms
+ ✓ tests/create-test-handler-context.test.ts (4 tests) 3ms
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Duration  515ms (transform 1.12s, setup 0ms, import 1.18s, tests 12ms, environment 0ms)
++ pnpm -C autobyteus-application-devkit test
+# tests 116
+# pass 116
+# fail 0
+# skipped 0
++ node --test scripts/application-sdk/application-sdk-release.test.mjs
+# tests 13
+# pass 13
+# fail 0
+# skipped 0
++ pnpm application-sdk:verify
++ pnpm application-sdk:verify-packed --keep /private/tmp/b792-ylSiU9/sdk-tmp/application-sdk-tarballs
+[verify-packed] packing the four packages at 0.4.1
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: typecheck and test
+[verify-packed] npm: a type error fails build
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] npm: release
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: typecheck and test
+[verify-packed] pnpm 10.28.2: a type error fails build
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: release
+[verify-packed] pnpm 11.29.1: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.1: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.1: installing the starter
+[verify-packed] pnpm 11.29.1: typecheck and test
+[verify-packed] pnpm 11.29.1: a type error fails build
+[verify-packed] pnpm 11.29.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: release
+[verify-packed] pnpm 12.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 12.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 12.29.0: installing the starter
+[verify-packed] pnpm 12.29.0: typecheck and test
+[verify-packed] pnpm 12.29.0: a type error fails build
+[verify-packed] pnpm 12.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.29.0: release
+[verify-packed] the packed packages at 0.4.1 install, create a starter, typecheck, test, pack, validate and release
++ for tarball in '"${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz'
++ npm publish /private/tmp/b792-ylSiU9/sdk-tmp/application-sdk-tarballs/autobyteus-application-backend-sdk-0.4.1.tgz --access public --dry-run
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.4.1
++ for tarball in '"${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz'
++ npm publish /private/tmp/b792-ylSiU9/sdk-tmp/application-sdk-tarballs/autobyteus-application-devkit-0.4.1.tgz --access public --dry-run
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.4.1
++ for tarball in '"${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz'
++ npm publish /private/tmp/b792-ylSiU9/sdk-tmp/application-sdk-tarballs/autobyteus-application-frontend-sdk-0.4.1.tgz --access public --dry-run
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.4.1
++ for tarball in '"${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz'
++ npm publish /private/tmp/b792-ylSiU9/sdk-tmp/application-sdk-tarballs/autobyteus-application-sdk-contracts-0.4.1.tgz --access public --dry-run
+npm notice integrity: sha512-nqk/SIiychR/F[...]+7MHicVSWX8yw==
+npm notice total files: 75
+npm notice
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.4.1
+# exit 0

@@ -1,0 +1,75 @@
+# B-MAC fresh --no-local --depth 1 clone from ticket; env -i temporary HOME/TMPDIR, USER LOGNAME PATH COREPACK_HOME npm_config_store_dir; desktop workflow ARM64, no signing.
+# B-MAC • excerpts in order, raw exit 0
+Cloning into '/private/tmp/b792-ylSiU9/w'...
+HEAD is now at 24b90c1b3 test(792): exercise private node desktop socket through the gated HTTP and WS routes
+24b90c1b321a61ff3ec93a277b7e2f14f6b86596
+/private/tmp/b792-ylSiU9/w
+Sun Dec 13 12:02:36 UTC 2026
+13:02  up  5:51, 8 users, load averages: 31.52 36.62 35.33
+Darwin arm64
+v22.23.1
+10.28.2
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119731
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9855
++ pnpm install --frozen-lockfile
+Lockfile is up to date, resolution step is skipped
+Done in 8.7s using pnpm v10.28.2
++ cd autobyteus-web
++ ulimit -n 65536
++ NO_TIMESTAMP=1
++ AUTOBYTEUS_BUILD_FLAVOR=personal
++ PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x
++ CSC_IDENTITY_AUTO_DISCOVERY=false
++ GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace
++ pnpm build:electron:mac -- --arm64
+> cross-env NODE_ENV=production pnpm guard:web-boundary && pnpm guard:localization-boundary && pnpm audit:localization-literals && pnpm typecheck && pnpm prepare-server && pnpm generate:electron && pnpm transpile-electron && tsc -p build/tsconfig.json && node build/dist/build.js --mac -- --arm64
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 44.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+> autobyteus@1.5.16-beta.11 prepare-server /private/tmp/b792-ylSiU9/w/autobyteus-web
+Done in 1.3s using pnpm v10.28.2
+> autobyteus-server-ts@0.1.1 build:full /private/tmp/b792-ylSiU9/w/autobyteus-server-ts
+Built-in agents bootstrap smoke check passed.
+> autobyteus@1.5.16-beta.11 build:mobile-web /private/tmp/b792-ylSiU9/w/autobyteus-web
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.11.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.11.zip
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.11.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.11.zip.blockmap
++ cd ..
++ ENGINES_DIR=autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
++ test -n autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
++ echo 'Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines'
++ test -f autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines/schema-engine-darwin-arm64
++ CLIENT_DIR=autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
++ test -n autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
++ echo 'Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client'
++ test -f autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client/libquery_engine-darwin-arm64.dylib.node
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/resources/server --platform darwin --arch arm64
+[terminal-runtime] ok target helper: /private/tmp/b792-ylSiU9/w/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/b792-ylSiU9/w/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
++ APP_SERVER_ROOT=autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
++ test -n autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platform darwin --arch arm64
+[terminal-runtime] ok target helper: /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
++ '[' darwin = darwin ']'
++ '[' arm64 = arm64 ']'
++ APP_BUNDLE=autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
++ ELECTRON_RUN_AS_NODE=1
++ autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platform darwin --arch arm64 --spawn-probe
+[terminal-runtime] node-pty root: /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe
+# exit 0

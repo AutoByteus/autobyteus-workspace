@@ -4,7 +4,7 @@ Sun Dec 13 12:12:57 UTC 2026
 Darwin arm64
 cwd /private/tmp/b792-ylSiU9/w HEAD 5c6eef640a44f32cc4a4c87bb4c7f2a0b86b8e3b
 v22.23.1
-env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/private/tmp/b792-ylSiU9/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/private-network/private-network-two-server.e2e.test.ts -t PN-08\|PN-10 --reporter=verbose --no-watch --maxWorke
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/private/tmp/b792-ylSiU9/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/private-network/private-network-two-server.e2e.test.ts -t PN-08\|PN-10 --reporter=verbose --no-watch --maxWorkers=1
  RUN  v4.1.12 /private/tmp/b792-ylSiU9/w/autobyteus-server-ts
  × tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY) 262ms
  × tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-10 autobyteus-737 AC-017, REQ-016: while another provider is on, a peer paired over this one is unavailable and the agent's answer names it ("Network Stand-in is not on"); with its provider on again it is reached 192ms

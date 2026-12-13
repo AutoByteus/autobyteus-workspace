@@ -1,0 +1,42 @@
+# B-MOBILE • excerpts in order, raw exit 1
+Sun Dec 13 12:22:56 UTC 2026
+13:22  up  6:11, 8 users, load averages: 43.61 37.24 36.52
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD f8e930896dab0849a30409a98e5d4c4925f1efad
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir bash /private/tmp/b792-ylSiU9/mobile /private/tmp/b792-ylSiU9/mobile-results
++ test -f autobyteus-server-ts/dist/app.js
++ pnpm -C autobyteus-web build:mobile-web
+Mobile web assets written to /private/tmp/b792-ylSiU9/w/autobyteus-web/dist-mobile/public
++ pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-28,MSP-37,MSP-101-1,MSP-101-4 --output-dir=/private/tmp/b792-ylSiU9/mobile-results
+[mobile-shell] MSP-28 …
+[mobile-shell] MSP-28 Pass
+[mobile-shell] MSP-37 …
+[mobile-shell] MSP-37 Pass
+[mobile-shell] MSP-101-4 …
+[mobile-shell] MSP-101-4 Pass
+[mobile-shell] MSP-101-1 …
+[mobile-shell] MSP-101-1 Pass
+mobile-shell probe: Fail
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1
+--- mobile-shell-probe.json excerpts ---
+startedAt "2026-12-13T12:23:24.971Z"
+finishedAt "2026-12-13T12:28:15.114Z"
+summary {"cases": {"MSP-28": "Pass", "MSP-37": "Pass", "MSP-101-4": "Pass", "MSP-101-1": "Pass"}, "unknownBrowserErrors": 4}
+result "Fail"
+error null
+cleanup {"frontendExited": true, "serversLeft": 0, "rootRemoved": true}
+MSP-28 {"result": "Pass", "seconds": 5.4, "draftThumbnail": {"blob": true, "width": 4}, "draftFullScreen": {"blob": true, "width": 4}, "draftPdf": {"shown": {"title": "spec-450.pdf", "image": null, "pdfCanvases": 1, "error": null}, "ready": true, "backToConversation": true}, "draftText": {"shown": {"title": "notes-450.txt", "image": null, "pdfCanvases": 3, "error": null}, "ready": true, "backToConversation": true}, "draftsKeptAfterViewer": true, "sentThumbnail": {"blob": true, "width": 4}, "sentPng": {"shown": {"title": "photo-450.png", "image": {"blob": true, "width": 4, "height": 3}, "pdfCanvases": 0, "error": null}, "ready": true, "backToConversation": true}, "sentPdf": {"shown": {"title": "spec-450.pdf", "image": null, "pdfCanvases": 1, "error": null}, "ready": true, "backToConversation": true}, "sentText": {"shown": {"title": "notes-450.txt", "image": null, "pdfCanvases": 3, "error": null}, "ready": true, "backToConversation": true}, "workspacePath": {"shown": {"title": "brief.txt", "image": null, "pdfCanvases": 3, "error": null}, "ready": true, "backToConversation": true}, "refused": [], "mainFrameNodeNavigations": [], "newWindows": []}
+MSP-37 {"result": "Pass", "seconds": 200.7, "markdown": {"text": "notes-471.md NOTES-471 NODE-FILE-ON-DESKTOP-471 opened from outside the run folder.", "alert": "", "image": 0, "editControls": 0, "status": "", "typedChanges": false}, "image": {"text": "notes-471.md chart-471.png 100% Scroll to zoom • Drag to pan • Double-click to reset", "alert": "", "image": 1, "editControls": 0, "status": "", "typedChanges": false}, "missing": {"text": "notes-471.md chart-471.png gone-471.md Error!This file was not found on the computer.", "alert": "Error!This file was not found on the computer.", "image": 0, "editControls": 0, "status": "", "typedChanges": false}, "folder": {"text": "notes-471.md chart-471.png gone-471.md reports-471.md Error!This path is a folder, not a file.", "alert": "Error!This path is a folder, not a file.", "image": 0, "editControls": 0, "status": "", "typedChanges": false}, "nodeFileRequests": [{"file": "notes-471.md", "status": 200}, {"file": "chart-471.png", "status": 200}, {"file": "gone-471.md", "status": 404}, {"file": "reports-471.md", "status": 400}], "hostWorkspaceText": false, "unchanged": true}
+MSP-101-4 {"result": "Pass", "seconds": 10.6, "errorLines": [], "log": {"shown": true, "text": "ctx_73301f50e43e__app.log 2026-12-08T09:00:00Z INFO DESKTOP-LOG-101 started", "editControls": 0}, "patch": {"shown": true, "text": "ctx_73301f50e43e__app.log ctx_375a99a38b47__x.patch diff --git a/y b/y --- a/y +++ b/y @@ -1 +1 @@ -old +DESKTOP-PATCH-101", "editControls": 0}, "downloaded": {"suggestedFilename": "x.zip", "size": 1156, "equal": true}, "viewerTabs": {"before": 0, "after": 0}}
+MSP-101-1 {"result": "Pass", "seconds": 0.5, "pickedTypes": [], "errorLines": [], "uploadStatuses": [200, 200, 200, 200, 200], "finalNames": ["ctx_…__NOTES.bin", "ctx_…__app.log", "ctx_…__spec-101.pdf", "ctx_…__x.patch", "ctx_…__x.zip"], "agentOpenedWholeFile": {"app.log": true, "x.zip": true, "x.patch": true, "NOTES": true, "spec-101.pdf": true}}
+unexpected MSP-37 desktop console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+unexpected MSP-37 desktop console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:53551/_nuxt/pages/index.vue
+unexpected MSP-37 desktop console: [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:53551/_nuxt/pages/index.vue
+unexpected MSP-37 desktop console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+--- frontend.log excerpts ---
+ℹ ✨ new dependencies optimized: @novnc/novnc, @monaco-editor/loader, xlsx, dompurify, vue-pdf-embed/dist/index.essential.mjs, markdown-it, katex, @mdit/plugin-katex, mermaid, prismjs, prismjs/components/prism-markup, prismjs/components/prism-css, prismjs/components/prism-clike, prismjs/components/prism-javascript, pris
+ℹ ✨ optimized dependencies changed. reloading
+ℹ ✨ new dependencies optimized: @xterm/xterm, @xterm/addon-fit
+ℹ ✨ optimized dependencies changed. reloading

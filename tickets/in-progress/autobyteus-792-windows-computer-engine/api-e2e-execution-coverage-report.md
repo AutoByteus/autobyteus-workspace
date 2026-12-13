@@ -1,6 +1,6 @@
-# API/E2E execution coverage report — autobyteus-792 Part A
+# API/E2E execution coverage report — autobyteus-792 — Parts A and B
 
-Current assessment: API-REV-003 below (Part A2). API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
+Current assessment: API-REV-004 (Part B) Blocked, waiting on DEC-023. See the latest result below. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
 
 ## Round and routing — historical baseline
 
@@ -222,6 +222,116 @@ Both serialv.log streams were scanned independently before removal; different SH
 - Cleanup: package lifecycle stop, then the fixture's own limactl delete --force c under its private LIMA_HOME (as in 808 P-2; no standalone remove hook), instance absence verified, then exact owned roots removed including the archives, raw observations and VM files. A-BOOT.log and A-BOOT-pair.log show zero leftover limactl/VM processes. No retained containers, mounts, background commands or installs. X clean. No user app, owner data, host Docker, user credentials, Windows or release action.
 - No migration, contract or data transition change. No open product finding. SR-004's simultaneous Windows approval work is distinct from this gate. Linux needs its own change and live proof after rebasing; 801 needs the new remote hash, not this local validation commit.
 
-## Latest Authoritative Result
+## Historical result — Part A2, API-REV-003
 
 **API-REV-003, Part A2 only: Pass, 95%, Small / Low. Test review: Not Required — direct low-risk route.** Deliver to extensions main separately and return its verified hash. No release, publication, catalog change or workspace finalization; keep Part B open.
+
+## API-REV-004 • Part B • first execution • 2026-12-13
+
+Large / High, reviewed through CRR-002 on IR-006, 2f95912384 including 2be8978256; DEC-022/023 recorded in 5ee92f0da0 (requirements only). No refresh of 0c5c22e231 here. See current coverage investigation for scope and safety. Mac arm64, throwaway checkouts, empty HOME and test fixtures, no provider accounts. Commands in log headers relative to their stated cwd; paths relative to evidence/. A mock of Windows, Linux or transport is **not** the real PC. Pending external evidence decision DEC-023; no branch push, dispatch or Windows actions by API/E2E.
+
+### Cases
+
+| ID | Surface / invocation | Result | Evidence and interpretation |
+| --- | --- | --- | --- |
+| B-REUSE | Mac; command and cwd lines 1–3 of each IMP log named by ID; look for test counts, exit 0. | Pass (reused, bounded) | IMP-17-starter.log 50 switch/rollback and sentinel, 39-merge and 40-native packaging/native, 61-launch-profile, 69-composition 80 and 70-electron-types for latest IPC, 75-swap-report 12 incl scripted rename, detached mounts and PID protections (not drvfs), 67-devkit 36 simulated paths. No starter change since a77cd4272a. IR-006 replaced the old host and devkit evidence, not the native server or core. |
+| B-REUSE (cont.) | Server unit and socket integration; Nuxt single worker; file-origin browser. | Pass (reused, bounded) | IMP-23-core.log 46, 53-stream.log 9; IMP-30–33,35,37,46,50,55,62 UI: reuse unchanged settings, shares, file/drop, phone and setup scenarios only, notably WindowsSetup.spec.ts “offers first install once: notAvailableHere” does not install. IMP-49-views.log and windows-view-49/checks.json (10 states, two-window lock; not a native shell), IMP-71-pickers.log 94 and 77-picker-route.log 22 supersede changed picker. IMP-51/57–59/73/76/78 guards, tracked output, types and graph per IR-006 disposition. Tree since 58b215dd36 touched only devkit, WSL script, picker and Electron composition/host plus records; test edit requires server type recheck. |
+| B-MAC | Fresh 24b90c1b32 clone w, Mac ARM64 workflow through terminal spawn; see + commands | Pass | B-MAC.log: 85 test baseline, no production errors. Server build:full, DMG and ZIP, Prisma engines and both helper checks, ok: node-pty spawn probe. No signing or distribution. |
+| B-RFB | 24b90c1b32 w; pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts --reporter=verbose --no-watch --maxWorkers=1 | Pass | B-RFB.log: 10/10. Real owner WS view and control receive RFB from a Unix listener, socket alone unavailable before starter, TCP regression and phone revocation. Test responder, not Xvnc. |
+| B-UI | 12597c6080 w; pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 nativeFolderConsumers.spec.ts ExtensionsManager.spec.ts | Pass | B-UI.log: 17/17; eight picker paths plus extension settings including freshly set up unavailable linux-x64 and visible own row; real components, simulated bridge and catalog. |
+| B-API | 12597c6080 w; pnpm -C autobyteus-server-ts typecheck before building the frontend SDK | Fail | B-API-setup.log: Setup failure before E2Es: Brief Studio generated client TS2307. No frontend SDK dist in Mac build. Server src 0, tests same 848. Not a failed app requirement. |
+| B-API | 12597c6080 w; frontend-sdk build, server typecheck and four single-worker E2Es, exact + lines | Fail | B-API-prepared.log: Server gate passes 0 production/848 baseline. 27 passed, 2 gated, 1 failed: phone-access-running-routes:327 stale exact list omits wslNetworking. API-owned assertion, not a basis for removing the field. |
+| B-API | 5c6eef640a w; single worker, verbose, rerun affected phone routes only | Pass | B-API-route.log: 5/5, strict new field, native null, NAT no addresses, mirrored reported. B-API-prepared also proves node-files 6, origin and phone 11, peer 8. Duplicate route checks counted once. |
+| B-UI | 5c6eef640a w; Nuxt verbose one worker, only ExtensionsManager.spec.ts | Pass | B-UI-row.log: 9/9 with explicit dialog and router stubs. DS-B10 real unavailable card + own row; no automatic install. |
+| B-PEER | 5c6eef640a w; scripted AGY selecting PN-08 and PN-10 by -t | Fail | B-PEER-select.log: Selection error: null peer at 278/359. The suite creates one stack in beforeAll and pairs in earlier cases, including PN-07. No pre-paired peer if these alone run. |
+| B-PEER | 5c6eef640a w; all ten in order, same scripted CLI | Fail | B-PEER-chain.log: 9 pass including PN-10. PN-08 line 280 calls getRunProjection, rejected by schema before delegation. Check base. No product attribution. |
+| B-PEER | 0c5c22e231 b; separate base build, identical scripted suite | Fail | B-PEER-base.log: Same 9/10; PN-08 line 280. FU-792-10, same as FU-737-02, outside 792. No acceptance claim for this check. |
+| B-WEB | 5c6eef640a w; pnpm -C autobyteus-server-ts typecheck then pnpm -C autobyteus-web typecheck | Pass | B-WEB.log: 0 production; test baselines match 848 and 85. New tests compile, no baseline increase. |
+| B-PEER | f8e930896d w; ordered private-network-two-server E2E with scripted AGY | Pass | B-PEER-fix.log: 10/10, including PN-08 and PN-10. Baseline test fix f8e930896d, directed by Solution Designer under rule 9. Reads each run’s current history frames after 688 removed getRunProjection; unchanged relay, reply, view assertions. Closes FU-792-10 / FU-737-02. |
+| B-WEB | f8e930896d w; pnpm -C autobyteus-server-ts typecheck | Pass | B-WEB-peer.log: 0 production, 848 matching tests. PN-08 only; web inputs unchanged. |
+| B-SDK | f8e930896d s; workflow order + lines, scratch npm prefix, real npm stand-in registry and --dry-run only | Pass | B-SDK.log: 11/11 twice; 15 contracts, 46 frontend, 14 backend, 116 devkit and 13 workflow tests. Four package-manager runs in empty folders and 4 dry runs, no publish. |
+| B-ART | pnpm check:module-cycles --ticket, ticket HEAD f8e930896d, target f711865e43, base 0c5c22e231 | Pass | B-ART-graph.log: No new reciprocal folder pair. Same four nonblocking depth flags as IMP-73: UI levels 2/3 are setup and picker localization, not a dependency back on a picker consumer; Electron 2/3 Windows composition uses host, registry, profile and update client, not Windows importing server. No exception. Strict after integration. |
+
+### Post-repository confidence — Part B
+
+All seven applicable, equal weight, conditional on DEC-022's substituted proof and explicit future gates, not DEC-023. The local work used a detached clone w with the exact code of CRR-002. Successive local test-only deltas are pinned in Cases. No product file differs through f8e930896d from the reviewed build. No rebase or change to published contracts in this round. The clean release jobs' steps are separate from the server development checks, where Brief Studio needs the additional frontend SDK dist.
+
+| Category | % | Supported and outstanding |
+| --- | ---: | --- |
+| Requirements and acceptance | 46 | Scripted setup and real route contracts; no Windows import, live mounting, installer or LAN proof. |
+| Directness | 50 | Real Unix desktop socket, gated phone and Files HTTP, real packaged Mac bytes. WSL commands mocked. |
+| Integration realism | 47 | Two actual servers with stand-in private-network relays; no Windows host or actual guest. |
+| Environment/identity | 38 | Isolated native clone and fixture identities, not the target PC or CI. |
+| Failure/lifecycle | 75 | Scripted failure, rollback, access order, recovery and refusal tests; live restart/idle/quit not yet proven. |
+| User surface | 45 | Real rendering and picker components, not yet packaged launch or phone, no Windows shell. |
+| Durable regressions | 94 | Focused tests, negative paths and corrected obsolete assertions, residual OS-specific coverage necessarily external. |
+
+**395/7 = 56.4%. Broader validation Required.** Local journeys can establish packaged native startup, real devkit launch, paired phone and remote window file behavior; not standalone proof of Windows. B-CI/B-PC/B-OFF/B-NSIS/B-NET need DEC-023. B-SHELL launches the local unsigned Mac executable with the test profile and Playwright adapter on its own port; no call to the founder's ordinary listener. B-ENGINE creates a sample via the test helper inside clone s and uses the Mac artifact path explicitly, ephemeral loopback ports and no browser or account. B-MOBILE uses w's server from B-MAC, a regenerated phone bundle, test-owned browser profiles, scripted CLI, paired identities and scratch data. Keep receipts, clean up owned state by exact name.
+
+### Cases — broader validation and final checks
+
+| ID | Surface / invocation | Result | Evidence and interpretation |
+| --- | --- | --- | --- |
+| B-SHELL | w; pnpm -C autobyteus-web test:e2e:electron --adapter playwright --skip-build --executable <B-MAC>/Contents/MacOS/AutoByteus | Pass | B-SHELL.log: electron-e2e-ready, port 53323, first window and adapter cleanup exit 0. No claim about Windows or concurrent user app. |
+| B-ENGINE | s/autobyteus-application-devkit; node <evidence/B-ENGINE-probe.mjs> <B-MAC AutoByteus.app> | Pass | B-ENGINE.log: Package is valid. Real devkit 0.4.1 on the Mac package, start and dev --no-open both serve GET 200 text/html and quit with code 0 on SIGINT. No global installation. |
+| B-MOBILE | w f8e930896d; pnpm -C autobyteus-web build:mobile-web then test:e2e:mobile-shell --cases=MSP-28,MSP-37,MSP-101-1,MSP-101-4, fresh output | Fail | B-MOBILE-cold.log: All four case assertions passed. Probe exit 1 for 4 unknown desktop errors at MSP-37: Vite 504 Outdated Optimize Dep, index.vue dynamic import. frontend.log shows two dependency optimizations/reloads; no phone case error. Cleanup 0 servers. |
+| B-MOBILE | w f8e930896d; same strict probe, only MSP-37, new output after Nuxt optimizer warm-up | Pass | B-MOBILE-warm.log: unknownBrowserErrors 0, no reload. Markdown and image read only, missing and folder refusals, four actual node requests. See B-MOBILE-MSP-37-markdown.png and B-MOBILE-MSP-28-sent-text.png. Prior three unaffected assertions stand; cold log includes upload statuses and agent read results. |
+| B-UI | 1d47f58ce8 w; pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 --reporter=verbose WindowsSetup.spec.ts | Pass | B-UI-failures.log: 18/18. WSL_PROMPT_REFUSED, DOWNLOAD_FAILED, ARCHIVE_MISMATCH, C_BELOW_5_GB retry; no drive fits → Check again. Includes existing unsupported OS, virtualization and first install states. |
+| B-WEB | 1d47f58ce8 w; pnpm -C autobyteus-web typecheck after scripted failure screens | Pass | B-WEB-setup.log: 0 production; test files 85 in 35 files, matches. Only WindowsSetup.spec.ts changed since B-WEB-peer; no additional graph inputs. |
+| B-CI | Ticket-branch Desktop/Windows/Linux/WSL archive, Server Docker and SDK branch verify via Delivery | Not Tested | DEC-023(a) pending: no authorized branch push or hosted run receipts. Mac B-MAC and B-SDK do not show Windows packaging, archive importability, Linux packaging or the runner's checks. No signing, release, upload or publication by API/E2E. |
+| B-PC | Windows 11 x64 unelevated e2e copy on D: with CI bytes; setup → mount/write → node/Files → restart and idle → quit and compare inventories | Not Tested | DEC-023(a,b) pending. Mac cannot run WSL/DrvFs or establish PC performance, mount isolation or the real desktop. No PC access attempted. |
+| B-OFF | Windows with WSL initially off, prompt and reboot/sign-in continuation | Not Tested | DEC-023(c); founder's PC already has WSL. Needs another environment or explicit decision. |
+| B-NSIS | Production uninstall Keep/reinstall and Remove on disposable Windows | Not Tested | DEC-023(c); production identity cannot be used safely against a PC with founder's installation. e2e distribution is deliberately a different identity. |
+| B-NET | NAT → saved → mirrored with firewall → phone/peer, Tailscale, mDNS, Docker coexistence → restore and recheck | Not Tested | DEC-023(a,b,d) pending. Global WSL restart, host firewall and real network require specific approval and restoration plan. Stand-in provider and loopback prove no physical LAN behavior. |
+| B-ART | Exact root /private/tmp/b792-ylSiU9; verify b,w,s owners before removal | Pass | B-ART-cleanup.log: Zero running commands with the test root. Root removed, including clones, packaged outputs, test data, homes and raw logs. Evidence retained in ticket. |
+| B-ART | Staged and review-base diff checks, changed path check, licensing and repository artifact hygiene | Pass | B-ART-final.log: no production changes; licensing consistent, artifact hygiene passed, longest path 200/200. |
+
+### Acceptance-Criteria Proof — Part B, API-REV-004
+
+"Not Proven" includes constraints where the platform portion is still missing, even if scripted checks pass. The lack of an authorized environment is not a failing Windows behavior. No pending DEC-023 request is an accepted risk.
+
+| AC | Status | What establishes the result and what is missing |
+| --- | --- | --- |
+| B1 | Not Proven | IMP-69-composition.log and B-UI-row.log cover setup/IPC and first unavailable engine. B-CI/B-PC still need the real import, chosen drive, click sequence, per-step time, sizes and C: delta <1 GB. DEC-022 allows a test-copy-only request fixture over the exact build-only archive parts; actual GitHub retrieval at beta. |
+| B2 | Not Proven | IMP-69 scripted WSL-off, prompt and RunOnce plus B-UI-failures.log denied path. B-OFF required for actual elevation, reboot and continuation or decision. |
+| B3 | Not Proven | IMP-75-swap-report.log covers simulated redirected mounts, detach and refusal; IMP-31-shares.log UI/core reconciliation. B-PC needs mount inventory, Windows execution disabled, ordinary user and ro/rw proof. Specifically check findmnt on /home/vncuser/AutoByteus-Shared and a vncuser write through to the test Windows folder; if feasible, an ordinary-user symlink there before Restart must leave the share missing, not mounted elsewhere (CR-1). Nested VM separate per DEC-022. |
+| B4 | Not Proven | IMP-69 ranks and rechecks, IMP-49/windows-view-49/choice.png and B-UI-failures.log prove C: disabled and Check again. B-PC must observe a real drive fit; e2e root pins D: and cannot alone prove multi-drive ranking. |
+| B5 | Not Proven | IMP-17-starter.log switch/rollback and owner, IMP-69 service lifecycle. Reopen with data, timings against ~15 seconds and isolated Restart require B-PC. Version switch to newer real package deferred to beta (DEC-022). |
+| B6 | Not Proven | IMP-40-native and IMP-69 shutdown order, B-SHELL.log Mac first window and clean disposal. Need 10 minutes idle on PC and clean exit; nested computers gated on 800. |
+| B7 | Not Proven | IMP-61-launch-profile, IMP-69 and B-SHELL demonstrate separation, not the Windows before/after inventory. Need B-PC with prior data and unrelated distributions untouched. |
+| B8 | Not Proven | IMP-31/46 shares and ordering, IMP-49 confirmation and lock, B-UI-row real unavailable card: keep Your AutoByteus and do not install. Need Windows add, access change, read/write and Restart now/later. Agent VM use waits for 800. |
+| B9 | Proven | IMP-69 maps scripted system answers to states; B-UI-failures.log 18/18: unsupported CPU/OS/virtualization, permission denial, damaged and interrupted downloads, disk reserve, recheck, BIOS hint and retry. IMP-49 rendered states. This criterion explicitly uses scripted answers. |
+| B10 | Not Proven | B-NSIS requires disposable production identity. No Keep/Remove attempted on the founder's PC. |
+| B11 | Not Proven | Mac native IMP-40, B-MAC.log, B-SHELL.log, B-ENGINE.log, B-RFB.log TCP regression, B-API-route.log null for non-WSL, B-PEER-fix.log 10/10. No extension contract edit; network metadata is additive. Linux build and environment-specific checks still need B-CI; not claiming all-platform equivalence. |
+| B12 | Not Proven | IMP-39/67 simulated win32 dispatch and devkit refusal; B-SDK.log and B-ENGINE.log real Mac runner equivalent and application. Need Windows artifact, absent resources/server, comparative size, first run and devkit refusal on Windows. |
+| B13 | Not Proven | B-UI.log + IMP-77-picker-route cover five consumers, IMP-32/50 routing/drop. B-API-prepared.log node-files 6/6. B-MOBILE-cold.log shows successful agent file reads and phone opens; B-MOBILE-warm.log confirms desktop node-file results under strict console gate; screenshots show TEXT-MARKER-450 and NOTES-471. Windows native Files, drop and workspace paths still need B-PC. |
+| B14 | Not Proven | IMP-23/53 and B-RFB.log prove actual Unix transport through the owner gate but not Xvnc rendering or desktop permissions. B-PC needs screen and control of test sign-in, no agent browser tools, no sudo/mount, Linux listeners and Windows 5900 absent, memory measurement. DEC-022 accepts observation/control instead of completing provider login; no provider credentials. |
+| B15 | Not Proven | B-API-route.log confirms NAT suppresses ways and mirrored state reaches HTTP. B-API-prepared.log origin and phone routes 11/11; B-PEER-fix.log all 10 with test relays; IMP-49 and B-UI-failures show saved/fallback UI; B-MOBILE on paired phone origin. No physical PC, source address, Wi-Fi, Docker/NAT, mDNS, Tailscale, restart or restoration evidence; needs B-NET. |
+
+### Coverage changes and rerun boundary
+
+- 24b90c1b32: autobyteus-server-ts/tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts (correct Docker-only wording and prove Unix transport).
+- 12597c6080, f9bd1af8f1: autobyteus-web/components/folderPicker/__tests__/nativeFolderConsumers.spec.ts (new), autobyteus-web/components/settings/__tests__/ExtensionsManager.spec.ts (first-start card; router and dialog fixture adjustment).
+- 5c6eef640a: autobyteus-server-ts/tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts (retain exact keys, add mode and suppression).
+- f8e930896d: autobyteus-server-ts/tests/e2e/private-network/private-network-two-server.e2e.test.ts (separate directed baseline fix; closes FU-737-02). No assertions dropped.
+- 1d47f58ce8: autobyteus-web/components/windowsSetup/__tests__/WindowsSetup.spec.ts (recovery screens). No tests removed or skipped to resolve a failure.
+
+Relevant receipts remain valid across subsequent test-only commits. B-ART ticket graph is unchanged by the final WindowsSetup.spec.ts. The SDK and packaged builds are not the Windows or hosted release proof. Test-review decision: reviewed route, proportional test review due after a passing result, not requested while blocked.
+
+### Final confidence — Part B
+
+| Category | % | Basis after local journeys |
+| --- | ---: | --- |
+| Requirements and acceptance | 50 | All scripted UC-B8 screens and Mac preservation, but Windows acceptance paths still missing. |
+| Changed-boundary directness | 50 | Real API, packaged executable, devkit and client; Windows mount/installer boundaries still missing. |
+| Cross-boundary integration | 50 | Two servers, scripted relay, production phone bundle and Playwright adapter; no WSL inside Windows or real mirrored network. |
+| Environment, identity and fixtures | 40 | Correct local Mac and clean artifact preparation, synthetic owners/devices; no authorized Windows target. |
+| Failure, lifecycle and recovery | 77 | Real remote file refusals, disposal, five additional recovery cases on top of scripted lifecycle. Missing true PC restart and cleanup. |
+| User surface | 50 | Actual packaged Mac first window and remote and paired-phone file views. No real Windows window or screen. |
+| Durable regressions | 96 | Six targeted test files including the stale contract and baseline repairs, separate red/green receipts. Platform operations still need external execution. |
+
+### Latest Authoritative Result
+
+**API-REV-004 Part B: Blocked — 59.0% (413/7), not a Pass or a Windows failure.** Broader validation Required; independent local work complete, Windows and CI portions Blocked on DEC-023. No unresolved local assertion or observed product defect. No ordinary application, user data, host Docker, WSL, credentials, signing, dispatch or release used. Temporary clones and app state were removed; B-ART-cleanup.log identifies the exact root and commits. Previously present untracked build folders in the assigned worktree left alone. Small log and JSON excerpts retained rather than build outputs, credential-bearing runtime state or full scratch trees.
+
+Resume on the Solution Designer's DEC-023 reply. Arrange B-CI receipts via Delivery, then only authorized environments for B-PC, B-OFF, B-NSIS and B-NET; retain DEC-022 limits, no user installs or settings changes by implication. No other user-only or waived proof claimed. Carry forward unchanged cases. This result is not a delivery handoff.

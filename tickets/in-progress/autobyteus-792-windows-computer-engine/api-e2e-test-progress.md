@@ -25,3 +25,67 @@ Part A / API-REV-001. Plan: api-e2e-coverage-investigation.md. Cases and results
 | 2026-12-13 07:27:20 | A-BOOT | Completed | Pass | A-BOOT-pair.log exit 0, inspect separate serial receipts |
 | 2026-12-13 07:28:08 | A-ART | Started | | API-REV-003, staged licensing and path hygiene |
 | 2026-12-13 07:28:12 | A-ART | Completed | Pass | API-REV-003, A-ART-r3.log exit 0 |
+| 2026-12-13 13:00:26 | B-REUSE | Started |  | Read command receipts and compare tree to IR-005/006. |
+| 2026-12-13 13:00:55 | B-REUSE | Completed | Pass | IR-005/006 headers and results; see Cases. Simulated Windows only. |
+| 2026-12-13 13:01:13 | B-MAC | Started |  | 24b90c1b321a61ff3ec93a277b7e2f14f6b86596 isolated fresh /private/tmp/b792-ylSiU9/w, release-desktop Mac ARM64 |
+| 2026-12-13 13:03:06 | B-MAC | Checkpoint |  | Fresh checkout 24b90c1b32 and 119731 tracked-path check passed, licensing then frozen install. |
+| 2026-12-13 13:04:01 | B-MAC | Checkpoint |  | Frozen install 8.7s. Web guards ran; awaiting packaging, Nuxt and main counts match prior baseline. |
+| 2026-12-13 13:06:05 | B-MAC | Checkpoint |  | Web typecheck PASS (0 production, 85 test baseline), server build:full and renderer generated; Electron packaging stage. |
+| 2026-12-13 13:07:25 | B-MAC | Checkpoint |  | Electron 42.11.16 arm64 downloaded, signing skipped per build log, DMG and ZIP underway. |
+| 2026-12-13 13:09:09 | B-MAC | Completed | Pass | B-MAC.log 85 test baseline, no production errors. Server build:full, DMG and ZIP, Prisma engines and both helper checks, ok: node-pty spawn probe. No signing or distribution. |
+| 2026-12-13 13:09:09 | B-RFB | Started |  | 24b90c1b32 Fastify desk routes incl private socket |
+| 2026-12-13 13:09:17 | B-RFB | Completed | Pass | B-RFB.log 10/10. Real owner WS view and control receive RFB from a Unix listener, socket alone unavailable before starter, TCP regression and phone revocation. Test responder, not Xvnc. |
+| 2026-12-13 13:09:17 | B-UI | Started |  | 12597c6080 authenticated first-start row + non-Chat picker consumers |
+| 2026-12-13 13:09:36 | B-UI | Completed | Pass | B-UI.log 17/17; eight picker paths plus extension settings including freshly set up unavailable linux-x64 and visible own row; real components, simulated bridge and catalog. |
+| 2026-12-13 13:09:36 | B-API | Started |  | Reuse B-MAC server build:full. Server typecheck and file / phone / two-server E2Es |
+| 2026-12-13 13:10:28 | B-API | Checkpoint |  | Server source typecheck zero diagnostics; test baseline and routes next. |
+| 2026-12-13 13:10:39 | B-API | Completed | Fail | B-API-setup.log Setup failure before E2Es: Brief Studio generated client TS2307. No frontend SDK dist in Mac build. Server src 0, tests same 848. Not a failed app requirement. |
+| 2026-12-13 13:10:39 | B-API | Started |  | 12597c6080, supply missing frontend-sdk dist and typecheck, then four E2Es |
+| 2026-12-13 13:11:47 | B-API | Checkpoint |  | Server gate passes with 848 test baseline; private-network 8 passed, 2 scripted-provider cases gated. |
+| 2026-12-13 13:12:04 | B-API | Completed | Fail | B-API-prepared.log Server gate passes 0 production/848 baseline. 27 passed, 2 gated, 1 failed: phone-access-running-routes:327 stale exact list omits wslNetworking. API-owned assertion, not a basis for removing the field. |
+| 2026-12-13 13:12:31 | B-API | Started |  | Updated exact keys, null and NAT/mirrored HTTP. Recheck affected route. |
+| 2026-12-13 13:12:39 | B-API | Completed | Pass | B-API-route.log 5/5, strict new field, native null, NAT no addresses, mirrored reported. B-API-prepared also proves node-files 6, origin and phone 11, peer 8. Duplicate route checks counted once. |
+| 2026-12-13 13:12:39 | B-UI | Started |  | Fixture router and dialog stub correction: rerun manager only |
+| 2026-12-13 13:12:57 | B-UI | Completed | Pass | B-UI-row.log 9/9 with explicit dialog and router stubs. DS-B10 real unavailable card + own row; no automatic install. |
+| 2026-12-13 13:12:57 | B-PEER | Started |  | Two previously gated cases only, real two-server relays, scripted AGY |
+| 2026-12-13 13:13:16 | B-PEER | Completed | Fail | B-PEER-select.log Selection error: null peer at 278/359. The suite creates one stack in beforeAll and pairs in earlier cases, including PN-07. No pre-paired peer if these alone run. |
+| 2026-12-13 13:13:16 | B-PEER | Started |  | Preserve setup order: start providers and pair nodes before peer delegation. |
+| 2026-12-13 13:13:42 | B-PEER | Completed | Fail | B-PEER-chain.log 9 pass including PN-10. PN-08 line 280 calls getRunProjection, rejected by schema before delegation. Check base. No product attribution. |
+| 2026-12-13 13:13:49 | B-PEER | Started |  | 0c5c22e231 fresh disposable local base only, full documented chain |
+| 2026-12-13 13:14:11 | B-PEER | Checkpoint |  | Base frozen install complete; baseline build:full. Same query documented in 737 FU-737-02. |
+| 2026-12-13 13:14:45 | B-PEER | Completed | Fail | B-PEER-base.log Same 9/10; PN-08 line 280. FU-792-10, same as FU-737-02, outside 792. No acceptance claim for this check. |
+| 2026-12-13 13:14:57 | B-WEB | Started |  | 5c6eef640a final server and web type gates after test-only route and Nuxt deltas |
+| 2026-12-13 13:16:21 | B-WEB | Checkpoint |  | Server baseline PASS; after Nuxt preparation, waiting on web gate. |
+| 2026-12-13 13:17:17 | B-WEB | Completed | Pass | B-WEB.log 0 production; test baselines match 848 and 85. New tests compile, no baseline increase. |
+| 2026-12-13 13:17:17 | B-PEER | Started |  | f8e930896d baseline test correction; full ordered file under scripted CLI |
+| 2026-12-13 13:17:39 | B-PEER | Completed | Pass | B-PEER-fix.log 10/10, including PN-08 and PN-10. Baseline test fix f8e930896d, directed by Solution Designer under rule 9. Reads each run’s current history frames after 688 removed getRunProjection; unchanged relay, reply, view assertions. Closes FU-792-10 / FU-737-02. |
+| 2026-12-13 13:17:39 | B-WEB | Started |  | f8e930896d server test typecheck delta for PN-08 |
+| 2026-12-13 13:18:32 | B-WEB | Completed | Pass | B-WEB-peer.log 0 production, 848 matching tests. PN-08 only; web inputs unchanged. |
+| 2026-12-13 13:18:32 | B-SDK | Started |  | Fresh SDK clone f8e930896d, release-application-sdk verify workflow local, dry runs only |
+| 2026-12-13 13:20:26 | B-SDK | Checkpoint |  | Fresh f8e930896d, runner npm 10.9.8 + temp 11.21.3 standby registry 11/11 each. Frozen install 8.3s. |
+| 2026-12-13 13:21:38 | B-SDK | Checkpoint |  | All four package tests 15/46/14/116 pass, release scripts 13 pass. Empty-folder install cases underway. |
+| 2026-12-13 13:22:09 | B-SDK | Completed | Pass | B-SDK.log 11/11 twice; 15 contracts, 46 frontend, 14 backend, 116 devkit and 13 workflow tests. Four package-manager runs in empty folders and 4 dry runs, no publish. |
+| 2026-12-13 13:22:09 | B-ART | Started |  | Clean graph inputs on ticket f8e930896d vs origin/personal |
+| 2026-12-13 13:22:33 | B-ART | Completed | Pass | B-ART-graph.log No new reciprocal folder pair. Same four nonblocking depth flags as IMP-73: UI levels 2/3 are setup and picker localization, not a dependency back on a picker consumer; Electron 2/3 Windows composition uses host, registry, profile and update client, not Windows importing server. No exception. Strict after integration. |
+| 2026-12-13 13:22:33 | B-SHELL | Started |  | Mac arm64 packaged from B-MAC; isolated profile and Playwright first window |
+| 2026-12-13 13:22:45 | B-SHELL | Completed | Pass | B-SHELL.log electron-e2e-ready, port 53323, first window and adapter cleanup exit 0. No claim about Windows or concurrent user app. |
+| 2026-12-13 13:22:45 | B-ENGINE | Started |  | Use built SDK starter, validate/start/dev against Mac package on owned loopback |
+| 2026-12-13 13:22:56 | B-ENGINE | Completed | Pass | B-ENGINE.log Package is valid. Real devkit 0.4.1 on the Mac package, start and dev --no-open both serve GET 200 text/html and quit with code 0 on SIGINT. No global installation. |
+| 2026-12-13 13:22:56 | B-MOBILE | Started |  | Rebuild mobile-web; MSP-28,37,101-1,101-4, paired phone and remote window with owned data |
+| 2026-12-13 13:24:16 | B-MOBILE | Checkpoint |  | Fresh production mobile assets written; four selected cases using worktree server. |
+| 2026-12-13 13:25:43 | B-MOBILE | Checkpoint |  | MSP-28 Pass. Remote Files window and attachment cases pending. |
+| 2026-12-13 13:28:01 | B-MOBILE | Checkpoint |  | MSP-37 pass. Desktop remote node GET details recorded. MSP-101-4 underway. |
+| 2026-12-13 13:28:39 | B-MOBILE | Completed | Fail | B-MOBILE-cold.log All four case assertions passed. Probe exit 1 for 4 unknown desktop errors at MSP-37: Vite 504 Outdated Optimize Dep, index.vue dynamic import. frontend.log shows two dependency optimizations/reloads; no phone case error. Cleanup 0 servers. |
+| 2026-12-13 13:28:39 | B-MOBILE | Started |  | MSP-37 only after documented Nuxt optimizer warm-up. No exclusions. |
+| 2026-12-13 13:30:44 | B-MOBILE | Checkpoint |  | MSP-37 warmed remote Markdown rendered; no optimizer reload in the warm dev log at this point. |
+| 2026-12-13 13:32:47 | B-MOBILE | Completed | Pass | B-MOBILE-warm.log unknownBrowserErrors 0, no reload. Markdown and image read only, missing and folder refusals, four actual node requests. See B-MOBILE-MSP-37-markdown.png and B-MOBILE-MSP-28-sent-text.png. Prior three unaffected assertions stand; cold log includes upload statuses and agent read results. |
+| 2026-12-13 13:32:47 | B-UI | Started |  | UC-B8 refusal, disk space and download recovery states |
+| 2026-12-13 13:33:05 | B-UI | Completed | Pass | B-UI-failures.log 18/18. WSL_PROMPT_REFUSED, DOWNLOAD_FAILED, ARCHIVE_MISMATCH, C_BELOW_5_GB retry; no drive fits → Check again. Includes existing unsupported OS, virtualization and first install states. |
+| 2026-12-13 13:33:05 | B-WEB | Started |  | Final web typecheck after WindowsSetup.spec.ts only |
+| 2026-12-13 13:33:34 | B-WEB | Checkpoint |  | Nuxt types generated. Awaiting baseline comparison. |
+| 2026-12-13 13:34:37 | B-WEB | Completed | Pass | B-WEB-setup.log 0 production; test files 85 in 35 files, matches. Only WindowsSetup.spec.ts changed since B-WEB-peer; no additional graph inputs. |
+| 2026-12-13 13:35:37 | B-ART | Started |  | Remove only the verified API-REV-004 private root and check for owned processes. |
+| 2026-12-13 13:36:44 | B-ART | Checkpoint |  | Zero matching processes and all three checkout identities verified. Removing the 29 GB tree. |
+| 2026-12-13 13:38:39 | B-ART | Completed | Pass | B-ART-cleanup.log Zero running commands with the test root. Root removed, including clones, packaged outputs, test data, homes and raw logs. Evidence retained in ticket. |
+| 2026-12-13 13:40:30 | B-ART | Started |  | Staged diff, licensing and hygiene; before records commit |
+| 2026-12-13 13:40:35 | B-ART | Completed | Pass | B-ART-final.log, staged diff and paths, licensing and hygiene. |
