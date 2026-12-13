@@ -132,3 +132,40 @@ SwapFree:        8383652 kB
 tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-evidence-sr025.md
 tickets/in-progress/autobyteus-27-computer-engine-linux/investigation-notes.md
 47e7f552b4 Bound preflight corrections to scratch monitor loop and sampling (DEC-025)
+
+DEC-025 SD 09:51. Cancelled map, output trees, controllers preserved within scratch under closed-11e; unused paths recreated exclusively. Transient PID times now dict. New scope suffix 11e2. Actual guard functions extracted via AST in isolated in-memory namespace with intercepted side effects. Prior stop and no product release documented separately.
+2026-12-13T09:52:04+00:00
+Earlier IDs/scope absent, API-11e directory unused
+58716456549b65473995d1ba2de96fbc151a54097541546c3c0c6f2068021911  control
+aa9a9d8bd90695cca970f8fcfcab45925814dd0e4331f841d8a25e22cb87e827  controls.py
+1966b1b16be3c3d43bce84e5408f047c1df1ee25a21934fb34f6b868e826c151  guard.py
+aaf384e1cdf4efee7f8f63a01a021b6159f2f78fc904d32b657cfbe918b76ed1  monitor.py
+20cab802a00fc18285165d052dab35ce35b57b5ab4ee1be61bb91b0e6e136e05  controls.py
+c6b3873a302a72b2bbf1556e1f8a9fc62ae31cb95aae4b5018b9c95fba29dac8  guard.py
+aaf384e1cdf4efee7f8f63a01a021b6159f2f78fc904d32b657cfbe918b76ed1  monitor.py
+78226ecac9769c09c5668e7c97105db623f99aeb8e3b81ad36800089e7d8e048  observe.mjs
+a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/server/index.mjs
+1000 2065 28744698 600 4096 control
+1000 2065 29000755 700 4096 logs
+1000 2065 29000756 700 4096 API-11e
+controls.py:6:unit='ab27-4ac6a8c7-11e2.scope'
+guard.py:101:pool={};sent=set();died={};generation=0;events=[];instance=None
+2026-12-13T09:52:04+00:00
+2026-12-13T09:52:45+00:00
+role 1 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 1 PASS watch with intercepted pidfds: peer loss before intent or ACK, exact cancellation and terminal, ancestry error no target, normal terminal
+role 2 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 2 PASS watch with intercepted pidfds: peer loss before intent or ACK, exact cancellation and terminal, ancestry error no target, normal terminal
+PASS synthetic only; no scope, signal, real target, runner, guest, network or altered live control
+decision precheck: peer/owner/stale/deadline/trigger independently cancel without ACK, intent, live injection or workload
+ 10:52:45 up 4 days, 20:14,  1 user,  load average: 0.10, 0.42, 0.42
+MemAvailable:   22766280 kB
+SwapFree:        8383652 kB
+3157045248	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:52:45+00:00
+2026-12-13T09:52:57+00:00
+MemAvailable:   22778596 kB
+SwapFree:        8383652 kB
+3157045248	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:52:57+00:00

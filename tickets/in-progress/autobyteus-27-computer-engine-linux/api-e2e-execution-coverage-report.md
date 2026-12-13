@@ -233,3 +233,26 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 [Preflight](evidence/API-linux/API-11e-preflight.txt) static checks passed after the SD-permitted two whitespace fixes. [Controller outputs and exact waits](evidence/API-linux/API-11e-supervision-stop.txt). API-16 actual dual supervisor started, both foreground controllers encountered a local set.pop argument error and latched STOP. Independent alerts and terminal records present. Monitor 1016792 reported **release closed** before test Popen; owner 1016791 reaped it (90) and exited 1. Guard 1016663 and primary 1016727 each exited 90. No work to signal. PIDs and exact scope, mounts, sockets and runtime trees absent 09:51:00 UTC. No test listener created. 3,157,012,480 B incl downloads, peak estimate 3,159,351,296 B, no swap growth. Owned api/w awaiting SD direction. No automatic retry.
 
 API-11e test **Not Tested**; no fresh signed Install, service, guest, mount check, pull, swap or pairing reached. No new product failure, readiness, change to confidence or waiver. The attempt stopped at the safety boundary; SD notified. No other checks authorized now.
+
+### DEC-025 · corrected startup, single API-11e suite release · 2026-12-13 UTC
+
+**Blocked, safety stop. No completed new validation round.** [Approval](handoff-evidence-sr025.md) · [preflight](evidence/API-linux/API-11e-preflight.txt) · [commands](evidence/API-linux/API-11e-method.txt) · [controllers](evidence/API-linux/API-11e-controllers.txt) · [paths and disks](evidence/API-linux/API-11e-paths.txt) · [results and disposal](evidence/API-linux/API-11e-stop.txt). Distinct from the earlier guard startup that never dispatched. W 4ac6a8c7d5 from a1f39bf234 with pending Linux suite SHA-256 a94955ac…d59488 and E 92ba78f9c1. Later ticket-only documents did not enter the runner. Verified E pack f0605f53…f41da3; synthetic catalog input d51801eb…56bc2d. No product, deadline, credential or image edits.
+
+| Case | Surface | Result | Evidence |
+| --- | --- | --- | --- |
+| API-16 | Guard dictionary correction | Pass, synthetic controls only | Isolated actual scan, describe, cancellation, watch, status and terminal paths with intercepted effects. No change to ownership requirements. |
+| API-16 | Fresh independent P/G foreground commands with owning C and observer | Blocked for live use | Both armed. 09:55:55.786 UTC G reported unverified QEMU; P also stopped. Zero verified guest generations. No signal to an unverified target. Individual pidfd TERM for verified processes, no group signals. Immediate SD alert. |
+| API-11e SKL-L1 | Signed catalog and install; UC-001, AC-001, QR-003 | Blocked | Three local verified inputs. 09:55:29.144 extension creating virtual machine; no confirmed guest start or completion. No newer timing, exact condition, SSH or readiness result. |
+| API-11e SKL-L2 | create, pinned guest pull and actual desktop; UC-003, Linux AC-002 | Not Tested | Observer stage armed only. No desktop request, result, completed image, private versions or readiness. No network conclusion. |
+| API-11e SKL-L2 | UC-004/007, Linux AC-003/007, 808:AC-012 | Not Tested | Data/socket lengths 69/107/98. Read and Write source on HDD 8:17 vs OS 8:34, not access proof. 808:AC-001 named reads, 003 selections, 004 exact grants, Read remount and UID, 005 removal on next boot and 010 live add/change all Not Proven. No evidence of /host/r or /host/w refusal. No swap or upgrade attempted. |
+
+Guard/primary both 90; owner 1018985 reaped monitor 1018986 (−15) and adopted workers, exited 1. Wait −9 for limactl 1021872 not attributed. No forced action by these controllers. Both terminal receipts and worker traces retained. No unverified IDs acted upon. Exact scope absent, all 30 recorded IDs absent, no matching mounts or Unix sockets. No loopback port numbers in saved runner output, so no individual port claim. Owned trees fully removed by 09:56:55 UTC with verified identity and link-safe disposal. Initial available memory 23,239,270,400 B, min sampled 22,320,975,872 B, used swap stable at 5,070,848 B. Peak scratch estimate 5,093,687,296 B, historical high 10,625,433,600 B. Only pre-existing 963,764,224 B retained. 215/240 min through cleanup; charge **217/240** including reporting allowance through 09:59:18 UTC, ≤23 min before further use.
+
+**No retry or investigation under this authority.** F27-SUPERVISION unresolved. F27-IMAGE remains the prior API-11c guest manifest failure, not this interruption or API-11d. Exact condition and remaining proof unchanged. API-REV-001 Fail 47.1%, CRR-005 Blocked, FU-27-02 open. No assessment of flaky connectivity, no safety waiver or approval for another run. SD evidence decision needed before any further work. No release.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.

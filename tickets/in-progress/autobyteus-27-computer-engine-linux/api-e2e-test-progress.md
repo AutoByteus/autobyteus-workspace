@@ -98,3 +98,8 @@
 | 2026-12-13 09:50:49 UTC | API-16 | Completed | Pass (preflight only) | DEC-025 corrected static loop and synthetic control assertions, same private leaf and input hashes. See API-11e-preflight.txt. |
 | 2026-12-13 09:50:49 UTC | API-11 | Started |  | API-11e DEC-025 one signed install and pinned guest desktop attempt SKL-L1→L2. Deadline 10:13 UTC less earlier stops. |
 | 2026-12-13 09:51:09 UTC | API-11 | Stopped | Not Tested | DEC-025 outer guard and primary TypeError at first enrollment. SD notified. Monitor release closed before Popen. Command pair 90/90, owner 1, monitor 90. All four IDs, scope and VM/runtime absent. Evidence API-11e-supervision-stop.txt. |
+| 2026-12-13 09:52:04 UTC | API-16 | Started |  | SD DEC-025 09:51: one corrected startup with fresh control, scope and output paths; real functions exercised in memory before release. Product suite not started. |
+| 2026-12-13 09:53:04 UTC | API-16 | Completed | Pass (preflight only) | Corrected dictionary, verified both real supervisor code paths with intercepted effects, retained cancelled control, new control inode 28744698 and unused scope 11e2. See preflight. |
+| 2026-12-13 09:53:04 UTC | API-11 | Started |  | DEC-025 one corrected protected startup and single product attempt. Same hashes, absolute 10:13 UTC cutoff. |
+| 2026-12-13 09:53:59 UTC | API-11 | Checkpoint |  | DEC-025 oE0Di1 data/sockets 69/107/98. See API-11e-paths.txt. |
+| 2026-12-13 09:57:02 UTC | API-11 | Stopped | Blocked | DEC-025 signed Install reached VM creation. Both independent protectors stopped at unverified QEMU; SD alerted. No verified VM generation, no pull or pair. Scope and 30 known IDs absent. 09:56:55 UTC owned api/w/fx removed, retained only pre-existing 963,764,224 B. No retry. |
