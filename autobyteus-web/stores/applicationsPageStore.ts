@@ -124,17 +124,23 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
       }
     },
 
-    askRemove(application: RemovableApplication, pkg: ApplicationPackageListItem | null, listingItem: ApplicationListingItem | null): void {
-      // Removing a package removes every application it holds, runnable or refused (autobyteus-816, AR-003).
+    /** Both the menu and the Remove dialog name every app of this install, runnable or refused. */
+    namesOfInstall(packageId: string): string[] {
       const catalog = useApplicationStore()
-      const together = [...catalog.applications, ...catalog.unavailableApplications]
-        .filter((candidate) => candidate.packageId === application.packageId).map((candidate) => candidate.name)
+      return [...catalog.applications, ...catalog.unavailableApplications]
+        .filter((app) => app.packageId === packageId)
+        .map((app) => app.name)
+        .sort((a, b) => a.localeCompare(b))
+    },
+
+    askRemove(application: RemovableApplication, pkg: ApplicationPackageListItem | null, listingItem: ApplicationListingItem | null): void {
+      const together = this.namesOfInstall(application.packageId)
       const kind: RemoveTarget['kind'] = pkg?.sourceKind === 'FILE' ? 'file'
         : pkg?.sourceKind === 'LOCAL_PATH' ? (together.length > 1 ? 'folderMany' : 'folder') : 'listing'
       this.removing = {
         name: kind === 'folderMany' ? (pkg?.displayName ?? application.name) : application.name,
         kind,
-        applications: together.sort((a, b) => a.localeCompare(b)),
+        applications: together,
         packageId: application.packageId,
         listingItem,
       }

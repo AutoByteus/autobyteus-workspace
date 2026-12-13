@@ -47,7 +47,7 @@
 
       <!-- What the node said after an update or remove failed (owner window) -->
       <div
-        v-if="failure"
+        v-if="owner && failure"
         class="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm leading-5 text-red-800"
         role="alert"
         data-testid="application-unavailable-failed"
@@ -116,7 +116,7 @@ defineEmits<{
 
 const { t: $t } = useLocalization()
 
-const canRemove = computed(() => props.owner && props.application.removable && props.application.sourceKind !== 'BUILT_IN')
+const canRemove = computed(() => props.owner && props.application.removable)
 
 /**
  * The Words table's desktop remedy: 'update' is the button; any other value names its text. Null while AutoByteus's
@@ -129,13 +129,13 @@ const remedy = computed((): 'update' | 'ownerCanUpdate' | 'updateAutoByteus' | '
   if (application.refusal === 'INVALID') return null
   if (application.sourceKind === 'FILE') return 'newerFile'
   if (application.sourceKind === 'LOCAL_PATH') return 'newerFolder'
-  if (props.listingItem?.updateAvailable) return 'update'
-  if (props.listState === 'verified') return 'notOutYet'
   if (props.listState === 'unavailable') return 'cannotCheck'
-  return null
+  if (props.listState !== 'verified') return null
+  return props.listingItem?.updateAvailable ? 'update' : 'notOutYet'
 })
 
 const busyLabel = computed(() => {
+  if (!props.owner) return ''
   const action = props.packagePending ?? props.listingPending ?? (props.listingItem?.busy ? 'busy' : null)
   switch (action) {
     case null: return ''

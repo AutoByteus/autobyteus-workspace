@@ -76,7 +76,7 @@
                 :owner="owner"
                 :pkg="packageOf(entry.application)"
                 :listing-item="listingItemOf(entry.application)"
-                :together="togetherOf(entry.application)"
+                :together="page.namesOfInstall(entry.application.packageId)"
                 :listing-pending="listingPendingOf(entry.application)"
                 :package-pending="page.pending[entry.application.packageId] ?? null"
                 :failure="failureOf(entry.application)"
@@ -95,7 +95,7 @@
                 :owner="owner"
                 :listing-item="owner ? listingItemOf(entry.application) : null"
                 :list-state="listState"
-                :together="togetherOf(entry.application)"
+                :together="page.namesOfInstall(entry.application.packageId)"
                 :listing-pending="listingPendingOf(entry.application)"
                 :package-pending="page.pending[entry.application.packageId] ?? null"
                 :failure="failureOf(entry.application)"
@@ -196,15 +196,13 @@ const showAvailable = computed(() => owner.value)
 
 /** AutoByteus's list for a refused application's card: read and verified, read without a verified list, or not read yet. */
 const listState = computed(() => {
-  if (listing.listing?.status === 'VERIFIED') return 'verified' as const
-  return listing.listing || listing.error ? 'unavailable' as const : 'loading' as const
+  if (listing.error) return 'unavailable' as const
+  if (listing.canInstall) return 'verified' as const
+  return listing.listing ? 'unavailable' as const : 'loading' as const
 })
 
 const packageOf = (application: RemovableApplication) => packages.applicationPackages.find((row) => row.packageId === application.packageId) ?? null
 const listingItemOf = (application: RemovableApplication) => listing.items.find((item) => item.installedPackageId === application.packageId) ?? null
-/** Every application of an install, runnable or refused: Remove… acts on all of them (autobyteus-816, AR-003). */
-const togetherOf = (application: RemovableApplication) => [...catalog.value, ...unavailable.value]
-  .filter((candidate) => candidate.packageId === application.packageId).map((candidate) => candidate.name).sort((a, b) => a.localeCompare(b))
 const askRemove = (application: RemovableApplication): void => page.askRemove(application, packageOf(application), listingItemOf(application))
 const listingPendingOf = (application: RemovableApplication) => {
   const item = listingItemOf(application)

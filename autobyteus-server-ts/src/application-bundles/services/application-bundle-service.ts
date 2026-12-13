@@ -161,6 +161,7 @@ export class ApplicationBundleService {
    */
   async listUnavailableApplications(): Promise<UnavailableApplication[]> {
     const diagnostics = await this.listDiagnostics();
+    if (!diagnostics.length) return [];
     const registry = await this.packageRegistryService.getRegistrySnapshot();
     const entries = new Map(registry.packages.map((entry) => [entry.packageId, entry]));
     const applications: UnavailableApplication[] = [];

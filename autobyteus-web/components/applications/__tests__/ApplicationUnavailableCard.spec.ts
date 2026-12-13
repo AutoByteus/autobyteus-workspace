@@ -64,6 +64,7 @@ describe('ApplicationUnavailableCard', () => {
   })
 
   it.each([
+    ['refresh failed with an earlier offer in memory', { listState: 'unavailable', listingItem: listed() }],
     ['unverified or unreachable', { listState: 'unavailable', listingItem: null }],
     ['unverified, with the install still in the list', { listState: 'unavailable', listingItem: listed({ updateAvailable: false }) }],
   ])('MADE_FOR_OLDER from the list, the list %s: can\'t check right now, no button', (_case, props) => {
@@ -105,7 +106,8 @@ describe('ApplicationUnavailableCard', () => {
   })
 
   it('a window without the owner credential: the owner can update it; no button, no Remove, no details', () => {
-    const wrapper = render({ owner: false, listingItem: listed() })
+    const wrapper = render({ owner: false, listingItem: listed({ busy: true }), failure: 'Owner diagnostic' })
+    expect(wrapper.text()).not.toContain('Owner diagnostic')
     expect(reason(wrapper)).toBe(NEEDS_UPDATE)
     expect(remedy(wrapper).text()).toBe('The node\'s owner can update it.')
     expect(find(wrapper, 'application-unavailable-update').exists()).toBe(false)

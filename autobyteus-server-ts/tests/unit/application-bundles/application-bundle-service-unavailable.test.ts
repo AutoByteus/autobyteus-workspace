@@ -45,6 +45,7 @@ const listingRecord: ApplicationPackageRecord = {
 
 const buildService = (entries: ApplicationPackageRegistryEntry[], diagnostics: ApplicationCatalogDiagnostic[]) => {
   const findPackageRecord = vi.fn(async (packageId: string) => (packageId === listingRecord.packageId ? listingRecord : null));
+  const getRegistrySnapshot = vi.fn(async () => ({ packages: entries, diagnostics: [], refreshedAt: "2026-12-13T00:00:00.000Z" }));
   const service = new ApplicationBundleService({
     provider: {
       getCatalogSnapshot: async () => ({ applications: [], diagnostics, refreshedAt: "2026-12-13T00:00:00.000Z" }),
@@ -52,14 +53,22 @@ const buildService = (entries: ApplicationPackageRegistryEntry[], diagnostics: A
       buildApplicationOwnedTeamSources: () => [],
     },
     packageRegistryService: {
-      getRegistrySnapshot: async () => ({ packages: entries, diagnostics: [], refreshedAt: "2026-12-13T00:00:00.000Z" }),
+      getRegistrySnapshot,
       findPackageRecord,
     },
   });
-  return { service, findPackageRecord };
+  return { service, findPackageRecord, getRegistrySnapshot };
 };
 
 describe("ApplicationBundleService.listUnavailableApplications", () => {
+  it("does not reread the registry when the cached catalog has no refused apps", async () => {
+    const { service, getRegistrySnapshot } = buildService([], []);
+    await service.listApplications();
+    getRegistrySnapshot.mockClear();
+    await expect(service.listUnavailableApplications()).resolves.toEqual([]);
+    expect(getRegistrySnapshot).not.toHaveBeenCalled();
+  });
+
   it("joins each refused application with its package's registry entry, sorted by name", async () => {
     const { service, findPackageRecord } = buildService(
       [

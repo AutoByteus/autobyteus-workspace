@@ -3,8 +3,8 @@ import type { ApplicationRefusal } from "./application-catalog-snapshot.js";
 
 /**
  * An installed application the node refused (autobyteus-816, Data Contract B): one per catalog diagnostic, joined with
- * the registry entry of its package. The source, listing id, file name and removability are the registry's; a folder
- * path is never carried here.
+ * the registry entry of its package. As for runnable apps, LOCAL_PATH identifiers encode the folder path;
+ * the API does not expose a separate folder source. Only the diagnostic text is restricted to the owner.
  */
 export type UnavailableApplication = {
   applicationId: string;
