@@ -74,3 +74,10 @@
 - Trigger: `/api_e2e_engineer` API-REV-009 evidence request (AC-B11: Docker nodes after the starter's CR-15 and IR4-F1 changes).
 - Decision: DEC-026. Exact-tree Docker-mode starter tests and fresh Server Docker builds accepted; the packaged starter booted in Docker mode in the authorized test Linux (the exported image); `entrypoint.sh` under real Docker Not Tested (unchanged by this ticket).
 - Approval: no requirement or design change; Solution Designer under the founder's delegation.
+
+### SR-029 (2026-12-13): CRR-013, CR-17 and CR-18
+
+- Trigger: `/code_reviewer` CRR-013 at bbb04e94cb (failure origin of API-REV-009 Fail): CR-17 and CR-18, both Design Impact.
+- Design: DS-B2 step 0 (CR-17): on Windows a WSL node's port is busy only when a non-WSL Windows program listens on it (`netstat`/`tasklist`), replacing the base's exclusive-bind preflight, for every start path; the guest's bind probe decides the rest. DS-B12 (CR-18): the window's WebSockets are closed by the node (Electron's `closeAllConnections()` leaves them; a client-side WebSocket close would still let the server close TCP first), so the NAT → mirrored switch's ~120 s wait is accepted, once per PC; WSL bound raised to 300 s (Windows' maximum `TIME_WAIT`); `WindowsSetup.vue` shows a note (`restartingWslNote`, `takingLonger`; copy under DEC-009).
+- Evidence: the reviewer's PC evidence (B-REPRO-009-guest-bind, B-REPRO-009-electron-websocket, B-NET-009-*); Hold (a) is answered by the design (the same check runs on a cold open), (b) by the listener table (the VM case shows no Windows entry).
+- Approval: no requirement change; UI copy under DEC-009. Classification unchanged: Large / High. Review: re-review by `/architecture_reviewer`.

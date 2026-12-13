@@ -40,3 +40,9 @@
 - IR-011 (2026-12-13): DS-B12 part 1 names every desktop transport (two sessions; one owned agent for C1 and the axios probes, destroyed client-side; no `Connection: close`); portFreeMs owner `starter-paths.mjs`. No behavior change.
 - IR-011 final (2026-12-13): the private-network proxy's embedded polling joins the owned agent on Windows; B.5 lists its three files.
 - Evidence Decision (2026-12-13): DEC-026 (AC-B11, Docker-mode starter). Sent to `/api_e2e_engineer`.
+
+## Round 10 (2026-12-13): CRR-013
+
+- Trigger: CRR-013 at bbb04e94cb (CR-17, CR-18; both Design Impact).
+- Changed: DS-B2 step 0 (Windows port check), DS-B12 parts 1-2 and the waiting note, B.5, B.15; SR-029.
+- Classification: Large / High. Route: `/architecture_reviewer`.
