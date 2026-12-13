@@ -1,0 +1,56 @@
+IMP-18 | packExtension → readTarGz on E d63353133069c0f6256da309d08c3618c7a91551 | 2026-12-13 UTC | autobyteus-27 / IR-005 | Linux x64 | Node 22.23.2 | W 072a7eeac40241fb3eb8f591e7cdca7622d51a84
+CWD /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions (E). Empty inherited env, private offline fixture only, no VM/daemon/host plugins/network.
+/home/ryan-ai/hdd_drive/ab27/ir005 on HDD; preflight, wrapper, memory and disk samples, teardown in IMP-19-budget.txt.
+Signed catalog, deployment, engine or API/E2E execution: none. CEL-02 static check reads only the existing matcher.
+E14 · 2026-12-13T10:33:21Z
+ 10:33:21 up 4 days, 20:54,  1 user,  load average: 0.45, 0.27, 0.39
+d63353133069c0f6256da309d08c3618c7a91551
+node --input-type=module -e '
+import { packExtension } from "./scripts/pack.mjs"
+import { readTarGz } from "./scripts/lib/tar-gz.mjs"
+import { readFile } from "node:fs/promises"
+import assert from "node:assert/strict"
+const {file,sha256} = await packExtension("computer-engine",{ outDir: process.env.R + "/pack",expectVersion:"1.0.0" })
+const packageFiles = readTarGz(await readFile(file))
+const manifest = JSON.parse(packageFiles.get("extension.json"))
+assert.equal(manifest.contractVersion,4)
+assert.equal(manifest.provides,"computer-engine")
+assert.deepEqual(manifest.platforms,["darwin-arm64","linux-x64"])
+for (const [name,bytes] of packageFiles) assert.deepEqual(bytes,await readFile("computer-engine/"+name))
+console.log(file,sha256)
+console.log(manifest.id,manifest.version,manifest.contractVersion,manifest.provides,manifest.platforms,[...packageFiles.keys()])
+const cel = await readFile(process.env.W + "/autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts", "utf8")
+const expected = /about 1 GB.*about 4 GB of disk.*100 GB.*No administrator password/s
+assert.ok(cel.includes("expect(card!.description).toMatch(" + expected + ");"))
+const checks = {
+  macCEL02: expected.test(manifest.description),
+  enRemoval: /Remove leaves QEMU packages installed\..*uninstall them separately.*distribution’s package manager/.test(manifest.description),
+  zhRemoval: /移除计算机引擎不会卸载 QEMU 软件包。.*发行版的软件包管理器单独卸载/.test(manifest.translations["zh-CN"].description)
+}
+console.log("CEL-02 expression verified from source only:", String(expected))
+console.log(checks)
+assert.deepEqual(checks,{macCEL02:true,enRemoval:true,zhRemoval:true})
+assert.deepEqual([...packageFiles.keys()].sort(),["extension.json","server/index.mjs","ui/index.html"])
+import {createHash} from "node:crypto"
+const hash=bytes=>createHash("sha256").update(bytes).digest("hex")
+assert.equal(hash(await readFile(file)),sha256)
+for (const [name,bytes] of packageFiles) console.log(name,bytes.length,hash(bytes))
+console.log("archive bytes", (await readFile(file)).length)
+const server = packageFiles.get("server/index.mjs").toString("utf8")
+const readiness = server.slice(server.indexOf("const waitForDocker"), server.indexOf("const stopVm"))
+assert.match(readiness,/\{\{\.Server\.Version\}\}/)
+assert.ok(!readiness.includes("ServerVersion"))
+console.log("packed readiness: built-in server format, no old ServerVersion")
+'
+/home/ryan-ai/hdd_drive/ab27/ir005/pack/computer-engine-1.0.0.tar.gz 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9
+computer-engine 1.0.0 4 computer-engine [ 'darwin-arm64', 'linux-x64' ] [ 'extension.json', 'server/index.mjs', 'ui/index.html' ]
+CEL-02 expression verified from source only: /about 1 GB.*about 4 GB of disk.*100 GB.*No administrator password/s
+{ macCEL02: true, enRemoval: true, zhRemoval: true }
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43447 a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+archive bytes 16326
+packed readiness: built-in server format, no old ServerVersion
+available minimum 23192809472 swap used peak 5070848 aggregate sampled peak 963837952
+exit=0
+2026-12-13T10:33:22Z

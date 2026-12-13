@@ -1,0 +1,147 @@
+IMP-16 | Negative control, old server against strict fake (E11) | 2026-12-13 UTC | autobyteus-27 / IR-005 | Linux x64 | Node 22.23.2 | W 072a7eeac40241fb3eb8f591e7cdca7622d51a84
+CWD /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions (E). Empty inherited env, private offline fixture only, no VM/daemon/host plugins/network.
+/home/ryan-ai/hdd_drive/ab27/ir005 on HDD; preflight, wrapper, memory and disk samples, teardown in IMP-19-budget.txt.
+E 92ba78f9c1dff018d72c59878776ee9d3b5502fd, unmodified server, temporary test delta and exact SHA-256 below.
+The expected ERR_ASSERTION included actual and expected full arrays, before calling the scripted CLI.
+The negative test also required zero recorded CLI calls and no setup stamp. This does not reproduce or identify any prior process.
+Removed the temporary expectation in the final test. Same guard now checks all scripted product calls; see E13 #9, #39.
+
+E11 · 2026-12-13T10:32:14Z
+ 10:32:14 up 4 days, 20:53,  1 user,  load average: 0.26, 0.24, 0.40
+92ba78f9c1dff018d72c59878776ee9d3b5502fd
+node --test --test-reporter=tap --test-concurrency=1 --test-name-pattern='^IR-005 negative control:' tests/computer-engine.test.mjs
+TAP version 13
+# Subtest: IR-005 negative control: the prior install request is rejected before the scripted CLI runs
+ok 1 - IR-005 negative control: the prior install request is rejected before the scripted CLI runs
+  ---
+  duration_ms: 99.304908
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 171.866991
+available minimum 23277297664 swap used peak 5070848 aggregate sampled peak 963805184
+exit=0
+2026-12-13T10:32:14Z
+
+Pre-change test patch and hashes (git diff -- tests/computer-engine.test.mjs; sha256sum computer-engine/server/index.mjs tests/computer-engine.test.mjs):
+diff --git a/tests/computer-engine.test.mjs b/tests/computer-engine.test.mjs
+index 00f9723..de00f53 100644
+--- a/tests/computer-engine.test.mjs
++++ b/tests/computer-engine.test.mjs
+@@ -6,12 +6,13 @@
+ // Docker not answer), `hang-start` (seconds), `hang-stop`; a boot of the kept machine copies the stamp it finds to
+ // `stamp-at-boot.json`. No virtual machine, download or Docker is used.
+ import assert from 'node:assert/strict'
+-import { execFileSync, spawnSync } from 'node:child_process'
++import childProcess, { execFileSync, spawnSync } from 'node:child_process'
+ import { createHash } from 'node:crypto'
+ import fs from 'node:fs/promises'
++import { syncBuiltinESMExports } from 'node:module'
+ import os from 'node:os'
+ import path from 'node:path'
+-import { after, before, test } from 'node:test'
++import { after, before, mock, test } from 'node:test'
+ import { checkDescription } from '../scripts/lib/extension-package.mjs'
+ import realPart, { createComputerEngine, BUILDS, TEXT, DOWNLOADS_ENV, LIMITS } from '../computer-engine/server/index.mjs'
+
+@@ -58,9 +59,45 @@ const DOCKER = `#!/bin/bash
+ fake="$(cd "$(dirname "$DOCKER_CONFIG")/.." && pwd)/fake"
+ echo "docker $* host=$DOCKER_HOST" >> "$fake/calls.log"
+ if [[ -f "$fake/fail-docker" ]]; then echo "Cannot connect to the Docker daemon" >&2; exit 1; fi
++if [[ -f "$fake/first-reply" ]]; then
++  cat "$fake/first-reply"
++  rm "$fake/first-reply"
++  if [[ -f "$fake/nonzero" ]]; then exit 1; fi
++  exit 0
++fi
++if [[ -f "$fake/version" ]]; then cat "$fake/version"; exit 0; fi
+ echo 29.10.2
+ `
+
++// Check the request before spawning: a wrong command must fail immediately, not poll for a minute.
++const cliCases = new Map()
++const registerCli = (ctx) => cliCases.set(path.join(ctx.dir, 'docker', 'docker'), ctx)
++let guardedSpawn
++before(() => {
++  const { spawn } = childProcess
++  guardedSpawn = mock.method(childProcess, 'spawn', (command, args, options) => {
++    if (command === '/usr/bin/tar' || (command.startsWith(root + '/') && command.endsWith('/lima/bin/limactl'))) {
++      return spawn(command, args, options)
++    }
++    const ctx = cliCases.get(command)
++    assert.ok(ctx, `not a private scripted CLI: ${command}`)
++    assert.deepEqual(args, ['version', '--format', '{{.Server.Version}}'])
++    assert.deepEqual(options, {
++      env: {
++        PATH: '/usr/bin:/bin:/usr/sbin:/sbin',
++        DOCKER_HOST: `unix://${path.join(ctx.shortDir, 'c', 'sock', 'docker.sock')}`,
++        DOCKER_CONFIG: path.join(ctx.dir, 'docker-config'),
++      },
++      stdio: ['ignore', 'pipe', 'pipe'], detached: true,
++    })
++    const child = spawn(command, args, options)
++    if (ctx.afterReply) child.once('exit', () => child.once('close', ctx.afterReply))
++    return child
++  })
++  syncBuiltinESMExports()
++})
++after(() => { guardedSpawn.mock.restore(); syncBuiltinESMExports() })
++
+ let root, files, n = 0
+ const sha256 = async (file) => createHash('sha256').update(await fs.readFile(file)).digest('hex')
+ const pinOf = async (label, file) => ({ label, file, url: `https://example.invalid/${file}`, sha256: await sha256(path.join(files, file)) })
+@@ -109,11 +146,13 @@ const newCase = async (platform = 'darwin-arm64') => {
+   const ctx = { dir: path.join(caseDir, 'data'), shortDir: path.join(caseDir, 'vm', 'a1b2c3'), platform, logs: [], progressed: [] }
+   ctx.log = (line) => ctx.logs.push(line)
+   ctx.progress = (value) => ctx.progressed.push(value)
++  registerCli(ctx)
+   return ctx
+ }
+ const fake = (ctx, name) => path.join(path.dirname(ctx.dir), 'fake', name)
+ const calls = async (ctx) => (await fs.readFile(fake(ctx, 'calls.log'), 'utf8').catch(() => '')).trim().split('\n').filter(Boolean)
+ const limaCalls = async (ctx) => (await calls(ctx)).filter((line) => line.startsWith('limactl ') && line !== 'limactl list --json')
++const probeCount = async (ctx) => (await calls(ctx)).filter((line) => line.startsWith('docker ')).length
+ const steer = (ctx, name, text = '') => fs.writeFile(fake(ctx, name), text)
+ const unsteer = (ctx, name) => fs.rm(fake(ctx, name), { force: true })
+ const exists = (file) => fs.access(file).then(() => true, () => false)
+@@ -192,6 +231,15 @@ test('the package packs with the contract layout; every pin is an https URL with
+   assert.deepEqual(Object.keys(realPart.actions).sort(), ['start', 'stop'])
+ })
+
++test('IR-005 negative control: the prior install request is rejected before the scripted CLI runs', async () => {
++  const ctx = await newCase()
++  await assert.rejects(engine().install(ctx), {
++    code: 'ERR_ASSERTION', actual: ['info', '--format', '{{.ServerVersion}}'], expected: ['version', '--format', '{{.Server.Version}}'],
++  })
++  assert.equal(await probeCount(ctx), 0)
++  assert.equal(await stamp(ctx), null)
++})
++
+ test('install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp', async () => {
+   const ctx = await installed()
+   assert.deepEqual(await limaCalls(ctx), [
+@@ -733,6 +781,7 @@ test('SR-007: the machine is in ctx.shortDir, so a long ctx.dir installs; nothin
+   ctx.log = (line) => ctx.logs.push(line)
+   ctx.progress = (value) => ctx.progressed.push(value)
+   assert.ok(Buffer.byteLength(path.join(await fs.realpath(dir), 'vm', 'ce', 'ssh.sock.1234567890123456')) >= BUILDS[ctx.platform].socketLimit)
++  registerCli(ctx)
+   await engine().install(ctx)
+   assert.equal(await exists(path.join(ctx.shortDir, 'c', 'lima.yaml')), true)
+   assert.equal(await exists(path.join(dir, 'vm')), false)
+@@ -863,6 +912,7 @@ for (const [platform, limit] of [['darwin-arm64', 104], ['linux-x64', 108]]) {
+     const fill = (bytes) => 'é' + 'x'.repeat(bytes - Buffer.byteLength(path.join(realCase, 'é', 'c', 'ssh.sock.1234567890123456')))
+     const fits = { dir: path.join(caseDir, 'data'), shortDir: path.join(caseDir, fill(limit - 1)), platform, log() {}, progress() {} }
+     await fs.mkdir(path.join(caseDir, 'fake'), { recursive: true })
++    registerCli(fits)
+     await part.install(fits)
+     const tooLong = path.join(caseDir, fill(limit))
+     const progressed = []
+0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53  computer-engine/server/index.mjs
+8e528e5416e2f418426ecae9515aa030e5ea371db50d5b0fe62ac4ab9efef219  tests/computer-engine.test.mjs
