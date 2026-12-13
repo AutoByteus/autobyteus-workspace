@@ -42,3 +42,13 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 - /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/API-linux/API-16-s24b-receipts.txt
 
 Route: get_handoff_rules → /api_e2e_engineer only, DEC-025 Evidence Decision.
+
+### 09:49 UTC · preflight correction only · DEC-025
+
+Linux SD authorizes API/E2E to correct scratch monitor indentation and finish the **still unstarted** attempt in the same reverified private api/w trees. No live retry consumed or added. Retain the successful build, hashes, diagnostic precheck and compile error.
+
+- Align loop heartbeat and cancellation check with pull_check() at lines 267–269. Also correct the second indentation defect: at 334 read the current v[MAXB] on **every** interval before sample/peak/tripwire, outside the q-change branch. Otherwise size is undefined at the first no-QEMU sample and stale thereafter.
+- Recheck syntax of all scratch launch modules and control flow in memory, including first empty QEMU set, unchanged set, current size, trip and exit paths, without invoking the workload. No blind patch loop. Preserve all earlier preflight, dual coverage and stop conditions. Only after successful preflight continue the one authorized attempt; any new failure or uncertainty STOP and alert.
+- 201/240 plus elapsed since 09:43:18 UTC, ≥207/240 at compile error. Same absolute stop for live work by 10:13 UTC, disposal and reporting by 10:22:18 UTC. No budget or deadline extension.
+
+Route confirmed for preflight correction: /api_e2e_engineer only, unchanged DEC-025.
