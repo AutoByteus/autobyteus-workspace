@@ -14,6 +14,7 @@
 | IR-008 | CRR-005 after API-REV-005; Solution Designer and Architecture Reviewer | CR-8 / F-792-B6, CR-9 / F-792-B14, CR-10 / F-792-DS10 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-007, SR-021/022, CRR-004/005 | Ready for targeted re-review |
 | IR-009 | Code Reviewer, CRR-007 after API-REV-006 | CR-11 / F-792-B14-CI | Local Fix, Large / High | ARCH-REV-007, SR-021/022, CRR-006/007 | Ready for targeted re-review |
 | IR-010 | CRR-009 after API-REV-007; Solution Designer and Architecture Reviewer | CR-12 / F-792-B6-residual, CR-13 / F-792-B3-display, CR-14 / B-NET-007 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-008, SR-023…025, CRR-008/009 | Ready for targeted re-review |
+| IR-011 | CRR-011 after API-REV-008; Solution Designer and Architecture Reviewer | CR-15 / F-792-B15-bind, CR-16 / F-792-B6-error, AR-023 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-009, SR-026/027, CRR-010/011 | Ready for targeted re-review |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -84,3 +85,10 @@
 - CR-13 / F-792-B3-display (UC-B4/B5/B10, AC-B3/B8): `3f36881ffa` repairs the pinned mount name without deleting contents and sets the host-root flag. `b760e354e7` gates creation and sharing in core on the actual mount. `487b474358`, `ec3edef201`, `f5e0ffba17` use the missing state in the Windows row and computer choices, localize recovery and remove the empty fieldset found in preview. IMP-114 → 116, IMP-119/120 → 121, IMP-123…126. Existing selector behavior logged separately (FU-792-13).
 - CR-14 / B-NET-007 (UC-B3/B12, AC-B5/B15): `3f36881ffa` bounds a single silent loopback connect in the starter at one second and releases the socket. IMP-112 → 113.
 - Ready for targeted source review. No new type regressions (IMP-118/122/127); guards, graphs and scope IMP-128…130. [Handoff](implementation-handoff.md) lists controls and evidence at `cd61200393`, remaining fresh matched build and real PC shutdown, share and mirrored timing checks. This is not API/E2E acceptance.
+
+## IR-011 — Release desktop connections, probe by bind and stop an exited hold's desktop
+
+- [CRR-011](code-review-revision-record.md), failure-origin round 11 at `f220a2e3f5`, after IR-010 / CRR-010 Pass (10/10) and [API-REV-008](api-e2e-revision-record.md) Fail (80.4%). Solution Designer resolved CR-15 Design Impact and CR-16's rule with P-36 / SR-026 `9b5e510031`; ARCH-REV-009 Pass. AR-023 implemented per SR-027 through `8aad66ac71`. CR-16 Local Fix. Large / High unchanged, DR N/A for B.
+- CR-15 / F-792-B15-bind (UC-B3/B12, AC-B5/B15): `27ec7fa98d` replaces connect and timeout in docker/starter with exact bind, close and bounded EADDRINUSE retry (30 s; WSL 150 s). `74d61e8c97` drains both Electron sessions and a single manager-owned HTTP agent around DS-B5, including C1 and health. `5f2444b299` includes the embedded private network discovery poll. No Connection: close header or changes to remote traffic. `aaf261785f` corrected the refusal test's observation point. IMP-132 → 133, IMP-134 → 135/136 and IMP-138 → 139.
+- CR-16 / F-792-B6-error (UC-B3/B5, AC-B6): `74d61e8c97` makes WindowsServerManager track a launched hold's pending stop independently of a live child. Covers quit before/after health, concurrent and repeated stops, no launch and failed stop. IMP-134 → 135/139.
+- Targeted code review ready. Gates: IMP-137 → 140 (web), IMP-141…143 (scope, graph, server). No base merge. [Handoff](implementation-handoff.md) lists evidence at `94fe6ddc35`, the pending matched CI rebuild, real mirrored restart/reopen and error-quit proof. No independent Windows acceptance claimed.
