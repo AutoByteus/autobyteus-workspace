@@ -1,0 +1,10 @@
+API-18 | 2026-12-13 UTC · W 7ad999d403 + harness fix (agy-failure-cli.mjs 4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2) · node v22.23.2, isolated scratch copy, no VM, no provider
+Command: RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<fixture> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts --no-watch (exit 0)
+ ✓ tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts (3 tests) 63159ms
+     ✓ agent root: Task closure during and before a teammate message save; the root keeps working and restores its history  21007ms
+     ✓ team root: Task closure during and before a teammate message save; the root keeps working and restores its history  19755ms
+     ✓ org root: Task closure during and before a teammate message save; the root keeps working and restores its history  19639ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:29:12
+   Duration  140.06s (transform 15.59s, setup 391ms, import 21.84s, tests 63.16s, environment 0ms)

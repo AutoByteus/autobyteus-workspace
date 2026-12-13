@@ -122,3 +122,15 @@
 | 2026-12-13 18:18:25 UTC | API-11 | Started |  | DEC-030 E5 one protected SKL-L1→L2. Over 15 min live window, stop 18:34 UTC. |
 | 2026-12-13 18:19:24 UTC | API-11 | Checkpoint |  | DEC-030 RzpK99 data/sockets 69/107/98. See API-11h-paths.txt. |
 | 2026-12-13 18:21:31 UTC | API-11 | Stopped | Blocked | DEC-030 swap threshold: STOP before verified QEMU start. Both terminal, 27 recorded IDs gone twice. Exact disposal 18:21:23. No retry; API-11h-stop.txt. |
+| 2026-12-13 18:33:12 UTC | API-16 | Started |  | DEC-033 monitored E5. Host swap and aggregate elapsed observational, not stop conditions. No change to real fault stops. |
+| 2026-12-13 18:34:52 UTC | API-16 | Completed | Pass | API-11i preflight, 11h swap replay, old elapsed clock and real fault stop controls passed. |
+| 2026-12-13 18:34:52 UTC | API-11 | Started |  | DEC-033 protected SKL-L1→L2. API-11i-preflight.txt. |
+| 2026-12-13 18:35:52 UTC | API-11 | Checkpoint |  | DEC-033 RmEasM data/sockets 69/107/98. See API-11i-paths.txt. |
+| 2026-12-13 18:38:55 UTC | API-11 | Checkpoint |  | 2026-12-13T18:38:50.921+00:00 install result installed 93737.03005700001 True 0; no desktop proof. |
+| 2026-12-13 18:43:52 UTC | API-11 | Completed | Blocked | DEC-033 SKL-L1 Pass (installed in 93.7 s). SKL-L2 not completed: the test client raised "fetch failed" at 301.1 s; monitor exited 90 and tore down. API-11i-stop.txt. |
+| 2026-12-13 19:22:13 UTC | API-11 | Checkpoint |  | Taken over: no surviving process, port, socket, mount or unit of the run. Stop notice sent to SD. |
+| 2026-12-13 19:23 UTC | API-17 | Started |  | Loopback probe, reply after 310 s, old and fixed scripted client (recorded together with its result). |
+| 2026-12-13 19:28 UTC | API-17 | Completed | Pass | Old: fetch failed at 301.3 s. Fixed: success at 310.6 s. API-17-probe-headers.txt. |
+| 2026-12-13 19:29:12 UTC | API-18 | Started |  | teammate-delivery-task-closure-race with the fixed client (recorded together with its result). |
+| 2026-12-13 19:31 UTC | API-18 | Completed | Pass | 3/3. API-18-race.txt. |
+| 2026-12-13 19:31:47 UTC | API-11 | Checkpoint |  | Removed run scratch fx, api, w; kept downloads and supervision scripts in ab27/harness. |

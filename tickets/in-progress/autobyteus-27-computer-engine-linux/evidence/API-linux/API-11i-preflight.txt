@@ -1,0 +1,168 @@
+API-11i | DEC-033 · 2026-12-13 UTC · W 7ad999d403 + pending SKL-L; E d633531330. Fresh isolated candidate, not a result for earlier attempts.
+18:32:58 UTC DEC-033. Host swap and aggregate elapsed observation only; active memory, storage, liveness, product and test gates preserved. Fresh git archive minus non-runtime ticket, evidence and local paths, private copy of existing dependencies, internal scratch .bin relocation, only the authorized pending SKL-L file. Clean wrapper as API-03c-build.txt lines 2–8, no install. pnpm -C autobyteus-server-ts build from isolated W. Repacked E and compared all three files. Actual signed hashes in live receipts separately. Observer import in test bootstrap only as DEC-022.
+ipre exit=0
+7ad999d403a25547a86c48523ca836604f21aec3
+d63353133069c0f6256da309d08c3618c7a91551
+TESTING.md
+docs/design-cases.md
+a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488  autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+0 2082 1311693 /usr/bin/qemu-system-x86_64
+2026-12-13T18:33:13+00:00
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+/dev/sdb1 ext4   8:17
+/dev/sdc2 ext4   8:34
+1000 d /home/ryan-ai/hdd_drive/ab27
+1000 d /home/ryan-ai/hdd_drive/ab27/downloads
+1000 f /home/ryan-ai/hdd_drive/ab27/downloads/lima-2.3.1-Linux-x86_64.tar.gz
+1000 f /home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img
+1000 f /home/ryan-ai/hdd_drive/ab27/downloads/docker-29.10.2-linux-x86_64.tgz
+963764224	/home/ryan-ai/hdd_drive/ab27
+Filesystem        1B-blocks        Used    Available Use% Mounted on
+/dev/sdb1      491106508800 66848854016 399235538944  15% /home/ryan-ai/hdd_drive
+/usr/bin/qemu-system-x86_64
+/usr/bin/ssh
+ 19:33:13 up 5 days,  4:54,  1 user,  load average: 0.49, 0.48, 0.50
+8
+MemTotal: 32513863680 bytes
+MemAvailable: 23435452416 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 8281583616 bytes
+KVM usable, no active QEMU, pnpm, limactl, vitest or tsc
+docker-29.10.2-linux-x86_64.tgz: OK
+lima-2.3.1-Linux-x86_64.tar.gz: OK
+ubuntu-26.04-server-cloudimg-amd64-20261129.img: OK
+2026-12-13T18:33:17+00:00
+1000 2082 3541943 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+
+icopy exit=0
+2026-12-13T18:33:23+00:00
+1000 2065 29753345 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 29753346 700 /home/ryan-ai/hdd_drive/ab27/w
+1085624320	/home/ryan-ai/hdd_drive/ab27
+3106349056	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T18:33:34+00:00
+
+ilinks exit=0
+2026-12-13T18:33:34+00:00
+/home/ryan-ai/hdd_drive/ab27/api owned, internal symlinks 0 scratch .bin shims relocated 0
+/home/ryan-ai/hdd_drive/ab27/w owned, internal symlinks 5119 scratch .bin shims relocated 497
+proposed bytes 69 107 98
+v22.23.2
+10.28.2
+3107209216	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T18:33:36+00:00
+a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+2026-12-13T18:33:36+00:00
+
+ibuilt exit=0
+2026-12-13T18:33:36+00:00
+ 19:33:36 up 5 days,  4:55,  1 user,  load average: 1.35, 0.67, 0.57
+MemAvailable:   22858956 kB
+SwapFree:        8087488 kB
+(node:1145431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+3156922368	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T18:34:12+00:00
+
+ipack exit=0
+2026-12-13T18:34:13+00:00
+/home/ryan-ai/hdd_drive/ab27/api/pack/computer-engine-1.0.0.tar.gz 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43447 a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+computer-engine 1.0.0 4 [ 'darwin-arm64', 'linux-x64' ]
+3156946944	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T18:34:13+00:00
+
+iid exit=0
+2026-12-13T18:34:20+00:00
+1000 2065 30049038 600 2908 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+7cf66e1e70823d1120d915332dcdf7c709e17bbdaf0ad485e6bd891e70614b6a  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+1000 2065 29793263 600 3832 /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+59aee8a85f8c35036c3ac629513e870acf424de3da266f33ad6f3925d044cef5  /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+1000 2082 3541943 755 124836408 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+3517c2df0b2f8cd7f422b4b8450ef81c6889f08eb03e281d6de9079b15e6a327  /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+1000 2065 29754534 775 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+1000 2065 29753345 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 29753346 700 /home/ryan-ai/hdd_drive/ab27/w
+v22.23.2
+2026-12-13T18:34:21+00:00
+
+iinert exit=0
+2026-12-13T18:34:25+00:00
+324:    ['--import', '/home/ryan-ai/hdd_drive/ab27/api/observe.mjs', builtServerEntry, '--host', host, '--port', String(port), '--data-dir', materialized.runtimeRoot],
+PASS inert diagnostics_channel: 3 exclusion guards; inactive consumer; split non-200 over 300; streamed error/detail; end; bound; text; no early listener; delivery preserved; redaction. No socket or request.
+1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada  inert.mjs
+59aee8a85f8c35036c3ac629513e870acf424de3da266f33ad6f3925d044cef5  observe.mjs
+8a13a5cee0538f3d22fbb641a62c5fd005ed3b8de73e76fdbc2c9bb724d06b0c  monitor.py
+98356f77b12761fc50db54549b51d8d397e1192f6ef6b6e209a06592319c1744  controls.py
+7a905f5ead78593e93a28ef782f9d8dcecc17782836c0d2a51eea91db2ede0c0  guard.py
+syntax and two observers, image/unit/failure checks present, no PID-only or group signals
+PASS inert monitor AST: first and unchanged empty, changed and unchanged guest, restart, updated size each, tripwire, multiple guest, clean and nonzero exit
+decision precheck: peer/owner/stale/trigger independently cancel without ACK, intent, live injection or workload
+1000 2065 29765752 600 4096 control
+2026-12-13T18:34:26+00:00
+
+iverify exit=0
+2026-12-13T18:34:29+00:00
+role 1 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 1 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 1 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 1 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+role 2 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 2 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 2 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 2 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+PASS synthetic only; no scope, signal, real target, runner, guest, network or altered live control
+ 19:34:29 up 5 days,  4:55,  1 user,  load average: 2.04, 0.99, 0.68
+MemAvailable:   22513672 kB
+SwapFree:        8087488 kB
+3157012480	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T18:34:29+00:00
+
+ilast exit=0
+2026-12-13T18:34:40+00:00
+/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts: OK
+2385 archived W server src, computers (pending SKL-L separately cmp+SHA) and package files equal
+/home/ryan-ai/hdd_drive/ab27/api/monitor.py:253:note(case,'W/E test launch','scratch_B',base,'MemAvailable_B',av,'swapUsed_B',swap,'swapPolicy','observe-only','vm_B',vm,'load',load)
+/home/ryan-ai/hdd_drive/ab27/api/monitor.py:281:  if av<2500000000:cease('insufficient available memory: '+str((cur,cur-swap,av)))
+/home/ryan-ai/hdd_drive/ab27/api/monitor.py:325:  if wait_start and now-wait_start>=120:cease('120 s guest wait-online blocker')
+/home/ryan-ai/hdd_drive/ab27/api/monitor.py:326:  if install and now-install>=300:cease('300 s elapsed since install log with no Install result')
+/home/ryan-ai/hdd_drive/ab27/api/monitor.py:340:  # DEC-033: duration is telemetry only.
+/home/ryan-ai/hdd_drive/ab27/api/controls.py:6:unit='ab27-7ad999d4-11i.scope'
+/home/ryan-ai/hdd_drive/ab27/api/guard.py:22:# DEC-033: no aggregate time stop.
+/home/ryan-ai/hdd_drive/ab27/api/guard.py:25: if a<2500000000:trip(i,'insufficient available memory '+str((a,b)))
+/home/ryan-ai/hdd_drive/ab27/api/guard.py:281:   if now()-v[START]>10000000000:trip(G,'primary startup not observed')
+2026-12-13T18:34:40+00:00
+directory 1000 2065 29753352 700 4096 2 2026-12-13 19:33:23.925054013 +0100 2026-12-13 19:33:36.436957568 +0100 logs
+regular file 1000 2065 29793259 600 2094 1 2026-12-13 19:33:36.436957568 +0100 2026-12-13 19:34:12.669678276 +0100 logs/build.log
+directory 1000 2065 29753353 700 4096 2 2026-12-13 19:33:23.925054013 +0100 2026-12-13 19:33:23.925054013 +0100 API-11i
+regular file 1000 2065 29765752 600 4096 1 2026-12-13 19:34:26.576571077 +0100 2026-12-13 19:34:26.577709172 +0100 control
+36e6ee1c830b1ec6a92728732543226296143e3f88b212ace7361b9fbe754512  logs/build.log
+a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/server/index.mjs
+ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/ui/index.html
+a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+(node:1145431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+API-11i runtime, fx, unit, live outputs and other heavy jobs absent
+MemTotal: 32513863680 bytes
+MemAvailable: 23355674624 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 8281587712 bytes
+ 19:34:41 up 5 days,  4:56,  1 user,  load average: 1.72, 0.95, 0.67
+3157012480	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T18:34:41+00:00
+
+Reconfirmed fresh RAM 23355674624 B, swap used 308342784 B at 18:34:40 UTC. 3157012480 B physical plus growth with conservative double count of API. Tripwire 22 GB, ceiling 25 GB.
+Two separate foreground processes, P dispatched only on G ready. Transient exclusive scope, dual pidfd monitoring and independent cancellation per DEC-024/025, no ACK precondition. Same Lima probes and real VM classification. Only direct exact QEMU --version additionally accepted under verified built server identity (no name exemption), no non-synthetic probes. Independent negative lifecycle and role tests above. No prior event attributed.
+G: set -eu;umask 077; A=/home/ryan-ai/hdd_drive/ab27; S=autobyteus-server-ts; E=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions; test "$(stat -c '%u:%d:%i:%a' "$A/w")" = 1000:2065:29753346:700;test "$(stat -c '%u:%d:%i:%a' "$A/api")" = 1000:2065:29753345:700;test "$(realpath -e "$A/api")" = "$A/api";test "$(realpath -e "$A/w")" = "$A/w"; exec "$A/api/bin/clean" python3 -B "$A/api/guard.py" guard 3157012480
+P: set -eu;umask 077; A=/home/ryan-ai/hdd_drive/ab27; S=autobyteus-server-ts; E=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions; test "$(stat -c '%u:%d:%i:%a' "$A/w")" = 1000:2065:29753346:700;test "$(stat -c '%u:%d:%i:%a' "$A/api")" = 1000:2065:29753345:700;test "$(realpath -e "$A/api")" = "$A/api";test "$(realpath -e "$A/w")" = "$A/w"; cd "$A/w"; exec env -i HOME="$A/api/home" TMPDIR="$A/api/tmp" PATH=/usr/bin:/bin LANG=C XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus /usr/bin/systemd-run --user --scope --quiet --collect --unit=ab27-7ad999d4-11i.scope "$A/api/bin/clean" python3 -B "$A/api/guard.py" primary API-11i RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR="$A/api/API-11i" COMPUTER_ENGINE_LIVE_E2E_PACKAGE="$E/computer-engine" COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS="$A/downloads" COMPUTER_ENGINE_LIVE_E2E_FIXTURES="$A" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts -t 'SKL-L[12]:' --no-watch --bail=1

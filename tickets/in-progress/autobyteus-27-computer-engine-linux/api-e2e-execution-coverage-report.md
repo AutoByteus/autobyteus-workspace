@@ -329,3 +329,38 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-033 · API-11i · 2026-12-13 UTC
+
+**Stopped during the first create by a fault in my scripted test client. SKL-L1 passed; SKL-L2 was not completed. This is not a product result.** [SD decision](handoff-evidence-sr033.md) · [preflight and commands](evidence/API-linux/API-11i-preflight.txt) · [paths and disks](evidence/API-linux/API-11i-paths.txt) · [first VM start](evidence/API-linux/API-11i-first-start.txt) · [stop, samples, disposal](evidence/API-linux/API-11i-stop.txt) · [protector streams, survivor check](evidence/API-linux/API-11i-controllers.txt) · [probe and fix](evidence/API-linux/API-17-probe-headers.txt) · [regression](evidence/API-linux/API-18-race.txt).
+
+Medium / High reviewed route unchanged. W 7ad999d403 with the pending SKL-L companion (a94955ac…d59488); E d633531330. Fresh isolated candidate, real KVM.
+
+| Case | Surface | Result | Receipt and what to look for |
+| --- | --- | --- | --- |
+| API-16 (preflight) | Protector replay and real fault-stop controls | Pass | `API-11i-preflight.txt`. |
+| API-11i SKL-L1 | UC-001; Linux AC-001 (Install part) | Pass | `API-11i-stop.txt`: `"state": "installed"`, `"ready": true`, `installMs` 93737 (limit 300,000), `"processes": 0`, `"hostDockerCalls": []`. |
+| API-11i SKL-L2 | UC-003/004/007; Linux AC-002/003/007, QR-003, 808:AC-012 (001/003/004/005/010) | Not Tested | `"readyMs": 301099`, `"message": "fetch failed"`. Before that: second boot, guest DHCP, engine image-create `"status":200` at 18:39:19.582; scratch use still growing at 18:43:35. No download completion, container, desktop, folder or second-start evidence. |
+| API-17 | Scripted client against a reply that takes 310 s (loopback, no VM) | Pass | `API-17-probe-headers.txt`: `before agent turn result: ERROR fetch failed` at 301.3 s; `after agent turn result: SUCCESS` at 310.6 s. |
+| API-18 | The other test that raises this timeout, with the fixed client | Pass | `API-18-race.txt`: `Tests  3 passed (3)`. |
+
+**Cause (reproduced by API-17).** Node's `fetch` waits at most 300 s for response headers. The Agent Tools MCP route sends its reply only when the tool returns (`agent-tools-mcp-routes.ts`). The scripted client had raised only the MCP request timeout (1,200 s), so the fetch limit cut the call first.
+
+**Durable fix (mine).** `autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs`: with `AGY_FAKE_TOOL_TIMEOUT_MS` set, the client uses an `undici` fetch with the header and body waits off, so the request timeout is the only limit; the tool log now records the error's cause code. No product source changed.
+
+**Order of events at the stop.** The test wrote its failure marker (18:43:52.269), the monitor exited 90 (18:43:52.288), the engine response was aborted (18:43:52.295) and the reaper had reaped all (18:43:52.811). The server's `could not be cleaned up after a failed start: Error: docker rm failed` (18:43:52.518) came after teardown had removed the engine; it is not judged as product behavior. My previous run was cut off at about 18:42; both protectors and the monitor kept running and ended the run themselves. The stop notice reached SD only after I took over.
+
+**Host and storage.** Swap observed only (DEC-033): 308,342,784 B at release, highest sample 594,096,128 B. Lowest sampled MemAvailable 20,642,836,480 B. Highest sampled scratch use 6,792,495,104 B (tripwire 22 GB).
+
+**Time a first create needs here.** The amd64 image is 1,182,240,948 B compressed in 25 layers, the largest 939,210,911 B (public registry manifest, read only, no pull). Scratch use grew about 5 MB/s, a figure that does not separate download from unpack. A first create on this host takes more than 5 minutes; it should fit the 20-minute client and 30-minute case limits, which is not yet proven. First-create duration is FU-770-07, outside this ticket (see FU-27-04). My stop notice said the download was still growing at 18:41:56; what the samples measure is scratch disk use.
+
+**Cleanup.** Checks at 19:22 and 19:31: none of 79 recorded PIDs, and no process, listening run port, bound socket, mount or user unit of the run. Removed only `fx`, `api`, `w` (owner, device and inode verified) at 19:31:47. Kept: `downloads` (963,760,128 B, unchanged) and, for a rerun, the eight supervision scripts in `/home/ryan-ai/hdd_drive/ab27/harness` (hashes in `API-11i-stop.txt`).
+
+**State.** No new completed round and no confidence change: API-REV-001 Fail 47.1% stands, CRR-005 Blocked stands. Asked SD whether one more monitored SKL-L1→L2 run with the fixed client is covered by DEC-033; none started.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
