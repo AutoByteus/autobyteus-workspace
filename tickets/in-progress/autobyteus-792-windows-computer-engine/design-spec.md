@@ -687,7 +687,7 @@ Nothing else becomes dead.
    - **Paths on Windows:** the Windows path in full (`D:\Tax 2025`, `C:\Users\<name>\Documents\Contracts`), never `~` or `/mnt/...` (C-W3 converts). This settles Product's open F-5 for this ticket.
 
 6. **SR-017, the setup's failure screens (UC-B8, REQ-B8, AC-B9), decided under DEC-009's delegation.** Product's spec left them for a later brief (`ui-ux-spec.md` l.82) that was never sent; the reference already has three (WSL refused, restart pending, no space). The rest use the same two patterns as those, with no new component:
-   - **No screen for a wrong machine** (DEC-021, the founder): no Windows version, processor or virtualization check.
+   - **No screen for a wrong machine** (DEC-021, the founder): no Windows version, processor or virtualization check. On such a machine a step fails with its own line, and its "Copy details" carries Windows' or WSL's own error text, so the user still learns why. One mapping is cheap and kept: when WSL's answer carries its "virtualization not enabled" error (`HCS_E_HYPERV_NOT_INSTALLED`, `0x80370102`), the failing step's line adds "Virtualization may be turned off in your PC's BIOS settings." / "电脑的 BIOS 设置中可能关闭了虚拟化。". Nothing is checked in advance.
    - **On a step's line (as "Windows didn't get your permission"):** the line in place of the step's progress, with Try again; failures with a technical cause add "Copy details" (the not-answering screen's link), never the raw text inline.
 
      | Code | Step | Line (en / zh-CN) | Actions |
