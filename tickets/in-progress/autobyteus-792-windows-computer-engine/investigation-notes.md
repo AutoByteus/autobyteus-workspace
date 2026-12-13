@@ -65,10 +65,17 @@ Method: SSH from the Mac. The session is elevated, so "no administrator needed" 
 | W-10 | Idle | after the last `wsl.exe` session closed, the distribution was **Stopped** within about a minute (systemd and dockerd running do not keep it alive). A long-lived AutoByteus needs the app to hold a `wsl.exe` process, or a WSL idle setting (`.wslconfig` is the user's global file: not ours to change) |
 | W-11 | Start after terminate → Docker ready | 4.2 s |
 | W-12 | Resources inside | 8 CPUs, 7.8 GB RAM (WSL default: half of 16 GB); kernel 6.6.87.2-microsoft-standard-WSL2 |
+| W-13 | AutoByteus itself: `autobyteus/autobyteus-server:1.5.16-beta.9` (the published amd64 image; 2.31 GB compressed on Docker Hub) pulled in the test distribution | **8.14 GB unpacked**. The distribution's disk is now **9.98 GB on D:**; C: stays 18.8 GB free |
+| W-14 | `docker run` as 808 makes a computer With AutoByteus: `-p 127.0.0.1:18000:8000`, `CHROMIUM_NO_SANDBOX=1`, the two listed folders bound at `/home/autobyteus/shared/…` (ro and rw), a data volume | healthy in 9 s (`/rest/health` `{"status":"ok"}`) |
+| W-15 | From Windows: `curl.exe http://localhost:18000/rest/health` | `{"status":"ok","message":"Server is running"}`: **the Windows side reaches AutoByteus in the Linux by itself** (no `.wslconfig`, no firewall change) |
+| W-16 | Inside AutoByteus's container: read the ro sentinel, write the rw folder, `mount -t drvfs C:` | ro read; rw write lands on Windows; mount **denied**. The container runs as uid 0 but without `CAP_SYS_ADMIN` (`capsh`: Docker's default set), so AutoByteus and its agents cannot reach Windows drives |
+| W-17 | The PC's sleep | AC sleep after 3600 s (`powercfg`). The SSH session was cut twice while the PC went offline; the test needs the PC awake |
 
 Limits:
 - Not run unelevated. Microsoft documents that `wsl --import` and running distributions need no administrator once WSL is on; turning WSL on needs an administrator and a restart.
 - First-time WSL enabling is not testable on this PC, because WSL is already on.
+
+Measured sizes (F-4 of the Product Team): download about 0.42 GB (Linux) + 2.3 GB (AutoByteus); disk about 10 GB in total (Linux 1.1 GB + Docker + AutoByteus 8.1 GB). The design's "about 8 GB" should read "about 10 GB", and "about 2.2 GB" should read "about 2.7 GB".
 
 Design consequences (for Part B):
 - AutoByteus must run in a container, never as root in the distribution (W-05, W-08).
