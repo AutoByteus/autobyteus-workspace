@@ -39,3 +39,4 @@
 - Review result: ARCH-REV-009 `Pass` (9.95). AR-023 corrected in DS-B12. Implementation handoff sent by the reviewer; recorded here, not repeated.
 - IR-011 (2026-12-13): DS-B12 part 1 names every desktop transport (two sessions; one owned agent for C1 and the axios probes, destroyed client-side; no `Connection: close`); portFreeMs owner `starter-paths.mjs`. No behavior change.
 - IR-011 final (2026-12-13): the private-network proxy's embedded polling joins the owned agent on Windows; B.5 lists its three files.
+- Evidence Decision (2026-12-13): DEC-026 (AC-B11, Docker-mode starter). Sent to `/api_e2e_engineer`.

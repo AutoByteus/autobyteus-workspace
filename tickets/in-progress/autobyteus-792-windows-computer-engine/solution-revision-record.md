@@ -68,3 +68,9 @@
 - Trigger: `/implementation_engineer` IR-011 (two more desktop transports; a plan to send `Connection: close`).
 - Change (design detail within SR-026, no behavior change): DS-B12 part 1 names the two sessions and one owned keep-alive agent for C1 and the `axios` probes, destroyed from the desktop's side; `Connection: close` ruled out (the node would close first and, under NAT, leave the relay's `TIME_WAIT` on the port, P-36); node-initiated closes remain covered by the starter's wait. `portFreeMs` owner: `starter-paths.mjs`. IR-011 final: the private-network proxy's embedded polling uses the same agent on Windows (`privateNetworkProxy.ts`, `desktopPrivateNetwork.ts`, `electronApplication.ts`).
 - Approval: none renewed. Review: none (detail of ARCH-REV-009's passed design).
+
+### SR-028 (2026-12-13): DEC-026, Docker-mode starter evidence
+
+- Trigger: `/api_e2e_engineer` API-REV-009 evidence request (AC-B11: Docker nodes after the starter's CR-15 and IR4-F1 changes).
+- Decision: DEC-026. Exact-tree Docker-mode starter tests and fresh Server Docker builds accepted; the packaged starter booted in Docker mode in the authorized test Linux (the exported image); `entrypoint.sh` under real Docker Not Tested (unchanged by this ticket).
+- Approval: no requirement or design change; Solution Designer under the founder's delegation.
