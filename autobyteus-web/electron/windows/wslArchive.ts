@@ -59,7 +59,11 @@ export class WslArchive {
   async fetch(dir: string, item: ArchiveDescription, progress: (bytes: number) => void) {
     await mkdir(dir, { recursive: true })
     const file = path.join(dir, archiveName(this.version) + '.tar.gz')
-    const handle = await open(file, 'a+')
+    // Windows refuses truncate on append handles. Never truncate a previously verified prefix on open.
+    const handle = await open(file, 'r+').catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error
+      return open(file, 'wx+')
+    })
     try {
       let offset = 0
       const length = (await handle.stat()).size
@@ -81,8 +85,13 @@ export class WslArchive {
             if (done) break
             if (written + value.byteLength > part.bytes) throw new ArchiveMismatch(part.file)
             hash.update(value)
-            await handle.writeFile(value)
-            written += value.byteLength
+            let cursor = 0
+            while (cursor < value.byteLength) {
+              const { bytesWritten } = await handle.write(value, cursor, value.byteLength - cursor, offset + written)
+              if (!bytesWritten) throw new Error('Cannot write download: ' + part.file)
+              cursor += bytesWritten
+              written += bytesWritten
+            }
             progress(offset + written)
           }
           if (written !== part.bytes || hash.digest('hex') !== part.sha256) throw new ArchiveMismatch(part.file)

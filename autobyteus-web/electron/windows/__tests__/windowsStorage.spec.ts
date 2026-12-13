@@ -32,6 +32,7 @@ it('resumes verified parts only and independently checks the complete archive', 
   const manifest = await archive.describe()
   const progress = vi.fn()
   await expect(archive.fetch(dir, manifest, progress)).rejects.toThrow(ArchiveMismatch)
+  expect(await readFile(join(dir, 'autobyteus-wsl-' + version + '-x64.tar.gz'), 'utf8')).toBe('first')
   const file = await archive.fetch(dir, manifest, progress)
   expect(request.mock.calls.slice(1).map(call => call[0].split('/').pop())).toEqual([part(1), part(2), part(2)])
   expect(await readFile(file, 'utf8')).toBe('firstsecond')
@@ -39,6 +40,26 @@ it('resumes verified parts only and independently checks the complete archive', 
   await expect(archive.fetch(dir, { ...manifest, sha256: 'a'.repeat(64) }, progress)).rejects.toThrow(/Joined/)
   await archive.remove(file)
   await expect(readFile(file)).rejects.toMatchObject({ code: 'ENOENT' })
+})
+
+it('replaces a stale archive tail at the verified offset across multiple chunks', async () => {
+  const file = join(dir, 'autobyteus-wsl-' + version + '-x64.tar.gz')
+  await writeFile(file, 'firstBROKENstale')
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(Buffer.from('se'))
+      controller.enqueue(Buffer.from('cond'))
+      controller.close()
+    },
+  })
+  const request = vi.fn().mockResolvedValueOnce(new Response(body))
+  const progress = vi.fn()
+  const archive = new WslArchive(version, request)
+  expect(await archive.fetch(dir, item, progress)).toBe(file)
+  expect(request).toHaveBeenCalledOnce()
+  expect(request).toHaveBeenCalledWith(expect.stringContaining('/' + part(2)))
+  expect(progress.mock.calls.map(([bytes]) => bytes)).toEqual([5, 7, 11])
+  expect(await readFile(file, 'utf8')).toBe('firstsecond')
 })
 
 const profile = 'C:\\Users\\Owner'
