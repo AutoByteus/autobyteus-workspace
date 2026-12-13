@@ -187,3 +187,32 @@ SKL-L3 (unchanged) then proves 2 against 12 exports, the refused eleventh folder
 **Interpretation to note.** A guest path carries its access (`/host/r…` or `/host/w…`), and Lima's tag is derived from the host and guest path together. So an access change also removes one guest path, and the guest's saved table tries the old one once. The run treats that as a removal under the same four conditions.
 
 SKL-L4 was written and type-checked (no new error in the file), and committed (5a6f59de00), before this entry; it had not run.
+
+### DEC-033 programme, item 2 · API-08 CEL-02…13 plan (SR-033 20:30 and 21:05 UTC)
+
+**Durable test changes (`Needs Update`).**
+
+- CEL-03 proves screen View and Control through the node's `/ws/computer-desktop` route (Linux AC-002): View streams and drops keys, Control types into Chromium. DSK-02's screen client moves unchanged to `helpers/rfb-viewer.ts`; both suites use it (DSK itself runs in API-09/10).
+- Each case that interrupts the engine on purpose writes `window-open-…` and `window-closed-…` evidence files around that step (CEL-09 once per signal, 05, 06, 07, 12, 13, 08, 11, 10).
+- QR-001 is judged by a last case from the creates timed in CEL-03 (engine running) and CEL-04 and CEL-13 (stopped), limit 30 s, so a slow start does not stop the chain (SR-033 21:05). CEL-13's former 30 s assertion moves there.
+
+**Selection.** `-t 'CEL-(0[23456789]|1[0-3])' --bail=1`: every case of the engine-on-this-host block, in file order. CEL-01 passed as API-04 and is not rerun.
+
+**Stop rules (mine, per SR-033).** The protectors of API-11 are unchanged except two bindings the CEL order needs. The monitor stops the run on any of these; "window" means between a case's two marker files, plus 10 s after it closes.
+
+| Signal | Outside a window | Inside the window | Windows |
+| --- | --- | --- | --- |
+| Storage error (I/O error, EIO, ENOSPC), memory floor, 22 GB tripwire, two guests, socket or process identity | stop | stop | — |
+| A start whose folders are not exactly: none (the first start of an Install), or AutoByteus-Shared and the computers folder writable and CEL-03's folder read-only | stop | stop | — |
+| Guest console `[FAILED]`, `Failed to start`, `Dependency failed` | stop | noted | every window |
+| Lima `fatal` or `degraded` | stop | noted | every window |
+| "timed out" in guest or host-agent logs | stop | noted | every window |
+| Image pull ends `aborted` | stop | noted | CEL-11 |
+| Extension log `install … failed` or "could not be created" | stop | noted | CEL-09 |
+| A machine file gone while being read | stop | noted | CEL-09, 08, 10 |
+| Any assertion or test failure, `create-failed-*` or `*-timeout` evidence | stop | stop | — (the last QR-001 case's own timing assertions are recorded as a result, not a stop) |
+
+- The window marker files must be the planned ones; an unknown label stops the run.
+- Outer protector and in-scope protector: a new node server process is bound only after the bound one is gone (CEL-09, CEL-05 restart it); a new machine directory only after the bound one is removed or replaced and no guest process lives (CEL-09, CEL-08 → 11). Everything else as API-11.
+- No guest observers in this run: CEL reads the guest itself (CEL-03 mount table against the QEMU exports). No removed-folder line is expected, so none is allowed.
+- Each rule is proven on synthetic input before the live run (`API-08a-preflight.txt`).

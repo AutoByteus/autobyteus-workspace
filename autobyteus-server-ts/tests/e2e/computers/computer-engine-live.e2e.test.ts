@@ -11,7 +11,7 @@
  *   offered for another platform only, when it needs a newer AutoByteus, when it is not installed, when its install
  *   failed, and when it is installed and turned off; the recording `docker` is never called.
  * The cases below need the package (COMPUTER_ENGINE_LIVE_E2E_PACKAGE) and run on one node in this order, each starting
- * from the state the one before left: CEL-09 → 02 → 03 → 04 → 05 → 06 → 07 → 12 → 13 → 08 → 11 → 10.
+ * from the state the one before left: CEL-09 → 02 → 03 → 04 → 05 → 06 → 07 → 12 → 13 → 08 → 11 → 10 → QR-001.
  * - CEL-09 (UC-001, DS-001): the node quits during Install's "Creating the virtual machine" (SIGTERM), then crashes
  *   there (SIGKILL): no machine process is left, and at the next start the unfinished install is gone (the extension's
  *   folder and its machine folder) and the item is not installed.
@@ -20,11 +20,12 @@
  * - CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer using a test disk (Mac image under
  *   /Volumes or a Linux secondary disk), added as "Read" and asked for by name, is ready; the machine runs;
  *   it mounts exactly that folder read-only and AutoByteus-Shared and the computers folder writable (at /host/r|w<path>); the container mounts only its own folders; the shared file is visible; a file it writes is the node user's;
- *   `run_in_computer` stops at its limit; Chromium answers; the screen port answers RFB; a second computer while the
- *   engine runs and its image is present is ready in ≤ 30 s.
+ *   `run_in_computer` stops at its limit; Chromium answers; the screen port answers RFB; through the node's screen
+ *   route, View streams the screen and drops keys and Control types into Chromium; a second computer while the
+ *   engine runs and its image is present is timed for QR-001.
  * - CEL-04 (AC-004, QR-004, QR-002; C-15): the last computer destroyed → the machine stops; `limactl stop --force` of
  *   the stopped machine succeeds (a stop that cancelled a start forces one); the next computer, with the engine stopped
- *   and the image present, is ready in ≤ 30 s.
+ *   and the image present, is timed for QR-001.
  * - CEL-05 (AC-004 node stop, DS-006): the node stops with a computer → no machine process; at the next start its record
  *   is removed, and the next create removes its container.
  * - CEL-06 (AC-007 Off): Off with a computer → the record is gone, the machine stopped, create is refused "turned off";
@@ -35,7 +36,7 @@
  *   still runs: the Update's stop joins the machine's stop; 1.0.2 is installed and ready, no failure, no record.
  * - CEL-13 (AC-007 Update; SR-008 FO-2, C-15): Update to 1.0.3 while the machine boots for an agent's create (its host
  *   agent running): the create ends `COMPUTER_REMOVED_WHILE_STARTING`, no record; no `limactl` or host agent is left
- *   (listed every 250 ms for 20 s), nor a virtual machine; 1.0.3 is installed; the next create starts it in ≤ 30 s.
+ *   (listed every 250 ms for 20 s), nor a virtual machine; 1.0.3 is installed; the next create starts it (timed for QR-001).
  * - CEL-08 (AC-007 Remove, SR-007): Remove with a computer → the record is gone, no machine process,
  *   `extensions/computer-engine` and `vm/<6 hex>` are gone, create is refused "install it".
  * - CEL-11 (AC-007 Off; DS-004 step 3, SR-008 FO-1): installed again (1.0.1, a fresh engine without the image), Off while
@@ -45,6 +46,11 @@
  *   running): Remove answers without errors within 10 s; the create ends `COMPUTER_REMOVED_WHILE_STARTING`; no record,
  *   no `limactl` or host agent (listed every 250 ms for 20 s), no virtual machine and neither folder is left; create is
  *   refused "install it". It ends the engine removed through the product.
+ * - QR-001 (770 QR-001/002), last: the creates timed in CEL-03, CEL-04 and CEL-13 each took at most 30 s. It is judged
+ *   at the end so that a slow start does not stop the cases that follow.
+ *
+ * A case that interrupts the engine on purpose marks that window in the evidence folder (`window-open-…`,
+ * `window-closed-…`), for whoever supervises the run.
  *
  * Gate: RUN_COMPUTER_ENGINE_LIVE_E2E=1 and a built server (`pnpm -C autobyteus-server-ts build`). CEL-01 supports
  * Apple silicon Macs and Linux x86_64. CEL-02…13 also require a test disk (Linux: private TMPDIR on another disk),
@@ -84,6 +90,7 @@ import {
 import { EngineTestNode, SHORT_HEX, engineOf, enginePackage as packedEngine, evidenceWriter, until, wait, type Json } from "./helpers/engine-test-node.js";
 import { ENGINE_TEST_PLATFORM } from "./helpers/engine-test-platform.js";
 import { linuxTestDisk } from "./helpers/engine-test-paths.js";
+import { openRfb, typeAddress } from "./helpers/rfb-viewer.js";
 
 const GATE = process.env.RUN_COMPUTER_ENGINE_LIVE_E2E === "1";
 const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE?.trim() ?? "";
@@ -191,6 +198,16 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
   let platform = "";
   /** Every computer this test created (the failsafe removes exactly these, while the machine runs). */
   const createdIds = new Set<string>();
+  /** QR-001's timed creates, judged together by the last case. */
+  const timings: { case: string; engine: "running" | "stopped"; startedAt: string; readyMs: number }[] = [];
+  /**
+   * Marks the window of a deliberate interruption in the evidence folder, so an outside supervisor can tell the case's
+   * own forced stop from a fault. The returned function closes it. Without an evidence folder nothing is written.
+   */
+  const interrupting = (label: string) => {
+    evidence(`window-open-${label}`, { at: new Date().toISOString() });
+    return () => evidence(`window-closed-${label}`, { at: new Date().toISOString() });
+  };
 
   // The node's engine (helpers/engine-test-node.ts): its own `docker` and `limactl`, its processes and its logs.
   const engine = () => engineOf(node, EVIDENCE_DIR);
@@ -238,7 +255,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     if (!created.ok) { node.keepOutput(); keepMachineLogs(`create-failed-${Date.now()}`); evidence(`create-failed-${Date.now()}`, { args, code: created.code, message: created.message, readyMs, records: node.recordStates() }); }
     expect(created.ok, `${created.code}: ${created.message ?? created.text}`).toBe(true);
     createdIds.add(created.result!.computerId);
-    return { ...created.result!, readyMs } as Json;
+    return { ...created.result!, readyMs, startedAt: new Date(started).toISOString() } as Json;
   };
   const destroy = async (computerId: string) => {
     const destroyed = await node.callTool("destroy_computer", { computerId });
@@ -313,6 +330,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       }, "Install reaches the machine's creation", 900_000);
       await wait(5_000);
       const during = machineProcesses();
+      const over = interrupting(`CEL-09-${signal}`);
       const halted = await node.halt(signal);
       await wait(3_000);
       const afterHalt = machineProcesses();
@@ -322,6 +340,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       await wait(5_000);
       const after = { item: (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state, extension: fs.existsSync(node.extensionFolder),
         machine: fs.existsSync(node.shortDir), machineProcesses: machineProcesses() };
+      over();
       rounds.push({ signal, progress: seen, processesDuring: during.length, halted, processesAfterHalt: afterHalt, foldersAfterHalt: folders, nextStart: after });
       // A quit stops the Install's machine at once; a crash cannot, and the next start's sweep stops it (design: "Crash
       // during Install: next start: the sweep loads package.new/, its stop(ctx) stops the left VM, folder deleted").
@@ -406,7 +425,25 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       socket.on("data", (chunk) => { got += chunk.toString("latin1"); if (got.length >= 12) { socket.destroy(); resolve(got.slice(0, 12)); } });
       socket.on("error", (error) => resolve(`error: ${error.message}`));
     });
+    // The node's screen route, as Studio's viewer uses it: View streams the screen and drops keys; Control types into Chromium.
+    const streamUrl = (mode: "view" | "control") => `${node.url.replace("http", "ws")}/ws/computer-desktop?computerId=${encodeURIComponent(first!.computerId)}`
+      + `&mode=${mode}&access_token=${encodeURIComponent(node.node!.ownerCredential)}`;
+    const tabs = async () => (JSON.parse((await docker("exec", container, "curl", "-s", "-m", "5", "http://127.0.0.1:9222/json/list")).stdout) as Json[])
+      .map((tab) => String(tab.url));
+    const view = await openRfb(streamUrl("view"));
+    await until(() => view.framebufferBytes() > 10_000, "a framebuffer update in View", 30_000);
+    await typeAddress(view, "about:blank#cel03view");
+    const afterView = await tabs();
+    view.close();
+    const control = await openRfb(streamUrl("control"));
+    await until(() => control.framebufferBytes() > 10_000, "a framebuffer update in Control", 30_000);
+    await typeAddress(control, "about:blank#cel03control");
+    const afterControl = await tabs();
+    control.close();
+    const screen = { width: view.width, height: view.height, viewTyped: afterView.some((url) => url.includes("cel03view")),
+      controlTyped: afterControl.some((url) => url.includes("cel03control")) };
     const second = await create();
+    timings.push({ case: "CEL-03", engine: "running", startedAt: second.startedAt, readyMs: second.readyMs });
     await destroy(second.computerId);
     const summary = {
       firstReadyMs: first.readyMs, firstReadyIncludesImagePull: true, secondReadyMs: second.readyMs, result: { ...first, workspaceFolder: "<data>/computers/<id>/workspace" },
@@ -416,6 +453,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       shared: shared.result?.stdout ?? shared.text, ownedByNodeUser: ownedUid === process.getuid!(),
       limit: { limitMs, timedOut: limited.result?.timedOut, exitCode: limited.result?.exitCode },
       chromium: chromium.ok ? String(JSON.parse(chromium.result!.stdout).Browser) : chromium.text, rfb: rfb.replace(/\n/g, "\\n"),
+      screen,
       hostDockerCalls: node.hostDockerCalls(),
     };
     evidence("CEL-03", summary);
@@ -443,11 +481,13 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     expect(limitMs).toBeLessThan(20_000);
     expect(summary.chromium).toMatch(/Chrome|Chromium/);
     expect(rfb).toMatch(/^RFB 003\.00\d\n$/);
-    expect(second.readyMs, "QR-001: ready in at most 30 s").toBeLessThanOrEqual(30_000);
+    expect(screen.width).toBeGreaterThan(0);
+    expect(screen.viewTyped, "View drops keys").toBe(false);
+    expect(screen.controlTyped, "Control types into Chromium").toBe(true);
     expect(node.hostDockerCalls()).toEqual([]);
   }, VM_CASE);
 
-  it("CEL-04 (AC-004, QR-004, QR-002): the last computer destroyed stops the machine; the next starts it within 30 s", async () => {
+  it("CEL-04 (AC-004, QR-004, QR-002): the last computer destroyed stops the machine; the next starts it again", async () => {
     expect(first, "CEL-03 created a computer").not.toBeNull();
     const before = machineProcesses().length;
     await destroy(first!.computerId);
@@ -461,6 +501,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     const forcedOnStopped = await limactl("stop", "--force", "c");
     const next = await create();
     first = next;
+    timings.push({ case: "CEL-04", engine: "stopped", startedAt: next.startedAt, readyMs: next.readyMs });
     evidence("CEL-04", { processesBefore: before, stopMs, status: item?.message, limaStatus: listed.status,
       forcedStopOfStopped: { code: forcedOnStopped.code, stderr: forcedOnStopped.stderr.trim().split("\n").slice(-3) }, nextReadyMs: next.readyMs,
       records: node.records().length, hostDockerCalls: node.hostDockerCalls() });
@@ -468,16 +509,17 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     expect(listed.status).toBe("Stopped");
     expect(forcedOnStopped.code, "`limactl stop --force` of a stopped machine succeeds").toBe(0);
     expect(item?.message).toBe(TEXT.stopped);
-    expect(next.readyMs, "QR-002: the first computer with the engine stopped and its image present, in at most 30 s").toBeLessThanOrEqual(30_000);
   }, VM_CASE);
 
   it("CEL-05 (AC-004 node stop, DS-006): the node stops with a computer: no machine left; the next start and create clear it", async () => {
     const left = first!.computerId as string;
     expect(machineProcesses().length).toBeGreaterThan(0);
+    const over = interrupting("CEL-05");
     const halted = await node.halt("SIGTERM");
     await machineStopped();
     await node.start();
     await until(() => node.records().length === 0, "the start sweep removes the record", 60_000);
+    over();
     const next = await create();
     first = next;
     const oldContainer = await docker("container", "inspect", "--format", "{{.Name}}", `autobyteus-${left}`);
@@ -490,10 +532,12 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
 
   it("CEL-06 (AC-007 Off): Off removes the computers and stops the machine; create is refused; On, create works", async () => {
     expect(node.records().length).toBe(1);
+    const over = interrupting("CEL-06");
     const off = await setExtensionEnabled(node.url, COMPUTER_ENGINE_ID, false);
     expect(off.errors ?? []).toEqual([]);
     await recordsGone("Off removes the record", 120_000);
     await machineStopped();
+    over();
     const refused = await node.callTool("create_computer", {});
     const on = await setExtensionEnabled(node.url, COMPUTER_ENGINE_ID, true);
     expect(on.errors ?? []).toEqual([]);
@@ -510,11 +554,13 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     const logBefore = (await extensionLog()).length;
     await publishEngine(["1.0.1"]);
     expect(await extensionItem(node.url, COMPUTER_ENGINE_ID)).toMatchObject({ update: "available" });
+    const over = interrupting("CEL-07");
     const begun = await extensionMutation(node.url, "updateExtension", COMPUTER_ENGINE_ID);
     expect(begun.errors ?? []).toEqual([]);
     const item = await settledExtension(node.url, COMPUTER_ENGINE_ID, 900_000);
     await recordsGone("Update removes the record", 120_000);
     await machineStopped();
+    over();
     const log = (await extensionLog()).slice(logBefore);
     const next = await create();
     first = next;
@@ -532,6 +578,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     const logBefore = (await extensionLog()).length;
     // The last computer's destroy stops the machine (the package's `stop` action); Update follows at once, as the owner's
     // click can, so its lifecycle stop meets that stop action in flight.
+    const over = interrupting("CEL-12");
     await destroy(first!.computerId);
     first = null;
     const atUpdate = machineProcesses();
@@ -539,6 +586,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     expect(begun.errors ?? []).toEqual([]);
     const item = await settledExtension(node.url, COMPUTER_ENGINE_ID, 900_000);
     await machineStopped();
+    over();
     const log = (await extensionLog()).slice(logBefore);
     evidence("CEL-12", { processesAtUpdate: atUpdate, item: { state: item.state, installedVersion: item.installedVersion, ready: item.ready,
       message: item.message, failureMessage: item.failureMessage }, log, records: node.recordStates(), hostDockerCalls: node.hostDockerCalls() });
@@ -561,6 +609,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     await until(() => machineProcesses().some(isHostAgent), "the machine boots: its host agent runs", 120_000);
     const atUpdate = { processes: machineProcesses(), records: node.recordStates() };
     const began = Date.now();
+    const over = interrupting("CEL-13");
     const begun = await extensionMutation(node.url, "updateExtension", COMPUTER_ENGINE_ID);
     expect(begun.errors ?? []).toEqual([]);
     const refused = await creating;
@@ -570,8 +619,10 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     const item = await settledExtension(node.url, COMPUTER_ENGINE_ID, 900_000);
     const machinesAfter = virtualMachineCount();
     const log = (await extensionLog()).slice(logBefore);
+    over();
     const next = await create();
     first = next;
+    timings.push({ case: "CEL-13", engine: "stopped", startedAt: next.startedAt, readyMs: next.readyMs });
     evidence("CEL-13", { atUpdate, createResult: { ok: refused.ok, code: refused.code, message: refused.message }, refusedMs, recordsAfterRefusal,
       processesAfterUpdate: watched, virtualMachines: { before: machinesBefore, after: machinesAfter },
       item: { state: item.state, installedVersion: item.installedVersion, ready: item.ready, message: item.message, failureMessage: item.failureMessage },
@@ -583,17 +634,18 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     expect(machinesAfter, "no virtual machine of this node is left").toBe(machinesBefore);
     expect(item).toMatchObject({ state: "installed", installedVersion: "1.0.3", enabled: true, ready: true });
     expect(item.failureMessage ?? null).toBeNull();
-    expect(next.readyMs, "the next create starts the new version's machine").toBeLessThanOrEqual(30_000);
     expect(node.hostDockerCalls()).toEqual([]);
   }, VM_CASE);
 
   it("CEL-08 (AC-007 Remove, SR-007): Remove with a computer leaves no computer, no machine and no extension file", async () => {
     expect(node.records().length).toBe(1);
+    const over = interrupting("CEL-08");
     const begun = await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
     expect(begun.errors ?? []).toEqual([]);
     await until(async () => (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state === "notInstalled", "Remove finishes", 300_000);
     await recordsGone("Remove removes the record", 120_000);
     await machineStopped();
+    over();
     const refused = await node.callTool("create_computer", {});
     const left = { extension: fs.existsSync(node.extensionFolder), machine: fs.existsSync(node.shortDir), machineProcesses: machineProcesses() };
     evidence("CEL-08", { left, refused: { code: refused.code, message: refused.message },
@@ -621,6 +673,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
     }, "a computer is starting: the list shows its image downloading", 300_000, 250);
     const recordsAtOff = node.recordStates();
     const began = Date.now();
+    const over = interrupting("CEL-11");
     const off = await setExtensionEnabled(node.url, COMPUTER_ENGINE_ID, false);
     const offMs = Date.now() - began;
     try {
@@ -632,6 +685,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       const refusedMs = Date.now() - began;
       const recordsAfterRefusal = node.recordStates();
       await machineStopped();
+      over();
       const cleanupFailures = node.outputMatching(/could not be cleaned up|not removed as the Computer Engine stopped/);
       evidence("CEL-11", { recordsAtOff, progressAtOff, offMs, recordsWhenOffAnswered, createResult: { ok: refused.ok, code: refused.code, message: refused.message }, refusedMs,
         recordsAfterRefusal, cleanupFailures, machineProcesses: machineProcesses(), hostDockerCalls: node.hostDockerCalls() });
@@ -661,6 +715,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       await until(() => machineProcesses().some(isLimactlStart), "the machine boots: `limactl start c` runs", 120_000);
       const atRemove = { processes: machineProcesses(), records: node.recordStates() };
       const began = Date.now();
+      const over = interrupting("CEL-10");
       const answer = await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
       const removeMs = Date.now() - began;
       removed = !(answer.errors?.length);
@@ -670,6 +725,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       const item = await extensionItem(node.url, COMPUTER_ENGINE_ID);
       const left = { extension: fs.existsSync(node.extensionFolder), machine: fs.existsSync(node.shortDir) };
       const machinesAfter = virtualMachineCount();
+      over();
       const refusedAfter = await node.callTool("create_computer", {});
       evidence("CEL-10", { atRemove, removeMs, answer: { errors: answer.errors ?? [], state: answer.data?.removeExtension?.state ?? null },
         createResult: { ok: refused.ok, code: refused.code, message: refused.message }, recordsAfterRefusal, processesAfterRemove: watched,
@@ -696,4 +752,10 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyt
       }
     }
   }, VM_CASE);
+
+  it("QR-001 (770 QR-001/002): a plain computer is ready in at most 30 s, with the engine running and from a stopped engine", () => {
+    evidence("CEL-QR-001", { limitMs: 30_000, timings });
+    expect(timings.map((timing) => timing.case)).toEqual(["CEL-03", "CEL-04", "CEL-13"]);
+    for (const timing of timings) expect.soft(timing.readyMs, `QR-001: ${timing.case}, engine ${timing.engine}`).toBeLessThanOrEqual(30_000);
+  });
 });
