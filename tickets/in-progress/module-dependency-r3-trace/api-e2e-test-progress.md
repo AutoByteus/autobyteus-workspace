@@ -34,3 +34,4 @@
 | 13:50:38 | API-06 | Completed | Pass | Clean Linux build-only personal AppImage, verification, packaged migrations/startup, package-local imports and exact lines. Docker not tested. |
 | 13:51:54 | API-07 | Started | — | Scan branch through primary evidence commit |
 | 13:52:10 | API-07 | Completed | Pass | 7 commits through 241f106503, zero findings |
+| 18:07:26 | API-05 | Disposition | Out of scope | CRR-001 confirmed FU-001 as pre-existing. Command remains failed. API-REV-002 reuses unchanged evidence; no rerun. |
