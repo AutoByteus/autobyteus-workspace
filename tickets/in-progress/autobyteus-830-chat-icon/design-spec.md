@@ -1,0 +1,137 @@
+# Design Spec: autobyteus-830
+
+## Solution And Approval Basis
+
+- `SR-001`. Requirements are approved within the direction (`requirements-doc.md`); the founder is informed.
+- Authorities read:
+  - `design-principles.md`;
+  - AutoByteus `DESIGN.md` (rules 9, 11, 12; the "Before accepting a design" check) and `RELEASE.md` § Application SDK packages;
+  - Lead Radar `DESIGN.md`.
+- Worktrees: see `investigation-notes.md`.
+
+## Task Size And Architectural Risk (Mandatory)
+
+- `task_size`: **Small**: two SDK files (view, styles), and in Lead Radar its page HTML, CSS, `app.ts`, README and version, plus tests.
+- `architectural_risk`: **Low**:
+  - no contract, persistence, security or ownership change;
+  - `launcherLabel` keeps its type and meaning;
+  - the frontend SDK contract version stays 7;
+  - the only user of the panel is Lead Radar.
+- Escalation trigger: if the icon-only launcher needs a new SDK option or an API change, return a Design Impact.
+
+## Task Design Health Assessment (Mandatory)
+
+- Posture: a small look change.
+- Root cause: `No Design Issue Found`. The SDK's view owns the launcher's markup and styles, and Lead Radar's page owns its title bar. Each change lands in its owner.
+- Refactor needed now: no.
+
+## Data Contract
+
+None changes. `AgentChatOptions.launcherLabel` (`agent-chat.ts:42`) keeps its type. Its doc comment changes to: "What the launcher is called: its accessible name and tooltip. Default 'Chat with the agent'."
+
+## Use Cases And Production Paths
+
+| UC | Current | Target |
+| --- | --- | --- |
+| UC-001..003 | `mountAgentChat` → `createAgentChatView` → `drawLauncher` (`agent-chat-view.ts:79-88`) renders icon/spinner + text span + dot | `drawLauncher` renders the icon or spinner and the dot only. It sets `aria-label` and `title` to the label rule (below); the click is unchanged |
+| UC-004 | `index.html` `.topbar` = brand + pill | `.topbar` = brand |
+| UC-005 | `input.placeholder = options.placeholder` (`:134`); the CSS wraps it | The same, and `.abc-input::placeholder` stays on one line. Lead Radar passes "Ask about these leads" |
+| UC-006 | — | Unchanged |
+
+## The Launcher (SDK, `agent-chat-view.ts`, `agent-chat-styles.ts`)
+
+```ts
+const drawLauncher = (): void => {
+  launcher.hidden = opened || !launcherShown;
+  launcher.classList.toggle("abc-launcher-working", state.working);
+  const dot = unseen && !state.working;
+  const label = state.working ? "Agent working…" : options.launcherLabel ?? "Chat with the agent";
+  const name = dot ? `${label}, new reply` : label;
+  launcher.setAttribute("aria-label", name);
+  launcher.title = name;
+  launcher.innerHTML = `${state.working ? '<span class="abc-spin" aria-hidden="true"></span>' : ICON.chat}${dot ? '<span class="abc-dot" aria-hidden="true"></span>' : ""}`;
+};
+```
+
+Styles:
+- `.abc-launcher`: width = height (48 px; 52 px under the phone media query), `padding: 0`, `justify-content: center`, `border-radius: 50%`. Drop `gap`, `font-weight` and `font-size`, which no longer have text to style. Same position, shadow, colors, hover, focus and working colors.
+- `.abc-launcher svg`: 24 × 24 px.
+- `.abc-launcher .abc-spin`: 20 × 20 px.
+- `.abc-dot`: `position: absolute; top: 2px; right: 2px;` (the launcher gets `position: fixed`, which already anchors it). Drop `margin-left`.
+- `.abc-input::placeholder`: add `white-space: nowrap; overflow: hidden; text-overflow: ellipsis;`. Chromium keeps the hint to one line (probe); the ellipsis may not draw, which is acceptable.
+
+Removal:
+- the text `<span>` and its `querySelector` (`:85-86`);
+- the dot's `role="img"` and `aria-label`, now in the button's name;
+- the launcher's text styles.
+
+The SDK test fake DOM (`tests/agent-chat-fake-dom.mjs`) no longer needs the launcher's span lookup. Adjust its comment and tests to assert `aria-label` and `title`.
+
+## Lead Radar (`AutoByteus/autobyteus-lead-radar`)
+
+- `src/frontend/index.html`: remove the pill `<span>` (`:19`).
+- `src/frontend/styles.css`: remove `.topbar .pill { … }` (`:177`): dead once the pill goes (Principle 17). Keep `.topbar`'s 88 px right padding, which leaves room for Studio's configure button. Keep `.pill-muted`, which lead kinds and "Edited" still use.
+- `tests/topbar-style.test.ts`: remove the pill-wrap test (`:15-17`); keep the others.
+- `src/frontend/app.ts`: `placeholder: "Ask about these leads"`. Remove `launcherLabel: "Chat with the agent"`, which only repeats the SDK default.
+- `README.md` (`:16, :71`): call it "The chat button (the speech bubble at the bottom right)".
+- `package.json`:
+  - version 1.2.1;
+  - `@autobyteus/application-frontend-sdk`, `-backend-sdk` and `-devkit` `^0.4.2` (the four move together);
+  - lockfile.
+  Until 0.4.2 is published, build and test against the local SDK: pack the four from the AutoByteus worktree (`pnpm application-sdk:verify-packed`, or `pnpm pack` of each built package) and install the tarballs in a scratch copy of the Lead Radar worktree. Never commit tarball paths. Commit the `^0.4.2` ranges and the lockfile only after publication (Delivery), as 816 did for 0.4.1.
+- `application.json`: version 1.2.1; contract values unchanged.
+
+## Change Scope (Mandatory)
+
+| File | Change |
+| --- | --- |
+| `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-view.ts` | Modify (`drawLauncher`) |
+| `…/agent-chat-styles.ts` | Modify (launcher, dot, placeholder) |
+| `…/agent-chat.ts` | Modify (the `launcherLabel` comment) |
+| `…/tests/agent-chat-fake-dom.mjs`, `agent-chat-controller.test.mjs` | Modify (assert name and title) |
+| `docs/custom-application-development.md:608` | Modify: "a round chat button (its label is its name and tooltip)" |
+| Lead Radar `index.html`, `styles.css`, `app.ts`, `README.md`, `package.json`, `application.json`, `tests/topbar-style.test.ts` | Modify, as above |
+
+Left alone:
+- the panel's header, sheet, composer, send and Stop;
+- Lead Radar's other pills;
+- the AutoByteus host app.
+
+Follow-ups: none.
+
+Dependencies: none added. Lead Radar keeps depending on the published packages only (its `DESIGN.md`).
+
+## Design Walk
+
+| Case | Result |
+| --- | --- |
+| UC-001, desktop: chat closed | Round blue icon button; hover shows "Chat with the agent"; click → the docked panel (unchanged) |
+| UC-001, phone | Round 52 px button above the safe area; tap → the sheet |
+| UC-002 | `state.working` → white circle, spinner, name "Agent working…"; the turn ends → the icon is back |
+| UC-003 | A reply arrives while closed (`unseen`) → dot on the edge, name "Chat with the agent, new reply"; open → `unseen` clears (existing) |
+| UC-004 | Title bar shows only the brand; Studio's button still has its 88 px; phone header one row |
+| UC-005 | Phone sheet, empty input → "Ask about these leads" on one line |
+| UC-006 | Lead Radar e2e (`data-testid` selectors) unchanged |
+| A search with no agent | `chat.showLauncher(false)`, unchanged |
+
+## Verification
+
+- SDK: `pnpm -C autobyteus-application-frontend-sdk test`.
+- Lead Radar, against the local SDK tarballs:
+  - `npm run typecheck`, `npm test`, `npm run build`, `npm run validate`;
+  - the ui and phone e2e on an isolated node, never the founder's.
+- Screenshots for the founder (desktop window; 390×844 phone view), of:
+  - the closed chat button;
+  - its working state;
+  - the open chat with the hint;
+  - the title bar.
+- Under the machine-load rule: one heavy run at a time.
+
+## Release Plan (for the PM; nothing without the founder's word)
+
+1. An AutoByteus beta (the next free `v1.5.16-beta.N`) carrying the SDK change (`RELEASE.md`: the SDK's minimum AutoByteus).
+2. SDK `application-sdk-v0.4.2` (the four packages), with its row in the compatibility table.
+3. Lead Radar 1.2.1, built on `^0.4.2`, release file `lead-radar-1.2.1.tar.gz`.
+4. The listing PR on `AutoByteus/autobyteus-applications`: `autobyteus/lead-radar` 1.2.1 with the same `requires` (contract 7). `minimumAutoByteus` comes from the SDK compatibility table, per the 816 listing rule.
+
+The founder then gets "Update 1.2.1" on Lead Radar's card, and his data is kept, as with 816's in-place update.
