@@ -143,3 +143,48 @@ None.
 - Remaining risks or uncertainty:
   - The app-level Windows download, import and Running path and the CI build gate wait for API/E2E's rechecks.
   - AC-B3 is still open.
+
+### CRR-005 — API-REV-005 failure origin: Design Impact (CR-9, CR-10), with an implementation Local Fix (CR-8)
+
+- Canonical review report updated: `code-review-report.md` (round 5 meta, "Round 5 failure origin (CRR-005)", Classification, Latest Authoritative Result)
+- Review entry point and round: API/E2E Failure-Origin Review, round 5; no scorecard
+- Review scope: `N/A` (failure-origin). Source is unchanged since `65dccd40ae`.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` at `a99113d78a` (API-REV-005, Fail 67.4%); F-792-B14, F-792-B6, F-792-DS10
+- Relevant solution revision IDs: SR-011…SR-020; `9e3edd79c7`
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-005
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10/10 (CRR-004)
+- Current authoritative result: Fail, `Design Impact` with an implementation `Local Fix`
+- What changed in the review result and why:
+  - **CR-8 (High, cat 1), F-792-B6:**
+    - `autobyteus-wsl-start:15, 28` use `^[1-9][0-9]+$`, which rejects PIDs 1–9. The starter is PID 6 (the start script's own `$$`, before `exec`).
+    - So `--stop` never sends SIGTERM to it and stops only the desktop. Electron then times out at 150 s and runs `wsl --terminate`.
+    - The regex was reproduced in bash. No test covers a guard that matches.
+    - Local Fix: `^[1-9][0-9]*$` and a test for the matching guard. This is also an earlier review gap.
+  - **CR-9 (High, Design Impact), F-792-B14:**
+    - Design l.282 builds `desktop-wsl.conf` from `base.conf` "with one change", believing it holds five programs. The real `base.conf` also runs `chrome` (CDP on 9222), `socat *:9223` and `websockify 0.0.0.0:6080`. That contradicts B.13 l.459 and AC-B14.
+    - The node's three loopback ports and WSL's DNS listener also need reconciling.
+    - A build guard is needed. This is also a partial review gap.
+  - **CR-10 (High, Design Impact), F-792-DS10:**
+    - The live catalog has no `computer-engine` entry, so neither the engine card nor the Your AutoByteus row is shown (`ExtensionsManager.vue:42-49`).
+    - The design assumed an entry without a `linux-x64` build.
+    - Not reasonably detectable in source review.
+- Supported product scenario / material-premise basis changes: two design premises are wrong (the `base.conf` contents, and the catalog's state before 800).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-1 | Resolved | Resolved; positive confirmed on the real PC | API-REV-005 | `findmnt`: 9p `rw` at `/home/vncuser/AutoByteus-Shared`, with the marker seen on Windows |
+| CR-6 | Resolved | Resolved; confirmed on the real PC | API-REV-005 | Transfer and import to Running in 125.2 s |
+| CR-7 | Resolved | Resolved; confirmed in CI | API-REV-005 | build_only 49116622140, Linux 84/84 |
+| CR-2…CR-5 | Resolved | Resolved | IR-006 | Unchanged |
+
+- New or remaining finding IDs: CR-8 (High), CR-9 (High, Design Impact), CR-10 (High, Design Impact)
+- Material score or classification changes: CRR-004's category 1 is reopened by CR-8. Classification: Design Impact, with CR-8's Local Fix carried in the same implementation round.
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty:
+  - CR-9's DevTools exposure is inferred from the listeners and P-21, not tested by connecting.
+  - The ten-minute idle quit, AC-B3's link and Restart case, and B-NET wait for a safe build.

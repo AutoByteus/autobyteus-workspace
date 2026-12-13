@@ -2,6 +2,22 @@
 
 ## Review Round Meta
 
+### Round 5 — API/E2E Failure-Origin Review (CRR-005)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round. Review Scope: `N/A`. Current Code Review Revision ID: `CRR-005`.
+- Trigger: API-REV-005, Fail 67.4%, from `/api_e2e_engineer`. Runtime reviewed `ace5b3d1dd` (IR-007 / CRR-004); evidence commit `a99113d78a`. Source is unchanged since `65dccd40ae` (`git diff ace5b3d1dd HEAD -- ':!tickets'` is empty).
+- Resolved by API-REV-005, and accepted here:
+  - **F-792-B1:** a real Windows transfer and import to Running in 125.2 s.
+  - **F-792-B11:** build_only 49116622140, Linux x64 and arm64 84/84 each.
+  - **CR-1 (positive):** `findmnt` shows a 9p `rw` mount at `/home/vncuser/AutoByteus-Shared`.
+- Coverage Investigation / Execution Coverage Report / API/E2E Revision Record Reviewed: `api-e2e-coverage-investigation.md`, `api-e2e-execution-coverage-report.md` (API-REV-005 Cases, l.464, l.478), `api-e2e-revision-record.md`. Relevant API/E2E Revision IDs: API-REV-005.
+- Failing Case IDs:
+  - **F-792-B14:** AC-B14, REQ-B3 / REQ-B13;
+  - **F-792-B6:** AC-B6, REQ-B6;
+  - **F-792-DS10:** DS-B10, UC-B1 / UC-B3 / UC-B15 entry, DEC-022(4) / DEC-023(e).
+- Execution Mode: a real Windows PC, logged-in LIMITED task, with a fresh unpacked e2e copy on D: and only the DEC-022 loopback archive base substituted. Read-only guest probes as `vncuser` and root. The catalog was read and verified on the Mac.
+- Failure Evidence Paths: `evidence/B-PC-005-isolation.log`, `B-PC-005-start.log`, `B-PC-005-catalog.log`, `B-PC-005-ready.log`, `B-PC-005-stage.log`, `B-PC-005-cleanup.log`.
+
 ### Round 4 — Implementation Review, Targeted Delta (CRR-004)
 
 - Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-004`. Current Review Round: 4.
@@ -241,6 +257,72 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 
 ## Findings
 
+CRR-005 status: **three new findings from API-REV-005.**
+- CR-8: High, category 1, an implementation `Local Fix`.
+- CR-9: High, `Design Impact`.
+- CR-10: High, `Design Impact`.
+
+CR-1…CR-7 stay resolved. The real PC confirmed F-792-B1 and F-792-B11 fixed, and CR-1's mount positive.
+
+### Round 5 failure origin (CRR-005)
+
+#### CR-8 — High — category 1 — the stop guard rejects every single-digit PID, so quit never stops the starter (F-792-B6; UC-B3, UC-B5, REQ-B6, AC-B6, DS-B5)
+
+- **Scenario basis:** quitting the app while the node runs. This is approved behavior: DS-B5 step 1 and B.13 AC-B6 require a clean stop with exit 0. The trigger is the real one: the last window closes and `stopResources` runs `stopServer` → `WindowsServerManager.stopDistribution`.
+- **Cause (Reproduced for the check; Read for the control flow; consistent with the Measured timeline):**
+  - `autobyteus-wsl-start:28` is `[[ $pid =~ ^[1-9][0-9]+$ ]]`. The pattern needs at least two digits, so PIDs 1–9 are rejected. `:15` (`stop_desktop`) has the same pattern.
+  - The start script writes its own `$$` to `starter.pid` and then `exec`s into the starter (`:172-173, 183`). In a freshly started distribution the script is one of the first processes. Here the starter was **PID 6** (`B-PC-005-isolation.log`: "starter record active pid=6").
+  - So `stop_node`'s guard fails at its regex. The script never sends SIGTERM to the starter and goes straight to `stop_desktop`, which succeeds because supervisord's PID has more than one digit.
+  - `--stop` exits 0, so `asRoot` resolves. `waitForChildExit` then waits the rest of the 150 s for a held process that nobody stopped, times out with "Backend exit not confirmed" (`windowsServerManager.ts:155`), logs the forced stop at `:158`,, and runs `wsl --terminate`. The server is killed without its graceful shutdown, and the held process exits 1.
+- **The evidence matches only this path:**
+  - by 14:09:06–14:09:14 the desktop listeners were gone while starter PID 6 and the server were still up. That is about 95–101 s after the close, earlier than the 130 s loop could have ended had the starter been signalled;
+  - the forced stop came at the 150 s deadline.
+  - Local check: bash `[[ 6 =~ ^[1-9][0-9]+$ ]]` and `[[ 9 =~ … ]]` are false; `10`, `192` and `12345` are true. With `^[1-9][0-9]*$`, `6` and `10` are accepted and `0` and `06` are rejected.
+- **Why tests missed it:** `start.test.mjs:125-127` tests only a guard that does not match (PID 12345, expecting no signal). No test covers a matching guard, so a starter PID was never sent through it. API/E2E's read-only probe checked the executable, the uid and the command line, but not the regex.
+- **Earlier review gap:** yes, this was detectable by reading. The pattern is plain at `:15` and `:28`, and with the `exec` at `:183` a low PID is the normal case.
+- **Required action (Local Fix):**
+  - Use `^[1-9][0-9]*$` at both `:15` and `:28`.
+  - Add a `start.test.mjs` case where the guard matches. Mock or fake `/proc/<pid>/exe`, the uid and `cmdline` for a single-digit PID, then assert `signal -TERM <pid>` comes before the desktop stop.
+  - API/E2E then verifies an ordinary quit, and a quit after ten idle minutes, with a clean exit 0.
+
+#### CR-9 — High — Design Impact — the WSL desktop copies all of `base.conf`, which starts Chromium's debug port, a wildcard relay to it, and websockify (F-792-B14; UC-B6, REQ-B3, REQ-B13, AC-B14)
+
+- **Contract basis:** the wall in B.13 (l.459) says "the only TCP listener of the Linux is the server on `127.0.0.1:<port>` … no Chromium debug port runs". AC-B14 (l.747) requires the same. The reason is that every Linux listener is forwarded to Windows `localhost` (P-21, l.282).
+- **Observed (Measured, `B-PC-005-isolation.log` 14:07:03–14:07:21):**
+  - `websockify` on `0.0.0.0:6080` (to `localhost:5900`, now closed);
+  - `socat` on `*:9223`, relaying to `localhost:9222`;
+  - `chromium` on `127.0.0.1:9222`;
+  - supervisord programs `chrome`, `socat`, `websockify` and `copyq`, all running as `vncuser`.
+  - The VNC socket is correctly 0600, and Windows `localhost:5900` refuses.
+- **Origin: a design premise error, followed faithfully by the implementation.**
+  - Design l.282 says `desktop-wsl.conf` is made "from the image's own `conf.d/base.conf` (dbus, TigerVNC, Xfce, fcitx, screensaver) with one change".
+  - The base image's `base.conf` also has `copyq`, `chrome` (`start-chrome.sh`, `--remote-debugging-port=9222`), `socat TCP-LISTEN:9223` and `websockify 6080`.
+  - `Dockerfile.wsl:19-29` does exactly that "one change", and `check-archive.sh:29-30` checks only the VNC substitution.
+  - So the design's two statements conflict: "one change" against "only the server's listener / no Chromium debug port". The second is the binding requirement (REQ-B3).
+  - Consequence: an unauthenticated Chromium DevTools endpoint in the sign-in session is reachable through the wildcard relay. Under the design's own P-21 premise, any program on the PC could then control the browser where runtime sign-ins complete. No connection was attempted, so this is not proven, but it breaks the wall's contract.
+- **Also for the designer to reconcile:**
+  - The node (pid 41) listens on three loopback ports (35743, 42817, 45707), while the design claims one server listener. Which is the server port, and what are the others?
+  - `10.255.255.254:53` is WSL's own DNS tunnel listener, not from the image. AC-B14's wording should say how it is treated.
+- **Earlier review gap: partial.** The base image's `base.conf` is not in the repository, so its contents could not be read in source review. But CRR-001 accepted a build that does not check the generated program set against the design's own list, or that no TCP listener remains.
+- **Required (Solution Designer, then implementation):**
+  - Define the WSL desktop's program set explicitly: a listed allow-set, or named removals of chrome-debug, socat and websockify, with a sign-in browser that has no debug port.
+  - Add a build guard in `check-archive.sh` that fails on any other program or TCP listener.
+  - Reconcile the node's listener count and the DNS line in B.13 and AC-B14.
+
+#### CR-10 — High — Design Impact — with no Computer Engine entry in the catalog, the Your AutoByteus row is not shown anywhere (F-792-DS10; UC-B1, UC-B3, DS-B10 step 3, DEC-022(4) / DEC-023(e))
+
+- **Contract basis:** DS-B10 step 3 (l.519): "If it is not available (no `linux-x64` build in the catalog yet, 800 unpublished) … the card shows its existing 'not available' state, and the Your AutoByteus row is still shown."
+- **Observed (Measured):**
+  - The verified public catalog (`B-PC-005-catalog.log`, Ed25519-checked) lists `voice-input`, `private-network-tailscale` and `private-network-own-vpn`. It has **no `computer-engine` entry at all**.
+  - First-start Extensions shows neither an engine card nor the row (`B-PC-005-start.log`).
+- **Origin: a design premise error; the code matches the design as written.**
+  - The row exists only inside the engine's card: `ExtensionsManager.vue:42-49`, the `#windows-node` slot when `item.id === 'computer-engine'`. It is also in `ComputersManager.vue:34`, which is reached only through `ComputerEnginePanels`, i.e. an installed engine.
+  - The design assumed that "800 unpublished" means an entry without a `linux-x64` build. In the live catalog, unpublished means no entry.
+  - `ExtensionsManager.spec.ts:60-72` tests only the case where the entry is present but incompatible.
+  - Consequence: the Windows node's own row (Restart and the networking line) cannot be reached at first start, or later, until 800 publishes.
+- **Earlier review gap:** not reasonably detectable in source review. The code implements the design's stated case, and the premise was about the live catalog's contents.
+- **Required (Solution Designer, then implementation):** decide where the row and the "not available" state come from when the catalog has no engine entry. For example, the row is placed outside the engine card, or the node synthesizes an unavailable `computer-engine` item. Add a test for the no-entry catalog.
+
 CRR-004 status: **CR-6 and CR-7 are resolved and verified at `65dccd40ae`.** Every finding (CR-1…CR-7) is resolved.
 
 ### Round 4 resolution (CRR-004)
@@ -424,11 +506,17 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-005 added no follow-ups: all three failures are in this ticket's scope (AC-B6, AC-B14, DS-B10).
 - CRR-003 added no follow-ups; both failures are in this ticket's scope (AC-B1, AC-B11).
 - Follow-ups this review added: None. FU-792-07, the same-user `/proc/<pid>/environ` and control-socket residual, is unchanged.
 
 ## Classification
 
+- **CRR-005 (failure-origin):**
+  - **CR-9 (F-792-B14) and CR-10 (F-792-DS10):** `Design Impact`, owned by the Solution Designer. Both are wrong design premises: the contents of `base.conf`, and the catalog's state before 800.
+  - **CR-8 (F-792-B6):** an implementation `Local Fix`, a defect plus an earlier review gap.
+  - It is routed with the Design Impact so that one implementation round carries all three. CR-8 is independent of the redesign, in `autobyteus-wsl-start` only, and the Solution Designer may release it at once.
+  - Task size `Large` and architectural risk `High` are unchanged.
 - CRR-004: Pass, so no classification applies.
 - **CRR-003 (failure-origin):** both are a `Local Fix`, owned by implementation.
   - **CR-6 / F-792-B1:** an implementation defect, plus an earlier review gap. It is bounded to `wslArchive.ts` and its spec, and approved behavior does not change.
@@ -439,12 +527,16 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-005: `/solution_designer` (Design Impact), with CR-8 for the next implementation handoff.
 - CRR-004: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-003: `/implementation_engineer`.
 - CRR-002: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
+- CRR-005:
+  - The DevTools exposure (CR-9) is inferred from the listeners plus WSL forwarding (P-21), not tested by connecting.
+  - AC-B3's redirected-link and Restart case, the ten-minute idle quit, and B-NET wait for a safe build.
 - CRR-004:
   - F-792-B1 is proven at module level on Windows (IMP-85); API/E2E's recheck of the full app download, import and Running covers the rest.
   - F-792-B11 needs a new branch run of the build gate.
@@ -455,13 +547,21 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-004, round 4, Targeted Delta Review)
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score: overall 10 / 10; every category 10. CR-1…CR-7 are resolved, and there are no open `Low` findings.
-- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
-- Next: API/E2E rechecks F-792-B1 (a full Windows app run from a build that contains `246ab8bf94`) and F-792-B11 (a new branch build-gate run) first.
+- Review Decision: **Fail: `Design Impact`, with an implementation `Local Fix`** (CRR-005, round 5, API/E2E Failure-Origin Review)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass`. Quit, the wall and first start are approved behavior, reached through their real triggers.
+- Material-Premise Gate: `Fail` for two design premises:
+  - the `base.conf` program set (CR-9);
+  - "800 unpublished" meaning an entry without a `linux-x64` build (CR-10).
+- Score: no scorecard for a failure-origin round. The CRR-004 10/10 is reopened by CR-8 (High, category 1); CR-9 and CR-10 are design findings.
+- Failure Origin:
+  - **F-792-B6:** an implementation defect (CR-8: the PID regex needs two digits; the starter is PID 6), plus an earlier review gap.
+  - **F-792-B14:** a design premise error (CR-9), with a partial review gap (no build guard).
+  - **F-792-DS10:** a design premise error (CR-10), not reasonably detectable in source review.
+- Recommended Recipient: `/solution_designer`
+- Next: after the design revision and implementation, implementation review (CR-8, CR-9, CR-10), then API/E2E rechecks F-792-B6, F-792-B14 and F-792-DS10 first.
+
+Previous result (CRR-004): Pass, 10/10, Targeted Delta Review; sent to `/api_e2e_engineer`.
 
 Previous result (CRR-003, failure-origin): Fail, an implementation `Local Fix`.
 - Failure Origin:
