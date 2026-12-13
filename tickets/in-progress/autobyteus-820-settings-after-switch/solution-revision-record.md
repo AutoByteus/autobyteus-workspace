@@ -44,3 +44,4 @@
 - **Evidence:** E13.
 - **Classification:** Medium / High (unchanged).
 - **Next:** ARCH-REV-002.
+- **Review result (2026-12-13):** ARCH-REV-002 passed SR-003 at 9.95/10. One Low finding, AR-005, was handed to implementation to fix in passing: `followRowChanges` runs on the held tree's rows after the re-read, not on the revision watch. Under the founder's standing rule this Pass is his design approval. The reviewer sent the package to `/implementation_engineer`; there is no Solution Designer handoff.

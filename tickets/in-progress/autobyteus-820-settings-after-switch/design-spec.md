@@ -4,7 +4,7 @@
 - **Revision:** SR-003. It resolves ARCH-REV-001 (on SR-002): AR-001..004 and the suggestion. The Product UI is folded into the body; there is no overlay section any more.
 - **Requirements:** [requirements-doc.md](requirements-doc.md), Approved at SR-002.
   - The behavior-defining supplement is the Product-owned spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/switch-model-settings-820/ui-ux-spec.md` with VIS-001..016, approved under DEC-007, plus the Product amendment for the note of another agent (DEC-008).
-- **Design approval:** the founder's standing rule is that an architecture-review Pass counts as his design approval.
+- **Design approval:** the founder's standing rule is that an architecture-review Pass counts as his design approval. ARCH-REV-002 passed SR-003 (9.95/10, 2026-12-13). AR-005 (Low) is to be fixed in implementation: `followRowChanges` runs on the held tree's rows after the re-read.
 - **Investigation:** [investigation-notes.md](investigation-notes.md), E1–E13. Every finding is `Read`; the reproduction is Sequence step 0.
 - **Authorities read:**
   - design-principles.md;
