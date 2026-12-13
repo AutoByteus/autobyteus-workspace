@@ -48,6 +48,13 @@
   - The web shows `settings` with no origin text (`runMemberTree.ts:80`).
   - "View decision" comes from the delegator's decision locator for the row (`delegatedLaunchRows.ts:209`). The decision log holds delegation decisions; switches go to the separate `SwitchRecordLog`. So "View decision" beside a switch's `model_router` source would open the old delegation decision.
 
+- **E13** (Read, for ARCH-REV-001):
+  - `stores/delegatedLaunchDraftStore.ts:41-128` holds the delegated rows' unsaved edits (`edits`, `originals`, `dirty`, `edit`). `ExistingRunConfigEditor.vue` ORs it with `existingRunConfigStore.dirty`.
+  - `components/mobile/newRun/MobileRuntimeModelRows.vue:54-60` takes `runtimeKind`, `llmModelIdentifier`, `seedModelIdentifier`, `llmConfig` and `disabled`, and lists runtimes and models through `useRuntimeScopedModelSelection`.
+  - The phone signal is `utils/remoteAccess/mobileRuntime.ts:35` `isMobileRemoteAccessRuntime()`.
+  - The existing refresh-required state is `reconciliationRequired` with `refreshNote` (`ExistingRunConfigEditor.vue:12,192`).
+  - `RUN_TREE_CHANGED` also comes from re-delegation below and from peer summaries (review MP-001).
+
 ## Supplement inventory
 - `evidence/founder-7-conversation.png`, `founder-8-settings.png`, `founder-9-switch-form.png`: the founder's screenshots; evidence only.
 

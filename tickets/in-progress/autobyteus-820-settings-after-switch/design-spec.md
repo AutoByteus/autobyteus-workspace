@@ -1,163 +1,169 @@
 # Design Spec — Settings follows a switch; the switch form is Settings' model area (autobyteus-820)
 
 ## Solution and approval basis
-- **Revision:** SR-002: the UI parts revised to the approved Product UI/UX spec (see "SR-002: the approved UI" at the end). SR-001 was put on hold before review.
-- **Requirements:** [requirements-doc.md](requirements-doc.md), Approved at SR-001: the Task's direction plus the founder's words in this conversation (2026-12-13).
-- **Design approval:** the founder's standing rule is that an architecture-review Pass counts as his design approval. He asked for "your reasonable solution design".
-- **Investigation:** [investigation-notes.md](investigation-notes.md), E1–E11. Every finding is `Read`; the reproduction is Sequence step 0.
+- **Revision:** SR-003. It resolves ARCH-REV-001 (on SR-002): AR-001..004 and the suggestion. The Product UI is folded into the body; there is no overlay section any more.
+- **Requirements:** [requirements-doc.md](requirements-doc.md), Approved at SR-002.
+  - The behavior-defining supplement is the Product-owned spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/switch-model-settings-820/ui-ux-spec.md` with VIS-001..016, approved under DEC-007, plus the Product amendment for the note of another agent (DEC-008).
+- **Design approval:** the founder's standing rule is that an architecture-review Pass counts as his design approval.
+- **Investigation:** [investigation-notes.md](investigation-notes.md), E1–E13. Every finding is `Read`; the reproduction is Sequence step 0.
 - **Authorities read:**
-  - design-principles.md (read in this conversation for autobyteus-778);
-  - the worktree's DESIGN.md (rules 7, 9 and 13 apply);
+  - design-principles.md;
+  - the worktree's DESIGN.md (rules 7, 9 and 13);
   - GLOSSARY.md ("delegated run", never "copy" in new texts);
-  - docs/design-cases.md (a case is added, below).
+  - docs/design-cases.md (a case is added).
 
 ## Current-state read
-- **How Settings gets a launch.** Settings shows a run's launch from one of two readers:
-  - the run's own settings (`GetAgentRunResumeConfig` / `GetTeamRunResumeConfig`), loaded once per opening (E3);
-  - for a delegated run, the delegating run's tree row (`runTreeStore`, built from that run's own files at each read), re-read only on a `RUN_TREE_CHANGED` notice (E5).
-- **When the server sends that notice** (E6):
-  - Sent: a stopped run's Settings Save (`launchSaved` → `ChildRowsFeed.rowChanged`).
-  - Not sent: an in-place runtime switch, whether automatic at a usage limit or the user's Switch and continue.
-  - Both switch routes pass through one per-kind translation, `compositions/live-agent-root-of.ts`:
-    - `liveAgentRootOf` serves the usage-limit switch;
-    - `agentInputTargetOf` serves the failed-turn continuation.
-- **The two failures.**
-  - A delegated run's row keeps its old launch.
-  - An open Settings view never re-reads its run (E4).
-- **The switch form** (E7, E8):
-  - It is autobyteus-83's `TurnFailureSwitchPicker`: a `ChatModelMenu` with no settings rows.
-  - The wire `switch_to` and the server (`llmConfig: null`) carry no settings.
-  - Settings' own rows are `RunSettingsCard` (E9). Its model row is the same `ChatModelMenu`, and its Thinking row (`ChatThinkingControl`) covers every model setting in the schema.
+- **How Settings gets a launch.** Settings reads a run's launch from one of two places:
+  - the run's own settings (`GetAgentRunResumeConfig` / `GetTeamRunResumeConfig`, `existingRunConfigStore`), loaded once per opening (E3);
+  - for a delegated run, the delegating run's tree row (`runTreeStore`, built from that run's own files at each read), re-read on `RUN_TREE_CHANGED` (E5).
+- **Who owns unsaved edits.** They have two owners: `existingRunConfigStore` for the run's own scopes, and `delegatedLaunchDraftStore` for delegated rows (`edits`/`originals` per `DelegatedTargetKey`, E13). The editor ORs both for dirty and Save.
+- **When the server sends a tree notice** (E6):
+  - A Settings Save (`launchSaved` → `ChildRowsFeed.rowChanged`) sends one.
+  - So do changes unrelated to a launch: a delegated run below re-delegating, a peer summary, a Team following its definition.
+  - An in-place runtime switch sends none. Its two routes are `liveAgentRootOf` (usage limit) and `agentInputTargetOf` (failed-turn continuation), both in `compositions/live-agent-root-of.ts`.
+- **The switch form** is autobyteus-83's `TurnFailureSwitchPicker` (`ChatModelMenu`, no settings rows). The wire `switch_to` and the server (`llmConfig: null`) carry no settings (E7). Settings' rows:
+  - desktop: `RunSettingsCard` (Model with `ChatModelMenu`; Thinking with `ChatThinkingControl` over the model's schema);
+  - phone: `MobileRuntimeModelRows`, whose runtimes and models come from `useRuntimeScopedModelSelection`, which lists every enabled one (E9, E13).
 
 ## Task size and risk
-- **task_size: Medium.** About 25 files across server, one contracts package (src and tracked dist) and the web.
-- **architectural_risk: High.**
-  - It changes a strict wire schema shared by two stream contracts and the web.
-  - It adds a change report to the switch path of every root kind.
-- **Escalation triggers:**
+- **task_size: Medium**, about 30 files.
+- **architectural_risk: High:** a shared strict wire schema, the switch path of every root kind, and two edit owners.
+- **Escalation triggers:** go back to the Solution Designer if any of these happens:
   - Step 0 does not reproduce the stale row.
   - An Org unit's switch does not reach the trees that hold it.
-  - `ChatModelMenu` inside `RunSettingsCard` cannot take the node reading's catalog and the suggestion.
-  Any of these goes back to the Solution Designer.
+  - `MobileRuntimeModelRows` cannot be limited to the allowed list without duplicating `useRuntimeScopedModelSelection`.
 
 ## Data contract
 | Message | Boundary | Field | Meaning | Written by | Read by |
 | --- | --- | --- | --- | --- | --- |
-| `switch_to` (inside `CONTINUE_TURN`) | Web → server, agent and team/org streams (`continueTurnSwitchToSchema`, `autobyteus-agent-presentation-contracts`) | `runtime_kind`, `llm_model_identifier` (existing); **`llm_config`: object, optional, nullable** (new) | The settings the user chose for the new model. Absent or null means the model's defaults, as today. | `TurnFailureSwitchPicker` via `switchToWire` | `continue-turn-command.ts` `readSwitchTo` → `FailedTurnContinuation` |
-| `ContinueSwitchTo` (domain) | In process | adds `llmConfig: Record<string, unknown> \| null` | as above | `readSwitchTo` | `FailedTurnContinuation` → `AgentRuntimeSwitchRequest.launch.llmConfig` (field exists) |
-| `InPlaceRuntimeSwitchInput.launch` | In process (standalone) | adds `llmConfig` | as above | `StandaloneAgentRunRoot.switchAgentRuntime` | `StandaloneInPlaceRuntimeSwitch` validation and commit |
+| `switch_to` (in `CONTINUE_TURN`) | Web → server; one schema owner, `continueTurnSwitchToSchema` in `autobyteus-agent-presentation-contracts` (src and tracked dist), imported by the team and collaboration contracts | `runtime_kind`, `llm_model_identifier`; **`llm_config`: object, optional, nullable** | The chosen settings. Absent or null means the model's defaults, as today. | Picker → `switchToWire` | `readSwitchTo` → `FailedTurnContinuation` |
+| `ContinueSwitchTo`, `InPlaceRuntimeSwitchInput.launch` | In process | `llmConfig` | as above | | the roots' switch validation and commit |
+| `AUTOMATIC_SWITCH_TASK_KIND` | Server and web (suggestion) | `"runtime switch"` | The task kind of a Model Routing switch's `model_router` source. It moves to `autobyteus-collaboration-stream-contracts` (`launch-source-dtos.ts`, src and dist), beside the source DTO. | `runtime-selection-rule.ts` imports it | web "View decision" rule |
 
-- **Validation:** both roots validate the new launch with `request.launch.llmConfig` where they pass `null` today:
-  - `TeamMemberRuntimeSwitch`;
-  - `StandaloneInPlaceRuntimeSwitch`.
-  The validator's verdict is the existing refusal path (`inPlaceSwitchRefusal`): a value the model refuses fails before anything changes (REQ-005). Model Routing's automatic switch keeps sending `llmConfig: null` (REQ-006).
-- **Persisted data:** none new. The committed launch already stores `llmConfig`. No migration.
-- **Compatibility:** an older client that sends no `llm_config` keeps today's behavior. DESIGN.md rule 9 makes no promise from new clients to old servers.
+- **Validation:** `TeamMemberRuntimeSwitch` and `StandaloneInPlaceRuntimeSwitch` validate with `request.launch.llmConfig` where they pass `null` today. Their refusal path is unchanged (REQ-005). The automatic switch keeps `null` (REQ-006).
+- **Persisted data:** none new; no migration. An older client without `llm_config` keeps today's behavior. DESIGN.md rule 9 makes no promise from new clients to old servers.
 
 ## Spines
-- **DS-001: a switch reports its change.**
-  1. `RootActions.switchAgentRuntime` in `live-agent-root-of.ts` (both routes).
-  2. The root switches and commits, as today.
-  3. On outcome `switched` or `switched_not_posted` (a committed launch), it calls `launchChanged(rootIdentity)` = `CollaborationComposition.rowChanged`, the same report a Settings Save makes.
-  4. `ChildRowsFeed.changed` runs for the run and every run above it (and the Org container), which publishes `run_tree_changed` and `RUN_TREE_CHANGED`.
-  The identity is the root's own: the same `create*RootExecutionIdentity` a Save uses for that run kind. An Org unit is a standalone root of its own, whose container is reached through `containerOf`, to be checked at step 0.
-- **DS-002: Settings follows its run.**
-  1. A new `useFollowRunLaunchChanges()` (`autobyteus-web/composables/runSettings/`) is used by both Settings containers: `ExistingRunConfigEditor.vue` and `MobileRunSettings.vue`.
-  2. It holds the loaded run on `/ws/run-status` while Settings shows it. Desktop already holds it through `useDelegatedRunRows`; the phone gets the same hold.
-  3. It watches `runStatusStore`'s `treeRevision` of `existingRunConfigStore.loadTarget`'s run. On a change it calls a new store action, `followRunChange()`:
-     - nothing dirty and nothing in flight: `reloadCanonical()` (the existing loader);
-     - otherwise: it keeps the edits and sets the existing refresh-required state, whose note offers Refresh (DEC-004).
-  4. Delegated rows need nothing new: the tree store re-reads on the same notice.
-- **DS-003: the switch form.**
-  1. `TurnFailureSwitchPicker` renders `RunSettingsCard` with `fields: ['model','thinking']`.
-  2. Its `values` are the selected option plus its `llmConfig` (`null` until changed, which means the model's defaults, as Settings shows them).
-  3. It passes the node reading's `catalog` and `suggested`.
-  4. A model change sets `llmConfig: null`, the same rule as Settings (`ExistingRunConfigEditor.vue:358-363`). A Thinking change sets `llmConfig`.
-  5. Submit emits `{runtimeKind, llmModelIdentifier, llmConfig}`, then `switchToWire` → `llm_config`.
-  `RunSettingsCard` gains two optional pass-through props, `catalog` and `suggested`, which go to its `ChatModelMenu`, and shows the existing "Suggested" chip when `suggested` equals the value. The picker's own chip, `ChatModelMenu` use and model row markup are removed, so there is one model area in the product.
+### DS-001: a committed switch reports its launch change (server)
+In `live-agent-root-of.ts`, the `RootActions.switchAgentRuntime` of each kind does the following:
+1. It calls the root as today.
+2. On `switched` or `switched_not_posted`, it calls `launchChanged(root.rootIdentity)`.
+3. `launchChanged` is `CollaborationComposition.rowChanged`, the same report a Save makes. `ChildRowsFeed` notifies the run, every run above it and the Org container.
+
+`liveAgentRootOf(resolved, launchChanged)` and `agentInputTargetOf(resolved, agentRunId, dirs, launchChanged)` take it. `run-events-composition.ts` and `failed-turn-continuation-composition.ts` pass `currentCollaboration.rowChanged`; both run after the collaboration exists (build-studio-server.ts:292, 347, 395).
+
+### DS-002: Settings follows a launch change (web), and only a launch change
+- **Signal.** `useFollowRunLaunchChanges()` is used by `ExistingRunConfigEditor.vue` and `MobileRunSettings.vue`. While Settings shows a run, it holds that run on `/ws/run-status` and watches the run's `treeRevision` (`runStatusStore`).
+- **Re-read, then compare per scope (AR-001).** On a revision change, both edit owners re-read without applying, then compare each scope's newly read launch with the loaded original:
+  - `existingRunConfigStore.followRunChange()` re-reads the run's own settings and compares per scope: the agent `/`, each Team or Org scope address.
+  - `delegatedLaunchDraftStore.followRowChanges(rows)` compares each delegated row's tree launch (the tree store re-reads on the same notice) with `originals[key]` for keys with edits (AR-002).
+  - A scope's launch is its runtime, model and settings (`existingAgentRunSelectionsEqual`).
+- **Decision per scope:**
+| Scope after the re-read | Owner action |
+| --- | --- |
+| Launch unchanged | Nothing; notices unrelated to a launch change nothing (MP-001). |
+| Changed, no unsaved edit on it | Apply in place: the new original and draft (own run), or nothing (a delegated row without an edit already shows the tree's new launch). |
+| Changed, with an unsaved edit on it | Keep the edit. Mark the scope `switchedUnderEdit` with the new launch's model and runtime. Save is disabled while any scope is so marked. Refresh drops the marked scopes' edits and applies the current launch. |
+
+- **The note** is new, separate from the existing refresh-required state (`reconciliationRequired` with `refreshNote`, which stays for its own cases). There is one note per view, with one Refresh:
+  - The lines follow DEC-008, Product's amendment:
+    - a standalone agent run: "This run now uses {{model}} ({{runtime}})." (the approved sentence);
+    - a Team or Org run: always "{{name}} now uses {{model}} ({{runtime}})." (zh-CN "{{name}} 现在使用 {{model}}（{{runtime}}）。"), also for the agent on screen;
+    - several agents: one line each, the agent on screen first, then member-tree order, with a single Refresh.
+  - On desktop, the note is the existing warning note line in `ExistingRunSettings` (where `refreshNote` shows), with Refresh after the last line. On the phone, it is a new amber row above the rows in `MobileRunSettings`, with the lines stacked and Refresh at the right of the first line.
+  - Names are the agent names Settings already shows (`unsavedNames` rule).
+- **The owner** of the combined view state ("any scope marked", the note lines) is `ExistingRunConfigEditor` for desktop and `MobileRunSettings` for the phone. Each combines the two stores, as the editor already does for dirty. A small shared helper, `switchedUnderEditNote(ownMarks, delegatedMarks, shownKey)`, builds the lines once for both.
+
+### DS-003: the switch form is Settings' model area (web)
+- **Signal for phone or desktop:** `isMobileRemoteAccessRuntime()` (`utils/remoteAccess/mobileRuntime.ts`), the phone shell's existing signal (AR-003).
+- **Desktop** (UXJ-001, VIS-001..008):
+  - `RunSettingsCard` with `fields: ['model','thinking']`. The thinking row shows each of the model's settings, for example Fast mode.
+  - New optional props `catalog` (the node reading's list of what can run now) and `suggested`, passed to `ChatModelMenu`.
+  - The "Suggested" chip shows while the suggestion is chosen.
+  - `ChatModelMenu` shows a "Suggested" group above the runtimes when given `suggested`.
+  - The card is at most 32rem wide. Cancel and then "Switch and continue" sit under the rows, at the right; in the empty case Cancel is alone.
+- **Phone** (VIS-013, 014):
+  - `MobileRuntimeModelRows` gains optional `allowed: readonly ChatModelOption[] | null` and `suggested: ChatModelOption | null`.
+  - With `allowed`, its runtime and model sheets list only those runtimes and models, through `useRuntimeScopedModelSelection`'s existing filtering, extended by an allow-list input rather than a second source.
+  - With `suggested`, the model sheet has a "Suggested" group first, and the Model row's help line says "Suggested" while it is chosen.
+  - Cancel keeps its size on the left; "Switch and continue" fills the rest of the row.
+- **Both:**
+  - The values are the selected option plus `llmConfig`: `null` until the user changes a setting, which means the defaults; a model change resets it to `null`, as Settings does.
+  - Submit emits `{runtimeKind, llmModelIdentifier, llmConfig}`.
+  - The explanation line `turnFailure.picker.explain` is removed. Every other text stays.
+- **Source line** (UXJ-003, DEC-006, REQ-010): "View decision" is hidden when the source is `model_router` with `taskKind === AUTOMATIC_SWITCH_TASK_KIND` (from the contracts package), in `RunSubjectCard.vue` and `RunMemberRow.vue`. A person's switch records `settings` and shows no line.
 
 ## Ownership
-- **`live-agent-root-of.ts`** owns the report: it is the one translation both switch routes use. The roots stay unaware of trees, as they are for a Save.
-- **`existingRunConfigStore`** owns how Settings follows a change (`followRunChange`); the composable only wires the signal for both containers.
-- **`RunSettingsCard`** owns the look and behavior of the model and settings rows everywhere. `TurnFailureSwitchPicker` owns only the loading, the list of models that can run now, the suggestion, and its buttons.
-- **The roots' switch classes** own the validation of the requested settings.
+| Concern | Owner |
+| --- | --- |
+| Reporting a committed switch | `live-agent-root-of.ts` (the one translation both routes use) |
+| Own-run edits under a switch | `existingRunConfigStore.followRunChange()` |
+| Delegated-row edits under a switch | `delegatedLaunchDraftStore.followRowChanges()` |
+| The combined note, Save and Refresh | `ExistingRunConfigEditor` (desktop), `MobileRunSettings` (phone), through `switchedUnderEditNote` |
+| Model and settings rows | `RunSettingsCard` (desktop), `MobileRuntimeModelRows` (phone) |
+| The switch form's loading, list, suggestion and buttons | `TurnFailureSwitchPicker` |
+| Validating requested settings | the roots' switch classes |
 
 ## Dependency rules
-- No new module edges on the server.
-  - `compositions → agent-collaboration/delegation` (`RootExecutionIdentity`) exists.
-  - Web `conversation → run-settings` (`RunSettingsCard`) is new and allowed: a component reusing a shared settings component.
+- No new server module edges.
+- On the web, `conversation → run-settings` and `conversation → mobile/newRun` are new and allowed: a component reusing the shared settings rows.
 
 ## File mapping
 | Path | Change |
 | --- | --- |
-| `autobyteus-agent-presentation-contracts/src/continue-turn-dtos.ts` + tracked `dist/continue-turn-dtos.*` | `llm_config` optional, nullable; rebuild dist |
-| `autobyteus-server-ts/src/services/agent-streaming/continue-turn-command.ts` | `readSwitchTo` reads `llm_config` (object or null; anything else is invalid, as today) |
-| `autobyteus-server-ts/src/agent-collaboration/execution/services/failed-turn-continuation.ts` | `ContinueSwitchTo.llmConfig`; pass it in `launch` |
-| `autobyteus-server-ts/src/agent-team-execution/services/team-member-runtime-switch.ts` | validate with `request.launch.llmConfig` |
-| `autobyteus-server-ts/src/agent-execution/services/standalone-in-place-runtime-switch.ts`, `standalone-agent-run-root/domain/standalone-agent-run-root.ts` | `InPlaceRuntimeSwitchInput.launch.llmConfig`; validate with it |
-| `autobyteus-server-ts/src/compositions/live-agent-root-of.ts` | `launchChanged` after a committed switch, for both functions |
-| `autobyteus-server-ts/src/compositions/run-events-composition.ts`, `failed-turn-continuation-composition.ts`, `build-studio-server.ts` | pass `launchChanged: (run) => currentCollaboration.rowChanged(run)` |
-| `autobyteus-web/services/runContinuation/continueTurnTypes.ts` | `llmConfig` in `ContinueTurnSwitchTo` and `switchToWire` |
-| `autobyteus-web/components/conversation/TurnFailureSwitchPicker.vue` | `RunSettingsCard` with model and thinking rows |
-| `autobyteus-web/components/conversation/segments/TurnFailureSegment.vue` and the stream services that send `CONTINUE_TURN` (`AgentStreamingService.ts`, `teamClientMessageFactory.ts`) | carry `llmConfig` |
-| `autobyteus-web/components/run-settings/RunSettingsCard.vue` | `catalog`, `suggested` props; suggested chip |
-| `autobyteus-web/stores/existingRunConfigStore.ts` (or `existingRunConfigEditActions.ts`) | `followRunChange()` |
-| `autobyteus-web/composables/runSettings/useFollowRunLaunchChanges.ts` (new) | the signal for both containers |
-| `autobyteus-web/components/workspace/config/ExistingRunConfigEditor.vue`, `components/mobile/views/MobileRunSettings.vue` | use it |
-| `docs/design-cases.md` | a case: two places that pick a model must share one control; a launch change must be reported by every path that commits one |
-| Tests | server unit tests (report on each outcome, `llm_config` parse, validation with settings); web specs (picker rows, follow on revision, dirty case); the browser probe of REQ-008 |
+| `autobyteus-agent-presentation-contracts/src/continue-turn-dtos.ts` + tracked `dist/` | `llm_config` |
+| `autobyteus-collaboration-stream-contracts/src/launch-source-dtos.ts` + tracked `dist/` | `AUTOMATIC_SWITCH_TASK_KIND` |
+| `autobyteus-server-ts/src/run-history/domain/runtime-selection-rule.ts` | import the constant |
+| `autobyteus-server-ts/src/services/agent-streaming/continue-turn-command.ts` | read `llm_config` |
+| `autobyteus-server-ts/src/agent-collaboration/execution/services/failed-turn-continuation.ts` | pass `llmConfig` |
+| `autobyteus-server-ts/src/agent-team-execution/services/team-member-runtime-switch.ts` | validate with it |
+| `autobyteus-server-ts/src/agent-execution/services/standalone-in-place-runtime-switch.ts`, `standalone-agent-run-root/domain/standalone-agent-run-root.ts` | `llmConfig` in the input; validate with it |
+| `autobyteus-server-ts/src/compositions/live-agent-root-of.ts`, `run-events-composition.ts`, `failed-turn-continuation-composition.ts` | `launchChanged` |
+| `autobyteus-web/services/runContinuation/continueTurnTypes.ts`, `components/conversation/segments/TurnFailureSegment.vue`, `services/agentStreaming/AgentStreamingService.ts`, `teamClientMessageFactory.ts` | carry `llmConfig` |
+| `autobyteus-web/components/conversation/TurnFailureSwitchPicker.vue` | the desktop and phone rows, layout and buttons |
+| `autobyteus-web/components/run-settings/RunSettingsCard.vue`, `components/chat/ChatModelMenu.vue` | `catalog`, `suggested`, chip, "Suggested" group |
+| `autobyteus-web/components/mobile/newRun/MobileRuntimeModelRows.vue`, `composables/useRuntimeScopedModelSelection.ts` | `allowed`, `suggested` |
+| `autobyteus-web/stores/existingRunConfigStore.ts` (and its actions file) | `followRunChange()`, per-scope marks, Save disabled while marked, Refresh |
+| `autobyteus-web/stores/delegatedLaunchDraftStore.ts` | `followRowChanges()`, marks, Save disabled, Refresh |
+| `autobyteus-web/composables/runSettings/useFollowRunLaunchChanges.ts` (new), `utils/runSettings/switchedUnderEditNote.ts` (new) | the signal; the note lines |
+| `autobyteus-web/components/workspace/config/ExistingRunConfigEditor.vue`, `components/run-settings/ExistingRunSettings.vue`, `components/mobile/views/MobileRunSettings.vue` | wire the follow, the note and Save |
+| `autobyteus-web/components/run-settings/RunSubjectCard.vue`, `RunMemberRow.vue` | the "View decision" rule |
+| `autobyteus-web/localization/messages/{en,zh-CN}/{runSettings,turnFailure}.ts` (+ generated) | the note texts; remove `picker.explain` |
+| `docs/design-cases.md` | the case: two places that pick a model share one control; every path that commits a launch reports it; a follow rule compares what changed |
+| Tests | server: the report on each outcome, `llm_config` parse, validation with settings. Web specs: picker rows (desktop and phone), the allow-list, per-scope follow (unchanged, changed without edit, changed with edit) for both stores, the note lines, "View decision". The browser probe (REQ-008) against VIS-001..016. |
 
 ## Change sequence
-0. **Reproduce first**, on an isolated node with scripted runtimes: a delegated Team copy's member fails a turn and is switched with Switch and continue. Record its Settings and tree row showing the old launch, before any fix. Also check whether the founder's Settings case, an unswitched run, still shows its own launch. The probe stays as the regression test.
-1. Contract field and dist; the server passes and validates settings.
-2. The `launchChanged` report.
-3. Web: Settings follows its run.
-4. Web: the switch form.
+0. Reproduce on an isolated node with scripted runtimes: a delegated Team copy's member is switched with Switch and continue, and its Settings and tree row keep the old launch. The probe stays as the regression test.
+1. The contracts (field and constant) and their dist; the server passes and validates settings.
+2. DS-001, the report.
+3. DS-002, the per-scope follow for both stores, and the note.
+4. DS-003, the form on desktop and phone, and the "View decision" rule.
 5. Tests, docs and the design case.
 
 ## Design walk
-| Use case | Result |
+| Case | Result |
 | --- | --- |
-| UC-001, delegated Team copy's member | DS-001 reports → its tree row is re-read → Settings shows the new launch; DS-003 carries the settings |
-| UC-001, standalone run / root Team member | DS-001 reports for the root → DS-002 re-reads its own settings |
-| UC-002 | Same report through `liveAgentRootOf`; `llmConfig` stays null |
-| UC-003 | DS-002: re-read, or refresh-required with the edits kept |
-| UC-004 | The tree and the run's own settings are read fresh from the server's files |
-| UC-005 | DS-003 |
-| UC-006 | The values are current (DS-001/002); the lock line is the existing text, which names no model |
-| UC-007, 008 | Unchanged (a Save already reports) |
+| UC-001, delegated Team copy's member, no edit | DS-001 → the tree row is re-read → Settings shows the new launch (VIS-006); DS-003 carries settings |
+| UC-001, a stopped delegated row with an edit (MP-002) | `followRowChanges` marks it; the edit stays, the note shows and Save is disabled; Refresh drops it (AR-002) |
+| UC-001, standalone run or root Team member | DS-001 → DS-002 re-reads its own settings and compares per scope |
+| UC-002 | Same report; `model_router` source with no "View decision" |
+| UC-003, Team run, member B switched while member A has edits | B changed, no edit: applied. A unchanged: nothing. No note. |
+| UC-003, Team run, B switched while B has edits | Note line "B now uses …" (also when B is shown, DEC-008); Save disabled |
+| UC-007 with pending edits and an unrelated tree change (MP-001) | The re-read compares equal; nothing changes and Save stays enabled (AR-001) |
+| UC-004 | Fresh reads of the run's settings and the tree |
+| UC-005, desktop and phone | DS-003 (VIS-001..008, 013, 014) |
+| UC-006 | Current values beside the existing lock line |
+| UC-008 | Unchanged |
+
+## Review findings resolution (ARCH-REV-001)
+| Finding | Resolution |
+| --- | --- |
+| AR-001 | Re-read, then compare per scope; act only on a changed launch; a note line per changed scope with edits, naming the agent (DEC-008) |
+| AR-002 | `delegatedLaunchDraftStore.followRowChanges()`, same rule; mapping and spec tests |
+| AR-003 | `MobileRuntimeModelRows` `allowed` and `suggested` inputs through the existing selection composable; the signal is `isMobileRemoteAccessRuntime()` |
+| AR-004 | Folded: one body, the note stated as new, the handoff updated |
+| Suggestion | `AUTOMATIC_SWITCH_TASK_KIND` in the contracts package |
 
 ## Risks
-- `RUN_TREE_CHANGED` triggers a re-read of Settings for any tree change of the run, not only a launch change. That is cheap (one query) and only while Settings is shown.
 - An Org unit's container path (escalation trigger).
-
-## SR-002: the approved UI (Product spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/switch-model-settings-820/ui-ux-spec.md`)
-The UI must match the approved spec and its references VIS-001..016. These points revise DS-002 and DS-003; the server design (DS-001, `switch_to.llm_config`) is unchanged.
-
-- **DS-003, the switch form (UXJ-001, UXJ-004):**
-  - **Desktop:** the form is `RunSettingsCard` with the model and thinking rows.
-    - The thinking row shows each of the model's settings rows, for example Fast mode, as Settings does.
-    - `RunSettingsCard` takes the node reading's `catalog` and `suggested`, and shows the "Suggested" chip while the suggestion is chosen; the chip wraps under the menu on a narrow row.
-    - `ChatModelMenu` shows a "Suggested" group above the runtimes.
-    - The card is at most 32rem (512 px) wide. Cancel and then "Switch and continue" sit right under the rows, at the card's right. In the empty case, Cancel is alone at the right.
-  - **Phone:** the form is the phone Settings' rows, `components/mobile/newRun/MobileRuntimeModelRows.vue`, as `MobileRunSettings.vue` uses them, with their bottom sheets.
-    - "Suggested" is the Model row's help line.
-    - Cancel keeps its size on the left; "Switch and continue" fills the rest of the row.
-    - The picker chooses the desktop or phone rows by the same layout signal the conversation already uses for the phone shell; the implementation names it.
-  - The line "Switches this run to the model you pick, then continues the failed turn." is removed (`turnFailure.picker.explain`).
-  - Kept: "Switch and continue", "Cancel", the loading and empty texts, and every outcome text.
-- **DS-002, Settings follows a switch (UXJ-002, UXJ-003):**
-  - No edits: the values update in place (`reloadCanonical`). A running run's rows stay locked. A delegated copy keeps its lock line.
-  - With unsaved edits: the edits stay and Save is disabled. A note with Refresh says "This run now uses {{model}} ({{runtime}})." (zh-CN "此运行现在使用 {{model}}（{{runtime}}）。").
-    - On desktop it is the existing amber note line in `ExistingRunSettings`.
-    - On the phone it is a new amber row with the same sentence and Refresh, above the rows of `MobileRunSettings.vue`.
-    - The store keeps the newly read launch's model and runtime for the note: `followRunChange()` reads the run before it decides whether to apply.
-  - Refresh replaces the edits with the run's current values.
-- **Source line (UXJ-003, DEC-006, REQ-010):** a person's switch shows none. A Model Router switch shows its reason at the top of the card and "Model Router · runtime switch" under the rows, never "View decision". The web hides "View decision" for a source whose `taskKind` is the automatic switch's ("runtime switch"); the delegation's decision locator stays for every other source.
-- **File mapping additions:**
-  - `components/chat/ChatModelMenu.vue` (the "Suggested" group);
-  - `components/mobile/newRun/MobileRuntimeModelRows.vue` (if the form needs a prop for the catalog and suggestion);
-  - `components/mobile/views/MobileRunSettings.vue` (the note row);
-  - `components/run-settings/RunSubjectCard.vue`, `RunMemberRow.vue` (View decision rule);
-  - `localization/messages/{en,zh-CN}/{runSettings,turnFailure}.ts`.
-- **Tests:** the browser probe (REQ-008) compares against VIS-001..016 on desktop (1440×900) and phone (412×915) widths.
+- One extra settings read per tree notice while Settings is shown (cheap).

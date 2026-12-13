@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements + Design | Task 820, plus the founder's switch-form request and release request (2026-12-13) | N/A | Requirements Approved; Design Ready; Medium / High | UC-001..008, REQ-001..009, AC-001..010, DEC-001..005 | To architecture review |
 | SR-002 | Design (+ supplement) | Product Design Completed (switch-model-settings-820) | Design Ready (SR-001), review held | Design Ready; Medium / High | UC-003, 005, 006; REQ-003/004/005/007/010 | To architecture review |
+| SR-003 | Design (+ supplement amendment) | ARCH-REV-001 Fail (AR-001..004) | Design Ready (SR-002), review Fail | Design Ready; Medium / High | UC-001, 003, 005, 007; REQ-003/004/010; DEC-008 | To architecture review |
 
 ## SR-001 (2026-12-13)
 - **Trigger:**
@@ -30,3 +31,16 @@
 - **Design:** DS-002 and DS-003 are revised to the spec: the desktop and phone rows, the 512 px card, the button order, the "This run now uses …" note with Save disabled, the phone note row, the "Suggested" group, the removed explanation line, and the "View decision" rule. The server is unchanged.
 - **Classification:** Medium / High (unchanged).
 - **Next:** architecture review of SR-002. SR-001 was never reviewed (held).
+
+## SR-003 (2026-12-13): ARCH-REV-001 findings resolved
+- **Trigger:** ARCH-REV-001 on SR-002 returned Fail with Design Impact (AR-001..004, plus a suggestion).
+- **Requirements:** DEC-008 is added (Product's amendment to the note's wording, confirmed by the Product UI/UX Designer). No other requirement changed.
+- **Design:** the design spec was rewritten, folding the SR-002 overlay into the body.
+  - AR-001: re-read, compare per scope, and act only on a changed launch.
+  - AR-002: delegated-row edits are followed by `delegatedLaunchDraftStore`.
+  - AR-003: the phone rows take `allowed` and `suggested`; the signal is `isMobileRemoteAccessRuntime()`.
+  - AR-004: one body; the note is new, not the existing refresh-required state.
+  - The suggestion: the switch task-kind constant moves to the contracts package.
+- **Evidence:** E13.
+- **Classification:** Medium / High (unchanged).
+- **Next:** ARCH-REV-002.
