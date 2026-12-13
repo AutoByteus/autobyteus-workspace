@@ -4,7 +4,7 @@ Part A only, the engine's setup record fix (ex-autobyteus-819). Part B (Windows)
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`.
+- Current solution revision ID: `SR-002` (SR-001's 770 rule narrowed to the genuine record).
 - Approved requirements baseline: Part A of `requirements-doc.md` (REQ-A1, REQ-A2, AC-A1…AC-A4). Approved 2026-12-13 by the Solution Designer within the founder's direction: "the urgent fix also in windows ticket". The founder is informed.
 - User approval of the design: not required for Part A. It is a defect fix inside the package, with no contract or visible-flow change beyond the failure text.
 - Design status: `Ready`.
@@ -30,7 +30,7 @@ Package `autobyteus-extensions/computer-engine/server/index.mjs` at `origin/main
 
 1. **`readStamp` classifies** (REQ-A1). It returns:
    - `null` when the file does not exist (`ENOENT`);
-   - `null` for the unreleased 770 shape: parsed JSON that is an object with a `pins` object and no `image` key (808 C-D "Discard or Rebuild");
+   - `null` for the **genuine** unreleased 770 record only (corrected SR-002): parsed JSON whose own keys are exactly `pins`, where `pins` has exactly the four keys `lima`, `image`, `engine`, `cli`, each a 64-character lowercase hex SHA-256. That is what 770 wrote (`ac4ed3d` l. 232 `ownPins` over all four pins, l. 431 `{ pins: ownPins }`). 808's writer never puts `image` inside `pins`, so this shape can only come from 770 (808 C-D "Discard or Rebuild"). SR-001 said "a `pins` object and no `image` key", which also matched `{"pins":{}}`, three pins with no image and `"replacing"` records, and so deleted a kept machine (the Linux Solution Designer's static review of `d46741823d`, 2026-12-13);
    - the stamp when it has the current shape (as today; `"replacing"` values are valid strings).
 
    Anything else throws `new Error(TEXT.stampUnreadable(reason))`: another read error (`EACCES`, `EIO`, `EISDIR`…), unparseable JSON, or any other shape. `reason` is the error code, or "it is not valid JSON", or "its content is not a setup record".
@@ -54,7 +54,8 @@ Package `autobyteus-extensions/computer-engine/server/index.mjs` at `origin/main
 | Same, the app starts | `status` not ready with the text; a computer start is refused with it; nothing deleted |
 | `engine.json` torn or edited by hand (not JSON) | as above, reason "it is not valid JSON" |
 | No `engine.json` (first install, or a set-up cut short) | `null` → `clearUnfinished` and `setUp`, as today (AC-A2) |
-| 770 stamp without `image` | `null` → set up again, as today (808 C-D) |
+| Genuine 770 record (`{pins:{lima,image,engine,cli}}`, four hex hashes) | `null` → set up again, as today (808 C-D) |
+| `{"pins":{}}`, three pins with no `image`, three pins with `"replacing"` and no `image`, four pins with a non-hex value, or extra top-level keys (SR-002) | refuse with "its content is not a setup record"; nothing deleted |
 | Update with only the engine changed, Lima and CLI archives deleted from `downloads/` | only the engine archive downloaded (AC-A3) |
 | Update after a failed one (`"replacing"` values) | those programs differ from the pins → downloaded and replaced (808 SR-025 unchanged) |
 | Nothing changed (same pins) | nothing downloaded; "the virtual machine is kept" |
@@ -62,5 +63,6 @@ Package `autobyteus-extensions/computer-engine/server/index.mjs` at `origin/main
 ## Guidance For Implementation
 
 - Workspace: `autobyteus-extensions`, a new worktree and branch `codex/autobyteus-792-stamp-read` from `origin/main` `43c5911aff`. Finalization: its own merge into the extensions `main` (the PM sends the hash to the Linux team). The ticket's documents stay on the superrepo branch `codex/autobyteus-792-windows-computer-engine`.
+- SR-002 tests: `{"pins":{}}`, three pins with no image, and three pins with `"replacing"` and no image each refuse (no `limactl stop/delete`, the folders remain). The genuine 770 record (four hex pins including `image`) is still cleared and set up again.
 - Tests with the existing scripted `limactl`/`docker` harness. Unreadable cases: a directory at `engine.json` (`EISDIR`) and `chmod 000`, skipped when running as root. Assert no `stop`/`delete` call in the scripted `limactl` log and that the folders remain.
 - TESTING.md applies: test data in temporary folders only; no real VM is needed for Part A.

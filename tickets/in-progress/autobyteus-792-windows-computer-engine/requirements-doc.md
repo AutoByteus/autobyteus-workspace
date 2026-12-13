@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft` (discussion with the founder first, as he asked; then investigation with one real Windows test)
-- Current solution revision ID: `SR-001` (Part A approved; Part B draft)
+- Current solution revision ID: `SR-002` (Part A approved, corrected SR-002; Part B draft)
 - Package identifier: autobyteus-792-windows-computer-engine
 - Request / ticket: Project Task autobyteus-792 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
@@ -28,13 +28,13 @@
 
 | ID | Requirement | Use case |
 | --- | --- | --- |
-| REQ-A1 | Only a **missing** setup record (or the unreleased 770 shape without `image`) means "not set up". Any other failure to read it (a read error other than "not found", unparseable content, an unknown shape) deletes nothing. Install and Update fail with "Its setup record cannot be read: <reason>. Nothing was deleted." The card's status is not ready with the same text, and a computer start is refused with it. The machine, its disk, the image and the kept computers stay. | UC-A1, UC-A3 |
+| REQ-A1 | Only a **missing** setup record (or the genuine unreleased 770 record: exactly `{pins:{lima,image,engine,cli}}`, SR-002) means "not set up". Any other failure to read it (a read error other than "not found", unparseable content, an unknown shape) deletes nothing. Install and Update fail with "Its setup record cannot be read: <reason>. Nothing was deleted." The card's status is not ready with the same text, and a computer start is refused with it. The machine, its disk, the image and the kept computers stay. | UC-A1, UC-A3 |
 | REQ-A2 | An Update downloads only the programs it replaces (those whose pin differs from the setup record, `"replacing"` included). A first install downloads all, as today. | UC-A2, UC-A3 |
 
 | ID | Acceptance criterion | Verification |
 | --- | --- | --- |
 | AC-A1 | With `engine.json` unreadable (a directory in its place, or no read permission) and with unparseable content: `install` throws the REQ-A1 text, and no `limactl stop/delete` runs. The instance folder, `lima/`, `cli/` and `downloads/` remain. `status` gives `{ready:false}` with the same text, and `start` refuses with it. | package tests (scripted `limactl`) |
-| AC-A2 | A stamp without `image` (770) and a missing stamp: set up again, as before (existing tests stay green). | package tests |
+| AC-A2 | A missing stamp and the genuine 770 record (exactly `{pins:{lima,image,engine,cli}}`, four hex hashes): set up again, as before. Any other record without a valid current shape (`{"pins":{}}`, three pins with no `image`, `"replacing"` with no `image`) refuses as AC-A1 (revised SR-002). | package tests |
 | AC-A3 | A valid stamp with only the engine changed, and the Lima and CLI archives absent from `downloads/`: only the engine is downloaded. With nothing changed, nothing is downloaded. | package tests |
 | AC-A4 | The package stays within its size bound (808 SR-019/SR-025: 600 effective lines; 490 now). No contract change (C-2, C-D shape). | code review |
 
