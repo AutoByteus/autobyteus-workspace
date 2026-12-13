@@ -17,3 +17,7 @@
   - isolated nodes and test data only, never the founder's node or apps;
   - one heavy job at a time, with no waiting on machine load;
   - no secrets.
+
+## Route
+
+Sent 2026-12-13 to `/implementation_engineer` (run `implementation_engineer_66deef42527d42fa95502a8066baf870`) by the handoff rule for Small/Medium and Low.
