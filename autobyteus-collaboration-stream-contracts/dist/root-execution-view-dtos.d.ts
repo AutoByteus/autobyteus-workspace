@@ -2290,6 +2290,7 @@ export declare const CollaborationStreamClientMessageSchema: z.ZodDiscriminatedU
         switch_to: z.ZodNullable<z.ZodObject<{
             runtime_kind: z.ZodString;
             llm_model_identifier: z.ZodString;
+            llm_config: z.ZodOptional<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodType<import("@autobyteus/agent-presentation-contracts").JsonValue, unknown, z.core.$ZodTypeInternals<import("@autobyteus/agent-presentation-contracts").JsonValue, unknown>>>>>;
         }, z.core.$strict>>;
         root_subject_kind: z.ZodEnum<{
             agent: "agent";

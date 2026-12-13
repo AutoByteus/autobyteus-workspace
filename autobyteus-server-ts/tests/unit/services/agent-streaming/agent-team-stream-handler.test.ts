@@ -98,7 +98,7 @@ const createHarness = (input: {
     input.owner ? { ownerOfRun: async (id: string) => (id === "team-run-root" ? input.owner! : null) } : NO_APPLICATION_RUN_VISIBILITY,
     (input.continuation ?? { continueTurn }) as never,
     // The composition's binder for a Team: the one per-kind translation over the root the handler restored (SR-014).
-    (restored, agentRunId) => agentInputTargetOf({ kind: "agent_team", root: restored }, agentRunId, async () => null));
+    (restored, agentRunId) => agentInputTargetOf({ kind: "agent_team", root: restored }, agentRunId, async () => null, vi.fn()));
   return { handler, connection, root, teamRunService, executeAgentCommand, closeSnapshot, feed, registrations, readStoredTree, stream, closedTasks, restorability, continueTurn,
     stop: () => { managed = false; registrations.unregister(team); },
     emit: (event: unknown) => eventListener?.(event) };
@@ -361,8 +361,8 @@ describe("AgentTeamStreamHandler current root stream", () => {
     it("passes the picked model, and the node's words of a refused switch", async () => {
       const { harness, sessionId } = await open();
       harness.continueTurn.mockResolvedValueOnce({ outcome: "switch_refused", reason: "gpt-x can't run now" });
-      await harness.handler.handleMessage(sessionId, continueMessage({ switch_to: { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5" } }));
-      expect(harness.continueTurn).toHaveBeenCalledWith(expect.objectContaining({ switchTo: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5" } }));
+      await harness.handler.handleMessage(sessionId, continueMessage({ switch_to: { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5", llm_config: { effort: "high" } } }));
+      expect(harness.continueTurn).toHaveBeenCalledWith(expect.objectContaining({ switchTo: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5", llmConfig: { effort: "high" } } }));
       expect(lastResult(harness)?.payload).toMatchObject({ outcome: "switch_refused", reason: "gpt-x can't run now" });
     });
 
