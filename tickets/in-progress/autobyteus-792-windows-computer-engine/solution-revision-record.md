@@ -46,3 +46,10 @@
 - Trigger: `/api_e2e_engineer` evidence request (AC-B13 dropped file to the agent; notes on AC-B3 and DEC-024 part 2).
 - Decision: DEC-025. Real-PC upload plus MSP-101-1's agent read accepted; AC-B3's 127 sufficient; the automount-on coexistence check moved to FU-792-12.
 - Approval: no requirement or design change; Solution Designer under the founder's delegation, founder informed.
+
+### SR-025 (2026-12-13): CRR-009, CR-12 text and CR-13 design
+
+- Trigger: `/code_reviewer` CRR-009 (failure origin of API-REV-007 Fail): CR-13 Design Impact; CR-12 and CR-14 Local Fixes, with a premise correction for DS-B5.
+- Evidence: P-35 added (the desktop's detached daemons keep WSL running; P-23 holds only with none left).
+- Design: DS-B2 AutoByteus-Shared mount point made only by the script, the name made right without following it (rmdir or rename aside, never delete), `AUTOBYTEUS_SHARED_ROOT_FROM_HOST=1`; new DS-B3a (core `sharedRoot.missing`, no mkdir on a WSL node, the row's not-shared state, Restart as recovery, tests); DS-B5 ends the remaining uid-1000 processes after supervisord and before a start; Quit text corrected; B.15 rows CR-12…CR-14.
+- Approval: no requirement change (REQ-B3/AC-B3/AC-B6 unchanged); UI copy under DEC-009. Classification unchanged: Large / High. Review: re-review by `/architecture_reviewer` (Design Impact).

@@ -21,3 +21,9 @@
 - Review result (2026-12-13): ARCH-REV-007 `Pass` (9.9) at `118ffd042b`. AR-021 corrected in B.5; AR-018 carried. The reviewer sent the implementation handoff to `/implementation_engineer`; recorded here, not repeated.
 - Evidence Decision (2026-12-13): DEC-024 for API-REV-007's AC-B15 request; FU-792-12 added. Sent to `/api_e2e_engineer`.
 - Evidence Decision (2026-12-13): DEC-025 (AC-B13 drop; AC-B3 note; FU-792-12 widened). Sent to `/api_e2e_engineer`.
+
+## Round 8 (2026-12-13): CRR-009
+
+- Trigger: CRR-009 at 3129fa5b26 (CR-12, CR-13, CR-14).
+- Changed: DS-B2 (AutoByteus-Shared's mount point and recovery; the host flag), DS-B3a (new), DS-B5 (uid stop; Quit text), B.15, investigation P-35; SR-025.
+- Classification: Large / High, unchanged. Route: `/architecture_reviewer` (Design Impact re-review). Implementation of CR-12 and CR-14 can proceed with CR-13 once the review passes.
