@@ -44,3 +44,9 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 - /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/api-e2e-execution-coverage-report.md
 
 Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-029 Evidence Decision, no design change).
+
+### 10:48 UTC · Pre-dispatch continuity clarification (same DEC-029)
+
+API/E2E reported application update after 10:47:18 preflight with no running commands, scope, VM or dispatch. Only volatile caller state was lost. This is not a second attempt. Preserve the receipts. First reverify read-only: no prior launch or survivors, recorded ownership/device/inodes (api 29229057, w 29229058, no fx), expected contents only and exact source, fixture, control and observer hashes. Reconstruct only from original receipts, not from assumptions or stale handles. Reconfirm intercepted controls and independent stop/terminal paths, current disk, memory and swap limits before any release. If all checks match and healthy, proceed with the original single dispatch. Stop and report any ambiguity or change. No time reset: 261/300 through 10:48, charge elapsed preparation including this clarification; dispatch by 11:06 for ≥13 min, live stop 11:19, hard finish 11:27 UTC or earlier if budget requires. No changes to approved criteria, execution scope, safety or design.
+
+Route confirmed: DEC-029 Evidence Decision clarification → /api_e2e_engineer only.
