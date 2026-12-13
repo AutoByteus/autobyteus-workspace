@@ -43,11 +43,11 @@ def evaluate(report, unavailable=None, suite_errors=None, runtime_errors=None):
 
 # The console log of a live run whose Grok group failed its setup, as vitest 4 prints it (ANSI colors kept).
 GROK_SETUP_FAILED_LOG = (
-    " \x1b[31m❯\x1b[39m tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts (9 tests | 3 skipped)\n"
+    " \x1b[31m❯\x1b[39m tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts (9 tests | 3 skipped)\n"
     "\x1b[31m⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯\x1b[39m\n\n"
-    "\x1b[41m FAIL \x1b[49m tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts > live suite > grok\n"
+    "\x1b[41m FAIL \x1b[49m tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts > live suite > grok\n"
     "\x1b[31mError: grok model grok-4.7 is not offered; available: grok-4.5, grok-4.6\x1b[39m\n"
-    " ❯ tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts:224:22\n"
+    " ❯ tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts:224:22\n"
     "    222|       const choice = chooseLiveModel(name, runtime.pin, available, runtime.override);\n\n"
     "\x1b[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\x1b[39m\n\n"
     " Test Files  1 failed (1)\n"

@@ -1074,7 +1074,7 @@ limit; the Background Tasks panel then reads "Stopped: it reached its time limit
 AutoByteus changes none of their limits: Codex, Grok, Antigravity (daemon and
 non-daemon) and the native runtime each ran a 35-minute background command to
 completion in the live check
-(`tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts`, gate
+(`tests/e2e/runtime/agent-tools/long-command-time-limits-live.e2e.test.ts`, gate
 `RUN_LONG_COMMAND_LIMITS_E2E`). An
 operator's other environment passes through unchanged. If the server environment
 sets `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`, Claude agents cannot run background
@@ -1162,7 +1162,7 @@ the call's `tool_use_id`, then `task_updated`/`task_notification` `completed` wh
 its stream ends, or `killed`/`stopped` after `TaskStop`. Each output line starts
 a CLI turn of its own (`result.origin.kind: "task-notification"`); the line itself
 reaches only the model, so the conversation shows the turn's notice and the
-agent's reply (CLI 2.1.280; `tests/e2e/runtime/claude-monitor-tool.e2e.test.ts`).
+agent's reply (CLI 2.1.280; `tests/e2e/runtime/claude-runtime/claude-monitor-tool.e2e.test.ts`).
 
 `BACKGROUND_TASK_UPDATED` (`agent-execution/domain/agent-background-task.ts`)
 is the runtime-neutral background-task event: `{task_id, kind, description,

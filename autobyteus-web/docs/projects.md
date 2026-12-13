@@ -861,7 +861,7 @@ Fixture probes that render the Workspaces tree route the `taskWorkerTasks`
 query and `/ws/projects` through `tests/e2e/fixtures/task-worker-boundaries.mjs`.
 
 A raw `/ws/projects` client records message volume. The wire contract itself is
-covered by the server's `tests/e2e/projects/project-change-feed.e2e.test.ts`
+covered by the server's `tests/e2e/projects/projects/project-change-feed.e2e.test.ts`
 (see `TESTING.md`).
 
 Composer mention probes are separate renderer fixtures with doubled candidate/

@@ -68,7 +68,7 @@ const governedConstructorOccurrences = (
 };
 
 const AGENT_MANAGER_TESTS = [
-  "autobyteus-server-ts/tests/e2e/memory/codex-live-memory-persistence.e2e.test.ts",
+  "autobyteus-server-ts/tests/e2e/memory/memory/codex-live-memory-persistence.e2e.test.ts",
   "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-manager.integration.test.ts",
   "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts",
   "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts",
@@ -80,7 +80,7 @@ const AGENT_MANAGER_TESTS = [
 ];
 const AGENT_RUN_TESTS = [
   "autobyteus-server-ts/tests/e2e/agent/agent-command-correlated-status.e2e.test.ts",
-  "autobyteus-server-ts/tests/e2e/runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts",
+  "autobyteus-server-ts/tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts",
   "autobyteus-server-ts/tests/integration/agent-execution/compaction/recursive-memory-compactor-leaf.integration.test.ts",
   "autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts",
   "autobyteus-server-ts/tests/integration/agent/agent-status-websocket.integration.test.ts",

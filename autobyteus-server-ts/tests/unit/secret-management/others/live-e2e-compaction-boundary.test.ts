@@ -25,7 +25,7 @@ describe('shared live compaction setup boundary (no provider calls)', () => {
   // claim its verification. The executable Unicode/framing checks remain below.
   it.each([
     ['flow result type and producer', '../../../../../test-support/live-e2e/live-e2e-harness.ts'],
-    ['registered result consumer', '../../../e2e/secret-management/real-e2e-provider-capabilities.e2e.test.ts'],
+    ['registered result consumer', '../../../e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts'],
   ])('retires unsupported omission-pressure reporting from %s', async (_label, relativePath) => {
     const source = await fs.readFile(new URL(relativePath, import.meta.url), 'utf8');
     expect(source.includes('directSummaryShieldOmissionPressureVerified')).toBe(false);

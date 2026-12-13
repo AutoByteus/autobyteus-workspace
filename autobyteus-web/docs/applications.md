@@ -260,7 +260,7 @@ only launching is refused (see `../../autobyteus-server-ts/docs/modules/applicat
 (`pnpm test:e2e:application-setup-without-default-runtime`) drives the page in a real browser against a built server. The
 node's half, what a saved setup actually launches (a changed team, a model's Thinking, an older saved choice, a signed-out
 Antigravity or Grok), is
-`autobyteus-server-ts/tests/e2e/applications/application-launch-settings.e2e.test.ts` (needs `pnpm -C autobyteus-server-ts build`).
+`autobyteus-server-ts/tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts` (needs `pnpm -C autobyteus-server-ts build`).
 
 ### Application settings (autobyteus-37)
 

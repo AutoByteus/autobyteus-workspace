@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Invoked by the real-server AGY suite; TESTING.md browser dev-path probe, not a full packaged-product test.
 // Prerequisites: pnpm install; NUXT_TEST=true pnpm exec nuxt prepare; server-suite owned manifest.
-// RUN_AGY_ERROR_BROWSER=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs fixture> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agy-failure-transport.e2e.test.ts --no-watch -t 'closes real'
+// RUN_AGY_ERROR_BROWSER=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs fixture> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/antigravity-runtime/agy-failure-transport.e2e.test.ts --no-watch -t 'closes real'
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { existsSync, createWriteStream } from 'node:fs';
