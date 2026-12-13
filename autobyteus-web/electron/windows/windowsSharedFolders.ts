@@ -5,19 +5,19 @@ import type { WindowsFolder, WindowsFolderChange, WindowsFolderRefusal, WindowsP
 import type { WslHost } from './wslHost'
 import { isDrivePath, linuxPathFor, linuxPathOf, same, sharedRoot, windowsPathOf, within } from './windowsPaths'
 
-export type WindowsPlaces = { profile: string; roaming: string; local: string }
+export type WindowsPlaces = { profile: string; testRoot?: string | null; roaming: string; local: string }
 const credentials = /^(\.ssh|\.aws|\.docker|\.kube|\.gnupg|\.config|\.claude|\.codex|\.grok|\.netrc|\.autobyteus.*)$/i
 
 export function refusal(value: string, folders: WindowsFolder[], places: WindowsPlaces): WindowsFolderRefusal | null {
   if (/^[a-z]:\\?$/i.test(value)) return 'PROFILE_OR_ROOT'
   if (!isDrivePath(value)) return 'NOT_A_FOLDER'
-  if (within(places.profile, value)) return 'PROFILE_OR_ROOT'
+  if (within(places.profile, value) || (places.testRoot && within(places.testRoot, value))) return 'PROFILE_OR_ROOT'
   if (/^c:\\(windows|program files[^\\]*|programdata)(\\|$)/i.test(value)) return 'SYSTEM_FOLDER'
   if (/^[a-z]:\\autobyteus(\\|$)/i.test(value)) return 'OURS'
   const overlaps = (p: string) => within(value, p) || within(p, value)
   if (overlaps(places.roaming) || overlaps(places.local)) return 'APP_DATA'
   if (value.split('\\').some(part => credentials.test(part))) return 'CREDENTIALS'
-  for (const p of [sharedRoot(places.profile), ...folders.map(f => f.windowsPath)]) {
+  for (const p of [sharedRoot(places.testRoot ?? places.profile), ...folders.map(f => f.windowsPath)]) {
     if (same(value, p)) return 'ALREADY_SHARED'
     if (overlaps(p)) return 'OVERLAPS_SHARED'
   }
@@ -52,6 +52,8 @@ export class WindowsSharedFolders {
     this.file = path.join(userData, 'windows-shared-folders.json')
   }
 
+  private get sharedHome() { return this.places.testRoot ?? this.places.profile }
+
   private async read(): Promise<WindowsFolder[]> {
     try {
       const { folders } = JSON.parse(await readFile(this.file, 'utf8'))
@@ -72,22 +74,22 @@ export class WindowsSharedFolders {
 
   async list() {
     const folders = await this.read()
-    return folders.map(f => ({ ...f, linuxPath: linuxPathOf(f.windowsPath, this.places.profile) }))
+    return folders.map(f => ({ ...f, linuxPath: linuxPathOf(f.windowsPath, this.sharedHome) }))
   }
 
   // The implicit share is always present for display but never persisted in C-W2.
   async visibleFolders() {
-    const windowsPath = sharedRoot(this.places.profile)
-    return [{ windowsPath, linuxPath: linuxPathOf(windowsPath, this.places.profile), writable: true }, ...await this.list()]
+    const windowsPath = sharedRoot(this.sharedHome)
+    return [{ implicit: true, windowsPath, linuxPath: linuxPathOf(windowsPath, this.sharedHome), writable: true }, ...await this.list()]
   }
 
   async mapPickedFolder(value: string) {
     const canonical = await realpath(value).catch(() => null)
-    return canonical && linuxPathFor(canonical, await this.read().catch(() => []), this.places.profile)
+    return canonical && linuxPathFor(canonical, await this.read().catch(() => []), this.sharedHome)
   }
 
   async pathForOpen(linuxPath: string) {
-    const windows = windowsPathOf(linuxPath, this.places.profile)
+    const windows = windowsPathOf(linuxPath, this.sharedHome)
     return windows && await this.mapPickedFolder(windows) === linuxPath ? windows : null
   }
 
@@ -97,15 +99,15 @@ export class WindowsSharedFolders {
     const code = refusal(windowsPath, await this.read().catch(() => []), this.places) ?? await this.inspectFolder(windowsPath)
     if (code) return { outcome: 'refused', code, windowsPath }
     this.picked = windowsPath
-    return { outcome: 'picked', windowsPath, linuxPath: linuxPathOf(windowsPath, this.places.profile) }
+    return { outcome: 'picked', windowsPath, linuxPath: linuxPathOf(windowsPath, this.sharedHome) }
   }
 
   private args(folder: WindowsFolder) {
-    return ['--share', folder.writable ? 'rw' : 'ro', folder.windowsPath, linuxPathOf(folder.windowsPath, this.places.profile)]
+    return ['--share', folder.writable ? 'rw' : 'ro', folder.windowsPath, linuxPathOf(folder.windowsPath, this.sharedHome)]
   }
 
   async shareArguments(): Promise<string[]> {
-    const windowsPath = sharedRoot(this.places.profile)
+    const windowsPath = sharedRoot(this.sharedHome)
     await this.ensureRoot(windowsPath)
     const args = this.args({ windowsPath, writable: true })
     for (const folder of await this.read().catch(() => [])) {
@@ -130,7 +132,7 @@ export class WindowsSharedFolders {
 
   async unmount(windowsPath: string) {
     await this.authorized(windowsPath)
-    const output = await this.host.asRoot(['--unshare', linuxPathOf(windowsPath, this.places.profile)])
+    const output = await this.host.asRoot(['--unshare', linuxPathOf(windowsPath, this.sharedHome)])
     if (this.removed?.windowsPath === windowsPath) this.removed = null
     return { lazy: JSON.parse(output).lazy === true }
   }

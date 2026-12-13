@@ -104,7 +104,7 @@ it('never mounts an unsolicited path, uses separate argv and only restores recor
   expect(await service().folders.shareArguments()).toEqual([...rootArgs, ...args])
   expect(await folders.list()).toEqual([{ ...folder, linuxPath }])
   expect(await folders.visibleFolders()).toEqual([
-    { windowsPath: root, linuxPath: rootArgs[3], writable: true }, { ...folder, linuxPath },
+    { implicit: true, windowsPath: root, linuxPath: rootArgs[3], writable: true }, { ...folder, linuxPath },
   ])
   inspect.mockResolvedValueOnce('NOT_A_FOLDER')
   expect(await folders.shareArguments()).toEqual(rootArgs)

@@ -72,9 +72,9 @@ export class ElectronApplication {
   private readonly appUpdateController: AppUpdateController
   private readonly managedUpdates: ManagedUpdateSession | null
   private readonly shellWindowRegistry = new WorkspaceShellWindowRegistry()
-  private readonly windows = process.platform === 'win32' ? new WindowsIpc(this.shellWindowRegistry) : undefined
+  private readonly windows?: WindowsIpc
   private browserRuntime: BrowserRuntime | null = null
-  private readonly shutdown = new ApplicationShutdown(() => this.stopResources(), () => logger.close(), this.windows ? 210000 : 30000,
+  private readonly shutdown = new ApplicationShutdown(() => this.stopResources(), () => logger.close(), process.platform === 'win32' ? 210000 : 30000,
     error => logger.error('Application shutdown incomplete', error))
   private nodeRegistrySnapshot: NodeRegistrySnapshot = { version: 0, nodes: [] }
   private nodeAutoUpdater: NodeAutoUpdater | null = null
@@ -83,6 +83,7 @@ export class ElectronApplication {
 
   constructor({ profile }: ElectronApplicationOptions) {
     this.profile = profile
+    if (process.platform === 'win32') this.windows = new WindowsIpc(this.shellWindowRegistry, profile)
     this.serverManager = ServerManagerFactory.createServerManager({
       clientEndpoint: profile.clientEndpoint,
       listenerPolicy: 'preserve-backend-default',

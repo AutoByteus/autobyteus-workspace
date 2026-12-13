@@ -2,8 +2,9 @@ import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child
 import { win32 as path } from 'node:path'
 import { promisify } from 'node:util'
 
+import type { windowsDistribution } from './windowsDistribution'
+
 const runFile = promisify(execFile)
-const rootArgs = ['-d', 'AutoByteus', '-u', 'root', '--exec', '/usr/local/bin/autobyteus-wsl-start']
 const wsl = 'wsl.exe'
 const encodingPrefix = '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ErrorActionPreference = "Stop"; '
 
@@ -20,6 +21,12 @@ function environment(launch?: WslLaunch): NodeJS.ProcessEnv {
 
 /** Process mechanism only: no shell or interpolation of a user path. */
 export class WslHost {
+  private readonly rootArgs: string[]
+  constructor(readonly target: ReturnType<typeof windowsDistribution>) {
+    this.rootArgs = ['-d', target.name, '-u', 'root', '--exec', '/usr/local/bin/autobyteus-wsl-start']
+  }
+  terminate() { return this.command(['--terminate', this.target.name]) }
+
   private executable(file: string) {
     return path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', file)
   }
@@ -37,28 +44,32 @@ export class WslHost {
   }
 
   command(args: string[], timeout?: number) { return this.run(wsl, args, timeout) }
-  asRoot(args: string[], timeout?: number) { return this.command([...rootArgs, ...args], timeout) }
+  asRoot(args: string[], timeout?: number) { return this.command([...this.rootArgs, ...args], timeout) }
   hold(args: string[], launch: WslLaunch): ChildProcessWithoutNullStreams {
-    return spawn(this.executable(wsl), [...rootArgs, ...args], { windowsHide: true, env: environment(launch) })
+    return spawn(this.executable(wsl), [...this.rootArgs, ...args], { windowsHide: true, env: environment(launch) })
   }
 
   async distribution(): Promise<{ drive: string; diskBytes: number } | null> {
     const raw = await this.powershell(String.raw`
       $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss'
       if (Test-Path $key) {
-        Get-ChildItem $key | Get-ItemProperty | Where-Object DistributionName -eq 'AutoByteus' | ForEach-Object {
+        Get-ChildItem $key | Get-ItemProperty | Where-Object DistributionName -eq '${this.target.name}' | ForEach-Object {
           $disk = Get-Item -LiteralPath (Join-Path $_.BasePath 'ext4.vhdx')
           @{ base = $_.BasePath; diskBytes = $disk.Length } | ConvertTo-Json -Compress
         }
       }`)
     if (!raw) return null
     const { base, diskBytes } = JSON.parse(raw)
-    const match = /^(?:\\\\\?\\)?([a-z]):\\AutoByteus\\Linux\\?$/i.exec(base)
-    if (!match || !Number.isSafeInteger(diskBytes)) throw new Error('AutoByteus is registered outside its setup folder.')
-    return { drive: match[1].toUpperCase(), diskBytes }
+    const actual = String(base).replace(/^\\\\\?\\/, '').replace(/\\$/, '')
+    const drive = actual[0]?.toUpperCase()
+    const expected = path.join(this.target.directory(drive), 'Linux')
+    if (actual.toLowerCase() !== expected.toLowerCase() || !Number.isSafeInteger(diskBytes)) {
+      throw new Error('AutoByteus is registered outside its setup folder.')
+    }
+    return { drive, diskBytes }
   }
 
   import(dir: string, archive: string) {
-    return this.command(['--import', 'AutoByteus', dir, archive, '--version', '2'], 15 * 60_000)
+    return this.command(['--import', this.target.name, dir, archive, '--version', '2'], 15 * 60_000)
   }
 }

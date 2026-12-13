@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { wslResumeEnvironment } from './windows/windowsDistribution'
 import { signalLinuxLaunchReady } from './launch-profile/linuxLaunchReady'
 import { getCanonicalBaseDataPath } from './appDataPaths'
 import { configureElectronLogger } from './logger'
@@ -31,7 +32,7 @@ async function bootstrap(): Promise<void> {
   let application: ApplicationController | null = null
   try {
     const profile = resolveElectronLaunchProfile({
-      env: process.env,
+      env: process.platform === 'win32' ? wslResumeEnvironment(process.env, process.argv) : process.env,
       protectedPaths: getProtectedProductionPaths(),
       accountHome: resolveAccountHome(),
     })

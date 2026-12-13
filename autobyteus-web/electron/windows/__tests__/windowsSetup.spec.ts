@@ -1,6 +1,7 @@
 import { setImmediate } from 'node:timers/promises'
 import { it, expect, vi } from 'vitest'
 import { ArchiveMismatch } from '../wslArchive'
+import { windowsDistribution } from '../windowsDistribution'
 import { WindowsSetup, setupDrives } from '../windowsSetup'
 
 const GB = 1e9
@@ -10,6 +11,7 @@ function fixture() {
   const system = { machine: vi.fn(() => 'x86_64'), release: vi.fn(() => '10.0.22000') }
   const disk = { mkdir: vi.fn().mockResolvedValue('D:\\AutoByteus\\Linux'), rmdir: vi.fn().mockResolvedValue(undefined) }
   const host = {
+    target: windowsDistribution({ name: 'production' } as any),
     distribution: vi.fn().mockResolvedValue(null),
     powershell: vi.fn(async (script: string) => script.includes('Win32_Computer') ? 'True' : JSON.stringify(disks())),
     command: vi.fn().mockResolvedValue(''),
@@ -137,4 +139,17 @@ it.each(['NO_DRIVE_FITS', 'C_BELOW_5_GB', 'ARCHIVE_MISMATCH', 'DOWNLOAD_FAILED',
   await setImmediate()
   await proceed()
   expect(setup.snapshot().freshlySetUp).toBe(true)
+})
+
+it('limits the test profile to its root drive and keeps the archive and import under that root', async () => {
+  const { setup, host, open, proceed, archive } = fixture()
+  const root = 'D:\\autobyteus-test\\run'
+  host.target = windowsDistribution({ name: 'e2e', paths: { root }, clientEndpoint: { port: 34567 } } as any)
+  await open()
+  expect(setup.snapshot().drives.map(d => d.letter)).toEqual(['D'])
+  await setup.chooseDrive('C')
+  await proceed()
+  const base = root + '\\' + host.target.name
+  expect(archive.fetch.mock.calls[0][0]).toBe(base + '\\downloads')
+  expect(host.import.mock.calls[0][0]).toBe(base + '\\Linux')
 })

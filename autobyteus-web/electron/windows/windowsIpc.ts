@@ -12,6 +12,8 @@ import { logger } from '../logger'
 import { WindowsSetup } from './windowsSetup'
 import { WindowsSharedFolders } from './windowsSharedFolders'
 import { WslArchive } from './wslArchive'
+import type { ElectronLaunchProfile } from '../launch-profile/electronLaunchProfile'
+import { windowsDistribution } from './windowsDistribution'
 import { WslHost } from './wslHost'
 
 type Registry = Pick<WorkspaceShellWindowRegistry, 'getEntryIdForShell' | 'isOwnedMainFrame' | 'broadcast'>
@@ -68,14 +70,17 @@ async function folderDialog(windows?: WindowsIpc): Promise<FolderDialogResult> {
 }
 
 export class WindowsIpc {
-  readonly host = new WslHost()
-  readonly folders = new WindowsSharedFolders(app.getPath('userData'), {
-    profile: app.getPath('home'), roaming: app.getPath('appData'), local: process.env.LOCALAPPDATA!,
-  }, this.host, log)
+  readonly host: WslHost
+  readonly folders: WindowsSharedFolders
   private readonly setup: WindowsSetup
   private changing = false
 
-  constructor(private readonly windows: Registry) {
+  constructor(private readonly windows: Registry, profile: ElectronLaunchProfile) {
+    const target = windowsDistribution(profile)
+    this.host = new WslHost(target)
+    this.folders = new WindowsSharedFolders(app.getPath('userData'), {
+      profile: app.getPath('home'), testRoot: target.root, roaming: app.getPath('appData'), local: process.env.LOCALAPPDATA!,
+    }, this.host, log)
     this.setup = new WindowsSetup(this.host, new WslArchive(app.getVersion()),
       (state: WindowsSetupState) => windows.broadcast('windows-setup:state', state), log)
   }

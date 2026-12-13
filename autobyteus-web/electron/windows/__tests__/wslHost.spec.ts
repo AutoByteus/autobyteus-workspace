@@ -1,11 +1,12 @@
 import { it, expect, vi } from 'vitest'
+import { windowsDistribution, wslResumeEnvironment } from '../windowsDistribution'
 import { WslHost } from '../wslHost'
 
 const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }))
 vi.mock('node:child_process', () => ({ spawn, execFile: vi.fn() }))
 
 it('crosses WSLENV by exact name, without parent secrets, Node mode, or bridge', () => {
-  const host = new WslHost()
+  const host = new WslHost(windowsDistribution({ name: 'production' } as any))
   const args = ['--share', 'ro', 'D:\\a & b', '/mnt/d/a & b']
   host.hold(args, { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:54321', AUTOBYTEUS_SERVER_PORT: '54321' })
   const [file, argv, options] = spawn.mock.calls[0]
@@ -18,7 +19,7 @@ it('crosses WSLENV by exact name, without parent secrets, Node mode, or bridge',
 })
 
 it('imports into the selected folder; only the setup-owned registry location is a later opening', async () => {
-  const host = new WslHost()
+  const host = new WslHost(windowsDistribution({ name: 'production' } as any))
   const command = vi.spyOn(host, 'command').mockResolvedValue('')
   await host.import('D:\\AutoByteus\\Linux', 'D:\\checked file')
   expect(command.mock.calls[0][0]).toEqual(['--import', 'AutoByteus', 'D:\\AutoByteus\\Linux', 'D:\\checked file', '--version', '2'])
@@ -28,4 +29,31 @@ it('imports into the selected folder; only the setup-owned registry location is 
   expect(await host.distribution()).toEqual({ drive: 'D', diskBytes: 5 })
   probe.mockResolvedValueOnce(JSON.stringify({ base: 'D:\\Other\\Linux', diskBytes: 5 }))
   await expect(host.distribution()).rejects.toThrow(/outside/)
+})
+
+it('isolates every distribution-specific action and re-enters the test profile on RunOnce', async () => {
+  const root = 'D:\\autobyteus-test\\run 1'
+  const profile = { name: 'e2e', paths: { root }, clientEndpoint: { port: 34000 } } as const
+  const target = windowsDistribution(profile as any)
+  expect(target.name).toMatch(/^AutoByteus-E2E-[a-f0-9]{20}$/)
+  expect(windowsDistribution({ ...profile, paths: { root: root.toLowerCase() } } as any).name).toBe(target.name)
+  const host = new WslHost(target)
+  const linux = root + '\\' + target.name + '\\Linux'
+  const command = vi.spyOn(host, 'command').mockResolvedValue('')
+  const probe = vi.spyOn(host, 'powershell').mockResolvedValue(JSON.stringify({ base: linux, diskBytes: 123 }))
+  expect(await host.distribution()).toEqual({ drive: 'D', diskBytes: 123 })
+  expect(probe.mock.calls[0][0]).toContain("-eq '" + target.name + "'")
+  await host.import(linux, 'part')
+  spawn.mockClear()
+  host.hold([], { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:34000', AUTOBYTEUS_SERVER_PORT: '34000' })
+  await host.asRoot(['--stop'])
+  await host.terminate()
+  for (const argv of [spawn.mock.calls[0][1], ...command.mock.calls.map(args => args[0])]) {
+    expect(argv).toContain(target.name)
+    expect(argv).not.toContain('AutoByteus')
+  }
+  expect(wslResumeEnvironment({}, [target.resume.trim()])).toEqual({
+    AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE: 'e2e', AUTOBYTEUS_ELECTRON_DATA_ROOT: root, AUTOBYTEUS_ELECTRON_SERVER_PORT: '34000',
+  })
+  expect(() => target.directory('C')).toThrow()
 })

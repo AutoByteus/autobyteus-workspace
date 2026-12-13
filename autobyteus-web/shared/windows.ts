@@ -1,6 +1,6 @@
 /** 792 C-W5. Main is the only writer of these records; windows receive copies. */
 export type WindowsFolder = { windowsPath: string; writable: boolean }
-export type MountedFolder = WindowsFolder & { linuxPath: string }
+export type MountedFolder = WindowsFolder & { linuxPath: string; implicit?: boolean }
 export type WindowsFolderRefusal = 'PROFILE_OR_ROOT' | 'SYSTEM_FOLDER' | 'APP_DATA' | 'CREDENTIALS'
   | 'OURS' | 'ALREADY_SHARED' | 'OVERLAPS_SHARED' | 'NOT_A_FOLDER'
 export type WindowsPick =

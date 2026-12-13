@@ -14,7 +14,7 @@ import type { EmbeddedServerLaunchConfig } from './embeddedServerLaunchConfig'
 import { ShutdownIncompleteError, waitForChildExit } from './managedBackendStop'
 
 export type WindowsServices = {
-  host: Pick<WslHost, 'asRoot' | 'command' | 'distribution' | 'hold'>
+  host: Pick<WslHost, 'terminate' | 'asRoot' | 'command' | 'distribution' | 'hold'>
   folders: Pick<WindowsSharedFolders, 'shareArguments'>
   busy(): boolean
 }
@@ -153,7 +153,7 @@ export class WindowsServerManager extends BaseServerManager {
     } catch (error) {
       logger.warn('Forcing stop of the AutoByteus distribution', error)
       try {
-        await this.services.host.command(['--terminate', 'AutoByteus'])
+        await this.services.host.terminate()
         if (proc) await waitForChildExit(proc, 5000)
       } catch (failure) {
         throw new ShutdownIncompleteError('WSL shutdown incomplete: ' + String(failure))

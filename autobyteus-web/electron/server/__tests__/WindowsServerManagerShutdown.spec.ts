@@ -26,6 +26,7 @@ function fixture() {
   let active = child()
   const exit = (code = 0) => { active.exitCode = code; active.emit('exit', code) }
   const host = {
+    terminate: vi.fn(() => host.command(['--terminate', 'AutoByteus'])),
     hold: vi.fn(() => { calls.push('hold'); active = child(); return active }),
     asRoot: vi.fn(async () => { calls.push('stop'); exit(); return '' }),
     command: vi.fn(async ([action]) => { calls.push(action); if (action === '--terminate') exit(1); return '' }),

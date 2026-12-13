@@ -6,7 +6,7 @@ import { ArchiveMismatch, type ArchiveDescription, type WslArchive } from './wsl
 import type { WslHost } from './wslHost'
 
 type Disk = Pick<WindowsDrive, 'letter' | 'freeBytes'>
-type Host = Pick<WslHost, 'distribution' | 'powershell' | 'command' | 'run' | 'import'>
+type Host = Pick<WslHost, 'target' | 'distribution' | 'powershell' | 'command' | 'run' | 'import'>
 function failureDetail(error: unknown) {
   const { stdout, stderr } = (error ?? {}) as { stdout?: string; stderr?: string }
   return [stdout, stderr].filter(Boolean).join('\n').trim() || String(error)
@@ -103,14 +103,16 @@ export class WindowsSetup {
     ).catch(() => '')
     if (virtual === 'False') return this.fail('VIRTUALIZATION_OFF')
     this.description = await this.archive.describe()
-    const drives = setupDrives(await this.disks(), this.description)
+    const disks = await this.disks()
+    const selected = this.host.target.drive
+    const drives = setupDrives(disks.filter(d => !selected || d.letter === selected), this.description)
     const drive = (drives.find(d => d.letter === chosen && d.fits) ?? drives.find(d => d.fits))?.letter ?? null
     this.send({ drive, drives, progress: { totalBytes: this.description.bytes, doneBytes: 0 } })
     if (!drive) return this.fail('NO_DRIVE_FITS')
-    if (!this.safeSystemDisk(drives, 0)) { this.enter('setUp'); return this.fail('C_BELOW_5_GB') }
+    if (!this.safeSystemDisk(disks, 0)) { this.enter('setUp'); return this.fail('C_BELOW_5_GB') }
     this.enter('wsl')
     const on = await this.host.command(['--status']).then(() => true, () => false)
-    if (!on && await this.host.run('reg.exe', ['query', runOnce, '/v', 'AutoByteusSetup']).then(() => true, () => false)) {
+    if (!on && await this.host.run('reg.exe', ['query', runOnce, '/v', this.host.target.name + 'Setup']).then(() => true, () => false)) {
       return this.fail('RESTART_PENDING')
     }
     this.send({ status: 'needsUser', steps: { ...this.state.steps, wsl: on ? 'done' : 'running' } })
@@ -121,8 +123,8 @@ export class WindowsSetup {
   }
 
   private async rememberRestart() {
-    await this.host.run('reg.exe', ['add', runOnce, '/v', 'AutoByteusSetup', '/t', 'REG_SZ',
-      '/d', '"' + process.execPath + '" --resume-wsl=' + this.state.drive, '/f'])
+    await this.host.run('reg.exe', ['add', runOnce, '/v', this.host.target.name + 'Setup', '/t', 'REG_SZ',
+      '/d', '"' + process.execPath + '" --resume-wsl=' + this.state.drive + this.host.target.resume, '/f'])
   }
 
   async chooseDrive(letter: string) {
@@ -157,10 +159,10 @@ export class WindowsSetup {
     }
     const drive = this.state.drive!
     const description = this.description!
-    const dir = drive + ':\\AutoByteus'
+    const dir = this.host.target.directory(drive)
     const before = await this.disks()
     if (!this.safeSystemDisk(before, 0)) { this.enter('setUp'); return this.fail('C_BELOW_5_GB') }
-    const drives = setupDrives(before, description)
+    const drives = setupDrives(before.filter(d => !this.host.target.drive || d.letter === this.host.target.drive), description)
     if (!drives.some(d => d.letter === drive && d.fits)) {
       this.send({ drives })
       return this.fail('NO_DRIVE_FITS')
