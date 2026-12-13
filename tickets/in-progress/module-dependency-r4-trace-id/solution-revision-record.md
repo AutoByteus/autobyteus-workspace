@@ -7,6 +7,7 @@ Local IDs for Round 4. Earlier rounds stay archived in tickets/done/module-depen
 | ID | Phase | Trigger | Prior → current | Affected | Result |
 | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | User: Round 4 "go ahead" on my plan; 90 FU-007 | N/A → Approved | UC/REQ/AC-001–004, DEC-001–004 | One owner for the generic raw-trace ID; no behavior change |
+| SR-002 | Design | Approved SR-001; A1–A5 | Design N/A → Ready | UC/REQ/AC-001–004 | Small / Low; server writer calls core `createRawTraceId()`; architecture review first (DEC-004) |
 
 ## Revision Entries
 
@@ -17,3 +18,11 @@ Local IDs for Round 4. Earlier rounds stay archived in tickets/done/module-depen
 - Created: requirements-doc.md (all sections), investigation-notes.md.
 - Approval: Solution Designer within the direction; user informed in the conversation. No `Needs user` decision. DEC-004 records the standing rule: architecture review before implementation, code review before merge.
 - Design: N/A yet. Review: N/A yet.
+
+### SR-002 — Initial design · 2026-12-13 UTC
+
+- Basis: SR-001 (f38a7ad4dd) unchanged; no new finding, no behavior change.
+- Evidence: investigation-notes.md A1–A5 added (resolution paths, DESIGN.md rule 12, corpus dedupe, docs, rule 2).
+- Created: design-spec.md (all sections). One production file and its unit test; docs clause at agent_memory.md:332 for docs sync.
+- Classification: task_size Small, architectural_risk Low.
+- Routing: the matching rule is direct implementation; the user's standing rule (DEC-004) puts an independent architecture review first. The package goes to /architecture_reviewer; implementation starts from its pass, and the implementation must also get an independent code review before merge.

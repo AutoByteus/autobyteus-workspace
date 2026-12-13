@@ -49,3 +49,15 @@ None.
 ## Notes For Architecture Design
 
 - Use cases UC-001–UC-004. Design questions: confirm the single owner; confirm no new edge; remove the dead `randomUUID` import; decide whether a server test should newly assert same-millisecond uniqueness (the core test proves the function; the server test proves the writer uses it).
+
+## Architecture Investigation Findings · SR-002
+
+Reconfirmed SR-001 approved at f38a7ad4dd, worktree and branch as above. Design reading gate read 2026-12-13: references/design-principles.md (full), repository DESIGN.md (full), references/design-examples.md Example 12.
+
+| ID | Finding | How established |
+| --- | --- | --- |
+| A1 | Resolution paths differ by consumer. Server tests and the source typecheck resolve `autobyteus-ts/*` to `../autobyteus-ts/src/*` (S/tsconfig.json:21–24, vitest.config.ts:2,5 `vite-tsconfig-paths`). The server build uses `paths: {}` (S/tsconfig.build.json:8), so it reads core's built `dist` through the `./*` export; `prepare:source` → `prepare:shared` builds core first (S/package.json:15–20). Both paths already serve the existing `RawTraceItem` import from the same module (7 server `src` files import `autobyteus-ts/memory/models/raw-trace-item.js`). | Read |
+| A2 | DESIGN.md rule 12 (a gate reads another package's build output): the change adds a named export to an import statement the server gate already compiles, from a module whose `dist` the gate's own prepare step already builds. No new package, output or prepare step. A fresh-start proof is still the honest check for the built path (E7 showed the main checkout's `dist` is stale). | Read |
+| A3 | Uniqueness also matters to complete-corpus reads, which dedupe by raw-trace ID (S/docs/modules/run_history.md:1176), besides compaction (E1) and tool pairing (E4). | Read |
+| A4 | Docs that describe the writer: S/docs/modules/agent_memory.md:332, :723; codex_integration.md:342; run_events.md:123. None states the ID format; agent_memory.md:332 is where a reader would look for who makes the IDs. | Read |
+| A5 | DESIGN.md rule 2 (fresh UUID allocation without historical collision scans) is satisfied as today: `createRawTraceId` is time plus `randomUUID`, with no scan. | Read |
