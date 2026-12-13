@@ -123,3 +123,33 @@ Part A / API-REV-001. Plan: api-e2e-coverage-investigation.md. Cases and results
 | 2026-12-13 14:23:56 | B-CI | Completed | Fail | B-CI-jobs.log final results. Desktop failed on both Linux CPUs only. Mac arm64/Intel, Windows x64, WSL archive, SDK and Server Docker completed successfully; release/publish skipped. Watches ended. |
 | 2026-12-13 14:23:56 | B-ART | Started |  | Remove exact scratch root after all jobs end; staged checks on records, logs, repro and guide change. |
 | 2026-12-13 14:24:30 | B-ART | Completed | Pass | B-ART-continuation.log: verified scratch removed; trimmed trailing log blanks; staged/review snapshot checks, licensing and hygiene passed. No background tasks. |
+| 2026-12-13 14:39:42 | B-REUSE | Started |  | API-REV-005 IR-007 and CRR-004: prior failures first. Inspect targeted history and reuse IMP-80…87. |
+| 2026-12-13 14:39:43 | B-REUSE | Completed | Pass | IMP-82 (f) green 33/33. IMP-85 Windows same reproducer 3/3, a+ control remains EPERM. IMP-80/81/83/84/86/87 stand. Only records after 65dccd40ae. |
+| 2026-12-13 14:39:43 | B-CI | Started |  | New build_only desktop on ace5b3d1dd after IMP-82. No other workflow re-dispatch requested. |
+| 2026-12-13 14:40:23 | B-CI | Checkpoint |  | 49116622140 initiated 13:39:45 UTC at reviewed ace5b3d1dd. Wait for successful Windows jobs and verify their exact artifacts individually before use. |
+| 2026-12-13 14:41:45 | B-PC | Started |  | Read-only readiness for corrected app; recheck immediately before staging. |
+| 2026-12-13 14:41:53 | B-PC | Completed | Pass | B-PC-005-ready.log: matching logged-in user; four stopped distros, no .wslconfig or task conflict. C: >20 GB, D: >126 GB free. |
+| 2026-12-13 14:44:20 | B-CI | Checkpoint |  | 49116622140 Linux x64 and ARM64 Check native and signed-record units steps success (previously red). Fresh package jobs continue. |
+| 2026-12-13 14:50:32 | B-CI | Completed | Pass | Linux portion, B-CI-005-linux.log: both CPUs 84/84, (f) green, packages uploaded. F-792-B11 resolved at hosted layer. |
+| 2026-12-13 14:50:32 | B-CI | Started |  | Follow the Windows desktop and WSL archive jobs on the same run through ZIP and payload verification. |
+| 2026-12-13 15:01:28 | B-CI | Checkpoint |  | B-CI-005-download.log: 16677846620 / 16677907285 ZIPs, part sizes and digests, joined 2433229770 SHA-256 6e2bd2f6… all verified. |
+| 2026-12-13 15:02:14 | B-CI | Completed | Pass | B-CI-005-copy.log: exact IMP-85 module SHA-256 5960f52e…; app copy prepared from verified installer without execution, no server resources. |
+| 2026-12-13 15:02:14 | B-PC | Started |  | Readiness recheck, fresh isolated Windows profile and verified transfer on D:. |
+| 2026-12-13 15:03:58 | B-PC | Completed | Pass | Profile empty, contract 2. B-PC-005-stage.log: D: hash matches copy and both WSL parts. Four unrelated distros stopped. |
+| 2026-12-13 15:03:58 | B-PC | Started |  | First start of real app from ace5b3d1dd. Limited interactive task ab-api792r5, launch and observe. |
+| 2026-12-13 15:04:58 | B-PC | Checkpoint |  | PID 5036; WSL already on, D: selected. 14:04:54 UTC all 2433229770 bytes transferred on first launch, C: 20.23 GB free. No EPERM. |
+| 2026-12-13 15:06:37 | B-PC | Completed | Pass | F-792-B1 fixed. B-PC-005-start.log: all 2433229770 bytes, real import, 125.201 s PID to ready. Health ok, running, D: 6119489536-byte disk. C: change 77.06 MB. |
+| 2026-12-13 15:06:37 | B-CI | Started |  | Final desktop job dispositions. |
+| 2026-12-13 15:06:47 | B-CI | Completed | Pass | 49116622140 all six build jobs green; Linux release signing and publication skipped; B-CI-005-jobs.log, DEL-B-CI-r2.md. |
+| 2026-12-13 15:06:47 | B-PC | Started |  | First guest: CR-1 implicit mount, vncuser write, isolation and listeners. |
+| 2026-12-13 15:09:33 | B-PC | Completed | Fail | B-PC-005-isolation.log: implicit share is rw 9p at intended target, marker verified on Windows, sudo and mount denied. localhost:5900 refused. Linux listeners violate B.13 AC-B14: supervisor starts websockify and socat plus Chromium debugging, even in NAT. Closed the isolated window; no mirroring. |
+| 2026-12-13 15:09:33 | B-PC | Started |  | Follow the close at 14:07:31 UTC through DS-B5 150s deadline. Desktop processes stopped but starter and node still active at +95s. |
+| 2026-12-13 15:10:19 | B-PC | Completed | Fail | B-PC-005-isolation.log: normal window.close at 14:07:31, 14:10:03.272 Forcing stop … Backend exit not confirmed; held process exit 1 despite app exit 0, e2e distro stopped. DS-B5 clean quit not demonstrated. |
+| 2026-12-13 15:10:19 | B-PC | Started |  | Clean up only ab-api792r5 and verified test-owned distro, profile and transfer folder; capture isolated app logs relevant to failure first. |
+| 2026-12-13 15:10:57 | B-PC | Completed | Pass | B-PC-005-cleanup.log: no child or ports, stopped owned distro, exact --unregister, disk gone, task and directory absent. Four other distributions still Stopped. No WSL-wide or firewall change. |
+| 2026-12-13 15:10:57 | B-PC | Started |  | First-start Extensions screen lacked the engine or own row despite DS-B10. Verify the public catalog bytes/signature, view and binding logic versus component fixture. |
+| 2026-12-13 15:12:41 | B-PC | Completed | Fail | B-PC-005-catalog.log + B-PC-005-start.log: DS-B10 not available state missing. Both renderer reads agree (1095 chars, no own row); verified signed catalog omits computer-engine. No catalog changes. |
+| 2026-12-13 15:13:12 | B-CI | Started |  | AC-B12 size comparison only: historical Windows installer metadata, not a second binary or launch. |
+| 2026-12-13 15:13:26 | B-CI | Completed | Pass | B-CI-005-copy.log: historical tag installer metadata 276222637 vs corrected branch 144250855 bytes; 47.78% smaller. No published artifact used. |
+| 2026-12-13 15:14:25 | B-ART | Started |  | API-REV-005: verify private Mac transfer inventory, remove only that scratch, review staged evidence and run artifact gates. |
+| 2026-12-13 15:14:40 | B-ART | Completed | Pass | B-ART-005.log: verified Mac scratch identity and manifest, removed exact inventory; both diff checks, licensing and repository artifact hygiene pass. |

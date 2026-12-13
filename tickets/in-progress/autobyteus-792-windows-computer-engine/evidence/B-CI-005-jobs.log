@@ -1,0 +1,18 @@
+# B-CI 005, gh api repos/AutoByteus/autobyteus-workspace/actions/runs/49116622140, /jobs and /artifacts; DEC-023(a). Times UTC.
+Sun Dec 13 14:06:37 UTC 2026
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49116622140 Desktop Release 2026-12-13T13:39:45Z workflow_dispatch ace5b3d1dd4799afec5e9835f8f120e70fa9a32e success
+151088259320 Resolve Release Metadata success -
+151088731449 Build and verify Windows Linux archive success -
+151088731490 Build Linux x64 success -
+151088731492 Build macOS Intel x64 success -
+151088731506 Build Linux ARM64 success -
+151088731528 Build macOS ARM64 success -
+151088731559 Build Windows x64 success -
+151091421215 Sign authenticated Linux desktop releases skipped -
+151096469469 Publish GitHub Release skipped -
+16678481002	macos-arm64	791432224	sha256:d831070314a13105d1216997698996a498d1a4d8acbdd749763af795caa7233b
+16677907285	wsl-x64	2433230896	sha256:e0762bd800fad2706e0856ddc75a5884fb40f0d7f749490a61cfde69d8d87d67
+16677878212	macos-x64	840006266	sha256:5708bb4ce60a73d0a2de4458369304a3f9a32c3ebcef92bfa1ece7224f201a3d
+16677846620	windows-x64	144001139	sha256:7ec22c4837e64b43518b843e86f21dde74f54b87ffa6dd67e8d21c991e87fcfe
+16677606843	linux-arm64	350653814	sha256:33b15cb3d26b4b3b46bcad42b60c23eb9ca3ebda965fad36047544f38b876879
+16677423267	linux-x64	360305971	sha256:8f1ee13082dcd955f33908a0b4565b3a0f49e5530acf537d567006460171feae
