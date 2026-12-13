@@ -184,3 +184,9 @@
 ### SR-008h: UI approved (2026-12-13)
 
 - `ui-consistency-checklist.md`: all 11 rules pass, with one string aligned (the popover's "Needs AutoByteus {minimum}+."). Approved on the founder's standing instruction. The Product Team integrates its reference. The implementation engineer resumes with SR-007 (server) plus the final UI (SR-007d to SR-008h).
+
+### SR-008i: Requirement rows reconciled to the approved UI (2026-12-13)
+
+- Trigger: API/E2E's test-validity note. The goal, line 30, the persona row, UC-001..UC-005, UC-013, REQ-002..REQ-005, REQ-015, REQ-017, AC-001, AC-004..AC-007, AC-014, AC-016, AC-018 and the UI section still quoted superseded texts. All are rewritten to the approved UI (SR-008d to SR-008h, `ui-consistency-checklist.md`).
+- Contract B `availableVersion` stays withdrawn (SR-008): the phone never shows a version. No behavior change.
+- The final UI package is integrated: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/refused-app-look-816/` (`personal` @ `db4f471f`, record `d2386979`).

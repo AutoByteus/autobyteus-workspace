@@ -296,7 +296,7 @@ Classification of this delta: Medium / High (a new owner mutation over the data-
 
 ## Visual State Of A Refused App (SR-005, DEC-008)
 
-**Final styling (SR-007d): the Product Team's UI spec** `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/refused-app-look-816/tickets/done/refused-app-look-816/ui-ux-spec.md` (design repository `autobyteus-web-design`, branch `design/refused-app-look-816`, commit `05859a8a`), with its visual references VIS-001..VIS-018. It replaces the interim class list below. Main points:
+**Final styling (SR-007d): the Product Team's UI spec** `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/refused-app-look-816/ui-ux-spec.md` (design repository `autobyteus-web-design`, integrated into `personal` at `db4f471f`, record `d2386979`; final with SR-008h), with its visual references VIS-001..VIS-018. It replaces the interim class list below. Main points:
 - the card is `bg-slate-100`, so it reads as a grey card and not a hole in the slate-50 page;
 - the tile is `!bg-slate-200 !text-slate-500`;
 - name, version, Details and remedy are `text-slate-600`, at least 4.5:1;
