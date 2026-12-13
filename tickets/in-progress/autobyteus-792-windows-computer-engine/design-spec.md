@@ -657,10 +657,15 @@ Nothing else becomes dead.
 4. **New in SR-011 (DEC-017), sent to Product as a result correction:**
    - The folder picker's refusal on Windows (UC-B10): "AutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders." with a link to that list.
    - The update state: "Updating AutoByteus to {v}…" on the later-opening screen.
-   - Remove when the unmount fails: "Removed. AutoByteus can still see this folder until it restarts."
+   - Remove when the unmount fails: "Removed. Your AutoByteus can still see this folder until it restarts." (SR-014: it is Your AutoByteus that sees the folder, as in every other line about it.)
    - No Reset server data on Windows.
    - The Computers area's node-desktop tile on Windows is titled "Your AutoByteus" (DEC-018).
    - Phone access and pairing on Windows before the network setup: the three steps of DS-B12, with their warnings and Copy buttons (DEC-019).
+
+5. **SR-014, from the Solution Designer's walk of Product's `windows-own-desktop-792` (sent to Product as a result correction with the DS-B12 card):**
+   - **Which window:** the "Your AutoByteus" tile title, the sign-in line with "Open its screen", and the folder picker's refusal belong to the Windows app's own window only (`isEmbeddedWindow && !nodeSharesThisComputer`, the condition `ComputersManager.vue` already uses). A Windows app window connected to a Docker node or another node keeps today's tile title, today's sign-in line and today's picker. The reference keyed them on "the app runs on Windows".
+   - **The failed update:** its own title, "The update didn't finish", not "AutoByteus isn't responding" (it is responding: the older version is there). Body and Continue as accepted.
+   - **Paths on Windows:** the Windows path in full (`D:\Tax 2025`, `C:\Users\<name>\Documents\Contracts`), never `~` or `/mnt/...` (C-W3 converts). This settles Product's open F-5 for this ticket.
 
 Implementation follows the corrected spec.
 
