@@ -1,0 +1,56 @@
+API-16 | DEC-023 inert supervision fixture | UTC 2026-12-13 | after W 1df0acb823 CRR-005. No W/E launches. F27-SUPERVISION only.
+Clean Linux Python 3.14.4 installed stdlib; synthetic wrapper/primary/guard in different groups, job/helper session leaders, foreign identity from same fixture, direct children of receipt collector. Arm before release. Fixed scratch budget = previously recorded 963,764,224 B plus only private s23. No downloads read, live product, service, network or VM.
+2026-12-13T07:45:30+00:00
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+8:17 /dev/sdb1
+Filesystem        1B-blocks        Used    Available Use% Mounted on
+/dev/sdb1      491106508800 73118822400 392965570560  16% /home/ryan-ai/hdd_drive
+ 08:45:30 up 4 days, 18:06,  1 user,  load average: 3.25, 3.85, 3.06
+MemAvailable:   21847312 kB
+SwapTotal:       8388604 kB
+SwapFree:        8383652 kB
+3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0] True True
+2026-12-13T07:47:57+00:00
+1000 2065 28704770 11402 664 case.py
+55682060aa95abec2201b9efdb40910919be93581f60ebca1d1d89db794da8eb  case.py
+syntax checked
+16384	.
+2026-12-13T07:47:57+00:00
+
+Cwd /home/ryan-ai/hdd_drive/ab27/s23. Invoked env -i HOME="$PWD" TMPDIR="$PWD" TMP="$PWD" TEMP="$PWD" PATH=/usr/bin:/bin LANG=C python3 -I -B case.py (temporary, removed).
+Result: exit 1. No planned injection reached. Failure at the first gated registration before any work release. No clean, detection, delay, resource peak through quiescence or independent terminal proof. Not a product result.
+2026-12-13T07:48:18+00:00
+preflight 2026-12-13T07:48:18.897+00:00 collector 982649 pgid 982649 sid 982649 avail_B 23332003840 swap_B 5070848 stop_B 261070848
+STOP 2026-12-13T07:48:18.906+00:00 IndexError('index out of bounds on dimension 1') own {1: 982721, 6: 982722, 2: 982723, 3: 982724, 4: 982726, 5: 982727}
+Traceback (most recent call last):
+  File "/home/ryan-ai/hdd_drive/ab27/s23/case.py", line 255, in <module>
+    run(mode_,who)
+    ~~~^^^^^^^^^^^
+  File "/home/ryan-ai/hdd_drive/ab27/s23/case.py", line 182, in run
+    stamp(REGISTER,0)
+    ~~~~~^^^^^^^^^^^^
+  File "/home/ryan-ai/hdd_drive/ab27/s23/case.py", line 26, in stamp
+    v=now();s[ix(k,i)]=v;return v
+            ~^^^^^^^^^
+IndexError: index out of bounds on dimension 1
+
+Collector emergency path targets unreaped direct-fork pidfds individually and waits, then propagates exception. No individual exit statuses logged on this path. Scoped verification:
+2026-12-13T07:48:28+00:00
+982649 absent
+982721 absent
+982722 absent
+982723 absent
+982724 absent
+982726 absent
+982727 absent
+1000 2065 28704769 700 4096 /home/ryan-ai/hdd_drive/ab27/s23
+1000 2065 28704770 600 11402 /home/ryan-ai/hdd_drive/ab27/s23/case.py
+case.py
+16384	/home/ryan-ai/hdd_drive/ab27/s23
+s23 absent; pre-existing downloads untouched
+2026-12-13T07:48:39+00:00

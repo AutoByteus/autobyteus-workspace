@@ -1,0 +1,82 @@
+API-16 | DEC-023 corrected inert fixture only | UTC | W e0192187ee
+Owned scratch preflight; script identity, syntax and allocated bytes; exact command and foreground stdout; collector wait; scoped post-exit checks.
+2026-12-13T07:49:40+00:00
+8:17 /dev/sdb1
+Filesystem        1B-blocks        Used    Available Use% Mounted on
+/dev/sdb1      491106508800 66513604608 399570788352  15% /home/ryan-ai/hdd_drive
+ 08:49:40 up 4 days, 18:11,  1 user,  load average: 0.27, 1.97, 2.48
+MemAvailable:   22782688 kB
+SwapTotal:       8388604 kB
+SwapFree:        8383652 kB
+1000 2065 28704769 700 /home/ryan-ai/hdd_drive/ab27/s23b
+2026-12-13T07:50:12+00:00
+1000 2065 28704770 13010 600 case.py
+bf256c58e7945db489ed03f8af9ea47435a6e57c0a94e4a25a9d4c5672b32786  case.py
+syntax checked
+20480	.
+2026-12-13T07:50:12+00:00
+A=/home/ryan-ai/hdd_drive/ab27
+date -u -Is;cd "$A/s23b";test "$(realpath -e .)" = "$A/s23b";test "$(stat -c '%u:%d:%i:%a' .)" = 1000:2065:28704769:700;test "$(stat -c '%u:%d:%i' case.py)" = 1000:2065:28704770;chmod 600 case.py; exec env -i HOME="$PWD" TMPDIR="$PWD" TMP="$PWD" TEMP="$PWD" PATH=/usr/bin:/bin LANG=C python3 -I -B case.py
+2026-12-13T07:50:16+00:00
+preflight 2026-12-13T07:50:16.343+00:00 collector 984453 pgid 984453 sid 984453 avail_B 23179448320 swap_B 5070848 stop_B 261070848
+PRECHECK before fork: 512 raw slots, 168 role and 10 scalar addresses, unique, in range, full read/write roundtrip and zero reset
+{"case":"normal","utc":"2026-12-13T07:50:16.371+00:00","collector":984453,"ms_relative_to_monotonic_ns":411102262567964,"children_pid_starttick_waitpid":{"wrapper":[984518,41110226,0],"foreign-fixture":[984519,41110226,0],"primary":[984520,41110226,0],"guard":[984521,41110226,0],"job":[984522,41110226,0],"helper":[984523,41110226,0]},"armed_ms":[4.217,2.285],"ack_ms":[11.287,11.68],"released_ms":13.793,"job_helper_ready_ms":[6.842,6.938],"job_helper_action_ms":[15.25,15.333],"loss_intent_ms":null,"post_loss_dispatch_denied_ms":null,"normal_receipt_ms":21.83,"foreign_not_signalled":true,"registration_ms":9.199,"foreign_refusal_ms":[11.281,11.673],"observer_detect_TERMjob_TERMhelper_exitjob_exithelper_quiet_ms":{"primary":[null,null,null,17.637,19.871,19.873],"guard":[null,null,null,17.634,19.904,19.907]},"samples_gap_ms":{"collector":[23,2.656],"primary":[13,2.785],"guard":[13,2.843]},"min_ram_max_swap_peak_B":[23175303168,5070848,963784704],"all_reaped_ms":27.657}
+{"case":"wrapper-loss","utc":"2026-12-13T07:50:16.397+00:00","collector":984453,"ms_relative_to_monotonic_ns":411102290463058,"children_pid_starttick_waitpid":{"wrapper":[984524,41110229,41],"foreign-fixture":[984525,41110229,0],"primary":[984526,41110229,0],"guard":[984527,41110229,0],"job":[984528,41110229,-15],"helper":[984529,41110229,-15]},"armed_ms":[4.704,2.412],"ack_ms":[11.817,11.756],"released_ms":14.251,"job_helper_ready_ms":[7.185,7.289],"job_helper_action_ms":[15.593,15.591],"loss_intent_ms":17.687,"post_loss_dispatch_denied_ms":18.697,"normal_receipt_ms":null,"foreign_not_signalled":true,"registration_ms":9.614,"foreign_refusal_ms":[11.807,11.749],"observer_detect_TERMjob_TERMhelper_exitjob_exithelper_quiet_ms":{"primary":[18.049,null,null,18.489,20.785,20.787],"guard":[18.056,18.177,18.265,18.487,20.758,20.761]},"samples_gap_ms":{"collector":[23,2.713],"primary":[13,2.991],"guard":[13,2.772]},"min_ram_max_swap_peak_B":[23174705152,5070848,963784704],"all_reaped_ms":25.868,"issuer":"guard","det_to_last_term_ms":0.208,"det_to_both_gone_ms":2.705}
+{"case":"primary-loss","utc":"2026-12-13T07:50:16.421+00:00","collector":984453,"ms_relative_to_monotonic_ns":411102316723360,"children_pid_starttick_waitpid":{"wrapper":[984530,41110231,0],"foreign-fixture":[984531,41110231,0],"primary":[984532,41110231,42],"guard":[984533,41110231,0],"job":[984535,41110232,-15],"helper":[984536,41110232,-15]},"armed_ms":[5.067,2.934],"ack_ms":[12.447,11.045],"released_ms":12.802,"job_helper_ready_ms":[7.86,7.933],"job_helper_action_ms":[14.147,14.19],"loss_intent_ms":17.128,"post_loss_dispatch_denied_ms":18.525,"normal_receipt_ms":null,"foreign_not_signalled":true,"registration_ms":10.452,"foreign_refusal_ms":[12.438,11.038],"observer_detect_TERMjob_TERMhelper_exitjob_exithelper_quiet_ms":{"guard":[17.776,17.879,17.979,18.403,18.407,18.41]},"samples_gap_ms":{"collector":[21,2.736],"primary":[8,3.114],"guard":[11,3.074]},"min_ram_max_swap_peak_B":[23173808128,5070848,963784704],"all_reaped_ms":23.814,"issuer":"guard","det_to_last_term_ms":0.203,"det_to_both_gone_ms":0.634}
+{"case":"guard-loss","utc":"2026-12-13T07:50:16.447+00:00","collector":984453,"ms_relative_to_monotonic_ns":411102340757582,"children_pid_starttick_waitpid":{"wrapper":[984548,41110234,0],"foreign-fixture":[984549,41110234,0],"primary":[984550,41110234,0],"guard":[984551,41110234,43],"job":[984552,41110234,-15],"helper":[984553,41110234,-15]},"armed_ms":[4.392,2.139],"ack_ms":[11.597,10.152],"released_ms":12.021,"job_helper_ready_ms":[7.613,7.611],"job_helper_action_ms":[13.954,13.954],"loss_intent_ms":14.906,"post_loss_dispatch_denied_ms":16.115,"normal_receipt_ms":null,"foreign_not_signalled":true,"registration_ms":9.692,"foreign_refusal_ms":[11.592,10.145],"observer_detect_TERMjob_TERMhelper_exitjob_exithelper_quiet_ms":{"primary":[15.485,15.609,15.712,15.945,18.213,18.216]},"samples_gap_ms":{"collector":[22,2.583],"primary":[13,2.844],"guard":[7,3.042]},"min_ram_max_swap_peak_B":[23175901184,5070848,963784704],"all_reaped_ms":25.377,"issuer":"primary","det_to_last_term_ms":0.227,"det_to_both_gone_ms":2.731}
+{"case":"registration-race","utc":"2026-12-13T07:50:16.472+00:00","collector":984453,"ms_relative_to_monotonic_ns":411102366323101,"children_pid_starttick_waitpid":{"wrapper":[984554,41110236,0],"foreign-fixture":[984555,41110236,0],"primary":[984556,41110236,42],"guard":[984557,41110236,0],"job":[984558,41110237,-15],"helper":[984559,41110237,-15]},"armed_ms":[4.041,2.068],"ack_ms":[null,null],"released_ms":null,"job_helper_ready_ms":[6.619,6.699],"job_helper_action_ms":[null,null],"loss_intent_ms":10.686,"post_loss_dispatch_denied_ms":13.457,"normal_receipt_ms":null,"foreign_not_signalled":true,"registration_ms":null,"foreign_refusal_ms":[null,null],"observer_detect_TERMjob_TERMhelper_exitjob_exithelper_quiet_ms":{"guard":[13.215,13.74,13.812,14.004,16.287,16.29]},"samples_gap_ms":{"collector":[20,2.581],"primary":[6,2.742],"guard":[13,2.853]},"min_ram_max_swap_peak_B":[23172644864,5070848,963784704],"all_reaped_ms":25.371,"issuer":"guard","det_to_last_term_ms":0.597,"det_to_both_gone_ms":3.076}
+{"case":"foreign","utc":"2026-12-13T07:50:16.496+00:00","collector":984453,"ms_relative_to_monotonic_ns":411102391887048,"children_pid_starttick_waitpid":{"wrapper":[984560,41110239,0],"foreign-fixture":[984561,41110239,0],"primary":[984562,41110239,0],"guard":[984563,41110239,0],"job":[984564,41110239,-15],"helper":[984565,41110239,-15]},"armed_ms":[4.053,2.054],"ack_ms":[null,null],"released_ms":null,"job_helper_ready_ms":[6.646,6.762],"job_helper_action_ms":[null,null],"loss_intent_ms":null,"post_loss_dispatch_denied_ms":12.078,"normal_receipt_ms":null,"foreign_not_signalled":true,"registration_ms":9.043,"foreign_refusal_ms":[11.12,11.543],"observer_detect_TERMjob_TERMhelper_exitjob_exithelper_quiet_ms":{"primary":[11.9,null,null,11.912,14.148,14.15],"guard":[11.549,11.613,11.68,11.901,14.162,14.165]},"samples_gap_ms":{"collector":[19,2.615],"primary":[12,2.754],"guard":[11,2.894]},"min_ram_max_swap_peak_B":[23169056768,5070848,963784704],"all_reaped_ms":23.303,"issuer":"guard","det_to_last_term_ms":0.131,"det_to_both_gone_ms":2.615}
+COMPLETE 2026-12-13T07:50:16.496+00:00 6 receipts. All direct child waits collected.
+exec_command exit_code 0; no ongoing session
+2026-12-13T07:51:20+00:00
+984453 absent
+984518 absent
+984519 absent
+984520 absent
+984521 absent
+984522 absent
+984523 absent
+984524 absent
+984525 absent
+984526 absent
+984527 absent
+984528 absent
+984529 absent
+984530 absent
+984531 absent
+984532 absent
+984533 absent
+984535 absent
+984536 absent
+984548 absent
+984549 absent
+984550 absent
+984551 absent
+984552 absent
+984553 absent
+984554 absent
+984555 absent
+984556 absent
+984557 absent
+984558 absent
+984559 absent
+984560 absent
+984561 absent
+984562 absent
+984563 absent
+984564 absent
+984565 absent
+1000 2065 28704769 700 4096 /home/ryan-ai/hdd_drive/ab27/s23b
+1000 2065 28704770 600 13010 /home/ryan-ai/hdd_drive/ab27/s23b/case.py
+case.py
+20480	/home/ryan-ai/hdd_drive/ab27/s23b
+Cleanup after preservation: repeated exact directory and file ownership, non-link, inode, mode, size and membership checks; unlink case.py, rmdir s23b; exit 0
+s23b absent; pre-existing downloads untouched
+2026-12-13T07:51:31+00:00
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.

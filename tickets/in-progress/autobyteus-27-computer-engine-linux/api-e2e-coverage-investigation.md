@@ -84,3 +84,19 @@ Freshly reviewed W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 (test basis vs 83ff9
 ### Completed round disposition · API-REV-001
 
 Focused failure-origin review under STOP; see the [current report](api-e2e-execution-coverage-report.md#preliminary-classification-and-latest-authoritative-result). API-11c's real create failure remains independent of API-11d's interrupted observation. Do not retry or use the latter as evidence of a resolved cause. No review of successful tests, no implementation or release authorization. No additional check until the applicable route and explicit clearance.
+
+### DEC-023 · API-16 safety local fix only, 2026-12-13 UTC
+
+CRR-005 blocked; API-REV-001 Fail and F27-IMAGE unresolved. [SD scope](handoff-evidence-sr023.md) permits no product run, network, guest, checkout, host change, pressure, timeout injection, platform intervention or trial. Carry 171/240 min, charge from 07:44:56 UTC. Target finish by 07:56:56 incl preservation. Fresh private owned ab27 leaf only; leave downloads unaccessed. No source or test edits.
+
+Plan: in a foreground, clean stdlib-only process create a bounded, inert fixture with an independent parent receipt collector, distinct synthetic wrapper, reciprocal monitor and guard, separately grouped workload and helper. Pre-arm safety before release. Verify positive fork identity, UID, start ticks, group/session, role-specific inherited descriptor and pidfd. Release only after both protectors acknowledge full enrollment. Refuse mismatched synthetic identity. Model clean completion, deliberate synthetic wrapper/primary/guard loss under load, and loss during gated registration using deterministic handshakes, not induced deadlines. Surviving controller records detection and targeted TERM by pidfd before any flush; independently retain exact wait statuses, timing, largest protection gaps and quiescence. Check RAM, swap growth, fixed bounded tree, deadline and event gates through teardown. Preserve only sanitized method/metrics and hashes. Explicitly qualify platform/common-mode and real VM enrollment gaps. No automatic progression; SD decision required.
+
+### DEC-023 local correction · 07:49 UTC · W e0192187ee
+
+One new private inert proof after s23 disposal. First attempt's REGISTER 257 was incorrectly remapped to 2056. Separate scalar and role slot writers; check all raw slots, every role and scalar, bounds, collisions and round trips via the same read/write functions in anonymous memory before any forks, then reset all state. Keep emergency wait results per child. Same six controls and separate parent receipt; no claim about loss of the actual collector or tool platform. No product, host intervention, live trial, network or credentials. 177/240 min carried + from 07:49:21 UTC; original proof target 07:56:56 incl preservation.
+
+### DEC-023 decision request · real supervision still blocked
+
+[Six corrected inert controls](evidence/API-linux/API-16-s23b-receipts.txt) give a receipt when a synthetic role exits with its parent alive. They **do not** prove the foreground collector can disappear safely. Identity uses that parent, and a real launcher can start helpers beyond this fixture's gate. A second process group alone cannot guarantee survival of the terminal record or immediate alert. Do not retry with this setup.
+
+[Proposed bounds and missing prerequisites](evidence/API-linux/API-16-s23b-method.txt): SD to decide whether an approved runner can independently supervise, identify and gate every generation, preserve terminal receipts and relay an alert through loss of one controlling session. Require independent inert proof under fresh scope before considering any product run. Otherwise remain blocked. No authority for additional checks. Real AC-002, AC-003, AC-007 and 808:AC-012 need the actual signed create and same-machine pair, not this fixture.

@@ -160,3 +160,28 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### F27-SUPERVISION · CRR-005 safety checkpoint (not another completed round)
+
+API-16 DEC-023 inert fixture, no live candidate. [Receipt](evidence/API-linux/API-16-s23-stop.txt): the collector exited 1 on a local shared-index error during the first gated registration before any work release. No healthy protection claim. All seven owned IDs verified absent. Only exclusive s23 (16,384 B) removed. Prior API-REV-001 Fail 47.1% and CRR-005 Blocked unchanged.
+
+### DEC-023 corrected API-16 · waiting for SD, LIVE STOP
+
+[Authority](handoff-evidence-sr023.md) · [method, timings and limits](evidence/API-linux/API-16-s23b-method.txt) · [complete receipts](evidence/API-linux/API-16-s23b-receipts.txt). W e0192187ee. One temporary isolated Python fixture, 07:50:16 UTC; no product execution. This is a safety checkpoint, not a new completed API revision or a cure for F27-SUPERVISION.
+
+| Case | Surface / action | Result | Receipt to inspect |
+| --- | --- | --- | --- |
+| API-16 s23 | Gated synthetic registration | Blocked | [First stop](evidence/API-linux/API-16-s23-stop.txt), wrong slot 2056. No initial release. |
+| API-16 s23b | Corrected in-memory slot checks, normal exit and five private controls | Pass **only for inert assertions** | PRECHECK before fork; normal all 0. For wrapper, primary and guard loss respectively, guard, guard and primary stopped J/H; registration race and wrong role both prevented release. All five denied later dispatch. Look for each issuer's ordered detection, TERM and pidfd exit fields and independent collector waits. |
+| API-16 live boundary | Real launcher, collector loss, independent receipt and alert | Not Tested | No sanctioned launch barrier for all descendants or proof of surviving real command loss. No live authorization. |
+
+Largest observed within-case sample gap 3.114 ms. From issuer detection to final TERM timestamp ≤0.597 ms, to both workers confirmed gone ≤3.076 ms; observations, not guarantees. Collector 984453 exited 0 after 36 direct waits, all 37 recorded IDs verified absent. No unexpected outcome in the correction. Swap growth 0 B. Peak for correction 963,784,704 B. Removed only owned s23b (20,480 B) by 07:51:31 UTC; pre-existing 963,764,224 B untouched. Prior cumulative peak 10,625,433,600 B. Charge **182/240 min** (177 carried + 5 including preservation/relay through 07:54:21 UTC), ≤58 remaining less other use.
+
+**Broader validation Blocked.** Receipt parent remained alive and was part of identity. Its loss can break verification; it also shares the outer tool failure domain. No real stop protection or alert claim. SD decision requested: independently supervised, verified runner and inert proof first, or keep blocked. No other checks authorized now. [API-REV-001](api-e2e-revision-record.md) remains Fail 47.1%; CRR-005 Blocked. No confidence credit, approval, waiver or release. AC-001/QR-003: actual local-input install, stopped/ready timing and aggregate negative condition only; status 0 of the specific tuple is **not** negative. Exact skip cause unproven. AC-002 API-11c create failed at the guest desktop pull; API-11d interrupted, stream start not a completed transfer, abort after STOP, session exit 143 not attributed to a child or timeout. AC-003/007, 808:AC-012, real guest swap and Linux upgrade remain unproven.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
