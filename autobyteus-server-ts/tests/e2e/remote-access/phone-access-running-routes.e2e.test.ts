@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerRemoteAccessRoutes } from "../../../src/api/rest/remote-access.js";
 import { getClientIdentity } from "../../../src/api/security/node-access-gate.js";
 import type { ClientIdentity } from "../../../src/node-access/domain/client-identity.js";
@@ -23,6 +23,7 @@ import {
 } from "../../../src/remote-access/services/node-identity-service.js";
 import { resetPairedDeviceStoreForTests } from "../../../src/remote-access/stores/paired-device-store.js";
 import { resetRemoteAccessSettingsStoreForTests } from "../../../src/remote-access/stores/remote-access-settings-store.js";
+import { runsInContainer } from "../../../src/server-addressing/runs-in-container.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 
 type DevicesResponse = { devices: PairedDeviceSummary[] };
@@ -64,6 +65,7 @@ describe("Phone Access running REST route behavior", () => {
   });
 
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await app.close();
     // A phone's last-seen is written in the background (at most once a minute); retry while it finishes.
     await rm(appDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
@@ -309,24 +311,34 @@ describe("Phone Access running REST route behavior", () => {
     expect(graphqlNoCredentialResponse.statusCode).toBe(401);
   });
 
-  it("serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way", async () => {
-    // The network route reads the configured base URL, which needs a fully initialized config.
-    const originalServerHost = process.env.AUTOBYTEUS_SERVER_HOST;
-    process.env.AUTOBYTEUS_SERVER_HOST = "http://127.0.0.1:29695";
+  async function initializeNetworkConfig() {
+    vi.stubEnv("AUTOBYTEUS_SERVER_HOST", "http://127.0.0.1:29695");
     await writeFile(path.join(appDataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:29695\nAPP_ENV=test\n");
-    try {
-      appConfigProvider.config.initialize();
-    } finally {
-      if (originalServerHost === undefined) delete process.env.AUTOBYTEUS_SERVER_HOST;
-      else process.env.AUTOBYTEUS_SERVER_HOST = originalServerHost;
-    }
+    appConfigProvider.config.initialize();
+  }
 
+  it.each(["nat", "mirrored"])("reports the starter's active WSL mode (%s) only outside containers (AC-B15)", async (mode) => {
+    await initializeNetworkConfig();
+    vi.stubEnv("AUTOBYTEUS_WSL_NETWORKING", mode);
+    const response = await inject({ method: "GET", url: "/rest/remote-access/network", remoteAddress: "100.64.1.2" });
+    expect(response.statusCode).toBe(200);
+    const { network } = response.json();
+    expect(network.wslNetworking).toBe(runsInContainer() ? null : mode);
+    if (!runsInContainer() && mode === "nat") {
+      expect(network).toMatchObject({ localNetwork: null, tailscale: null, configuredBaseUrl: null, vpnAddresses: [] });
+    }
+  });
+
+  it("serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way", async () => {
+    await initializeNetworkConfig();
+    vi.stubEnv("AUTOBYTEUS_WSL_NETWORKING", undefined);
     const networkResponse = await inject({ method: "GET", url: "/rest/remote-access/network", remoteAddress: "100.64.1.2" });
     expect(networkResponse.statusCode).toBe(200);
     const { network } = networkResponse.json() as { network: Record<string, unknown> };
     expect(Object.keys(network).sort()).toEqual([
-      "computerName", "configuredBaseUrl", "localNetwork", "runsInContainer", "tailscale", "vpnAddresses",
+      "computerName", "configuredBaseUrl", "localNetwork", "runsInContainer", "tailscale", "vpnAddresses", "wslNetworking",
     ]);
+    expect(network.wslNetworking).toBeNull();
     // A loopback configured address is never offered to a phone.
     expect(network.configuredBaseUrl).toBeNull();
 
