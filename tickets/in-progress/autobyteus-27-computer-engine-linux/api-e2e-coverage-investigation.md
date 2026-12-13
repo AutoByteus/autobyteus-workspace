@@ -152,3 +152,16 @@ SD cleared one run (SR-033, 19:37 UTC): API-11j, a fresh candidate at W `1e919e0
 ### API-11j stop: second folder start · 2026-12-13
 
 The monitor's rule "any guest `[FAILED]` line ends the run" met a case it had never seen: at the next start after a folder is removed, the guest first tries its saved `/etc/fstab`, still holding the removed folder (`nofail`), before cloud-init rewrites it. Planned change, only with SD's yes: allow exactly that line (`Failed to mount` for the path just removed, on the third boot) and keep every other `[FAILED]`, `Failed to start` and `Dependency failed` as a stop. Open until then: DEC-013 second start, 808 AC-005 after removal, Linux AC-007. Results: execution report, DEC-033 · API-11j.
+
+### API-11k plan (SD decision (a), SR-033 20:05 UTC)
+
+Same candidate, case selection and protections as API-11j; SKL-L test unchanged. Harness changes only:
+
+- The monitor allows one `[FAILED] Failed to mount` line: third boot, target the removed `fx/home/projects`, its tag absent from that boot's `lima.yaml`/`cidata.iso`, and `no channels available` for that tag in the same boot. Every other fault still stops.
+- Proven first on the recorded API-11j console lines, with the refusals: other target, tag or path still configured, second line, first-start boot, non-mount `[FAILED]`, missing kernel message.
+- The test proves the three-share inventory, binds, private paths and readiness. The unprivileged guest observer additionally reads, on the third boot, the 9p mount table, `/etc/fstab` and the removed path. Any difference from the configuration is a product finding (Linux AC-007, 808 row 005) and stops the run.
+- Screen View/Control is not added (it stays with the CEL suite, Linux AC-002).
+
+### After API-11k · remaining live cases · 2026-12-13
+
+API-11k passed, so the paired folder starts and the five 808 rows are proven on real Linux. DEC-033 clears SKL-L1→L2 only, so these wait for an SD decision: API-11 remainder (SKL-L3 is written: capacity, refusal, warm timings, Remove), API-08 (CEL, still to be reworked for Linux: screen View/Control, commands, lifecycle and recovery), API-09/10 (desktop suites), API-13 (node pairing, relay and import), API-14 (update from older programs), API-15 (card and dialogs in the app), API-05/06 (prerequisite matrix). The `tests/fixtures/agy-failure-cli.mjs` change and the SKL-L companion go to code review with the round's result.

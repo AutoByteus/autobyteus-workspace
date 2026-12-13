@@ -141,3 +141,13 @@
 | 2026-12-13 19:53:48 UTC | API-11 | Checkpoint |  | First folder start passed (SKL-L2-four.json). |
 | 2026-12-13 19:54:13 UTC | API-11 | Completed | Blocked | Monitor stopped the second start on a guest "[FAILED] Failed to mount" for the removed folder. API-11j-stop.txt. No further run; SD decision requested. |
 | 2026-12-13 20:01:11 UTC | API-11 | Checkpoint |  | Scratch fx, api, w removed; nothing of the run remains. |
+| 2026-12-13 20:08 UTC | API-11 | Checkpoint |  | SD decision (a) received. Preparing API-11k: narrowed monitor rule, inert replay, then one monitored run. |
+| 2026-12-13 20:11:05 UTC | API-16 | Completed | Pass | API-11k preflight: earlier inert checks, and the narrowed rule replayed on the recorded third boot with 16 refusals and 5 after-removal cases. API-11k-preflight.txt. |
+| 2026-12-13 20:12 UTC | API-11 | Started |  | DEC-033 second-start decision: one monitored SKL-L1→L2 (API-11k). |
+| 2026-12-13 20:15:22 UTC | API-11 | Checkpoint |  | API-11k SKL-L1 installed in 87.7 s, ready, stopped. |
+| 2026-12-13 20:21:15 UTC | API-11 | Checkpoint |  | Real pull completed (312.8 s); first computer ready after 352.2 s. |
+| 2026-12-13 20:21:28 UTC | API-11 | Checkpoint |  | First folder start passed (SKL-L2-four.json). |
+| 2026-12-13 20:22:17 UTC | API-11 | Checkpoint |  | Second folder start passed (SKL-L2-three.json, boot3-guest.json). |
+| 2026-12-13 20:22:26 UTC | API-11 | Completed | Pass | API-11k SKL-L1→L2 exit 0 (the paired starts; the rest of API-11 is open). API-11k-results.txt. |
+| 2026-12-13 20:23:49 UTC | API-16 | Completed | Pass | API-11k teardown verified; scratch removed. |
+| 2026-12-13 20:29 UTC | API-03 | Completed | Pass | API-03d: server and web type checks at their recorded state (FU-27-02 the one production error). |

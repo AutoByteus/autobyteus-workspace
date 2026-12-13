@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-27 / Mac -800
 
-**Current: API-REV-001 Fail, 47.1%; [latest result](#preliminary-classification-and-latest-authoritative-result). Documentation-only failure-origin review under STOP. Earlier checkpoints below are chronological.**
+**Latest completed result: API-REV-001 Fail, 47.1% ([details](#preliminary-classification-and-latest-authoritative-result)). Round still open: the folder run [API-11k](#dec-033--api-11k--2026-12-13-utc-second-start-decision-2005) passed on real Linux on 2026-12-13; the other live cases wait for an SD evidence decision. Earlier checkpoints below are chronological.**
 
 ## Round and routing classification
 
@@ -90,11 +90,11 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 
 | ID | UC / AC | Surface / intended step | Status and dependency |
 | --- | --- | --- | --- |
-| API-03 (post-test edits) | all | final test typechecks, graph and artifact checks | Next Round: new checks prohibited under STOP. API-03b remains failed, not reclassified or waived. |
+| API-03 (post-test edits) | all | final test typechecks, graph and artifact checks | Typechecks Pass at their recorded state (API-03d). Graph, artifact and module-cycle checks: Next Round, with any further test edits. |
 | API-05/06 | 002,003,007,009 | prerequisite matrix; isolated missing-tool and access transitions | Not Tested live on A2. Reused IMP-12 scripted evidence only. No namespace or host changes. |
 | API-08 | 001,003,005,008,009 | CEL lifecycle, failure, race, command and recovery | Next Round: resume only after origin review and new clearance. CEL-01 separate. |
 | API-09/10 | 003,005,006 | PLC/DSK/RDC/SMG/CFA | Not Tested: real engine desktop unavailable. CEL-03, PLC-02, RDC-03 intentional cases not executed; no assertions credited. |
-| API-11 remaining | 004,007 | L2 pair, L3 capacity/Remove, aliases and warm timings | Not Tested beyond first create. Halted, not skipped passes. |
+| API-11 remaining | 004,007 | L3 capacity/Remove, aliases, unavailable/pending, access changes, warm timings | The paired starts passed (API-11k). The rest is Not Tested: outside DEC-033's one selection. |
 | API-13 | 003,008 | private node + relay, peer and import | Not Tested: network unresolved, no approved equivalent overlays prepared; DEC-017/018 constraints in force. |
 | API-14 | 005,008,009 | retained cases, older-program upgrade and actual daemon swap | Not Tested: no paired setup, no earlier pins fetched or validated, no overlap budget established. Only CPU x64 planned. |
 | API-15 | 001,002,005,007…009 | card, dialogs, bridge and page en/zh-CN | Not Tested: DEC-016 renderer method not executed before STOP. No full Electron proof. |
@@ -105,25 +105,25 @@ Critical for x64 unless stated. Cases and specific file markers are in the table
 
 | Criterion | Cases | Result | Direct observation and limit |
 | --- | --- | --- | --- |
-| AC-001 | API-01,07,11c/d L1 | Not Proven (partial) | Two real ready, enabled, stopped Installs with progress and no prompt; local verified engine inputs only. Missing real failed transfer and cleanup; unmet condition not identified positively. |
-| AC-002 | API-04,11c/d,08–10,13 | Not Proven | **Fail** on 11c create; neither kind demonstrated ready. No control, timed command, paired node, import or relay. |
-| AC-003 | API-02,11 | Not Proven | No computer binds, host-owner write or guest-root denial observed. |
-| AC-004 | API-01,08,14,16 | Not Proven | Test teardown does not prove the product's 5 s stop, interrupted start or kept state. |
+| AC-001 | API-01,07,11c/d L1, 11k SKL-L1 | Not Proven (partial) | API-11k: signed Install to installed, enabled, ready and stopped in 87.7 s with progress, no prompt, no host Docker call. Engine inputs from the verified local cache; a live or failed download not run. |
+| AC-002 | API-04,08–10,11k,13 | Not Proven (partial) | API-11k: plain computers ready after a real guest pull, with the selected folders. With AutoByteus, screen View/Control, Chromium use, timed command, pairing, relay and import not run. API-11c's create failure has not recurred in two real pulls; its origin stays unknown. |
+| AC-003 | API-02, 11k SKL-L2 | Not Proven (partial) | Exact exports, per-computer binds, host user owns written files, guest root cannot write the Read folder even after remount. A write into the computer's own workspace (bound read-write) not exercised. |
+| AC-004 | API-01,08,11k,14,16 | Not Proven (partial) | API-11k: destroying the last computer left no engine process, on both starts. Node stop within 5 s, interrupted start and kept state not run. |
 | AC-005 | API-01,02,08,14 | Not Proven | No real live Off/Update/Remove with retained and temporary computers. |
 | AC-006 | API-01,04–06 | Not Proven (partial) | CEL-01 seven refusals, no host calls; scripted checks do not replace isolated missing-tool and access-loss coverage. |
-| AC-007 | API-02,11 | Not Proven | All five mandatory 808 rows outstanding; no full capacity/refusal run. |
+| AC-007 | API-02, 11k SKL-L2 | Not Proven (partial) | All five 808 checks pass on real Linux (below). Refusal and capacity controls not run (SKL-L3). |
 | AC-008 | DEC-006 | Not Proven, outside x64 approval | Linux arm64 deferred separately; no inference. |
 | AC-009 | API-07a/b; IR-004 IMP-13 E08 | Proven (x64) | v4 listing, Linux x64 and Darwin platform array, licences and pins verified. See API-07b-pins.txt and API-11d-pack.txt. |
-| AC-010 | API-01,02,11,15 | Not Proven | Only script/units, no real change/reuse, cancellation or user controls. |
+| AC-010 | API-01,02,11k,15 | Not Proven (partial) | The first start after a removal has exactly the new access. Pending change on a running machine, Confirm/Later/Cancel and default folder contents not run. |
 | AC-011 | API-02,09/10,13,14 | Not Proven | Both kept lifecycles, rebuilt identity, pairing and sweeps pending. |
 | AC-012 (Linux) | API-01,14 | Not Proven | No actual old→new transition, same-image retention, daemon swap, marker recovery or UI proof. |
 | AC-013 | API-02,07,15 | Not Proven | Static pack and unit fixtures, no isolated renderer, card control effects or frame fit. |
 | QR-001 | API-08,11 | Not Proven | No warm desktop timing. |
-| QR-002 | API-07b,11c/d L1 | Not Proven (partial) | 963,742,513 B of inputs; no running engine after setup. Last-computer-close resource behavior not reached. |
-| QR-003 | API-11c/d L1 | Not Proven (partial) | Installed 136.604 / 140.344 s ≤300 s, creation bounds <180 s. Local inputs not normal internet transfer. First-boot condition status 0, not negative. |
+| QR-002 | API-07b, 11k | Proven (x64) | 963,742,513 B of engine inputs; no engine process and no VM after Install and after the last computer closed. |
+| QR-003 | API-11c/d, 11k SKL-L1 | Not Proven (partial) | 87.7 s ≤ 300 s with cached inputs; download time on a normal connection not included. |
 | QR-004 | API-11 L3 | Not Proven | No warm two vs twelve comparison. |
 
-**808:AC-012 on final C-2 (API-11, both attempts).** 001 Not Proven: OS sdc2 vs synthetic roots sdb1 proven in paths files, no two named reads. 003 Not Proven: no two distinct selections inside running computers. 004 Not Proven: no exact four exports, read-only remount denial or host UID. 005 Not Proven: no next-start three-export removal or private negatives. 010 Not Proven: no live add/change observations within 5 s. A startup before the guest desktop request is not an export inventory.
+**808:AC-012 on final C-2 (API-11k, real Linux, 2026-12-13).** 001 Proven: two listed folders, one in the test HOME under `/home` and one Read folder outside it, both on the second disk (8:17, OS 8:34), both sentinels read by name. 003 Proven. 004 Proven: exactly four exports, guest root cannot write the Read folder before or after `remount,rw`, the written file belongs to the user. 005 Proven: the next start after removing `projects` has exactly three exports, private and removed paths unreadable, the guest's mount table rewritten, nothing at the removed path. 010 Proven: 92 ms and 106 ms. The `/opt`, `/tmp`, `/mnt` and `/media` cases stay unproven (lines below).
 
 ## Final confidence and broader validation
 
@@ -410,3 +410,34 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-033 · API-11k · 2026-12-13 UTC (second-start decision, 20:05)
+
+**Passed: Install, the real pull and both folder starts on the same machine.** [SD decision](handoff-evidence-sr033.md) · [preflight and launch](evidence/API-linux/API-11k-preflight.txt) · [results](evidence/API-linux/API-11k-results.txt) · [test output](evidence/API-linux/API-11k-vitest.txt) · [protector streams, survivor check, disposal](evidence/API-linux/API-11k-controllers.txt).
+
+Medium / High reviewed route unchanged. W 7b6c164d3c (product and tests equal 1e919e0bee) with the SKL-L companion (a94955ac…d59488); E d633531330; fresh candidate; real KVM; test-signed catalog. Protections as API-11j; the monitor carried the one change SD decided. SKL-L test unchanged.
+
+| Case | Surface | Result | Receipt and what to look for |
+| --- | --- | --- | --- |
+| API-16 (preflight) | Earlier inert checks, then the narrowed rule replayed on the recorded API-11j third boot | Pass | preflight: `PASS recorded API-11j third boot … allowed, no stop`, 16 refusals, 5 after-removal cases, `PASS inert replay only`. |
+| API-11k SKL-L1 | Signed Install | Pass | results `SKL-L1.json`: `"state": "installed"`, `installMs` 87675.7, `processes` 0, `hostDockerCalls` []. |
+| API-11k pull and first create | Real guest pull, then ready | Pass | `response.ndjson`: 200 at 20:15:49.009, `"stage":"end"` 20:21:01.787 (312.8 s); `firstComputerMs` 352174 and the scripted agent received the reply. |
+| API-11k SKL-L2, first start | Two computers with different folders | Pass | `SKL-L2-four.json`: four exports, per-computer binds, `"crossRead": false`, `"uid": 1000`, `"denied": "0\nbefore=1\nremount=0\nafter=1"`, 10 private paths unreadable, 92 and 106 ms. |
+| API-11k SKL-L2, second start | Next start after removing `projects`, same disk | Pass | `SKL-L2-three.json`: three exports, binds `ro` and workspace only, 12 paths unreadable including the removed folder, `sameMachine` and `newBoot` true. `boot3-guest.json`: three 9p mounts as configured, three fstab entries, removed path empty and not a mount, `problems` []. |
+| SKL-L3 | Capacity, warm timings, Remove | Not Tested | Not in the DEC-033 selection. |
+
+**The one allowed console line.** The third boot logged `9pnet_virtio: no channels available for device lima-b12c87e341a4e50b` and `[FAILED] Failed to mount …/fx/home/projects.`, as in API-11j; the other three mounted. The configuration had three mounts from the start and the guest rewrote its table (FU-27-05). No other effect was observed.
+
+**Desktop readiness.** Every computer reached ready (Chromium's debugging port answers inside it). SD (20:05): readiness is enough for SKL-L; screen View/Control belongs to Linux AC-002.
+
+**Host and storage.** Elapsed 642.3 s. Swap observed only: 1.49 GB at launch, at most 1.54 GB. Lowest sampled MemAvailable 17.6 GB. Peak scratch 10.23 GB (tripwire 22 GB).
+
+**Cleanup.** Monitor and both protectors exit 0; the test removed its fixtures and runtime (`dataLeft` false, `fixtureLeft` false); none of 184 recorded PIDs present, no port, socket, mount or unit. `api` and `w` removed 20:23:42 and rechecked 20:23:49; `downloads` unchanged (963,760,128 B); scripts kept in `ab27/harness`.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
