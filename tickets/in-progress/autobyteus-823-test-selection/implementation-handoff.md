@@ -4,29 +4,29 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: Large / High → independent architecture review (ARCH-REV-003 Pass, 10/10) → implementation → code review.
+- Upstream review applicability and handoff-rule result: Large / High → independent architecture review (ARCH-REV-003 Pass, 10/10) → implementation (IR-001) → code review CRR-001 (Fail: CR-001 Requirement Gap, CR-002, CR-003) → Solution Designer SR-008/SR-009 → architecture review ARCH-REV-005 (Pass, 10/10) → implementation (IR-002) → code review.
 - Requirements doc: `requirements-doc.md` (REQ-001–010, AC-001–012, UC-001–009)
 - Investigation notes: `investigation-notes.md`
-- Solution revision record: `solution-revision-record.md` (SR-007)
-- Design spec (required on every route): `design-spec.md` (SR-007)
+- Solution revision record: `solution-revision-record.md` (SR-009)
+- Design spec (required on every route): `design-spec.md` (SR-009; this round: "SR-008 delta" and the `layerOf` table)
 - Supplemental task artifacts: `testing-md-proposal.md`; `catalog/` (`move-list.tsv`, `helper-moves.tsv`, `folder-lines.tsv`, `assignment.tsv`, generators); `probes/` (replay and comparison tools); `test-selection-report.md`
-- Design review report: `design-review-report.md` (ARCH-REV-003)
+- Design review report: `design-review-report.md` (ARCH-REV-005)
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: N/A (initial round)
+- Triggering rework report, revision record, or evidence, when applicable: `code-review-report.md` (CRR-001: CR-002, CR-003 Local Fixes; CR-001 resolved upstream by DEC-015); `handoff-sr-008.md` (SR-008, SR-009)
 
 ## Current Implementation Summary
 
-The repository now has `TEST-CATALOG.md` (63 groups, 707 folder lines) and two commands, `pnpm check:test-catalog` and `pnpm test-catalog:files <ids>`. The 1,155 test files (and one snapshot) that sat in mixed folders moved into their groups' folders in seven area commits, with every path rewritten by a one-time move tool that verified each rewrite. The Studio API services object is built through one owner, `tests/helpers/studio-services.ts`. TESTING.md has the catalog additions, and the three skills and their templates (autobyteus-agents) have the Test Impact Plan, the Independent Group Pick, and Test Plan And Placement.
+The repository now has `TEST-CATALOG.md` (65 groups, 715 folder lines, 3,573 test files since IR-002) and two commands, `pnpm check:test-catalog` and `pnpm test-catalog:files <ids>`. The 1,155 test files (and one snapshot) that sat in mixed folders moved into their groups' folders in seven area commits, with every path rewritten by a one-time move tool that verified each rewrite. The Studio API services object is built through one owner, `tests/helpers/studio-services.ts`. TESTING.md has the catalog additions, and the three skills and their templates (autobyteus-agents) have the Test Impact Plan, the Independent Group Pick, and Test Plan And Placement.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002: the SR-009 delta and CR-002, CR-003)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: SR-007
-- Related architecture-review revision IDs: ARCH-REV-003
-- Related code-review revision IDs: N/A
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: SR-007 (IR-001), SR-008 and SR-009 (IR-002)
+- Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-005
+- Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Triggering finding IDs: CR-001 (via SR-008/SR-009, DEC-015), CR-002, CR-003; ARCH-REV-004 AR-012, AR-013 (via SR-009)
 
 Branches and commits:
 
@@ -40,7 +40,9 @@ Branches and commits:
   - `f10556beeb` the services owner (REQ-007);
   - `2779ee958b` TESTING.md additions (`docs(testing)`);
   - `cdccb32188` TESTING.md: the Linux installer's layer key runs on Linux (`docs(testing)`);
-  - the last commit on the branch: this handoff, the revision record, follow-ups, probes and evidence (`docs(autobyteus-823): …`). No code changes after `cdccb32188`.
+  - `c699a1095a` IR-001 handoff, probes and evidence; `3598dd15a9` code review CRR-001; `3fddd7a65a` the SR-008/SR-009 package as received;
+  - IR-002: `a2f80c7c35` the widened test-file definition, `layerOf` rows `node-test`, `android-unit`, `android-device`, `ios`, their tests, and `TEST-CATALOG.md` (`ios-app`, `android-app`, three `build-release` lines); `386f2a62a9` TESTING.md layer keys (`docs(testing)`); `b9c54ce83d` CR-002 and CR-003;
+  - the last commit on the branch: this handoff, the revision record, the IR-002 probe and evidence.
 - autobyteus-agents `/Users/normy/autobyteus_org/autobyteus-agents`, branch `se-test-catalog-plan` from `main` a94b134: `6a37f81`.
 
 ## Routing Classification (Mandatory)
@@ -62,8 +64,8 @@ Branches and commits:
 | UC-002 | API/E2E picks independently first, then works from the union | api-e2e SKILL rule; `api-e2e-coverage-investigation-template.md` "Independent Group Pick" before the inventory | Done |
 | UC-003 | Code review: Test Plan And Placement | code-reviewer SKILL (implementation and test-code review); `code-review-report-template.md` three category-11 rows | Done |
 | UC-004 | Librarian places tests and adds groups | `TESTING.md` "Keeping the catalog true"; SKILL rules; `TEST-CATALOG.md` "How to use" | Done |
-| UC-005 | `pnpm check:test-catalog`: exit 0 / 1 naming each problem / 2 | `scripts/test-catalog/check.mjs` over `catalog.mjs` | Exit 0 on the finished tree in 1.7 s (IMP-09); each refusal tested (IMP-09) |
-| UC-006 | `pnpm test-catalog:files <ids>` with layer keys | `scripts/test-catalog/files.mjs`; `layerOf` in `catalog.mjs`; TESTING.md layer-key table | IMP-10 |
+| UC-005 | `pnpm check:test-catalog`: exit 0 / 1 naming each problem / 2 | `scripts/test-catalog/check.mjs` over `catalog.mjs` | Exit 0 on the finished tree in 1.7 s (IMP-09); each refusal tested (IMP-09). IR-002: every test the repository has, iOS, Android, `node:test` and type tests included: 3,573 files, OK (IMP-19) |
+| UC-006 | `pnpm test-catalog:files <ids>` with layer keys | `scripts/test-catalog/files.mjs`; `layerOf` in `catalog.mjs` (18 rows since IR-002); TESTING.md layer-key table | IMP-10; IR-002 keys `node-test`, `android-unit`, `android-device`, `ios` and the type tests' `package:` key: IMP-19 |
 | UC-007 | Every suite, probe and gate runs as before after the moves | 7 move commits; references and baselines; `nuxt.config.ts`; case-ID guard | IMP-06, IMP-08, IMP-11, IMP-13, IMP-15, IMP-16 |
 | UC-008 | Base refresh before the moves; after them the check refuses misplaced incoming tests | Step 1 refresh (IMP-01); the check is a cheap gate | Done |
 | UC-009 | Removed upstream | — | Unchanged |
@@ -72,8 +74,8 @@ Branches and commits:
 
 ## Key Files Or Areas
 
-- `TEST-CATALOG.md`: generated by `catalog/generate_test_catalog_md.py` from `catalog/folder-lines.tsv` (63 groups, 707 lines including `scripts/test-catalog/` under `others`).
-- `scripts/test-catalog/catalog.mjs` (parse, resolve, `layerOf`, test-file definition), `check.mjs`, `files.mjs`, `catalog.test.mjs`, `commands.test.mjs`; root `package.json` scripts `check:test-catalog`, `test-catalog:files`.
+- `TEST-CATALOG.md`: generated by `catalog/generate_test_catalog_md.py` from `catalog/folder-lines.tsv` (63 groups, 707 lines including `scripts/test-catalog/` under `others`), then edited by hand at IR-002 (the definition paragraph; groups `ios-app` after `phone` and `android-app` after it; `build-release` + `autobyteus-web/scripts/{electron-e2e,electron-launch,isolated-app}/__tests__/`): 65 groups, 715 lines.
+- `scripts/test-catalog/catalog.mjs` (parse, resolve, `layerOf`, test-file definition; IR-002: `isTestFile` takes `*.type-test.ts`, `*.node-test.mjs`, `autobyteus-ios/**/*Tests.swift`, `autobyteus-android/app/src/{test,androidTest}/**/*Test.kt`; `layerOf` rows 1, 15, 16, 17), `check.mjs`, `files.mjs`, `catalog.test.mjs`, `commands.test.mjs`; root `package.json` scripts `check:test-catalog`, `test-catalog:files`.
 - Moves: `catalog/move-list.tsv` (1,151) and `catalog/helper-moves.tsv` (4 library modules into `autobyteus-web/tests/e2e/helpers/`), one snapshot (`collaboration-prompt-sections.test.ts.snap`). Logs, reports and review lists: `evidence/IMP-06-moves/<run>-{log,review}.tsv`, `<run>-report.txt`, `<run>-manual-log.tsv`.
 - Referring files changed by the tool and by hand: typecheck baselines (server and web, re-sorted), `autobyteus-web/package.json`, `nuxt.config.ts` excludes, `tsconfig.cross-package-tests.json`, `scripts/release_smoke.py` and its test, `scripts/check-declared-imports.mjs`, `scripts/check_repository_artifact_hygiene.py`, `test-support/live-e2e/run-live-e2e.mjs`, docs, file headers.
 - `autobyteus-web/nuxt.config.ts`: `ignore` now `**/__tests__/**` (was `layouts/__tests__/**`).
@@ -96,6 +98,8 @@ Branches and commits:
 - **`tests/release` gets layer key `server-unit`** (design residual risk): harmless, unchanged.
 - **Gates that fail on the base, identically on the branch** (each run on both, not fixed here): the live preflight (FU-008, urgent), the fresh-clone server typecheck (FU-007), three web browser probes (FU-006), and the base failures of the after-run (FU-001, FU-002). The live suites' moved files were therefore proven by resolution and skip counts, not by a live run.
 - **`origin/personal` moved during the round** to `f711865e43` (one commit, ticket documents of autobyteus-820 only: `git diff --stat HEAD...origin/personal` touches `tickets/` alone). Not merged; nothing to rerun for it. Design step 13 applies at the next merge: `check:test-catalog`.
+- **IR-002 base check:** `origin/personal` is now `959831e764` (3 commits ahead of the branch's base): outside `tickets/` it changes only `.github/release-notes/release-notes.md` and the version in `autobyteus-web/package.json` (the 1.5.16 release), and adds no test file. Not merged in this round; delivery's merge runs `check:test-catalog` (design step 13).
+- **The new keys' commands were not run for iOS and Android** (design: not in this ticket): `ios`, `android-unit` and `android-device` name the commands of `autobyteus-ios/README.md` and `autobyteus-android/README.md` (lines 108, 115); the catalog only places the files. The 13 `node-test` files pass with their key's command (IMP-19); no package script runs them yet (FU-009).
 
 ## Task Design Health Assessment Implementation Check
 
@@ -111,7 +115,7 @@ Branches and commits:
 - Backward-compatibility mechanisms introduced: `None` (no old paths kept, no re-export shims for moved helpers).
 - Legacy old-behavior retained in scope: `No`
 - Dead code in the touched files and modules removed (Core Principle 17): `Yes` (`runViewChildren` and the per-test throwing Proxies at the 8 sites; `studio-reads.ts`; the E2E helper's own list and fill).
-- Dead code found elsewhere, added to `follow-ups.md`: FU-004 (`runViewChildren` in the container's own unit test), FU-005 (a web script naming a deleted probe). `follow-ups.md` also holds the base failures found by the checks: FU-001, FU-002 and FU-008 (urgent), FU-003, FU-006, FU-007.
+- Dead code found elsewhere, added to `follow-ups.md`: FU-004 (`runViewChildren` in the container's own unit test; withdrawn into CR-002 and removed at IR-002, `b9c54ce83d`), FU-005 (a web script naming a deleted probe). `follow-ups.md` also holds the base failures found by the checks: FU-001, FU-002 and FU-008 (urgent), FU-003, FU-006, FU-007.
 - Shared structures remain tight (no one-for-all base or overlapping parallel shapes introduced): `Yes`
 - Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
 - Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None`
@@ -154,7 +158,7 @@ Search: names the change removes or renames, and owners it changes.
 | Name Or Owner | Command | Tests Found |
 | --- | --- | --- |
 | 1,155 old test paths | `probes/reference_sweep.py` (root and package forms; file names under a wrong folder; bare file names in code) | 0 remaining references (IMP-06) |
-| `studio-reads`, `runViewChildren`, `configureStudioApplicationApiServices` construction | `git grep -n "configureStudioApplicationApiServices\|studio-reads\|runViewChildren" -- autobyteus-server-ts/tests` | The E2E helper, 8 tests, the container's own unit test (kept direct; FU-004) |
+| `studio-reads`, `runViewChildren`, `configureStudioApplicationApiServices` construction | `git grep -n "configureStudioApplicationApiServices\|studio-reads\|runViewChildren" -- autobyteus-server-ts/tests` | The E2E helper, 8 tests, the container's own unit test (kept direct; its `runViewChildren` removed at IR-002, CR-002: 0 files left, IMP-19) |
 | `caseModulesOf` | `git grep -n caseModulesOf` | The probe and its spec |
 | Pattern-based test path uses (design step 4) | `probes/pattern_use_search.sh` | IMP-04: guards still match one level down; `caseModulesOf` and its spec need the change; one snapshot moves |
 
@@ -169,6 +173,26 @@ Coverage decisions:
 | `scripts/tests/test_release_smoke.py` | `build-release` | `Needs Update` (paths in a log fixture) | AC-007 | Names moved E2E suites |
 
 - Selected to run: IMP-03 (before), IMP-08 (after), IMP-07, IMP-09 … IMP-16.
+
+**IR-002 plan** (the SR-009 delta, CR-002, CR-003). Picked groups:
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `others` | `scripts/test-catalog/` changes (`isTestFile`, `layerOf`) | — |
+| `ios-app`, `android-app` (new) | Their files are placed; no file of theirs changes | — |
+| `build-release` | Gains the three `autobyteus-web/scripts/*/__tests__/` lines (13 `node-test` files) | — |
+| `app-sdks` | Its 4 type tests become test files; its lines already cover them | — |
+| `app-pages` | CR-002 edits `tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts` | — |
+
+Unaffected: every other group. No test file moves; `nuxt.config.ts` changes a comment only (CR-003).
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| `scripts/test-catalog/catalog.test.mjs` "isTestFile" | `others` | `Needs Update` (cases added) | AC-001, AC-002 | Each new kind, both Android source sets, and the three helpers that are not tests |
+| `scripts/test-catalog/catalog.test.mjs` "layerOf" | `others` | `Needs Update` (cases added) | AC-004 | One case per new row (`node-test` twice: under `scripts/` and under server `tests/`) and the type tests' `package:` key |
+| `studio-application-api-services.test.ts` | `app-pages` | `Needs Update` | CR-002 | Dead `runViewChildren` entry removed |
+
+- Selected to run: IMP-19 (catalog tests on the new and the previous `catalog.mjs`, the check, the listing, the 13 `node-test` files, the CR-002 test, the server typecheck).
 
 ## Checks Run
 
@@ -194,7 +218,10 @@ Evidence files are under `evidence/`. Each text file starts with a header (comma
 | IMP-17 | `probes/fresh_clone_typecheck.sh . <commit> <clone> <file>` (clone `--no-local`, `pnpm install --frozen-lockfile` alone, web and server typecheck) on the branch and on the base | cdccb32188; base 0c5c22e231 | macOS, `env -i`, temp HOME | DESIGN.md rule 12: the changed `tsconfig`/`nuxt.config.ts`/baselines on a clean tree | design step 9 | Pass (web); server fails identically on the base (FU-007) | `IMP-17-fresh-clone-typecheck.txt` (+ `.install.log`, `.web-typecheck.log`, `.server-typecheck.log`), `IMP-17-fresh-clone-typecheck-base.txt` | web: `test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `[typecheck] PASS`; server both: `production errors: 1` (`TS2307 … '@autobyteus/application-frontend-sdk'`), `test-file errors: 848 in 275 files (baseline 848 in 275 files)` |
 | IMP-18 | `probes/live_preflight.sh <worktree> <file>`: `pnpm test-vault status`, `pnpm test:e2e:real:preflight`, with `AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault`, on the branch and on the base | cdccb32188; base 0c5c22e231 | macOS, `env -i`, temp HOME, test vault | The live harness on the moved `tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts` | design step 9 | Fail on both, identically (FU-008) | `IMP-18-live-preflight.txt(.full.log)`, `IMP-18-live-preflight-base.txt(.full.log)` | both: `Tests  16 failed (16)`, `Error: TEST_GRAPHQL_REQUEST_FAILED`; the branch run finds the test at its new path |
 
-- Base merged this round: `No` (the step 1 refresh was a fast-forward to 0c5c22e231 before any change; IMP-01).
+| IMP-19 | `probes/sr009_checks.sh . evidence/IMP-19-sr009-catalog-and-local-fixes.txt`: catalog tests; the same `catalog.test.mjs` against `c699a1095a:scripts/test-catalog/catalog.mjs`; `time pnpm check:test-catalog`; `pnpm test-catalog:files ios-app android-app build-release` and `app-sdks`; `node --test` on the 13 `*.node-test.mjs`; the Studio services container's unit test; server typecheck | `b9c54ce83d` (tree equal; the script ran on the uncommitted tree of the same content before the three IR-002 commits) | macOS, `env -i`, temp HOME, load 3.5 | `isTestFile`, `layerOf`, `TEST-CATALOG.md`, the `node-test` key's command, CR-002 | AC-001, AC-002, AC-004, CR-001 (DEC-015), CR-002 | Pass | `IMP-19-sr009-catalog-and-local-fixes.txt` | `# pass 21`, `# fail 0`; previous `catalog.mjs`: `not ok 1 - isTestFile` (`expected: true`, `actual: false`) and `not ok 14 - layerOf` (`expected: 'node-test'`, `actual: 'web-nuxt'`); `3573 test files in 65 groups, 715 folder lines; OK`, `real 0.84`; `ios (28)`, `android-device (9)`, `android-unit (19)`, `node-test (13)`; the 4 type tests under `package:autobyteus-application-{backend,frontend}-sdk`; `# tests 78`, `# pass 78`; `15 passed (15)`; `test-file errors: 848 in 275 files (baseline 848 in 275 files)`, `[typecheck] PASS`; `runViewChildren left in the server: 0 file(s)`; section 7: `0` on each of the 17 held-out tickets |
+
+- Base merged this round: `No` (the step 1 refresh was a fast-forward to 0c5c22e231 before any change; IMP-01). IR-002: `No` (see Known Risks, "IR-002 base check").
+- IR-002 reruns, and why only these: the changes reach the catalog tool and its catalog (IMP-19 reruns IMP-09/IMP-10's checks), one server unit test file and a comment. Not rerun: the suites of IMP-03/IMP-08 (no test file, product file or config value changed; the server typecheck covers the edited test file), the probes and gates IMP-11 … IMP-18 (nothing they read changed; the `nuxt.config.ts` edit is a comment), the final replay IMP-12 (none of its 17 held-out tickets changes a test file of the new kinds, so their expected test lists stay the same: IMP-19 section 7, `0 holdout-…` on every row).
 - Not run, and why:
   - the gated live suites (`RUN_*`): the preflight fails on the base (FU-008);
   - `pnpm release:test --ref <branch>`: delivery's, before the merge (design step 9);

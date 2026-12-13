@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, `design-review-report.md`, ARCH-REV-003 Pass | N/A | `Initial Baseline` | SR-007, ARCH-REV-003 | Implemented; ready for code review |
+| IR-002 | Architecture reviewer, `design-review-report.md`, ARCH-REV-005 Pass (after code review CRR-001 Fail) | CR-001 (via DEC-015), CR-002, CR-003; AR-012, AR-013 | `Rework` | SR-008, SR-009, ARCH-REV-005, CRR-001 | Implemented; ready for code review |
 
 ## Revision Entries
 
@@ -29,3 +30,23 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: `implementation-handoff.md` Checks Run (IMP-01 … IMP-18): the after-run equals the base (IMP-08); the gates that fail (live preflight, fresh-clone server typecheck, three browser probes) fail identically on the base (FU-006–008).
 - Next recipient or routing: code reviewer (Large / High).
 - Remaining limitations or risks: `implementation-handoff.md` "Known Risks".
+
+### IR-002 — Every test the repository has in a group (DEC-015), CR-002, CR-003
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md`, ARCH-REV-005 (Pass, 10/10) of SR-009; code reviewer, `code-review-report.md`, CRR-001 (Fail) for CR-002 and CR-003.
+- Triggering finding IDs: CR-001 (Requirement Gap, resolved upstream by DEC-015 at SR-008/SR-009), CR-002, CR-003; ARCH-REV-004 AR-012 (Android) and AR-013 (key name), applied at SR-009.
+- Classification: `Rework` (the SR-009 delta and two implementation-owned Local Fixes).
+- Prior authoritative result: IR-001, CRR-001 Fail: 45 test files of three kinds (73 with Android) were outside the test-file definition; a dead `runViewChildren` entry; a nuxt.config comment naming a spec that does not exist.
+- Current authoritative result: `check:test-catalog` covers 3,573 test files in 65 groups, 715 lines, OK; the 18-row `layerOf` gives each new kind a key with a real command; CR-002 and CR-003 fixed. Ready for code review.
+- Related solution revision IDs: SR-008, SR-009
+- Related architecture-review revision IDs: ARCH-REV-005
+- Related code-review revision IDs: CRR-001
+- Related API/E2E revision IDs: N/A
+- Related delivery revision IDs: N/A
+- Why this round is recorded: the design's "SR-008 delta" (DEC-015) and the Local Fixes held for the same round.
+- Approved behavior or requirement IDs affected: REQ-002 (definition), AC-001 (65 groups), AC-002, AC-004 (new kinds and keys).
+- Implementation delta: `3fddd7a65a` the SR-008/SR-009 package as received; `a2f80c7c35` `scripts/test-catalog/catalog.mjs` (`isTestFile` + `*.type-test.ts`, `*.node-test.mjs`, `autobyteus-ios/…Tests.swift`, `autobyteus-android/app/src/{test,androidTest}/…Test.kt`; `layerOf` rows 1 `node-test`, 15 `android-unit`, 16 `android-device`, 17 `ios`), `catalog.test.mjs` (a case per new kind and row, the helpers `StubNodeProtocol.swift`, `TinyHttpServer.kt`, `RangeFileServer.kt` refused), `TEST-CATALOG.md` (definition paragraph; `ios-app` with 3 lines and `android-app` with 2 after `phone`; `build-release` + 3 lines); `386f2a62a9` TESTING.md layer keys; `b9c54ce83d` CR-002 (`studio-application-api-services.test.ts` without `runViewChildren`) and CR-003 (`nuxt.config.ts` comment names `components/progress/__tests__/compaction/CompactionActivityItem.spec.ts`).
+- Changed files or areas: `scripts/test-catalog/catalog.mjs`, `catalog.test.mjs`, `TEST-CATALOG.md`, `TESTING.md`, one server unit test, `autobyteus-web/nuxt.config.ts` (comment). No file moves.
+- Local validation and result: `implementation-handoff.md` IMP-19: catalog tests 21/21, and the new cases fail on the previous `catalog.mjs`; the check OK in 0.84 s; the listing gives `ios`, `android-unit`, `android-device`, `node-test` and the type tests' `package:` keys; the 13 `node-test` files pass with their key's command (78 tests); the CR-002 test 15/15; server typecheck at its baseline; no held-out replay ticket changes a test of the new kinds.
+- Next recipient or routing: code reviewer (Large / High).
+- Remaining limitations or risks: no iOS or Android run (out of scope); FU-009 (no script runs the `node-test` files); the base moved to `959831e764` (release version and notes only) and is not merged.

@@ -1,0 +1,76 @@
+# sr009_checks.sh at 3fddd7a65a + working tree, 2026-12-13T16:46:25Z, load: 3.48 4.62 6.56
+## 1. node --test scripts/test-catalog/*.test.mjs
+# tests 21
+# pass 21
+# fail 0
+## 2. the same catalog.test.mjs against the previous catalog.mjs (c699a1095a): the new cases must fail
+not ok 1 - isTestFile: the definition, tickets excluded
+  name: 'AssertionError'
+  expected: true
+  actual: false
+not ok 14 - layerOf: each row of the ordered rule, first match wins
+  name: 'AssertionError'
+  expected: 'node-test'
+  actual: 'web-nuxt'
+# tests 14
+# pass 12
+# fail 2
+## 3. time pnpm check:test-catalog
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+real 0.84
+user 0.37
+sys 0.45
+exit 0
+## 4. pnpm test-catalog:files ios-app android-app build-release (keys only, with counts)
+exit 0
+## ios-app: iOS app (native wrapper) (28 files)
+ios (28)
+## android-app: Android app (native wrapper) (28 files)
+android-device (9)
+android-unit (19)
+## build-release: Build, packaging and release (76 files)
+node-test (13)
+scripts-node (7)
+scripts-python (23)
+server-starter (6)
+server-unit (3)
+web-linux-install (13)
+web-nuxt (11)
+-- node-test files listed:
+13
+-- type tests: pnpm test-catalog:files app-sdks, the package key of each type test
+package:autobyteus-application-backend-sdk (5) <-   autobyteus-application-backend-sdk/tests/declared-definition.type-test.ts
+package:autobyteus-application-backend-sdk (5) <-   autobyteus-application-backend-sdk/tests/untyped-definition.type-test.ts
+package:autobyteus-application-frontend-sdk (9) <-   autobyteus-application-frontend-sdk/tests/application-startup.type-test.ts
+package:autobyteus-application-frontend-sdk (9) <-   autobyteus-application-frontend-sdk/tests/typed-backend-calls.type-test.ts
+## 5. the node-test key's command on the 13 files: node --test <files>
+# tests 78
+# pass 78
+# fail 0
+## 6. CR-002: the Studio services container's unit test, then the server typecheck
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m15 passed[39m[22m[90m (15)[39m
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.2s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 31.0s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+-- runViewChildren left in the server: 0 file(s)
+
+## 7. the final replay's held-out tickets (catalog/holdout-cases.tsv): test files of the new kinds each changes (git diff --name-only <base> <tip>)
+0 holdout-autobyteus-816-installed-apps-contract-cut
+0 holdout-phone-setup-lan-self-admission
+0 holdout-native-app-tool-search
+0 holdout-application-configuration-follow-ups
+0 holdout-runtime-switch-delegated-restore
+0 holdout-applications-catalog
+0 holdout-episodic-catalog-703
+0 holdout-codex-relay-https-19
+0 holdout-claude-self-turn-input
+0 holdout-agy-lost-conversation-718
+0 holdout-agy-live-model-706
+0 holdout-mixed-delegation-gate-702
+0 holdout-org-lookups-704
+0 holdout-agy-background-gate-701
+0 holdout-org-task-root-696
+0 holdout-autobyteus-661-private-network
+0 holdout-org-view-live-684
