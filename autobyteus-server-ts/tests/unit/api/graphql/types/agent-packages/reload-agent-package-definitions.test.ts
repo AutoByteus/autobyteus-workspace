@@ -2,32 +2,16 @@ import "reflect-metadata";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildGraphqlSchema } from "../../../../../../src/api/graphql/schema.js";
 import { configureStudioApplicationApiServices } from "../../../../../../src/api/graphql/studio-application-api-services.js";
+import { studioServicesWith } from "../../../../../helpers/studio-services.js";
 import { AgentPackageDefinitionsResolver } from "../../../../../../src/api/graphql/types/agent-package-definitions.js";
 import type { AgentDefinitionService } from "../../../../../../src/agent-definition/services/agent-definition-service.js";
-import type { ApplicationBundleService } from "../../../../../../src/application-bundles/services/application-bundle-service.js";
-import type { ApplicationPackageRegistryService } from "../../../../../../src/application-packages/services/application-package-registry-service.js";
 
 describe("reloadAgentPackageDefinitions GraphQL boundary", () => {
   let closeConfiguredServices: (() => void) | null = null;
   const reloadAgentPackageDefinitions = vi.fn<AgentDefinitionService["reloadAgentPackageDefinitions"]>();
 
   beforeAll(() => {
-    const handle = configureStudioApplicationApiServices({ delegatedRunAgents: {} as never, runTree: {} as never, runViewStreams: {} as never,
-      agentDefinitionService: { reloadAgentPackageDefinitions } as unknown as AgentDefinitionService,
-      agentTeamDefinitionService: {} as never,
-      agentOrgDefinitionService: {} as never,
-      agentRunService: {} as never,
-      teamRunService: {} as never,
-      agentOrgRunService: {} as never,
-      definitionAdmissionService: {} as never,
-      collaborationRootHistoryService: {} as never,
-      runModelConfigService: {} as never,
-      bundleService: {} as ApplicationBundleService,
-      packageQueries: {} as ApplicationPackageRegistryService,
-      packageCommands: {} as never,
-      applicationListing: {} as never,
-      applicationAgentActivity: {} as never,
-    });
+    const handle = configureStudioApplicationApiServices(studioServicesWith({ agentDefinitionService: { reloadAgentPackageDefinitions } }));
     closeConfiguredServices = handle.close;
   });
 

@@ -13,6 +13,7 @@ import { registerGraphql } from "../../../../src/api/graphql/index.js";
 import { testExtensionManager } from "../../../helpers/test-extension-manager.js";
 import { registerRunFileChangeRoutes } from "../../../../src/api/rest/run-file-changes.js";
 import { configureStudioApplicationApiServices } from "../../../../src/api/graphql/studio-application-api-services.js";
+import { studioServicesWith } from "../../../helpers/studio-services.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { RunFileChangeProjectionService } from "../../../../src/run-history/services/run-file-change-projection-service.js";
@@ -183,12 +184,7 @@ describe("Run file changes API integration", () => {
 
     processRunFileChanges = new RunFileChangeService();
     bindProcessRunFileChangeService(processRunFileChanges);
-    studioServices = configureStudioApplicationApiServices(Object.fromEntries([
-      "agentDefinitionService", "agentTeamDefinitionService", "agentOrgDefinitionService", "agentRunService",
-      "teamRunService", "agentOrgRunService", "definitionAdmissionService", "collaborationRootHistoryService",
-      "runModelConfigService", "runViewChildren", "delegatedRunAgents", "runTree", "runViewStreams", "bundleService",
-      "packageQueries", "packageCommands", "applicationListing", "applicationAgentActivity",
-    ].map((name) => [name, {}])) as never);
+    studioServices = configureStudioApplicationApiServices(studioServicesWith({}));
 
     const projectionService = new RunFileChangeProjectionService({
       agentRunManager: {

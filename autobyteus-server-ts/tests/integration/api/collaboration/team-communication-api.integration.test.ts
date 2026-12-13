@@ -152,12 +152,12 @@ describe("Team communication API integration", () => {
       modelSelectionValidator: { validate: () => undefined } as never,
     });
     // The participant read composes the runs below the root (autobyteus-461 SR-072): none here.
-    const [{ configureStudioApplicationApiServices }, { DelegatedRunAgentsReader }] = await Promise.all([
+    const [{ configureStudioApplicationApiServices }, { studioServicesWith }, { DelegatedRunAgentsReader }] = await Promise.all([
       import("../../../../src/api/graphql/studio-application-api-services.js"),
+      import("../../../helpers/studio-services.js"),
       import("../../../../src/run-history/services/delegated-run-agents-reader.js"),
     ]);
-    const studio = configureStudioApplicationApiServices(new Proxy({ delegatedRunAgents: new DelegatedRunAgentsReader(noDelegations()) } as Record<string, unknown>,
-      { get: (target, name) => target[name as string] ?? {} }) as never);
+    const studio = configureStudioApplicationApiServices(studioServicesWith({ delegatedRunAgents: new DelegatedRunAgentsReader(noDelegations()) }));
     // autobyteus-565: the read is the process ParticipantMessagesReader, as the composition root creates it.
     const [{ ParticipantMessagesReader, setProcessParticipantMessagesReader }, { runRecordsOfRootOwners }, { MessageViewScope },
       { CounterpartIdentities }, { AgentRunMetadataStore }, { RunViewMessagesReader },

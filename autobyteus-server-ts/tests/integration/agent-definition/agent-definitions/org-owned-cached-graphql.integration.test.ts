@@ -10,6 +10,7 @@ import type { AppConfig } from "../../../../src/config/app-config.js";
 import type { ApplicationBundleService } from "../../../../src/application-bundles/services/application-bundle-service.js";
 import { createBundleBackedDefinitionServices } from "../../../../src/application-platform/definitions/create-bundle-backed-definition-services.js";
 import { configureStudioApplicationApiServices } from "../../../../src/api/graphql/studio-application-api-services.js";
+import { studioServicesWith } from "../../../helpers/studio-services.js";
 import { AgentDefinitionResolver } from "../../../../src/api/graphql/types/agent-definition.js";
 import { AgentDefinition } from "../../../../src/agent-definition/domain/models.js";
 import { FileAgentDefinitionProvider } from "../../../../src/agent-definition/providers/file-agent-definition-provider.js";
@@ -76,12 +77,7 @@ describe("Org-owned Agent exact lookup through the hosted definition catalog and
     await owned.create(new AgentDefinition({ id: "direct", name: "Exact Direct", description: "Bundled Agent", instructions: "Exact owned instructions" }));
     await owned.create(new AgentDefinition({ id: "unreferenced", name: "Unreferenced", description: "Not a mounted reference", instructions: "Not exposed" }));
     definitions = createBundleBackedDefinitionServices({ appConfig: config, bundleService });
-    const unused = new Proxy({}, { get: (_target, key) => { throw new Error(`Unexpected unrelated service operation ${String(key)}`); } });
-    registration = configureStudioApplicationApiServices({ runViewChildren: {} as never, delegatedRunAgents: {} as never, runTree: {} as never, runViewStreams: {} as never, ...definitions, bundleService,
-      agentOrgDefinitionService: unused, agentRunService: unused, teamRunService: unused, agentOrgRunService: unused,
-      definitionAdmissionService: unused, collaborationRootHistoryService: unused, runModelConfigService: unused,
-      packageQueries: unused, packageCommands: unused, applicationListing: unused, applicationAgentActivity: unused,
-    } as never);
+    registration = configureStudioApplicationApiServices(studioServicesWith({ ...definitions, bundleService }));
     schema = await buildSchema({ resolvers: [AgentDefinitionResolver], validate: false });
     originalFiles = await snapshot(root);
   });
