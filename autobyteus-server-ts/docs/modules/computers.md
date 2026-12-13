@@ -12,7 +12,7 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
 
 - **plain**: the pinned desktop base image (`autobyteus/chrome-vnc`), no AutoByteus, no pairing, no provider access;
 - **with AutoByteus**: the node's own release image, paired with this node as a normal peer, relayed through this
-  node (no credential is ever inside it), with a run-memory folder on this computer and the requested agent packages
+  node (the host keeps its provider keys), with a run-memory folder on this computer and the requested agent packages
   imported. An agent delegates to it (`delegate_task` with `node` = the computer's ID).
 
 ## TS Source
@@ -154,8 +154,9 @@ in Settings → Extensions → Computer Engine. `SharedFolders` owns it; it is s
   unique by its name in a computer (a taken or invalid name refuses with a suggestion).
 - **In the engine's machine** a folder is at `vmPathOf(path, writable)`: `/host/w<path>` or `/host/r<path>`.
   AutoByteus-Shared and the node's computers folder are always shared writable with the machine; "Read" inside
-  AutoByteus-Shared is the container's read-only bind. An access change gives a folder a new place, so it applies at
-  the engine's next start.
+  AutoByteus-Shared is enforced by the container's read-only bind. A computer gets only the shares requested
+  for that computer, not every folder in the machine. Changing an added folder's access changes its mount point
+  at the next engine start.
 - **Waiting**: the engine's machine gets the list's folders at its start (`hostFolders`); an added folder that the
   running machine does not have (`waiting: "add"`) or has with the other access (`"access"`) is usable after the
   engine restarts (Restart now, or when the running computers have stopped). Agents get

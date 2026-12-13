@@ -531,16 +531,26 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   extension agents' computers run in, a small virtual machine on this computer with Docker inside (server side:
   [computers.md](../../autobyteus-server-ts/docs/modules/computers.md#the-computer-engine)). Its card states what
   Install downloads and the disk it may use before Install, shows the download's progress, and then reads "Stopped:
-  starts when an agent creates a computer" while no computer exists. Above the installed engine's page are two panels
+  starts when a computer starts" while the engine is stopped, even if kept computers exist. Above its page are two panels
   (autobyteus-808, `components/settings/sharedFolders/`): **Shared folders** (`SharedFoldersPanel.vue`,
-  `stores/sharedFoldersStore.ts`: AutoByteus-Shared and up to 10 added folders, each "Read" or "Read, write"; Add
-  folder opens the system picker; a refused folder says why; a change that waits for the engine's restart offers
-  Restart now) and **Computers** (`ComputersManager.vue`, `stores/managedComputersStore.ts`: the kept computers with
+  `stores/sharedFoldersStore.ts`: AutoByteus-Shared plus up to 10 added folders) and **Computers**
+  (`ComputersManager.vue`, `stores/managedComputersStore.ts`: the kept computers with
   New computer, Open, Start, Stop, Edit and Delete, and the agents' temporary computers with Close; a computer With
   AutoByteus also offers Open its AutoByteus, which adds its node to this app's nodes with an access code and opens
   its window, `composables/useControlledComputerNodes.ts`; Delete, and the engine's Remove once it succeeded, remove
-  that node from Controlled nodes through the list's own removal, with this app's credential). In another window than this node's own, the panels say
-  the computers are managed in that node's own app. Off, Update and Remove stop the kept computers and remove the
+  that node from Controlled nodes through the list's own removal, with this app's credential). In another node's
+  window, the panels explain that computers are managed in that node's own app.
+
+  In **Shared folders**, choose **Open** to put files in AutoByteus-Shared, or **Add folder** to pick an existing
+  folder. A computer gets only the folders requested for it. The default access is **Read**. Choose **Read, write**
+  to allow changes and deletions. The panel explains why a folder such as `~/.ssh` is refused. The
+  [sharing rules](../../autobyteus-server-ts/docs/modules/computers.md#shared-folders) describe where writing is allowed.
+  A new subfolder in AutoByteus-Shared can be used immediately. If a change shows **Waiting for the Computer
+  Engine to restart**, choose **Later** to apply it when the last computer stops, or **Restart now** to review
+  which computers will close or stop and confirm. Use the row menu for **Copy path** or, for an added folder,
+  **Remove from list**. Removal keeps the folder and its files. Running computers keep access until they stop.
+
+  Off, Update and Remove stop the kept computers and remove the
   temporary ones; Update asks first and names what stops; a failed Update (the item's `updateFailure`) shows the
   retry steps under the card's message line (`EngineUpdateSteps.vue`, in the card's `notice` slot: nothing was deleted,
   the computers and their files are kept; Update again; if it fails again, restart this computer and Update again; if

@@ -10,7 +10,7 @@ authentication, never app code) from any repository, and its token stays in the 
 capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. They share words
 (installed, on/off, status), not machinery.
 
-## The extension contract (versions 1 to 3)
+## The extension contract (versions 1 to 4)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
@@ -21,16 +21,15 @@ Part 6 and the stored state are AutoByteus-internal and change with the app.
 core cannot admit, discover or address over the computer's VPN), so it needs the new version; an older AutoByteus shows
 "Needs a newer AutoByteus".
 
-**Version 3** (autobyteus-770) is version 2 plus the role **`computer-engine`**: the engine agents' computers run in
-([part 4, the role `computer-engine`](#the-role-computer-engine)). An older AutoByteus would install it and keep using
-Docker Desktop. Released apps v1.5.16-beta.6 to beta.8 read this role from version 3 and send `start` the broad roots
-without `mountPoint`.
+**Version 3** (autobyteus-770) introduced the [`computer-engine` role](#the-role-computer-engine).
+AutoByteus v1.5.16-beta.6 through beta.9 understand that role but send broad root folders to `start`
+without specifying where to mount them. No version-3 Computer Engine package was published.
 
-**Version 4** (autobyteus-808) is version 3 plus, for the role `computer-engine`, `start`'s `hostFolders` as the folders
-the node lists (AutoByteus-Shared, the Shared folders list, the computers folder), each with its `mountPoint`. An
-AutoByteus at version 3 would send the broad roots, which this engine refuses, so the role is read only from version 4
-(`provides: "computer-engine"` in an older version reads as no role) and such an AutoByteus shows "Needs a newer
-AutoByteus" before Install. This AutoByteus runs extensions of versions 1 to 4.
+**Version 4** (autobyteus-808) changes the role's `start` input. Each entry in `hostFolders` must include its
+`mountPoint`. The node sends AutoByteus-Shared, the folders the user added and the node's computers folder.
+Older apps show "Needs a newer AutoByteus" before Install rather than sending an incompatible request.
+The current app supports extension contracts 1 to 4, but recognizes `provides: "computer-engine"` only from
+version 4. In a description below version 4, it reads that field as no role.
 
 ### 1. `extension.json` (package root)
 
@@ -133,10 +132,9 @@ that action then answers with it (autobyteus-770 SR-008, SR-009):
   Docker socket (`unix://…`), `dockerConfig` a CLI config folder of its own (the user's `~/.docker` never applies). A
   start that cannot start the engine throws with the reason.
 - **`stop`** `{}` → `{}`: stops the machine; every container in it stops with it. A stopped engine answers at once.
-- **`status`** (part 4): ready when installed and able to start; "Stopped: starts when an agent creates a computer" or
-  "Running".
+- **`status`** (part 4): ready when installed and able to start; "Stopped: starts when a computer starts" or "Running".
 
-`ctx.shortDir` (version 3, SR-007) is given only to the provider of this role: a second folder of the extension with a
+`ctx.shortDir` (introduced in version 3, SR-007) gives this provider a second extension folder with a
 short path, `<data dir>/vm/<first 6 hex digits of SHA-256 of its id>`, for files whose full path has a length limit (a
 virtual machine's UNIX sockets: 104 bytes on macOS, measured after symbolic links are resolved; `ctx.dir` is too long
 for them). Core neither creates nor fills it; it is kept on update and deleted on remove (before `<id>/`) and by the
@@ -254,11 +252,13 @@ start after the update; Voice Input is then installed again from its card.
   server part is about to be stopped by Off, Update, Remove or Install again (not the node's stop), with the role it
   provides, once the extension is marked busy or off (no new action reaches it) and before its `stop(ctx)`. Each listener
   is awaited, at most 5 s; one that fails or runs over is logged and the stop goes on
-  (`extension-stopping-listeners.ts`). Computers use it to let go of the Computer Engine and remove every computer
-  before the engine's virtual machine goes.
+  (`extension-stopping-listeners.ts`). When the Computer Engine stops, the node releases the engine, marks
+  active kept computers as stopped and removes temporary computers. An Update preserves kept computers.
 - **Removed listeners** (autobyteus-736): `manager.onRemoved(listener)` tells a listener each extension removed, with its
   description and whether it was on; the private network uses it to turn "Visible on my private network" off when the
-  routed provider that was on is removed (REQ-008).
+  routed provider that was on is removed (REQ-008). Only after a successful Computer Engine Remove does the node
+  forget the kept computers and their peers. Removing the engine deletes its virtual machine and volumes, not
+  the workspaces or shared files on the host.
 
 ## Tailscale (`private-network-tailscale`)
 

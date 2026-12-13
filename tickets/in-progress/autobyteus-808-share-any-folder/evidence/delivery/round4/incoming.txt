@@ -1,0 +1,6 @@
+autobyteus-application-frontend-sdk/package.json
+autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts
+autobyteus-application-frontend-sdk/tests/agent-chat-controller.test.mjs
+autobyteus-application-frontend-sdk/tests/agent-chat-fake-dom.mjs
+autobyteus-web/package.json
+docs/custom-application-development.md

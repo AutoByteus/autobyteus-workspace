@@ -674,21 +674,22 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   own machine, which this glossary and the docs also call "this computer"; it
   replaced autobyteus-581's "sandbox" (a word kept only for Chromium's,
   Electron's, the runtimes' and the iframes' sandboxes).
-- **Computer Engine** (autobyteus-770): the extension (`computer-engine`, the role of the same name, contract
-  version 3) that computers run in: a small Linux virtual machine on this computer with Docker inside, started with the
+- **Computer Engine** (autobyteus-770, 808): the extension (`computer-engine`, the role of the same name, contract
+  version 4) that computers run in: a small Linux virtual machine on this computer with Docker inside, started with the
   first computer and stopped after the last. It replaced Docker Desktop for computers. A refusal for it is
   `COMPUTER_ENGINE_UNAVAILABLE`.
 - **Host node** (of a computer): the node whose computer manager created it; for a computer with AutoByteus, also
   its relay node.
 - **Computer peer:** a peer whose record on the host says `computer: true`: a normal paired peer (a computer with
   AutoByteus), marked only so the host can label and clean it up.
-- **AutoByteus-Shared** (autobyteus-808): the folder `~/AutoByteus-Shared`, always shared with computers, made when
-  missing (code `sharedRoot`; in a computer `autobyteus-shared`). Never "master folder" or "input folder".
+- **AutoByteus-Shared** (autobyteus-808): the folder `~/AutoByteus-Shared`, made when missing (code `sharedRoot`).
+  It is always mounted in the engine's virtual machine. A computer gets it as `autobyteus-shared` only when
+  requested. Never "master folder" or "input folder".
 - **Shared folders list** (UI "Shared folders", autobyteus-808): AutoByteus-Shared plus up to 10 folders the user
   added (an **added folder**, `AddedFolder`); the only folders computers get (`SharedFolders`,
   `computer-lists/shared-folders.json`). A folder inside AutoByteus-Shared or an added folder is never an entry.
 - **Access** (of a Shared folders entry): "Read" or "Read, write" in the UI; `writable` in code and stored data (the
-  engine's machine and the container may write).
+  computer may write). The virtual machine always mounts AutoByteus-Shared writable, even for "Read".
 - **Applied / waiting** (folders, autobyteus-808): *applied* is what the engine's running machine or a computer's
   current container was made with; an added folder is *waiting* (`"add"` or `"access"`) while it differs from what
   the running machine applied, and is usable after the engine restarts.
