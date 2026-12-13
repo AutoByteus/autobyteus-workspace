@@ -29,3 +29,10 @@
 - Classification: Large / High, unchanged. Route: `/architecture_reviewer` (Design Impact re-review). Implementation of CR-12 and CR-14 can proceed with CR-13 once the review passes.
 - Review result: ARCH-REV-008 `Pass` (9.95). AR-022 corrected (B.4, B.5 Modify/Left alone, escalation trigger). Implementation handoff sent by the reviewer; recorded here, not repeated.
 - IR-010 (2026-12-13): B.5 aligned (starter `server-process.mjs` portInUse for CR-14; DS-B3a web files sharedFoldersStore, SharedFoldersPanel, ComputerDialogs; WindowsServerManager logs `--stop`'s names). No behavior change.
+
+## Round 9 (2026-12-13): CRR-011
+
+- Trigger: CRR-011 at f220a2e3f5 (CR-15 Design Impact, CR-16 Local Fix).
+- Evidence: P-36 (two probes on the PC with the test Linux; `.wslconfig` restored, all distributions Stopped).
+- Changed: DS-B12 (the node's port across a stop), DS-B5 (CR-16), B.5, B.15; SR-026.
+- Classification: Large / High, unchanged. Route: `/architecture_reviewer`.

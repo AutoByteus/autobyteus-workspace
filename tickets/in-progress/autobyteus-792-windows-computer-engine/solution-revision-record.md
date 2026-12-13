@@ -54,3 +54,10 @@
 - Design: DS-B2 AutoByteus-Shared mount point made only by the script, the name made right without following it (rmdir or rename aside, never delete), `AUTOBYTEUS_SHARED_ROOT_FROM_HOST=1`; new DS-B3a (core `sharedRoot.missing`, no mkdir on a WSL node, the row's not-shared state, Restart as recovery, tests); DS-B5 ends the remaining uid-1000 processes after supervisord and before a start; Quit text corrected; B.15 rows CR-12…CR-14.
 - Approval: no requirement change (REQ-B3/AC-B3/AC-B6 unchanged); UI copy under DEC-009. Classification unchanged: Large / High. Review: re-review by `/architecture_reviewer` (Design Impact).
 - Review result: ARCH-REV-008 `Pass` (9.95) at fcf137d2da; AR-022 (Low: B.4, B.5 and the escalation trigger named core's computer path unchanged) corrected in place. The reviewer sent the implementation handoff.
+
+### SR-026 (2026-12-13): CRR-011, CR-15 design and CR-16 text
+
+- Trigger: `/code_reviewer` CRR-011 (failure origin of API-REV-008 Fail): CR-15 Design Impact with a Hold for evidence (a)-(d); CR-16 Local Fix.
+- Evidence: P-36 measured the Hold on the PC: (a) a guest bind probe fails while the relay's entries exist; (b) closing the desktop's connections first leaves no entry on the port and the bind succeeds at once; (c) `TIME_WAIT` lasts 110-124 s; (d) a quick reopen after a mirrored quit binds at once.
+- Design: DS-B12 'The node's port across a stop' (the desktop closes its own connections before and after DS-B5; the starter's free-port check is a bind probe of the server's host and port, 150 s on a WSL node, no timeout as free); DS-B5 runs for a launched hold whose stop was not requested (CR-16); B.5 and B.15 updated.
+- Approval: no requirement change; no new UI text. Classification unchanged: Large / High. Review: re-review by `/architecture_reviewer` (Design Impact).
