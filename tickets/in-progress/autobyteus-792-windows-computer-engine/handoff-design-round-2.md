@@ -28,3 +28,4 @@
 - Changed: DS-B2 (AutoByteus-Shared's mount point and recovery; the host flag), DS-B3a (new), DS-B5 (uid stop; Quit text), B.15, investigation P-35; SR-025.
 - Classification: Large / High, unchanged. Route: `/architecture_reviewer` (Design Impact re-review). Implementation of CR-12 and CR-14 can proceed with CR-13 once the review passes.
 - Review result: ARCH-REV-008 `Pass` (9.95). AR-022 corrected (B.4, B.5 Modify/Left alone, escalation trigger). Implementation handoff sent by the reviewer; recorded here, not repeated.
+- IR-010 (2026-12-13): B.5 aligned (starter `server-process.mjs` portInUse for CR-14; DS-B3a web files sharedFoldersStore, SharedFoldersPanel, ComputerDialogs; WindowsServerManager logs `--stop`'s names). No behavior change.
