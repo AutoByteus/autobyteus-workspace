@@ -1,0 +1,71 @@
+API-06V Sun Dec 13 10:32:45 CET 2026 | worktree root bec6bdc0d1 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:32  up  3:21, 8 users, load averages: 37.59 27.85 30.54
+bash -ec cd\ \"\$1\"\;\ bash\ -ex\ \"\$2\" _ /tmp/api820.xzBNIx/fresh /tmp/api820.xzBNIx/verify.sh
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 0
+verify.sh = .github/workflows/release-desktop.yml lines 192-226 (body lines dedented):
+ENGINES_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path '*/@prisma/engines' | head -n1)"
+test -n "$ENGINES_DIR"
+echo "Prisma engines dir: $ENGINES_DIR"
+test -f "$ENGINES_DIR/schema-engine-darwin-arm64"
+CLIENT_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path '*/node_modules/.prisma/client' | head -n1)"
+test -n "$CLIENT_DIR"
+echo "Prisma client dir: $CLIENT_DIR"
+test -f "$CLIENT_DIR/libquery_engine-darwin-arm64.dylib.node"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root autobyteus-web/resources/server \
+  --platform darwin \
+  --arch arm64
+APP_SERVER_ROOT="$(find autobyteus-web/electron-dist -path '*/AutoByteus.app/Contents/Resources/server' -type d -print -quit)"
+test -n "$APP_SERVER_ROOT"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root "$APP_SERVER_ROOT" \
+  --platform darwin \
+  --arch arm64
+if [ "$(node -p 'process.platform')" = "darwin" ] && [ "$(node -p 'process.arch')" = "arm64" ]; then
+  APP_BUNDLE="${APP_SERVER_ROOT%/Contents/Resources/server}"
+  ELECTRON_RUN_AS_NODE=1 "$APP_BUNDLE/Contents/MacOS/AutoByteus" \
+    autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+    --server-root "$APP_SERVER_ROOT" \
+    --platform darwin \
+    --arch arm64 \
+    --spawn-probe
+else
+  echo "Skipping ARM64 Electron Node terminal spawn probe on host $(node -p 'process.platform + \"/\" + process.arch')"
+fi
+Trace:
+++ find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path '*/@prisma/engines'
+++ head -n1
++ ENGINES_DIR=autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
++ test -n autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
++ echo 'Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines'
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
++ test -f autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines/schema-engine-darwin-arm64
+++ find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path '*/node_modules/.prisma/client'
+++ head -n1
++ CLIENT_DIR=autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
++ test -n autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
++ echo 'Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client'
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
++ test -f autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client/libquery_engine-darwin-arm64.dylib.node
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/resources/server --platform darwin --arch arm64
+[terminal-runtime] node-pty root: /private/tmp/api820.xzBNIx/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api820.xzBNIx/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api820.xzBNIx/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+++ find autobyteus-web/electron-dist -path '*/AutoByteus.app/Contents/Resources/server' -type d -print -quit
++ APP_SERVER_ROOT=autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
++ test -n autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platform darwin --arch arm64
+[terminal-runtime] node-pty root: /private/tmp/api820.xzBNIx/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api820.xzBNIx/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api820.xzBNIx/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+++ node -p process.platform
++ '[' darwin = darwin ']'
+++ node -p process.arch
++ '[' arm64 = arm64 ']'
++ APP_BUNDLE=autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
++ ELECTRON_RUN_AS_NODE=1
++ autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platform darwin --arch arm64 --spawn-probe
+[terminal-runtime] node-pty root: /private/tmp/api820.xzBNIx/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api820.xzBNIx/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api820.xzBNIx/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe

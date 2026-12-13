@@ -1,0 +1,9 @@
+API-08B Sun Dec 13 10:08:35 CET 2026 | worktree root 7c9fd105d8 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:08  up  2:57, 8 users, load averages: 25.33 32.05 33.58
+pnpm -C autobyteus-web build:mobile-web
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 0
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-820-settings-after-switch/autobyteus-web/dist-mobile/public
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-820-settings-after-switch/autobyteus-web/dist-mobile/public

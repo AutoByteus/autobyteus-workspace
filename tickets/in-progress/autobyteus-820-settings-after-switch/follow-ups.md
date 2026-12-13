@@ -1,0 +1,4 @@
+# Follow-ups — autobyteus-820
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (Yes/No) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | API/E2E, api-e2e-coverage-investigation.md | A separate gated runtime-switch-members-extended-built-server.e2e.test.ts still awaits member turn completion on Team/Org roots. | Static only: lines 155,165,185,275,484; isTeamRunViewEvent/isAgentOrgViewEvent exclude those events. Compare API-03R/03S in the selected switch-back probe. Not executed on base; no failure claimed there. | Extended stopped defaults/undo journeys not reached by failed-turn switch. | No | Update the extended switch probe to observe turn endings on each agent's own stream and revalidate the gated cases. | Pending |

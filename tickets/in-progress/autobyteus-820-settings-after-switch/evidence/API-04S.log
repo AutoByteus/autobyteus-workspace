@@ -1,0 +1,8 @@
+API-04S Sun Dec 13 10:23:17 CET 2026 | worktree root 54cf2b8263 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:23  up  3:11, 8 users, load averages: 23.91 32.68 35.61
+pnpm -C autobyteus-server-ts typecheck
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.1s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 33.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit 0
