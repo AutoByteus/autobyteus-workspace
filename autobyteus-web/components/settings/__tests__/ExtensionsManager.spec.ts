@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 /** Settings → Extensions for each kind of window (VIS-V1-01…V1-04, V13-01, V13-03; REQ-001, REQ-005, REQ-011). */
 const { open, windowNode, access, entry } = vi.hoisted(() => ({
   open: vi.fn(),
-  windowNode: { isEmbeddedWindow: true, entryId: 'embedded-local' },
+  windowNode: { isEmbeddedWindow: true, isWindowsOwnWindow: false, entryId: 'embedded-local' },
   access: { state: 'connected' as string | null },
   entry: { name: 'Embedded Node', baseUrl: 'http://127.0.0.1:29695' },
 }))
@@ -16,6 +16,7 @@ vi.mock('vue-router', async (original) => ({ ...(await original<typeof import('v
 vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ initialize: vi.fn(async () => undefined), stateOf: () => access.state }) }))
 
 import ExtensionsManager from '../ExtensionsManager.vue'
+import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 
 const render = () => mount(ExtensionsManager, { global: { stubs: { ExtensionCard: { props: ['item'], template: '<div class="card">{{ item.id }}</div>' }, ExtensionDialogs: { template: '<div />' }, NuxtLink: { template: '<a><slot /></a>' } } } })
@@ -24,7 +25,7 @@ const list = (catalog: string, ids: string[]) => ({ catalog, platform: 'darwin-a
 describe('ExtensionsManager', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    Object.assign(windowNode, { isEmbeddedWindow: true, entryId: 'embedded-local' })
+    Object.assign(windowNode, { isEmbeddedWindow: true, isWindowsOwnWindow: false, entryId: 'embedded-local' })
     Object.assign(entry, { name: 'Embedded Node', baseUrl: 'http://127.0.0.1:29695' })
     access.state = 'connected'
     ;(window as any).electronAPI = {}
@@ -42,6 +43,37 @@ describe('ExtensionsManager', () => {
     expect(wrapper.get('[data-testid="extensions-node-line"]').findAll('span').map((span) => span.text())).toEqual(['Extensions of', 'Embedded Node', '· this computer'])
     expect(wrapper.findAll('.card').map((card) => card.text())).toEqual(['voice-input'])
     expect(wrapper.find('[data-testid="extensions-voice-note"]').exists()).toBe(false)
+  })
+
+  it('DS-B10: first start keeps Your AutoByteus on the card even without a Linux engine build', async () => {
+    windowNode.isWindowsOwnWindow = true
+    window.electronAPI.getYourAutoByteusInfo = vi.fn(async () => ({
+      drive: 'D', diskBytes: 2e9, version: '1.0.0', wslNetworkingRequested: 'nat' as const, wslConfigNewerThanVm: false,
+    }))
+    useWindowsSetupStore().state = {
+      step: 'ready', status: 'done', freshlySetUp: true, drive: 'D', drives: [], failure: null,
+      steps: { wsl: 'done', download: 'done', setUp: 'done', start: 'done' }, progress: { doneBytes: 1, totalBytes: 1 },
+    }
+    const store = useExtensionsStore()
+    const install = vi.spyOn(store, 'install').mockResolvedValue()
+    store.list = { catalog: 'verified', platform: 'linux-x64', extensions: [{
+      id: 'computer-engine', provides: 'computer-engine', name: 'Computer Engine', description: 'Computers',
+      platforms: ['darwin-arm64'], state: 'notAvailableHere', notAvailableReason: 'platform', catalogVersion: '1.0.0',
+      networkKind: null, translations: null, installedVersion: null, progress: null, enabled: null, ready: null,
+      message: null, starting: false, update: null, updateFailure: null, failureMessage: null,
+    }] }
+    const wrapper = mount(ExtensionsManager, { global: { stubs: { ExtensionDialogs: true } } })
+    try {
+      await flushPromises()
+      expect(open).toHaveBeenCalledOnce()
+      const card = wrapper.get('[data-testid="extension-card-computer-engine"]')
+      expect(card.get('[data-testid="extension-not-available-computer-engine"]').text()).toContain('Linux (x64)')
+      expect(card.get('[data-testid="computer-own"]').text()).toContain('Your AutoByteus')
+      expect(card.find('[data-testid="extension-install-computer-engine"]').exists()).toBe(false)
+      expect(install).not.toHaveBeenCalled()
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('a Docker node\'s window: its address, its own list, and the note that Voice Input belongs to this computer (V1-02)', async () => {
