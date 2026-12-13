@@ -2,9 +2,9 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-009`. This is one consolidated design for everything in this ticket. It replaces the SR-001…SR-008i amendments; their history is in `solution-revision-record.md`, and the last amended text is kept in git at `c4c91874cd`.
+- Current solution revision ID: `SR-009a` (ARCH-REV-006: AR-005 direction of a listed entry; L-5). `SR-009` is one consolidated design for everything in this ticket. It replaces the SR-001…SR-008i amendments; their history is in `solution-revision-record.md`, and the last amended text is kept in git at `c4c91874cd`.
 - Founder's direction for SR-009 (2026-12-13): "The UI change are in these tickets … We should use correct UI … Do proper design and send to architecture review … It's not for follow up ticket … We need to implement correctly in this ticket."
-- Requirements: `requirements-doc.md` at SR-008i. They are approved within the direction, with the founder informed. The UI was approved through `ui-consistency-checklist.md` on the founder's standing word: "if everything is consistent, then it's approved automatically".
+- Requirements: `requirements-doc.md` at SR-009a. They are approved within the direction, with the founder informed. The UI was approved through `ui-consistency-checklist.md` on the founder's standing word: "if everything is consistent, then it's approved automatically".
 - UI authority: the Product Team's approved package `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/refused-app-look-816/`, at `autobyteus-web-design` `personal` @ `d2386979`. It contains:
   - `ui-ux-spec.md`: exact classes, states (a)–(h) and (e1)–(e5), contrast;
   - `visual-references/VIS-001…029`: VIS-002 is the grid, VIS-021 the phone, VIS-022 the Available card, VIS-023…029 the popovers and Settings → Updates;
@@ -79,12 +79,37 @@ extend type Query { listUnavailableApplications: [UnavailableApplication!]! }
 
 - An entry may carry `minimumAutoByteus`, the oldest AutoByteus release that runs it, for example `"1.5.16-beta.9"`. It must match `^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`.
 - `readApplicationListingEntry` keeps the value when it matches, and otherwise reads null without refusing the entry. Older nodes already ignore unknown fields (E-17), so the change is backward compatible.
-- `ApplicationListingItem` and its GraphQL type (`api/graphql/types/application-listing.ts`) gain `minimumAutoByteus: String` (nullable). It comes from the entry; records the listing no longer holds give null.
+- `ApplicationListingItem` and its GraphQL type (`api/graphql/types/application-listing.ts`) gain `minimumAutoByteus: String` (nullable). It is the entry's value **only when the entry needs a newer AutoByteus** (C2); otherwise null, and also null for records the listing no longer holds.
 - `docs/modules/application_listing.md` documents the field.
 - The listing repository:
   - its entries carry the field, filled from the SDK compatibility table (SDK 0.4.1 → `1.5.16-beta.9`, for Lead Radar 1.2.0 and Proofline 0.3.0);
   - `scripts/check-listing.mjs` checks the field's format when present.
   Both are part of the listing PR (Release Plan).
+
+### C2. Which way a listed entry differs from this node (AR-005)
+
+`application-listing-entry.ts` decides the direction, beside `isRunnableHere`, from `SUPPORTED_REQUIREMENTS`. It does not import the bundle-side refusal helper: the existing `application-bundles` ↔ `application-packages` pair must not grow.
+
+```ts
+export type ListingRunnability = "RUNNABLE" | "NEEDS_NEWER_AUTOBYTEUS" | "MADE_FOR_OLDER_AUTOBYTEUS";
+export const runnabilityHere = (entry: ApplicationListingEntry): ListingRunnability
+export const isRunnableHere = (entry) => runnabilityHere(entry) === "RUNNABLE";
+```
+
+For each required key, compared with the supported value:
+- equal → fine;
+- the key is unknown here → newer;
+- both are whole numbers (`^\d+$`) and the required one is higher → newer, lower → older;
+- any other difference (a non-numeric value; the listing checker refuses those) → newer, which is today's meaning.
+
+Result: any "newer" → `NEEDS_NEWER_AUTOBYTEUS`; otherwise any "older" → `MADE_FOR_OLDER_AUTOBYTEUS`; otherwise `RUNNABLE`. This is Contract A's numeric rule, applied to the listing's own keys.
+
+`ApplicationListingItem` and its GraphQL type:
+- `needsNewerAutoByteus: Boolean!` is now true **only** for `NEEDS_NEWER_AUTOBYTEUS` (it was `!runnable`);
+- a new `madeForOlderAutoByteus: Boolean!` is true for `MADE_FOR_OLDER_AUTOBYTEUS`;
+- an item is runnable here when both are false. The web reads runnability as exactly that, never as `!needsNewerAutoByteus` alone.
+
+`requireRunnableEntry` (install, update, reinstall) refuses an older entry with `APPLICATION_PACKAGE_REFUSED` "{name} {version} was made for an older AutoByteus.". A newer entry keeps today's `APPLICATION_NEEDS_NEWER_AUTOBYTEUS`. The UI offers neither entry a button.
 
 ### D. Reinstall from the listing (owner mutation)
 
@@ -115,7 +140,7 @@ The card has no text lines, no Details and no disabled buttons. One decision fun
 | 1 | Non-owner window, any app | none | — | reason / "Only the node's owner can fix it." |
 | 2 | `NEEDS_NEWER_AUTOBYTEUS` (any source), or any refused `BUILT_IN` app | **Update AutoByteus {minimum}+** when the listing item has `minimumAutoByteus`, else **Update AutoByteus** | Embedded window (`windowNodeContextStore.isEmbeddedWindow`): navigate to Settings, section `updates`. Remote-node window: the Nodes page | reason / — |
 | 3 | `LISTING`, the listing item has `updateAvailable` | **Update {item.version}** | The page's existing `update(listingId)` | reason / — |
-| 4 | `LISTING`, `INVALID`, the item is runnable here and `item.version === installedVersion` | **Reinstall** | `applicationsPageStore.reinstall(listingId)` → `reinstallListedApplication` | reason / — |
+| 4 | `LISTING`, `INVALID`, the item is runnable here (`!needsNewerAutoByteus && !madeForOlderAutoByteus`) and `item.version === installedVersion` | **Reinstall** | `applicationsPageStore.reinstall(listingId)` → `reinstallListedApplication` | reason / — |
 | 5 | `LISTING`, the listing is not verified or unreachable | none | — | reason / "Can't reach the app list." |
 | 6 | `LISTING`, the verified listing does not hold the app | none | — | reason / "No longer listed." |
 | 7 | `LISTING`, any other case (nothing newer runnable here) | none | — | reason / "No new version yet." |
@@ -143,8 +168,10 @@ The card has no text lines, no Details and no disabled buttons. One decision fun
 
 ## The Available Card
 
-- An Available item this node cannot run (`needsNewerAutoByteus`) reads "Needs AutoByteus {minimum}+" when the item has `minimumAutoByteus`. Otherwise it keeps today's "Needs a newer AutoByteus".
-- This is the only change to working or Available cards apart from the ⋯ contrast.
+- An Available item that needs a newer AutoByteus (`needsNewerAutoByteus`) reads "Needs AutoByteus {minimum}+" when the item has `minimumAutoByteus`. Otherwise it keeps today's "Needs a newer AutoByteus".
+- An Available item made for an older AutoByteus (`madeForOlderAutoByteus`) reads **"Made for an older AutoByteus"** in the same place, also with no Install button. Its title is "{name} was made for an older AutoByteus.". These are the refused card's own reason words, so a listed app and an installed app say the same thing (AR-005; in this ticket at the founder's word, not a follow-up).
+- The working card's "update needs a newer AutoByteus" line (`ApplicationCard.updateNeedsNewer`) follows the corrected `needsNewerAutoByteus`, so an older listed version shows no such line.
+- These are the only changes to working or Available cards apart from the ⋯ contrast.
 
 ## Words (en / zh-CN)
 
@@ -157,7 +184,7 @@ The card has no text lines, no Details and no disabled buttons. One decision fun
 | Info aria-label | Why it can't open | 为何无法打开 |
 | Reasons | Made for an older AutoByteus. / Made for a newer AutoByteus. / Needs AutoByteus {minimum}+. / Its files are damaged. | 为旧版 AutoByteus 制作。/ 为新版 AutoByteus 制作。/ 需要 AutoByteus {minimum}+。/ 文件已损坏。 |
 | No-button reasons | Only the node's owner can fix it. / Can't reach the app list. / No longer listed. / No new version yet. | 仅节点所有者可处理。/ 无法连接应用列表。/ 已不在列表中。/ 暂无新版本。 |
-| Available card | Needs AutoByteus {minimum}+ | 需要 AutoByteus {minimum}+ |
+| Available card | Needs AutoByteus {minimum}+ / Made for an older AutoByteus (title: "{name} was made for an older AutoByteus.") | 需要 AutoByteus {minimum}+ / 为旧版 AutoByteus 制作（标题：“{name} 为旧版 AutoByteus 制作。”） |
 
 The UI package's keys `applicationsPage.unavailable.why` and `applicationsPage.unavailable.reason.*` are the model. Words from the earlier rounds that are no longer used are removed from the localization files ("Needs an update", "Broken", "Details", the "… on your computer" lines and the remedy texts).
 
@@ -184,6 +211,7 @@ The UI package's keys `applicationsPage.unavailable.why` and `applicationsPage.u
 - **`ApplicationBundleService.listUnavailableApplications()`:** the join of diagnostics with registry snapshot entries.
 - **`ApplicationListingService`:** listing policy. It owns `minimumAutoByteus` on items, the shared version rule, and `reinstall`.
 - **`readApplicationListingEntry`:** the lenient read of `minimumAutoByteus`.
+- **`runnabilityHere` (`application-listing-entry.ts`):** which way a listed entry differs from this node (C2).
 - **GraphQL resolvers:** mapping, the owner-only `detail`, and the owner-only `reinstallListedApplication`.
 - **Web `applicationStore`:** `unavailableApplications` beside `applications`, from one query.
 - **Web `applicationsPageStore`:** the actions it already owns (`update`, `reload`, `remove`, install dialog), plus `reinstall(listingId)`.
@@ -214,11 +242,11 @@ The UI package's keys `applicationsPage.unavailable.why` and `applicationsPage.u
    - A and B: parser, provider, snapshot type, service, resolver, non-throwing owner check.
    - C: reader, item, GraphQL field, docs.
    - D: `reinstall`, mutation, shared version rule.
-   - Unit tests: each refusal kind; name fallbacks; source mapping; `detail` for owner and non-owner; `minimumAutoByteus` valid, malformed and absent; `reinstall` with equal, higher, lower and missing versions and an unverified listing.
+   - Unit tests: each refusal kind; name fallbacks; source mapping; `detail` for owner and non-owner; `minimumAutoByteus` valid, malformed and absent; `runnabilityHere` for equal, unknown key, higher, lower, mixed higher and lower, and non-numeric values; **a new node with an old listed entry carrying `minimumAutoByteus` → `madeForOlderAutoByteus`, no minimum on the item, install refused as older**; `reinstall` with equal, higher, lower and missing versions and an unverified listing.
    - Integration: a damaged listing install with a vault key → reinstall → same package id, same vault entry, runnable.
 2. **Web.**
    - Query and codegen; store; the card (decision table, popover, ⋯ contrast); the phone row; the Available card's minimum; localization en and zh-CN, with old keys removed.
-   - Component tests: every row of the decision table for owner and non-owner; busy and failure; Remove's "together"; the phone row; the Available card with and without the minimum.
+   - Component tests: every row of the decision table for owner and non-owner; busy and failure; Remove's "together"; the phone row; the Available card with and without the minimum, and made for an older AutoByteus; the refused card's row 4 not offered for an older item.
    - `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals`.
 3. **Proofline:** bump, build, validate on the engine, tests, secret scan (done: IMP-10/16/17; reuse).
 4. **API/E2E on isolated nodes** (requirements AC-001…AC-018, `ui-consistency-checklist.md`):
@@ -261,12 +289,13 @@ Each step follows its repository's RELEASE.md checks:
 | Update clicked twice | Busy line replaces the button; the command service refuses a second action |
 | Phone, any refused app | Name + reason, not tappable |
 | Old node, new listing field | Ignored (E-17) |
+| New node (the next contract cut), old listed entry carrying `minimumAutoByteus` | C2 → `MADE_FOR_OLDER_AUTOBYTEUS`: no minimum on the item. Available card "Made for an older AutoByteus", no button. An installed refused app of it → row 7, "Made for an older AutoByteus. No new version yet." Never "Needs AutoByteus {old}+" (AR-005) |
 
 ## Change Scope
 
 - **AutoByteus server:**
   - `application-bundles` (manifest parsers, provider, snapshot type, bundle service);
-  - `application-packages/listing` (entry reader, service);
+  - `application-packages/listing` (entry reader and `runnabilityHere`, service);
   - `api/graphql/types/application.ts`, `application-listing.ts`, `owner-access.ts`;
   - `docs/modules/application_listing.md`;
   - tests.
@@ -274,7 +303,7 @@ Each step follows its repository's RELEASE.md checks:
   - queries and generated types;
   - `stores/applicationStore.ts`, `stores/applicationsPageStore.ts`;
   - `pages/applications/index.vue`;
-  - `components/applications/ApplicationUnavailableCard.vue`, `ApplicationCard.vue` (⋯ contrast, Available minimum);
+  - `components/applications/ApplicationUnavailableCard.vue`, `ApplicationCard.vue` (⋯ contrast), `ApplicationAvailableCard.vue` (minimum; made for older);
   - the ⋯ menu trigger component;
   - `components/mobile/applications/MobileApplicationsScreen.vue`, `MobileUnavailableApplicationRow.vue`;
   - localization en and zh-CN;

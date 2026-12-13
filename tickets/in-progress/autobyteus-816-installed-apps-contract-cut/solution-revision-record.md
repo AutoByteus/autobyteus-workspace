@@ -201,3 +201,15 @@
   - ownership, dependencies, removal of the interim UI, the sequence, tests and the release plan, including the listing PR's field and checker.
 - Pulled into this ticket: the ⋯ trigger contrast (FU-005 → REQ-018, AC-019).
 - Classification: Medium / High → architecture review (round 6).
+
+### SR-009a: ARCH-REV-006 answers (2026-12-13)
+
+- AR-005: a listed entry's direction is decided in `application-listing-entry.ts` (`runnabilityHere`, design C2), using the numeric rule from Contract A and with no new import across the bundles/packages pair.
+  - `needsNewerAutoByteus` means newer only.
+  - The new `madeForOlderAutoByteus` covers the older case.
+  - `minimumAutoByteus` is given only when the entry needs a newer AutoByteus.
+  - Row 4 reads runnability from both fields.
+  - The walk row and unit tests are added.
+- The reviewer advised a follow-up for the older entry's wording. The founder said UI work belongs in this ticket ("It's not for follow up ticket"), so it is decided here: the Available card reads "Made for an older AutoByteus". These are the refused card's approved reason words, and the UI-consistency rules still pass (a button only when it acts; the same reason words on every surface). REQ-019, AC-020.
+- L-5: the basis line now reads SR-009a. DEC-017's superseded parts are marked.
+- Classification: Medium / High → architecture review (round 7).

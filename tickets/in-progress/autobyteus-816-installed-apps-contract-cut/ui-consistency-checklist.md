@@ -35,3 +35,12 @@ Checked: the live grid (VIS-002), the popovers VIS-023, 026 and 027, the phone V
 | 11 Read aloud | Pass |
 
 **Approved** (with the SR-008h string), under the founder's standing instruction "if everything is consistent, then it's approved automatically". The engineer's pause is cleared.
+
+## SR-009a addition (2026-12-13)
+
+- New surface text: the Available card reads "Made for an older AutoByteus", with no button, for a listed entry older than this node (REQ-019).
+- Rule check:
+  - It uses the same reason words as the refused card: pass.
+  - No button is shown, because none would act: pass.
+  - It is never paired with an "Update AutoByteus" or a minimum that points backwards: pass.
+- Approved under the founder's standing word.
