@@ -276,7 +276,8 @@ const baseConfig: NuxtConfig = {
   // Tests are not app source. Nuxt would otherwise scan them: the web type gate counted the layouts' tests' errors twice
   // (autobyteus-500 FU-023), and under @nuxt/test-utils, which lifts Nuxt's own ignore of spec files, every spec in a
   // components `__tests__` folder became a component, and one named after its group folder
-  // (`__tests__/compaction/CompactionCard.spec.ts`, autobyteus-823) broke the component name scan.
+  // (`components/progress/__tests__/compaction/CompactionActivityItem.spec.ts`, autobyteus-823) broke the component
+  // name scan.
   ignore: [
     '**/electron-dist/**',
     '**/resources/**',
