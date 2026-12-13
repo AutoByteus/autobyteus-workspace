@@ -13,6 +13,16 @@ import { ComputerRefusal } from "../../../src/computers/computer-refusal.js";
 import { SharedFolderRefusal, SharedFolders, MAX_ADDED_FOLDERS } from "../../../src/computers/shared-folders.js";
 import { SharedFoldersStore } from "../../../src/computers/shared-folders-store.js";
 
+const mountInfo = vi.hoisted(() => vi.fn<() => Promise<string>>());
+vi.mock("node:fs/promises", async (load) => {
+  const real = await load<typeof import("node:fs/promises")>();
+  return {
+    ...real,
+    readFile: (...args: Parameters<typeof real.readFile>) =>
+      args[0] === "/proc/self/mountinfo" ? mountInfo() : real.readFile(...args),
+  };
+});
+
 let root = "";
 let home = "";
 let dataDir = "";
@@ -22,7 +32,8 @@ const make = (...parts: string[]) => {
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 };
-const listOf = () => new SharedFolders({
+const listOf = (sharedRootFromHost = false) => new SharedFolders({
+  sharedRootFromHost,
   store: new SharedFoldersStore(dataDir),
   engine: { applied: () => applied },
   places: { appDataDir: dataDir, testVault: null, home, platform: "darwin" },
@@ -44,10 +55,60 @@ beforeEach(() => {
 });
 afterEach(() => { fs.rmSync(root, { recursive: true, force: true }); });
 
+describe("host-mounted AutoByteus-Shared (DS-B3a)", () => {
+  const mount = (folder: string) => "64 39 0:44 / " + folder.replaceAll(" ", "\\040") + " rw - 9p drvfs rw\n";
+  beforeEach(() => {
+    home = make("WSL Home");
+    mountInfo.mockReset().mockResolvedValue("");
+  });
+
+  it("never creates a failed mount on list, host start, resolve, kept start or Add", async () => {
+    const list = listOf(true);
+    expect((await list.view()).sharedRoot).toMatchObject({ missing: true, path: sharedRoot() });
+    expect(await list.hostFolders()).toEqual([hostFolderOf(computers(), true)]);
+    await expect(list.resolveForComputer([{ name: "AutoByteus-Shared" }], null))
+      .rejects.toMatchObject({ code: "COMPUTER_SHARED_FOLDER_INVALID" });
+    expect(await list.resolveKept(["AutoByteus-Shared"], null)).toEqual({ folders: [], leftOut: ["AutoByteus-Shared"] });
+    await list.add({ path: make("Tax") });
+    expect(fs.existsSync(sharedRoot())).toBe(false);
+    expect(await list.resolveForComputer([{ name: "Tax" }], null)).toHaveLength(1);
+  });
+
+  it("rejects a plain directory, its contents and partial mount matches, then sees the exact mount", async () => {
+    const list = listOf(true);
+    const child = make("AutoByteus-Shared", "Inside");
+    mountInfo.mockResolvedValue(mount(child) + mount(sharedRoot() + "-other"));
+    await expect(list.add({ path: child })).rejects.toMatchObject({ details: { reason: "insideShared" } });
+    expect((await list.view()).sharedRoot.missing).toBe(true);
+    expect(await list.hostFolders()).toEqual([hostFolderOf(computers(), true)]);
+    await expect(list.resolveForComputer([{ name: "Inside" }], null)).rejects.toBeInstanceOf(ComputerRefusal);
+    await expect(list.resolveForComputer([{ name: "inside", path: child }], null)).rejects.toBeInstanceOf(ComputerRefusal);
+    expect((await list.resolveKept(["AutoByteus-Shared"], null)).leftOut).toEqual(["AutoByteus-Shared"]);
+    mountInfo.mockResolvedValue(mount(sharedRoot()));
+    expect((await list.view()).sharedRoot.missing).toBe(false);
+    expect(await list.hostFolders()).toContainEqual(hostFolderOf(sharedRoot(), true));
+    expect(await list.resolveForComputer([{ name: "Inside" }, { name: "AutoByteus-Shared" }], null)).toHaveLength(2);
+    expect((await list.resolveKept(["AutoByteus-Shared"], null)).leftOut).toEqual([]);
+    mountInfo.mockRejectedValue(new Error("mountinfo unavailable"));
+    expect((await list.view()).sharedRoot.missing).toBe(true);
+  });
+
+  it("a link is missing even with a matching mount record, and cannot grant its target", async () => {
+    const list = listOf(true);
+    const target = make("Other");
+    fs.symlinkSync(target, sharedRoot());
+    mountInfo.mockResolvedValue(mount(sharedRoot()));
+    expect((await list.view()).sharedRoot.missing).toBe(true);
+    await expect(list.resolveForComputer([{ name: "AutoByteus-Shared" }], null)).rejects.toBeInstanceOf(ComputerRefusal);
+    await expect(list.resolveForComputer([{ path: target, name: "via-link" }], null)).rejects.toBeInstanceOf(ComputerRefusal);
+    expect(fs.lstatSync(sharedRoot()).isSymbolicLink()).toBe(true);
+  });
+});
+
 describe("the list (C-A)", () => {
   it("starts with AutoByteus-Shared, made in the home, Read; added folders are Read with their own name", async () => {
     const list = listOf();
-    expect(await list.view()).toEqual({ sharedRoot: { path: sharedRoot(), writable: false, canBeWritable: true }, added: [], maxAdded: MAX_ADDED_FOLDERS });
+    expect(await list.view()).toEqual({ sharedRoot: { path: sharedRoot(), writable: false, canBeWritable: true, missing: false }, added: [], maxAdded: MAX_ADDED_FOLDERS });
     expect(fs.statSync(sharedRoot()).isDirectory()).toBe(true);
     const tax = make("Documents", "Tax 2025");
     expect(await list.add({ path: tax })).toEqual({ name: "Tax 2025", path: tax, writable: false, canBeWritable: true, missing: false, waiting: null });

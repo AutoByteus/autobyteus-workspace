@@ -14,11 +14,11 @@ const ENTRY = { name: "Tax 2025", path: "/Users/ann/Tax 2025", writable: false, 
 
 const serve = async () => {
   const sharedFolders = {
-    view: vi.fn(async () => ({ sharedRoot: { path: "/Users/ann/AutoByteus-Shared", writable: false, canBeWritable: true }, added: [ENTRY], maxAdded: 10 })),
+    view: vi.fn(async () => ({ sharedRoot: { path: "/Users/ann/AutoByteus-Shared", writable: false, canBeWritable: true, missing: true }, added: [ENTRY], maxAdded: 10 })),
     add: vi.fn(async () => ENTRY),
     setAccess: vi.fn(async () => ({ ...ENTRY, writable: true })),
     remove: vi.fn(async () => undefined),
-    setSharedRootAccess: vi.fn(async () => ({ path: "/Users/ann/AutoByteus-Shared", writable: true, canBeWritable: true })),
+    setSharedRootAccess: vi.fn(async () => ({ path: "/Users/ann/AutoByteus-Shared", writable: true, canBeWritable: true, missing: true })),
   };
   app = fastify();
   await app.register(async (rest) => registerSharedFolderRoutes(rest, sharedFolders), { prefix: "/rest" });
@@ -28,7 +28,7 @@ const serve = async () => {
 describe("the Shared folders routes (C-E)", () => {
   it("lists, adds, sets access, removes, and sets AutoByteus-Shared's access", async () => {
     const folders = await serve();
-    expect((await app!.inject({ method: "GET", url: "/rest/shared-folders" })).json()).toMatchObject({ added: [ENTRY], maxAdded: 10 });
+    expect((await app!.inject({ method: "GET", url: "/rest/shared-folders" })).json()).toMatchObject({ sharedRoot: { missing: true }, added: [ENTRY], maxAdded: 10 });
     const added = await app!.inject({ method: "POST", url: "/rest/shared-folders/added", payload: { path: "/Users/ann/Tax 2025" } });
     expect(added.statusCode).toBe(201);
     expect(folders.add).toHaveBeenCalledWith({ path: "/Users/ann/Tax 2025", name: undefined });
