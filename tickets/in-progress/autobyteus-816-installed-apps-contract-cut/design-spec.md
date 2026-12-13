@@ -217,8 +217,9 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 - GraphQL mutation `reinstallListedApplication(listingId: String!)`, beside `updateListedApplication`, with the same owner-only guard and the same return (the listing view).
 - Web: `applicationsPageStore.reinstall(listingId)` mirrors `update`. The card offers Reinstall for INVALID when the listing item has `version === installedVersion` and `!needsNewerAutoByteus`. Its pending and failure states are the same as Update's ("Reinstalling…", red box).
 - The server allows Reinstall for any installed listing app at the listed version; the page offers it only on a broken card.
+- `itemOfEntry.updateAvailable` is derived from `availableVersionOf`, so both use one rule. The card compares the versions it gets from the server for equality only; the ordering stays with the server's `compareReleaseVersions`.
 
-**NEEDS_NEWER versions:** only the desktop window's own embedded node knows both versions (`appUpdateStore`). Remote-node windows and the phone keep the generic words. The exact minimum per app needs an optional listing field (`minimumAutoByteus`): follow-up FU-004.
+**NEEDS_NEWER versions:** only the desktop window of its own embedded node (`windowNodeContextStore.isEmbeddedWindow`) knows the offered version (`appUpdateStore.availableVersion`). Remote-node windows and the phone keep the generic words. The exact minimum per app needs an optional listing field (`minimumAutoByteus`): follow-up FU-004.
 
 **Tests:**
 - Listing service unit: `availableVersionOf`; `reinstall` with equal, higher, lower and missing versions; an unverified listing.
