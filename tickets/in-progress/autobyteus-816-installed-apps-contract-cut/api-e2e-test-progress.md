@@ -163,3 +163,5 @@ Execution: api-e2e-execution-coverage-report.md. Plan: api-e2e-coverage-investig
 | 2026-12-13 10:13 | API-02 | Completed | Fail – origin review | No listing failure; 9 server failures across 4 other files. 12/12 focused with child timing. Preserve initial exit. |
 | 2026-12-13 10:15 | API-03 | Completed | Fail – origin review | Default exit 1 despite four focused passes. No installed-app failure. F-03/04. |
 | 2026-12-13 10:15 | API-REV-001 | Completed | Fail | Evidence e3522fb659; private scratch including unsigned clone, node snapshots and diagnostic observers cleaned. F-01..04 for focused failure-origin review, 96.71% application confidence. |
+| 2026-12-13 10:22 | API-REV-002 | Started | CRR-004 | Scope decision for F-01..04. Recheck diff and recorded results only; Rule 9, no new test execution. |
+| 2026-12-13 10:22 | API-REV-002 | Completed | Pass | CRR-004: FU-006..009 pre-existing, out of scope. 96.71% unchanged. Reuse API-REV-001 evidence, request proportional review. |
