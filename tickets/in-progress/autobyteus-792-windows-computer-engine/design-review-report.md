@@ -1,0 +1,533 @@
+# Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
+
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+
+## Review Round Meta
+
+- Upstream Requirements Doc: `requirements-doc.md`, Part B (UC-B1…UC-B9, REQ-B1…REQ-B10, AC-B1…AC-B11; approved SR-005, revised SR-006/SR-008, DEC-011…DEC-014)
+- Upstream Investigation Notes: `investigation-notes.md` (W-01…W-17, P-12…P-24)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-009, SR-010)
+- Reviewed Design Spec: `design-spec.md` Part B (B.1…B.14) at `ea9993eb98`, cumulative (SR-009 plus SR-010). Part A and A2 are delivered and were not reviewed.
+- Supplemental Task Artifacts Reviewed: `handoff-design-round-1.md`, `follow-ups.md` (FU-792-01…03), `product-design-brief.md`
+- Relevant Solution Revision IDs: SR-010 (DEC-015: no server bundle in the Windows app; REQ-B11, AC-B12); SR-009 (Part B design, round 1); SR-008 (shape B, Windows 11 only)
+- Architecture Review Revision Record: `architecture-review-revision-record.md` (same folder)
+- Current Architecture Review Revision ID: `ARCH-REV-001`
+- Current Review Round: 1
+- Trigger: Architecture Design Complete, SR-009, Large / High. SR-010 (`ea9993eb98`) arrived during the review and is reviewed cumulatively in this round.
+- Prior Review Round Reviewed: N/A
+- Latest Authoritative Round: ARCH-REV-001
+- Current-State Evidence Basis: I opened the code at the cited lines.
+  - Desktop: `W/electron/server/windowsServerManager.ts`, `baseServerManager.ts`, `managedBackendShutdownClient.ts`, `serverRuntimeEnv.ts` l.90-117, `W/electron/browser/browser-bridge-server.ts` l.20-79, `W/electron/application/electronApplication.ts` l.82, 315-330, 420.
+  - Web: `W/stores/fileExplorerContentActions.ts` l.36-49, `W/composables/useNativeFolderDialog.ts`, `W/utils/mobileFeatureGates.ts` l.67-75, `W/components/chat/ChatWorkspaceMenu.vue` l.247-251, `W/composables/agentInput/useComposerFilePathDrop.ts` l.41, `W/composables/useEventMonitorFilePreview.ts` l.117, `W/components/settings/sharedFolders/ComputerEnginePanels.vue` l.1-13.
+  - Server: `S/src/server-addressing/runs-in-container.ts`, `S/src/extensions/domain/extension-availability.ts` l.14-32.
+  - Starter: `S/docker/starter/starter.mjs`, `starter-paths.mjs`, `update-service.mjs` l.1-40, `system-facts.mjs` l.25-36, `starter-socket.mjs` l.68-77.
+  - Image: `S/docker/Dockerfile.monorepo` (runtime stage), `entrypoint.sh`.
+  - Checker: the repository's module-cycle checker `scripts/module-cycles/dependency-graph.mjs` (folder rule) and `source-index.mjs` (root `autobyteus-web`).
+  - SR-010 readers of the bundle:
+    - `W/electron/server/baseServerManager.ts` l.135-155 and 298;
+    - `W/electron/server/services/AppDataService.ts` l.63-195;
+    - `W/scripts/prepare-server-dispatch.mjs` l.27-33, `W/scripts/lib/npm-before.mjs`;
+    - `W/build/scripts/build.ts` l.247-249 and 450-460;
+    - `.github/workflows/release-desktop.yml` l.579-600 (the Linux ARM64 job) and l.611-648 (the Windows job);
+    - `autobyteus-application-devkit/src/engine/autobyteus-installation.ts` l.60-205;
+    - `DESIGN.md` l.118-136.
+  - External: GitHub's "About releases" (the size limit for one release asset).
+
+## Routing Classification Review
+
+- Task size: `Large`
+- Architectural risk: `High`
+- Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
+- Independent Architecture Review required by the classification: `Yes`
+- Classification evidence or correction required: none
+
+## SR-010 Delta (DEC-015: the Windows app without `resources/server`)
+
+The decision is the founder's (REQ-B11, AC-B12), and its direction is sound: the Windows app never starts that server. DESIGN.md rule 9's third exception allows a deliberate break as a new major devkit version with a plain message, never a silent break, so a refusal on Windows fits it. The SD asked me to check the requirement that implementation lists every reader of the bundle before removing it. That list belongs in the design's removal plan (Principle 17), and the plan as written misses readers and cites wrong lines:
+
+| Reader of the Windows bundle | In the design? | What it does today | Finding |
+| --- | --- | --- | --- |
+| `BaseServerManager.startAttempt` (`baseServerManager.ts` l.138-155): `getServerRoot()` (abstract, l.298), then on first run `appDataService.initializeFirstRun(serverDir)`, then `validateServerEnvironment(serverDir)` on every start | No. B.11 says only "`WindowsServerManager.getServerRoot` goes", but it is an abstract member the base start sequence calls. | Every start throws "Server environment validation failed" without `dist/app.js` and `prisma/schema.prisma`. | AR-011 |
+| `AppDataService.initializeFirstRun` / `validateEnvironment` / `migrateLegacyDatabaseIfNeeded` (l.63-195) | No | On a first run it creates the Windows `~/.autobyteus/server-data`, writes its `.env` and copies a legacy database there. That is the native data folder DEC-013 leaves untouched, and on Windows shape B no node uses it. | AR-011 |
+| `scripts/prepare-server-dispatch.mjs` l.27-30 (the `win32` branch runs `prepare-server.mjs`) and `scripts/lib/npm-before.mjs` with its spec (used only by `prepare-server.mjs`) | No | `pnpm prepare-server` on Windows still dispatches to the removed script; `npm-before.mjs` becomes dead code | AR-011 |
+| `build/scripts/build.ts` `extraResources` (l.247-249) and the required-server-files check (l.450-460) | Yes (l.247-249, 456) | — | — |
+| `.github/workflows/release-desktop.yml`: the design cites "the Windows job … l.579-600" | Wrong lines | l.579-600 are the **Linux ARM64** job's Prisma and packaged-server checks. The Windows job (l.611-648) has no server check. Following the citation removes Linux ARM64's checks (UC-B9). | AR-011 |
+| Devkit `standardAutoByteusInstallLocations` (win32 → `%LOCALAPPDATA%\Programs\AutoByteus`, l.160-163) and `installedApp` (l.69-73: "… `dist/index.js` is missing") | Partly | See AR-012: where the REQ-B11 text appears is not decided. | AR-012 |
+
+## Use Cases And Behavior Basis
+
+- Overall Basis Status: `Contradicted`. Three things are missing: the passing-through flows of the embedded window (AR-001), the engine install that REQ-B1 requires at first start (AR-002), and the stop at app quit (AR-003). Each is a row below.
+- Approved requirements / intended behavior understood: yes. On Windows 11 x64, AutoByteus runs as an ordinary user in its own WSL Linux, made from the node image (DEC-014). Computers come from the Linux engine (800). The Linux sees only the listed folders (REQ-B3). The window is the user's only AutoByteus (REQ-B1). The node follows the app's version (REQ-B4).
+- Relevant existing behavior and evidence confirmed:
+  - The Windows desktop starts its node natively. Its graceful stop runs over the Node IPC channel (`windowsServerManager.ts` `requestGracefulStop`, `managedBackendShutdownClient.ts`).
+  - The window is bound to `embedded-local`, and the node gets `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1` (`serverRuntimeEnv.ts` l.116).
+- Scope guardrail confirmed:
+  - In scope: the Windows app's first start, later openings, Your AutoByteus, Shared folders on Windows, uninstall, and computers through 800.
+  - Out of scope: Mac/Linux "AutoByteus in Linux", native-data import (DEC-013), ARM, any release.
+  - Preserved: Mac and Linux behavior (UC-B9).
+- Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion or use case: `Yes`.
+- Remaining material ambiguity: AR-001. Some per-feature choices change what a Windows user sees, for example whether the agents' desktop browser is available. Those need the founder's approval.
+- Use cases missing from the design:
+  - **Passing-through flows of the embedded window** (UC-B4, REQ-B1: "the window shows it"). Each of them assumes the node shares the desktop's computer:
+    - the Files panel and previews read absolute paths as local files;
+    - the native folder picker gives workspace roots, skill sources and application roots;
+    - composer file drop and attach work by path;
+    - the agents' browser bridge is reached on loopback;
+    - Reset server data clears the desktop's data folder.
+  - **The engine install and enable at first start** (REQ-B1, DEC-004).
+  - **The node's stop at app quit** (REQ-B6, AC-B6).
+- Statements about existing code the design relies on:
+  - "the existing path" for the node update (DS-B4, UC-B3) is false in this Linux (AR-004).
+  - "the desktop's start sequence (`electron/main.ts` area)" is the wrong file. The server manager is composed in `W/electron/application/electronApplication.ts:82`; `main.ts` has 67 lines and no start sequence (AR-010).
+  - "Computers come from the Linux Computer Engine … as on any Linux node" depends on the archive not looking like a container (AR-007).
+
+| UC ID | UC Status | Alignment | Trigger / Evidence | Spines / Coherence | Review Status | Required Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| UC-B1 | New | Fail | Pass | Fail: no engine-install step (AR-002); C-W1 cannot be published as one asset (AR-006) | Needs Correction | AR-002, AR-006 |
+| UC-B2 | New | Pass | Pass | Pass | Confirmed | — |
+| UC-B3 | New | Pass | Fail: the starter refuses updates here (AR-004) | Fail: DS-B4 | Needs Correction | AR-004 |
+| UC-B4 | New | Fail | Pass | Fail: embedded-window flows broken (AR-001) | Needs Correction | AR-001 |
+| UC-B5 | New on Windows | Pass | Pass | Fail: DS-B3 order and owner (AR-009) | Needs Correction | AR-009 |
+| UC-B6 | New on Windows | Pass | Unclear: `/.dockerenv` (AR-007, MP-1) | Unclear | Needs Correction | AR-007 |
+| UC-B7 | New | Pass | Pass | Pass | Confirmed | — |
+| UC-B8 | New | Pass | Pass | Pass (the screens' contract is AR-005) | Confirmed | — |
+| UC-B9 | Preserved | Pass | Pass | Pass | Confirmed | — |
+| (passing through) Files panel, previews, folder pickers, file drop, browser bridge, Reset server data in the embedded window | Passing through | Fail | Pass (code cited in AR-001) | Fail: no spine | Needs Correction | AR-001 |
+| (passing through) Stop at app quit, reopen after quit | Passing through (REQ-B6) | Fail | Pass | Fail: no stop spine | Needs Correction | AR-003 |
+
+## Supplemental Artifact Coherence Verdict
+
+| Artifact | Purpose And Scope | Linked | Complete | Consistent | Status / Approval | Required Action |
+| --- | --- | --- | --- | --- | --- | --- |
+| `investigation-notes.md` (W/P probes) | Pass | Pass | Pass | Fail: "Design consequences" after W-17 still say "AutoByteus must run in a container", superseded by DEC-014 without a note | Pass | AR-010 |
+| `requirements-doc.md` Part B | Pass | Pass | Pass | Fail: REQ-B2 "imported from a pinned … Ubuntu WSL image"; UC-B5 "Edit folders" (removed by B.12); the Recommendation section and DEC-011 describe the container shape; UC-B8 "older than 10 22H2" against REQ-B9; meta "SR-004" | Pass | AR-010 |
+| Product design `windows-first-run-792` + B.12 corrections | Pass | Pass | Pass | Pass (corrections recorded, go to Product as a result correction) | Pass | — |
+| `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | — |
+
+## Task Design Health Assessment Verdict
+
+| Assessment Area | Result | Evidence | Required Action |
+| --- | --- | --- | --- |
+| Assessment present | Pass | B.3, B.4 | — |
+| Root cause explicit | Pass | new capability; shape B chosen (DEC-014) | — |
+| Refactor decision explicit | Fail | The design keeps the `embedded-local` binding and the embedded-node env unchanged. It does not decide how the "same computer" meaning of the embedded window splits from the "own node" meaning, which no longer coincide (AR-001). | AR-001 |
+| Supported by design sections | Fail | as above | AR-001 |
+
+## Data Contract Verdict
+
+| Record / Message | Meaning / Writer / Reader | Identity / Lifecycle | Walked, Example | Checked Against Real Dependencies | Layers Follow | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-W1 archive description | Pass | Fail: the description asset's own name and URL are not stated | Pass | Fail: GitHub caps each release asset below 2 GiB, and the design's own example is `bytes: 2456789012` (AR-006). The archive's content is not specified as a non-container Linux (AR-007). | Pass | Fail |
+| C-W2 Windows shared folders | Pass | Pass | Pass | Pass (W-07/W-08) | Fail: write order against core's list (AR-009) | Pass for the record; the order is AR-009 |
+| C-W3 path mapping | Pass | Pass | Pass | Pass (`canBeWritable` allows `/mnt/*`) | Pass | Pass |
+| C-W4 setup place | Pass | Pass | Pass | Pass (P-18) | Pass | Pass |
+| Desktop ↔ renderer messages (setup steps and progress, UC-B8 reasons, drive choice, later opening and update, the Your AutoByteus row, the shared-folder IPC answers and refusals, Restart) | Fail: none written except the name `windowsSharedFolders.add` | Fail | Fail | N/A | Fail | Fail (AR-005) |
+| Node launch environment through `WSLENV` | Fail: lists five names. It does not cover the desktop's runtime overrides (browser bridge URL and token, `electronApplication.ts:420`), and it drops the image's ENV (AR-007). | — | — | Fail (AR-001, AR-007) | — | Fail |
+
+## Persisted-Data Transition Verdict
+
+| Area | Decision | Evidence | Proportionate | Migration Safety | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mac/Linux | Not Affected | Pass | Pass | N/A | Pass | — |
+| Windows native `~/.autobyteus/server-data` | Not Affected (DEC-013) | Fail: the desktop's "Reset server data" (`electronApplication.ts:321-324` → `resetAppDataDir`) still targets this folder on Windows | Pass | N/A | Fail | The decision is right; AR-001 must keep it true |
+| C-W2 | new, no migration | Pass | Pass | N/A | Pass | — |
+| The Linux's `/home/autobyteus/data`, server-packages | node-owned | Pass | Pass | N/A | Pass | the starter's own rules apply (AR-004) |
+
+## Spine Inventory Verdict
+
+| Spine ID | Readable | Narrative | Facade / Owner | Naming | One Owner Per Node | Off-Spine | Attached | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DS-B1 | Pass | Fail: no engine install (AR-002) | Pass | Pass | Fail: its last steps repeat DS-B2's `mountAll` + start, and `WindowsSetup` drives the server manager (AR-008) | Pass | N/A | Fail |
+| DS-B2 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-B3 | Fail | Fail: C-W2 written before core's add, but a failed core step "leaves C-W2 unchanged"; no rule for a failed unmount | Fail: "the renderer" (no named owner) drives the sequence | Pass | Fail | Pass | N/A | Fail (AR-009) |
+| DS-B4 | Pass | Fail: the update is refused here (AR-004) | Pass | Pass | Pass | Pass | N/A | Fail |
+| DS-B5 | Pass | Fail: "the held process ends, the node stops" has no mechanism (AR-003) | Pass | Pass | Pass | Pass | N/A | Fail |
+| DS-B6 | Pass | Unclear (AR-007) | Pass | Pass | Pass | Pass | N/A | Unclear |
+| DS-B7 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-B8 | Pass | Pass | Pass | Pass | Pass | Pass | Pass (DS-B1) | Pass |
+| DS-B9 | Pass | Fail: "exit → stopped (the Linux idles out 15 s later)" describes the node killed with the Linux; no graceful stop | Pass | Pass | Pass | Pass | Pass (DS-B2, DS-B5) | Fail (AR-003) |
+| (missing) the stop at app quit and Restart | — | — | — | — | — | — | — | Fail (AR-003) |
+
+## Boundary Encapsulation Verdict
+
+| Boundary / Owner | Entry Point | Internals Internal | Bypass Controlled | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `WslHost` (all `wsl.exe` calls) | Pass | Pass | Pass | Pass | — |
+| `WindowsSharedFolders` (only writer of C-W2; IPC only) | Pass | Pass | Pass | Pass | — |
+| core `SharedFolders` (REST) | Pass | Pass | Pass | Pass | Only the embedded window shows the panel (`ComputerEnginePanels.vue` l.5), so no other window changes the list in the product |
+
+## Existing Capability / Subsystem Reuse Verdict
+
+| Need | Checked | Decision | New Piece Justified | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Node start, health, restart | Pass | Pass: `WindowsServerManager` extends `BaseServerManager` | Pass | Pass | — |
+| Node update | Pass | Pass: `nodeUpdateClient` over C1 | N/A | Pass | the starter's preconditions are AR-004 |
+| Graceful stop | Fail | Fail: the existing Windows stop is the Node IPC channel, which cannot cross `wsl.exe`; the starter's own SIGTERM stop (`starter.mjs:60, 96-104`) is the existing owner to reach | — | Fail | AR-003 |
+| Reading node files in a window that does not share the node's disk | Fail | Fail: the `node-file` route already serves every non-embedded window (`fileExplorerContentActions.ts:36-49`) | — | Fail | AR-001 |
+
+## Ownership Overlap Verdict
+
+| Item | Owners | Design's Verdict | Holds | Problem |
+| --- | --- | --- | --- | --- |
+| "a folder is shared, with access": C-W2 versus core's list | `WindowsSharedFolders`, core `SharedFolders` | Separate | Pass. C-W2 is what the Linux and the node's agents may see; core's list is what computers get. A change to computers' access touches core only, and a change to the Windows refusals touches the desktop only. | The two must move in one order (AR-009) |
+| Refusal lists | desktop (Windows paths), core (POSIX) | Separate | Pass | — |
+| The Linux start sequence (`mountAll` → start) | `WindowsSetup` (DS-B1) and the start path (DS-B2) | not checked | Fail | The same sequence is written twice. It is also the cause of AR-008's cycle. |
+| "this window is the node's own" and "the node shares this computer's files and loopback" | one flag, `isEmbeddedWindow` / `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE` | not checked | Fail | One word with two meanings that diverge on Windows (AR-001) |
+
+## Dependency Graph Verdict
+
+Module graph: I did not run the checker, because the new folder does not exist yet. I applied its own rule. It projects each file to its folder at depths 1–3 under the root `autobyteus-web` (`scripts/module-cycles/dependency-graph.mjs` `folderOf`; `source-index.mjs` l.28-29), and `pnpm check:module-cycles` fails on any new reciprocal pair. I applied that rule to the edges in B.10:
+- `electron/server/windowsServerManager.ts → electron/server/wsl/wslHost.ts`
+- `electron/server/wsl/windowsSetup.ts → electron/server/windowsServerManager.ts`
+
+These two edges make a new reciprocal pair, `electron/server ↔ electron/server/wsl`, at depth 3.
+
+The planned graph is explicit: `Fail`. Edges are missing:
+- the composition (`electronApplication.ts`) to `WindowsSetup` and the IPC registration;
+- `preload.ts` to the new channels;
+- the renderer stores and components;
+- `WindowsServerManager → nodeUpdateClient` (DS-B4).
+
+| Common Dependency Break | Added | Evidence | Ownership Cause And Move | Verdict |
+| --- | --- | --- | --- | --- |
+| A cycle between modules | Yes | `electron/server ↔ electron/server/wsl` | `WindowsSetup` drives the node start, which belongs to the start path. Make the composition drive `setup → mountAll → start`, so `WindowsSetup` ends at "set up" and imports no server manager (AR-008). | Fail |
+| An edge pointing back against a spine | Yes | `windowsSetup → windowsServerManager` | as above | Fail |
+| A lower module depending on a higher one | No | — | — | Pass |
+| A boundary bypass | No | — | — | Pass |
+| A hidden dependency | No | — | — | Pass |
+| An unused or missing edge | Yes | missing edges listed above | list them | Fail (AR-008) |
+
+Claims about imports: `N/A`.
+
+## Interface Boundary Verdict
+
+| Interface | Subject | Singular | Identity | Risk | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `WslHost` (`run as root`, `hold node`) | Pass | Pass | Pass | Low | Pass |
+| `windowsSharedFolders.add / access / remove` IPC | Pass | Pass | Fail: the answers and refusal shape are not written (AR-005) | Medium | Fail |
+| `windowsPaths.linuxPathOf / windowsPathOf` | Pass | Pass | Pass | Low | Pass |
+
+Empty indirection: `Pass`. No forwarding-only layer.
+
+## Subsystem / Capability-Area Allocation Verdict
+
+| Area | Allocation | Decision | Supports Spine Owners | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `W/electron/server/wsl/` | Fail | Pass | Fail | Fail | `WindowsSetup` is a first-start sequence, not a server-process mechanism. Its placement under `server/` is what makes the pair (AR-008). |
+| `S/docker/wsl/` (the archive layer) | Pass | Pass | Pass | Pass | — |
+
+## Reusable Owned Structures Verdict
+
+| Structure | Evaluated | Shared File | Ownership | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Windows refusal list against 808's credential names | Pass | Pass | Pass | Pass | Windows names, a separate subject |
+
+## Shared Structure Tightness Verdict
+
+| Structure | One Meaning | Redundant Removed | Overlap Controlled | Core/Variant | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-W1 | Pass | Pass | Pass | N/A | Pass | — |
+| C-W2 | Pass | Pass | Pass | N/A | Pass | — |
+
+Derived consumers: `Fail`. The consumers of `isEmbeddedWindow` and of `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE` are not listed (AR-001).
+
+Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001).
+
+## File Responsibility Mapping Verdict
+
+| File | Singular | Matches Owner | Re-tightened | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `wslHost.ts`, `wslArchive.ts`, `windowsSharedFolders.ts`, `windowsPaths.ts` | Pass | Pass | N/A | Pass | — |
+| `windowsSetup.ts` | Pass | Fail: it also starts the node | N/A | Fail | AR-008 |
+| `windowsServerManager.ts` | Pass | Pass | N/A | Pass | its stop is AR-003 |
+
+## Subsystem / Folder / File Placement Verdict
+
+| Path | Clear | Folder Matches | Risk | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `W/electron/server/wsl/windowsSetup.ts` | Pass | Fail | Medium | Fail | AR-008 |
+| others | Pass | Pass | Low | Pass | — |
+
+## Removal / Decommission Completeness Verdict
+
+| Item | Named | Replacement | Scope | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Native spawn and `taskkill` on Windows | Pass | Pass | Pass | Pass | — |
+| Windows `requestGracefulStop` over Node IPC | Fail | Fail | Fail | Fail | It becomes unreachable on Windows; its replacement is AR-003's stop |
+| Windows `resources/server` (SR-010) | Fail: the base start sequence, `AppDataService`, the dispatch branch and `npm-before.mjs` are missing; the workflow lines are wrong | Fail | Fail | Fail | AR-011 |
+
+## Legacy / Backward-Compatibility Verdict
+
+| Area | Retention | Clean Cut | Verdict | Notes |
+| --- | --- | --- | --- | --- |
+| Native-Windows node path | No | Pass | Pass | DEC-013 leaves its data untouched, with no import |
+
+## Change / Refactor Safety Verdict
+
+| Area | Sequence | Seams | Cleanup | Verdict |
+| --- | --- | --- | --- | --- |
+| Windows start path | Pass | Pass | Pass | Pass |
+| Release (archive) | Fail: one asset above GitHub's limit | Pass | Pass | Fail (AR-006) |
+
+## Example Adequacy Verdict
+
+| Topic | Needed | Present | Bad Shape | Verdict | Notes |
+| --- | --- | --- | --- | --- | --- |
+| C-W1, C-W2 | Yes | Pass | N/A | Pass | — |
+| Desktop ↔ renderer messages | Yes | Fail | N/A | Fail | AR-005 |
+
+## Design Walk Verdict
+
+`Fail`.
+- **UC-B1:** the walk passes "complete" without REQ-B1's engine install (AR-002).
+- **UC-B3:** the update meets `NO_PACKAGES_VOLUME` and a starter that cannot open `/run/autobyteus` (AR-004).
+- **UC-B4:** walked only for mounts. The embedded window's file, folder, drop, browser and reset flows are not walked (AR-001).
+- **REQ-B11 / AC-B12:** a Windows start runs `BaseServerManager.startAttempt`, which needs the removed bundle (AR-011). On Windows the devkit's default lookup finds nothing and gives the generic "No AutoByteus installation found", not the REQ-B11 text (AR-012).
+- **REQ-B6:** "when the app quits, Your AutoByteus and the computers stop as the Mac's engine stops" is not walked (AR-003).
+
+## Material Premise Validation
+
+### MP-1: the exported archive carries Docker's `/.dockerenv`
+
+- Related requirement: REQ-B1 and UC-B6 (computers come from the Linux engine in this node).
+- Initiating basis: Contract. C-W1 says "the archive is the image exported (`docker export`) plus the WSL layer".
+- Evidence:
+  - Docker creates `/.dockerenv` in every container's filesystem.
+  - A published docker-to-WSL conversion removes it after `wsl --import` of a `docker export` (`gist andyneff/a5a86c43…`).
+  - Core decides "in a container" from that file alone (`runs-in-container.ts` l.9-12: `fs.existsSync("/.dockerenv")`).
+  - With it, the `computer-engine` role is `container`-unavailable (`extension-availability.ts` l.14-15, 24, 32). The private network and the loopback hints also switch.
+- Forward path: release step → `docker export` → `wsl --import` (P-18) → the starter → the server reads `/.dockerenv` at startup → the Computer Engine card says "works for AutoByteus running directly on a computer, not in a container".
+- Reachability: `Reachable` if the file is in the export. It is not verified on P-17's tar (the founder's PC was not touched for this review).
+- Consequence and response: UC-B6 would fail entirely. The archive layer must state that it removes the file and check it (AR-007). That is cheap and needed in either case.
+
+### MP-2: one release asset of about 2.3 GB
+
+- Basis: Contract. GitHub's "About releases" says each release asset must be under 2 GiB (2,147,483,648 bytes). The design's example is `bytes: 2456789012`. W-13 measured the image at 2.31 GB compressed, and P-17's export at 5.50 GB uncompressed.
+- Reachability: `Reachable` at the first `build_only` release run.
+- Response: AR-006.
+
+### MP-3: the node cannot reach the desktop's browser bridge on `127.0.0.1`
+
+- Basis: Contract.
+  - The bridge listens on Windows' `127.0.0.1:<port>` and gives the node `AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL=http://127.0.0.1:<port>` (`browser-bridge-server.ts` l.63, 76).
+  - In WSL's default NAT networking, the Linux's `127.0.0.1` is its own. Only Windows → Linux `localhost` is forwarded (P-21: the reverse was not probed; Microsoft's WSL networking page says Linux reaches Windows apps by the host's IP).
+  - Mirrored networking would change this, but it is the user's global `.wslconfig`, which the design rules out (W-10).
+- Reachability: `Reachable`. Agents' browser tools in the embedded window are an existing feature.
+- Response: AR-001.
+
+## Unresolved Approved-Behavior Or Current-State Gaps
+
+| Item | Why It Matters | Required Action | Status |
+| --- | --- | --- | --- |
+| What the embedded window's file, folder, drop, browser and reset features do when the node is in WSL | These are existing behaviors on the user's only node. Some choices change what a Windows user sees, for example browser tools unavailable, or the folder picker limited to shared folders. | The design lists each one and decides it. A choice that changes visible behavior goes to the founder (AR-001). | Open |
+
+## Review Decision
+
+`Fail`.
+
+## Findings
+
+### AR-001 — High — category 1 (Use Cases): the embedded window's "same computer" flows break on Windows
+
+- Type: Design Impact. Visible choices within it need approval.
+- Protects: UC-B4 ("agents, runtimes and data are in Your AutoByteus"), REQ-B1 ("the window shows it"), DEC-013 (native data untouched).
+- Scope status: Within Approved Scope. A per-feature choice that changes visible behavior is a Requirement Gap for the founder.
+- Problem: the window stays bound to `embedded-local`, and the node keeps `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1`. Several features of that window assume the node runs on the same computer:
+  1. The Files panel and previews read every absolute path as a local file through the desktop (`fileExplorerContentActions.ts:48`, `useEventMonitorFilePreview.ts:117`). The node's paths (`/home/autobyteus/…`) do not exist on Windows.
+  2. The native folder picker gives Windows paths (`D:\proj`) for workspace roots, application roots and skill sources (`mobileFeatureGates.ts:67-75`, `ChatWorkspaceMenu.vue:248`, `ApplicationWorkspaceRootSelector.vue:112-114`, `SkillSourcesModal.vue:139`). The Linux node cannot open them.
+  3. Composer file drop and attach work by path (`useComposerFilePathDrop.ts:41`, `useContextAttachmentComposer.ts`).
+  4. The agents' browser bridge is on Windows' loopback (MP-3). DS-B2's `WSLENV` list also omits the runtime overrides (`electronApplication.ts:420`).
+  5. Reset server data (`electronApplication.ts:321-324`) deletes the Windows `~/.autobyteus/server-data`, the 1.5.8 data DEC-013 leaves untouched, and does not reset the node in Linux.
+- Required update:
+  - List these flows as passing-through use cases.
+  - Separate the fact "this window is its node's own" from "the node shares this computer's files and loopback", with one owner for the second fact. The desktop knows it per platform.
+  - Decide each consumer. Existing behaviors are available:
+    - the `node-file` route of non-embedded windows;
+    - upload instead of path for drops;
+    - a node-side folder choice, or the shared-folder mapping (C-W3);
+    - a reachable browser bridge, for example on the WSL host address, or a decision to leave it out;
+    - Reset aimed at the node's data, or hidden.
+  - Send the choices that change what the user sees to the founder.
+- Why proportionate: these flows break on the first day for every Windows user.
+- Recipient: Solution Designer.
+
+### AR-002 — High — category 11 (Design Walk): REQ-B1's engine install at first start has no step
+
+- Type: Design Impact. Protects REQ-B1 ("installed and turned on in that AutoByteus by the app at first start", DEC-004) and UC-B1 ("opens … with Your AutoByteus Running" on the Computer Engine card).
+- Problem: DS-B1 and DS-B8 end at "start → ready", and B.12's four steps have no install. The walk calls UC-B1 complete. Nothing decides:
+  - who installs and turns on the engine (the desktop through the node's extension API as owner?);
+  - when it happens;
+  - what the user sees when the catalog has no `linux-x64` build yet (800 unpublished) or the install fails.
+- Required update: either add the step with its owner, call, place on UIS-W1 and outcomes, or obtain the founder's approval to change REQ-B1 so that the user installs the engine from the card.
+- Recipient: Solution Designer.
+
+### AR-003 — High — category 3 (Spines): no stop path through the held `wsl.exe`
+
+- Type: Design Impact. Protects REQ-B6 and AC-B6 ("the computers stop when the app quits"; 808 UC-017, kept computers come back stopped), and UC-B3 and UC-B5 (Restart).
+- Problem: today's Windows graceful stop is the Node IPC channel (`windowsServerManager.ts` `requestGracefulStop` → `ManagedBackendShutdownClient`, `stdio 'ipc'`). There is no such channel through `wsl.exe`, and Windows signals do not reach the Linux process. B.11 replaces only `forceStop`. DS-B9 says "exit → stopped (the Linux idles out 15 s later)", which is the node and its QEMU virtual machines killed when WSL stops the instance (P-23). Two things follow:
+  - no graceful server or engine stop;
+  - a reopen inside that window meets the old node on the port and data folder (P-24). The design says "the app … knows when it already runs" but gives no rule.
+- Required update: a stop spine with its owner (`WindowsServerManager`):
+  - what it sends, for example a `wsl.exe -u autobyteus` call that signals the starter, whose SIGTERM path stops the server and ends with 0 (`starter.mjs:60, 96-104`);
+  - how it confirms the stop (the held process exits with 0);
+  - its time limit and force step (`wsl --terminate AutoByteus`);
+  - the start's rule when a previous node still runs.
+
+  Restart (DS-B5) uses the same stop. List the IPC stop as removed on Windows.
+- Recipient: Solution Designer.
+
+### AR-004 — High — category 11 (Design Walk): the starter in this Linux refuses every update and cannot open its socket
+
+- Type: Design Impact. Protects UC-B3, REQ-B4 ("follows the app's release", data kept) and AC-B5.
+- Problem: DS-B4 relies on "the existing path", but run as the ordinary user in this Linux, the starter fails two ways:
+  - It refuses updates with `NO_PACKAGES_VOLUME` unless `/home/autobyteus/server-packages` is its own mount (`update-service.mjs:31-38`, `system-facts.mjs:29-36`, `starter-paths.mjs:11`). In the WSL Linux, that folder is a plain directory, created by root in the image (`Dockerfile.monorepo`, `RUN mkdir -p … /home/autobyteus/server-packages`).
+  - It serves C2 on `/run/autobyteus/starter.sock` (`starter-paths.mjs:13`, `starter-socket.mjs:68`). The ordinary user cannot create that folder, and `/run` is fresh at each Linux start.
+- Required update: the archive's WSL layer and a root step at each Linux start (beside `mountAll`, through `WslHost.asRoot`) provide what the starter requires, without changing C1–C4:
+  - packages folder as its own mount (for example a bind mount of itself);
+  - `/run/autobyteus` owned by `autobyteus`;
+  - the ownership of `/home/autobyteus/*`.
+
+  Prove it with one real update in the prototype.
+- Recipient: Solution Designer.
+
+### AR-005 — Medium — category 2 (Data Contract): the desktop ↔ renderer messages are not written
+
+- Type: Design Impact. Protects UC-B1, UC-B3, UC-B5, UC-B8 and REQ-B8.
+- Problem: the setup runs in the desktop, but the screens are in the renderer, and no message between them is written:
+  - steps and progress (`{done} of 2.3 GB`);
+  - drive choices with free space;
+  - UC-B8 reasons, Try again and Check again;
+  - the later-opening and "Updating AutoByteus to {v}…" states;
+  - the Your AutoByteus row's version, drive and disk used, and how `ComputersManager.vue` knows the node is "the Windows app's own";
+  - Restart;
+  - the shared-folder IPC answers and refusals.
+
+  The Change Scope also lacks `preload.ts`, `electronApplication.ts` and the first-start and loading components.
+- Required update: write each message with its fields, writer, reader and an example, and list those files.
+- Recipient: Solution Designer.
+
+### AR-006 — Medium — category 2: C-W1 is one asset above GitHub's per-asset limit
+
+- Type: Design Impact. Protects UC-B1 and AC-B1 (the release's archive is downloadable).
+- Problem: MP-2. The description asset's name and URL are also not stated.
+- Required update:
+  - Decide the archive's form: parts below 2 GiB, each with `sha256` and `bytes` in C-W1, or a compression that `wsl --import` accepts, measured below the limit.
+  - Name the description asset and the URL the app builds.
+  - Measure it in the `build_only` run.
+- Recipient: Solution Designer.
+
+### AR-007 — Medium — category 2: the archive's Linux is not specified as a non-container node
+
+- Type: Design Impact. Protects UC-B6 and REQ-B1.
+- Problem: MP-1 (`/.dockerenv` turns the engine role off). Also, `docker export` drops the image's `ENV`, for example `NODE_ENV=production`, `BROWSER` and `HOME=/root` (`Dockerfile.monorepo` ENV block). `autobyteus-wsl-start` names only `.env`.
+- Required update: C-W1's WSL layer lists what it removes (`/.dockerenv`) and the environment the start script sets or deliberately drops. Add an archive check that `runsInContainer()` is false and the engine is offered on `linux-x64`.
+- Recipient: Solution Designer.
+
+### AR-008 — Medium — category 6 (Dependency Graph): a new reciprocal folder pair, and missing edges
+
+- Type: Design Impact. Protects the repository's strict `pnpm check:module-cycles` gate.
+- Problem: as in the Dependency Graph Verdict. `WindowsSetup` drives `WindowsServerManager`, so DS-B1 repeats DS-B2's start. The planned graph also lacks the composition, preload, renderer and `nodeUpdateClient` edges.
+- Required update:
+  - The composition (`electronApplication.ts`) drives `WindowsSetup.run` (ends at "set up") and then DS-B2's `mountAll → start`.
+  - Place `windowsSetup.ts` outside `electron/server/`, or keep every `wsl/` file free of imports into `electron/server`.
+  - List all edges.
+- Recipient: Solution Designer.
+
+### AR-009 — Medium — category 3 (Spines): DS-B3 has no single driver and an inconsistent order
+
+- Type: Design Impact. Protects UC-B4, UC-B5, REQ-B3, REQ-B7 and AC-B8.
+- Problem:
+  - "The renderer" drives a sequence across desktop IPC and node REST without a named owner.
+  - The steps write C-W2 before core's add, yet a failed core step "leaves C-W2 unchanged".
+  - Nothing says what happens when an unmount fails after core's Remove. For example, with 808's "Later", a running computer's virtual machine still shares the folder. The node's agents see every mounted folder (the mount set is their wall), so a mount left behind keeps a removed folder visible to them.
+- Required update:
+  - Name one owner (a store) and one order, for example mount → core → C-W2 last, or an explicit rollback.
+  - Give each failure its outcome, including a busy unmount.
+  - `WslHost.asRoot` passes paths as arguments, never inside a shell string, because the paths are user-chosen.
+- Recipient: Solution Designer.
+
+### AR-010 — Low — category 1: stale or inconsistent text
+
+- REQ-B2 still says the Linux is "imported from a pinned, checksum-checked Ubuntu WSL image".
+- UC-B5 lists "Edit folders", which B.12 removes.
+- The Recommendation section and DEC-011 describe the container shape.
+- UC-B8 says "older than 10 22H2".
+- The requirements meta says "SR-004".
+- The investigation notes' "Design consequences" after W-17 say AutoByteus runs in a container, with no note that DEC-014 superseded it.
+- The design's head says "SR-003", with no SR-009 line for Part B.
+- B.5 lists `serverManagerFactory.ts` as Modify with "no change in shape", and names "`electron/main.ts` area" for the start sequence, which is `application/electronApplication.ts`.
+- SR-010: the DEC-015 row of `requirements-doc.md` sits after the "Prerequisite (SR-008)" paragraph, outside the decisions table, so it does not render as a row.
+- Fix in passing.
+
+### AR-011 — Medium — category 10 (Removal): the bundle's removal plan misses readers and cites wrong lines (SR-010)
+
+- Type: Design Impact. Protects REQ-B11, AC-B12, UC-B9 (Linux ARM64's release checks) and DEC-013 (native data untouched).
+- Problem: see the SR-010 Delta table.
+  - `getServerRoot` is called by the base start sequence, which also prepares and validates the bundle and the Windows data folder on every start.
+  - The dispatch's `win32` branch and `npm-before.mjs` are left behind.
+  - The cited workflow lines belong to the Linux ARM64 job.
+  - "The implementation lists every reader" defers a list the design's removal plan must hold (Principle 17).
+- Required update:
+  - Decide where bundle preparation lives: move `getServerRoot`, the first-run initialization and the environment validation out of `BaseServerManager`'s shared start into the native-node managers (Mac and Linux), or into an owner those managers use. State what `WindowsServerManager`'s start does instead (DS-B2).
+  - State that the Windows app creates no `~/.autobyteus/server-data`.
+  - Remove the dispatch's `win32` branch, or make it refuse plainly, and remove `npm-before.mjs` with its spec.
+  - Correct the workflow citation.
+  - Keep this list in B.11 as the reader inventory the reviews check.
+- Recipient: Solution Designer.
+
+### AR-012 — Medium — category 11 (Design Walk): where the devkit's Windows refusal appears is not decided (SR-010)
+
+- Type: Design Impact. Protects REQ-B11 ("says so plainly and names what to use instead") and AC-B12 ("run on Windows against it, refuses with the REQ-B11 text").
+- Problem: B.11 has two rules that do not give that result.
+  - "`standardAutoByteusInstallLocations` returns none for `win32`" sends the default lookup to the generic "No AutoByteus installation found" (`autobyteus-installation.ts` l.205).
+  - "An installation without `resources/server` refuses: … on Windows, AutoByteus runs in its own Linux" would also give that Windows text for a broken Mac or Linux installation (today l.69-73).
+  - What happens to `--autobyteus <a built autobyteus-server-ts folder>` on Windows (`serverFolder`, l.79-86) is not stated. REQ-B11 refuses only the installed app.
+- Required update: one rule with its owner. For example: on `win32`, the default lookup and an installed Windows app both refuse with the REQ-B11 text; another platform keeps today's messages; a server folder on Windows works as today or refuses, chosen explicitly.
+- Recipient: Solution Designer.
+
+## Review Scorecard
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 7 | AR-001 (High), AR-010 (Low) |
+| 2 | Data Contract And Persisted Data | 8 | AR-005, AR-006, AR-007 (Medium) |
+| 3 | Data-Flow Spines | 7 | AR-003 (High), AR-009 (Medium) |
+| 4 | Boundary Encapsulation | 10 | — |
+| 5 | Ownership Overlap And Reuse | 10 | — (the overlaps found are carried by AR-001 and AR-008) |
+| 6 | Dependency Graph | 8 | AR-008 (Medium) |
+| 7 | Interface Boundaries | 10 | — (the IPC shapes are AR-005) |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — (placement is AR-008) |
+| 10 | Removal And Legacy | 8 | AR-011 (Medium) |
+| 11 | Design Walk | 7 | AR-002 (High), AR-004 (High), AR-012 (Medium) |
+
+Overall: 8.6 / 10. Below the bar in categories 1, 2, 3, 6, 10 and 11.
+
+## Classification
+
+`Design Impact`. AR-001 includes per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
+
+## Recommended Recipient
+
+Solution Designer.
+
+## Residual Risks
+
+- B.14's open item, the drvfs mount namespace without systemd, has a decided fallback (`nsenter -t 1 -m`) and a check. Acceptable.
+- AC-B2 (WSL off) needs an evidence decision. That is recorded in the design.
+- Lima's 9p over drvfs performance is FU-792-03.
+- UC-B6 is validated only with 800's `linux-x64` build.
+- Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
+
+## Latest Authoritative Result
+
+- Review Decision: `Fail` (ARCH-REV-001, SR-009 and SR-010 at `ea9993eb98`)
+- Material-Premise Gate: `Pass` (MP-1 Reachable if the file is present, and its response is required in either case; MP-2 and MP-3 Reachable)
+- Score: overall 8.6 / 10.
+  - 1 = 7 (AR-001, AR-010)
+  - 2 = 8 (AR-005, AR-006, AR-007)
+  - 3 = 7 (AR-003, AR-009)
+  - 6 = 8 (AR-008)
+  - 10 = 8 (AR-011)
+  - 11 = 7 (AR-002, AR-004, AR-012)
+- Notes: The core of shape B is sound: the node runs as an ordinary user, the mounts come from the desktop's own record, and computers come from the Linux engine. The gaps are where the desktop still assumes a node on the same computer, the node's stop and update in this Linux, the release asset, the messages to the screens, and SR-010's reader inventory and devkit rule.
