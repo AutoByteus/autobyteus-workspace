@@ -8,6 +8,7 @@
 | IR-002 | Solution Designer, SR-002 after DR-001 | Linux SR-014 A1 | Design Impact resolved, Small / Low | SR-002, prior API-REV-001 / DR-001 | Ready for direct API/E2E |
 | IR-003 | Solution Designer, Part A2 SR-003 | Ubuntu 26.04 NIC wait, no formal ID | Initial Part A2, Small / Low | SR-003, prior API-REV-002 / DR-002 | Ready for direct API/E2E |
 | IR-004 | Architecture Reviewer, Part B round 1; Solution Designer SR-014 | IR4-F1…F4 | Design Impact, Large / High | SR-013/014, ARCH-REV-004 | Blocked for design correction |
+| IR-005 | Architecture Reviewer, Part B round 2; Solution Designer clarifications | IR4-F1…F4; AR-018 | Design Impact resolved, Large / High | ARCH-REV-006, SR-016…019 | Ready for independent code review |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -35,3 +36,10 @@
 - Trigger: Architecture Reviewer ARCH-REV-004 Pass / SR-013 ec40df59a9, AR-018 fix in passing; Solution Designer SR-014 fd2d8482e5 UI corrections. No prior Part B implementation; CRR, API-REV and DR N/A for B. Part A2 IR-003 delivered (API-REV-003 / DR-003, c279b6aa56).
 - **Design Impact**, Large / High. IR4-F1 launch credential inheritance, F2 irreversible folder removal/downgrade before the Windows record and restart behavior, F3 no default With AutoByteus release image, F4 same-PC access-code Docker nodes misclassified under NAT. UC-B1/B3/B4/B5/B6/B11/B12. Decisions and source references in implementation-handoff.md.
 - Delta: only ticket evidence and implementation records. IMP-15 reproduced the four design mismatches against source with isolated synthetic inputs. IMP-16 ticket checks. No application edits or real-PC or rendered validation. Return to Solution Designer before dependent implementation.
+
+## IR-005 — App-owned Windows Linux, desktop and file boundary (Part B)
+
+- Trigger: ARCH-REV-006 Pass (design-review-report / architecture-review-revision-record, SR-016); Solution Designer SR-017…019 and B.9 clarification b84985bd9a. Prior IR-004 Design Impact → Ready for Code Review. Large / High confirmed. CRR, API-REV, DR: N/A for B.
+- UC-B1…12 / REQ-B1…14. Implemented the Windows node and archive rather than bundling a native server. IR4-F1: held stdin → starter-only intake → per-server credential; F2: grant narrows first, widens last; detach/reconcile at startup; F3: release from the running package; F4: host addresses for Docker recognition. AR-018 limits probe bypass to embedded. SR-019: compare VM uptime with config mtime; embedded firewall port and Docker-specific text. Test identity belongs to launch-profile, setup/server orchestration to application. Both message inputs delegate Windows file drops to Context Files.
+- Locations: autobyteus-web Electron, build, renderer and shared types; autobyteus-server-ts docker/starter, docker/wsl, desktop-streams, node-desktop and remote-access; release-desktop workflow, release script and devkit. Source through 58b215dd36 including base 0c5c22e231; evidence through e490067c62. See implementation-handoff.md for the commit sequence, behavior matrix and IMP-17 onward, including corrected interim diagnostics and the IMP-56 cycle finding closed by IMP-60.
+- Focused scripted, unit, type, packaging-input, Unix/TCP integration, rendered and repository checks only. Actual archive, installed Windows behavior, PC isolation, live networking, credentials, full-platform suites, build_only and beta are not signed off. UC-B6 requires 800. No change to Parts A/A2.
