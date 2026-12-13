@@ -6,10 +6,11 @@ import { PassThrough } from 'node:stream'
 import { expect, it, vi } from 'vitest'
 import { WindowsServerManager } from '../windowsServerManager'
 import { ServerStatusManager } from '../serverStatusManager'
+import { startDesktopPrivateNetwork } from '../../privateNetwork/desktopPrivateNetwork'
 
 vi.mock('electron', () => {
-  const browser = { closeAllConnections: async () => {} }
-  return { session: { defaultSession: browser, fromPartition: () => browser } }
+  const browser = { closeAllConnections: async () => {}, setProxy: async () => {} }
+  return { app: { on: vi.fn() }, net: {}, session: { defaultSession: browser, fromPartition: () => browser } }
 })
 vi.mock('../../logger', () => {
   const logger = { child: () => logger, info: vi.fn(), warn: vi.fn(), error: vi.fn() }
@@ -23,12 +24,22 @@ it.each([false, true])('uses one keep-alive connection for health and C1, drains
   let started = false
   let closedBeforeStop = false
   const authenticated: boolean[] = []
+  const globalFetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected global fetch'))
+  let network: ReturnType<typeof startDesktopPrivateNetwork> | undefined
   let posted = ''
   const server = createServer((req, res) => {
     const route = req.url!.split('?')[0]
     requests.push(route + ' ' + req.headers.connection)
     if (route === '/rest/node-update') authenticated.push(Boolean(req.headers.authorization))
     res.setHeader('content-type', 'application/json')
+    if (route === '/graphql' || route === '/rest/private-network/relay') {
+      if (!req.headers.authorization) return res.writeHead(401).end()
+      req.resume()
+      res.end(JSON.stringify(route === '/graphql'
+        ? { data: { privateNetwork: { state: 'joined', machines: [{ ip: '100.88.80.80' }] } } }
+        : { port: 41000, credential: 'test-only' }))
+      return
+    }
     if (req.method === 'POST') {
       req.on('data', chunk => { posted += chunk })
       req.on('end', () => {
@@ -59,7 +70,7 @@ it.each([false, true])('uses one keep-alive connection for health and C1, drains
     asRoot: async () => {
       await vi.waitFor(() => expect(clients.size).toBe(0), { timeout: 1000 })
       closedBeforeStop = true
-      await bridge.checkServerHealth() // Another request arrives while --stop runs.
+      await network!.proxy.refresh() // Another poll arrives while --stop runs.
       child.exitCode = 0
       child.emit('exit', 0)
       return ''
@@ -81,17 +92,30 @@ it.each([false, true])('uses one keep-alive connection for health and C1, drains
     }
     // The failure is delivered on the ready transition, before the next status snapshot.
     await bridge.checkServerHealth()
+    network = startDesktopPrivateNetwork({
+      embedded: () => ({
+        baseUrl: manager.getServerBaseUrl(), credential: manager.getLaunchOwnerCredential(),
+        fetch: manager.fetchEmbedded,
+      }),
+      onNodeRestarted: () => {},
+    })
+    await network.proxy.settled()
+    expect(globalFetch.mock.calls.length).toBe(0)
     expect(requests).toEqual([
       '/rest/health keep-alive', '/rest/health keep-alive', '/rest/node-update keep-alive',
       ...(refused ? ['/rest/node-update keep-alive'] : []), '/rest/health keep-alive',
+      '/graphql keep-alive', '/rest/private-network/relay keep-alive',
     ])
     expect(clients.size).toBe(1)
     await manager.stopServer()
     expect(closedBeforeStop).toBe(true)
-    expect(requests).toHaveLength(refused ? 6 : 5)
+    expect(requests).toHaveLength(refused ? 9 : 8)
+    expect(requests.slice(-2)).toEqual(['/graphql keep-alive', '/rest/private-network/relay keep-alive'])
     expect(host.terminate).not.toHaveBeenCalled()
     await vi.waitFor(() => expect(clients.size).toBe(0), { timeout: 1000 })
   } finally {
+    globalFetch.mockRestore()
+    await network?.proxy.stop()
     server.closeAllConnections()
     await new Promise<void>(resolve => server.close(() => resolve()))
   }

@@ -500,7 +500,11 @@ export class ElectronApplication {
   private startPrivateNetwork(): NodeRequestFetch {
     const { proxy, nodeRequestFetch } = startDesktopPrivateNetwork({
       log: (message) => logger.info(message),
-      embedded: () => ({ baseUrl: this.activeEmbeddedBaseUrl, credential: this.serverManager.getLaunchOwnerCredential() }),
+      embedded: () => ({
+        baseUrl: this.activeEmbeddedBaseUrl,
+        credential: this.serverManager.getLaunchOwnerCredential(),
+        fetch: this.windows ? (this.serverManager as WindowsServerManager).fetchEmbedded : undefined,
+      }),
       onNodeRestarted: (listener) => { this.serverManager.on('launch-credential-changed', listener) },
     })
     this.privateNetworkProxy = proxy

@@ -9,7 +9,7 @@ import { session } from 'electron'
 import type { WindowsNodeInfo, WslRestartResult } from '../../shared/windows'
 import { logger } from '../logger'
 import { createNodeUpdateClient, type NodeUpdateClient } from '../nodeAutoUpdate/nodeUpdateClient'
-import { NODE_REQUEST_PARTITION } from '../privateNetwork/nodeRequestFetch'
+import { NODE_REQUEST_PARTITION, type NodeRequestFetch } from '../privateNetwork/nodeRequestFetch'
 import type { WslHost } from '../windows/wslHost'
 import type { WindowsSharedFolders } from '../windows/windowsSharedFolders'
 import { BaseServerManager } from './baseServerManager'
@@ -50,16 +50,18 @@ export class WindowsServerManager extends BaseServerManager {
     this.nodeAgent = agent
     this.updates = updates ?? createNodeUpdateClient({
       credentialFor: () => this.getLaunchOwnerCredential(),
-      // The global fetch pool is not ours to drain. Keep local C1 on the
-      // same agent as health requests and return refusal statuses intact.
-      fetch: async (url, init) => {
-        const { status, data } = await axios.request({
-          url, method: init?.method, headers: init?.headers, signal: init?.signal, data: init?.body,
-          httpAgent: agent, proxy: false, maxRedirects: 0, validateStatus: () => true,
-        })
-        return { status, json: async () => data }
-      },
+      fetch: this.fetchEmbedded,
     })
+  }
+
+  /** Only this app's node. C1 and relay discovery share health's HTTP pool,
+   * never the global pool. Do not follow redirects with the owner header. */
+  readonly fetchEmbedded: NodeRequestFetch = async (url, init) => {
+    const { status, data } = await axios.request({
+      url, method: init?.method, headers: init?.headers, signal: init?.signal, data: init?.body,
+      httpAgent: this.nodeAgent, proxy: false, maxRedirects: 0, validateStatus: () => true,
+    })
+    return { status, ok: status >= 200 && status < 300, json: async () => data }
   }
 
   async info(): Promise<WindowsNodeInfo> {

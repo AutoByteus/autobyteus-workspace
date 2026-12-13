@@ -26,31 +26,22 @@ describe('HealthChecker', () => {
   })
 
   describe('check', () => {
-    it('sends a Windows health check through the supplied keep-alive agent', async () => {
-      const agent = new Agent({ keepAlive: true })
-      mockedAxios.get.mockResolvedValue({ status: 200, data: { status: 'ok' } })
-      try {
-        expect((await new HealthChecker(testBaseUrl, agent).check()).status).toBe('ok')
-        expect(mockedAxios.get).toHaveBeenCalledWith(
-          `${testBaseUrl}/rest/health`, expect.objectContaining({ httpAgent: agent, timeout: 2000 }),
-        )
-      } finally { agent.destroy() }
-    })
-
-    it('should return ok when server responds with 200 and status ok', async () => {
+    it.each([false, true])('returns ok for a healthy server (Windows agent: %s)', async windows => {
+      const agent = windows ? new Agent({ keepAlive: true }) : undefined
       mockedAxios.get.mockResolvedValue({
         status: 200,
         data: { status: 'ok', uptime: 123 }
       })
 
-      const result = await healthChecker.check()
-
-      expect(result.status).toBe('ok')
-      expect(result.data).toEqual({ status: 'ok', uptime: 123 })
-      expect(mockedAxios.get).toHaveBeenCalledWith(
-        `${testBaseUrl}/rest/health`,
-        { timeout: 2000 }
-      )
+      try {
+        const result = await new HealthChecker(testBaseUrl, agent).check()
+        expect(result.status).toBe('ok')
+        expect(result.data).toEqual({ status: 'ok', uptime: 123 })
+        expect(mockedAxios.get).toHaveBeenCalledWith(
+          `${testBaseUrl}/rest/health`,
+          agent ? expect.objectContaining({ httpAgent: agent, timeout: 2000 }) : { timeout: 2000 },
+        )
+      } finally { agent?.destroy() }
     })
 
     it('should return error when server responds with non-200 status', async () => {
