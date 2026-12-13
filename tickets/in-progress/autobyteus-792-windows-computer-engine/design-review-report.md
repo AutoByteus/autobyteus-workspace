@@ -1,6 +1,6 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `2500a020fe`, SR-011; round 1 was at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
 
 ## Review Round Meta
 
@@ -11,11 +11,11 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Supplemental Task Artifacts Reviewed: `handoff-design-round-1.md`, `follow-ups.md` (FU-792-01…03), `product-design-brief.md`
 - Relevant Solution Revision IDs: SR-010 (DEC-015: no server bundle in the Windows app; REQ-B11, AC-B12); SR-009 (Part B design, round 1); SR-008 (shape B, Windows 11 only)
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (same folder)
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
 - Trigger: Architecture Design Complete, SR-009, Large / High. SR-010 (`ea9993eb98`) arrived during the review and is reviewed cumulatively in this round.
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: ARCH-REV-001
+- Prior Review Round Reviewed: ARCH-REV-001 (Fail, 8.6)
+- Latest Authoritative Round: ARCH-REV-002. The round-1 sections below the round-2 section are kept as written. Where they say `Fail` for AR-001…AR-012, read "resolved in SR-011" (see the round-2 table).
 - Current-State Evidence Basis: I opened the code at the cited lines.
   - Desktop: `W/electron/server/windowsServerManager.ts`, `baseServerManager.ts`, `managedBackendShutdownClient.ts`, `serverRuntimeEnv.ts` l.90-117, `W/electron/browser/browser-bridge-server.ts` l.20-79, `W/electron/application/electronApplication.ts` l.82, 315-330, 420.
   - Web: `W/stores/fileExplorerContentActions.ts` l.36-49, `W/composables/useNativeFolderDialog.ts`, `W/utils/mobileFeatureGates.ts` l.67-75, `W/components/chat/ChatWorkspaceMenu.vue` l.247-251, `W/composables/agentInput/useComposerFilePathDrop.ts` l.41, `W/composables/useEventMonitorFilePreview.ts` l.117, `W/components/settings/sharedFolders/ComputerEnginePanels.vue` l.1-13.
@@ -40,6 +40,66 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 2: SR-011 Resolution Review (ARCH-REV-002)
+
+- Trigger: SR-011 @ `2500a020fe`, re-review requested after ARCH-REV-001. It adds:
+  - DEC-016 (a beta release from this ticket);
+  - DEC-017 (the window's same-computer features, decided by the Solution Designer within the founder's direction and UI delegation, with the founder informed);
+  - DEC-018 (the founder: Your AutoByteus works like a Docker node, with its own desktop, and agents browse in computers);
+  - UC-B10, UC-B11, REQ-B12, REQ-B13, AC-B13 and AC-B14.
+- The base is unchanged (`origin/personal` is 0 commits ahead), so round 1's code reading and checker rule carry over.
+- Evidence checked:
+  - the investigation notes' round 3 (P-25…P-29);
+  - code opened at the cited lines:
+    - `node-desktop-availability.ts`, and `desktop-stream.ts` l.5 and 78;
+    - the `DesktopTarget` readers: only `DesktopStream` reads `host` and `port`; `computer-manager.ts:286`, `application-computer-service.ts:8` and `api/websocket/node-desktop.ts:40` only pass the target on;
+    - `W/types/extensions.ts:26` (`notAvailableReason`);
+    - `electronApplication.ts:302, 365` (`get-window-context`, `open-folder`);
+    - every caller of `showFolderDialog` and `pickFolderPath`;
+    - `nodeUpdateClient.ts` imports, which have no edge back into `electron/server`;
+    - `utils/phoneAccess/phoneConnectionWays.ts` l.9-16;
+    - `S/src/remote-access/services/node-network-service.ts` l.120-180;
+    - `S/src/app.ts:24` (the native embedded node listens on `0.0.0.0`).
+
+### Prior findings
+
+| ID | Round-1 severity | Resolution in SR-011 | Verified against | Status |
+| --- | --- | --- | --- | --- |
+| AR-001 | High | The new fact `sharesThisComputersFiles` has one owner, the desktop's window context (`nodeSharesThisComputer`). Each consumer is decided (B.9, DEC-017). The browser bridge is not given; agents browse in computers, and sign-ins open in the node's own desktop (DEC-018, the founder's word). Reset is not offered on Windows. | The consumer list matches my search: `fileExplorerContentActions`, `useEventMonitorFilePreview`, the drop and attach consumers, the five folder-picker callers (4 through `pickFolderPath`, plus `ChatWorkspaceMenu.vue:385`) and `ServerLoading`. The approvals are recorded in DEC-017 and DEC-018. | Resolved (one inventory detail in AR-014) |
+| AR-002 | High | DS-B10: `useFirstStartEngineInstall` installs once per `freshlySetUp` through the existing `InstallExtension`. "Not available" uses the existing `notAvailableReason`, and a failure shows the card's Try again. | `W/types/extensions.ts:26`, `extensionsStore.install` l.150 | Resolved |
+| AR-003 | High | DS-B5: `autobyteus-wsl-start --stop` sends SIGTERM to supervisord, waits up to 150 s for the held process to exit 0, then runs `wsl --terminate`. The start rule stops an old node first. Restart is `stop()` then DS-B2. The IPC stop is removed. | P-27 and P-28 (exit 0 in 3.1 s). The starter's `stopMs` is 120 s, under supervisord's `stopwaitsecs` of 130 s. | Resolved (notes 1 and 2) |
+| AR-004 | High | A root prepare step at each start: `/run/autobyteus` and `/run/user/1000`, the packages bind mount, ownership. A real update is proven in validation. | P-26: one mount namespace, the user's session sees the bind mount, and the starter's socket and `/status` answer. `isOwnMount` reads the mount point field (`system-facts.mjs` l.29-36). | Resolved |
+| AR-005 | Medium | C-W5: every channel, with request, answer, writer, reader and example. B.5 lists `preload.ts`, the typings, `electronApplication.ts` and the screens. | `get-window-context` exists (`preload.ts:42`, `electronApplication.ts:302`) | Resolved |
+| AR-006 | Medium | C-W1 in parts of at most 1.9 GB, each with its SHA-256, plus a whole-archive SHA-256. The description asset is named and its URL is per version. | GitHub's limit is 2 GiB per asset | Resolved |
+| AR-007 | Medium | `.dockerenv` is removed at export (P-25 shows it is present). The environment is set in `server-wsl.conf` and the start script; `HOME=/root` and `BROWSER` are decided. `check-archive.sh` verifies the result. | P-25; `runs-in-container.ts` | Resolved (note 3) |
+| AR-008 | Medium | The new folder `electron/windows/` imports nothing from `electron/server/`. The composition drives setup → prepare → start, and every edge is listed in B.10. | Checker rule: `server → windows` only. `windows/*` → `electron` (the logger), with no edge from the `electron` root files (`main.ts`, `preload.ts`) into `windows/`. `server → nodeAutoUpdate`, which imports only `../../shared`. No new reciprocal pair. | Resolved |
+| AR-009 | Medium | DS-B3 has one owner (`windowsSharedFoldersStore`). The orders narrow the wall first, each failure has its outcome, a busy unmount falls back to `umount -l`, and paths go as argument arrays (`--exec`). | — | Resolved |
+| AR-010 | Low | Stale texts fixed. | `requirements-doc.md` meta, REQ-B2, UC-B5, UC-B8, the DEC-015 row; design head | Resolved |
+| AR-011 | Medium | `NativeServerManager.prepareStart()` (Mac, Linux); Windows' `prepareStart` does nothing; no native data on Windows. The dispatch's `win32` branch prints and exits. `npm-before` and its spec are removed. The workflow citation is corrected. B.11 holds the inventory. | `baseServerManager.ts` l.135-155; `release-desktop.yml` l.611-648 | Resolved (note 2) |
+| AR-012 | Medium | One devkit rule: on `win32`, an installed app and the empty default lookup refuse with the REQ-B11 text; a built server folder works; other platforms are unchanged. | `autobyteus-installation.ts` l.64-86, 160-163, 205 | Resolved |
+
+### New in round 2
+
+- **DS-B11** (a core change, additive): `DesktopTarget` becomes `{host, port} | {path}`. Only `DesktopStream` (l.78) reads its fields, so producers (`ComputerManager`, application computers) are unaffected, and the escalation trigger's "core's computer path unchanged" holds. The node-desktop rule keeps one owner (`resolveNodeDesktop`). Its new branch is keyed on `AUTOBYTEUS_NODE_DESKTOP_SOCKET`, which only `server-wsl.conf` sets. Pass.
+- **The wall in DS-B2:**
+  - the screen is on a 0600 Unix socket (P-29);
+  - the only TCP listener is the server on `127.0.0.1`;
+  - `vncuser` has no sudo and cannot mount (P-28);
+  - supervisord's control socket is root-only.
+  
+  Agents run as `vncuser` and can reach their own node's screen socket, as on a Docker node. Pass.
+- **AR-013 (new, High, category 1).** Phones and other computers can no longer reach Your AutoByteus. I missed this in round 1. See Findings.
+- **AR-014 (new, Low, category 11).** Two places in the design are written wrong. See Findings.
+
+### Implementation notes (not findings)
+
+1. **DS-B5 timing.** `BaseServerManager.gracefulShutdownTimeoutMs` is 20 s (`baseServerManager.ts:51`). `WindowsServerManager` needs its own 150 s for the held process, and the desktop's quit path (`ServerShutdown`) must wait that long.
+2. **The start rule.** DS-B2's start rule (an old node still answering) has to run before the base's port wait (`waitForPortToBeFree` in `startAttempt`). Otherwise the port, held by WSL's relay, fails the start first. `WindowsServerManager.prepareStart()` is the natural place, even though B.11 says it "does nothing".
+3. **Removing `.dockerenv`.**
+   - The member in a `docker export` tar is named `.dockerenv`, not `./.dockerenv`. `tar --delete` needs the exact name.
+   - In `check-archive.sh`, the proof is the archive's listing. A container started from the joined archive gets a fresh `/.dockerenv` from Docker itself, so "`runsInContainer()` false in a container" holds only after deleting it there, which proves nothing about the archive. Keep that step only as a unit check of the availability rule.
+4. **The folder pickers.** `pickFolderPath` returns `string | null` today. The `NOT_SHARED` refusal needs an answer shape its four callers and `ChatWorkspaceMenu.vue:385` can show, not a silent cancel.
 
 ## SR-010 Delta (DEC-015: the Windows app without `resources/server`)
 
@@ -327,6 +387,34 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Findings
 
+Round 2 (ARCH-REV-002). AR-001…AR-012 are resolved (round-2 table). The round-1 entries below are kept as written.
+
+### AR-013 — High — category 1 (Use Cases): phones and other computers can no longer reach Your AutoByteus
+
+- Type: Requirement Gap, User Approval Required, with a design part. Protects UC-B4 and REQ-B1 ("the user's only AutoByteus"; the window's node features), and the existing phone access and pairing of the embedded node.
+- Problem:
+  - Today the desktop's embedded node listens on `0.0.0.0` (`S/src/app.ts:24`; the desktop passes only `--port`).
+  - Phone access offers this computer's addresses for it: the local network, Tailscale, a VPN, a company address (`phoneConnectionWays.ts` l.9-16, kind `embedded`: "its facts are this computer's"; `node-network-service.ts` l.120-180 reads the node's own interfaces).
+  - On Windows shape B:
+    - the node binds `127.0.0.1` in its Linux (C-W1 env);
+    - WSL's default NAT networking forwards only Windows `localhost` to the Linux, never the LAN (P-21; Microsoft's WSL networking page: LAN access to a WSL 2 listener needs a port proxy, which needs an administrator, or mirrored networking in the user's global `.wslconfig`);
+    - the node's own interface facts are the WSL NAT subnet (a private 172.x address the panel counts as a local network), not Windows' Wi-Fi or Tailscale.
+  - So a Windows user's phone access, and any other computer pairing with this node, silently stop working, and the Phone access panel offers an address that does not work. The design and the requirements do not mention it. (Round 1 also missed it.)
+- Material premise: MP-4.
+- Required update: the founder decides what Windows offers. Two directions:
+  - a Windows-side relay owned by the desktop, for example the app listening on the LAN for the node's port, with Windows' firewall prompt and the node-access rules unchanged;
+  - phone and remote access marked "not on Windows yet", with the panel saying so (and a follow-up).
+  
+  Then the design gives the chosen path its spine, including what the Phone access panel shows for this node.
+- Recipient: Solution Designer (for the founder's decision).
+
+### AR-014 — Low — category 11 (Design Walk): two places written wrong
+
+- DS-B2's start script runs `exec /usr/bin/supervisord`, but P-28 found the image's supervisord at `/usr/local/bin/supervisord`.
+- B.5 says "`components/settings/sharedFolders/*`: Add folder, access and remove go through `windowsSharedFoldersStore`". The picker call and Open are in `stores/sharedFoldersStore.ts` (l.112 `showFolderDialog`, l.126 `openFolder`). That store is the one that branches; otherwise the 808 Add folder would get `show-folder-dialog`'s `NOT_SHARED` refusal.
+- Fix in passing.
+
+
 ### AR-001 — High — category 1 (Use Cases): the embedded window's "same computer" flows break on Windows
 
 - Type: Design Impact. Visible choices within it need approval.
@@ -487,25 +575,27 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Review Scorecard
 
+Round 2 (ARCH-REV-002):
+
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 7 | AR-001 (High), AR-010 (Low) |
-| 2 | Data Contract And Persisted Data | 8 | AR-005, AR-006, AR-007 (Medium) |
-| 3 | Data-Flow Spines | 7 | AR-003 (High), AR-009 (Medium) |
+| 1 | Use Cases And Behavior Basis | 7 | AR-013 (High) |
+| 2 | Data Contract And Persisted Data | 10 | — (AR-005, AR-006, AR-007 resolved) |
+| 3 | Data-Flow Spines | 10 | — (AR-003, AR-009 resolved) |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 10 | — (the overlaps found are carried by AR-001 and AR-008) |
-| 6 | Dependency Graph | 8 | AR-008 (Medium) |
-| 7 | Interface Boundaries | 10 | — (the IPC shapes are AR-005) |
+| 5 | Ownership Overlap And Reuse | 10 | — |
+| 6 | Dependency Graph | 10 | — (AR-008 resolved) |
+| 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | 10 | — |
-| 9 | Owner-To-File Mapping | 10 | — (placement is AR-008) |
-| 10 | Removal And Legacy | 8 | AR-011 (Medium) |
-| 11 | Design Walk | 7 | AR-002 (High), AR-004 (High), AR-012 (Medium) |
+| 9 | Owner-To-File Mapping | 10 | — |
+| 10 | Removal And Legacy | 10 | — (AR-011 resolved) |
+| 11 | Design Walk | 9.5 | AR-014 (Low) |
 
-Overall: 8.6 / 10. Below the bar in categories 1, 2, 3, 6, 10 and 11.
+Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
-`Design Impact`. AR-001 includes per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
+Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
 
@@ -521,13 +611,20 @@ Solution Designer.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (ARCH-REV-001, SR-009 and SR-010 at `ea9993eb98`)
-- Material-Premise Gate: `Pass` (MP-1 Reachable if the file is present, and its response is required in either case; MP-2 and MP-3 Reachable)
-- Score: overall 8.6 / 10.
-  - 1 = 7 (AR-001, AR-010)
-  - 2 = 8 (AR-005, AR-006, AR-007)
-  - 3 = 7 (AR-003, AR-009)
-  - 6 = 8 (AR-008)
-  - 10 = 8 (AR-011)
-  - 11 = 7 (AR-002, AR-004, AR-012)
-- Notes: The core of shape B is sound: the node runs as an ordinary user, the mounts come from the desktop's own record, and computers come from the Linux engine. The gaps are where the desktop still assumes a node on the same computer, the node's stop and update in this Linux, the release asset, the messages to the screens, and SR-010's reader inventory and devkit rule.
+- Review Decision: `Fail` (ARCH-REV-002, SR-011 at `2500a020fe`). AR-001…AR-012 are resolved.
+- Material-Premise Gate: `Pass`. MP-1 is confirmed by P-25; MP-4 (below) is Reachable.
+- Score: overall 9.7 / 10.
+  - 1 = 7 (AR-013)
+  - 11 = 9.5 (AR-014)
+  - every other category 10
+- Notes: The remaining blocker is one passing-through use case: reaching the node from phones and other computers. Once the founder decides it and the design carries it, the package is close to a Pass. AR-014 and implementation notes 1–4 can be fixed in passing.
+
+### MP-4: a WSL 2 Linux's listener is not reachable from the LAN
+
+- Basis: Contract and Operational.
+  - In WSL's default NAT mode, Windows forwards its `localhost` to the Linux, not its LAN addresses (P-21; Microsoft's WSL networking page).
+  - The design binds the server to `127.0.0.1` (C-W1 env).
+  - The node's interface facts are the Linux's.
+- Forward path: the user opens Phone access in the window → the panel lists this node's local-network and Tailscale ways from the node's facts → the phone tries the WSL subnet address → it gets nothing.
+- Reachability: `Reachable`. Phone access is an existing feature of the embedded window.
+- Response: AR-013.
