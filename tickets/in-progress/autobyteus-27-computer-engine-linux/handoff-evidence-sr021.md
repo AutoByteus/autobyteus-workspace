@@ -32,3 +32,11 @@ Ticket /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27
 - /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/IR-004/IMP-13-pack-validate.txt
 
 Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer. Evidence Decision on the API-11b request, subsequent to design recovery. No change to source review or resumption route.
+
+### DEC-021 · scope confirmation after CRR-004 · 2026-12-13
+
+Linux SD confirms the API/E2E plan is **within the existing DEC-021 observation boundary**. [Independent source review](code-review-report.md) CRR-004 passed the reviewed W 8e3612b0ed and E 92ba78f9c1 candidate and routed it to API/E2E. Carry 108/240 active minutes plus subsequent use. No new run beyond the one DEC-020 changed candidate. Preflight and all safety stops remain mandatory. No source review inference about runtime.
+
+- Read just the matching first-boot `network-config` regular member in the verified run-owned seed, by existing libarchive in memory. No link traversal, extraction to disk, raw media copy, other payloads, mounts or host changes. Record only the needed NIC/optional fields and provenance. Supplied seed is not observed guest state.
+- Keep redacted serial/host-agent capture. At confirmed first readiness only, **at most one** noninteractive, unprivileged, read-only `limactl shell` observation on this guest with guest workdir /, no added privileges, keys, writes, port/probe, delay, setup change or automatic retries. Only wait-online unit fields (prefer systemctl show), exact unit journal from this boot, readable /run/cloud-init/network-config.json NIC flag, guest link/address/route evidence. Filter at source. Do not retain full configs, journals, unrelated output or secrets. No attempt if safe readiness/window cannot be established. Verify observer exit in teardown.
+- A systemd condition skip is expected. Require positive skip evidence; an inactive result alone is insufficient. Report missing evidence explicitly, do not force service execution, hold open the VM or bypass access. Any genuine failure, timeout, safety trigger or unexpected result still requires immediate STOP and alert before cleanup. No independent rerun or additional authorization.
