@@ -185,3 +185,20 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-024 · API-16 actual foreground scope checkpoint · 2026-12-13
+
+W merge a1f39bf234, [SD refresh plan](investigation-notes.md#l33--sr-024--what-the-supervision-proof-covers--2026-12-13-utc) 958235f945, [coverage update](api-e2e-coverage-investigation.md). Only TESTING.md incoming; no trigger for product reruns by the document. Cheap gates and builds outstanding before acceptance. Prior evidence not upgraded. No change to API-REV-001, CRR-005 or any acceptance criterion.
+
+| Case | Surface | Result | Receipt |
+| --- | --- | --- | --- |
+| API-16 s24 | Independent primary and guard foreground commands; primary loss during partial registration after clean native restart | Blocked | [Stop, preflight, commands and mapped waits](evidence/API-linux/API-16-s24-stop.txt). Primary intentional status 51. Guard printed SURVIVING-ALERT, observed both exits and scope removal, then status 1 at 09:38:41.482 UTC: duplicate ns in final print. No completed terminal JSON. Other three scenarios Not Tested. |
+
+Both second-generation native workers signalled individually via pidfd (−15/−15), neither acknowledged work. First generation 0/0. Nine recorded IDs and exact private scope verified absent; mapped waits preserved, exclusive s24 removed by 09:39:06 UTC. Aggregate peak this attempt 963,796,992 B; swap growth 0 B. Carry 196/240 through 09:40:09 UTC before any additional use. **STOP**, pending evidence decision. Neither live retry nor automatic correction. No new VM, product or network work.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
