@@ -249,3 +249,34 @@ None.
 - Material score or classification changes: CRR-006's category 11 is reopened by CR-11. Classification: `Local Fix` (implementation).
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the narrowest container profile that works must be proven on the runner. The PC recheck should open a real sign-in page in WSL.
+
+### CRR-008 — IR-009 fix verified: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 8
+- Review scope: `Targeted Delta Review`. Diff `2c69130437..7d064d3609`: `check-archive.sh` only, +4/−2.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` at `0074c5d062` (IR-009); CR-11
+- Relevant solution revision IDs: SR-021, SR-022
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-009
+- Relevant API/E2E revision IDs: API-REV-006
+- Relevant delivery revision IDs: delivery receipt `775afec20a`
+- Prior authoritative result: Fail (CRR-007, failure-origin)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: CR-11 is fixed as required.
+  - Only the disposable desktop check container gets the Docker-node shape (`SYS_ADMIN` + `seccomp=unconfined`), commented as standing in for WSL's user namespaces.
+  - The network stays off, the sandbox is kept, and the assertions and the static container are unchanged.
+  - IMP-106 checks the argv scope, exit propagation, size and cleanup; IMP-108 shows the payloads identical to `cee95ba020`.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-11 | Open (High) | Resolved | IR-009, `7d064d3609` | `check-archive.sh:51-53`: the options apply only to the desktop run; IMP-105 red, IMP-106 green; IMP-108 payloads unchanged |
+| CR-1…CR-10 | Resolved | Resolved | — | Unchanged |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 11 returns to 10; overall 10 (Pass)
+- Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty: the fresh build_only archive job is the proof. The runner's AppArmor user-namespace restriction is the remaining unknown.
