@@ -61,7 +61,7 @@ describe('noVNC package integration contract', () => {
 
   it('keeps application resolution at the root and the vendored tree absent', () => {
     const sessionSource = readFileSync(path.join(webRoot, 'composables', 'useVncSession.ts'), 'utf8');
-    const sessionTestSource = readFileSync(path.join(webRoot, 'composables', '__tests__', 'useVncSession.spec.ts'), 'utf8');
+    const sessionTestSource = readFileSync(path.join(webRoot, 'composables', '__tests__', 'computers', 'useVncSession.spec.ts'), 'utf8');
     const layoutTestSource = readFileSync(path.join(webRoot, 'components', 'layout', '__tests__', 'WorkspaceAdaptiveLayout.spec.ts'), 'utf8');
 
     expect(sessionSource).toContain("import RFB from '@novnc/novnc'");
