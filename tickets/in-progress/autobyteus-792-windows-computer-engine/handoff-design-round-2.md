@@ -8,3 +8,5 @@
 - Open risks: the archive's parts and unpacked size are measured in the `build_only` run; a real node update in this Linux is proven in validation (AC-B5) because no newer release than `v1.5.16-beta.9` exists; AC-B2 (WSL off) needs an evidence decision later; UC-B6 waits for 800's `linux-x64` build.
 - Product: `windows-engine-card-792` accepted (design `personal` `7df845f8`); SR-011's copy (B.12 item 4, the "Your AutoByteus" tile) requested from Product as a result correction.
 - Documents: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md` (FU-792-01…05, not yet sent), prior review `design-review-report.md` (ARCH-REV-001 on `ea9993eb98`).
+
+- Route (2026-12-13): sent to `/architecture_reviewer` (run `architecture_reviewer_8e7ac7acc7d0497096f82025eafb6c3e`) at head `2500a020fe`, per the handoff rule for Large/High. Product correction for SR-011 copy sent to the Product UI/UX Designer the same day.
