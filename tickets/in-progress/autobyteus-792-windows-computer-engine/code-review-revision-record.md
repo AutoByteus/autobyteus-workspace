@@ -354,3 +354,35 @@ None.
 - Material score or classification changes: category 1 returns to 10; overall 10 (Pass)
 - Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: PC proof pending (cold and idle quit to `Stopped`, shared-root failure and recovery, mirrored opening time).
+
+### CRR-011 — API-REV-008 failure origin: Fail (Design Impact CR-15, Local Fix CR-16)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 11
+- Review scope: `N/A` (failure-origin). Source is unchanged since `f5e0ffba17`; evidence is `b395ef0f9d`.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-008); F-792-B15-bind, F-792-B6-error
+- Relevant solution revision IDs: SR-025
+- Relevant architecture-review revision IDs: ARCH-REV-008
+- Relevant implementation revision IDs: IR-010
+- Relevant API/E2E revision IDs: API-REV-008
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10/10 (CRR-010)
+- Current authoritative result: Fail. CR-15 is a `Design Impact`, CR-16 an implementation `Local Fix`; both go to `/solution_designer`.
+- What changed in the review result and why:
+  - **CR-15:** in mirrored mode, Windows' leftover entries on port 42817 block the guest's bind. Some are AutoByteus's own `CLOSE_WAIT` sockets, paired with the exited relay's `FIN_WAIT_2`; others are `TIME_WAIT`. The guest's 1 s probe reports the port free. In API-REV-007, the 127 s probe hang waited out those entries. My CR-14 prescription, "an unanswered SYN means free", was unmeasured, and it is an earlier review gap.
+  - **CR-16:** the base manager clears `serverProcess` when the child exits (`baseServerManager.ts:372-375`), so `stopServer` returns at `:171` and `--stop` is never sent. The desktop, started as a daemon, keeps WSL running. This is an earlier review gap: I checked quit only on the healthy path.
+- Supported product scenario / material-premise basis changes: the material premise in DS-B12/DS-B2 that the guest port is free after the server exits fails in mirrored mode.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-12 | Resolved | Resolved, proven on the PC | API-REV-008 | B-PC-008-idle, -cold, -screen: `Stopped` in about 15 s, no force |
+| CR-13 | Resolved | Resolved, proven on the PC | API-REV-008 | B-PC-008-missing, -contents and screenshots |
+| CR-14 | Resolved | Superseded by CR-15 | API-REV-008 | The 1 s bound stands; resolving `false` on the timeout lets the server bind too early (B-NET-008-start, -cold) |
+| CR-1…CR-11 | Resolved | Resolved | — | Unchanged |
+
+- New or remaining finding IDs: CR-15 (High, Design Impact), CR-16 (High, Local Fix)
+- Material score or classification changes: CRR-010's category 1 is reopened (no scorecard this round)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: CR-15's OS mechanism is a correlation, not isolated. Hold items (a) to (d) are in the report.

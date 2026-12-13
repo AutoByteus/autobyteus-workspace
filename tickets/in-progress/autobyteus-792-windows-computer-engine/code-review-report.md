@@ -2,6 +2,20 @@
 
 ## Review Round Meta
 
+### Round 11 — API/E2E Failure-Origin Review (CRR-011)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round. Review Scope: `N/A`. Current Code Review Revision ID: `CRR-011`.
+- Trigger: API-REV-008, Fail 80.4%, from `/api_e2e_engineer`.
+  - Tested: IR-010 `f5e0ffba17` (CRR-010 Pass), with fresh matched build_only Desktop 49138647100 / Windows 16686579720 + WSL 16686623106.
+  - Evidence commit: `b395ef0f9d`. Source is unchanged since `f5e0ffba17` (`git diff c1d87651fd b395ef0f9d -- ':!tickets'` is empty).
+- Resolved by API-REV-008, and accepted here:
+  - **F-792-B6-residual (CR-12):** after a healthy quit and after a 605 s idle, WSL reaches `Stopped` in about 15 s, with no forced terminate.
+  - **F-792-B3-display (CR-13):** two planted links are preserved, a real drvfs failure shows Missing, and Restart restores the 9p root.
+- Failing cases reviewed:
+  - **F-792-B15-bind** (AC-B15/B5): after the NAT → mirrored transition, the server's bind of `0.0.0.0:42817` fails with EADDRINUSE. The same happens on the offered retry and on a cold reopen while Windows still lists entries on port 42817. The same start succeeds once those entries are gone.
+  - **F-792-B6-error** (AC-B6, DS-B5): closing from the error screen, after the held child has exited 1, leaves the desktop and WSL running.
+- Relevant revision IDs: implementation IR-010, solution SR-025, architecture review ARCH-REV-008, API/E2E API-REV-008.
+
 ### Round 10 — Implementation Review (CRR-010)
 
 - Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-010`. Current Review Round: 10.
@@ -324,6 +338,72 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 - Overall: **10 / 10** (CRR-010, Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-011 status: **two new findings from API-REV-008.**
+- **CR-15 (High, category 1):** `Design Impact`, together with an earlier review gap: CR-14's own prescription.
+- **CR-16 (High, category 1):** an implementation `Local Fix`, together with an earlier review gap.
+- CR-12 and CR-13 are proven on the PC. CR-14's bound stands, but the meaning it gives to the timeout is superseded by CR-15.
+
+### Round 11 failure origin (CRR-011)
+
+#### CR-15 — High — category 1 — the starter treats an unanswered loopback SYN as a free port, and in mirrored mode that is the moment the guest cannot bind (F-792-B15-bind; UC-B12/B3, AC-B15/B5, DS-B12/B2)
+
+- **Scenario:** supported and normal. The user follows Phone Setup's two steps, then confirms Restart WSL and AutoByteus, which is DS-B12's own trigger. A quit followed by a reopen within about two minutes is also an ordinary use (the cold case).
+- **Observed (Measured):**
+  - `B-NET-008-start.log:72-80`: the new server starts at 17:52:45, seven seconds after the old one exited. At 17:52:50 its bind fails: `EADDRINUSE 0.0.0.0:42817`. The guest has no listener (`:65`).
+  - On Windows (`:58`, `:86-88`), port 42817 still has three kinds of entries:
+    - six `CLOSE_WAIT` sockets, held by the test AutoByteus process itself (owner 5980) and connected to 42817;
+    - six `FIN_WAIT_2` sockets whose local port is 42817 (owner 7320, the exited NAT relay);
+    - eight `TIME_WAIT` sockets.
+  - `B-NET-008-retry.log:12-14, 35`: the same entries are there 57 s later, and the retry fails the same way.
+  - `B-NET-008-cold.log:4, 22`: a cold open with only six `TIME_WAIT` entries on local 42817 still fails.
+  - `B-NET-008-clear.log:4, 13, 24`: with zero entries, the same copy is ready in 8.695 s and listens on `0.0.0.0:42817`.
+- **Why API-REV-007's transition passed and this one fails:**
+  - `B-NET-007-wifi.log:160-190`: the old server exited at 16:25:46. The starter then held `SYN-SENT … → 127.0.0.1:42817` until about 16:27:59; that is CR-14's roughly 127 s hang. After it, the server bound and was healthy by 16:28:12.
+  - That hang outlasted the Windows-side entries, about 2 minutes, close to Windows' default `TIME_WAIT`.
+  - CR-14 made `portInUse` give up after 1 s and return `false` (`server-process.mjs:78-85`). So `#waitForFreePort` (`server-supervisor.mjs:103-111`) now passes at once, and the server binds while the entries are still there.
+  - In both runs, the guest's SYN went unanswered exactly while Windows still held port 42817. That unanswered SYN is not proof of a free port.
+- **Origin:**
+  - **A design premise that was not checked:** DS-B12 and DS-B2 assume the configured port is free in the guest once the old server has exited. In mirrored mode the guest shares the port with Windows, and Windows' leftover entries on 42817 block the guest's bind. The evidence shows the correlation; the exact OS rule is not isolated (Hold below).
+  - **Earlier review gap (mine):** CR-14's required action said "an unanswered SYN means no listener, so the timeout resolves `false`". My own Hold in CR-14 recorded that this was unmeasured. I should have held that premise instead of prescribing it. The timeout turned a slow transition that succeeded into one that fails.
+  - **Electron's part:** the `CLOSE_WAIT` sockets belong to AutoByteus itself. While it keeps them open, the relay's `FIN_WAIT_2` sockets stay. Six is Chromium's per-host connection limit, which suggests the renderer's pooled or WebSocket connections to the old node (Hold below).
+  - Electron's host-side preflight cannot see this. `waitForBackendPort` binds on Windows (`backendPortAvailability.ts:9-16`), and the guest bind is a separate namespace in mirrored mode.
+- **Ticket scope:** this ticket (AC-B15 and AC-B5 in the mirrored path).
+- **Hold for Evidence (the design should measure these before choosing a mechanism):**
+  - (a) Whether a bind probe of the guest's real bind address (`AUTOBYTEUS_BIND_HOST:port`) fails while those Windows entries exist. If so, it is the right free-port check: it tests the operation that has to succeed, unlike a connect.
+  - (b) Whether closing Electron's own connections to the node before a restart clears the `CLOSE_WAIT` / `FIN_WAIT_2` pairs. One candidate is the session's `closeAllConnections()`; the owner is the place that starts the restart.
+  - (c) How long the `TIME_WAIT` entries last on the PC, which sets the bound. The present `portFreeMs` of 30 s is shorter than the roughly 120 s observed.
+  - (d) Whether a quick reopen after a healthy mirrored quit fails the same way.
+- **Required action (Design Impact, Solution Designer):**
+  - Decide what "port free" means for a mirrored guest, who owns the check, its bound, and the message shown while waiting.
+  - Keep the configured port, the access rules, busy-port protection and bounded waits, as API/E2E asks.
+  - A timeout must not mean "free" unless that premise is measured.
+  - Decide whether Electron must release its own connections before a restart.
+  - Add a starter test for the chosen check, and an API/E2E recheck of: the transition, the retry, a quick reopen, and a reopen from clean.
+
+#### CR-16 — High — category 1 — once the held WSL child has exited, quit requests no cleanup, so the desktop and WSL keep running (F-792-B6-error; UC-B3, AC-B6, DS-B5)
+
+- **Scenario:** supported and normal. The server fails to start (here, CR-15), the user sees "AutoByteus isn't responding" and closes the window. DS-B5 says a quit stops the desktop and WSL.
+- **Observed (Measured):** `B-NET-008-reopen.log` and `B-NET-008-errquit.log` show the same result twice: the app exits 0, but the guest is still `Running` 34 s later, with supervisord, Xvnc, dbus and copyq alive. `B-NET-008-probe.log:38-41` isolates it in the Electron fixture:
+  - a healthy server: the calls are `port, hold, stop`;
+  - exit 1 before health: the calls are `port, hold`, with no stop and no terminate;
+  - a server that was never launched: no calls.
+- **Origin (Read):**
+  - `baseServerManager.ts:372-375`: the exit handler clears `serverProcess` when the held child exits.
+  - `stopServer()` then returns at `:171` (`if (!proc) return Promise.resolve()`), so `WindowsServerManager.stopProcess` / `stopDistribution` (`windowsServerManager.ts:148-167`) never sends `--stop`.
+  - The desktop does not depend on the held child: `autobyteus-wsl-start` runs supervisord as a daemon before it `exec`s the starter. When the starter exits, the desktop keeps running.
+  - The same gap applies whenever the held child exits on its own, not only before health.
+  - The offered Restart AutoByteus recovers this, because `--start` first runs `stop_desktop` and `end_user_session` itself. Quit does not.
+- **Ticket scope:** this ticket (AC-B6).
+- **Earlier review gap:** yes. I checked DS-B5's quit only on the healthy path, never "the held child already exited, then quit". The early return at `:171`, combined with the Windows desktop's independent life, was visible in the source.
+- **Required action (Local Fix, implementation):**
+  - `WindowsServerManager` must request `--stop` on `stopServer()` whenever it has launched a hold whose cleanup has not been requested, even if the held child has already exited. That condition is owned by the Windows manager, not by the general `serverProcess` field.
+  - Keep three things as they are:
+    - a server that was never launched makes no calls;
+    - a healthy shutdown is never forced;
+    - an exited child needs no `waitForChildExit`.
+  - If `--stop` fails, the forced path applies.
+  - Make the probe's three cases (never launched, healthy, exit before health) a durable test, adding a case for an exit after health.
 
 CRR-010 status: **CR-12, CR-13 and CR-14 are resolved and verified at `f5e0ffba17`.** Every finding (CR-1…CR-14) is resolved in the code. The PC proof is next.
 
@@ -774,6 +854,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-011 added no follow-ups: CR-15 and CR-16 are AC-B15/B5 and AC-B6 in this ticket.
 - CRR-009 added no follow-ups: CR-12 and CR-13 are AC-B6 and AC-B3/B8 in this ticket. CR-14 appears only in this ticket's mirrored-WSL path.
 - CRR-007 added no follow-ups: the failure blocks AC-B14's gate in this ticket.
 - CRR-005 added no follow-ups: all three failures are in this ticket's scope (AC-B6, AC-B14, DS-B10).
@@ -782,6 +863,11 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- **CRR-011 (failure-origin):**
+  - **CR-15 (F-792-B15-bind):** `Design Impact`, owned by the Solution Designer. The design premise that the guest port is free once the old server exits is false in mirrored mode. There is also an earlier review gap in CR-14's prescription.
+  - **CR-16 (F-792-B6-error):** an implementation `Local Fix`, plus an earlier review gap. It does not depend on CR-15's decision, so the Solution Designer may release it at once.
+  - Both go to the Solution Designer, so that one implementation round carries them.
+  - Task size `Large` and architectural risk `High` are unchanged.
 - CRR-010: Pass, so no classification applies.
 - **CRR-009 (failure-origin):**
   - **CR-13:** `Design Impact`, owned by the Solution Designer.
@@ -807,6 +893,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-011: `/solution_designer` (Design Impact), with CR-16 for the next implementation handoff.
 - CRR-010: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-009: `/solution_designer` (Design Impact), with CR-12 and CR-14 for the next implementation handoff.
 - CRR-008: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
@@ -819,6 +906,9 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-011:
+  - CR-15's OS mechanism is a correlation measured three times, not isolated. Its Hold items (a) to (d) decide the mechanism.
+  - CR-16 is proven on the PC and in the fixture.
 - CRR-010: nothing here has run on the PC. With a fresh matched build_only pair, API/E2E needs:
   - a cold quit and an idle quit, both reaching `Stopped` within about 20 s;
   - the refused-link and drvfs-failure display, and Restart recovery (including the moved-aside name);
@@ -845,13 +935,15 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-010, round 10, Full Re-Audit of the IR-010 delta)
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`. P-35 corrects P-23 for DS-B5, and DS-B3a covers the shared root's presence.
-- Score: overall 10 / 10; every category 10. CR-1…CR-14 are resolved, and there are no open `Low` findings.
-- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
-- Next: a fresh matched build_only pair, then on the PC first: the cold and idle quit reaching `Stopped`, the shared root's refused-link and drvfs-failure display with Restart recovery, and a mirrored opening's time.
+- Review Decision: **Fail: `Design Impact` (CR-15), with an implementation `Local Fix` (CR-16)** (CRR-011, round 11, API/E2E Failure-Origin Review)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass`. Both failures come from real triggers: Phone Setup's Restart WSL and AutoByteus, and closing the window from the error screen.
+- Material-Premise Gate: `Fail` for DS-B12/DS-B2's premise that the guest port is free once the old server has exited (mirrored mode, CR-15).
+- Score: no scorecard for a failure-origin round. CRR-010's 10/10 is reopened in category 1 by CR-15 and CR-16 (both High).
+- Recommended Recipient: `/solution_designer`
+- Next: the design decision on CR-15 after its Hold measurements, implementation of CR-15 and CR-16, a targeted implementation review, then API/E2E rechecks of the mirrored transition, the retry, a quick reopen, and closing from the error screen.
+
+Previous result (CRR-010): Pass, 10/10, a Full Re-Audit of the IR-010 delta; sent to `/api_e2e_engineer`.
 
 Previous result (CRR-009, failure-origin): Fail, `Design Impact` (CR-13) with implementation `Local Fix`es (CR-12, CR-14).
 - Material-Premise Gate (CRR-009): `Fail` for two premises:
