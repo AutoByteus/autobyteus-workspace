@@ -363,7 +363,7 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
 - `step`: one of `check`, `wsl`, `download`, `setUp`, `start`, `ready`.
 - `status`: `running`, `needsUser`, `failed` or `done`.
 - `failure` codes (each with `detail` and a screen in the integrated design, UC-B8):
-  - `NOT_X64`, `VIRTUALIZATION_OFF`, `WSL_PROMPT_REFUSED`, `RESTART_PENDING`, `NO_DRIVE_FITS`;
+  - `WSL_PROMPT_REFUSED`, `RESTART_PENDING`, `NO_DRIVE_FITS`;
   - `DOWNLOAD_FAILED`, `ARCHIVE_MISMATCH`, `IMPORT_FAILED`, `C_BELOW_5_GB`, `START_FAILED`.
 - `freshlySetUp` is `true` only in the app session that completed `setUp`. AR-002 uses it.
 - `restartNow` (SR-017) is the user's own click on "Restart now" and nothing else. `WindowsSetup` accepts it only while `failure.code` is `RESTART_PENDING` (otherwise it answers the state unchanged and logs it), then restarts Windows (`shutdown.exe /r /t 0`, the user's own right; no elevation). `later` leaves the `RunOnce` entry, so setup continues after the user's own restart. No other action, and no code path, restarts the PC.
@@ -414,7 +414,7 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
 **DS-B1 (first start):**
 - `electronApplication` on win32 calls `windowsSetup.ensureSetUp()`. It returns when the `AutoByteus` distribution exists, at once on later openings.
 - The window shows the first-start screen (UIS-W1) from C-W5 state. The steps:
-  - **check**: x64; virtualization (`HypervisorPresent` or the firmware flag); otherwise the UC-B8 screen. No Windows version check (DEC-021).
+  - **check**: none of the machine (DEC-021: no Windows version, processor or virtualization check). The setup starts with the drive.
   - **drive**: the space rule with C-W1.
   - **wsl**: `wsl --status`. When it is off, `wsl --install --no-distribution` runs elevated (Windows' prompt), plus a `RunOnce` entry so the app opens after sign-in (`RESTART_PENDING`).
   - **download**: `WslArchive.fetch`, part by part with SHA-256, then joined and checked.
@@ -687,12 +687,7 @@ Nothing else becomes dead.
    - **Paths on Windows:** the Windows path in full (`D:\Tax 2025`, `C:\Users\<name>\Documents\Contracts`), never `~` or `/mnt/...` (C-W3 converts). This settles Product's open F-5 for this ticket.
 
 6. **SR-017, the setup's failure screens (UC-B8, REQ-B8, AC-B9), decided under DEC-009's delegation.** Product's spec left them for a later brief (`ui-ux-spec.md` l.82) that was never sent; the reference already has three (WSL refused, restart pending, no space). The rest use the same two patterns as those, with no new component:
-   - **Before the steps (the PC cannot run it):** the "Not enough free space" block (title, line, one action).
-
-     | Code | Title (en / zh-CN) | Line (en / zh-CN) | Action |
-     | --- | --- | --- | --- |
-     | `VIRTUALIZATION_OFF` | Virtualization is turned off on this PC / 此电脑已关闭虚拟化 | AutoByteus runs in a small virtual machine, which needs virtualization. Turn it on in your PC's firmware (BIOS) settings, often called Intel VT-x, AMD-V or SVM, then check again. / AutoByteus 运行在一个小型虚拟机中，需要虚拟化。请在电脑的固件（BIOS）设置中开启它（通常叫 Intel VT-x、AMD-V 或 SVM），然后再检查一次。 | Check again / 再检查一次 |
-     | `NOT_X64` | This PC isn't supported yet / 暂不支持此电脑 | AutoByteus for Windows needs a PC with an Intel or AMD processor. PCs with an Arm processor aren't supported yet. / Windows 版 AutoByteus 需要 Intel 或 AMD 处理器的电脑，暂不支持 Arm 处理器的电脑。 | none |
+   - **No screen for a wrong machine** (DEC-021, the founder): no Windows version, processor or virtualization check.
    - **On a step's line (as "Windows didn't get your permission"):** the line in place of the step's progress, with Try again; failures with a technical cause add "Copy details" (the not-answering screen's link), never the raw text inline.
 
      | Code | Step | Line (en / zh-CN) | Actions |
@@ -760,8 +755,7 @@ Implementation follows the corrected spec.
 - **UC-B6:** core's path is unchanged; the Linux engine (800) runs in the node; KVM works in WSL (P-16); the `kvm` group comes from C-W1; no `/.dockerenv` (P-25, the check).
 - **UC-B7:** DS-B7.
 - **UC-B8:** the check step of DS-B8 and C-W5 failure codes:
-  - ARM → not supported yet (no Windows version check, DEC-021);
-  - virtualization off;
+  - no machine checks (DEC-021);
   - a managed PC: the prompt refused → Try again with the reason.
 - **UC-B9:** the Mac and Linux files are only moved into `NativeServerManager`; their bundle and the devkit's Mac/Linux messages are unchanged.
 - **UC-B10:** B.9's consumer table.
