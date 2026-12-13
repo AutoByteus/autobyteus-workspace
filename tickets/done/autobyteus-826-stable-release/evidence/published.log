@@ -1,0 +1,35 @@
+Android APK Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49120892119 success
+Server Docker Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49120892107 success
+Desktop Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49120892109 success
+iOS App Store Connect Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49120892129 success
+Upload IPA to App Store Connect/TestFlight success
+https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.16 Latest stable at 6bcf695aef5c2e70ac155325e87befad20a303ac
+2026-12-13T14:29:00Z AutoByteus_personal_android-1.5.16-release.apk 4669372 sha256:6c869821adca84ab7b77ee645a1aa3732ded0666a952a26cd4e2678168b5253e
+2026-12-13T14:29:00Z AutoByteus_personal_android-1.5.16-release.apk.sha256 113 sha256:f8bed709089647d02b0f724af571f1b03ce1c4f9289646de38ef2959885267ac
+2026-12-13T14:31:59Z autobyteus-server-1.5.16-linux-x64.tar.gz 151031516 sha256:548f825e8935bab21ee237f0f659539db586859082174cdf5c80343dd4fdba7a
+2026-12-13T14:32:06Z autobyteus-server-1.5.16-linux-x64.json 4050 sha256:ed066b9200a739c1125eb7efae028774b8626bbfa41a2456f25c458be302d1fd
+2026-12-13T14:32:08Z autobyteus-server-1.5.16-linux-x64.json.sig 88 sha256:7efd80bcd941d63027d528fca78296ce754cec52421903ca28fcf2c235c0d761
+2026-12-13T14:32:10Z autobyteus-server-1.5.16-linux-arm64.tar.gz 150219746 sha256:ae38def2da7e65ace0fe8bf8326c8afce921b4f8dc2f1b762d792410a079b196
+2026-12-13T14:32:16Z autobyteus-server-1.5.16-linux-arm64.json 4054 sha256:6b0adc0c8a6bf493cb445664f8fe0e057163f78108daefe847cf89a5fdef3942
+2026-12-13T14:32:17Z autobyteus-server-1.5.16-linux-arm64.json.sig 88 sha256:c229876cbdee74641f3e627ec20caf7c9710c6bf4ad0ece49f7cb4611823f0f7
+2026-12-13T14:48:30Z AutoByteus_personal_linux-arm64-1.5.16.AppImage 352075143 sha256:bcb4ef0db0787829d27b815e9768f98c62439dd271e1fd32d03535df6b9d2e06
+2026-12-13T14:48:30Z AutoByteus_personal_linux-arm64-1.5.16.AppImage.release.json 248 sha256:78ce47e80f02e020a3800cd45e8a8257a8a322461a43176cefb1884635ba7465
+2026-12-13T14:48:30Z AutoByteus_personal_linux-arm64-1.5.16.AppImage.release.json.sig 88 sha256:45746d3736fb3028badfb6de4c02d72a20a1cdddaea441dcf40a55afb8308331
+2026-12-13T14:48:30Z AutoByteus_personal_linux-x64-1.5.16.AppImage 361388398 sha256:e2e224748b11433af6072e923d04650fe2549967ef43819643a45f501193dd0d
+2026-12-13T14:48:30Z AutoByteus_personal_linux-x64-1.5.16.AppImage.release.json 246 sha256:efceb58290bc03bdb530ab20535bab52e67402c08b3012eae2b937a52af4699f
+2026-12-13T14:48:30Z AutoByteus_personal_linux-x64-1.5.16.AppImage.release.json.sig 88 sha256:31fdfbea7572d5acac1a48c3cc69a47a60a1619366b61e443f9898591b731997
+2026-12-13T14:48:30Z AutoByteus_personal_macos-arm64-1.5.16.dmg 402551858 sha256:44fe8f8b9a223c5310ae807f8ec1eecc9948d9d2d03b834632e71f74acced8ed
+2026-12-13T14:48:30Z AutoByteus_personal_macos-arm64-1.5.16.dmg.blockmap 421317 sha256:7dd7acbc4abaa6bd2d9374e49df6548b3c3475bb5afd12d0f0ef948377fe692b
+2026-12-13T14:48:30Z AutoByteus_personal_macos-arm64-1.5.16.zip 399657882 sha256:0861a831ab333f119b6efe3466d70e44f549c0d24f7325c2cf261c2128fc976f
+2026-12-13T14:48:30Z AutoByteus_personal_macos-arm64-1.5.16.zip.blockmap 408209 sha256:630b8bc08ea46a713b4b0b81075c67f9cecfcde3f7e170165334f7145b22ebe5
+2026-12-13T14:48:30Z AutoByteus_personal_macos-x64-1.5.16.dmg 427153189 sha256:4427728a66730b7cde37fe07a8c936af2685720a0ae5b9c27aa54dfe064a0512
+2026-12-13T14:48:30Z AutoByteus_personal_macos-x64-1.5.16.dmg.blockmap 444837 sha256:2135d24b02add7c7cb40d4b652a3c9947d3adf6426774e55731c3a57d0b98526
+2026-12-13T14:48:30Z AutoByteus_personal_macos-x64-1.5.16.zip 423423735 sha256:a8853eb806d75dc1164baca046d388f7a8f644b4930caf7d1a92e441e3610f6a
+2026-12-13T14:48:30Z AutoByteus_personal_macos-x64-1.5.16.zip.blockmap 430415 sha256:2f1e76e8527cbd98043410240747665a65d24b3cdd1992cbd8ae58ca1a7bc645
+2026-12-13T14:48:30Z AutoByteus_personal_windows-1.5.16.exe 276087942 sha256:2e6dcce246d114be02561b682a0addcc97ce32ea2c0d775b11d0dbb13c371720
+2026-12-13T14:49:05Z latest-linux-arm64.yml 417 sha256:06ddcd8166acea193b4f68baa1afe00b40bab33d40e3d72640315fa9862651fa
+2026-12-13T14:49:05Z latest-linux.yml 413 sha256:cd87cbcadcc6793e5b70ed4c0dc8170df3772215705055f377e604e8b03befc4
+2026-12-13T14:49:05Z latest-mac.yml 897 sha256:15e79c2333d51bdd60b67c52634a40e0094fe10b1b3cea668cc2a9ec8bfe9a41
+2026-12-13T14:49:05Z latest.yml 354 sha256:ba57c3e2a5e80c77ff51213580aac8dc280a8e0f6022e04536096585cb1d04db
+27 complete; all four updater manifests after all six server assets.
+Published notes match curated notes.
