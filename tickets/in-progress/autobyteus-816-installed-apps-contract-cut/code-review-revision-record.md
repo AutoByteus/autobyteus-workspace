@@ -136,3 +136,39 @@ None (no findings in CRR-001..003).
 - Material score or classification changes: none. Still Medium / High.
 - Recommended recipient: `/api_e2e_engineer`, to record F-01..F-04 as out of scope under FU-006..FU-009; urgent rows to `/solution_designer`.
 - Remaining risks or uncertainty: F-01's cause is open. FU-006 asks for stop diagnostics in the helper so that the next occurrence names it.
+
+### CRR-005 — Proportional test-code review after API-REV-002 Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new; round 1)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the four durable API/E2E paths in `fea66302fa..1946b92890`:
+  - `application-listing-contract-cut.e2e.test.ts` (added);
+  - `application-listing-lifecycle.e2e.test.ts` (+1 owner-gate row);
+  - `mobile-applications-816-cases.mjs` (added);
+  - `mobile-shell-probe.mjs` (+4 registration).
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` API-REV-002 (`0af3261b41`); API-816-1/2, API-46-10, MSP-816-1/2
+- Relevant solution revision IDs: SR-009a
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-003 implementation `Pass`; CRR-004 failure origin pre-existing (FU-006..009)
+- Current authoritative result: test-code review `Pass`
+- What changed in the review result and why:
+  - The assertions prove Contract A (`detail` null for a paired caller) and Contract D. A stale Reinstall offer is refused with the files and vault unchanged, and the same version then restores in place.
+  - They also prove the phone row is name + reason only, with no launch or listing request.
+  - The tests reuse the listing harness and the probe's `runCase`, and run on isolated nodes.
+  - The evidence matches: `API-02-listing.log` 21/21, and `API-03-focused`/`default` MSP-816-1/2 `Pass`.
+  - No rerun was needed.
+- Supported product scenario / material-premise basis changes: none. UC-001/003/007/013/014 are reproduced through the DEC-007 stand-in for the pre-cut state.
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: none. Non-blocking note N-1: the probe's case index calls MSP-816-1 "guidance only", which is stale against the Phone Row's "no instruction".
+- Material score or classification changes: none. Still Medium / High.
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - FU-006..009 still name the broad-suite failures.
+  - AC-010/011/013 and the docs sync (`autobyteus-web/docs/applications.md`) belong to delivery.
