@@ -1,0 +1,21 @@
+Case: API-08 (round 2)
+Command: code_paths.mjs: every location on a Code: line exists
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+groups with a Code line: 65; repository locations checked: 294; missing: 0
+path-like words not starting at a repository folder (read by hand): 1
+  agent-runs: backends
+
+--- control, the same script on round 1's TEST-CATALOG.md (ebd6b9df3a)
+groups with a Code line: 65; repository locations checked: 297; missing: 7
+  missing user-files: autobyteus-server-ts/src/media
+  missing user-files: autobyteus-server-ts/src/run-file-changes
+  missing terminal: autobyteus-server-ts/src/terminal
+  missing terminal: autobyteus-server-ts/src/services/terminal
+  missing app-runtime: autobyteus-server-ts/src/application-backend
+  missing app-config: autobyteus-server-ts/src/application-configuration
+  missing settings: autobyteus-server-ts/src/server-settings
+path-like words not starting at a repository folder (read by hand): 1
+  agent-runs: backends

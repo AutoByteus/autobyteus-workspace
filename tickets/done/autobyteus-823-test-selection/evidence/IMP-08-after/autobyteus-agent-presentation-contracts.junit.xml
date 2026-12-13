@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="normalized tagged primary identity never bridges secondary tokens" time="0.000710" classname="test"/>
+	<testcase name="accepts a strict root-neutral message and rejects root identity" time="0.012002" classname="test"/>
+	<testcase name="a timed message requires the node's occurred_at" time="0.002594" classname="test"/>
+	<testcase name="accepts a background-task snapshot with a required nullable command and rejects the removed to-do message" time="0.016174" classname="test"/>
+	<testcase name="compaction carries direct diagnostics separately from provider-native identity" time="0.002554" classname="test"/>
+	<testcase name="live token event carries the model-call fact, compaction threshold and summary revision" time="0.006239" classname="test"/>
+	<testcase name="live token event carries one model call's TPS or null" time="0.008578" classname="test"/>
+	<testcase name="autobyteus-448: AGENT_STATUS carries the required running background task count, a non-negative integer" time="0.003233" classname="test"/>
+	<testcase name="autobyteus-83: AGENT_STATUS carries the required open-failure flag beside the status, a boolean" time="0.003053" classname="test"/>
+	<testcase name="autobyteus-83: TURN_FAILED is a timed message with the failure's facts; error_kind is usage_limit or null" time="0.004612" classname="test"/>
+	<testcase name="each runtime kind has its full name (autobyteus-320, AC-005)" time="0.000806" classname="test"/>
+	<testcase name="an unknown kind is shown as given, including object keys" time="0.000073" classname="test"/>
+	<testcase name="composes one line per mention, each with its own guidance, and parses it back (wording §8)" time="0.001393" classname="test"/>
+	<testcase name="every presence composes its own line and parses back to the same presence" time="0.000389" classname="test"/>
+	<testcase name="a delegate suggestion is never composed for the agent itself, its team or the agent the user started" time="0.000423" classname="test"/>
+	<testcase name="a line whose guidance does not match its presence is not parsed" time="0.000132" classname="test"/>
+	<testcase name="the composed note names no task tool and never tells the agent to close a task_id" time="0.000111" classname="test"/>
+	<testcase name="notes saved by the previous release in every combination keep parsing (saved heading, suffixes, guidance)" time="0.000679" classname="test"/>
+	<testcase name="a saved note whose guidance does not match its entries, or from neither release, is not parsed" time="0.000136" classname="test"/>
+	<testcase name="notes saved with the collaborator-messaging guidances still parse" time="0.000075" classname="test"/>
+	<testcase name="a mention-only message is the note alone" time="0.000345" classname="test"/>
+	<testcase name="no mentions leaves the text unchanged; foreign text is not parsed" time="0.000428" classname="test"/>
+	<testcase name="mentions are at most 8 and unique by kind and definition" time="0.001274" classname="test"/>
+	<testcase name="composes the three worked examples of the complete views (§11) exactly" time="0.000143" classname="test"/>
+	<testcase name="a peer's agent status is one of the agent status words" time="0.000690" classname="test"/>
+	<testcase name="the summary argument keys by kind, the one list of the web's summary and the node's page cards (autobyteus-609 D-E)" time="0.000742" classname="test"/>
+	<!-- tests 26 -->
+	<!-- suites 0 -->
+	<!-- pass 26 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 148.391042 -->
+</testsuites>

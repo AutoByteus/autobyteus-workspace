@@ -1,0 +1,1309 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:33255) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8
+Updated config file path to /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/.env
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39m[2026-12-13T09:09:39.609Z] [INFO] [secret-management.vault] Secret vault: test vault /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/synthetic-test-vault (read-only)
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mLoading environment from: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/.env
+◇ injected env (2) from ../../../../../../private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8
+DB DIRECTORY: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/db
+LOGS DIRECTORY: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/logs
+DOWNLOAD DIRECTORY: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/download
+MEMORY DIRECTORY: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mCreating temp workspace at: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/temp_workspace.
+Initialized TempWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRegistered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgent Definition created successfully with ID: stored-config-edit-ac1181fd
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mCreated and registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mMediaStorageService initialized. Media root: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentRuntimeState initialized for agent_id 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': LLM instance 'AnthropicLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' with config: 'stored-config-edit-ac1181fd'.
+AgentWorker initialized for agent_id 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'.
+Registered AgentContext for agent_id 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'. Context registered.
+Agent facade initialized for agent_id 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'.
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' created and stored successfully.
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' requesting runtime to start.
+AgentRuntime for 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Starting worker.
+AgentWorker 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Starting...
+AgentWorker 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' asyncRun(): Starting.
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Runtime init completed (event store initialized).
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Runtime init completed (status deriver initialized).
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Runtime init completed (AgentEventInbox initialized).
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' to become idle (timeout: 30s)...
+AgentEventStream (ID: 92c570e4-a79b-4de6-b0df-9018cbdc0558) initialized for agent_id 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'. Subscribed to notifier.
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentExternalEventNotifier (NotifierID: c1ad4fad-4719-44d5-a12b-9b41d495fa93, AgentID: stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Bootstrapper starting direct lifecycle execution.
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Executing SystemPromptProcessingStep.
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': No configured skills. Skipping skill catalog.
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Final processed system prompt configured and captured. Trace ID: rt_1797152979994_be9435d0-b442-435c-9f4a-27471d54d764. Final length: 5127.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentExternalEventNotifier (NotifierID: c1ad4fad-4719-44d5-a12b-9b41d495fa93, AgentID: stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentEventStream (ID: 92c570e4-a79b-4de6-b0df-9018cbdc0558) for 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentEventStream (ID: 246770de-7243-48a8-8c8a-b4187834b22a) initialized for agent_id 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mRemoving agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'. Attempting graceful shutdown.
+Agent 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentExternalEventNotifier (NotifierID: c1ad4fad-4719-44d5-a12b-9b41d495fa93, AgentID: stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentExternalEventNotifier (NotifierID: c1ad4fad-4719-44d5-a12b-9b41d495fa93, AgentID: stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' asyncRun() loop has finished.
+AgentWorker 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Shutdown resource cleanup completed successfully.
+AgentWorker 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mUnregistered AgentContext for agent_id 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7'.
+AgentRuntime for 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentRuntime for 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentEventStream (ID: 246770de-7243-48a8-8c8a-b4187834b22a) for 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped agent run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgentEventStream (ID: 246770de-7243-48a8-8c8a-b4187834b22a) for 'stored_config_edit_ac1181fd_dfc8899f2a1546e2b1c04694b5cf08a7': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped team run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mAgent Team Definition created successfully with ID: stored-config-edit-team-751bfcc1
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped team run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (a): a stopped team run's settings save resending the stale key is UPDATED and saved without it
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (b): AgentOrg workspace-only edit leaves untouched stored configs as they were; a model edit saves without the key
+[22m[39mAgent Team Definition created successfully with ID: stored-config-edit-team-95477b59
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (b): AgentOrg workspace-only edit leaves untouched stored configs as they were; a model edit saves without the key
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (b): AgentOrg workspace-only edit leaves untouched stored configs as they were; a model edit saves without the key
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (b): AgentOrg workspace-only edit leaves untouched stored configs as they were; a model edit saves without the key
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (b): AgentOrg workspace-only edit leaves untouched stored configs as they were; a model edit saves without the key
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (b): AgentOrg workspace-only edit leaves untouched stored configs as they were; a model edit saves without the key
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (b): AgentOrg workspace-only edit leaves untouched stored configs as they were; a model edit saves without the key
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (b): AgentOrg workspace-only edit leaves untouched stored configs as they were; a model edit saves without the key
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws2-PCCTgY
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws2-PCCTgY.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-012 (b): AgentOrg workspace-only edit leaves untouched stored configs as they were; a model edit saves without the key
+[22m[39mCreated and registered workspace ID: agent_ws_18194129fd6e4eb7847077f708c3e4aca639de5ee8a540427a81f69458201b9c
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (a): an AgentOrg launch whose launch configuration holds the stale key creates a tree without it
+[22m[39mAgent Team Definition created successfully with ID: stored-config-edit-team-9c5765f9
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (a): an AgentOrg launch whose launch configuration holds the stale key creates a tree without it
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (a): an AgentOrg launch whose launch configuration holds the stale key creates a tree without it
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (a): an AgentOrg launch whose launch configuration holds the stale key creates a tree without it
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (a): an AgentOrg launch whose launch configuration holds the stale key creates a tree without it
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (a): an AgentOrg launch whose launch configuration holds the stale key creates a tree without it
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (a): an AgentOrg launch whose launch configuration holds the stale key creates a tree without it
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent Definition created successfully with ID: stored-config-helper-1f0c9f
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mMediaStorageService initialized. Media root: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentRuntimeState initialized for agent_id 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': LLM instance 'AnthropicLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' with config: 'stored-config-edit-ac1181fd'.
+AgentWorker initialized for agent_id 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'.
+Registered AgentContext for agent_id 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'. Context registered.
+Agent facade initialized for agent_id 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'.
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' created and stored successfully.
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' requesting runtime to start.
+AgentRuntime for 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Starting worker.
+AgentWorker 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Starting...
+AgentWorker 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' asyncRun(): Starting.
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Runtime init completed (event store initialized).
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Runtime init completed (status deriver initialized).
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Runtime init completed (AgentEventInbox initialized).
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' to become idle (timeout: 30s)...
+AgentEventStream (ID: 0eb5fef5-8911-476a-a7b2-33c892d0e6a7) initialized for agent_id 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'. Subscribed to notifier.
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Bootstrapper starting direct lifecycle execution.
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Executing SystemPromptProcessingStep.
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': No configured skills. Skipping skill catalog.
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Final processed system prompt configured and captured. Trace ID: rt_1797152980588_dd840cd3-d109-472f-a7df-117fd46976df. Final length: 5127.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentEventStream (ID: 0eb5fef5-8911-476a-a7b2-33c892d0e6a7) for 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentEventStream (ID: 208787cb-2891-4d9a-a747-a601a1287ad7) initialized for agent_id 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent websocket attached for run stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mCreated agent session ee3e2ecd-2277-4774-ae60-bd27220d2536 for run stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be
+Agent WebSocket connected: session=ee3e2ecd-2277-4774-ae60-bd27220d2536, run=stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent run 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': UserInputContextBuildingProcessor completed. Final content length: 23
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mMediaStorageService initialized. Media root: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentRuntimeState initialized for agent_id 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': LLM instance 'AnthropicLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' with config: 'stored-config-helper-1f0c9f'.
+AgentWorker initialized for agent_id 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'.
+Registered AgentContext for agent_id 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'. Context registered.
+Agent facade initialized for agent_id 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'.
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' created and stored successfully.
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' requesting runtime to start.
+AgentRuntime for 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Starting worker.
+AgentWorker 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Starting...
+AgentWorker 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' asyncRun(): Starting.
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Runtime init completed (event store initialized).
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Runtime init completed (status deriver initialized).
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Runtime init completed (AgentEventInbox initialized).
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' to become idle (timeout: 30s)...
+AgentEventStream (ID: d4f839a1-46ae-49c5-9ed1-67a7f7cd2b33) initialized for agent_id 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'. Subscribed to notifier.
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Bootstrapper starting direct lifecycle execution.
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Executing SystemPromptProcessingStep.
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': No configured skills. Skipping skill catalog.
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Final processed system prompt configured and captured. Trace ID: rt_1797152981288_980285b4-1507-4217-8dad-2bfe6aa6b318. Final length: 5391.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentWorker 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentEventStream (ID: d4f839a1-46ae-49c5-9ed1-67a7f7cd2b33) for 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentEventStream (ID: 22224430-01ea-4032-8dd9-bd2e3ca2f6c8) initialized for agent_id 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'. Subscribed to notifier.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent run 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': UserInputContextBuildingProcessor completed. Final content length: 410
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent run 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent run 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': UserInputContextBuildingProcessor completed. Final content length: 51
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgent run 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mClosed agent session ee3e2ecd-2277-4774-ae60-bd27220d2536
+Agent WebSocket disconnected: ee3e2ecd-2277-4774-ae60-bd27220d2536
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mRemoving agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'. Attempting graceful shutdown.
+Agent 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentExternalEventNotifier (NotifierID: 421e8071-c29f-4681-a72a-453fb8b3c9da, AgentID: stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' asyncRun() loop has finished.
+AgentWorker 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Shutdown resource cleanup completed successfully.
+AgentWorker 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mUnregistered AgentContext for agent_id 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be'.
+AgentRuntime for 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentRuntime for 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentEventStream (ID: 208787cb-2891-4d9a-a747-a601a1287ad7) for 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key
+[22m[39mAgentEventStream (ID: 208787cb-2891-4d9a-a747-a601a1287ad7) for 'stored_config_edit_ac1181fd_50322447e8fa481287820068bc6ce6be': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgent Definition created successfully with ID: native-choice-assistant-codex
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mMediaStorageService initialized. Media root: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentRuntimeState initialized for agent_id 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': LLM instance 'AnthropicLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' with config: 'stored-config-edit-ac1181fd'.
+AgentWorker initialized for agent_id 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'.
+Registered AgentContext for agent_id 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'. Context registered.
+Agent facade initialized for agent_id 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'.
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' created and stored successfully.
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' requesting runtime to start.
+AgentRuntime for 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Starting worker.
+AgentWorker 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Starting...
+AgentWorker 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' asyncRun(): Starting.
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Runtime init completed (event store initialized).
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Runtime init completed (status deriver initialized).
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Runtime init completed (AgentEventInbox initialized).
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' to become idle (timeout: 30s)...
+AgentEventStream (ID: e64fcd0a-be08-48ab-a61c-04094afc7e85) initialized for agent_id 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'. Subscribed to notifier.
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Bootstrapper starting direct lifecycle execution.
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Executing SystemPromptProcessingStep.
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': No configured skills. Skipping skill catalog.
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Final processed system prompt configured and captured. Trace ID: rt_1797152981487_f56d83a5-daa6-43db-91e7-c7bf52cf492e. Final length: 5127.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentEventStream (ID: e64fcd0a-be08-48ab-a61c-04094afc7e85) for 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentEventStream (ID: 6d675ab0-6444-48fd-b95a-9a0352df0809) initialized for agent_id 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgent websocket attached for run stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mCreated agent session fcc160fd-3114-4f77-9fd2-d0f1a264a7d5 for run stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7
+Agent WebSocket connected: session=fcc160fd-3114-4f77-9fd2-d0f1a264a7d5, run=stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgent run 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': UserInputContextBuildingProcessor completed. Final content length: 21
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/native_choice_assistant_codex_fc4b0a85d593496d83a486bf427d27ff/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgent run 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': UserInputContextBuildingProcessor completed. Final content length: 51
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgent run 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mnative tool receipt {"agent_id":"stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7","tool_name":"delegate_task","invocation_id":"toolu_7c470b43007541babcfbfeac3eeadcfa","turn_id":"turn_0001","result":"{\"delegated\":true,\"target_kind\":\"agent\",\"target_agent_run_id\":\"native_choice_assistant_codex_fc4b0a85d593496d83a486bf427d27ff\",\"task_id\":\"ad_hoc_task_3c77bfa6-428e-4c72-89c9-7666d5542af7\",\"launches\":[{\"name\":\"native_choice_assistant_codex\",\"runtime\":\"codex_app_server\",\"model\":\"gpt-e2e\",\"settings\":{\"reasoning_effort\":\"high\"},\"chosen_by\":\"delegator\",\"chooser\":\"stored_config_edit_ac1181fd\"}]}","occurred_at":"2026-12-13T09:09:42.265Z"}
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mRemoving agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'. Attempting graceful shutdown.
+Agent 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentExternalEventNotifier (NotifierID: 36d8fa76-a012-40a9-8e93-9aa13ca60e88, AgentID: stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mClosed agent session fcc160fd-3114-4f77-9fd2-d0f1a264a7d5
+Agent WebSocket disconnected: fcc160fd-3114-4f77-9fd2-d0f1a264a7d5
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' asyncRun() loop has finished.
+AgentWorker 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Shutdown resource cleanup completed successfully.
+AgentWorker 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mUnregistered AgentContext for agent_id 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7'.
+AgentRuntime for 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentRuntime for 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentEventStream (ID: 6d675ab0-6444-48fd-b95a-9a0352df0809) for 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (codex)
+[22m[39mAgentEventStream (ID: 6d675ab0-6444-48fd-b95a-9a0352df0809) for 'stored_config_edit_ac1181fd_ec34a252d16c4eda850bf9b7d5c744d7': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent Definition created successfully with ID: native-choice-assistant-api
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mMediaStorageService initialized. Media root: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentRuntimeState initialized for agent_id 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': LLM instance 'AnthropicLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' with config: 'stored-config-edit-ac1181fd'.
+AgentWorker initialized for agent_id 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'.
+Registered AgentContext for agent_id 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'. Context registered.
+Agent facade initialized for agent_id 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'.
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' created and stored successfully.
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' requesting runtime to start.
+AgentRuntime for 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Starting worker.
+AgentWorker 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Starting...
+AgentWorker 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' asyncRun(): Starting.
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Runtime init completed (event store initialized).
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Runtime init completed (status deriver initialized).
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Runtime init completed (AgentEventInbox initialized).
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' to become idle (timeout: 30s)...
+AgentEventStream (ID: 596f9959-739b-4f46-9393-730dcf8669eb) initialized for agent_id 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'. Subscribed to notifier.
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Bootstrapper starting direct lifecycle execution.
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Executing SystemPromptProcessingStep.
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': No configured skills. Skipping skill catalog.
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Final processed system prompt configured and captured. Trace ID: rt_1797152982340_814f40a0-9e70-4d06-88ae-1656fbddf1ba. Final length: 5127.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentEventStream (ID: 596f9959-739b-4f46-9393-730dcf8669eb) for 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentEventStream (ID: 838601fd-ecce-4890-abce-1f706bfae985) initialized for agent_id 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent websocket attached for run stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mCreated agent session f441f2fb-5f29-4a3b-a6ef-30b5fb43eb2e for run stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc
+Agent WebSocket connected: session=f441f2fb-5f29-4a3b-a6ef-30b5fb43eb2e, run=stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent run 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': UserInputContextBuildingProcessor completed. Final content length: 21
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mDiscovering LM Studio models from host: http://localhost:1234
+Discovering Ollama models from host: http://localhost:11434
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mCould not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mCould not connect to LM Studio at http://localhost:1234. Ensure the server is running. fetch failed
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mCreating new workspace for rootPath: /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW
+Created metadata-only FileSystemWorkspace at /private/tmp/anthropic-stored-config-edit-e2e-ws-dJXodW.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mReusing registered workspace ID: agent_ws_9416d920c24e99ee95a054597f14c36143395348997309e43295de90e93c6851
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mMediaStorageService initialized. Media root: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentRuntimeState initialized for agent_id 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': LLM instance 'AnthropicLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' with config: 'Native Choice Assistant api'.
+AgentWorker initialized for agent_id 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'.
+Registered AgentContext for agent_id 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'. Total registered contexts: 3
+AgentRuntime initialized for agent_id 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'. Context registered.
+Agent facade initialized for agent_id 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'.
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' created and stored successfully.
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' requesting runtime to start.
+AgentRuntime for 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Starting worker.
+AgentWorker 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Starting...
+AgentWorker 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' asyncRun(): Starting.
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Runtime init completed (event store initialized).
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Runtime init completed (status deriver initialized).
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Runtime init completed (AgentEventInbox initialized).
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' to become idle (timeout: 30s)...
+AgentEventStream (ID: 5ff5fe34-938a-41f9-a895-4d039cd600e3) initialized for agent_id 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'. Subscribed to notifier.
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Bootstrapper starting direct lifecycle execution.
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Executing SystemPromptProcessingStep.
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': No configured skills. Skipping skill catalog.
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Final processed system prompt configured and captured. Trace ID: rt_1797152982702_23673ab7-5ce5-4c12-9912-867f0aef50da. Final length: 5374.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentWorker 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentEventStream (ID: 5ff5fe34-938a-41f9-a895-4d039cd600e3) for 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentEventStream (ID: e176cd13-228a-4270-9040-9ece49463a10) initialized for agent_id 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'. Subscribed to notifier.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mMemory file missing: /private/tmp/anthropic-stored-config-edit-e2e-appdata-cyisR8/memory/agents/native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent run 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': UserInputContextBuildingProcessor completed. Final content length: 423
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent run 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent run 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': UserInputContextBuildingProcessor completed. Final content length: 51
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgent run 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mnative tool receipt {"agent_id":"stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc","tool_name":"delegate_task","invocation_id":"toolu_5c987a39dff9466288558c7725b81516","turn_id":"turn_0001","result":"{\"delegated\":true,\"target_kind\":\"agent\",\"target_agent_run_id\":\"native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba\",\"task_id\":\"ad_hoc_task_a5f13993-e97a-421a-bd10-25fff6a73468\",\"launches\":[{\"name\":\"native_choice_assistant_api\",\"runtime\":\"autobyteus\",\"model\":\"claude-sonnet-5-5\",\"chosen_by\":\"delegator\",\"chooser\":\"stored_config_edit_ac1181fd\"}],\"launch_notes\":[\"runtime_model: autobyteus claude-sonnet-5-5: usage not reported, not checked.\"]}","occurred_at":"2026-12-13T09:09:42.799Z"}
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mClosed agent session f441f2fb-5f29-4a3b-a6ef-30b5fb43eb2e
+Agent WebSocket disconnected: f441f2fb-5f29-4a3b-a6ef-30b5fb43eb2e
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mRemoving agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'. Attempting graceful shutdown.
+Agent 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentExternalEventNotifier (NotifierID: d7243979-8442-4018-bb79-169b40ee1c03, AgentID: stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' asyncRun() loop has finished.
+AgentWorker 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentWorker 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Shutdown resource cleanup completed successfully.
+AgentWorker 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mUnregistered AgentContext for agent_id 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc'.
+AgentRuntime for 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentRuntime for 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentEventStream (ID: 838601fd-ecce-4890-abce-1f706bfae985) for 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)[2m > [22m[2mAC-778 native delegation reports the selected launch (api)
+[22m[39mAgentEventStream (ID: 838601fd-ecce-4890-abce-1f706bfae985) for 'stored_config_edit_ac1181fd_896124c503c64e1e9e1e132d81047dfc': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRemoving agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'. Attempting graceful shutdown.
+Agent 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentWorker 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentExternalEventNotifier (NotifierID: 86155adc-e822-4667-ba7c-521c4a172490, AgentID: stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentWorker 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' asyncRun() loop has finished.
+AgentWorker 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentWorker 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Shutdown resource cleanup completed successfully.
+AgentWorker 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mUnregistered AgentContext for agent_id 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f'.
+AgentRuntime for 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentRuntime for 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentEventStream (ID: 22224430-01ea-4032-8dd9-bd2e3ca2f6c8) for 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentEventStream (ID: 22224430-01ea-4032-8dd9-bd2e3ca2f6c8) for 'stored_config_helper_1f0c9f_e4e2e72a8dde474f943bf6a31514525f': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mRemoving agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'. Attempting graceful shutdown.
+Agent 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentWorker 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentExternalEventNotifier (NotifierID: 8deafca3-894f-4fcd-9e67-c9ae88bc2424, AgentID: native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentWorker 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' asyncRun() loop has finished.
+AgentWorker 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentWorker 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Shutdown resource cleanup completed successfully.
+AgentWorker 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mUnregistered AgentContext for agent_id 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba'.
+AgentRuntime for 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentRuntime for 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentEventStream (ID: e176cd13-228a-4270-9040-9ece49463a10) for 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts[2m > [22m[2mAutoByteus Anthropic saved settings with a key the model no longer declares: edit and launch (AC-012, AC-013)
+[22m[39mAgentEventStream (ID: e176cd13-228a-4270-9040-9ece49463a10) for 'native_choice_assistant_api_cbe3ed8fc2e244619736a65908c609ba': close() called. Unsubscribing all listeners and signaling.
+
+ [32m✓[39m tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 3318[2mms[22m[39m
+     [33m[2m✓[22m[39m AC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key [33m 918[2mms[22m[39m
+     [33m[2m✓[22m[39m AC-778 native delegation reports the selected launch (codex) [33m 852[2mms[22m[39m
+     [33m[2m✓[22m[39m AC-778 native delegation reports the selected launch (api) [33m 536[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 10:09:29
+[2m   Duration [22m 15.99s[2m (transform 7.32s, setup 121ms, import 9.65s, tests 3.32s, environment 0ms)[22m
+

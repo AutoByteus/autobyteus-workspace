@@ -1,0 +1,20 @@
+run	file	line	why	text
+r06-web-tests	autobyteus-web/tests/e2e/mobile-shell-probe.mjs	356	folder of this file joined with a dynamic name	const files = [probeFile, ...caseModulesOf(probeSource).map(name => path.join(path.dirname(probeFile), name))];
+r06-web-tests	autobyteus-web/tests/e2e/mobile-shell-probe.mjs	355	other use of this file's folder or path	const probeSource = readFileSync(probeFile, 'utf8');
+r06-web-tests	autobyteus-web/tests/e2e/mobile-shell-probe.mjs	356	other use of this file's folder or path	const files = [probeFile, ...caseModulesOf(probeSource).map(name => path.join(path.dirname(probeFile), name))];
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/agent-org-draft-retention.page.vue		vue file names a moved stem	
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/agent-team-detail.page.vue		vue file names a moved stem	
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/codex-command-failure-detail.page.vue		vue file names a moved stem	
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/composer-voice-lifetime.page.vue		vue file names a moved stem	
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/computers-panel.page.vue		vue file names a moved stem	
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/existing-run-model-config.page.vue		vue file names a moved stem	
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/nodes-sections-layout.page.vue		vue file names a moved stem	
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/notice-row-presentation.page.vue		vue file names a moved stem	
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/run-expand-motion.page.vue		vue file names a moved stem	
+r06-web-tests	autobyteus-web/tests/e2e/fixtures/standalone-agent-error-stop.page.vue		vue file names a moved stem	
+r06-web-tests	TESTING.md	74	text reference not edited (0 owners)	still refuses a duplicate ID before it starts (`tests/e2e/mobile-shell-case-ids.mjs`, checked by its
+r06-web-tests	TESTING.md	121	text reference not edited (0 owners)	| GraphQL operations (`autobyteus-web/graphql/**`, or an operation defined elsewhere in the web source) or the iOS app's demo node (`autobyteus-web/demo/**`) | The demo's operation coverage on the sou
+r06-web-tests	autobyteus-web/package.json	55	match continues as a longer name	tests/e2e/mobile-demo-sheets-probe.mjs
+r06-web-tests	autobyteus-web/package.json	55	match continues as a longer name	tests/e2e/mobile-demo-upload-probe.mjs
+r06-web-tests	autobyteus-web/package.json	55	match continues as a longer name	tests/e2e/mobile-demo-final-probe.mjs
+r06-web-tests	scripts/check-declared-imports.mjs	36	text reference not edited (0 owners)	'@prisma/client': 'tests/e2e/token-statistics-seed.mjs seeds the server database with the server\'s own client',

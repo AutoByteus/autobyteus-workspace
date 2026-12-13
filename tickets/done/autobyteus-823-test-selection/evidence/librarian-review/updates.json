@@ -1,0 +1,11 @@
+{
+ "group": "updates",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts",
+   "group": "agent-runs",
+   "why": "Tests how a stopped standalone run is selected, which is agent run lifecycle. It has nothing to do with app or node updates; only the word 'updater' in the name matches."
+  }
+ ],
+ "raw": ""
+}

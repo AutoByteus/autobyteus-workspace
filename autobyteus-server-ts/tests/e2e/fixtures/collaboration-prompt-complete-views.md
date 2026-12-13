@@ -1,7 +1,7 @@
 # Collaboration prompt complete views — test fixture
 
 The six approved `markdown` blocks of `collaboration-prompt-complete-views.md` (ticket collaboration-prompt-wording, the wording authority),
-copied for `tests/e2e/projects/collaboration-prompt-wording.e2e.test.ts`. When the approved wording changes, update this file with it.
+copied for `tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts`. When the approved wording changes, update this file with it.
 
 ## standalone agent (views §1)
 

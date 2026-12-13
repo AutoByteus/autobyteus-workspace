@@ -1,0 +1,29 @@
+# IR-003 mutation check: the IR-003 tests against the IR-002 sources and two single reversions
+command: bash probes/mutation_ir003.sh <repo>; tree: 1e83e051c8 plus the uncommitted IR-003 tree (committed unchanged as 2ccbc00848..292600ae1f); date 2026-12-13; load {55 46 34} (the IMP-23 reading, same session)
+
+== A: IR-003 tests on the IR-002 sources (ec3b3cf68b)
+  not ok 1 - /tmp/ab823-mutation.ezRyEm/scripts/test-catalog/catalog.test.mjs
+  not ok 4 - check: a test file deleted from disk but not from the index is not counted (a plain rm)
+  not ok 5 - check: exit 1 names a case module that no probe imports
+  not ok 6 - check: exit 1 names a case module of another probe than the phone's with no run line or two; the phone's need none
+  not ok 9 - files: each file of the named groups under its layer key, groups in the order named
+  # tests 11
+  # pass 6
+  # fail 5
+== B: IR-003 tests on the IR-003 sources (control)
+  # tests 27
+  # pass 27
+  # fail 0
+  existsSync filters left: 0
+== C: CR-006 reverted
+  not ok 20 - check: a test file deleted from disk but not from the index is not counted (a plain rm)
+  # tests 27
+  # pass 26
+  # fail 1
+  refusal removed: 1
+== D: case-module refusals removed
+  not ok 21 - check: exit 1 names a case module that no probe imports
+  not ok 22 - check: exit 1 names a case module of another probe than the phone's with no run line or two; the phone's need none
+  # tests 27
+  # pass 25
+  # fail 2

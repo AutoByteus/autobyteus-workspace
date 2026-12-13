@@ -1,0 +1,31 @@
+{
+ "name": "phone-setup-followups",
+ "picked": [
+  "build-release",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "remote-access": "Phone Setup and pairing are the core of this ticket: the Serve port choice, the QR name rule, the allow-on-refusal flow, and the new network/tailscale-serve route.",
+  "phone": "The iOS app's ATS exceptions change, and a new hosted ATS test target is added for the phone app's status check and reconnect.",
+  "node-access": "A new owner-only route under /rest/remote-access/network/ is added, and Phone Setup now writes a network allow on a NODE_NETWORK_REFUSED answer, so route permissions and network admission are touched.",
+  "settings": "Phone Setup lives in the Settings pages, and its store, way-composition utils, the PhoneWayTab component and the Advanced command all change.",
+  "build-release": "The release-ios.yml core-test step, the ios-release-contract-check.py script, project.yml and RELEASE.md all change.",
+  "web-shell": "New en and zh-CN localization strings are added, which the localization key-parity checks cover.",
+  "remote-collaboration": "The name rule and the Allow flow handle remote nodes and nodes in Docker containers on other computers, using the node-identity probe and the network report."
+ },
+ "expected": 7,
+ "hit": 7,
+ "missed": [],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 456,
+ "all_files": 3279,
+ "meta": "{\"seconds\":8.705}"
+}

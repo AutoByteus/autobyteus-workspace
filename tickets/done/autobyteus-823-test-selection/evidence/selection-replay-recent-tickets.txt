@@ -1,0 +1,268 @@
+== autobyteus-808-share-any-folder archive 4f0abbe91a6016b5d8a78a68881e0a1e14e108f6 base fea66302faf23145de35f42ceaaae3882c7d00cc
+tree 4f0abbe91a6016b5d8a78a68881e0a1e14e108f6: 8614 code files; changed 822 (code 130, non-code outside tickets/docs 1)
+  non-code changes (the import graph does not see them): autobyteus-web/composables/useRunComputers.ts 
+  server unit            740 of  1247 test files
+  server integration     104 of   125 test files
+  server e2e             265 of   358 test files
+  web nuxt               892 of   892 test files (setup changed: all)
+  web electron             4 of    69 test files
+  autobyteus-ts            0 of   440 test files
+  contracts                0 of    25 test files
+  other packages           0 of   119 test files
+== autobyteus-778-delegation-runtime archive 642332c01baaef6afef774ff853454f6e520ac09 base a8269cb0ed7f385e9dee011e9deefd719a0472de
+tree 642332c01baaef6afef774ff853454f6e520ac09: 8566 code files; changed 302 (code 111, non-code outside tickets/docs 16)
+  non-code changes (the import graph does not see them): autobyteus-collaboration-stream-contracts/dist/agent-org-execution-dtos.d.ts, autobyteus-collaboration-stream-contracts/dist/agent-org-execution-dtos.d.ts.map, autobyteus-collaboration-stream-contracts/dist/agent-run-collaboration-dtos.d.ts, autobyteus-collaboration-stream-contracts/dist/agent-run-collaboration-dtos.d.ts.map, autobyteus-collaboration-stream-contracts/dist/launch-source-dtos.d.ts, autobyteus-collaboration-stream-contracts/dist/launch-source-dtos.d.ts.map, autobyteus-collaboration-stream-contracts/dist/launch-source-dtos.js, autobyteus-collaboration-stream-contracts/dist/launch-source-dtos.js.map, autobyteus-collaboration-stream-contracts/dist/root-execution-view-dtos.d.ts, autobyteus-collaboration-stream-contracts/dist/root-execution-view-dtos.d.ts.map, autobyteus-collaboration-stream-contracts/dist/run-tree-dtos.d.ts, autobyteus-collaboration-stream-contracts/dist/run-tree-dtos.d.ts.map, autobyteus-server-ts/typecheck-baseline.json, autobyteus-team-stream-contracts/dist/team-stream-server-message.d.ts, autobyteus-team-stream-contracts/dist/team-stream-server-message.d.ts.map …
+  server unit            760 of  1241 test files
+  server integration     104 of   125 test files
+  server e2e             280 of   357 test files
+  web nuxt               885 of   885 test files (setup changed: all)
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   440 test files
+  contracts               16 of    25 test files
+  other packages           0 of   118 test files
+== autobyteus-789-lead-radar-chat-order-phone archive 17d8118d38412db7f6aaf8fa4bf14f848567a0c3 base ef4ec629c42ba068b3e7dae62091df1f75a12947
+tree 17d8118d38412db7f6aaf8fa4bf14f848567a0c3: 8552 code files; changed 501 (code 135, non-code outside tickets/docs 8)
+  non-code changes (the import graph does not see them): applications/brief-studio/application.json, applications/computer-desk/application.json, applications/socratic-math-teacher/application.json, autobyteus-application-devkit/templates/basic/application.json, autobyteus-application-devkit/tests/fixtures/starter-0.2.0/application.json, autobyteus-application-frontend-sdk/package.json, autobyteus-server-ts/tests/fixtures/application-configuration/application.json, autobyteus-web/assets/icons/phone-icon-bundle.json 
+  server unit            829 of  1239 test files
+  server integration     108 of   124 test files
+  server e2e             305 of   356 test files
+  web nuxt                89 of   885 test files
+  web electron             0 of    69 test files
+  autobyteus-ts           94 of   440 test files
+  contracts                3 of    25 test files
+  other packages          28 of   118 test files
+== autobyteus-810-applications-typescript archive 96256b791262dede4411fe18fd75d39d02079a71 base a8d348cd22fc932225b11786ef79da0436d18fee
+tree 96256b791262dede4411fe18fd75d39d02079a71: 8521 code files; changed 312 (code 91, non-code outside tickets/docs 38)
+  non-code changes (the import graph does not see them): applications/brief-studio/frontend-src/generated/graphql-client.js, applications/brief-studio/package.json, applications/brief-studio/tsconfig.backend.json, applications/brief-studio/tsconfig.base.json, applications/brief-studio/tsconfig.frontend.json, applications/brief-studio/tsconfig.json, applications/computer-desk/package.json, applications/computer-desk/tsconfig.backend.json, applications/computer-desk/tsconfig.base.json, applications/computer-desk/tsconfig.frontend.json, applications/computer-desk/tsconfig.json, applications/socratic-math-teacher/package.json, applications/socratic-math-teacher/tsconfig.backend.json, applications/socratic-math-teacher/tsconfig.base.json, applications/socratic-math-teacher/tsconfig.frontend.json …
+  server unit            767 of  1234 test files
+  server integration     104 of   124 test files
+  server e2e             297 of   353 test files
+  web nuxt                77 of   884 test files
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   440 test files
+  contracts                3 of    25 test files
+  other packages          27 of   117 test files
+== autobyteus-770-computers-without-docker archive c45835130cd65b63a62fac8fc7e3b84aed6387ab base aa3689f27488be1329df7eafcf80a3dc48751049
+tree c45835130cd65b63a62fac8fc7e3b84aed6387ab: 8493 code files; changed 422 (code 0, non-code outside tickets/docs 0)
+  server unit              0 of  1239 test files
+  server integration       0 of   123 test files
+  server e2e               0 of   353 test files
+  web nuxt                 0 of   884 test files
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   440 test files
+  contracts                0 of    25 test files
+  other packages           0 of   107 test files
+== turn-failure-error-and-continue archive 53be062c45e0e1cdad0e73016398f87a4250dd73 base c1c29f4283ae4a1e5ad69fc97d953fde49242fa3
+tree 53be062c45e0e1cdad0e73016398f87a4250dd73: 8493 code files; changed 751 (code 429, non-code outside tickets/docs 44)
+  non-code changes (the import graph does not see them): autobyteus-agent-presentation-contracts/dist/agent-presentation-message-dtos.d.ts, autobyteus-agent-presentation-contracts/dist/agent-presentation-message-dtos.d.ts.map, autobyteus-agent-presentation-contracts/dist/agent-presentation-message-dtos.js, autobyteus-agent-presentation-contracts/dist/agent-presentation-message-dtos.js.map, autobyteus-agent-presentation-contracts/dist/continue-turn-dtos.d.ts, autobyteus-agent-presentation-contracts/dist/continue-turn-dtos.d.ts.map, autobyteus-agent-presentation-contracts/dist/continue-turn-dtos.js, autobyteus-agent-presentation-contracts/dist/continue-turn-dtos.js.map, autobyteus-agent-presentation-contracts/dist/index.d.ts, autobyteus-agent-presentation-contracts/dist/index.d.ts.map, autobyteus-agent-presentation-contracts/dist/index.js, autobyteus-agent-presentation-contracts/dist/index.js.map, autobyteus-collaboration-stream-contracts/dist/agent-org-execution-dtos.d.ts, autobyteus-collaboration-stream-contracts/dist/agent-org-execution-dtos.d.ts.map, autobyteus-collaboration-stream-contracts/dist/agent-org-execution-dtos.js …
+  server unit            832 of  1239 test files
+  server integration     106 of   123 test files
+  server e2e             281 of   353 test files
+  web nuxt               884 of   884 test files (setup changed: all)
+  web electron             0 of    69 test files
+  autobyteus-ts          115 of   440 test files
+  contracts               22 of    25 test files
+  other packages           0 of   107 test files
+== autobyteus-781-applications-on-phone archive ea43f7eebcc3c653f202f4cd74638ed62ffdc5f3 base 39125aaa9d707b99c2eb1b19687770643e870a5a
+tree ea43f7eebcc3c653f202f4cd74638ed62ffdc5f3: 8409 code files; changed 260 (code 100, non-code outside tickets/docs 2)
+  non-code changes (the import graph does not see them): autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift, autobyteus-web/assets/icons/phone-icon-bundle.json 
+  server unit           1218 of  1218 test files (setup changed: all)
+  server integration     123 of   123 test files (setup changed: all)
+  server e2e             350 of   350 test files (setup changed: all)
+  web nuxt               872 of   872 test files (setup changed: all)
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   439 test files
+  contracts                0 of    25 test files
+  other packages           0 of   107 test files
+== autobyteus-790-windows-start-failure archive 3e91750110ddfd639abbdc13cf770f4bf00b8d1c base de5fcf8d3b1e05aa486a130b8e96eceff0ae0479
+tree 3e91750110ddfd639abbdc13cf770f4bf00b8d1c: 8388 code files; changed 80 (code 3, non-code outside tickets/docs 0)
+  server unit              3 of  1217 test files
+  server integration       0 of   123 test files
+  server e2e               1 of   350 test files
+  web nuxt                 0 of   864 test files
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   439 test files
+  contracts                0 of    25 test files
+  other packages           0 of   107 test files
+== autobyteus-774-applications-page archive 71c852b3019a9edeecd4ffa25e31d03a6d3d0b30 base a5fd91882bfed6dbcf0f3933be02f03f69f1ab6b
+tree 71c852b3019a9edeecd4ffa25e31d03a6d3d0b30: 8387 code files; changed 330 (code 157, non-code outside tickets/docs 30)
+  non-code changes (the import graph does not see them): applications/brief-studio/application.json, applications/computer-desk/application.json, applications/socratic-math-teacher/application.json, autobyteus-server-ts/src/api/graphql/types/application-capability.ts, autobyteus-server-ts/src/application-capability/domain/models.ts, autobyteus-server-ts/src/application-capability/services/application-capability-service.ts, autobyteus-server-ts/src/application-platform/launch-configuration/application-execution-resource-ref.ts, autobyteus-server-ts/tests/unit/application-capability/application-capability-service.test.ts, autobyteus-web/assets/icons/phone-icon-bundle.json, autobyteus-web/components/applications/setup/ApplicationTeamMemberOverrideItem.vue, autobyteus-web/components/settings/ApplicationsManager.vue, autobyteus-web/components/settings/FeatureCapabilityToggleCard.vue, autobyteus-web/components/settings/__tests__/ApplicationsFeatureToggleCard.spec.ts, autobyteus-web/components/settings/__tests__/ApplicationsManager.spec.ts, autobyteus-web/components/settings/applications/ApplicationListingCard.vue …
+  server unit           1217 of  1217 test files (setup changed: all)
+  server integration     123 of   123 test files (setup changed: all)
+  server e2e             349 of   349 test files (setup changed: all)
+  web nuxt               864 of   864 test files (setup changed: all)
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   439 test files
+  contracts                3 of    25 test files
+  other packages          17 of   107 test files
+== native-long-turn-compaction-and-intake-90 archive dc2c2d17ea025b89883591021636f284140a5034 base 526161cb80d2e8268d08eaf93cc8573f1ea6f4e5
+tree dc2c2d17ea025b89883591021636f284140a5034: 8388 code files; changed 290 (code 119, non-code outside tickets/docs 20)
+  non-code changes (the import graph does not see them): autobyteus-agent-presentation-contracts/dist/agent-input-state-dto.d.ts, autobyteus-agent-presentation-contracts/dist/agent-input-state-dto.d.ts.map, autobyteus-agent-presentation-contracts/dist/agent-input-state-dto.js, autobyteus-agent-presentation-contracts/dist/agent-input-state-dto.js.map, autobyteus-agent-presentation-contracts/dist/agent-presentation-message-dtos.d.ts, autobyteus-agent-presentation-contracts/dist/agent-presentation-message-dtos.d.ts.map, autobyteus-collaboration-stream-contracts/dist/agent-org-execution-dtos.d.ts, autobyteus-collaboration-stream-contracts/dist/agent-org-execution-dtos.d.ts.map, autobyteus-collaboration-stream-contracts/dist/root-execution-view-dtos.d.ts, autobyteus-collaboration-stream-contracts/dist/root-execution-view-dtos.d.ts.map, autobyteus-server-ts/typecheck-baseline.json, autobyteus-team-stream-contracts/dist/team-agent-message-dtos.d.ts, autobyteus-team-stream-contracts/dist/team-agent-message-dtos.d.ts.map, autobyteus-team-stream-contracts/dist/team-execution-view-dtos.d.ts, autobyteus-team-stream-contracts/dist/team-execution-view-dtos.d.ts.map …
+  server unit            800 of  1216 test files
+  server integration     106 of   123 test files
+  server e2e             280 of   347 test files
+  web nuxt               445 of   865 test files
+  web electron             0 of    69 test files
+  autobyteus-ts          136 of   439 test files
+  contracts               22 of    25 test files
+  other packages           0 of   107 test files
+== tool-array-argument-json-text archive 10e5f4ed30755c8cb89d79a35ef08a4ff5ac068e base 0d5ff8db689e60ccb7a866249f15f9736a5fa954
+tree 10e5f4ed30755c8cb89d79a35ef08a4ff5ac068e: 8377 code files; changed 95 (code 25, non-code outside tickets/docs 0)
+  server unit            754 of  1216 test files
+  server integration     106 of   122 test files
+  server e2e             280 of   346 test files
+  web nuxt                 4 of   865 test files
+  web electron             0 of    69 test files
+  autobyteus-ts          249 of   435 test files
+  contracts                0 of    25 test files
+  other packages           0 of   107 test files
+== computers-for-applications-752 archive d05c22c84ab1b2866204ef7ae8ea779af2bf26ba base 5aa4842d0e037d60e1c53910d57806b83bae274c
+tree d05c22c84ab1b2866204ef7ae8ea779af2bf26ba: 8371 code files; changed 293 (code 102, non-code outside tickets/docs 11)
+  non-code changes (the import graph does not see them): applications/computer-desk/.gitignore, applications/computer-desk/application.json, applications/computer-desk/package.json, applications/computer-desk/src/agents/computer-desk-agent/agent-config.json, applications/computer-desk/src/frontend/icon.svg, applications/computer-desk/src/frontend/index.html, applications/computer-desk/src/frontend/styles.css, applications/computer-desk/tsconfig.json, autobyteus-application-frontend-sdk/package.json, autobyteus-application-sdk-contracts/package.json, pnpm-lock.yaml 
+  server unit            755 of  1216 test files
+  server integration     104 of   122 test files
+  server e2e             279 of   344 test files
+  web nuxt                67 of   865 test files
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                3 of    25 test files
+  other packages          16 of   107 test files
+== application-runs-delete-and-status-80: no merge
+== context-files-any-type-101 archive 2a2ab1a4de2afa5180b5075d8b52a98ebe997efe base 7d7e6b621dbd2135b471b46ea781391df85a5a01
+tree 2a2ab1a4de2afa5180b5075d8b52a98ebe997efe: 8320 code files; changed 117 (code 46, non-code outside tickets/docs 0)
+  server unit            665 of  1207 test files
+  server integration      97 of   120 test files
+  server e2e             251 of   341 test files
+  web nuxt               865 of   865 test files (setup changed: all)
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   104 test files
+== computers-739 archive 7bc645e13882ac788bcb16bf17b3ecd0e7dca839 base 74c8df2408ff0dec20d05cc82ca787d272904e27
+tree 7bc645e13882ac788bcb16bf17b3ecd0e7dca839: 8317 code files; changed 390 (code 184, non-code outside tickets/docs 20)
+  non-code changes (the import graph does not see them): autobyteus-server-ts/docker/Dockerfile.monorepo, autobyteus-server-ts/docker/system-level.json, autobyteus-server-ts/package.json, autobyteus-server-ts/src/agent-tools/sandboxes/sandbox-tool-contract.ts, autobyteus-server-ts/src/agent-tools/sandboxes/sandbox-tool-manifest.ts, autobyteus-server-ts/src/agent-work-journal/rendering/platform/sandbox-tool-converters.ts, autobyteus-server-ts/src/compositions/sandbox-composition.ts, autobyteus-server-ts/src/node-desktop/node-desktop-viewers.ts, autobyteus-server-ts/src/sandboxes/sandbox-manager.ts, autobyteus-server-ts/src/sandboxes/sandbox-platform.ts, autobyteus-server-ts/src/sandboxes/sandbox-process-binding.ts, autobyteus-server-ts/src/sandboxes/sandbox-records-store.ts, autobyteus-server-ts/src/sandboxes/sandbox-settings.ts, autobyteus-server-ts/tests/unit/node-desktop/node-desktop-viewers.test.ts, autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts …
+  server unit            708 of  1206 test files
+  server integration     100 of   120 test files
+  server e2e             256 of   341 test files
+  web nuxt               865 of   865 test files (setup changed: all)
+  web electron            13 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   104 test files
+== autobyteus-736-own-vpn archive 2470c391b072f236a181ad849c3f91ab70e3f520 base 4bc91e634e89beba2030cefdc295bf9fb68f110e
+tree 2470c391b072f236a181ad849c3f91ab70e3f520: 8291 code files; changed 199 (code 72, non-code outside tickets/docs 1)
+  non-code changes (the import graph does not see them): autobyteus-web/demo/graphql/unreachable-operations.json 
+  server unit             78 of  1199 test files
+  server integration      29 of   120 test files
+  server e2e             239 of   338 test files
+  web nuxt               864 of   864 test files (setup changed: all)
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   104 test files
+== followups-685 archive 49301e85412fde1eaa8efd7bbb5cc1193defeb00 base 7a1ae3d3400cd48ca5457ebf93baa6f63a10f6d8
+tree 49301e85412fde1eaa8efd7bbb5cc1193defeb00: 8276 code files; changed 192 (code 3, non-code outside tickets/docs 0)
+  server unit              0 of  1196 test files
+  server integration       0 of   120 test files
+  server e2e               0 of   338 test files
+  web nuxt               333 of   862 test files
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   104 test files
+== application-header-and-links-749 archive 8e133434f0d1b12c71e754528d9621d79b91c9ae base f40cb87d1818d52ca0e0f2784aa4d5ac45c5b713
+tree 8e133434f0d1b12c71e754528d9621d79b91c9ae: 8276 code files; changed 544 (code 82, non-code outside tickets/docs 4)
+  non-code changes (the import graph does not see them): autobyteus-application-frontend-sdk/package.json, autobyteus-web/components/applications/fullMode/ApplicationFullModeBar.vue, autobyteus-web/components/applications/fullMode/ApplicationFullScreenControl.vue, autobyteus-web/package.json 
+  server unit            736 of  1196 test files
+  server integration     102 of   120 test files
+  server e2e             277 of   338 test files
+  web nuxt               862 of   862 test files (setup changed: all)
+  web electron             5 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                2 of    24 test files
+  other packages          15 of   104 test files
+== run-row-arrow-751 archive 1de355c314adc1ccf9ba04be67245fbec61f9c4c base d93be6519b091332656d2fc34fc940e8319c8595
+tree 1de355c314adc1ccf9ba04be67245fbec61f9c4c: 8255 code files; changed 201 (code 27, non-code outside tickets/docs 0)
+  server unit              0 of  1193 test files
+  server integration       0 of   120 test files
+  server e2e               0 of   337 test files
+  web nuxt                22 of   859 test files
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   103 test files
+== ios-1515-demo-fixes-738 archive ab0dc51af4cdb3b97a94188d634a984e1a4962ec base 127bc64358bfd6c86b835e15aaa87824cae1f1a3
+tree ab0dc51af4cdb3b97a94188d634a984e1a4962ec: 8254 code files; changed 273 (code 22, non-code outside tickets/docs 1)
+  non-code changes (the import graph does not see them): autobyteus-ios/AutoByteusMobileUITests/DemoUITests.swift 
+  server unit              0 of  1193 test files
+  server integration       0 of   120 test files
+  server e2e               0 of   337 test files
+  web nuxt               339 of   858 test files
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   103 test files
+== compaction-card-placement-60 archive 66a16b292b3e0af40619cbd463fa8ada8386c936 base e649c44e69bc0f99b2dbf9d4a497133d42b5faf9
+tree 66a16b292b3e0af40619cbd463fa8ada8386c936: 8248 code files; changed 91 (code 14, non-code outside tickets/docs 0)
+  server unit              0 of  1193 test files
+  server integration       0 of   120 test files
+  server e2e               0 of   337 test files
+  web nuxt               397 of   855 test files
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   103 test files
+== autobyteus-55-setup-without-default-runtime archive e8e0463f6acb68b6fdb5ae0df9c0c1efa2d85de1 base db4d07c775b30de9b73ed434e4b05b3a5e75c864
+tree e8e0463f6acb68b6fdb5ae0df9c0c1efa2d85de1: 8244 code files; changed 262 (code 41, non-code outside tickets/docs 1)
+  non-code changes (the import graph does not see them): autobyteus-web/package.json 
+  server unit            726 of  1193 test files
+  server integration     100 of   120 test files
+  server e2e             273 of   337 test files
+  web nuxt               854 of   854 test files (setup changed: all)
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                2 of    24 test files
+  other packages          12 of   103 test files
+== autobyteus-737-extension-names archive 6fce0c9e37e7f1f5f73e09adb8564003db9834af base 032c3423eca2f083c83049145a350a693c824177
+tree 6fce0c9e37e7f1f5f73e09adb8564003db9834af: 8229 code files; changed 370 (code 105, non-code outside tickets/docs 2)
+  non-code changes (the import graph does not see them): .github/workflows/private-network-windows.yml, autobyteus-web/demo/graphql/unreachable-operations.json 
+  server unit            123 of  1192 test files
+  server integration      31 of   120 test files
+  server e2e             239 of   334 test files
+  web nuxt               849 of   849 test files (setup changed: all)
+  web electron             6 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   103 test files
+== tool-list-vanished-tools archive c7b5a4ef6beedfa051ff83acfa6720f8d4e718a5 base 16ab586518f3311254d50e23e20b213083f59914
+tree c7b5a4ef6beedfa051ff83acfa6720f8d4e718a5: 8223 code files; changed 101 (code 32, non-code outside tickets/docs 0)
+  server unit            658 of  1190 test files
+  server integration      99 of   120 test files
+  server e2e             247 of   334 test files
+  web nuxt                 3 of   849 test files
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   103 test files
+== phone-setup-followups archive fb12d5eafa785ec2004498d26e41536f118e159e base 262545ca43242b4b19ca35819253ba80f6db1efe
+tree fb12d5eafa785ec2004498d26e41536f118e159e: 8218 code files; changed 71 (code 21, non-code outside tickets/docs 5)
+  non-code changes (the import graph does not see them): .github/workflows/release-ios.yml, autobyteus-ios/AutoByteusMobile/Info.plist, autobyteus-ios/AutoByteusMobileAppHostedTests/TransportSecurityPolicyTests.swift, autobyteus-ios/project.yml, autobyteus-ios/scripts/ios-release-contract-check.py 
+  server unit             28 of  1187 test files
+  server integration       7 of   120 test files
+  server e2e             220 of   333 test files
+  web nuxt               849 of   849 test files (setup changed: all)
+  web electron             0 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                0 of    24 test files
+  other packages           0 of   103 test files
+== application-full-mode-exit-732 archive afae291651beae57fd5ce5e36c24f09be56d7e5d base aabfedf64afecd40653cbadfff1980b788635aec
+tree afae291651beae57fd5ce5e36c24f09be56d7e5d: 8214 code files; changed 663 (code 268, non-code outside tickets/docs 11)
+  non-code changes (the import graph does not see them): autobyteus-server-ts/typecheck-baseline.json, autobyteus-web/assets/icons/phone-icon-bundle.json, autobyteus-web/components/applications/ApplicationImmersiveControlPanel.vue, autobyteus-web/components/applications/__tests__/ApplicationImmersiveControlPanel.spec.ts, autobyteus-web/demo/graphql/unreachable-operations.json, autobyteus-web/layouts/__tests__/settings.spec.ts, autobyteus-web/layouts/settings.vue, autobyteus-web/package.json, autobyteus-web/tests/e2e/application-setup-header-probe.mjs, autobyteus-web/utils/application/__tests__/applicationSetupHeader.spec.ts, autobyteus-web/utils/application/applicationSetupHeader.ts 
+  server unit           1186 of  1186 test files (setup changed: all)
+  server integration     120 of   120 test files (setup changed: all)
+  server e2e             333 of   333 test files (setup changed: all)
+  web nuxt               848 of   848 test files (setup changed: all)
+  web electron             7 of    69 test files
+  autobyteus-ts            0 of   433 test files
+  contracts                2 of    24 test files
+  other packages          13 of   103 test files

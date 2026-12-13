@@ -20,7 +20,7 @@ import { ApplicationRunBindingStore } from "../../../src/application-orchestrati
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
 import type { ObservedRunLifecycleEvent } from "../../../src/runtime-management/domain/observed-run-lifecycle-event.js";
 import { createTestApplicationStorage } from "../../helpers/application-storage-composition.js";
-import { withStudioServices } from "../../helpers/studio-reads.js";
+import { withStudioServices } from "../../helpers/studio-services.js";
 import { NO_PEER_RUNS } from "../../helpers/run-routing-fakes.js";
 
 const APP = "local-package::brief-studio";

@@ -1,0 +1,31 @@
+{
+ "name": "autobyteus-736-own-vpn",
+ "picked": [
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "remote-collaboration": "Private-network role, found nodes and VPN scanner, peer pairing and connector, the peers.json provider-without-machine rule, and the nodes settings UI (card, found list, provider-switch dialog) all change.",
+  "node-access": "Admission now accepts the routed provider's VPN ranges, the access code carries the VPN address, and a new provider-switch REST route needs owner-only permissions (the node access model is updated).",
+  "remote-access": "The VPN facts, interface classifier, route readers, node-network-service admission facts and access-code address (reachableAddressFor) change.",
+  "extensions": "Extension contract v2 (networkKind, needsHostNetwork, ctx.hostNetwork, the container reason), the manager and description validation, the Extensions UI and the new Your VPN extension.",
+  "web-shell": "New localized texts (ownVpn and extensions messages in en and zh-CN) and Extensions/Network layout changes.",
+  "server-lifecycle": "node-access-composition and the shared GraphQL/REST plumbing change (a new route, privateNetwork schema additions).",
+  "migrations": "The peers.json reader rule changes (provider allowed without machine), so the stored-data read paths and upgrade tests must be checked even though no migration is added."
+ },
+ "expected": 17,
+ "hit": 17,
+ "missed": [],
+ "added": 5,
+ "added_hit": 5,
+ "added_missed": [],
+ "cost_files": 483,
+ "all_files": 3315,
+ "meta": "{\"seconds\":9.777}"
+}

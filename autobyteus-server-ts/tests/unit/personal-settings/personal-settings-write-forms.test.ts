@@ -12,6 +12,7 @@ import { AgentOrgDefinitionService } from "../../../src/agent-org-definition/ser
 import { FileAgentOrgDefinitionProvider } from "../../../src/agent-org-definition/providers/file-agent-org-definition-provider.js";
 import { AgentTeamDefinitionUpdate } from "../../../src/agent-team-definition/domain/agent-team-definition.js";
 import { configureStudioApplicationApiServices } from "../../../src/api/graphql/studio-application-api-services.js";
+import { studioServicesWith } from "../../helpers/studio-services.js";
 import { AgentOrgDefinitionResolver } from "../../../src/api/graphql/types/agent-org-definition.js";
 
 const { graphql } = createRequire(import.meta.url)("graphql") as typeof import("graphql");
@@ -240,13 +241,9 @@ describe("Teams", () => {
 });
 
 describe("Orgs", () => {
-  const unused = new Proxy({}, { get: (_target, key) => { throw new Error(`Unexpected service operation ${String(key)}`); } });
   /** The Org editor's save through GraphQL: name, description, members and handoffs, the avatar only when it changed. */
   const editorSave = async (extra: Record<string, unknown>) => {
-    const registration = configureStudioApplicationApiServices({ runViewChildren: {} as never, delegatedRunAgents: {} as never, runTree: {} as never, runViewStreams: {} as never, ...definitions, bundleService, agentOrgDefinitionService: orgs,
-      agentRunService: unused, teamRunService: unused, agentOrgRunService: unused, definitionAdmissionService: unused,
-      collaborationRootHistoryService: unused, runModelConfigService: unused,
-      packageQueries: unused, packageCommands: unused, applicationListing: unused, applicationAgentActivity: unused } as never);
+    const registration = configureStudioApplicationApiServices(studioServicesWith({ ...definitions, bundleService, agentOrgDefinitionService: orgs }));
     try {
       const schema = await buildSchema({ resolvers: [AgentOrgDefinitionResolver], validate: false });
       const current = (await orgs.getDefinitionById("my-org"))!;

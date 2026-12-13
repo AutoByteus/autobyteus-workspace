@@ -1,0 +1,16 @@
+{
+ "group": "computers",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/app-data-migrations/sandboxes-to-computers/sandboxes-to-computers-migration.test.ts",
+   "group": "migrations",
+   "why": "Tests an app-data migration (sandboxes to computers); it sits in the app-data-migrations suite and proves the migration, not the computers feature."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-execution/backends/codex/backend/codex-sandbox-workspace-write-config.test.ts",
+   "group": "rt-codex",
+   "why": "Tests Codex backend sandbox/workspace-write config; it is Codex runtime behaviour, not computers."
+  }
+ ],
+ "raw": ""
+}

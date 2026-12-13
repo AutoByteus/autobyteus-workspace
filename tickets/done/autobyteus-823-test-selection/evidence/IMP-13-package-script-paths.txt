@@ -1,0 +1,11 @@
+# IMP-13 AC-007: every file path named in the root, web, server and autobyteus-ts package scripts exists (python3 -I probes/script_paths.py .)
+# commit 2779ee958b; 2026-12-13T14:04:13Z
+MISSING package.json test:native-input-history: ../test-support/native-input-history/vitest.config.mts
+MISSING package.json test:conversation-order: ../test-support/conversation-order/vitest.config.mts
+MISSING autobyteus-web/package.json transpile-electron: electron/tsconfig.js
+MISSING autobyteus-web/package.json test:e2e:team-task-conversation: tests/e2e/team-task-conversation-probe.mjs
+143 file paths in package scripts; 4 missing
+## reading the 4 listed
+- package.json test:native-input-history, test:conversation-order: the paths are given to 'pnpm -C autobyteus-web', so they are relative to autobyteus-web and exist (the probe joins them to the root): test-support/conversation-order/vitest.config.mts test-support/native-input-history/vitest.config.mts 
+- autobyteus-web transpile-electron: the probe cut 'electron/tsconfig.json' at '.js'; autobyteus-web/electron/tsconfig.json
+- autobyteus-web test:e2e:team-task-conversation: tests/e2e/team-task-conversation-probe.mjs is missing on the base too (0c5c22e231; deleted by a7bd0548d0 with the script left behind); not a moved file; follow-up FU-005

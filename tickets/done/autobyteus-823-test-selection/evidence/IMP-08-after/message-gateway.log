@@ -1,0 +1,109 @@
+# suite message-gateway; commit cdccb321881047ba759896c2ca195a6dc44436ec; dirty-outside-tickets 0
+# 2026-12-13T15:07:49Z; load1 14.24; AFTER=1; cwd autobyteus-message-gateway
+# command: pnpm test --reporter=default --reporter=json --outputFile.json=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-08-after/message-gateway.json
+
+> autobyteus-message-gateway@1.4.79 test /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-message-gateway
+> vitest run --passWithNoTests --reporter=default --reporter=json --outputFile.json=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-08-after/message-gateway.json
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-message-gateway[39m
+
+ [32m✓[39m tests/unit/infrastructure/queue/file-queue-owner-lock.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m tests/integration/http/routes/wechat-sidecar-event-route.integration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+ [32m✓[39m tests/integration/http/routes/server-callback-route.integration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 88[2mms[22m[39m
+ [32m✓[39m tests/integration/http/routes/runtime-reliability-route.integration.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+ [32m✓[39m tests/integration/http/routes/wecom-app-webhook-route.integration.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 120[2mms[22m[39m
+ [32m✓[39m tests/integration/http/routes/provider-webhook-route.integration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+ [32m✓[39m tests/integration/infrastructure/inbox/file-inbox-store.integration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m tests/integration/http/routes/health-route.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/queue/file-queue-state-store.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m tests/integration/http/hooks/raw-body-capture.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/inbox/file-inbox-store.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/telegram-business/telegram-bot-client.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m tests/integration/http/routes/channel-admin-route.integration.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/whatsapp-personal/whatsapp-personal-adapter.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wechat-personal/wechaty-sidecar-client.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/integration/application/services/inbound-forwarder-worker.integration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/integration/infrastructure/adapters/wechat-personal/wechat-sidecar-contract.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/discord-business/discord-rest-client.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m tests/integration/infrastructure/outbox/file-outbox-store.integration.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/server-api/autobyteus-server-client.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/outbox/file-outbox-store.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wechat-personal/wechat-personal-adapter.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/e2e/queue-upgrade-reset.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 151[2mms[22m[39m
+ [32m✓[39m tests/integration/infrastructure/queue/file-queue-owner-lock.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wechat-personal/session-state-store.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/whatsapp-personal/session-credential-store.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/integration/application/services/outbound-outbox-service.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/integration/application/services/inbound-inbox-service.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/discord-business/discord-business-adapter.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/telegram-business/telegram-business-adapter.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/integration/application/services/outbound-sender-worker.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/session/session-supervisor.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/shared/account-peer-candidate-index.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/inbound-forwarder-worker.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/inbound-inbox-service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/config/runtime-config.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wecom/wecom-unified-adapter.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/whatsapp-personal/personal-peer-candidate-index.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/external-channel/external-message-envelope.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/outbound-sender-worker.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/external-channel/external-outbound-envelope.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/whatsapp-personal-session-service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/whatsapp-personal/baileys-session-client.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/bootstrap/gateway-runtime-lifecycle.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/integration/infrastructure/adapters/session/session-supervisor.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/whatsapp-business/whatsapp-business-adapter.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/session/session-supervisor-registry.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/telegram-peer-discovery-service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wecom/wecom-app-inbound-strategy.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/inbound-envelope-bridge-service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wecom/wecom-adapter.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/discord-peer-discovery-service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/whatsapp-personal/inbound-envelope-mapper.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/telegram-business/telegram-peer-candidate-index.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/discord-business/discord-peer-candidate-index.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/discord-business/discord-gateway-client.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+[90mstderr[2m | tests/integration/bootstrap/create-gateway-app.integration.test.ts[2m > [22m[2mcreate-gateway-app integration[2m > [22m[2maccepts valid signed wechat sidecar ingress when wechat personal is enabled
+[22m[39m[gateway] wechat sidecar inbound event dropped due to unknown session { sessionId: [32m'session-1'[39m, accountLabel: [32m'home-wechat'[39m }
+
+ [32m✓[39m tests/unit/application/services/outbound-outbox-service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/external-channel/channel-transport.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/bootstrap/start-gateway.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/integration/bootstrap/create-gateway-app.integration.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 886[2mms[22m[39m
+     [33m[2m✓[22m[39m applies configured Telegram discovery limits inside the bootstrapped app [33m 326[2mms[22m[39m
+     [33m[2m✓[22m[39m releases queue owner locks when the gateway app closes [33m 334[2mms[22m[39m
+ [32m✓[39m tests/unit/external-channel/discord-binding-identity.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/discord-business/discord-thread-context-resolver.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/inbound-message-service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/config/env.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/discord-business/discord-target-codec.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/http/middleware/verify-server-callback-signature.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/reliability-status-service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/integration/infrastructure/adapters/discord-business/discord-gateway-client.integration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/external-channel/channel-routing-key.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/e2e/inbound-webhook-forwarding.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1017[2mms[22m[39m
+     [33m[2m✓[22m[39m forwards webhook ingress to server and marks inbox record completed [33m 1016[2mms[22m[39m
+ [32m✓[39m tests/unit/http/middleware/verify-wechat-sidecar-signature.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/gateway-capability-service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/wechat-personal-session-service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/external-channel/provider.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/channel-mention-policy-service.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/retry/retry-decision.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wecom/wecom-inbound-message-id-normalizer.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wechat-personal/wechat-inbound-message-id-normalizer.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/inbound-classifier-service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wecom/wecom-account-registry.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/http/mappers/http-request-mapper.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/wecom/wecom-app-outbound-strategy.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/application/services/idempotency-service.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/retry/exponential-backoff.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/server-api/server-signature.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/infrastructure/adapters/whatsapp-personal/session-state-mapper.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m86 passed[39m[22m[90m (86)[39m
+[2m      Tests [22m [1m[32m268 passed[39m[22m[90m (268)[39m
+[2m   Start at [22m 16:07:50
+[2m   Duration [22m 2.37s[2m (transform 2.00s, setup 0ms, import 6.67s, tests 3.53s, environment 5ms)[22m
+
+JSON report written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-08-after/message-gateway.json

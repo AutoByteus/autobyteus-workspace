@@ -9,7 +9,7 @@ export const personProfileFilePath = (appDataDir: string): string => path.join(a
 /**
  * The person's own profile on this node (autobyteus-674): their picture, shown beside their messages ("You") on the
  * desktop and the phone. Per node; nothing else. Privacy: only its GraphQL resolver imports this module; agent
- * execution, memory, work journals and transcripts never do (tests/architecture/person-profile-boundaries.test.ts).
+ * execution, memory, work journals and transcripts never do (tests/architecture/others/person-profile-boundaries.test.ts).
  */
 export class PersonProfileService {
   constructor(private readonly store: PersonProfileStore) {}

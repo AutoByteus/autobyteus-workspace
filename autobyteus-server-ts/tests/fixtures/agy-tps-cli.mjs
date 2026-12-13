@@ -2,7 +2,7 @@
 /** Scripted, NOT provider inference. Three same-turn AGY model calls (end-to-end, generation,
  * and one below the TPS minimum sample) around a real test-owned file read, mirroring a
  * tool-using agent. No credentials/network.
- * Used by tests/e2e/runtime/token-meter-tps-transport.e2e.test.ts. */
+ * Used by tests/e2e/runtime/token-usage/token-meter-tps-transport.e2e.test.ts. */
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import readline from 'node:readline';

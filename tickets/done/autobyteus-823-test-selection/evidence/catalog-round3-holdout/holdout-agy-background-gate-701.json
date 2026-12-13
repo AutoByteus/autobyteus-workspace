@@ -1,0 +1,33 @@
+{
+ "name": "holdout-agy-background-gate-701",
+ "picked": [
+  "agent-runs",
+  "app-runtime",
+  "background-tasks",
+  "collaboration",
+  "others",
+  "rt-agy",
+  "rt-claude",
+  "run-history",
+  "streaming"
+ ],
+ "why": {
+  "rt-agy": "The AGY live gate is rewritten and run, and the AGY background-task reporting is the behavior under test.",
+  "rt-claude": "The Claude live gate is rewritten and run, and the Claude background-task reporting is the behavior under test.",
+  "agent-runs": "The rule lives in AgentRunTermination and DelegatedRunIdleShutdown (run shutdown and status); temporary mutations are applied to them, and their unit tests must stay green.",
+  "collaboration": "The gates use delegate_task to a catalog agent, delegated copies, the self-target refusal and send_message_to reports; they also rely on the collaboration test helpers.",
+  "background-tasks": "The rule keeps a run alive while a background task runs and re-arms the timer when the task ends; that is the behavior asserted.",
+  "run-history": "The copy is found in the delegator's run tree through the runTree query, and the gates read /ws/run-status.",
+  "app-runtime": "The gates share the live-server and test-vault E2E helpers that application tests use, so the groups that build on them are checked.",
+  "streaming": "The gates read the copy's own agent stream and /ws/run-status events (BACKGROUND_TASK_UPDATED and status events) instead of the removed Team stream events."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 705,
+ "all_files": 3215,
+ "meta": "{\"seconds\":3.743}"
+}

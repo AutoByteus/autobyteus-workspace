@@ -1,0 +1,28 @@
+{
+ "name": "holdout-agy-lost-conversation-718",
+ "picked": [
+  "agent-runs",
+  "antigravity-runtime",
+  "collaboration",
+  "others",
+  "restart-resume",
+  "run-history",
+  "teams"
+ ],
+ "why": {
+  "antigravity-runtime": "The fix is in the AGY backend (stream process and factory). Its unit and scripted e2e tests, the fake-agy fixture and the live restore tests all live here.",
+  "agent-runs": "Standalone run renewal after a lost session, the run's startup failure error text, and the shared agent-execution lifecycle (turn failures, lost-session notice).",
+  "teams": "The Team-member renewal path is a required acceptance case (member activation raises and handles the missing-session error).",
+  "restart-resume": "The renewed session must be restored after a server restart (REQ-002), so restore and resume tests may be affected.",
+  "run-history": "A renewed session replaces the saved conversation ID in run history and its metadata, so history and reopen paths read the changed data."
+ },
+ "expected": 5,
+ "hit": 5,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 481,
+ "all_files": 3221,
+ "meta": "{\"seconds\":5.643} attempt=1"
+}

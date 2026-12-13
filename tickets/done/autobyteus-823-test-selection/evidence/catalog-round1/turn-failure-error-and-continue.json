@@ -1,0 +1,172 @@
+{
+ "name": "turn-failure-error-and-continue",
+ "picked": [
+  "agent-runs",
+  "background-tasks",
+  "build-release",
+  "collaboration",
+  "compaction",
+  "composer",
+  "conversation-view",
+  "llm-providers",
+  "memory",
+  "memory-sync",
+  "migrations",
+  "node-access",
+  "orgs",
+  "others",
+  "phone",
+  "projects",
+  "remote-collaboration",
+  "restart-resume",
+  "rt-acp",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-deepseek",
+  "rt-grok",
+  "rt-native",
+  "run-history",
+  "run-settings",
+  "runtime-management",
+  "runtime-switch",
+  "server-lifecycle",
+  "stream-contracts",
+  "streaming",
+  "teams",
+  "ts-agent",
+  "ts-llm",
+  "ts-memory",
+  "web-shell",
+  "work-journal"
+ ],
+ "why": {
+  "rt-native": "The native runtime now keeps a failed call's accepted input and derives failures from its diagnostic and error answer.",
+  "rt-codex": "Codex's three terminal errors become one stored failure, and its usage-limit scripted fixture drives the acceptance checks.",
+  "rt-claude": "The memory accumulator now writes failure records for Claude, and late usage-limit classification arrives there.",
+  "rt-agy": "Shared runtime event and recording path, and the continue and switch behaviour apply to AGY runs.",
+  "rt-acp": "Shared ACP-based runtimes feed the same failure pipeline.",
+  "rt-grok": "Shared runtime event pipeline and memory recording are used by Grok.",
+  "rt-deepseek": "Shared runtime event pipeline and memory recording are used by DeepSeek.",
+  "runtime-management": "The picker lists only runtimes and models that can run now, from the runtime availability reading and blocked-until data.",
+  "runtime-switch": "A new person-initiated in-place switch with a nullable cause, the renamed switch primitive, and Switch and continue.",
+  "agent-runs": "A new TURN_FAILED lifecycle event, an Error status, Continue posting a new turn, and one continue per failure.",
+  "streaming": "New TURN_FAILED and CONTINUE_TURN stream messages, replay ordering, and the web fold that makes one card per failure.",
+  "conversation-view": "New failure card segment, Continued after an error row, Show the full message toggle, and no row for turn-terminal ERROR.",
+  "composer": "Continue sends a message-like command without typed text, and the hand-over preface shows on user messages.",
+  "run-settings": "The Settings Error badge, the switch from the card, and model selection and suggestion.",
+  "compaction": "Native working-context changes (kept input, adjacent user message merge) touch compaction and recovery.",
+  "memory": "A new turn_failure raw trace record, a preface on user traces, and native trace writes.",
+  "memory-sync": "Raw trace files gain a new record type and fields that are synced between nodes.",
+  "work-journal": "The journal reads raw traces and now sees an unknown turn_failure type.",
+  "teams": "Team members get failure cards, Error status, Continue and Switch, and the Team row follows the Team rule.",
+  "orgs": "Org units get cards and Continue, the stopped Org feed enumeration changes, and the Org row shows Error.",
+  "collaboration": "The inter-agent message preface, presentation adapter and projector changes, and the live agent roots rename.",
+  "run-history": "History replay places failures, run lists and rows show Error, and the catalog gets standingOf.",
+  "restart-resume": "An open failure is restored at attach and status stays Error after a restart; a stopped run restores on Continue.",
+  "projects": "Project task root views show Error for a not-live worker whose last turn failed.",
+  "remote-collaboration": "Peer run views carry last_turn_failed and Continue is not offered on peer runs.",
+  "llm-providers": "The fallback chooser gains an exclude argument and a new fallback suggestion GraphQL query is added.",
+  "node-access": "A new GraphQL query and new stream commands need route and permission checks.",
+  "migrations": "Stored traces gain a new record type and optional fields, which need tolerant-reader and no-migration checks.",
+  "server-lifecycle": "Composition wiring, startup binding of the suggestion port, and shared plumbing change.",
+  "phone": "The phone shows the card, picker, Error status and the collapsed Team and Org rows.",
+  "web-shell": "New locale strings for the card, picker and refusal texts, and status display.",
+  "stream-contracts": "The presentation, team-stream and collaboration contracts gain TURN_FAILED, CONTINUE_TURN and preface.",
+  "ts-agent": "The autobyteus-ts agent core changes: the llm-request-assembler order and the preface rule.",
+  "ts-memory": "The raw-trace item fields, memory store backward scan, and working-context finalizer are in autobyteus-ts memory.",
+  "ts-llm": "Native request rendering with merged adjacent user messages must stay accepted by every provider.",
+  "build-release": "Module-cycle checks over new and moved modules and the contracts packages.",
+  "background-tasks": "Status precedence between Error and background tasks in the Team rule and run status display."
+ },
+ "expected": 147,
+ "hit": 127,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/unit/application-platform/application-scope-session-renewal.test.ts",
+   "app-runtime"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/services/agent-streaming/application-run-status-sd01.test.ts",
+   "app-runtime"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts",
+   "app-runtime"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts",
+   "app-runtime"
+  ],
+  [
+   "autobyteus-web/components/workspace/collaboration/__tests__/CollaborationMessagesOrgRoot.integration.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/AgentRunTaskRowsLeave.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/AgentRunTaskRowsSelect.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/DelegatedStopButton.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/ProjectsRunsTree.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/TaskWorkerTaskSummaryHosts.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/WorkspaceDelegatedRunRow.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/WorkspaceDelegatedRunRowRemote.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/WorkspaceHistoryWorkspaceSection.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/WorkspaceMemberLeavingTag.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/WorkspaceRowsBackgroundTasks.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/workspaceHistoryTeamBranchStatus.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/history/__tests__/workspaceHistoryTeamDefinitionGroups.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/stores/__tests__/workspaceSelectionComposition.spec.ts",
+   "workspaces"
+  ]
+ ],
+ "added": 33,
+ "added_hit": 33,
+ "added_missed": [],
+ "cost_files": 2149,
+ "all_files": 3382,
+ "meta": "{\"seconds\":16.672}"
+}

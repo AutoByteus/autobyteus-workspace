@@ -1,0 +1,322 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:11273) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/tmp/workspace-rest-appdata-HWLl3Y
+Updated config file path to /private/tmp/workspace-rest-appdata-HWLl3Y/.env
+Loading environment from: /private/tmp/workspace-rest-appdata-HWLl3Y/.env
+◇ injected env (2) from ../../../../../../private/tmp/workspace-rest-appdata-HWLl3Y/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/workspace-rest-appdata-HWLl3Y
+DB DIRECTORY: /private/tmp/workspace-rest-appdata-HWLl3Y/db
+LOGS DIRECTORY: /private/tmp/workspace-rest-appdata-HWLl3Y/logs
+DOWNLOAD DIRECTORY: /private/tmp/workspace-rest-appdata-HWLl3Y/download
+MEMORY DIRECTORY: /private/tmp/workspace-rest-appdata-HWLl3Y/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mCreating temp workspace at: /private/tmp/workspace-rest-appdata-HWLl3Y/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/workspace-rest-appdata-HWLl3Y/temp_workspace.
+Initialized TempWorkspace at /private/tmp/workspace-rest-appdata-HWLl3Y/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstderr[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mreopens HTML and relative media over HTTP after external replacement and deletion
+[22m[39mGraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: /private/tmp/autobyteus-workspace-rest-e2e-djQAy3/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/autobyteus-workspace-rest-e2e-djQAy3/workspace.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mreopens HTML and relative media over HTTP after external replacement and deletion
+[22m[39mCreated and registered workspace ID: agent_ws_d43994e7c3e15f1ddde3722634fb24aba8fad25f02925de48268a7f9b177d0e3
+
+[90mstderr[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mreopens HTML and relative media over HTTP after external replacement and deletion
+[22m[39mFile not found in workspace agent_ws_d43994e7c3e15f1ddde3722634fb24aba8fad25f02925de48268a7f9b177d0e3: docs/assets/diagram one.png
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mreopens HTML and relative media over HTTP after external replacement and deletion
+[22m[39mClosing FileSystemWorkspace agent_ws_d43994e7c3e15f1ddde3722634fb24aba8fad25f02925de48268a7f9b177d0e3
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mserves encoded image paths through a real FileSystemWorkspace
+[22m[39mCreating new workspace for rootPath: /private/tmp/autobyteus-workspace-rest-e2e-G9BV60/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/autobyteus-workspace-rest-e2e-G9BV60/workspace.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mserves encoded image paths through a real FileSystemWorkspace
+[22m[39mCreated and registered workspace ID: agent_ws_1f5357d4e1453a36a19de3be9ec1f9dd2ad3cd5383cd937f17b945cada6884c1
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mserves encoded image paths through a real FileSystemWorkspace
+[22m[39mClosing FileSystemWorkspace agent_ws_1f5357d4e1453a36a19de3be9ec1f9dd2ad3cd5383cd937f17b945cada6884c1
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mserves SVG bytes with the image/svg+xml content boundary through a real FileSystemWorkspace
+[22m[39mCreating new workspace for rootPath: /private/tmp/autobyteus-workspace-rest-e2e-soKHdW/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/autobyteus-workspace-rest-e2e-soKHdW/workspace.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mserves SVG bytes with the image/svg+xml content boundary through a real FileSystemWorkspace
+[22m[39mCreated and registered workspace ID: agent_ws_0d802608e3e857e7a9d7971739ac79d6f2c5fe1f98ee5285318df52dd97e2cc6
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mserves SVG bytes with the image/svg+xml content boundary through a real FileSystemWorkspace
+[22m[39mClosing FileSystemWorkspace agent_ws_0d802608e3e857e7a9d7971739ac79d6f2c5fe1f98ee5285318df52dd97e2cc6
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects a same-prefix sibling traversal through FileSystemWorkspace
+[22m[39mCreating new workspace for rootPath: /private/tmp/autobyteus-workspace-rest-e2e-pmK8Hf/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/autobyteus-workspace-rest-e2e-pmK8Hf/workspace.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects a same-prefix sibling traversal through FileSystemWorkspace
+[22m[39mCreated and registered workspace ID: agent_ws_bb3c425457ed5ad153829f0816f839efb9a6316dd98283cabb917d7b0ef6993d
+
+[90mstderr[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects a same-prefix sibling traversal through FileSystemWorkspace
+[22m[39mSecurity error accessing path ../workspace-sibling/leak.png in workspace agent_ws_bb3c425457ed5ad153829f0816f839efb9a6316dd98283cabb917d7b0ef6993d: Access denied: Path resolves outside the workspace boundary.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects a same-prefix sibling traversal through FileSystemWorkspace
+[22m[39mClosing FileSystemWorkspace agent_ws_bb3c425457ed5ad153829f0816f839efb9a6316dd98283cabb917d7b0ef6993d
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects an absolute candidate through FileSystemWorkspace
+[22m[39mCreating new workspace for rootPath: /private/tmp/autobyteus-workspace-rest-e2e-JubDKB/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/autobyteus-workspace-rest-e2e-JubDKB/workspace.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects an absolute candidate through FileSystemWorkspace
+[22m[39mCreated and registered workspace ID: agent_ws_84453c93bcaedabf218803f3e14b0d25698b1dbb9fd5589ee0ef3cff4350323f
+
+[90mstderr[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects an absolute candidate through FileSystemWorkspace
+[22m[39mSecurity error accessing path /private/tmp/autobyteus-workspace-rest-e2e-JubDKB/absolute.png in workspace agent_ws_84453c93bcaedabf218803f3e14b0d25698b1dbb9fd5589ee0ef3cff4350323f: Access denied: Path resolves outside the workspace boundary.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects an absolute candidate through FileSystemWorkspace
+[22m[39mClosing FileSystemWorkspace agent_ws_84453c93bcaedabf218803f3e14b0d25698b1dbb9fd5589ee0ef3cff4350323f
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects an absolute candidate through the static workspace route
+[22m[39mCreating new workspace for rootPath: /private/tmp/autobyteus-workspace-rest-e2e-yVUgo6/workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/autobyteus-workspace-rest-e2e-yVUgo6/workspace.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects an absolute candidate through the static workspace route
+[22m[39mCreated and registered workspace ID: agent_ws_24ed142dd5b671dc5c5e628a5c326e034b5daa292a12f0b9d8981f4740863b5a
+
+[90mstderr[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects an absolute candidate through the static workspace route
+[22m[39mSecurity error accessing path /private/tmp/autobyteus-workspace-rest-e2e-yVUgo6/absolute.html in workspace agent_ws_24ed142dd5b671dc5c5e628a5c326e034b5daa292a12f0b9d8981f4740863b5a: Access denied: Path resolves outside the workspace boundary.
+
+[90mstdout[2m | tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts[2m > [22m[2mworkspace content REST boundary e2e[2m > [22m[2mrejects an absolute candidate through the static workspace route
+[22m[39mClosing FileSystemWorkspace agent_ws_24ed142dd5b671dc5c5e628a5c326e034b5daa292a12f0b9d8981f4740863b5a
+
+ [32m✓[39m tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 357[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 10:07:50
+[2m   Duration [22m 13.02s[2m (transform 7.15s, setup 122ms, import 9.46s, tests 357ms, environment 0ms)[22m
+

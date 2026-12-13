@@ -1,0 +1,90 @@
+{
+ "name": "application-full-mode-exit-732",
+ "picked": [
+  "agent-runs",
+  "agent-tools",
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "collaboration",
+  "composer",
+  "conversation-view",
+  "migrations",
+  "node-access",
+  "others",
+  "projects",
+  "restart-resume",
+  "run-history",
+  "run-settings",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "streaming",
+  "teams",
+  "web-shell",
+  "workspaces"
+ ],
+ "why": {
+  "app-runtime": "Run control (Enter/Stop), stop marks, launcher gate, event-dispatch hold, run observer, activity service and the running feed all change.",
+  "app-catalog": "Application folders are renamed and allocated at install, and the folder record is kept when a package is removed.",
+  "app-config": "The setup page and launch configuration are simplified, with a new defaultWorkspaceRootPath field and Default/Custom folder.",
+  "app-pages": "The full-mode host, bar, Full screen control, running rows and chips, Stop dialog, application page and card are all reworked.",
+  "app-sdks": "The devkit `config` composition changes and sample apps depend on the storage contract (`runtimePath`).",
+  "agent-runs": "Working/waiting phases are added to run lifecycle observation, and single-run stop is routed through the app binding.",
+  "agent-tools": "An app's tool calls are refused with APPLICATION_STOPPED after Stop.",
+  "run-history": "App runs and app folders are hidden or labelled, owner fields are added, deletion is refused, and the title is recorded for app runs.",
+  "workspaces": "WorkspaceManager hides or labels app folders, and the history workspace groups gain an owner.",
+  "migrations": "New app-data migration `20261204_application_short_folders` with follow-ups and an earlier-migration classification test.",
+  "settings": "New server setting AUTOBYTEUS_SHOW_APPLICATION_RUNS and Applications card switch and texts.",
+  "node-access": "New REST stop route and new /ws/applications/running feed need access rules.",
+  "server-lifecycle": "Startup capability readiness, held platform state, the migration runner and the standalone host change.",
+  "web-shell": "The default layout hosts kept pages, Settings moves into the default layout, and Full screen presentation and zh-CN/en texts change.",
+  "teams": "Team runs have working phases, team history is filtered, and team deletion is refused for app-owned runs.",
+  "streaming": "New WebSocket feed and web stores for it, plus a live-status/working-state mapping.",
+  "composer": "The composer is replaced by the app-run notice in read-only app runs.",
+  "run-settings": "Model settings are read-only for app runs and the setup editors change.",
+  "conversation-view": "The run view for app runs is read-only, with a notice and no new-run button.",
+  "restart-resume": "The stop mark survives a restart, and a stopped app's tool lane and events stay held.",
+  "runtime-management": "The observed run lifecycle event domain changes (WORKING/WAITING phases).",
+  "collaboration": "Collaboration root history inherits the run-list filtering.",
+  "projects": "Project run lists must be confirmed unaffected by app-run filtering.",
+  "build-release": "Release migration order registration and the removed files affect release checks and module cycles."
+ },
+ "expected": 90,
+ "hit": 84,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts",
+   "agent-definitions"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts",
+   "user-files"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts",
+   "agent-packages"
+  ],
+  [
+   "autobyteus-web/services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts",
+   "orgs"
+  ],
+  [
+   "autobyteus-web/stores/__tests__/agentOrgRetainedRecovery.spec.ts",
+   "orgs"
+  ],
+  [
+   "autobyteus-web/utils/__tests__/nodeEndpoints.spec.ts",
+   "remote-collaboration"
+  ]
+ ],
+ "added": 21,
+ "added_hit": 21,
+ "added_missed": [],
+ "cost_files": 1578,
+ "all_files": 3262,
+ "meta": "{\"seconds\":13.857}"
+}

@@ -7,7 +7,7 @@
  *   (`demo/graphql/unreachable-operations.json`). The list holds nothing else, so it stays exact.
  *
  * The same coverage rule also runs on the operations defined in the web source, without a build
- * (`scripts/__tests__/mobileBuildChecks.spec.ts`, autobyteus-584): the phone build compiles every one of them.
+ * (`scripts/__tests__/build-release/mobileBuildChecks.spec.ts`, autobyteus-584): the phone build compiles every one of them.
  */
 import fs from 'node:fs';
 import path from 'node:path';

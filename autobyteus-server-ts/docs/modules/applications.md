@@ -278,7 +278,7 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   (`src/application-storage/utils/open-application-database.ts`), host and command alike, which waits up to
   `APPLICATION_DATABASE_BUSY_TIMEOUT_MS` (5 s, Prisma's bound for the data dir's own database) for another
   connection's lock; Node ≥ 22.16 honours that wait. An `SQLITE_BUSY` that outlasts it is the fixed, value-free
-  `StandaloneDataDirBusyError`. A source guard (`tests/architecture/application-database-opens.test.ts`) keeps bare
+  `StandaloneDataDirBusyError`. A source guard (`tests/architecture/others/application-database-opens.test.ts`) keeps bare
   `new DatabaseSync(` out of application storage. Without configuration
   the backend sees the declared defaults and every secret `NOT_SET`; the standalone host has no entry gate.
 
@@ -440,7 +440,7 @@ Server assembly and standalone-host ownership live under
 
 ## Executable Application-Framework Boundaries
 
-`tests/architecture/application-framework-boundaries.test.ts` is the executable
+`tests/architecture/others/application-framework-boundaries.test.ts` is the executable
 source of truth for the contributor-facing application-framework dependency
 rules below. It parses governed TypeScript, JavaScript, and Vue `<script>` /
 `<script setup>` source, resolves repository imports against the owning project,

@@ -1,7 +1,7 @@
 import XCTest
 
 /// autobyteus-574 on the iOS simulator against a real node (API/E2E; UC-001…003, AC-001, AC-002, AC-004 on iOS): the
-/// node is `autobyteus-web/tests/e2e/native-video-node.mjs` (this worktree's built node behind a logging proxy throttled
+/// node is `autobyteus-web/tests/e2e/others/native-video-node.mjs` (this worktree's built node behind a logging proxy throttled
 /// to about 1.5 MB/s), started with this computer's LAN address as `--origin-host` and `--listen-host` (a pairing link
 /// may not name a loopback host). Skipped unless `TEST_RUNNER_AUTOBYTEUS_574_REAL_NODE_INFO` names its `stack-info.json`
 /// and `TEST_RUNNER_AUTOBYTEUS_574_REAL_NODE_SECRETS` its secrets file (the one-time pairing link, read here only and

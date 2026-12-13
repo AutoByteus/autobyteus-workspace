@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="autobyteus-448: a team member's status carries the required running background task count" time="0.001862" classname="test"/>
+	<testcase name="autobyteus-83: CONTINUE_TURN names the member, the turn and an optional model; its result carries one of seven outcomes" time="0.008541" classname="test"/>
+	<testcase name="SEND_MESSAGE accepts optional mentions" time="0.002115" classname="test"/>
+	<testcase name="the Team tree has no collaborators, and COLLABORATOR_ADDED is no longer a message" time="0.001274" classname="test"/>
+	<testcase name="a Team stream carries no remote rows or their summaries: a peer run is a row of the Team's tree (autobyteus-461 SR-084)" time="0.005709" classname="test"/>
+	<testcase name="a Team stream takes no Retry: a peer row's Retry goes over /ws/run-status (autobyteus-461 SR-090)" time="0.000163" classname="test"/>
+	<testcase name="team stream (autobyteus-461 SR-084): the tree snapshot after the view snapshot, then numbered tree changes" time="0.008218" classname="test"/>
+	<testcase name="validates and preserves the exact cumulative summary on a team token event" time="0.007990" classname="test"/>
+	<testcase name="carries the summary revision and compaction threshold and keeps unknown keys rejected" time="0.000970" classname="test"/>
+	<testcase name="team token event carries whether it reports a model call" time="0.000593" classname="test"/>
+	<testcase name="requires a non-negative safe-integer report generation" time="0.000933" classname="test"/>
+	<testcase name="a Team stream carries no member conversation: a background task is its own stream's (autobyteus-688 C-6)" time="0.000280" classname="test"/>
+	<!-- tests 12 -->
+	<!-- suites 0 -->
+	<!-- pass 12 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 134.665333 -->
+</testsuites>

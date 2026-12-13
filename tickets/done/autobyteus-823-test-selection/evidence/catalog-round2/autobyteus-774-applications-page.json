@@ -1,0 +1,128 @@
+{
+ "name": "autobyteus-774-applications-page",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "node-access",
+  "others",
+  "phone",
+  "run-settings",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "app-pages": "The Applications page is merged with Settings \u2192 Applications, the capability gate is removed, and the Configure panel is rewritten.",
+  "app-catalog": "The manifest entry parser is now tolerant, install and list operations move to the page, and the GraphQL Application type loses executionResourceSlots.",
+  "app-runtime": "Launch configuration, normalizer realignment, orchestration, the platform runtime contract and the capability service are all changed.",
+  "app-config": "The configuration and launch contract changes: saved settings are realigned and the selection-preview and available-resources routes are removed. Readiness now counts every entry.",
+  "app-sdks": "The SDK contracts, devkit tests and the in-repo application.json files change, and the SDK packages are released.",
+  "settings": "The Applications section and the ENABLE_APPLICATIONS switch leave Settings. The ApplicationRunsCard is added and the retired setting is refused on write.",
+  "web-shell": "The navigation gate, the feature-flags middleware and localization texts change.",
+  "run-settings": "The shared RunSettingsCard, RunMembersSection and RunMemberRow get prop-driven additions, and normal-run specs must stay green.",
+  "node-access": "Two REST routes are removed, so route permissions and owner-only checks need re-verifying, including the non-owner window behavior.",
+  "runtime-management": "Launch readiness now reads runtime sign-in for Antigravity and Grok, and signed-out runtimes are reported as sign-in required.",
+  "server-lifecycle": "The retired setting is removed from .env at start, and the composition and GraphQL schema wiring drop the capability service.",
+  "phone": "The phone must keep having no Applications entry. Web e2e probes that stub the capability query are cleaned up.",
+  "build-release": "The ticket includes a beta release and an SDK npm release, and the release docs and listing checks are touched."
+ },
+ "expected": 80,
+ "hit": 59,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/projects/projects-graphql.e2e.test.ts",
+   "projects"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/deepseek-harness-live.e2e.test.ts",
+   "rt-deepseek"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts",
+   "agent-definitions"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts",
+   "teams"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts",
+   "user-files"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/agent-execution/backends/grok/grok-build-runtime-registration.test.ts",
+   "rt-grok"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/projects-schema.test.ts",
+   "projects"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts",
+   "agent-packages"
+  ],
+  [
+   "autobyteus-web/components/settings/__tests__/ServerSettingsCompactionFailure.spec.ts",
+   "compaction"
+  ],
+  [
+   "autobyteus-web/tests/e2e/agent-org-draft-retention-probe.mjs",
+   "orgs"
+  ],
+  [
+   "autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs",
+   "orgs"
+  ],
+  [
+   "autobyteus-web/tests/e2e/background-agent-renderer-contention-probe.mjs",
+   "streaming"
+  ],
+  [
+   "autobyteus-web/tests/e2e/codex-command-failure-detail-probe.mjs",
+   "rt-codex"
+  ],
+  [
+   "autobyteus-web/tests/e2e/composer-mention-discoverability-probe.mjs",
+   "composer"
+  ],
+  [
+   "autobyteus-web/tests/e2e/projects-feature-probe.mjs",
+   "projects"
+  ],
+  [
+   "autobyteus-web/tests/e2e/projects-primary-navigation-probe.mjs",
+   "projects"
+  ],
+  [
+   "autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs",
+   "agent-runs"
+  ],
+  [
+   "autobyteus-web/tests/e2e/system-instruction-activity-probe.mjs",
+   "conversation-view"
+  ],
+  [
+   "autobyteus-web/tests/e2e/task-agent-sibling-sidebar-probe.mjs",
+   "collaboration"
+  ],
+  [
+   "autobyteus-web/tests/e2e/workspaces-sidebar-dock-probe.mjs",
+   "workspaces"
+  ]
+ ],
+ "added": 8,
+ "added_hit": 8,
+ "added_missed": [],
+ "cost_files": 682,
+ "all_files": 3364,
+ "meta": "{\"seconds\":14.885}"
+}

@@ -1,0 +1,102 @@
+{
+ "name": "holdout-autobyteus-661-private-network",
+ "picked": [
+  "app-pages",
+  "app-runtime",
+  "build-release",
+  "collaboration",
+  "desktop-shell",
+  "extensions",
+  "llm-providers",
+  "migrations",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "run-history",
+  "server-lifecycle",
+  "settings",
+  "teams",
+  "updates",
+  "web-shell"
+ ],
+ "why": {
+  "remote-collaboration": "Core of the ticket: the pairing model, node keys, peer store, signed requests, discovery, the Found lists, Manage Nodes and the Electron private-network proxy are all rewritten.",
+  "node-access": "The gate gets a private-network identity source, admission and route classes change, access codes and the `access-code` command are added, and node_access_model.md is updated.",
+  "migrations": "A new sealed migration, `20261201_peers_to_node_keys`, rewrites peers.json and deletes ENABLE_REMOTE_COLLABORATION from .env.",
+  "extensions": "The Private Network extension is new, the Extension Manager gains `provides` and `ctx.privateNetwork`, and the page bridge gains `openUrl`.",
+  "collaboration": "Peer gateway, delegation, inter-agent messages and peer run observation now go through node-key signing and the connector; the collaboration switch is removed.",
+  "settings": "The ENABLE_REMOTE_COLLABORATION setting and its GraphQL fields and web store are deleted, and the new visibility settings are added to .env.",
+  "server-lifecycle": "The composition root `build-studio-server.ts`, startup and migrations at start, the HTTP server socket hand-over and the REST and GraphQL plumbing all change.",
+  "app-runtime": "Server composition and startup order change; standalone application hosts and orchestration construct the changed collaboration services.",
+  "desktop-shell": "The Electron PrivateNetworkProxy (PAC plus proxy login) and the credential attachment by request origin change.",
+  "build-release": "The Docker launcher's `access-code` command, its LAN address handling and the Windows PowerShell launcher change, and the program has per-platform releases.",
+  "remote-access": "The phone opens a node over the private network, and its access code and QR flow overlap the new access codes.",
+  "phone": "Phone access over the private network and the phone shell reaching nodes by private address are affected.",
+  "updates": "The 'Pair again' row for a controlled node reads the node version through the node-update contract, and the Nodes settings components are shared with updates.",
+  "llm-providers": "The provider relay (`peer-relay-client`) is re-signed and re-routed through the connector.",
+  "run-history": "Shared GraphQL types and web graphql documents change, and remote run views and peer run observation depend on the new peer transport.",
+  "web-shell": "The Manage Nodes layout, navigation and localization strings change, and the invite UI is removed.",
+  "teams": "Team runs with remote members use peer delegation and the node-key transport.",
+  "app-pages": "The node access gate and route-permission unit tests in `unit/api/security` and the websocket tests are affected, along with GraphQL and REST access for the Applications pages."
+ },
+ "expected": 80,
+ "hit": 68,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts",
+   "restart-resume"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts",
+   "agent-runs"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/sandboxes/sandbox-live.e2e.test.ts",
+   "computers"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/agent-tools/agent-discovery/list-running-agents-tool.test.ts",
+   "agent-tools"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts",
+   "computers"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/sandboxes/sandbox-pairing.test.ts",
+   "computers"
+  ],
+  [
+   "autobyteus-web/components/settings/__tests__/DockerNodeStartGuideCard.spec.ts",
+   "computers"
+  ],
+  [
+   "autobyteus-web/composables/__tests__/useVncSession.spec.ts",
+   "computers"
+  ],
+  [
+   "autobyteus-web/tests/e2e/nodes-docker-address-probe.mjs",
+   "computers"
+  ],
+  [
+   "autobyteus-web/tests/e2e/standalone-messages-probe.mjs",
+   "conversation-view"
+  ],
+  [
+   "autobyteus-web/utils/__tests__/dockerNodeLauncherCommands.spec.ts",
+   "computers"
+  ],
+  [
+   "autobyteus-web/utils/__tests__/nodeDesktopClient.spec.ts",
+   "computers"
+  ]
+ ],
+ "added": 35,
+ "added_hit": 35,
+ "added_missed": [],
+ "cost_files": 1215,
+ "all_files": 3168,
+ "meta": "{\"seconds\":15.703} attempt=1"
+}

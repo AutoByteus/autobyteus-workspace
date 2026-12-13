@@ -1,0 +1,16 @@
+{
+ "group": "user-files",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/unit/api/rest/person-picture-access.test.ts",
+   "group": "settings",
+   "why": "Person profile picture access is a person-profile feature, not a user file, artifact or media route."
+  },
+  {
+   "path": "autobyteus-web/components/settings/__tests__/MediaDefaultModelsCard.spec.ts",
+   "group": "settings",
+   "why": "This is a Settings page card for choosing default media models, so its main subject is the Settings pages."
+  }
+ ],
+ "raw": ""
+}

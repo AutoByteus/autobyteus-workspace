@@ -100,7 +100,7 @@ viewer opens on its own (first open, Reconnect, window visible again) is View on
   as a Provide, which noVNC 1.7.0 misreads in View only and which would put the clipboard on the
   viewer's device. Plain text, Request, Peek, Notify and Provide are dropped.
 
-The web contract test `autobyteus-web/tests/integration/novnc-desktop-stream-filter-contract.integration.test.ts`
+The web contract test `autobyteus-web/tests/integration/computers/novnc-desktop-stream-filter-contract.integration.test.ts`
 runs every encoder of noVNC's `RFB.messages` through the filter and fails when a noVNC upgrade adds one.
 
 ## Stream lifecycle

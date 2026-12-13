@@ -1,0 +1,27 @@
+# suite autobyteus-team-stream-contracts; commit cdccb321881047ba759896c2ca195a6dc44436ec; dirty-outside-tickets 0
+# 2026-12-13T15:07:56Z; load1 17.82; AFTER=1; cwd autobyteus-team-stream-contracts
+# command: bash -c pnpm build && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-08-after/autobyteus-team-stream-contracts.junit.xml tests/*.test.mjs
+
+> @autobyteus/team-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-team-stream-contracts
+> tsc -p tsconfig.build.json
+
+✔ autobyteus-448: a team member's status carries the required running background task count (1.767959ms)
+✔ autobyteus-83: CONTINUE_TURN names the member, the turn and an optional model; its result carries one of seven outcomes (1.78425ms)
+✔ SEND_MESSAGE accepts optional mentions (2.665292ms)
+✔ the Team tree has no collaborators, and COLLABORATOR_ADDED is no longer a message (1.531458ms)
+✔ a Team stream carries no remote rows or their summaries: a peer run is a row of the Team's tree (autobyteus-461 SR-084) (1.058583ms)
+✔ a Team stream takes no Retry: a peer row's Retry goes over /ws/run-status (autobyteus-461 SR-090) (0.125208ms)
+✔ team stream (autobyteus-461 SR-084): the tree snapshot after the view snapshot, then numbered tree changes (3.086292ms)
+✔ validates and preserves the exact cumulative summary on a team token event (6.112333ms)
+✔ carries the summary revision and compaction threshold and keeps unknown keys rejected (1.129208ms)
+✔ team token event carries whether it reports a model call (5.066041ms)
+✔ requires a non-negative safe-integer report generation (1.250042ms)
+✔ a Team stream carries no member conversation: a background task is its own stream's (autobyteus-688 C-6) (0.294708ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.849541

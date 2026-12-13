@@ -1,5 +1,5 @@
 """Exports the collaboration contract's stories (autobyteus-461, `target-collaboration-contract.md` §5.1 … §5.3) as the
-expected state after every step, for the acceptance E2E `tests/e2e/projects/collaboration-contract-stories.e2e.test.ts`.
+expected state after every step, for the acceptance E2E `tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts`.
 
 The contract's executable model is the authority (`evidence/collaboration-model/` of the 461 ticket: `model.py` holds the
 rules, `stories.py` the stories). This script runs each story step by step exactly as the model's `walkthrough.py` renders

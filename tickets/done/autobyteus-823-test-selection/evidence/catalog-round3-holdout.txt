@@ -1,0 +1,46 @@
+holdout-autobyteus-816-installed-apps-contract-cut	changed/removed 19/19	added 9/9	cost 474/3457 (14%)	groups 8
+holdout-phone-setup-lan-self-admission	changed/removed 1/1	added 0/0	cost 472/3262 (14%)	groups 8
+holdout-native-app-tool-search	changed/removed 3/3	added 2/2	cost 618/3256 (19%)	groups 8
+holdout-application-configuration-follow-ups	changed/removed 7/7	added 13/13	cost 697/3243 (21%)	groups 15
+holdout-runtime-switch-delegated-restore	changed/removed 6/6	added 0/0	cost 656/3248 (20%)	groups 10
+holdout-applications-catalog	changed/removed 15/19	added 21/21	cost 634/3227 (20%)	groups 14
+    MISSED autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts  [agent-definitions]
+    MISSED autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts  [teams]
+    MISSED autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts  [user-files]
+    MISSED autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts  [agent-packages]
+holdout-episodic-catalog-703	changed/removed 0/3	added 0/2	cost 43/3225 (1%)	groups 1
+    MISSED autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts  [memory]
+    MISSED autobyteus-server-ts/tests/unit/agent-episodic-catalog/episodic-catalog.test.ts  [memory]
+    MISSED autobyteus-server-ts/tests/unit/agent-memory/run-folder-discovery.test.ts  [memory]
+holdout-codex-relay-https-19	changed/removed 4/4	added 1/1	cost 574/3224 (18%)	groups 12
+holdout-claude-self-turn-input	changed/removed 16/16	added 3/3	cost 886/3221 (28%)	groups 16
+holdout-agy-lost-conversation-718	changed/removed 5/5	added 0/0	cost 926/3221 (29%)	groups 16
+holdout-agy-live-model-706	changed/removed 18/23	added 2/2	cost 843/3219 (26%)	groups 12
+    MISSED autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts  [node-access]
+    MISSED autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts  [memory]
+    MISSED autobyteus-server-ts/tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts  [agent-tools]
+    MISSED autobyteus-server-ts/tests/e2e/runtime/token-meter-tps-live.e2e.test.ts  [token-usage]
+    MISSED autobyteus-server-ts/tests/e2e/runtime/work-journal-live-runtimes.e2e.test.ts  [work-journal]
+holdout-mixed-delegation-gate-702	changed/removed 1/1	added 1/1	cost 573/3218 (18%)	groups 9
+holdout-org-lookups-704	changed/removed 4/4	added 1/1	cost 895/3217 (28%)	groups 10
+holdout-agy-background-gate-701	changed/removed 2/2	added 0/0	cost 705/3215 (22%)	groups 9
+holdout-org-task-root-696	changed/removed 2/2	added 1/1	cost 671/3209 (21%)	groups 8
+holdout-autobyteus-661-private-network	changed/removed 64/80	added 35/35	cost 1173/3168 (37%)	groups 17
+    MISSED autobyteus-server-ts/tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts  [restart-resume]
+    MISSED autobyteus-server-ts/tests/e2e/sandboxes/sandbox-live.e2e.test.ts  [computers]
+    MISSED autobyteus-server-ts/tests/unit/agent-tools/agent-discovery/list-running-agents-tool.test.ts  [agent-tools]
+    MISSED autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts  [computers]
+    MISSED autobyteus-server-ts/tests/unit/sandboxes/sandbox-pairing.test.ts  [computers]
+    MISSED autobyteus-web/components/settings/__tests__/DockerNodeStartGuideCard.spec.ts  [computers]
+    MISSED autobyteus-web/composables/__tests__/useVncSession.spec.ts  [computers]
+    MISSED autobyteus-web/electron/nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts  [updates]
+    MISSED autobyteus-web/plugins/__tests__/apollo.client.spec.ts  [web-shell]
+    MISSED autobyteus-web/tests/e2e/mobile-file-open-cases.mjs  [phone]
+    MISSED autobyteus-web/tests/e2e/mobile-shell-probe.mjs  [phone]
+    MISSED autobyteus-web/tests/e2e/model-routing-decisions-probe.mjs  [llm-providers]
+    MISSED autobyteus-web/tests/e2e/nodes-docker-address-probe.mjs  [computers]
+    MISSED autobyteus-web/tests/e2e/standalone-messages-probe.mjs  [conversation-view]
+    MISSED autobyteus-web/utils/__tests__/dockerNodeLauncherCommands.spec.ts  [computers]
+    MISSED autobyteus-web/utils/__tests__/nodeDesktopClient.spec.ts  [computers]
+holdout-org-view-live-684	changed/removed 2/2	added 1/1	cost 761/3160 (24%)	groups 10
+TOTAL changed/removed 169/197 = 85.8%; added 90/92 = 97.8%; cost median 21%, mean 21%

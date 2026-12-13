@@ -1,0 +1,26 @@
+{
+ "group": "remote-collaboration",
+ "flags": [
+  {
+   "path": "autobyteus-web/components/settings/nodes/__tests__/NodeAutoUpdate.spec.ts",
+   "group": "updates",
+   "why": "Node auto-update UI; the updates group covers node updates (code named nodeautoupdate)."
+  },
+  {
+   "path": "autobyteus-web/components/settings/nodes/__tests__/NodeServerUpdate.spec.ts",
+   "group": "updates",
+   "why": "Server update of a node is a node-update feature, not peer collaboration."
+  },
+  {
+   "path": "autobyteus-web/components/settings/nodes/__tests__/nodeServerUpdateStore.spec.ts",
+   "group": "updates",
+   "why": "Store for node server updates, which belongs to the updates group."
+  },
+  {
+   "path": "autobyteus-web/components/settings/nodes/__tests__/NodeAccessNotice.spec.ts",
+   "group": "node-access",
+   "why": "Notice about node access rules and permissions, which the node-access group covers."
+  }
+ ],
+ "raw": ""
+}

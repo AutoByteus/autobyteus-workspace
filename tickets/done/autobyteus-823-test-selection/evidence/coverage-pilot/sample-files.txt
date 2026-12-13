@@ -1,0 +1,11 @@
+tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts
+tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts
+tests/e2e/node-access/node-access-model.e2e.test.ts
+tests/e2e/projects/embedding-settings.e2e.test.ts
+tests/e2e/projects/project-task-search.e2e.test.ts
+tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts
+tests/e2e/runtime/application-reload-repair.e2e.test.ts
+tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
+tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts
+tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts
+tests/e2e/workspaces/workspace-path-refusal-run-launch.e2e.test.ts

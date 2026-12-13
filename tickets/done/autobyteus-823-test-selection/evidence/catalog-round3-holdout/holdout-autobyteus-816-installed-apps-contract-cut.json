@@ -1,0 +1,31 @@
+{
+ "name": "holdout-autobyteus-816-installed-apps-contract-cut",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "node-access",
+  "others",
+  "phone",
+  "web-shell"
+ ],
+ "why": {
+  "app-catalog": "Changes the bundle catalog diagnostics (refusal kind and name), the listing entry reader and runnability rules, the new `minimumAutoByteus` field, and the new reinstall command.",
+  "app-pages": "Adds the greyed refused-app card, its info popover and buttons, the Available card wording, the \u22ef contrast, and the page and store changes on the desktop Applications page.",
+  "phone": "The phone Applications screen now lists refused apps as rows and no longer shows 'No applications' when refused apps exist.",
+  "app-runtime": "The catalog snapshot and diagnostic types and the bundle service change, and the application platform and orchestration tests may read them.",
+  "app-config": "The e2e/applications tests and the application GraphQL types are shared with the update and listing flow that this ticket changes.",
+  "node-access": "Adds an owner-only `reinstallListedApplication` mutation and `detail` that is visible to the owner only, so route permissions must be checked.",
+  "web-shell": "Adds and removes en and zh-CN localization keys, which the localization message tests and guards cover."
+ },
+ "expected": 19,
+ "hit": 19,
+ "missed": [],
+ "added": 9,
+ "added_hit": 9,
+ "added_missed": [],
+ "cost_files": 474,
+ "all_files": 3457,
+ "meta": "{\"seconds\":9.84}"
+}

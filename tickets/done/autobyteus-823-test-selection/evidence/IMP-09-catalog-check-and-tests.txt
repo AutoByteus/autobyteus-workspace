@@ -1,0 +1,38 @@
+# IMP-09 AC-002, AC-003: pnpm check:test-catalog on the finished tree (timed), and node --test scripts/test-catalog/*.test.mjs
+# commit 2779ee958b; 2026-12-13T14:04:32Z; node v22.23.1; load1 32.92 (the after-run is in progress)
+## time pnpm --silent check:test-catalog
+check:test-catalog: 3500 test files in 63 groups, 707 folder lines; OK
+real 1.70
+user 0.42
+sys 0.56
+exit 0
+## node --test --test-reporter=spec scripts/test-catalog/*.test.mjs
+✔ isTestFile: the definition, tickets excluded 
+✔ a correct catalog: each file resolves to its one line, no problem 
+✔ refusal: a test file in no line's folder (uncovered) 
+✔ refusal: a line under no defined group (unknown group) 
+✔ refusal: a line that names a file 
+✔ refusal: a line that names a missing folder 
+✔ refusal: a line that covers no test file (empty line) 
+✔ refusal: a line without the trailing slash 
+✔ refusal: a repeated line 
+✔ refusal: a nested line 
+✔ refusal: a group without a line 
+✔ refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id) 
+✔ a group's other prose and the sections after Groups are not read as lines 
+✔ layerOf: each row of the ordered rule, first match wins 
+✔ check: exit 0 and a summary on a tree that agrees with its catalog, from a subfolder too 
+✔ check: exit 1 names an untracked test file outside every line, and a line that covers nothing 
+✔ check: exit 1 on a catalog it cannot parse 
+✔ check: exit 2 without a catalog, outside a repository, or with an argument 
+✔ files: each file of the named groups under its layer key, groups in the order named 
+✔ files: exit 1 on an unknown id, on no id, and on a catalog it cannot parse; a check problem only warns 
+✔ files: exit 2 without a catalog 
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1537.529167

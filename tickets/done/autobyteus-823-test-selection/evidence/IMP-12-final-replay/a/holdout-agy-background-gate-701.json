@@ -1,0 +1,27 @@
+{
+ "name": "holdout-agy-background-gate-701",
+ "picked": [
+  "agent-runs",
+  "antigravity-runtime",
+  "background-tasks",
+  "claude-runtime",
+  "collaboration",
+  "others"
+ ],
+ "why": {
+  "background-tasks": "The two gates prove the delegated copy's background-task idle-shutdown rule, and the live background-task suites likely sit in this group.",
+  "collaboration": "The gates use catalog delegation and the delegated-copy idle shutdown, and they reuse collaboration test helpers. The temporary mutation M2 also touches the collaboration idle-shutdown code.",
+  "antigravity-runtime": "The AGY live gate is rewritten and run live, and it asserts AGY process and background-step behavior.",
+  "claude-runtime": "The Claude live gate is rewritten and run live, and it asserts background-task and report behavior on Claude.",
+  "agent-runs": "The gates assert run status (idle, offline) and shutdown. The temporary mutation M1 touches AgentRunTermination, so existing run-lifecycle tests must stay green."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 407,
+ "all_files": 3215,
+ "meta": "{\"seconds\":5.832} attempt=1"
+}

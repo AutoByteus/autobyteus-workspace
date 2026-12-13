@@ -1,0 +1,5 @@
+from	to
+autobyteus-web/tests/e2e/history-entries.mjs	autobyteus-web/tests/e2e/helpers/history-entries.mjs
+autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs	autobyteus-web/tests/e2e/helpers/mobile-shell-case-ids.mjs
+autobyteus-web/tests/e2e/token-statistics-seed.mjs	autobyteus-web/tests/e2e/helpers/token-statistics-seed.mjs
+autobyteus-web/tests/e2e/mobile-demo-probe-support.mjs	autobyteus-web/tests/e2e/helpers/mobile-demo-probe-support.mjs

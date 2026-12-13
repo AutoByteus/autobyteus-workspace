@@ -1,0 +1,11 @@
+{
+ "group": "extensions",
+ "flags": [
+  {
+   "path": "autobyteus-web/components/settings/__tests__/UpdateChecksCard.githubWait.spec.ts",
+   "group": "updates",
+   "why": "Its main subject is the UpdateChecksCard (update-check UI); the GitHub wait is only a state of that card, so it belongs with update checks."
+  }
+ ],
+ "raw": ""
+}

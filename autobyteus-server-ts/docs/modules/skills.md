@@ -139,7 +139,7 @@ package validation/extraction; the skill archive safety boundary does not
 retroactively change agent-package extraction.
 
 Reproducible source/API and real web-stack checks are documented in the root
-[GitHub skill sources probe](../../../autobyteus-web/tests/e2e/github-skill-sources-probe.mjs) header.
+[GitHub skill sources probe](../../../autobyteus-web/tests/e2e/skills/github-skill-sources-probe.mjs) header.
 
 ## TS Source
 

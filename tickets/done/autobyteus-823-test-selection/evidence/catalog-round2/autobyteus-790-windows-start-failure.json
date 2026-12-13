@@ -1,0 +1,25 @@
+{
+ "name": "autobyteus-790-windows-start-failure",
+ "picked": [
+  "agent-runs",
+  "build-release",
+  "desktop-shell",
+  "others",
+  "server-lifecycle"
+ ],
+ "why": {
+  "server-lifecycle": "Change is in src/shutdown (ServerProcessShutdown) used by server-runtime startup; shutdown unit tests are added and run.",
+  "desktop-shell": "Shell's managed backend shutdown client and server manager consume the shutdown IPC contract; AC-005 requires those tests to pass unchanged.",
+  "agent-runs": "Stop and failure ending behavior of the server process (exit code, bounded stop) and the agent_execution doc cover run stop semantics; the shutdown owner also sweeps process trees.",
+  "build-release": "AC-002 verification builds the branch Windows installer and runs on a Windows runner; release workflow check is a follow-up."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 250,
+ "all_files": 3363,
+ "meta": "{\"seconds\":6.08}"
+}

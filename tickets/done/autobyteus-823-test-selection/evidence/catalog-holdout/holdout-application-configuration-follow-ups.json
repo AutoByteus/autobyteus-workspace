@@ -1,0 +1,39 @@
+{
+ "name": "holdout-application-configuration-follow-ups",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "server-lifecycle",
+  "user-files",
+  "web-shell"
+ ],
+ "why": {
+  "app-runtime": "Backend gateway, the three app WebSockets and agent communication move under the page path. The page token owner and the standalone host data-dir refactor are new, and application storage DBs get a busy timeout.",
+  "app-config": "Secrets of dropped apps are cleaned up on reload. The standalone configuration export is new, and the setup panel header variants change.",
+  "app-pages": "The sandboxed iframe, descriptor fetch, opaque-origin handshake, transport URLs and setup header and gate wording all change, with real-browser e2e of the maintained apps.",
+  "app-catalog": "entryHtmlAssetPath is removed from the bundle model and GraphQL. The transition plan gains goneApplicationIds, and update/remove/reload of packages is affected.",
+  "app-sdks": "The devkit gets the `config` command and an engine `configure` operation. The devkit's standalone target resolution changes, and the sample apps must keep working unrebuilt.",
+  "node-access": "The origin rule now admits `Origin: null` on page paths only. Route permissions, the page-token hook, redaction and the node access model scenarios change, and the secret vault is used by the cleanup.",
+  "remote-access": "The origin policy and CORS grant for remote and tailnet-served nodes are extended for opaque-origin pages.",
+  "server-lifecycle": "The composition root, REST and WebSocket registration plumbing, and the standalone data-dir opening steps change.",
+  "web-shell": "New en and zh-CN localization keys for the setup header and gate are added.",
+  "user-files": "Previewed HTML files also run with `Origin: null`. Their refusal on app endpoints must be preserved, and asset routes get the sandbox CSP.",
+  "phone": "The GraphQL Application type loses entryHtmlAssetPath, which phone application views and mocks may read."
+ },
+ "expected": 7,
+ "hit": 7,
+ "missed": [],
+ "added": 13,
+ "added_hit": 13,
+ "added_missed": [],
+ "cost_files": 498,
+ "all_files": 3243,
+ "meta": "{\"seconds\":13.637}"
+}

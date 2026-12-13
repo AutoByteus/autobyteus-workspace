@@ -1,0 +1,5 @@
+# apply_moves.mjs run r04-web-state; areas autobyteus-web/stores/,autobyteus-web/composables/,autobyteus-web/utils/,autobyteus-web/services/,autobyteus-web/types/; 2026-12-13T13:35:23.848Z
+moves 252 (helpers 0); snapshots moved 0
+files parsed 255; path uses that move 279; edits 279; reference edits 16
+uses checked after the move 279; review items 0
+failed checks 0; unresolved before the move 0

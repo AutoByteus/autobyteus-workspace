@@ -1,0 +1,60 @@
+{
+ "name": "holdout-agy-live-model-706",
+ "picked": [
+  "agent-runs",
+  "background-tasks",
+  "collaboration",
+  "context-files",
+  "others",
+  "projects",
+  "restart-resume",
+  "rt-agy",
+  "run-history",
+  "runtime-management",
+  "runtime-switch",
+  "teams"
+ ],
+ "why": {
+  "rt-agy": "Live AGY suites and the shared AGY model helper are the core of this test-only change.",
+  "context-files": "agy-context-files-live is a sample suite and gets two test-side fixes.",
+  "background-tasks": "agy-background-task-live and agy-delegated-background-task are samples, and their collectors are fixed.",
+  "collaboration": "The delegated-copy live gate uses the new launch check, and delegation suites run live on AGY.",
+  "teams": "The context-files sample runs on a Team, and other live suites use team members on AGY.",
+  "restart-resume": "agy-restore-live gets the shared model and a stale-read fix (autobyteus-716).",
+  "run-history": "Restore and resume live suites read run tree rows and launch data.",
+  "agent-runs": "Live run suites check run launch, runtime and model, with no silent fallback.",
+  "runtime-management": "The new preflight reads the server's Antigravity model catalog, and the offered-model list and fallback behavior are exercised.",
+  "runtime-switch": "Delegated-copy fallback launches and runtime and model switching suites name AGY models.",
+  "projects": "Some projects e2e suites name AGY models and are classified live or scripted under DEC-002."
+ },
+ "expected": 23,
+ "hit": 18,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts",
+   "node-access"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts",
+   "memory"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts",
+   "agent-tools"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/token-meter-tps-live.e2e.test.ts",
+   "token-usage"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/work-journal-live-runtimes.e2e.test.ts",
+   "work-journal"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 843,
+ "all_files": 3219,
+ "meta": "{\"seconds\":6.791}"
+}

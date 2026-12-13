@@ -1,0 +1,3 @@
+tests=9 functions in loaded files=25293 executed by >=1 test=8924 never executed=16369
+executed functions by number of sampled tests executing them: {'1': 2746, '2-3': 1818, '4-6': 139, '7-8': 93, 'all': 4128}
+mean share of tests selected per changed function (over all functions in loaded files): 20%

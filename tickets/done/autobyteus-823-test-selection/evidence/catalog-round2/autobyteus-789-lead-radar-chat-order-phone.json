@@ -1,0 +1,80 @@
+{
+ "name": "autobyteus-789-lead-radar-chat-order-phone",
+ "picked": [
+  "agent-runs",
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "collaboration",
+  "node-access",
+  "others",
+  "phone",
+  "restart-resume",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "run-history",
+  "run-settings",
+  "server-lifecycle",
+  "streaming",
+  "teams",
+  "ts-agent",
+  "ts-memory"
+ ],
+ "why": {
+  "app-runtime": "Reopen, idle shutdown, interrupt, the per-binding queue, worker protocol and the conversation service change application orchestration and the engine.",
+  "app-sdks": "Contracts, backend SDK, frontend SDK (agent-chat panel, client methods, validator), devkit templates and sample apps move to contract version 7.",
+  "app-pages": "New page REST routes for conversation, reopen and interrupt, and the phone Configure screen for every app.",
+  "app-config": "The phone Configure rows for application settings (text, choice, multi-choice, Save state) are rewritten.",
+  "app-catalog": "Built-in app manifests and bundle sdkCompatibility change to contract 7, which affects listing and install checks.",
+  "agent-runs": "Agent run service gains idle-shutdown preparation and restore with a reason; a turn now has exactly one end (completed, interrupted or error).",
+  "streaming": "The stream projector, subscription and TeamAgentEvent change: tool events are added and ERROR is now projected from TURN_FAILED.",
+  "teams": "The team root's shutDownIfQuiet is split into prepare and finish, and team run service gains idle shutdown and restore-for-input exposure.",
+  "collaboration": "Delegated idle shutdown reuses the rewritten team root quiet path, so its existing tests must stay green.",
+  "run-history": "The conversation read maps stored run history to entries, and idle shutdown writes terminated records to the history catalog.",
+  "restart-resume": "Reopen restores ended runs with their memory, which shares the recovery and restore paths.",
+  "rt-native": "The native restore now puts the current system prompt into the restored working context, and native failed-turn event order is handled.",
+  "rt-codex": "Restored Codex runs must follow current instructions, and the Codex failed-turn shape (one terminal ERROR, no TURN_COMPLETED) is handled.",
+  "rt-claude": "Restore and turn-end behavior is shared across runtimes, and a restored Claude run must follow current instructions.",
+  "ts-memory": "WorkingContextSnapshotBootstrapper and MemoryManager change in autobyteus-ts.",
+  "ts-agent": "Agent bootstrap and restore interplay with the system prompt processing step in the autobyteus-ts agent core.",
+  "run-settings": "The model-setting edit rules are extracted from ModelConfigSection into a composable shared by the desktop and phone.",
+  "phone": "The phone Configure, New run model rows and Run settings screens change.",
+  "node-access": "New page routes need owner-only route permissions.",
+  "server-lifecycle": "Compositions, runtime contracts and standalone host wiring change, and the module-cycle repair affects the composition.",
+  "build-release": "SDK packages are published, the contract version is bumped, the packed-tarball subpath export moves, and the module-cycle check runs."
+ },
+ "expected": 50,
+ "hit": 45,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/app-data-migrations/migrate-native-working-context-snapshots-v5/migrate-native-working-context-snapshots-v5-migration.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/projects/projects-startup-migration.e2e.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts",
+   "remote-collaboration"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts",
+   "computers"
+  ]
+ ],
+ "added": 11,
+ "added_hit": 11,
+ "added_missed": [],
+ "cost_files": 1415,
+ "all_files": 3426,
+ "meta": "{\"seconds\":17.151}"
+}

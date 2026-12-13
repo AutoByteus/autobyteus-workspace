@@ -1,0 +1,52 @@
+{
+ "name": "computers-for-applications-752",
+ "picked": [
+  "agent-tools",
+  "app-catalog",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "computers",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "server-lifecycle",
+  "teams"
+ ],
+ "why": {
+  "computers": "The computer manager gets a lifecycle rule, a removal claim, announcements, a start() entry point and new refusal codes. The shared desktop close codes and the Studio computers route are touched too.",
+  "app-runtime": "This is the main area: a new application-computers service and event relay, new event families, the engine capability IPC and handler maps, Stop and package-removal steps, run-binding deletion, and the standalone service.",
+  "app-sdks": "The ticket changes the contracts, frontend SDK and backend SDK, and adds the computer-desk demo application and its tests.",
+  "app-pages": "It adds page REST and WebSocket computer routes, and the server e2e tests for applications and page routes build on those page plugins.",
+  "node-access": "The new page computer routes must be owner-only and refuse phones. They need route-permission entries, Origin: null handling and the page token gate.",
+  "server-lifecycle": "The computers start sweep moves out of composeComputers into the Studio composition root after the application runtime is built. The runtime build input also changes.",
+  "remote-collaboration": "Startup e2e tests cover the server composition order, and that order changes: the sweep now runs after the application side subscribes.",
+  "app-catalog": "The catalog transition service now removes a gone application's computers after a package is removed.",
+  "build-release": "Licensing (check_licensing.py, LICENSING.md) must cover the new demo application. The frontend SDK gets a new exports entry and a noVNC dependency, and the devkit bundling is affected.",
+  "agent-tools": "The computer tools gain two additive refusal codes, COMPUTER_REMOVED_WHILE_STARTING and COMPUTER_RUN_ENDED, which tool tests may assert.",
+  "teams": "isRunActive must cover team member runs and a member's refused create after its team has ended, and application team bindings have member runs."
+ },
+ "expected": 29,
+ "hit": 26,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts",
+   "app-config"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts",
+   "run-history"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/agent-execution/agent-run-manager.test.ts",
+   "agent-runs"
+  ]
+ ],
+ "added": 10,
+ "added_hit": 10,
+ "added_missed": [],
+ "cost_files": 633,
+ "all_files": 3341,
+ "meta": "{\"seconds\":14.002}"
+}

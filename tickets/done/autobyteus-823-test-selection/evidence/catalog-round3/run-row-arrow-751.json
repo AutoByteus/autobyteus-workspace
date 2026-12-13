@@ -1,0 +1,50 @@
+{
+ "name": "run-row-arrow-751",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "orgs",
+  "others",
+  "phone",
+  "projects",
+  "run-history",
+  "teams",
+  "workspaces"
+ ],
+ "why": {
+  "run-history": "The Runs-view rows and contracts (RunListRow, RunListPanel, runListSectionContracts) and the run-list and run-tree tests change. The tests that asserted the chevron is decoration must be rewritten.",
+  "teams": "The Team run arrow becomes a real fold button in the Runs and Workspaces views. This includes the new toggleTeam contract method and the Team member trees.",
+  "orgs": "The Org run arrow and the Org's own Team row (AgentOrgRunMemberTree) change shape. The Team row goes from a button to a treeitem div with a separate arrow button.",
+  "workspaces": "RunDefinitionGroups, WorkspaceAgentOrgHistoryCollection, RunSectionPanel and the workspace history section contracts are changed or touched.",
+  "projects": "The Projects view tree state inherits toggleTeam from the Workspaces state and shows the same Team and Org rows. Its tests and probes can click the changed arrows.",
+  "collaboration": "Delegated Agent and Team rows sit under the changed rows. Web e2e probes in this area may click the arrows to open runs and need to be rechecked.",
+  "agent-runs": "Run-list rows and the Agent run's arrow label and toggle (RunListRow, disclosure) are reworked. Row-click open behaviour must stay unchanged.",
+  "phone": "The phone run list must stay unchanged. Web probes or the mobile bundle may include a changed shared row component, so the phone cases need to be rerun."
+ },
+ "expected": 15,
+ "hit": 11,
+ "missed": [
+  [
+   "autobyteus-web/tests/e2e/background-agent-renderer-contention-probe.mjs",
+   "streaming"
+  ],
+  [
+   "autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs",
+   "user-files"
+  ],
+  [
+   "autobyteus-web/tests/e2e/remote-runs-in-tree-probe.mjs",
+   "remote-collaboration"
+  ],
+  [
+   "autobyteus-web/tests/integration/voice-input-extension.integration.test.ts",
+   "extensions"
+  ]
+ ],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 844,
+ "all_files": 3304,
+ "meta": "{\"seconds\":6.46}"
+}
