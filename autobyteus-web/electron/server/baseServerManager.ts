@@ -1,6 +1,7 @@
 import type { ChildProcess } from 'child_process'
 import { randomBytes } from 'crypto'
-import axios from 'axios'
+import type { Agent } from 'node:http'
+import { HealthChecker } from './services/HealthChecker'
 import { EventEmitter } from 'events'
 import { waitForBackendPort, assertBackendPortAvailable, isAddressInUse, PortConflictError } from './backendPortAvailability'
 import { inspectPortOwner } from './portOwnerInspector'
@@ -55,13 +56,16 @@ export abstract class BaseServerManager extends EventEmitter {
   private settledStartupGeneration: number = 0
   private lastStartupError: Error | null = null
 
-  constructor(protected readonly launchConfig: EmbeddedServerLaunchConfig) {
+  private readonly health: HealthChecker
+
+  constructor(protected readonly launchConfig: EmbeddedServerLaunchConfig, httpAgent?: Agent) {
     super()
     if (launchConfig.listenerPolicy !== 'preserve-backend-default') {
       throw new Error(`Unsupported embedded server listener policy: ${launchConfig.listenerPolicy}`)
     }
     this.serverPort = launchConfig.clientEndpoint.port
     this.serverUrl = formatEmbeddedServerClientBaseUrl(launchConfig.clientEndpoint)
+    this.health = new HealthChecker(this.serverUrl, httpAgent)
     this.serverWebSocketUrl = formatEmbeddedServerClientWebSocketBaseUrl(launchConfig.clientEndpoint)
   }
 
@@ -211,17 +215,17 @@ export abstract class BaseServerManager extends EventEmitter {
     logFailures(signalTargets(survivors, 'SIGKILL', kill), 'SIGKILL')
   }
 
-  /**
-   * Check if the server is healthy by calling the health check endpoint.
-   */
+  public requestHealth(timeout: number, signal?: AbortSignal) {
+    return this.health.request(timeout, signal)
+  }
+
+  /** Check if the server is healthy by calling the health check endpoint. */
   protected async checkServerHealth(
     generation: number = this.startupGeneration,
     process: ChildProcess | null = this.serverProcess
   ): Promise<void> {
     try {
-      const response = await axios.get(`${this.serverUrl}/rest/health`, {
-        timeout: 2000
-      })
+      const response = await this.requestHealth(2000)
       if (response.status === 200 && response.data.status === 'ok') {
         if (generation !== this.startupGeneration || process !== this.serverProcess) {
           return

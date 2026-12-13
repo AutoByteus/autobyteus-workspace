@@ -1,3 +1,4 @@
+import { Agent } from 'node:http'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import axios from 'axios'
 import { HealthChecker } from '../HealthChecker'
@@ -25,6 +26,17 @@ describe('HealthChecker', () => {
   })
 
   describe('check', () => {
+    it('sends a Windows health check through the supplied keep-alive agent', async () => {
+      const agent = new Agent({ keepAlive: true })
+      mockedAxios.get.mockResolvedValue({ status: 200, data: { status: 'ok' } })
+      try {
+        expect((await new HealthChecker(testBaseUrl, agent).check()).status).toBe('ok')
+        expect(mockedAxios.get).toHaveBeenCalledWith(
+          `${testBaseUrl}/rest/health`, expect.objectContaining({ httpAgent: agent, timeout: 2000 }),
+        )
+      } finally { agent.destroy() }
+    })
+
     it('should return ok when server responds with 200 and status ok', async () => {
       mockedAxios.get.mockResolvedValue({
         status: 200,

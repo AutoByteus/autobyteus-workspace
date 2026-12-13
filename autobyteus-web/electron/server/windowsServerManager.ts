@@ -1,12 +1,15 @@
 import type { ChildProcess } from 'node:child_process'
 import { readFile, stat } from 'node:fs/promises'
+import { Agent } from 'node:http'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import axios from 'axios'
+import { session } from 'electron'
 import type { WindowsNodeInfo, WslRestartResult } from '../../shared/windows'
 import { logger } from '../logger'
 import { createNodeUpdateClient, type NodeUpdateClient } from '../nodeAutoUpdate/nodeUpdateClient'
+import { NODE_REQUEST_PARTITION } from '../privateNetwork/nodeRequestFetch'
 import type { WslHost } from '../windows/wslHost'
 import type { WindowsSharedFolders } from '../windows/windowsSharedFolders'
 import { BaseServerManager } from './baseServerManager'
@@ -34,13 +37,29 @@ export function requestedNetworking(config: string) {
 export class WindowsServerManager extends BaseServerManager {
   protected gracefulShutdownTimeoutMs = 150_000
   private readonly updates: NodeUpdateClient
+  private readonly nodeAgent: Agent
+  private holdNeedsStop = false
+  private distributionStop?: Promise<void>
   private version = ''
   private updating = false
   private restarting = false
 
   constructor(config: EmbeddedServerLaunchConfig, private readonly services: WindowsServices, updates?: NodeUpdateClient) {
-    super(config)
-    this.updates = updates ?? createNodeUpdateClient({ fetch, credentialFor: () => this.getLaunchOwnerCredential() })
+    const agent = new Agent({ keepAlive: true })
+    super(config, agent)
+    this.nodeAgent = agent
+    this.updates = updates ?? createNodeUpdateClient({
+      credentialFor: () => this.getLaunchOwnerCredential(),
+      // The global fetch pool is not ours to drain. Keep local C1 on the
+      // same agent as health requests and return refusal statuses intact.
+      fetch: async (url, init) => {
+        const { status, data } = await axios.request({
+          url, method: init?.method, headers: init?.headers, signal: init?.signal, data: init?.body,
+          httpAgent: agent, proxy: false, maxRedirects: 0, validateStatus: () => true,
+        })
+        return { status, json: async () => data }
+      },
+    })
   }
 
   async info(): Promise<WindowsNodeInfo> {
@@ -55,7 +74,7 @@ export class WindowsServerManager extends BaseServerManager {
   }
 
   protected async prepareStart(signal: AbortSignal) {
-    const previous = await axios.get(this.getServerUrls().health, { signal, timeout: 2000 })
+    const previous = await this.requestHealth(2000, signal)
       .then(reply => reply.status === 200 && reply.data.status === 'ok', () => false)
     signal.throwIfAborted()
     if (previous) await this.stopDistribution(null)
@@ -70,6 +89,7 @@ export class WindowsServerManager extends BaseServerManager {
       AUTOBYTEUS_SERVER_PORT: String(this.serverPort),
     })
     this.serverProcess = proc
+    this.holdNeedsStop = true
     // Keep only the WSL startup failure text, never the server's steady-state output.
     let detail = ''
     const capture = (chunk: Buffer) => { detail = (detail + chunk.toString()).slice(-4096) }
@@ -145,9 +165,37 @@ export class WindowsServerManager extends BaseServerManager {
     } finally { this.restarting = false }
   }
 
+  public override stopServer(): Promise<void> {
+    // The starter can exit before Quit while its independent desktop is still running.
+    if (this.serverProcess || (!this.holdNeedsStop && !this.distributionStop)) return super.stopServer()
+    this.cancelPendingStartup()
+    return this.stopDistribution(null)
+  }
+
   protected stopProcess(proc: ChildProcess) { return this.stopDistribution(proc) }
 
-  private async stopDistribution(proc: ChildProcess | null) {
+  private stopDistribution(proc: ChildProcess | null) {
+    return this.distributionStop ??= this.stopAndDrain(proc).finally(() => {
+      this.holdNeedsStop = false
+      this.distributionStop = undefined
+    })
+  }
+
+  private async releaseConnections() {
+    // Close from the client side, not via Connection: close: the WSL relay
+    // would otherwise keep TIME_WAIT on the server port in mirrored mode.
+    this.nodeAgent.destroy()
+    const drains = await Promise.allSettled([
+      async () => session.defaultSession.closeAllConnections(),
+      async () => session.fromPartition(NODE_REQUEST_PARTITION).closeAllConnections(),
+    ].map(close => close()))
+    for (const result of drains) {
+      if (result.status === 'rejected') logger.warn('Could not drain desktop connections', result.reason)
+    }
+  }
+
+  private async stopAndDrain(proc: ChildProcess | null) {
+    await this.releaseConnections()
     const deadline = Date.now() + this.gracefulShutdownTimeoutMs
     try {
       const cleanup = await this.services.host.asRoot(['--stop'], this.gracefulShutdownTimeoutMs)
@@ -163,6 +211,6 @@ export class WindowsServerManager extends BaseServerManager {
       } catch (failure) {
         throw new ShutdownIncompleteError('WSL shutdown incomplete: ' + String(failure))
       }
-    }
+    } finally { await this.releaseConnections() }
   }
 }

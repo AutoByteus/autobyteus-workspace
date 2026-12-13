@@ -4,7 +4,6 @@ import type { ServerDiagnostic } from '../../types/serverStatus'
 import { EventEmitter } from 'events'
 import { BaseServerManager } from './baseServerManager'
 import { logger } from '../logger'
-import axios from 'axios'
 import {
   ServerStatus,
   type ServerHealthResult,
@@ -125,8 +124,7 @@ export class ServerStatusManager extends EventEmitter {
           : { status: 'starting', message: 'Server is not running or still starting' }
       }
 
-      const urls = this.manager.getServerUrls()
-      const response = await axios.get(urls.health, { timeout: 5000 })
+      const response = await this.manager.requestHealth(5000)
       // A diagnostic request from a previous running child must not revive a
       // stopped, failed, or restarting startup while its response was in flight.
       if (!this.manager.isRunning() || this.currentStatus !== ServerStatus.RUNNING) {

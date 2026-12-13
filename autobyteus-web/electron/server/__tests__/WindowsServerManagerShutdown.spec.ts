@@ -3,6 +3,17 @@ import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { WindowsServerManager, requestedNetworking } from '../windowsServerManager'
 import { ServerStatusManager } from '../serverStatusManager'
+import { NODE_REQUEST_PARTITION } from '../../privateNetwork/nodeRequestFetch'
+
+const sessions = vi.hoisted(() => {
+  const main = { closeAllConnections: vi.fn(async () => {}) }
+  const window = { closeAllConnections: vi.fn(async () => {}) }
+  return { main, window, fromPartition: vi.fn(() => main) }
+})
+vi.mock('electron', () => ({ session: { defaultSession: sessions.window, fromPartition: sessions.fromPartition } }))
+vi.mock('../backendPortAvailability', async original => ({
+  ...await original<typeof import('../backendPortAvailability')>(), assertBackendPortAvailable: vi.fn().mockResolvedValue(undefined),
+}))
 
 const { get, log } = vi.hoisted(() => ({ get: vi.fn(), log: { child: vi.fn(), info: vi.fn(), error: vi.fn(), warn: vi.fn() } }))
 const settings = vi.hoisted(() => ({ readFile: vi.fn(), stat: vi.fn() }))
@@ -73,6 +84,75 @@ it('launches with argv and the three names only; the secret goes to stdin and ch
   expect(host.asRoot).toHaveBeenCalledExactlyOnceWith(['--stop'], 150000)
   expect(manager.getLaunchOwnerCredential()).not.toBe(secret)
   expect(host.command).not.toHaveBeenCalled()
+})
+
+it.each(['quit', 'restart', 'restart-wsl', 'previous'])('releases both Chromium sessions around DS-B5: %s', async path => {
+  const { manager, host, bridge } = fixture()
+  if (path === 'previous') get.mockReset().mockResolvedValue(ok)
+  await manager.startServer()
+  get.mockRejectedValueOnce(new Error('gone'))
+  if (path === 'quit') await manager.stopServer()
+  if (path === 'restart') await bridge.restartServer()
+  if (path === 'restart-wsl') expect(await manager.restartWsl()).toEqual({ ok: true })
+  expect(host.asRoot).toHaveBeenCalledExactlyOnceWith(['--stop'], 150000)
+  expect(host.terminate).not.toHaveBeenCalled()
+  expect(sessions.fromPartition).toHaveBeenCalledWith(NODE_REQUEST_PARTITION)
+  const stop = host.asRoot.mock.invocationCallOrder[0]
+  for (const session of [sessions.main, sessions.window]) {
+    const calls = session.closeAllConnections.mock.invocationCallOrder
+    expect(calls).toHaveLength(2)
+    expect(calls[0]).toBeLessThan(stop)
+    expect(calls[1]).toBeGreaterThan(stop)
+    if (path !== 'quit') expect(calls[1]).toBeLessThan(host.hold.mock.invocationCallOrder.at(-1)!)
+    if (path === 'restart-wsl') expect(calls[1]).toBeLessThan(host.command.mock.invocationCallOrder[0])
+  }
+})
+
+it('does not open a WSL session on quit if nothing launched', async () => {
+  const { manager, calls } = fixture()
+  await manager.stopServer()
+  expect(calls).toEqual([])
+  expect(sessions.window.closeAllConnections).not.toHaveBeenCalled()
+})
+
+it.each(['before', 'after'])('stops the desktop exactly once when its hold exited %s health', async timing => {
+  const { manager, exit, host, calls } = fixture()
+  if (timing === 'before') {
+    get.mockRejectedValue(new Error('no server'))
+    const starting = expect(manager.startServer()).rejects.toThrow('exited before health')
+    await vi.advanceTimersByTimeAsync(0)
+    exit(1)
+    await starting
+  } else {
+    await manager.startServer()
+    exit(1)
+  }
+  expect(manager.isServerProcessGone()).toBe(true)
+  await Promise.all([manager.stopServer(), manager.stopServer()])
+  await manager.stopServer()
+  expect(calls).toEqual(['port', 'hold', 'stop'])
+  expect(host.terminate).not.toHaveBeenCalled()
+  expect(sessions.main.closeAllConnections).toHaveBeenCalledTimes(2)
+})
+
+it('forces only if the residual desktop cannot be stopped', async () => {
+  const { manager, exit, host } = fixture()
+  await manager.startServer()
+  exit(1)
+  host.asRoot.mockRejectedValueOnce(new Error('failed stop'))
+  await manager.stopServer()
+  expect(host.terminate).toHaveBeenCalledOnce()
+  expect(sessions.window.closeAllConnections).toHaveBeenCalledTimes(2)
+})
+
+it('does not skip cleanup or force a healthy stop if one session is already unavailable', async () => {
+  const { manager, host } = fixture()
+  await manager.startServer()
+  sessions.main.closeAllConnections.mockRejectedValueOnce(new Error('closed session'))
+  await manager.stopServer()
+  expect(host.asRoot).toHaveBeenCalledOnce()
+  expect(host.terminate).not.toHaveBeenCalled()
+  expect(sessions.window.closeAllConnections).toHaveBeenCalledTimes(2)
 })
 
 it('logs detached desktop processes from a clean stop without terminating WSL', async () => {

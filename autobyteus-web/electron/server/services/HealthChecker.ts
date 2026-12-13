@@ -1,3 +1,4 @@
+import type { Agent } from 'node:http'
 import axios from 'axios'
 import { logger } from '../../logger'
 
@@ -12,7 +13,15 @@ export interface HealthCheckResult {
  * Provides methods for single health checks and polling until healthy.
  */
 export class HealthChecker {
-  constructor(private baseUrl: string) {}
+  constructor(private baseUrl: string, private readonly httpAgent?: Agent) {}
+
+  /** Startup, preflight and diagnostics must all use the manager's HTTP pool. */
+  request(timeout: number, signal?: AbortSignal) {
+    return axios.get(`${this.baseUrl}/rest/health`, {
+      timeout, signal,
+      ...(this.httpAgent && { httpAgent: this.httpAgent, proxy: false, maxRedirects: 0 }),
+    })
+  }
 
   /**
    * Update the base URL for health checks.
@@ -26,9 +35,7 @@ export class HealthChecker {
    */
   async check(): Promise<HealthCheckResult> {
     try {
-      const response = await axios.get(`${this.baseUrl}/rest/health`, {
-        timeout: 2000
-      })
+      const response = await this.request(2000)
 
       if (response.status === 200 && response.data.status === 'ok') {
         logger.info('Health check successful')
