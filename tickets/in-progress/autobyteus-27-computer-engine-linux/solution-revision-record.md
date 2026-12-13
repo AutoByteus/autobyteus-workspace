@@ -29,6 +29,7 @@
 | SR-023 | Evidence Decision | API-REV-001 Fail; CRR-005 failure-origin Blocked | L32, F27-IMAGE, F27-SUPERVISION, DEC-023 | DEC-022 spent, live STOP | STOP retained; inert supervision proof only | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Local validation recovery before any new live decision |
 | SR-024 | Evidence environment | API-16 / W 818e4ff5ea | L33, F27-SUPERVISION, DEC-024 | Live STOP; inert proof | 6/6 isolated controls; user directs continuation after narrow runtime question | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Inert outer-loss proof; one requested retry still subject to SD assessment |
 | SR-025 | Evidence Decision | W 2845f3a087, API-16 4/4 inert | L34, DEC-025, F27-SUPERVISION | Live STOP | One protected retry after preflight | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | No approval or release inference |
+| SR-026 | Evidence Decision | API-11e STOP, W a0c857988e | L35, DEC-026, F27-SUPERVISION | DEC-025 spent | Exact probe/guest role proof; conditional replacement | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | No more than one replacement within remaining limits |
 
 ## Revision Entries
 
@@ -268,3 +269,7 @@ SR-024 inert receipt addendum: s24 failed on duplicate event key after survivor 
 [DEC-025](requirements-doc.md), [L34](investigation-notes.md), [instructions](handoff-evidence-sr025.md). SD decision under L27 and direct user request L33. Approved SR-012 x64 REQ-001/004/005, SR-019 ARCH-REV-006 and IR-004 CRR-004 unchanged. Actual foreground control proof permits a tightly scoped real run, not acceptance of missing tests. Keep API-REV-001 Fail and CRR-005 Blocked distinct from the upcoming evidence; no product change, new review waiver, broader validation or follow-up closure.
 
 SR-025 pre-dispatch addendum: compile and controller setup failures recorded at L34. Actual product runner did not start. SD requires one mapping correction with populated guard-path checks before the single outstanding product attempt. Same DEC-025 scope and stop limits.
+
+### SR-026 — 2026-12-13 · Identify Lima helpers without accepting an unverified VM
+
+[DEC-026](requirements-doc.md), [L35](investigation-notes.md), [handoff](handoff-evidence-sr026.md). Technical recovery in original bounds under L27 and L33, not an automatic retry. Prior real suite stopped before any desktop fetch. Require isolated guard proof and budget decision before any replacement. SR-012 x64 REQ-001/004/005, SR-019 ARCH-REV-006 and IR-004 CRR-004 unchanged. No revised product behavior or acceptance; API-REV-001, CRR-005 and FU-27-02 unresolved.
