@@ -17,3 +17,21 @@
 ### Prior-Finding Resolution
 
 N/A (initial result).
+
+## CRR-002 — 2026-12-13 — Implementation Review, round 2
+
+- Prior result: CRR-001 (`Fail`, 9.5/10)
+- Review scope: `Targeted Delta Review` of `3fddd7a65a..b9c54ce83d` (+ `ec3b3cf68b` docs): changes stay within the CRR-001 findings' files. Because CR-001 widens a gate, the gate was re-run over the whole tree and checked against a test-framework marker search over every tracked file.
+- Linked revisions: SR-008, SR-009 (DEC-015); ARCH-REV-005; IR-002; API/E2E N/A; delivery N/A
+- Result: `Pass`, 10/10 in every category; no open finding.
+- Checks run by the reviewer at HEAD `ec3b3cf68b`: `check:test-catalog` (`3573 test files in 65 groups, 715 folder lines; OK`); `node --test scripts/test-catalog/*.test.mjs` (21 pass, 0 fail); `test-catalog:files ios-app android-app app-sdks build-release` (ios 28, android-unit 19, android-device 9, 4 type tests under `package:`, node-test 13); marker search (130 files, 0 outside the definition); `git grep runViewChildren` (0). Reused: IMP-19 (node-test 78 pass; container test 15/15; server typecheck at baseline); IMP-08 and the other IR-001 results (no moved file, suite config or source changed since).
+- Review gap acknowledged: my CR-001 count (45) missed the 28 Android `*Test.kt` files, because my name pattern had no `.kt`; ARCH-REV-004 AR-012 found them. A marker search, as R18 now prescribes, is the reliable method.
+- Routed to: `/api_e2e_engineer` (primary), `/implementation_engineer` (informational)
+
+### Prior-Finding Resolution
+
+| Finding | Prior Status | Resolution | Evidence |
+| --- | --- | --- | --- |
+| CR-001 (High, Requirement Gap) | Open | Resolved | DEC-015 (SR-008/SR-009); `catalog.mjs:15-25`, `layerOf` rows; TEST-CATALOG.md definition and groups `ios-app`, `android-app`; marker search finds no test outside the definition |
+| CR-002 (Medium, Local Fix) | Open | Resolved | `b9c54ce83d`: line removed; 0 `runViewChildren` hits outside `tickets/` |
+| CR-003 (Low, Local Fix) | Open | Resolved | `nuxt.config.ts:279-280` names the existing spec |
