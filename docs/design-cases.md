@@ -330,6 +330,8 @@ Principle 1 (trace through the real dependency).
 
 - **Again in autobyteus-673 (ARCH-REV-001 AR-001):** the design said a null limit lets `request.file()` run with no `fileSize`, "so the part streams unbounded". `@fastify/multipart` registers its own default, the app's body limit (1 MiB here), and deep-merges per-request limits over it, so an omitted key keeps 1 MiB. A repository comment ("No plugin-wide limit") carried the same misreading. Fix (SR-002): the cap owner returns `Infinity` explicitly, every route passes it, and a spec runs through the real registered plugin. Lesson: an omitted option means the dependency's default, not "none". Read the dependency's registration code for what the default is.
 
+- **Again in autobyteus-27 (API-11b, SR-019):** Computer Engine pinned the same Ubuntu 26.04 image as Lima but supplied its own VM description. It missed the template parameter for a first-boot interface rename race. The real guest reported a busy rename and failed its network-online wait after 120 seconds. Check a custom description against the pinned image template and the code that consumes its options. Verify the corrected setting on fresh and retained boots: a valid YAML file and a scripted CLI cannot prove a usable network.
+
 ### Case 22: A Guard That Reads "Active" Instead Of The Fact Ordered Before Release (autobyteus-460, ARCH-REV-001 AR-001)
 
 Principles 1 (several kinds) and 13 (one owner for a sequence).
