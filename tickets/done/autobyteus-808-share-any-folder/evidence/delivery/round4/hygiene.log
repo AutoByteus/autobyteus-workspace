@@ -1,0 +1,10 @@
+HEAD=a30231014246ed2ed37e4c221bb0cfc6b3532b0e; origin/personal=7f37c1d1c5004bc833e327be2ee290d6901ff139
+cwd=autobyteus-808-share-any-folder
+Sat Dec 12 23:11:22 UTC 2026
+ 0:11  up 11 days,  6:35, 9 users, load averages: 25.44 29.27 23.07
+command: python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119100
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0

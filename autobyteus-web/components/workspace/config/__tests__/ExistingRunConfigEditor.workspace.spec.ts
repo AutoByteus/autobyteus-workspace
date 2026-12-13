@@ -35,7 +35,7 @@ vi.mock('~/stores/existingRunConfigStore', async () => {
       metadata: { agentDefinitionId: 'autobyteus-daily-assistant', runtimeKind: 'codex_app_server', autoExecuteTools: true, llmModelIdentifier: 'gpt-5.5', workspaceRootPath: '/data/temp_workspace' },
       draftSelection: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5', llmConfig: null },
     },
-    loadingCanonical: false, saving: false, reconciling: false, reconciliationRequired: false,
+    loadingCanonical: false, saving: false, reconciling: false, switchedUnderEdit: {}, reconciliationRequired: false,
     feedback: null, fieldErrors: [], modelOptionsByAddress: {}, dirty: false, canSave: false,
     loadAgentCanonical: () => undefined, clear: () => undefined, applyCachedAgentLifecycle: () => undefined,
   })

@@ -401,7 +401,9 @@ suite("Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MC
 
     // AC-001: explicit IDs at the wire for a Team copy and an Agent copy.
     const delegatedA = await root.managerCalls(callTool("delegate_task", { recipient_address: squadAddress, task_id: taskA }));
-    expect(exactKeys(delegatedA), JSON.stringify(delegatedA)).toEqual(["delegated", "target_kind", "target_team_coordinator_agent_run_id", "target_team_run_id"]);
+    expect(exactKeys(delegatedA), JSON.stringify(delegatedA)).toEqual(["delegated", "launches", "target_kind", "target_team_coordinator_agent_run_id", "target_team_run_id"]);
+    expect(delegatedA.launches).toEqual(expect.arrayContaining(["lead", "mate"].map(name =>
+      expect.objectContaining({ name, runtime: "antigravity_cli", model: config().llmModelIdentifier }))));
     expect(delegatedA).toMatchObject({ delegated: true, target_kind: "team" });
     const team = delegatedA.target_team_run_id as string;
     const coordinator = delegatedA.target_team_coordinator_agent_run_id as string;
@@ -411,7 +413,8 @@ suite("Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MC
     const mate = teamNode.members.find((member: any) => member.agentRunId !== coordinator)!.agentRunId as string;
     const teamMembers = teamNode.members.map((member: any) => member.agentRunId).sort();
     const delegatedC = await root.managerCalls(callTool("delegate_task", { recipient_address: workerAddress, task_id: taskC }));
-    expect(exactKeys(delegatedC), JSON.stringify(delegatedC)).toEqual(["delegated", "target_agent_run_id", "target_kind"]);
+    expect(exactKeys(delegatedC), JSON.stringify(delegatedC)).toEqual(["delegated", "launches", "target_agent_run_id", "target_kind"]);
+    expect(delegatedC.launches).toMatchObject([{ runtime: "antigravity_cli", model: config().llmModelIdentifier }]);
     expect(delegatedC).toMatchObject({ delegated: true, target_kind: "agent" });
     const worker = delegatedC.target_agent_run_id as string;
     const cNodes = await root.waitForNodes("Task C worker and its sub-work", (nodes) => nodes.some((n) => n.agentRunId === worker)
@@ -744,6 +747,48 @@ suite("Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MC
     await terminate(kind, root.rootId);
     evidence[kind] = { ...record, rootId: root.rootId, managerRunId: root.managerRunId, projectId, taskA, taskB, taskC, taskD, team, coordinator };
   };
+
+  it("EXC-778 rejects invalid choices without changing saved Tasks, then starts and assigns once", async () => {
+    const projectId = await createProject("choice");
+    const first = await createTask(projectId, "Review the notes.");
+    const second = await createTask(projectId, "Finish the notes.");
+    const root = await startRoot("agent");
+    const work = { recipient_address: `/${segment(names.squad)}`, task_id: first };
+    const choice = { runtime: "antigravity_cli", model: config().llmModelIdentifier };
+    const lead = { name: "lead", ...choice };
+    const call = (args: object) => root.managerCalls(callTool("delegate_task", args));
+    const refuse = async (args: object, text: RegExp) => {
+      const files = await projectFiles(projectId);
+      const runs = taskNodes(await root.liveTree()).map(keyOf);
+      const refusal = await call(args);
+      console.log("saved Task refusal:", JSON.stringify(refusal));
+      expect(refusal).toMatchObject({ delegated: false, message: expect.stringMatching(text) });
+      expect(await projectFiles(projectId)).toEqual(files);
+      expect(taskNodes(await root.liveTree()).map(keyOf)).toEqual(runs);
+    };
+    try {
+      await refuse({ ...work, runtime_model: { members: [lead, lead] } }, /lead.*twice/);
+      await refuse({ ...work, runtime_model: { members: [{ ...lead, name: "ghost" }] } }, /ghost.*lead/);
+      await refuse({ ...work, recipient_address: `/${segment(names.worker)}`, runtime_model: { members: [lead] } }, /only to a team/);
+      await refuse({ ...work, runtime_model: { members: [lead, { ...choice, name: "mate", model: "wrong" }] } },
+        /members\[mate\]\.model:.*Usable models/);
+      const started = await call({ ...work, runtime_model: { members: [lead] } });
+      expect(started).toMatchObject({ delegated: true, target_kind: "team", launches: expect.arrayContaining([
+        expect.objectContaining({ name: "lead", chosen_by: "delegator" }),
+        expect.objectContaining({ name: "mate", chosen_by: "inherited" }),
+      ]) });
+      const assign = { target_team_run_id: started.target_team_run_id, task_id: second };
+      await refuse({ ...assign, runtime_model: choice }, /assign without runtime_model/);
+      const assigned = await call(assign);
+      console.log("saved Task start and assignment:", JSON.stringify({ started, assigned }));
+      expect(assigned).toEqual({ delegated: true, target_kind: "team", target_team_run_id: started.target_team_run_id,
+        target_team_coordinator_agent_run_id: started.target_team_coordinator_agent_run_id });
+      expect(taskNodes(await root.liveTree())).toHaveLength(1);
+    } finally {
+      root.close();
+      await terminate("agent", root.rootId);
+    }
+  }, 180_000);
 
   it("EXC-E2E-001 standalone Agent root: explicit IDs, every refusal, Team copy A → B → A, Agent copy C → D, repeated closes of the earlier Task, views", async () => {
     await rootScenario("agent");

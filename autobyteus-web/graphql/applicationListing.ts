@@ -11,6 +11,8 @@ export const ApplicationListingFields = gql`
       version
       icon
       translations
+      minimumAutoByteus
+      madeForOlderAutoByteus
       needsNewerAutoByteus
       installedPackageId
       installedVersion
@@ -42,6 +44,15 @@ export const INSTALL_LISTED_APPLICATION = gql`
 export const UPDATE_LISTED_APPLICATION = gql`
   mutation UpdateListedApplication($listingId: String!) {
     updateListedApplication(listingId: $listingId) {
+      ...ApplicationListingFields
+    }
+  }
+  ${ApplicationListingFields}
+`
+
+export const REINSTALL_LISTED_APPLICATION = gql`
+  mutation ReinstallListedApplication($listingId: String!) {
+    reinstallListedApplication(listingId: $listingId) {
       ...ApplicationListingFields
     }
   }

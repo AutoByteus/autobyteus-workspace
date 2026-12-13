@@ -308,6 +308,10 @@ each offers, then delegates with `delegate_task` without being told an address.
 
 ## In the roots
 
+- **Runtime choices are local.** `runtime_model` with `node` is refused before
+  files or work are sent. A new task agent on a peer still reports its actual
+  launch in `launches` (all members for a team); a follow-up assignment has no
+  launch list. The `team` detail read is local too.
 - **Delegating node.** `delegate_task({node, recipient_address, description, reference_files?})` or
   `delegate_task({node, recipient_address, task_id})` (a saved Task, with its own context files, DEC-009):
   `RemoteDelegation` resolves the peer by this owner's label, then calls `TaskDelegation.toPeerRun`, the one caller of

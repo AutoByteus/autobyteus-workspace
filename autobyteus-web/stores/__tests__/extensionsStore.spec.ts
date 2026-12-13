@@ -21,7 +21,7 @@ import { EXTENSIONS_POLL_INTERVAL_MS, useExtensionsStore } from '../extensionsSt
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
   id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], provides: null, networkKind: null,
   state: 'notInstalled', catalogVersion: '1.0.0', notAvailableReason: null, progress: null, installedVersion: null,
-  enabled: null, ready: null, message: null, starting: false, update: null, failureMessage: null, ...overrides,
+  enabled: null, ready: null, message: null, starting: false, update: null, failureMessage: null, updateFailure: null, ...overrides,
 })
 const list = (items: ExtensionItem[], catalog: ExtensionList['catalog'] = 'verified') => ({ data: { extensions: { catalog, platform: 'darwin-arm64', extensions: items } } })
 const installed = (overrides: Partial<ExtensionItem> = {}) => item({ state: 'installed', installedVersion: '1.0.0', enabled: true, ready: true, message: 'Ready.', update: 'none', ...overrides })
@@ -116,6 +116,16 @@ describe('extensionsStore (Settings → Extensions of this window\'s node)', () 
     expect(toastMock).toHaveBeenCalledWith('voice-input is being installed, updated or removed.', 'error')
     expect(refreshAvailabilityMock).not.toHaveBeenCalled()
     expect(store.pending).toEqual({})
+  })
+
+  it('answers whether the node removed an extension (autobyteus-808: the Computer Engine\'s Remove forgets on it)', async () => {
+    queryMock.mockResolvedValue(list([installed()]))
+    const store = useExtensionsStore()
+    await store.open()
+    mutateMock.mockRejectedValueOnce(new Error('The extension could not be stopped.'))
+    expect(await store.remove('voice-input')).toBe(false)
+    mutateMock.mockResolvedValueOnce({ data: { removeExtension: item() } })
+    expect(await store.remove('voice-input')).toBe(true)
   })
 
   it('reads the log and calls a page action on this window\'s node', async () => {

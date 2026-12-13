@@ -171,14 +171,17 @@ describe("catalog delegation placement (DS-001)", () => {
 
   it("in-run placements win; a catalog address gets a sourced placement; no source means not found", async () => {
     expect(await resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/writer"), newDelegatedRunFolder: null,
       resolveInRun: async () => ({ kind: "agent", address: a("/writer") }), catalogSource: vi.fn(),
     })).toEqual({ kind: "agent", address: "/writer" });
     expect(await resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/product_team"), newDelegatedRunFolder: null, resolveInRun: notFound,
       catalogSource: async () => ({ name: "Product Team", source: snapshot, launchNotes: [] }),
     })).toEqual({ kind: "agent_team", address: "/product_team", coordinatorAddress: "/product_team/lead", source: snapshot, copiedFrom: "team_definition" });
     await expect(resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/nobody"), newDelegatedRunFolder: null, resolveInRun: notFound, catalogSource: async () => null,
     })).rejects.toThrow("not in run");
   });
@@ -188,6 +191,7 @@ describe("catalog delegation placement (DS-001)", () => {
     const agentSource = { kind: "agent" as const, agentDefinitionId: "writer", launchConfiguration: launch };
     const teamSource = { ...snapshot, members: snapshot.members.map((member) => ({ ...member, launchConfiguration: launch, followsTeam: true })) } as never;
     const inRun = await resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/writer"), newDelegatedRunFolder: "/projects/f",
       resolveInRun: async () => ({ kind: "agent", address: a("/writer"), source: agentSource }), catalogSource: vi.fn(),
     });
@@ -196,6 +200,7 @@ describe("catalog delegation placement (DS-001)", () => {
     expect(agentSource.launchConfiguration.workspaceRootPath).not.toBe("/projects/f");
 
     const inRunTeam = await resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/product_team"), newDelegatedRunFolder: "/projects/f",
       resolveInRun: async () => ({ kind: "agent_team", address: a("/product_team"), coordinatorAddress: a("/product_team/lead"), source: teamSource, copiedFrom: "configured_placement" as const }), catalogSource: vi.fn(),
     }) as never as { source: { defaultLaunchConfiguration: typeof launch; members: Array<{ launchConfiguration: typeof launch }> } };
@@ -204,11 +209,13 @@ describe("catalog delegation placement (DS-001)", () => {
 
     const catalogSource = vi.fn(async () => ({ name: "Writer", source: agentSource, launchNotes: [] }));
     await resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/writer"), newDelegatedRunFolder: "/projects/f", resolveInRun: notFound, catalogSource,
     });
-    expect(catalogSource).toHaveBeenCalledWith("/projects/f");
+    expect(catalogSource).toHaveBeenCalledWith("/projects/f", null);
 
     const kept = await resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/writer"), newDelegatedRunFolder: null,
       resolveInRun: async () => ({ kind: "agent", address: a("/writer"), source: agentSource }), catalogSource: vi.fn(),
     });
@@ -219,6 +226,7 @@ describe("catalog delegation placement (DS-001)", () => {
     const resolveInRun = vi.fn(notFound);
     const catalogSource = vi.fn(async () => null);
     const attempt = resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "copy-lead", address: a("/product_team/designer"), newDelegatedRunFolder: null, resolveInRun, catalogSource,
     });
     await expect(attempt).rejects.toMatchObject({
@@ -235,6 +243,7 @@ describe("catalog delegation placement (DS-001)", () => {
       const resolveInRun = vi.fn(notFound);
       const catalogSource = vi.fn(async () => null);
       await expect(resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
         port: delegationPort, senderAgentRunId: sender, address: a(address), newDelegatedRunFolder: null, resolveInRun, catalogSource,
       })).rejects.toMatchObject({
         code: "COLLABORATION_SELF_TARGET_REJECTED",
@@ -246,6 +255,7 @@ describe("catalog delegation placement (DS-001)", () => {
     // A teammate, and the sender's own Team: the own-team words, as before.
     for (const address of ["/product_team/designer", "/product_team"]) {
       await expect(resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
         port: delegationPort, senderAgentRunId: "copy-lead", address: a(address), newDelegatedRunFolder: null, resolveInRun: notFound, catalogSource: vi.fn(),
       })).rejects.toMatchObject({
         code: "COLLABORATION_SELF_TARGET_REJECTED",
@@ -256,6 +266,7 @@ describe("catalog delegation placement (DS-001)", () => {
 
   it("a catalog definition that cannot run is a not-found delegation with its reason", async () => {
     await expect(resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/product_team"), newDelegatedRunFolder: null, resolveInRun: notFound,
       catalogSource: async () => { throw new CollaboratorAddError("Product Team", "no model"); },
     })).rejects.toMatchObject({ code: "COLLABORATION_TARGET_NOT_FOUND", message: "Product Team can't be delegated to: no model." });
@@ -263,10 +274,12 @@ describe("catalog delegation placement (DS-001)", () => {
 
   it("a catalog copy's placement carries its admission's launch notes; empty notes add no key (REQ-008, AR-002)", async () => {
     expect(await resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/product_team"), newDelegatedRunFolder: null, resolveInRun: notFound,
       catalogSource: async () => ({ name: "Product Team", source: snapshot, launchNotes: ["designer: fell back"] }),
     })).toEqual({ kind: "agent_team", address: "/product_team", coordinatorAddress: "/product_team/lead", source: snapshot, copiedFrom: "team_definition", launchNotes: ["designer: fell back"] });
     const quiet = await resolveDelegationPlacement({
+      choice: null, chooseOnSnapshot: vi.fn(),
       port: delegationPort, senderAgentRunId: "pm", address: a("/product_team"), newDelegatedRunFolder: null, resolveInRun: notFound,
       catalogSource: async () => ({ name: "Product Team", source: snapshot, launchNotes: [] }),
     });

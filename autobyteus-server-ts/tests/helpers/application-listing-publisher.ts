@@ -39,7 +39,7 @@ export class TestListingWeb {
     const packageUrl = `https://acme.test/${entry.id.replace("/", "-")}-${entry.version}.tar.gz`;
     this.files.set(packageUrl, bytes);
     return {
-      name: entry.id, description: `About ${entry.id}`, publisher: "Acme", icon: TEST_ICON, translations: null, requires: {},
+      name: entry.id, description: `About ${entry.id}`, publisher: "Acme", icon: TEST_ICON, translations: null, minimumAutoByteus: null, requires: {},
       packageUrl, sha256: sha256Of(bytes), ...entry,
     };
   }

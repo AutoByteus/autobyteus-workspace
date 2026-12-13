@@ -1,0 +1,35 @@
+DR-005 de94fdfc50 + eeb89b5; macOS arm64 v22.23.1
+Sun Dec 13 02:23:42 UTC 2026
+ 3:23  up 11 days,  9:47, 9 users, load averages: 86.92 43.94 23.01
+in /private/tmp/ab808w: env -i PATH=... USER=normy LOGNAME=normy HOME=/private/tmp/ab808t/home-deps TMPDIR=/private/tmp/ab808t/tmp COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false NUXT_TELEMETRY_DISABLED=1 NO_COLOR=1 env npm_config_store_dir=/Users/normy/Library/pnpm/store pnpm install --frozen-lockfile --offline
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1672
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1672, reused 1668, downloaded 0, added 0
+Progress: resolved 1672, reused 1668, downloaded 0, added 294
+Progress: resolved 1672, reused 1668, downloaded 0, added 618
+Progress: resolved 1672, reused 1668, downloaded 0, added 685
+Progress: resolved 1672, reused 1668, downloaded 0, added 892
+Progress: resolved 1672, reused 1668, downloaded 0, added 1398
+Progress: resolved 1672, reused 1668, downloaded 0, added 1672, done
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/ab808w/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 8.2s using pnpm v10.28.2
+exit=0

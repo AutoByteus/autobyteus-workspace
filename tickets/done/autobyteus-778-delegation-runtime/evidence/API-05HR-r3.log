@@ -1,0 +1,9 @@
+API-05HR Sat Dec 12 18:08:42 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root b32b5d5bd2 (528da999bf) / 1-min load 21.95
+pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=4 tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+TypeError: Cannot read properties of undefined (reading 'map')
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Duration  5.69s (transform 3.82s, setup 147ms, import 4.97s, tests 56ms, environment 0ms)
+exit 1

@@ -1,0 +1,18 @@
+API-06 Sat Dec 12 22:11:36 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 37dc681805 (product ddab42d541) / 1-min load 65.45
+bash -ec cd\ autobyteus-web\;\ NO_TIMESTAMP=1\ AUTOBYTEUS_BUILD_FLAVOR=personal\ PRISMA_CLI_BINARY_TARGETS=darwin-arm64\,debian-openssl-1.1.x\,debian-openssl-3.0.x\ CSC_IDENTITY_AUTO_DISCOVERY=false\ GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace\ pnpm\ build:electron:mac\ --\ --arm64
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0
+✓ Normalized execute bits on 3 node-pty spawn-helper file(s)
+  Normalized execute bits on 3 node-pty spawn-helper file(s)
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.7.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.7.zip
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.7.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.7.zip.blockmap

@@ -1,0 +1,9 @@
+API-02R Sun Dec 13 09:59:50 CET 2026 | worktree root 927ad51172 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 |  9:59  up  2:48, 8 users, load averages: 48.04 45.43 36.93
+clean RUN_TURN_FAILURE_CONTINUE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts -t TFC-820
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+TFC-820 {"refused":"gpt-e2e can't run now: Value is not one of the supported options.","effort":"high","stored":{"reasoning_effort":"high"}}
+ Test Files  1 passed (1)
+      Tests  1 passed | 28 skipped (29)
+   Duration  5.13s (transform 183ms, setup 115ms, import 165ms, tests 4.40s, environment 0ms)
+exit 0
+✓ TFC-820 rejects an invalid switch setting before commit, then applies the corrected effort on the first turn 2214ms

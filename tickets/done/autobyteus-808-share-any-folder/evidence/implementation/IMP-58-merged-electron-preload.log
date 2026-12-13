@@ -1,0 +1,17 @@
+# IMP-58-merged-electron-preload
+# command: (cd autobyteus-808-share-any-folder/autobyteus-web && env -u AUTOBYTEUS_COMPACTION_MODEL_IDENTIFIER -u AUTOBYTEUS_COMPACTION_DEBUG_LOGS -u AUTOBYTEUS_AGENT_PACKAGE_ROOTS -u AUTOBYTEUS_VNC_SERVER_URL -u AUTOBYTEUS_LLM_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_RUNTIME -u AUTOBYTEUS_VNC_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_MODEL -u AUTOBYTEUS_SHOW_INTERNAL_AGENTS -u AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE -u AUTOBYTEUS_BROWSER_BRIDGE_TOKEN -u AUTOBYTEUS_API_KEY -u AUTOBYTEUS_VNC_SERVER_URLS -u AUTOBYTEUS_DESKTOP_EMBEDDED_NODE -u AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL -u AUTOBYTEUS_SERVER_HOST -u AUTOBYTEUS_DEFINITION_SOURCE_PATHS -u AUTOBYTEUS_FEATURED_CATALOG_ITEMS -u AUTOBYTEUS_COMPACTION_AGENT_DEFINITION_ID -u AUTOBYTEUS_MEMORY_DIR -u AUTOBYTEUS_MODEL_ROUTING_ENABLED -u AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS -u AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG -u AUTOBYTEUS_COMPACTION_TRIGGER_RATIO -u AUTOBYTEUS_SKILLS_PATHS -u AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED -u AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS -u AUTOBYTEUS_RELEASE_VERSION -u AUTOBYTEUS_SKILL_EVOLVER_AGENT_DEFINITION_ID pnpm exec vitest run --config electron/vitest.config.ts --maxWorkers=2 electron/__tests__/preload.spec.ts)
+# commit: working tree over 3d8ddd65d6 (codex/autobyteus-808-share-any-folder), working tree state (see git status)
+# environment: macOS 26.5.2 arm64, node v22.23.1, pnpm 10.28.1
+# date: 2026-12-12T21:27:49Z; load at start: { 40.99 53.27 53.70 }
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/electron
+
+ ✓ __tests__/preload.spec.ts (6 tests) 23ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  22:27:49
+   Duration  206ms (transform 33ms, setup 0ms, collect 17ms, tests 23ms, environment 0ms, prepare 40ms)
+
+# exit code: 0

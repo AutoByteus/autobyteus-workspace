@@ -1,0 +1,10 @@
+Node v22.23.1 package 799093308231f5b19de0dc76cadbaad13dee5330 computer-engine 1.0.0 contract 3
+v1.5.16-beta.6 1ae91b85c93d0c14051057c4e27c4a2d84b7c651 unavailableReason: null fields: [ 'path+writable', 'path+writable', 'path+writable', 'path+writable' ]
+start: start refuses the mount point undefined: it must be a normalized path under /host/r/ or /host/w/.
+INCOMPATIBLE: eligible, then rejected before VM setup
+v1.5.16-beta.7 441b6f8666f23acfccf567c8b7ab53580915dbbd unavailableReason: null fields: [ 'path+writable', 'path+writable', 'path+writable', 'path+writable' ]
+start: start refuses the mount point undefined: it must be a normalized path under /host/r/ or /host/w/.
+INCOMPATIBLE: eligible, then rejected before VM setup
+v1.5.16-beta.8 5e81330a613b898ec0dd43302a4476883e56d324 unavailableReason: null fields: [ 'path+writable', 'path+writable', 'path+writable', 'path+writable' ]
+start: start refuses the mount point undefined: it must be a normalized path under /host/r/ or /host/w/.
+INCOMPATIBLE: eligible, then rejected before VM setup

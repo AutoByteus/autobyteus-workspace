@@ -3,6 +3,8 @@
  * takes connections. `connect` waits for the port to answer, then exchanges the code exactly once.
  * autobyteus-661 AR-001: `pair` has the computer's node make a grant, then pairs with it, saving it marked `computer`
  * (the node keeps the first of the host's addresses that answers it, contract §2). Dummy values only.
+ * autobyteus-808 DS-012: the setup code is read with its expiry (an access code's parts); a start that ended stops the
+ * waits at once (C-B); `waitUntilAnswering` follows a node rebuilt on a new port; the peer gets the name it is given.
  */
 import { describe, expect, it, vi } from "vitest";
 import { ComputerPairing, ComputerPairingError } from "../../../src/computers/computer-pairing.js";
@@ -13,7 +15,7 @@ const execResult = (stdout: string, exitCode = 0) => ({ exitCode, stdout, stderr
 
 const pairingWith = (fetchImpl: typeof fetch, overrides: { exec?: ReturnType<typeof vi.fn>; pair?: ReturnType<typeof vi.fn> } = {}) => new ComputerPairing({
   docker: {
-    exec: overrides.exec ?? vi.fn(async () => execResult("setup-code-1")),
+    exec: overrides.exec ?? vi.fn(async () => execResult(JSON.stringify({ setupCode: "setup-code-1", expiresAt: "2026-12-07T12:30:00.000Z" }))),
     copyInto: vi.fn(), makeDirectory: vi.fn(),
   } as never,
   pairing: { pair: overrides.pair ?? vi.fn() } as never,
@@ -60,6 +62,42 @@ describe("ComputerPairing.connect", () => {
   });
 });
 
+describe("ComputerPairing.readSetupCode and the waits' signal (autobyteus-808)", () => {
+  it("answers the setup code with its expiry, asking again while the node answers nothing usable", async () => {
+    const exec = vi.fn()
+      .mockResolvedValueOnce(execResult("", 1))
+      .mockResolvedValueOnce(execResult("not json"))
+      .mockResolvedValueOnce(execResult(JSON.stringify({ setupCode: "setup-code-2" })))
+      .mockResolvedValueOnce(execResult(JSON.stringify({ setupCode: "setup-code-2", expiresAt: "2026-12-07T12:30:00.000Z" })));
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const reading = pairingWith(vi.fn() as never, { exec }).readSetupCode("cmp_1", Date.now() + 60_000);
+      await vi.runAllTimersAsync();
+      expect(await reading).toEqual({ setupCode: "setup-code-2", expiresAt: "2026-12-07T12:30:00.000Z" });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(exec).toHaveBeenCalledTimes(4);
+  });
+
+  it("an aborted signal ends the setup-code and health waits with its reason", async () => {
+    const ended = new AbortController();
+    ended.abort("user");
+    const exec = vi.fn();
+    await expect(pairingWith(vi.fn() as never, { exec }).readSetupCode("cmp_1", Date.now() + 60_000, ended.signal)).rejects.toBe("user");
+    expect(exec).not.toHaveBeenCalled();
+    const fetchImpl = vi.fn(async () => { throw dropped(); }) as unknown as typeof fetch;
+    await expect(pairingWith(fetchImpl).waitUntilAnswering(BASE, Date.now() + 60_000, ended.signal)).rejects.toBe("user");
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("waitUntilAnswering returns once the node answers at its new port", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 })) as unknown as typeof fetch;
+    await expect(pairingWith(fetchImpl).waitUntilAnswering("http://127.0.0.1:50001", Date.now() + 60_000)).resolves.toBeUndefined();
+    expect(vi.mocked(fetchImpl).mock.calls[0]![0]).toBe("http://127.0.0.1:50001/rest/health");
+  });
+});
+
 describe("ComputerPairing.pair (autobyteus-661 AR-001)", () => {
   const session = (graphql: ReturnType<typeof vi.fn>) => ({ baseUrl: BASE, graphql }) as never;
 
@@ -72,6 +110,9 @@ describe("ComputerPairing.pair (autobyteus-661 AR-001)", () => {
       { host: "srv_host_000000000000000000000000000000" });
     expect(pair).toHaveBeenCalledWith({ address: BASE, grant: "grant-1", name: "cmp_1", computer: true });
     expect(exec).not.toHaveBeenCalled();
+    // A kept computer's peer is named as the user named it.
+    await pairingWith(vi.fn() as never, { exec, pair }).pair(session(graphql), "Books");
+    expect(pair).toHaveBeenLastCalledWith({ address: BASE, grant: "grant-1", name: "Books", computer: true });
   });
 
   it("refuses COMPUTER_START_FAILED when the computer's node gives no grant or refuses the pair (it reaches the host at none of its addresses)", async () => {

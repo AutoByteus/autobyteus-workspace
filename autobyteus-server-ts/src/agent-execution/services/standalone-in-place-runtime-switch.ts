@@ -14,7 +14,7 @@ export type InPlaceRuntimeSwitchInput = Readonly<{
   agentRunId: string;
   /** The launch that failed (the event's runtime and model): the switch acts only while the run is still on it (R-12). */
   from: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
-  launch: Readonly<{ runtimeKind: RuntimeKind; llmModelIdentifier: string }>;
+  launch: Readonly<{ runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null }>;
   /** Model Routing's cause; `null` for a person's switch. */
   cause: RuntimeSwitchCause | null;
 }>;
@@ -93,10 +93,10 @@ export class StandaloneInPlaceRuntimeSwitch {
     const standing = await this.deps.historyCatalogService.standingOf(input.agentRunId);
     if (standing === "absent") return { kind: "refused", reason: "the run's record was not found" };
     if (standing === "archived") return { kind: "refused", reason: "the run was archived" };
-    // A fresh selection on the new launch with its model's default settings; a started run hands over its session.
+    // A fresh selection on the new launch with the requested settings (defaults for an automatic switch); a started run hands over its session.
     const validation = await this.deps.modelSelectionValidator.validate({
       context: selectionContextFor(metadata, { runtimeKind: input.launch.runtimeKind }, metadata.startedAt ? "available" : "no_session"),
-      selection: { llmModelIdentifier: input.launch.llmModelIdentifier, llmConfig: null },
+      selection: { llmModelIdentifier: input.launch.llmModelIdentifier, llmConfig: input.launch.llmConfig },
     });
     if (validation.kind !== "valid") return { kind: "refused", reason: inPlaceSwitchRefusal(input.launch.llmModelIdentifier, validation) };
     return { kind: "planned", selection: validation.selection, continuation: validation.continuation };

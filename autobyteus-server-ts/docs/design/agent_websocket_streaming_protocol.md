@@ -340,7 +340,10 @@ capability.
 ### `CONTINUE_TURN` (autobyteus-83)
 
 The person's Continue on a run's latest failed turn. Standalone:
-`{turn_id, switch_to: null | {runtime_kind, llm_model_identifier}}`. The Team
+`{turn_id, switch_to: null | {runtime_kind, llm_model_identifier, llm_config?}}`.
+A null switch continues without changing the model. For a switch, `llm_config`
+is an object of model settings; omitting it or sending null uses the chosen
+model's defaults. Invalid values are refused before changing the launch. The Team
 stream adds the member's `agent_run_id`; the Org stream carries the root, the
 `target_agent_run_id` and the `command_id` of any Org agent command. It is admitted and restores a
 stopped run as `SEND_MESSAGE` does. It is answered with `CONTINUE_TURN_RESULT

@@ -1,0 +1,115 @@
+{
+  "CEL-02": {
+    "installMs": 146002,
+    "progress": [
+      "Downloading Computer Engine 1.0.0",
+      "Downloading Ubuntu 26.04 (2 of 4)",
+      "Downloading Docker CLI 29.10.2 (4 of 4)",
+      "Creating the virtual machine",
+      "Installing Docker in the virtual machine"
+    ],
+    "item": {
+      "state": "installed",
+      "enabled": true,
+      "ready": true,
+      "message": "Stopped: starts when a computer starts",
+      "installedVersion": "1.0.0"
+    },
+    "sizesKiB": {
+      "downloads": 1037476,
+      "lima": 115100,
+      "machine": 2857900
+    },
+    "machineProcesses": [],
+    "nodeHomeLima": [
+      {
+        "path": "<home>/.lima",
+        "exists": false
+      },
+      {
+        "path": "<home>/Library/Caches/lima",
+        "exists": false
+      }
+    ],
+    "hostDockerCalls": []
+  },
+  "CEL-03": {
+    "firstReadyMs": 130389,
+    "firstReadyIncludesImagePull": true,
+    "secondReadyMs": 2217,
+    "result": {
+      "computerId": "cmp_2b4084f426",
+      "workspaceFolder": "<data>/computers/<id>/workspace",
+      "sharedFolders": [
+        {
+          "name": "inputs",
+          "pathInComputer": "/home/autobyteus/shared/inputs",
+          "access": "read"
+        }
+      ],
+      "readyMs": 130389
+    },
+    "machineProcesses": 2,
+    "virtualMachines": {
+      "before": 1,
+      "during": 2
+    },
+    "vmMounts": [
+      {
+        "target": "/host/r/Volumes/cel413b7a/inputs",
+        "readOnly": true
+      },
+      {
+        "target": "/host/w<home>/AutoByteus-Shared",
+        "readOnly": false
+      },
+      {
+        "target": "/host/w<data>/computers",
+        "readOnly": false
+      }
+    ],
+    "containerMounts": [
+      {
+        "type": "bind",
+        "source": "/host/r<volume>/inputs",
+        "destination": "/home/autobyteus/shared/inputs",
+        "readOnly": true
+      },
+      {
+        "type": "bind",
+        "source": "/host/w<data>/computers/cmp_2b4084f426/workspace",
+        "destination": "/home/autobyteus/workspace",
+        "readOnly": false
+      }
+    ],
+    "shared": "shared from a volume\ntouch=1\nls: cannot access '/Users': No such file or directory\nls: cannot access '/Volumes': No such file or directory\nls: cannot access '/private': No such file or directory\nls=0\n",
+    "ownedByMacUser": true,
+    "limit": {
+      "limitMs": 2212,
+      "timedOut": true
+    },
+    "chromium": "Chrome/156.0.8078.129",
+    "rfb": "RFB 003.008\\n",
+    "hostDockerCalls": []
+  },
+  "CEL-08": {
+    "left": {
+      "extension": false,
+      "machine": false,
+      "machineProcesses": []
+    },
+    "refused": {
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "Computers need the Computer Engine: install it in Settings → Extensions."
+    },
+    "nodeHomeLima": [
+      false,
+      false
+    ],
+    "hostDockerCalls": []
+  },
+  "CEL-cleanup": {
+    "machineProcesses": [],
+    "volumeLeft": false
+  }
+}

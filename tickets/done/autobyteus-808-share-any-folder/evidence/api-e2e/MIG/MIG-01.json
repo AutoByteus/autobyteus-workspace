@@ -1,0 +1,32 @@
+{
+  "after": {
+    "container": false,
+    "volume": false,
+    "recordsFile": false,
+    "sandboxesFolder": false,
+    "results": [
+      {
+        "workspace": true,
+        "transcript": true
+      },
+      {
+        "workspace": true,
+        "transcript": true
+      }
+    ],
+    "peers": [
+      "lan-peer"
+    ],
+    "env": [
+      "AUTOBYTEUS_COMPUTER_NODE_IMAGE=<the old value>"
+    ]
+  },
+  "unchanged": true,
+  "dockerCalls": [
+    "ps -a --filter label=autobyteus.sandbox.host=srv_wxx3n632KlpbQl4Y2gW5t8K6KWNrwmps --format {{.Label \"autobyteus.sandbox\"}}",
+    "rm -f -v autobyteus-sbx_a8b63b83d1",
+    "rm -f -v autobyteus-sbx_405d178e5a"
+  ],
+  "firstStartMigrationLines": [],
+  "secondStartMigrationLines": []
+}

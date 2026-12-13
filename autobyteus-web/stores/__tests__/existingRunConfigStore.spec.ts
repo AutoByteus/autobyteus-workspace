@@ -152,6 +152,65 @@ describe('existingRunConfigStore', () => {
     for (const key of Object.keys(mocks.teamResumeConfigByTeamRunId)) delete mocks.teamResumeConfigByTeamRunId[key]
   })
 
+  it('follows a clean launch without discarding edits on a different scope, then refreshes just the marked one', async () => {
+    const store = useExistingRunConfigStore()
+    mocks.refreshTeam.mockResolvedValue(teamPayload())
+    await store.loadTeamCanonical('team-1')
+    const edit = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'larger', llmConfig: null }
+    store.updateTeamScopeModelConfig('/', edit)
+    mocks.refreshTeam.mockResolvedValue(teamPayload({ memberEffort: 'high' }))
+    await store.followRunChange()
+    expect(store.switchedUnderEdit).toEqual({})
+    const scopes = () => store.draft?.kind === 'team' ? store.draft.planner.scopesByAddress : {}
+    expect(scopes()['/member']?.draftSelection.llmConfig).toEqual({ effort: 'high' })
+    expect(scopes()['/']?.draftSelection).toEqual(edit)
+    store.updateTeamScopeModelConfig('/member', edit)
+    mocks.refreshTeam.mockResolvedValue(teamPayload({ memberEffort: 'low' }))
+    await store.followRunChange()
+    expect(Object.keys(store.switchedUnderEdit)).toEqual(['/member'])
+    expect(scopes()['/member']?.draftSelection).toEqual(edit)
+    expect(store.canSave).toBe(false)
+    expect(store.reconciliationRequired).toBe(false)
+    store.refreshSwitched()
+    expect(scopes()['/member']?.draftSelection.llmConfig).toEqual({ effort: 'low' })
+    expect(scopes()['/']?.draftSelection).toEqual(edit)
+    expect(store.switchedUnderEdit).toEqual({})
+  })
+
+  it('leaves a standalone edit untouched until the held launch changes, including while a read is in flight', async () => {
+    const store = useExistingRunConfigStore()
+    mocks.refreshAgent.mockResolvedValue(agentPayload())
+    await store.loadAgentCanonical('run-1')
+    const edit = { llmModelIdentifier: 'larger', llmConfig: null }
+    store.updateAgentModelConfig(edit)
+    const draft = store.draft
+    await store.followRunChange()
+    expect(store.draft).toBe(draft)
+    expect(store.switchedUnderEdit).toEqual({})
+    const switched = agentPayload({ isActive: true, modelConfigEditability: activeEditability() })
+    switched.metadataConfig.llmModelIdentifier = 'other'
+    mocks.refreshAgent.mockResolvedValue(switched)
+    await store.followRunChange()
+    expect(store.draft).toMatchObject({ isActive: true, draftSelection: edit })
+    expect(store.switchedUnderEdit['/']?.llmModelIdentifier).toBe('other')
+    store.refreshSwitched()
+    expect(store.dirty).toBe(false)
+    expect(store.draft).toMatchObject({ draftSelection: { llmModelIdentifier: 'other' } })
+  })
+
+  it('ignores a follow response for the previous run', async () => {
+    const store = useExistingRunConfigStore()
+    mocks.refreshAgent.mockResolvedValueOnce(agentPayload())
+    await store.loadAgentCanonical('run-1')
+    const pending = deferred<ReturnType<typeof agentPayload>>()
+    mocks.refreshAgent.mockReturnValueOnce(pending.promise).mockResolvedValueOnce(agentPayload({ runId: 'run-2' }))
+    const following = store.followRunChange()
+    await store.loadAgentCanonical('run-2')
+    pending.resolve(agentPayload({ llmConfig: null }))
+    await following
+    expect(store.draft).toMatchObject({ runId: 'run-2', draftSelection: { llmConfig: { effort: 'low' } } })
+  })
+
   it('locks Settings until its network load completes and ignores a superseded selection response', async () => {
     const store = useExistingRunConfigStore()
     const first = deferred<ReturnType<typeof agentPayload>>()

@@ -1,0 +1,88 @@
+IMP-44 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | worktree root
+DEC-011 amended: heavy runs serialized, Vitest one worker, load read before start.
+
+58d83880f2 | 22:03  up 11 days,  4:27, 9 users, load averages: 48.67 49.58 61.55
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 --reporter=verbose \
+  components/conversation/__tests__/ToolCallIndicator.spec.ts \
+  components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts \
+  utils/__tests__/computerToolResult.spec.ts \
+  utils/__tests__/toolCardPresentation.spec.ts \
+  components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts \
+  components/mobile/newRun/__tests__/MobileSettingRows.spec.ts \
+  tests/e2e/__tests__/mobile-shell-case-ids.spec.ts \
+  scripts/__tests__/buildIconBundle.spec.ts
+
+Excerpt; full local log /tmp/impl778.PIoWhW/web6.log (temporary).
+ ✓ scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > has every icon name the source holds 125ms
+ ✓ scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > holds every name the two file-type mapping tables can compute 51ms
+ ✓ scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > is exactly what the source needs, with no name its collection lacks 90ms
+ ✓ components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts > RunMemberRow with Model Routing (autobyteus-32) > names the delegator without offering a routing decision 10ms
+ ✓ components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts > RunMemberRow with Model Routing (autobyteus-32) > says "Model Router · <task kind>", shows the reason and opens the decision with View decision 5ms
+ ✓ components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts > RunMemberRow with Model Routing (autobyteus-32) > a copy another node runs shows its node and no View decision 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'success' and shows the Activity's icon and tone 11ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'error' and shows the Activity's icon and tone 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'approved' and shows the Activity's icon and tone 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'awaiting-approval' and shows the Activity's icon and tone 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'denied' and shows the Activity's icon and tone 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'interrupted' and shows the Activity's icon and tone 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'parsed' and shows the Activity's icon and tone 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center running label while preserving the executing spinner 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps the reclaimed header space focused on tool context content 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > renders AGY native generate_image pathless success and safe denial as normal chat cards 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps the full command summary available for responsive truncation instead of hard-cutting it in JavaScript 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps a failed tool compact without rendering any short error detail 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > does not copy a very large multiline diagnostic into center visible or DOM text 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps non-awaiting rows navigable to the Activity panel 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps failed-row keydown.enter navigation to the exact Activity item 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps failed-row keydown.space navigation to the exact Activity item 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps awaiting-approval rows on the inline approval path instead of Activity navigation 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > Open computer (autobyteus-739) > a successful create_computer card opens the Computers tab and asks for that tile, without opening Activity 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > Open computer (autobyteus-739) > offers nothing for a refused create_computer, another tool, or on the phone 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > delegated run starts > shows the single agent and the delegator directly 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > delegated run starts > shows the AGY delegation receipt in the conversation, but invents no launches for an old call 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > delegated run starts > folds a large team, shows every member and reason, and keeps disclosure separate from navigation 3ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts > MobileApplicationConfigure > shows each agent by name with Runtime, Model and Folder, then the settings; keys show their state only 19ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts > MobileApplicationConfigure > a runtime waits for its model; the model choice changes the draft by the desktop rules 10ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts > MobileApplicationConfigure > opens a folder by path through the node and chooses it; the node's refusal shows under the field 8ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts > MobileApplicationConfigure > the readiness notice: title, problems, effect, the "choose another" fix and Check again (no sign-in fix) 5ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts > MobileApplicationConfigure > Save sends every changed part; all saved closes it, a refused part shows its reason there and Save stays on 13ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts > MobileApplicationConfigure > Save shows only after a change, and "Saving…" with the rows waiting while it saves 8ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts > MobileTextSheet > an empty value reads "Not set" in grey; the sheet edits it and Enter is Done, trimmed 19ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts > MobileTextSheet > a number takes digits only and shows its range when it has no help 5ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts > MobileMultiChoiceSheet > summarizes the choice: All 9, None, one or two by name, else N of M 5ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts > MobileMultiChoiceSheet > the sheet shows every option as a check box with "N of M chosen"; a tap toggles in the options' order 6ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts > MobileApplicationSettingRow > an on/off setting is a switch; a key shows its state with a lock and opens nothing 3ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts > MobileModelSettingRows > Thinking is a switch; a choice is a row with "Default" only when the schema has none; labels are the desktop's 8ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts > MobileModelSettingRows > a decimal setting opens the text sheet with a sign and a point allowed; empty removes it 4ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts > MobileModelSettingRows > disabled (a live run's settings): every row shows its value and opens nothing 5ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts > MobileModelSettingRows > applies the schema defaults as an automatic write when asked (New run) 4ms
+ ✓ tests/e2e/__tests__/mobile-shell-case-ids.spec.ts > mobile-shell probe case IDs > refuses a duplicate of the existing form, across files and through journey() 1ms
+ ✓ tests/e2e/__tests__/mobile-shell-case-ids.spec.ts > mobile-shell probe case IDs > refuses a duplicate of the per-ticket form 0ms
+ ✓ tests/e2e/__tests__/mobile-shell-case-ids.spec.ts > mobile-shell probe case IDs > keeps two tickets' cases apart by construction, and the two forms apart from each other 0ms
+ ✓ tests/e2e/__tests__/mobile-shell-case-ids.spec.ts > mobile-shell probe case IDs > finds no duplicate in the probe and the case modules it imports today 12ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > maps statuses by the indicator visual and interaction equivalence classes 1ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > uses the terminal command fallback without hiding other argument summaries when the fallback is empty 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > exposes approval target primitives only while the inline action is rendered 1ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > keeps Activity-only failure detail out of the compact center presentation and witness 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > a card names whom an agent tool addresses and which Task, and drops a leading cd from a command 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > an event monitor page card drops a leading cd too 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > send_message_to: the page card shows the live card's summary 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > get_project_task: the page card shows the live card's summary 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > run_command: the page card shows the live card's summary 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > view_file: the page card shows the live card's summary 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > search_web: the page card shows the live card's summary 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > list_tabs: the page card shows the live card's summary 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > toolCardPresentation > offers Open computer on a successful create_computer only, from a native, MCP or JSON-text result (autobyteus-739) 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > delegation facts on tool cards > uses the same entries for native, MCP and restored text, including the witness 1ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > delegation facts on tool cards > reads AGY success output with the same native, JSON and MCP rules, live or stored 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > delegation facts on tool cards > does not unwrap failed, incomplete, unmarked or malformed outputs or show another tool’s launches 0ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > delegation facts on tool cards > does not infer a launch for older calls, existing runs or refusals 0ms
+ ✓ utils/__tests__/computerToolResult.spec.ts > computerToolResult (autobyteus-739) > reads the computer ID from a native object, an MCP result or JSON text 1ms
+ ✓ utils/__tests__/computerToolResult.spec.ts > computerToolResult (autobyteus-739) > reads an AGY computer id only from a completed output 0ms
+ ✓ utils/__tests__/computerToolResult.spec.ts > computerToolResult (autobyteus-739) > reads none from a refusal, an empty or malformed result 0ms
+ ✓ utils/__tests__/computerToolResult.spec.ts > computerToolResult (autobyteus-739) > only create_computer and destroy_computer change a run's computers, by their bare names 0ms
+ Test Files  8 passed (8)
+      Tests  68 passed (68)
+   Start at  22:03:51
+   Duration  19.45s (transform 4.85s, setup 15.61s, collect 625ms, tests 479ms, environment 1.05s, prepare 651ms)
+exit 0

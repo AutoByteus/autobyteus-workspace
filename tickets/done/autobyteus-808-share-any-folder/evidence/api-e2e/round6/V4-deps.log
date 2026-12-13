@@ -1,0 +1,25 @@
+# V4-deps Sat Dec 12 23:57:43 CET 2026 b107081ab4 eeb89b5 macOS arm64 v22.23.1 env -i HOME=/Users/normy PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round6/V4-deps.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder
+23:57  up 11 days,  6:21, 9 users, load averages: 21.25 15.37 14.27
+isolated node_modules
+isolated autobyteus-ts/node_modules
+isolated autobyteus-ts/dist
+isolated autobyteus-application-sdk-contracts/node_modules
+isolated autobyteus-application-sdk-contracts/dist
+isolated autobyteus-application-backend-sdk/node_modules
+isolated autobyteus-application-backend-sdk/dist
+isolated autobyteus-agent-presentation-contracts/node_modules
+isolated autobyteus-collaboration-stream-contracts/node_modules
+isolated autobyteus-team-stream-contracts/node_modules
+vitest resolved inside clone
+@prisma/client resolved inside clone
+tar resolved inside clone
+autobyteus-ts resolved inside clone
+@autobyteus/application-backend-sdk resolved inside clone
+@autobyteus/agent-presentation-contracts resolved inside clone
+@autobyteus/team-stream-contracts resolved inside clone
+@autobyteus/collaboration-stream-contracts resolved inside clone
+@autobyteus/application-sdk-contracts resolved inside clone
+10.28.2
+Version 5.9.3
+vitest/4.1.12 darwin-arm64 node-v22.23.1
+exit 0

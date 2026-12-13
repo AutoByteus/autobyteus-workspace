@@ -157,10 +157,13 @@ export const useExtensionsStore = defineStore('extensions', {
       delete this.justInstalled[id];
       await this.lifecycle(id, 'switch', SetExtensionEnabled, 'setExtensionEnabled', { enabled });
     },
-    async remove(id: string): Promise<void> {
+    /** Whether the node removed it. */
+    async remove(id: string): Promise<boolean> {
       this.removeFor = null;
       delete this.justInstalled[id];
-      if (await this.lifecycle(id, 'remove', RemoveExtension, 'removeExtension')) this.openPages[id] = false;
+      const removed = await this.lifecycle(id, 'remove', RemoveExtension, 'removeExtension');
+      if (removed) this.openPages[id] = false;
+      return removed;
     },
 
     /** Sends one lifecycle mutation to this window's node and shows its answer; a refusal is shown as a toast. */

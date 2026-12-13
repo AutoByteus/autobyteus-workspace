@@ -1,3 +1,6 @@
+import { RuntimeChoiceError, type RuntimeChoice } from "../../runtime-choice/runtime-choice.js";
+import { delegatedLaunchList } from "./delegated-launch-list.js";
+import { ownNameRefusal, prepareWork, type NewRunWork } from "./new-run-work.js";
 import type { DelegatorCatalog } from "./delegator-catalog.js";
 import type { RunOwnDelegation, RunOwnDelegations } from "./run-own-delegation.js";
 import { taskExecutionConversationUnavailable, type RunConversationAvailability } from "./run-conversation-availability.js";
@@ -10,8 +13,6 @@ import type { TransferredFile } from "../remote/transferred-files.js";
 import type { PeerRunStateNotices } from "../remote/peer-run-state-notices.js";
 import { REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "../remote/remote-refusal-codes.js";
 import type { DelegationIndex } from "../../delegation/delegation-index.js";
-import { ownTeamDelegationRefusedMessage, selfDelegationRefusedMessage } from "../../collaborators/collaborator-errors.js";
-import { CollaborationContractError } from "../../domain/collaboration-contract-error.js";
 import { DelegatedRunStartError, type DelegatedRunStarter } from "../delegation/delegated-run-starter.js";
 import { sameRootExecutionIdentity, type CollaborationMemberExecutionIdentity, type RootExecutionIdentity } from "../domain/root-execution-identity.js";
 import { findRoutingDecisionRecorder } from "../../../model-routing/domain/routing-decision-recorder-binding.js";
@@ -67,26 +68,10 @@ export const localPlacement = (placement: DelegationPlacement): LocalDelegationP
 /** A follow-up Task's work as one agent's message to another run's agent. */
 type RunWorkMessage = Readonly<{ sender: CollaborationMemberExecutionIdentity; senderDisplayName: string; targetAgentRunId: string; content: string;
   messageType: string; referenceFiles: readonly string[] }>;
-type Join = Readonly<{ role: "assigned"; taskId: string } | { role: "assigned"; adHocTask: { description: string; referenceFiles: readonly string[] } } | { role: "subWork" }>;
-type NewRunWork = Readonly<{ description: string; comments: readonly string[]; referenceFiles: readonly string[]; task?: DelegatedProjectTask; join: Join; delegation: DelegationWork }>;
-
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error);
 /** Base's Task record code for any failed dispatch of a new run (`root-task-dispatch.ts` at 827f1e68dc). */
 const TASK_DISPATCH_FAILED = "TASK_DISPATCH_FAILED";
 
-/**
- * CM-1 for a delegated run (CR-461-050): the address it was delegated to (its Task entry's `recipientAddress`), or one
- * inside it, is itself, as base's hosted delegated run at that address was; refused before any placement. `null` otherwise.
- */
-const ownNameRefusal = (senderRun: RootExecutionIdentity, ownName: string | undefined, address: string): CollaborationContractError | null => {
-  const target = address.trim();
-  if (!ownName || (target !== ownName && !target.startsWith(`${ownName}/`))) return null;
-  return new CollaborationContractError("COLLABORATION_SELF_TARGET_REJECTED",
-    senderRun.rootSubjectKind === "agent_team" ? ownTeamDelegationRefusedMessage(target) : selfDelegationRefusedMessage(target));
-};
-const firstLineOf = (description: string): string => description.split(/\r?\n/).map((line) => line.trim()).find(Boolean) ?? "";
-const workText = (description: string, comments: readonly string[]): string =>
-  comments.length ? [description, "", "Comments:", ...comments.map((comment) => `- ${comment}`)].join("\n") : description;
 /**
  * A new run's refusal the agent reads as `{ delegated: false, message }`: a delegation refusal or the Task side's
  * rejection, as base (`asTaskDelegationError`). Any other error is thrown, so the tool answers base's
@@ -171,7 +156,7 @@ export class TaskDelegation {
     if (!channel) return refused(REMOTE_ROOT_REFUSAL_TEXT.off);
     const tasks = this.dependencies.tasks();
     let work: NewRunWork;
-    try { work = await this.prepareWork(input.senderRun, input.spawn); }
+    try { work = await prepareWork(input.senderRun, input.spawn, tasks, () => this.dependencies.tree()); }
     catch (error) { const refusal = asRefusal(error); if (refusal && !refusal.delegated) return refused(refusal.message); throw error; }
     const { placement } = input;
     // A saved Task's own context files may lie outside the workspace (autobyteus-587 DEC-009); described work's may not.
@@ -215,7 +200,7 @@ export class TaskDelegation {
     await tasks.markStarted(execution);
     const delegatedRun: DelegatedRun = team ? { kind: "team", teamRunId: started.teamRunId, teamCoordinatorAgentRunId: entryAgentRunId } : { kind: "agent", agentRunId: entryAgentRunId };
     const createdTaskId = work.join.role === "assigned" && "adHocTask" in work.join ? link.taskId : null;
-    return { outcome: { delegated: true, delegatedRun, node: placement.peer.name, ...(createdTaskId ? { taskId: createdTaskId } : {}),
+    return { outcome: { delegated: true, delegatedRun, launches: delegatedLaunchList.ofPeer(started.launches), node: placement.peer.name, ...(createdTaskId ? { taskId: createdTaskId } : {}),
       ...(sent.files.length ? { filesSent: sent.files.length } : {}) }, launches: started.launches };
   }
 
@@ -227,13 +212,14 @@ export class TaskDelegation {
     sender: CollaborationMemberExecutionIdentity;
     senderRun: RootExecutionIdentity;
     spawn: SpawnTaskInput;
-    resolvePlacement(work: DelegationWork, folder: string | null): Promise<LocalDelegationPlacement>;
+    runtimeChoice: Omit<RuntimeChoice, "chooser"> | null;
+    resolvePlacement(work: DelegationWork, folder: string | null, choice: RuntimeChoice | null): Promise<LocalDelegationPlacement>;
   }>): Promise<TaskDelegationOutcome> {
     const tasks = this.dependencies.tasks();
     let work: NewRunWork, placement: LocalDelegationPlacement;
     let folder: string | null;
     try {
-      work = await this.prepareWork(input.senderRun, input.spawn);
+      work = await prepareWork(input.senderRun, input.spawn, tasks, () => this.dependencies.tree());
       folder = work.task ? await tasks.projectFolderForNewDelegatedRun(work.task.projectId) : null;
     } catch (error) {
       const refusal = asRefusal(error);
@@ -244,17 +230,20 @@ export class TaskDelegation {
     const ownName = senderReference ? this.dependencies.tree().currentTaskOf(senderReference)?.recipientAddress : undefined;
     const ownNameRefused = ownNameRefusal(input.senderRun, ownName, input.spawn.recipient_address);
     if (ownNameRefused) throw ownNameRefused;
+    const choice = input.runtimeChoice ? { ...input.runtimeChoice, chooser: getAgentTeamAddressBasename(input.sender.memberAddress)! } : null;
     try {
-      placement = await input.resolvePlacement(work.delegation, folder);
+      placement = await input.resolvePlacement(work.delegation, folder, choice);
     } catch (error) {
+      if (error instanceof RuntimeChoiceError) return { delegated: false, message: error.message };
       // Today's refusal of the placement step: nothing at the address the sender can delegate to; anything else throws.
       if ((error as { code?: unknown } | null)?.code !== "COLLABORATION_TARGET_NOT_FOUND") throw error;
       // A delegated run's member gets its delegator's catalog delegated run at that address, as base's hosted delegated run did (CR-461-041).
       let fromDelegator: LocalDelegationPlacement | null;
       try {
         fromDelegator = await this.dependencies.delegatorCatalog.placementAt({ senderRun: input.senderRun, senderAgentRunId: input.sender.agentRunId,
-          address: input.spawn.recipient_address, work: work.delegation, folder });
+          address: input.spawn.recipient_address, work: work.delegation, folder, choice });
       } catch (cause) {
+        if (cause instanceof RuntimeChoiceError) return { delegated: false, message: cause.message };
         if ((cause as { code?: unknown } | null)?.code === "COLLABORATION_TARGET_NOT_FOUND") return { delegated: false, message: message(cause) };
         throw cause;
       }
@@ -328,7 +317,7 @@ export class TaskDelegation {
     await tasks.markStarted(execution);
     if (placement.routingDecision) await this.recordRoutingDecision(placement, input.sender, { ...work.delegation.task, taskId: work.delegation.task.taskId ?? link.taskId });
     const createdTaskId = work.join.role === "assigned" && "adHocTask" in work.join ? link.taskId : null;
-    return { delegated: true, delegatedRun, ...(createdTaskId ? { taskId: createdTaskId } : {}),
+    return { delegated: true, delegatedRun, launches: delegatedLaunchList.local(placement), ...(createdTaskId ? { taskId: createdTaskId } : {}),
       ...(placement.launchNotes?.length ? { launchNotes: placement.launchNotes } : {}) };
   }
 
@@ -469,36 +458,6 @@ export class TaskDelegation {
     if (!channel) return { delegated: false, message: REMOTE_ROOT_REFUSAL_TEXT.off };
     const peer = await channel.findPeer(node.trim());
     return "accepted" in peer ? { delegated: false, message: peer.message } : peer;
-  }
-
-  /** Step 1 (DS-1): the work and how the new run joins a Task, from the sender's own run's Task work (the tree). */
-  private async prepareWork(senderRun: RootExecutionIdentity, spawn: SpawnTaskInput): Promise<NewRunWork> {
-    const tasks = this.dependencies.tasks();
-    const linked = Object.prototype.hasOwnProperty.call(spawn, "task_id");
-    const allowed = linked ? ["recipient_address", "task_id"] : ["recipient_address", "description", "reference_files"];
-    if (Object.keys(spawn).some((key) => !allowed.includes(key))) throw new TaskDelegationError("VALIDATION_ERROR", "Delegation accepts exactly one work source.");
-    const senderReference = runReferenceOf(senderRun);
-    const current = senderReference ? this.dependencies.tree().currentTaskOf(senderReference) : null;
-    if (linked) {
-      if (current) throw new TaskDelegationError("TASK_AGENT_RESOURCE_OWNED_SENDER", "You are a task agent, so you can't use task_id. Delegate with a description instead; that work is part of your Task.");
-      const saved = await tasks.resolveAssignment(requireTaskString(spawn.task_id, "task_id"));
-      return {
-        description: saved.description, comments: saved.comments, task: { taskKey: saved.taskReference, projectId: saved.projectId },
-        referenceFiles: await validateTaskReferenceFiles(saved.referenceFiles), join: { role: "assigned", taskId: saved.taskId },
-        delegation: { text: workText(saved.description, saved.comments), task: { taskId: saved.taskId, taskKey: saved.taskReference, projectId: saved.projectId, title: saved.title } },
-      };
-    }
-    if (current && !current.open) throw new TaskDelegationError("TASK_AGENT_RESOURCE_CLOSED", "Your Task is DONE or CANCELLED, so you can't start new work.");
-    // A run no Task names could not be told apart from an unreadable Task's work: refuse before any planning.
-    if (!current) tasks.assertResourceDataReadable();
-    const description = requireTaskString(spawn.description, "description");
-    const referenceFiles = await validateTaskReferenceFiles(spawn.reference_files ?? []);
-    if (current) {
-      const identity = await tasks.describeTask(current.taskId);
-      return { description, comments: [], referenceFiles, join: { role: "subWork" }, delegation: { text: description, task: { taskId: current.taskId, ...identity } } };
-    }
-    return { description, comments: [], referenceFiles, join: { role: "assigned", adHocTask: { description, referenceFiles } },
-      delegation: { text: description, task: { taskId: null, taskKey: null, projectId: null, title: firstLineOf(description) } } };
   }
 
   /** The new run's decision records (REQ-012); recording never fails the delegation. */

@@ -1,0 +1,232 @@
+{
+  "started": "2026-12-12T07:25:44.908Z",
+  "host": {
+    "loadavg": [
+      48.08447265625,
+      49.73193359375,
+      46.81201171875
+    ],
+    "cpus": 10,
+    "memGiB": 64
+  },
+  "steps": [
+    {
+      "step": "A install (Lima 2.3.0, Docker 29.10.1)",
+      "outcome": "pass",
+      "seconds": 147.3
+    },
+    {
+      "step": "A start",
+      "outcome": "pass",
+      "seconds": 7.4,
+      "versions": "client 29.10.1 server 29.10.1",
+      "lima": "limactl version 2.3.0"
+    },
+    {
+      "step": "A pull images",
+      "outcome": "pass",
+      "desktopSeconds": 117.2,
+      "stderr": ""
+    },
+    {
+      "step": "A desktop image size in the machine",
+      "outcome": "info",
+      "bytes": 4733881393
+    },
+    {
+      "step": "A desktop computer with its home in a named volume",
+      "outcome": "pass",
+      "stderr": ""
+    },
+    {
+      "step": "A Chromium ready (fresh home volume)",
+      "outcome": "pass",
+      "seconds": 2.5
+    },
+    {
+      "step": "A what is in the home and how Chromium runs",
+      "outcome": "info",
+      "out": "total 96\ndrwxr-x--- 16 vncuser vncuser 4096 Dec 12 07:30 .\ndrwxr-xr-x  1 root    root    4096 Dec 12 07:30 ..\n-rw-r--r--  1 vncuser vncuser  220 Mar 31  2024 .bash_logout\n-rw-r--r--  1 vncuser vncuser 3945 Dec  8 06:04 .bashrc\ndrwxrwxr-x  6 vncuser vncuser 4096 Dec 12 07:30 .cache\ndrwxr-xr-x  6 vncuser vncuser 4096 Dec 12 07:30 .config\n-rw-r--r--  1 vncuser vncuser 1624 Dec 12 07:30 copyq.log\ndrwxr-xr-x  2 vncuser vncuser 4096 Dec 12 07:30 Desktop\n-rwxr-xr-x  1 vncuser vncuser 3858 Dec  8 06:04 disable-screensaver.sh\ndrwxr-xr-x  2 vncuser vncuser 4096 Dec 12 07:30 Documents\ndrwxr-xr-x  2 vncuser vncuser 4096 Dec 12 07:30 Downloads\n-rw-r--r--  1 vncuser vncuser 5290 Jul 18  2023 .face\nlrwxrwxrwx  1 vncuser vncuser    5 Jul 18  2023 .face.icon -> .face\ndrwx------  3 vncuser vncuser 4096 Dec 12 07:30 .gnupg\n-rw-------  1 vncuser vncuser    0 Dec 12 07:30 .ICEauthority\ndrwxr-xr-x  4 vncuser vncuser 4096 Dec 12 07:30 .local\ndrwxr-xr-x  2 vncuser vncuser 4096 Dec 12 07:30 Music\ndrwxr-xr-x  2 vncuser vncuser 4096 Dec 12 07:30 Pictures\n-rw-r--r--  1 vncuser vncuser  807 Mar 31  2024 .profile\ndrwxr-xr-x  2 vncuser vncuser 4096 Dec 12 07:30 Public\ndrwxr-xr-x  2 vncuser vncuser 4096 Dec 12 07:30 Templates\ndrwxr-xr-x  2 vncuser vncuser 4096 Dec 12 07:30 Videos\ndrwx------  2 vncuser vncuser 4096 Dec  8 06:04 .vnc\ndrwxr-xr-x  2 vncuser vncuser 4096 Dec  8 06:04 workspace\n-rw-------  1 vncuser vncuser    0 Dec  8 06:04 .Xauthority\n-rw-r--r--  1 vncuser vncuser    0 Dec  8 06:04 .xprofile\n-rw-rw-r--  1 vncuser vncuser  116 Dec  8 06:04 .yarnrc\n\n6.5M\t/home/vncuser\n\nvncuser  /usr/lib/chromium/chromium --password-store=basic --show-component-extension-options --enable-gpu-rasterization --no-default-browser-check --disable-pings --media-router=0 --disable-dev-shm-usage --enable-remote-extensions --load-extension --no-sandbox --no-first-run --disable-gpu --disable-dev-shm-usage --remote-debugging-port=9222\nvncuser  /usr/lib/chromium/chrome_crashpad_handler --monitor-self --monitor-self-annotation=ptype=crashpad-handler --user-stream-region=4,65568 --database=/home/vncuser/.config/chromium/Crash Reports --annotation=channel=built on Ubuntu 24.04.5 LTS --annotation=lsb-release=Ubuntu 24.04.5 LTS --annotation=plat=Linux --annotation=prod=Chrome_Linux --annotation=ver=156.0.8078.129 --initial-client-fd=7 --shared-client-connection\nvncuser  /usr/lib/chromium/chrome_crashpad_handler --no-periodic-tasks --monitor-self-annotation=ptype=crashpad-handler --database=/home/vncuser/.config"
+    },
+    {
+      "step": "A screen port answers from the Mac",
+      "outcome": "pass",
+      "banner": "RFB 003.008",
+      "seconds": 0
+    },
+    {
+      "step": "A the node stops (lifecycle stop) right after a write, both computers running",
+      "outcome": "info",
+      "seconds": 3.2,
+      "forced": true
+    },
+    {
+      "step": "B start again",
+      "outcome": "pass",
+      "seconds": 7.8,
+      "containers": [
+        "ab808p2-k1=exited",
+        "ab808p2-k2=exited"
+      ]
+    },
+    {
+      "step": "B docker start both",
+      "outcome": "pass",
+      "seconds": 0.2,
+      "stderr": ""
+    },
+    {
+      "step": "B Chromium back after a forced stop (same container)",
+      "outcome": "pass",
+      "seconds": 1.8
+    },
+    {
+      "step": "B: what was kept",
+      "outcome": "pass",
+      "homeVolume": "h1",
+      "imageLayer": "l1",
+      "workspaceBind": "w1",
+      "k2Volume": "v1",
+      "justWrittenSame": true
+    },
+    {
+      "step": "B screen port answers again",
+      "outcome": "pass"
+    },
+    {
+      "step": "C desktop computer graceful stop (up to 15 s)",
+      "outcome": "info",
+      "seconds": 0.4
+    },
+    {
+      "step": "C recreated with a new folder",
+      "outcome": "pass",
+      "stderr": ""
+    },
+    {
+      "step": "C Chromium starts with the profile another container used last",
+      "outcome": "pass",
+      "seconds": 1.8,
+      "locks": "lrwxrwxrwx 1 vncuser vncuser 19 Dec 12 07:30 /home/vncuser/.config/chromium/SingletonCookie -> 6745665756122454667\nlrwxrwxrwx 1 vncuser vncuser 15 Dec 12 07:30 /home/vncuser/.config/chromium/SingletonLock -> 9ae186f951cc-52\nlrwxrwxrwx 1 vncuser vncuser 49 Dec 12 07:30 /home/vncuser/.config/chromium/SingletonSocket -> /tmp/org.chromium.Chromium.lsjwZ9/SingletonSocket\n9ae186f951cc"
+    },
+    {
+      "step": "C: what was kept",
+      "outcome": "pass",
+      "homeVolume": "h1",
+      "imageLayer": "(absent)",
+      "workspaceBind": "w1",
+      "k2Volume": "v1",
+      "justWrittenSame": true
+    },
+    {
+      "step": "C the new folder is there, read-only",
+      "outcome": "pass"
+    },
+    {
+      "step": "D engine stop (graceful) with the desktop computer running",
+      "outcome": "info",
+      "seconds": 12.8
+    },
+    {
+      "step": "E Mac-side files replaced (Lima 2.3.1, Docker CLI 29.10.2)",
+      "outcome": "pass",
+      "seconds": 0.4
+    },
+    {
+      "step": "E the new Lima sees the machine the old one made",
+      "outcome": "pass",
+      "status": "Stopped",
+      "stderr": ""
+    },
+    {
+      "step": "E start with the new Lima",
+      "outcome": "pass",
+      "seconds": 8.1,
+      "versions": "client 29.10.2 server 29.10.1",
+      "lima": "limactl version 2.3.1"
+    },
+    {
+      "step": "E Docker Engine replaced inside the machine",
+      "outcome": "pass",
+      "seconds": 3.1,
+      "versions": "client 29.10.2 server 29.10.2",
+      "containers": [
+        "ab808p2-k1=exited",
+        "ab808p2-k2=exited"
+      ]
+    },
+    {
+      "step": "E volumes kept",
+      "outcome": "pass",
+      "volumes": [
+        "ab808p2-k1-home",
+        "ab808p2-k2-data"
+      ]
+    },
+    {
+      "step": "E kept computers start after the update; Chromium back",
+      "outcome": "pass",
+      "seconds": 1.8,
+      "stderr": ""
+    },
+    {
+      "step": "E: what was kept",
+      "outcome": "pass",
+      "homeVolume": "h1",
+      "imageLayer": "l1",
+      "workspaceBind": "w1",
+      "k2Volume": "v1",
+      "justWrittenSame": true
+    },
+    {
+      "step": "E screen port answers after the update",
+      "outcome": "pass"
+    },
+    {
+      "step": "E the new engine part counts itself set up",
+      "outcome": "pass",
+      "ready": true,
+      "message": "Running"
+    },
+    {
+      "step": "E engine stop (graceful) after the update, two computers running",
+      "outcome": "info",
+      "seconds": 12.1
+    },
+    {
+      "step": "after: no process of the probe",
+      "outcome": "pass",
+      "left": ""
+    },
+    {
+      "step": "after: nothing of Lima outside the probe folder",
+      "outcome": "pass",
+      "strays": [
+        null,
+        null
+      ]
+    }
+  ],
+  "oldPins": {
+    "lima": "lima-2.3.0-Darwin-arm64.tar.gz b7af444bd8f91d3c307477e562f2cf3bd7595d62b9429185e4fa841563578cfc",
+    "image": "ubuntu-26.04-server-cloudimg-arm64-20261129.img acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89",
+    "engine": "docker-29.10.1-linux-aarch64.tgz a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e",
+    "cli": "docker-29.10.1-darwin-aarch64.tgz c4fc3a3afe720b76a23d499a8f43d5b9774a09f7b85f1af75d9005b32a7b2cf4"
+  },
+  "justWritten": "3b4287bcf0d564567c7c47eed68e347f05412b625d0184d15656dc286c7d065e",
+  "engineLog": [
+    "install: downloading Lima 2.3.0 from /private/tmp/ab808dl2/lima-2.3.0-Darwin-arm64.tar.gz",
+    "install: downloading Ubuntu 26.04 from /private/tmp/ab808dl2/ubuntu-26.04-server-cloudimg-arm64-20261129.img",
+    "install: downloading Docker Engine 29.10.1 from /private/tmp/ab808dl2/docker-29.10.1-linux-aarch64.tgz",
+    "install: downloading Docker CLI 29.10.1 from /private/tmp/ab808dl2/docker-29.10.1-darwin-aarch64.tgz",
+    "install: creating the virtual machine",
+    "install: installing Docker in the virtual machine",
+    "install: Docker 29.10.1 answers in the virtual machine",
+    "install: the virtual machine is set up and stopped",
+    "start: starting the virtual machine with 2 shared folder(s)",
+    "stop: not stopped in time (timed out after 3000 ms); stopping it by force",
+    "start: starting the virtual machine with 2 shared folder(s)",
+    "start: starting the virtual machine with 2 shared folder(s)"
+  ],
+  "finished": "2026-12-12T07:31:24.584Z"
+}

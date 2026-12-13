@@ -1,6 +1,15 @@
 import { z } from "zod";
 
 const NonBlankTaskResultStringSchema = z.string().trim().min(1);
+const LaunchesSchema = z.array(z.strictObject({
+  name: NonBlankTaskResultStringSchema, runtime: NonBlankTaskResultStringSchema, model: NonBlankTaskResultStringSchema,
+  settings: z.record(z.string(), z.unknown()).optional(),
+  chosen_by: z.enum(["delegator", "agent_default", "team_default", "model_router", "agent_history", "node_fallback",
+    "inherited", "configured", "not_recorded"]),
+  chooser: NonBlankTaskResultStringSchema.optional(),
+  reason: NonBlankTaskResultStringSchema.optional(),
+})).min(1);
+
 const LaunchNotesSchema = z.array(NonBlankTaskResultStringSchema).min(1);
 
 /**
@@ -9,8 +18,7 @@ const LaunchNotesSchema = z.array(NonBlankTaskResultStringSchema).min(1);
  * `target_team_coordinator_agent_run_id`. `task_id` is present only when the delegation created a Task
  * with no Project. `node` is present only when the task agent runs on a peer node (the peer's name here);
  * `files_sent` only when reference files were copied to that node (autobyteus-587 RF-6).
- * `launch_notes` is present only when the new delegated run's configured launch layer could not
- * be used and a fallback was taken (one note per skipped layer). Failure (`delegated: false`) carries the
+ * `launches` is present for new runs only. Notes describe skipped layers, routing and unknown usage. Failure (`delegated: false`) carries the
  * reason and no run ID.
  */
 export const DelegateTaskResultSchema = z.union([
@@ -20,6 +28,7 @@ export const DelegateTaskResultSchema = z.union([
     target_agent_run_id: NonBlankTaskResultStringSchema,
     node: NonBlankTaskResultStringSchema.optional(),
     task_id: NonBlankTaskResultStringSchema.optional(),
+    launches: LaunchesSchema.optional(),
     launch_notes: LaunchNotesSchema.optional(),
     files_sent: z.number().int().positive().optional(),
   }),
@@ -30,6 +39,7 @@ export const DelegateTaskResultSchema = z.union([
     target_team_coordinator_agent_run_id: NonBlankTaskResultStringSchema,
     node: NonBlankTaskResultStringSchema.optional(),
     task_id: NonBlankTaskResultStringSchema.optional(),
+    launches: LaunchesSchema.optional(),
     launch_notes: LaunchNotesSchema.optional(),
     files_sent: z.number().int().positive().optional(),
   }),

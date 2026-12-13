@@ -1,0 +1,46 @@
+# SKL-11-card Sat Dec 12 18:11:27 CET 2026 6f0944bacb d2bf61e macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-11-card.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round2
+18:11  up 11 days, 35 mins, 9 users, load averages: 23.57 24.60 29.26
+
+> autobyteus@1.5.16-beta.5 test:nuxt /private/tmp/ab808w/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/settings/extensions/__tests__/SKL-11-card.spec.ts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /private/tmp/ab808w/autobyteus-web
+
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/extensions/__tests__/SKL-11-card.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/extensions/__tests__/SKL-11-card.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/extensions/__tests__/SKL-11-card.spec.ts > SKL-11: record what the update failure actually displays on the card
+Card: Computer Engine1.0.0 On1.0.1 availableRuns computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password.Update to 1.0.1Update to 1.0.1 failed: The virtual machine did not start: time="2026-12-12T18:03:19+01:00" level=info msg="( 1/5) 🕐 SSH connection (essential)" |  | timed out after 180000 msUpdate to 1.0.1 Show settingsView logRemove
+Buttons: [
+  'Update to 1.0.1',
+  'Update to 1.0.1',
+  '',
+  'Show settings',
+  'View log',
+  'Remove'
+]
+Message: Update to 1.0.1 failed: The virtual machine did not start: time="2026-12-12T18:03:19+01:00" level=info msg="( 1/5) 🕐 SSH connection (essential)" |  | timed out after 180000 ms
+
+ ✓ components/settings/extensions/__tests__/SKL-11-card.spec.ts (1 test) 11ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:11:30
+   Duration  8.57s (transform 4.99s, setup 7.78s, collect 264ms, tests 11ms, environment 199ms, prepare 140ms)
+
+exit 0

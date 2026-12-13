@@ -159,3 +159,23 @@ describe("list_available_agents (REQ-001/002)", () => {
     expect(options([LIST_AVAILABLE_AGENTS_TOOL_NAME], withoutLister()).listAvailableAgentsToolingEnabled).toBe(false);
   });
 });
+
+it("reports only a listed local team's configured members and refuses a peer or a different address", async () => {
+  const collaboration = { ...withLister().collaboration, describeTeam: async (address: string) =>
+    address === "/product_team" ? {
+      key: { instructions: "private" }, kind: "agent_team" as const, name: "Product Team", members: [
+        { key: {}, name: "lead", coordinator: true, configured: { runtime: "codex_app_server", model: "review" } },
+        { key: {}, name: "dev", coordinator: false, configured: null },
+      ],
+    } : null,
+  };
+  const list = (args: object) => listAvailableAgentsFor(collaboration, { ...args }, REMOTE_COLLABORATION_OFF_DISCOVERY);
+  await expect(list({ team: "/product_team" })).resolves.toEqual({ team: {
+    name: "Product Team", address: "/product_team", members: [
+      { name: "lead", coordinator: true, runtime: "codex_app_server", model: "review" },
+      { name: "dev", runtime: null, model: null },
+    ],
+  } });
+  await expect(list({ team: "/other" })).resolves.toMatchObject({ accepted: false });
+  await expect(list({ team: "/product_team", node: "remote" })).resolves.toMatchObject({ accepted: false });
+});

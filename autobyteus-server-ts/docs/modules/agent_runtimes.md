@@ -1,5 +1,14 @@
 # Agent Runtimes
 
+## Reading one runtime
+
+`list_available_agent_runtimes({runtime})` uses `readOne` to query just that
+runtime, including the settings of models offered for new runs. A setting
+has a name, type and, when available, values or bounds, default and description.
+Omit the filter for the original list. A reported block can include a reset;
+unknown usage is not a block. An unknown ID returns the known runtime names.
+See [choosing a launch](agent_tools.md#choosing-the-launch-of-a-delegated-run).
+
 ## Scope
 
 Reports, for the node it runs on, each external agent runtime's installed

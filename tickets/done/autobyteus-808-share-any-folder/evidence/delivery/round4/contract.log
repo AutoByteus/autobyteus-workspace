@@ -1,0 +1,19 @@
+HEAD=a30231014246ed2ed37e4c221bb0cfc6b3532b0e; origin/personal=7f37c1d1c5004bc833e327be2ee290d6901ff139
+cwd=autobyteus-808-share-any-folder
+Sat Dec 12 23:11:24 UTC 2026
+ 0:11  up 11 days,  6:35, 9 users, load averages: 24.37 28.98 23.01
+command: pnpm check:contract-dist
+
+> autobyteus-workspace@ check:contract-dist /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit=0

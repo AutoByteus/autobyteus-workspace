@@ -1,3 +1,4 @@
+import type { ContinueTurnSwitchTo } from '@autobyteus/agent-presentation-contracts';
 import type { TeamStreamClientMessage } from '@autobyteus/team-stream-contracts';
 import type { CollaboratorMentionDto } from '~/utils/collaborators/collaboratorMentionText';
 
@@ -39,7 +40,7 @@ export const createTeamInterruptMessage = (input: {
 export const createTeamContinueTurnMessage = (input: {
   agentRunId: string;
   turnId: string;
-  switchTo: { runtime_kind: string; llm_model_identifier: string } | null;
+  switchTo: ContinueTurnSwitchTo | null;
 }): TeamStreamClientMessage => Object.freeze({
   type: 'CONTINUE_TURN',
   payload: Object.freeze({

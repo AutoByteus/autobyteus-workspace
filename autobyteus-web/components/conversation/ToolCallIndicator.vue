@@ -74,10 +74,12 @@
       </div>
 
     </div>
+    <DelegatedLaunchList v-if="presentation.launches" :key="presentation.invocationId" :launches="presentation.launches" />
   </div>
 </template>
 
 <script setup lang="ts">
+import DelegatedLaunchList from './DelegatedLaunchList.vue';
 import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useActiveContextStore } from '~/stores/activeContextStore';

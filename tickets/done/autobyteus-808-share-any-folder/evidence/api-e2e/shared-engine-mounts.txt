@@ -1,0 +1,3 @@
+# A check shared VM mounts | 92cd7ce4c1 macOS arm64 Node 22 2026-12-12; see Cases in execution coverage report
+/host/w/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp rw,relatime
+/host/w/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T rw,relatime

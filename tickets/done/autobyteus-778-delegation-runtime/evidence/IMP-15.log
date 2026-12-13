@@ -1,0 +1,15 @@
+IMP-15 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): 8678c1a861 + work in progress before ad23a1cde5
+Command or step (server cwd unless indicated): pnpm typecheck; separately pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-collaboration/collaborators tests/unit/remote-collaboration/{standalone-remote-delegation,team-remote-delegation,remote-delegation-receiver}.test.ts tests/unit/agent-team-execution/{container/contained-team-boundary,application-owned-member-delegation}.test.ts tests/unit/standalone-agent-run-root/standalone-root-collaborator-port.test.ts
+Intermediate failures: test fixture signatures, two new peer fields, catalog arg. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+ts1:
+[typecheck] production errors: 0; test-file errors: 925 in 298 files (baseline 869 in 283 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+
+t6:
+ FAIL  tests/unit/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > A delegates to B's shared Agent by its catalog address; B prepares a standalone run with the back-link, A links it, then sends the work packet
+ FAIL  tests/unit/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+ FAIL  tests/unit/agent-collaboration/collaborators/message-recipient-resolution.test.ts > catalog delegation placement (DS-001) > a new copy's folder reaches both forms; null keeps the snapshot's (autobyteus-97 AC-001, AC-002)
+ Test Files  3 failed | 15 passed (18)
+      Tests  3 failed | 150 passed (153)

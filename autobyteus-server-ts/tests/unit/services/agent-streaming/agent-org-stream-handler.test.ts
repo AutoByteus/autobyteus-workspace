@@ -254,7 +254,7 @@ describe("AgentOrgStreamHandler", () => {
         const real = continuationOverUnattachedRecorder();
         const test = harness(undefined, { stopped: true, continuation: real.continuation,
           unitRootOf: (agentRunId, restore) => container.unitRootOf(agentRunId, restore),
-          unitInputTarget: (resolved, agentRunId) => agentInputTargetOf(resolved, agentRunId, async () => traces.dir) });
+          unitInputTarget: (resolved, agentRunId) => agentInputTargetOf(resolved, agentRunId, async () => traces.dir, vi.fn()) });
         return { test, roots, agentRoot, teamRoot, real };
       };
       const switchTo = { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5" };
@@ -350,8 +350,8 @@ describe("AgentOrgStreamHandler", () => {
     it("passes the picked model and answers a refused switch with the node's words", async () => {
       const test = harness(); const client = connection(); const sessionId = await test.handler.connect(client.socket, orgRunId);
       test.continueTurn.mockResolvedValueOnce({ outcome: "switch_refused", reason: "gpt-x can't run now" });
-      await test.handler.handleMessage(sessionId!, continueCommand({ switch_to: { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5" } }));
-      expect(test.continueTurn).toHaveBeenCalledWith(expect.objectContaining({ switchTo: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5" } }));
+      await test.handler.handleMessage(sessionId!, continueCommand({ switch_to: { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5", llm_config: { effort: "high" } } }));
+      expect(test.continueTurn).toHaveBeenCalledWith(expect.objectContaining({ switchTo: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5", llmConfig: { effort: "high" } } }));
       expect(lastResult(client)?.payload).toMatchObject({ outcome: "switch_refused", reason: "gpt-x can't run now" });
     });
 

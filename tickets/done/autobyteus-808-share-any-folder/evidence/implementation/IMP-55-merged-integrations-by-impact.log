@@ -1,0 +1,438 @@
+# IMP-55-merged-integrations-by-impact
+# command: (cd autobyteus-808-share-any-folder/autobyteus-server-ts && env -u AUTOBYTEUS_COMPACTION_MODEL_IDENTIFIER -u AUTOBYTEUS_COMPACTION_DEBUG_LOGS -u AUTOBYTEUS_AGENT_PACKAGE_ROOTS -u AUTOBYTEUS_VNC_SERVER_URL -u AUTOBYTEUS_LLM_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_RUNTIME -u AUTOBYTEUS_VNC_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_MODEL -u AUTOBYTEUS_SHOW_INTERNAL_AGENTS -u AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE -u AUTOBYTEUS_BROWSER_BRIDGE_TOKEN -u AUTOBYTEUS_API_KEY -u AUTOBYTEUS_VNC_SERVER_URLS -u AUTOBYTEUS_DESKTOP_EMBEDDED_NODE -u AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL -u AUTOBYTEUS_SERVER_HOST -u AUTOBYTEUS_DEFINITION_SOURCE_PATHS -u AUTOBYTEUS_FEATURED_CATALOG_ITEMS -u AUTOBYTEUS_COMPACTION_AGENT_DEFINITION_ID -u AUTOBYTEUS_MEMORY_DIR -u AUTOBYTEUS_MODEL_ROUTING_ENABLED -u AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS -u AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG -u AUTOBYTEUS_COMPACTION_TRIGGER_RATIO -u AUTOBYTEUS_SKILLS_PATHS -u AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED -u AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS -u AUTOBYTEUS_RELEASE_VERSION -u AUTOBYTEUS_SKILL_EVOLVER_AGENT_DEFINITION_ID pnpm exec vitest run --maxWorkers=4 tests/integration/application-computers/ tests/integration/application-orchestration/ tests/integration/application-backend/)
+# commit: working tree over 3d8ddd65d6 (codex/autobyteus-808-share-any-folder), working tree state (see git status)
+# environment: macOS 26.5.2 arm64, node v22.23.1, pnpm 10.28.2
+# date: 2026-12-12T21:25:19Z; load at start: { 74.29 65.06 57.31 }
+
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:38381) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38408) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38456) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-brief-studio-smlRAw/app-data
+
+stdout | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-brief-studio-YQ4qDv/app-data
+
+stdout | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > rejects unexpected Brief Studio producers without committing projection state
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-server-ts
+App data directory: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-brief-studio-AwYdfb/app-data
+
+stdout | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (3 tests | 3 failed) 11ms
+     × discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS 7ms
+     × preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount 1ms
+     × rejects unexpected Brief Studio producers without committing projection state 2ms
+(node:38460) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38464) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38469) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38473) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38478) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38535) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38537) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts (10 tests | 10 failed) 229ms
+     × validates the real Brief package with exact token tuning and typed pricing 24ms
+     × rejects a Team slot whose Team-scope defaults are incomplete and accepts it once they are complete 18ms
+     × rejects a real Brief package containing nested server_url without echoing its value 16ms
+     × rejects a real Brief package containing nested api_url without echoing its value 16ms
+     × rejects a real Brief package containing nested connection_string without echoing its value 14ms
+     × rejects a real Brief package containing nested access_key without echoing its value 15ms
+     × rejects a real Brief package containing nested baseUri without echoing its value 31ms
+     × rejects a real Brief package containing nested service_address without echoing its value 30ms
+     × rejects a real Brief package containing nested client_key without echoing its value 38ms
+     × rejects a real Brief package containing nested auth_config without echoing its value 25ms
+(node:38548) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test | 1 failed) 10ms
+     × lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation 10ms
+(node:38550) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38553) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38554) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/application-backend/standalone-application-server.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/application-backend/standalone-application-server.integration.test.ts (2 tests | 1 failed) 13ms
+     × selects one current package, exposes only its confined surface, and leaves package bytes immutable 10ms
+(node:38559) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/application-backend/brief-package-team-prompt.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/application-backend/brief-package-team-prompt.integration.test.ts (1 test | 1 failed) 6ms
+     × composes the exact graph-local package team and member semantics through Codex bootstrap 5ms
+(node:38601) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/application-backend/brief-package-team-prompt.integration.test.ts > Brief package team prompt authority > composes the exact graph-local package team and member semantics through Codex bootstrap
+Error: Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'.
+ ❯ StandaloneApplicationSelectionService.resolve src/standalone-application-host/services/standalone-application-selection-service.ts:76:13
+     74|     );
+     75|     if (diagnostic) {
+     76|       throw new Error(
+       |             ^
+     77|         `Standalone application '${config.localApplicationId}' is inva…
+     78|       );
+ ❯ validateStandaloneApplicationPackage src/application-platform/launch-configuration/application-standalone-package-validator.ts:68:27
+ ❯ tests/integration/application-backend/brief-package-team-prompt.integration.test.ts:30:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts > Brief Studio production application Agent Tool through MCP > lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation
+AssertionError: expected [ { …(7) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3830382d73686172652d616e792d666f6c6465722532466170706c69636174696f6e7325324662726965662d73747564696f25324664697374253246696d706f727461626c652d7061636b616765__62726965662d73747564696f",
++     "applicationRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/applications/brief-studio/dist/importable-package/applications/brief-studio",
++     "discoveredAt": "2026-12-12T21:25:40.001Z",
++     "localApplicationId": "brief-studio",
++     "message": "Unsupported ui.frontendSdkContractVersion '6'.",
++     "packageId": "application-local:%2FUsers%2Fnormy%2Fautobyteus_org%2Fautobyteus-worktrees%2Fautobyteus-808-share-any-folder%2Fapplications%2Fbrief-studio%2Fdist%2Fimportable-package",
++     "packageRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/applications/brief-studio/dist/importable-package",
++   },
++ ]
+
+ ❯ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts:190:34
+    188|     });
+    189|     const snapshot = await bundleService.getCatalogSnapshot();
+    190|     expect(snapshot.diagnostics).toEqual([]);
+       |                                  ^
+    191|     expect(snapshot.applications).toHaveLength(1);
+    192|     const applicationId = snapshot.applications[0]!.id;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > rejects unexpected Brief Studio producers without committing projection state
+Error: Expected Brief Studio bundle to be discoverable from the importable package root.
+ ❯ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:493:13
+    491|     const [bundle] = await bundleService.listApplications();
+    492|     if (!bundle) {
+    493|       throw new Error("Expected Brief Studio bundle to be discoverable…
+       |             ^
+    494|     }
+    495|     applicationId = bundle.id;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > rejects unexpected Brief Studio producers without committing projection state
+TypeError: Cannot read properties of undefined (reading 'stop')
+ ❯ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:903:21
+    901|       await engineRuntime.engineLauncher.stop(applicationId);
+    902|     }
+    903|     dispatchService.stop();
+       |                     ^
+    904|     engineRuntime.backendGateway.dispose();
+    905|     if (app) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-application-server.integration.test.ts > standalone application server > selects one current package, exposes only its confined surface, and leaves package bytes immutable
+Error: Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'.
+ ❯ StandaloneApplicationSelectionService.resolve src/standalone-application-host/services/standalone-application-selection-service.ts:76:13
+     74|     );
+     75|     if (diagnostic) {
+     76|       throw new Error(
+       |             ^
+     77|         `Standalone application '${config.localApplicationId}' is inva…
+     78|       );
+ ❯ tests/integration/application-backend/standalone-application-server.integration.test.ts:74:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > validates the real Brief package with exact token tuning and typed pricing
+Error: Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'.
+ ❯ StandaloneApplicationSelectionService.resolve src/standalone-application-host/services/standalone-application-selection-service.ts:76:13
+     74|     );
+     75|     if (diagnostic) {
+     76|       throw new Error(
+       |             ^
+     77|         `Standalone application '${config.localApplicationId}' is inva…
+     78|       );
+ ❯ validateStandaloneApplicationPackage src/application-platform/launch-configuration/application-standalone-package-validator.ts:68:27
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:93:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > rejects a Team slot whose Team-scope defaults are incomplete and accepts it once they are complete
+AssertionError: expected [Function] to throw error matching /slot 'draftingTeam' has unknown packa…/ but got 'Standalone application \'brief-studio…'
+
+- Expected:
+/slot 'draftingTeam' has unknown package runtime 'null'/
+
++ Received:
+"Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'."
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:123:5
+    121|     await expect(
+    122|       validateStandaloneApplicationPackage({ packageRoot, localApplica…
+    123|     ).rejects.toThrow(/slot 'draftingTeam' has unknown package runtime…
+       |     ^
+    124|
+    125|     await writeTeamConfig(completeDefaults);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > rejects a real Brief package containing nested server_url without echoing its value
+AssertionError: expected 'Standalone application \'brief-studio…' to contain '.llmConfig.extra_params.transport.ser…'
+
+Expected: ".llmConfig.extra_params.transport.server_url"
+Received: "Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'."
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:167:21
+    165|     expect(captured).toBeInstanceOf(Error);
+    166|     const message = String((captured as Error).message);
+    167|     expect(message).toContain(`.llmConfig.extra_params.transport.${key…
+       |                     ^
+    168|     expect(message).toContain("host-owned");
+    169|     expect(message).not.toContain(sentinel);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > rejects a real Brief package containing nested api_url without echoing its value
+AssertionError: expected 'Standalone application \'brief-studio…' to contain '.llmConfig.extra_params.transport.api…'
+
+Expected: ".llmConfig.extra_params.transport.api_url"
+Received: "Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'."
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:167:21
+    165|     expect(captured).toBeInstanceOf(Error);
+    166|     const message = String((captured as Error).message);
+    167|     expect(message).toContain(`.llmConfig.extra_params.transport.${key…
+       |                     ^
+    168|     expect(message).toContain("host-owned");
+    169|     expect(message).not.toContain(sentinel);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > rejects a real Brief package containing nested connection_string without echoing its value
+AssertionError: expected 'Standalone application \'brief-studio…' to contain '.llmConfig.extra_params.transport.con…'
+
+Expected: ".llmConfig.extra_params.transport.connection_string"
+Received: "Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'."
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:167:21
+    165|     expect(captured).toBeInstanceOf(Error);
+    166|     const message = String((captured as Error).message);
+    167|     expect(message).toContain(`.llmConfig.extra_params.transport.${key…
+       |                     ^
+    168|     expect(message).toContain("host-owned");
+    169|     expect(message).not.toContain(sentinel);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > rejects a real Brief package containing nested access_key without echoing its value
+AssertionError: expected 'Standalone application \'brief-studio…' to contain '.llmConfig.extra_params.transport.acc…'
+
+Expected: ".llmConfig.extra_params.transport.access_key"
+Received: "Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'."
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:167:21
+    165|     expect(captured).toBeInstanceOf(Error);
+    166|     const message = String((captured as Error).message);
+    167|     expect(message).toContain(`.llmConfig.extra_params.transport.${key…
+       |                     ^
+    168|     expect(message).toContain("host-owned");
+    169|     expect(message).not.toContain(sentinel);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > rejects a real Brief package containing nested baseUri without echoing its value
+AssertionError: expected 'Standalone application \'brief-studio…' to contain '.llmConfig.extra_params.transport.bas…'
+
+Expected: ".llmConfig.extra_params.transport.baseUri"
+Received: "Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'."
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:167:21
+    165|     expect(captured).toBeInstanceOf(Error);
+    166|     const message = String((captured as Error).message);
+    167|     expect(message).toContain(`.llmConfig.extra_params.transport.${key…
+       |                     ^
+    168|     expect(message).toContain("host-owned");
+    169|     expect(message).not.toContain(sentinel);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > rejects a real Brief package containing nested service_address without echoing its value
+AssertionError: expected 'Standalone application \'brief-studio…' to contain '.llmConfig.extra_params.transport.ser…'
+
+Expected: ".llmConfig.extra_params.transport.service_address"
+Received: "Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'."
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:167:21
+    165|     expect(captured).toBeInstanceOf(Error);
+    166|     const message = String((captured as Error).message);
+    167|     expect(message).toContain(`.llmConfig.extra_params.transport.${key…
+       |                     ^
+    168|     expect(message).toContain("host-owned");
+    169|     expect(message).not.toContain(sentinel);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > rejects a real Brief package containing nested client_key without echoing its value
+AssertionError: expected 'Standalone application \'brief-studio…' to contain '.llmConfig.extra_params.transport.cli…'
+
+Expected: ".llmConfig.extra_params.transport.client_key"
+Received: "Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'."
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:167:21
+    165|     expect(captured).toBeInstanceOf(Error);
+    166|     const message = String((captured as Error).message);
+    167|     expect(message).toContain(`.llmConfig.extra_params.transport.${key…
+       |                     ^
+    168|     expect(message).toContain("host-owned");
+    169|     expect(message).not.toContain(sentinel);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts > standalone package portable launch defaults > rejects a real Brief package containing nested auth_config without echoing its value
+AssertionError: expected 'Standalone application \'brief-studio…' to contain '.llmConfig.extra_params.transport.aut…'
+
+Expected: ".llmConfig.extra_params.transport.auth_config"
+Received: "Standalone application 'brief-studio' is invalid: Unsupported ui.frontendSdkContractVersion '6'."
+
+ ❯ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts:167:21
+    165|     expect(captured).toBeInstanceOf(Error);
+    166|     const message = String((captured as Error).message);
+    167|     expect(message).toContain(`.llmConfig.extra_params.transport.${key…
+       |                     ^
+    168|     expect(message).toContain("host-owned");
+    169|     expect(message).not.toContain(sentinel);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+
+ Test Files  5 failed | 14 passed (19)
+      Tests  16 failed | 45 passed (61)
+   Start at  22:25:19
+   Duration  23.75s (transform 8.03s, setup 715ms, import 15.86s, tests 4.70s, environment 1ms)
+
+# exit code: 1

@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import type { DelegatedFrom } from "../../../../src/run-history/store/agent-run-metadata-types.js";
 import { TeamChangeNoticeSource } from "../../../../src/agent-team-execution/membership/team-change-notice-source.js";
 import { testViewStreams } from "../../../helpers/view-streams.js";
@@ -57,7 +58,7 @@ export const admission = (runnable = true) => createCollaboratorAdmission({
   validateMany: async (inputs: readonly unknown[]) => inputs.map((input) => runnable
     ? { kind: "valid" as const, selection: (input as { selection: { llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null } }).selection }
     : { kind: "model_unavailable" as const }),
-} as unknown as RunModelSelectionValidator, { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) });
+} as unknown as RunModelSelectionValidator, { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null });
 
 export const harness = async (options: { runnable?: boolean; withTeammate?: boolean; teammateDefinitionId?: string; delegatedFrom?: DelegatedFrom } = {}) => {
   vi.spyOn(TokenUsageCapability.prototype, "assertCurrentSchemaReady").mockImplementation(() => undefined);

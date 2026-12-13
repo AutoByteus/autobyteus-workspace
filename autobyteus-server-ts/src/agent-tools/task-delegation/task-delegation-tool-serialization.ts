@@ -32,6 +32,7 @@ export const toDelegateTaskResult = (outcome: TaskDelegationOutcome): DelegateTa
   const extras = {
     ...(outcome.node ? { node: outcome.node } : {}),
     ...(outcome.taskId ? { task_id: outcome.taskId } : {}),
+    ...(outcome.launches ? { launches: outcome.launches.map(({ chosenBy, ...launch }) => ({ ...launch, chosen_by: chosenBy })) } : {}),
     ...(outcome.launchNotes?.length ? { launch_notes: [...outcome.launchNotes] } : {}),
     ...(outcome.filesSent ? { files_sent: outcome.filesSent } : {}),
   };

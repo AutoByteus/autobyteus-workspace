@@ -906,6 +906,10 @@ export declare const agentOrgExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z
                     detail: z.ZodString;
                 }, z.core.$strict>>;
             }, z.core.$strict>, z.ZodObject<{
+                origin: z.ZodLiteral<"delegator">;
+                chooser: z.ZodString;
+                fallbacks: z.ZodTuple<[], null>;
+            }, z.core.$strict>, z.ZodObject<{
                 origin: z.ZodLiteral<"model_router">;
                 fallbacks: z.ZodArray<z.ZodObject<{
                     layer: z.ZodEnum<{
@@ -1005,6 +1009,10 @@ export declare const agentOrgExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z
                     }>;
                     detail: z.ZodString;
                 }, z.core.$strict>>;
+            }, z.core.$strict>, z.ZodObject<{
+                origin: z.ZodLiteral<"delegator">;
+                chooser: z.ZodString;
+                fallbacks: z.ZodTuple<[], null>;
             }, z.core.$strict>, z.ZodObject<{
                 origin: z.ZodLiteral<"model_router">;
                 fallbacks: z.ZodArray<z.ZodObject<{

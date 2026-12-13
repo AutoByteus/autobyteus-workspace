@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentDefinition } from "../../../../src/agent-definition/domain/models.js";
 import { AgentTeamDefinition, TeamMember } from "../../../../src/agent-team-definition/domain/agent-team-definition.js";
@@ -73,7 +74,7 @@ const harness = (options: { invalid?: boolean } = {}) => {
         : { kind: "valid" as const, selection: { llmModelIdentifier: selection.llmModelIdentifier, llmConfig: selection.llmConfig } });
     }),
   } as unknown as RunModelSelectionValidator;
-  return { steps, validator, admission: createCollaboratorAdmission(catalog, validator, { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) }) };
+  return { steps, validator, admission: createCollaboratorAdmission(catalog, validator, { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null }) };
 };
 
 const other = { relation: () => "other" as const, ownTeam: null };
@@ -198,7 +199,7 @@ describe("catalog policy and mention resolution", () => {
       .resolves.toEqual({ admitted: true, launchNotes: [], collaborators: [
         { name: "Daily Assistant", kind: "agent", address: "/daily_assistant", presence: "not_in_run" },
       ] });
-    const source = await harness().admission.catalogTaskSource(port(), { address: "/daily_assistant", senderRunId: "pm",
+    const source = await harness().admission.catalogTaskSource(port(), { choice: null, address: "/daily_assistant", senderRunId: "pm",
       work: { text: "Plan my day.", task: { taskId: null, taskKey: null, projectId: null, title: "Plan my day." } }, workspaceRootPath: null });
     expect(source).toMatchObject({ name: "Daily Assistant", source: { kind: "agent" } });
     // The Model Router: not mentionable, not admissible, no catalog address.
@@ -265,7 +266,7 @@ describe("catalog policy and mention resolution", () => {
 
   it("a catalog task source snapshots the definition and root settings without identities (Q-1)", async () => {
     const run = harness();
-    const source = await run.admission.catalogTaskSource(port(), { address: "/product_team", senderRunId: "pm", workspaceRootPath: null });
+    const source = await run.admission.catalogTaskSource(port(), { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, address: "/product_team", senderRunId: "pm", workspaceRootPath: null });
     expect(source).toEqual({ name: "Product Team", launchNotes: [], source: {
       kind: "agent_team", teamDefinitionId: "product", coordinatorAddress: "/product_team/lead",
       members: [
@@ -277,8 +278,8 @@ describe("catalog policy and mention resolution", () => {
       defaultLaunchSource: { origin: "inherited", fallbacks: [] },
     } });
     expect(run.steps).toEqual(["validate:1"]);
-    expect(await run.admission.catalogTaskSource(port(), { address: "/nobody", senderRunId: "pm", workspaceRootPath: null })).toBeNull();
-    await expect(harness({ invalid: true }).admission.catalogTaskSource(port(), { address: "/code_reviewer", senderRunId: "pm", workspaceRootPath: null }))
+    expect(await run.admission.catalogTaskSource(port(), { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, address: "/nobody", senderRunId: "pm", workspaceRootPath: null })).toBeNull();
+    await expect(harness({ invalid: true }).admission.catalogTaskSource(port(), { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, address: "/code_reviewer", senderRunId: "pm", workspaceRootPath: null }))
       .rejects.toMatchObject({ code: "COLLABORATOR_ADD_FAILED", collaboratorName: "Code Reviewer" });
   });
 });

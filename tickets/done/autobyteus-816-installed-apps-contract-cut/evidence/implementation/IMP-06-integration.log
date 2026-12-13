@@ -1,0 +1,6 @@
+# IMP-06-integration | 96a5d9b6b3 + count fix d56545353b | 2026-12-13 | macOS arm64, Node 22 | pnpm test:integration:prepare && pnpm test:integration (server, env -i temporary HOME)
+4:25  up 11 days, 10:49, 9 users, load averages: 22.16 45.78 42.41
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (3 tests) 599ms
+ Test Files  104 passed | 21 skipped (125)
+      Tests  606 passed | 72 skipped (678)
+   Duration  189.02s (transform 9.38s, setup 4.10s, import 81.23s, tests 92.40s, environment 7ms)

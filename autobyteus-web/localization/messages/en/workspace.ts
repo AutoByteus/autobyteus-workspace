@@ -362,7 +362,7 @@ const messages = {
   "workspace.components.workspace.tools.ComputersPanel.checking": "Checking this run's computers…",
   "workspace.components.workspace.tools.ComputersPanel.no_computers": "This run has no computers.",
   "workspace.components.workspace.tools.ComputersPanel.cannot_list_computers": "Cannot get this run's computers.",
-  "workspace.components.workspace.tools.ComputersPanel.starting": "Starting…",
+  "workspace.components.conversation.DelegatedLaunchList.team": "Team launches · {count}",
   "workspace.components.conversation.ToolCallIndicator.open_computer": "Open computer",
   "workspace.components.workspace.tools.ComputersPanel.cannot_reach_node": "Cannot reach the node.",
   "workspace.components.workspace.tools.ComputersPanel.retry": "Retry",

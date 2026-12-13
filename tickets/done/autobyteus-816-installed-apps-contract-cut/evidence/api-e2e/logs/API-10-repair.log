@@ -1,0 +1,20 @@
+# API-10 repair Sun Dec 13 09:51:44 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:51  up  2:40, 8 users, load averages: 27.92 30.69 26.69
+360.0 /Applications/Xcode.app/Contents/Developer/usr/bin/git
+72.2 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+62.5 node
+46.7 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+(node:68025) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.2.0 0.3.0
+Start ticket repair
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.0"],["autobyteus/proofline","0.3.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"5d9c23848725ba0e27d0a9cea7054b72c0f939ed4a904ef5e867672eee231635"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: true
+Start ticket repair
+Refused {"name":"Lead Radar","subtitle":"1.2.0","action":"Reinstall","message":["Its files are damaged."],"detailPresent":true}
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/proofline","0.3.0"],["autobyteus/lead-radar","1.2.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"5d9c23848725ba0e27d0a9cea7054b72c0f939ed4a904ef5e867672eee231635"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: true
+repair reopened, package and app IDs, old search/lead/draft fields, settings and vault ciphertext matched
+rc=0
+Sun Dec 13 09:52:12 CET 2026
+ 9:52  up  2:40, 8 users, load averages: 33.92 31.94 27.28

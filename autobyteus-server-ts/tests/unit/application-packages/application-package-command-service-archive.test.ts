@@ -81,7 +81,7 @@ const stagingDirs = async () => fs.readdir(path.join(dataDir, "application-packa
 const versionOf = async (root: string, id: string) => fs.readFile(path.join(root, "applications", id, "version.txt"), "utf8");
 const entryOf = (bytes: Buffer, overrides: Partial<ApplicationListingEntry> = {}): ApplicationListingEntry => ({
   id: "acme/todo", name: "Todo", description: "x", publisher: "Acme", version: "1.0.0", icon: "data:image/png;base64,AA==",
-  translations: null, requires: {}, packageUrl: "https://acme.test/todo.tar.gz", sha256: sha256Of(bytes), ...overrides,
+  translations: null, minimumAutoByteus: null, requires: {}, packageUrl: "https://acme.test/todo.tar.gz", sha256: sha256Of(bytes), ...overrides,
 });
 const web = (url: string, bytes: Buffer): typeof fetch => async (input) =>
   String(input) === url ? new Response(new Uint8Array(bytes)) : new Response("missing", { status: 404 });

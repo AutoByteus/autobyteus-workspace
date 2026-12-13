@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // autobyteus-739: the Computers tab as a user sees it. A fixture page (`fixtures/computers-panel.page.vue`, invented runs)
 // renders the Computers panel at the right panel's width beside a successful and a running create_computer card. The
-// node's answers come from this probe's routes: the run's computers (`/rest/computers`), the node desktop
+// node's answers come from this probe's routes: the node's one list of computers (`/rest/computers`, autobyteus-808 C-E;
+// the panel shows the viewed run's), the node desktop
 // (`/rest/node-desktop`), and the screens (`/ws/computer-desktop`): one real plain computer's screen (a container this
 // probe starts from --image, named and removed by its exact name) is bridged to its tile byte for byte; any other
 // computer's stream closes with 4404 COMPUTER_DESKTOP_UNAVAILABLE. A probe-owned node stub (HTTP and WebSocket on a
@@ -46,6 +47,7 @@ const suffix = randomBytes(4).toString('hex');
 const container = `autobyteus-probe-computers-panel-${suffix}`;
 const REAL = `cmp_probe${suffix}`.slice(0, 14);
 const STARTING = 'cmp_starting01';
+const STARTING_C = 'cmp_starting02';
 const GONE = 'cmp_gone000001';
 const docker = (...args) => spawnSync('docker', args, { encoding: 'utf8' });
 
@@ -56,14 +58,24 @@ const check = (id, name, ok, detail = {}) => {
 };
 await fs.mkdir(outputDir, { recursive: true });
 
-/** What the node answers, by run; changed by the cases. */
+/** Each run's computers in the node's one list; changed by the cases. `listError`: the node fails to list (CP-04). */
 const listFor = new Map([
   ['probe-run-a', [{ computerId: REAL, state: 'ready' }, { computerId: STARTING, state: 'starting' }]],
   ['probe-run-b', [{ computerId: GONE, state: 'ready' }]],
-  ['probe-run-c', 'error'],
+  ['probe-run-c', []],
   ['probe-run-d', []],
 ]);
-const asked = new Map();
+let listError = false;
+let asked = 0;
+/** The node's list (C-E): every run's computers, temporary, of a user's run. */
+const nodeList = () => ({
+  computers: [...listFor].flatMap(([runId, computers]) => computers.map(({ computerId, state }) => ({
+    computerId, kind: 'plain', state, owner: { kind: 'run', runId, agentName: null, conversation: null, application: null },
+    folders: [], appliedFolders: [], nodeId: null, nodeAddress: null, newRelease: null, progress: null, note: null,
+  }))),
+  limits: { running: 4, kept: 4 },
+  firstDownload: { plain: false, autobyteus: false },
+});
 let nodeDesktop = 'error';
 let nuxt = null;
 let browser = null;
@@ -97,10 +109,8 @@ try {
     if (url.pathname === '/rest/health') return send(response, 200, { status: 'ok' });
     if (url.pathname === '/rest/node-desktop') return nodeDesktop === 'error' ? send(response, 500, null) : send(response, 200, { available: false });
     if (url.pathname === '/rest/computers') {
-      const runId = url.searchParams.get('runId');
-      asked.set(runId, (asked.get(runId) ?? 0) + 1);
-      const answer = listFor.get(runId) ?? [];
-      return answer === 'error' ? send(response, 500, null) : send(response, 200, { computers: answer });
+      asked += 1;
+      return listError ? send(response, 500, null) : send(response, 200, nodeList());
     }
     send(response, 503, null);
   });
@@ -165,7 +175,7 @@ try {
   await open({ run: 'probe-run-a' });
   await tile(REAL).waitFor({ timeout: 30_000 });
   const realTitle = await tile(REAL).locator('[data-testid="desktop-tile-title"]').innerText();
-  const startingText = await panel.locator('[data-testid="computer-starting"]').innerText();
+  const startingText = await panel.locator(`[data-testid="stopped-computer-tile"][data-computer="${STARTING}"]`).innerText();
   const nodeError = await panel.locator('[data-testid="node-desktop-error"]').isVisible();
   await shot('CP-01a-listed');
   const connectButton = tile(REAL).locator('[data-testid="desktop-tile-connect"]');
@@ -238,7 +248,7 @@ try {
   await tile(GONE).locator('[data-testid="desktop-tile-gone"]').waitFor({ timeout: 15_000 });
   const goneText = await tile(GONE).locator('[data-testid="desktop-tile-gone"]').innerText();
   await sleep(1_000);
-  const askedB = asked.get('probe-run-b') ?? 0;
+  const askedAfterGone = asked;
   await shot('CP-03a-gone');
   listFor.set('probe-run-b', []);
   await page.evaluate(() => window.__computersProbe.select('probe-run-d'));
@@ -247,16 +257,18 @@ try {
   const emptyText = await panel.locator('[data-testid="computers-empty"]').innerText();
   await shot('CP-03b-empty');
   check('CP-03', 'a stream that ends gone shows its overlay and asks the node again; none listed shows the empty state',
-    /no longer|gone|removed/i.test(goneText) && askedB >= 2 && emptyText.length > 0, { goneText, askedB, emptyText });
+    /no longer|gone|removed/i.test(goneText) && askedAfterGone >= 2 && emptyText.length > 0, { goneText, askedAfterGone, emptyText });
 
-  // CP-04
+  // CP-04 (the list is the node's, so its error shows in any run's tab until it answers again)
+  listError = true;
   await page.evaluate(() => window.__computersProbe.select('probe-run-c'));
   await panel.locator('[data-testid="computers-error"]').waitFor({ timeout: 10_000 });
   const errorText = await panel.locator('[data-testid="computers-error"]').innerText();
   await shot('CP-04a-error');
-  listFor.set('probe-run-c', [{ computerId: STARTING, state: 'starting' }]);
+  listFor.set('probe-run-c', [{ computerId: STARTING_C, state: 'starting' }]);
+  listError = false;
   await panel.locator('[data-testid="computers-error"] button').click();
-  await panel.locator('[data-testid="computer-starting"]').waitFor({ timeout: 10_000 });
+  await panel.locator(`[data-testid="stopped-computer-tile"][data-computer="${STARTING_C}"]`).waitFor({ timeout: 10_000 });
   const errorGone = !(await panel.locator('[data-testid="computers-error"]').isVisible());
   await shot('CP-04b-retried');
   check('CP-04', 'the list error shows with Retry; Retry asks again and shows the answer', errorGone && /Retry/.test(errorText), { errorText, errorGone });

@@ -1,0 +1,69 @@
+set -euo pipefail
+umask 077
+test "$PWD" = /private/tmp/ab808w
+test "$(git rev-parse --short=10 HEAD)" = de94fdfc50
+test "$(git -C "$1" rev-parse --short=7 HEAD)" = eeb89b5
+test -f "$PWD/autobyteus-server-ts/dist/app.js"
+H=/private/tmp/ab808e
+J=/private/tmp/ab808t
+T=tickets/in-progress/autobyteus-808-share-any-folder
+S=autobyteus-server-ts
+test "$HOME" = "$J/home-CMP"
+test "$TMPDIR" = "$J/tmp"
+test -n "$2"
+test -d "$2"
+mkdir "$H" "$J/CMP" "$J/cmp-temp"
+mkdir -p "$S/tests/.tmp"
+DIR1=$PWD/$S/tests/.tmp
+DIR2=$J/cmp-temp
+test "$(cd "$DIR1" && pwd -P)" = "$DIR1"
+test "$(cd "$DIR2" && pwd -P)" = "$DIR2"
+export AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d
+export TMPDIR="$DIR2"
+node "$S/tests/e2e/computers/helpers/test-engine-host.mjs" --package "$1/computer-engine" --dir "$H/d" --short-dir "$H/v" --share-rw "$DIR1" --share-rw "$DIR2" --remove > "$J/guest.log" 2>&1 &
+engine=$!
+finish() {
+  set +e
+  echo "Stopping only test helper pid=$engine"
+  kill -TERM "$engine" 2>/dev/null
+  wait "$engine"
+  echo "helper exit=$?"
+  tail -6 "$J/guest.log"
+  if test ! -e "$H/d" && test ! -e "$H/v"; then echo "guest and helper directories removed"; fi
+}
+trap finish EXIT
+trap 'exit 130' INT TERM
+echo "test guest PID $engine, mounts $DIR1 $DIR2"; date
+deadline=$((SECONDS+600))
+until grep -Fq 'running; SIGINT or SIGTERM' "$J/guest.log"; do
+  kill -0 "$engine" || exit 4
+  test $SECONDS -lt "$deadline" || exit 5
+  sleep 2
+done
+tail -6 "$J/guest.log"
+socket=$H/v/c/sock/docker.sock
+cli=$H/d/docker/docker
+config=$H/d/docker-config
+test -S "$socket"; test -x "$cli"; test -d "$config"
+grep -Fxq "COMPUTER_LIVE_E2E_DOCKER_HOST=unix://$socket" "$J/guest.log"
+grep -Fxq "COMPUTER_LIVE_E2E_DOCKER_COMMAND=$cli" "$J/guest.log"
+grep -Fxq "COMPUTER_LIVE_E2E_DOCKER_CONFIG=$config" "$J/guest.log"
+env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$H/d/home" LIMA_HOME="$H/v" "$H/d/lima/bin/limactl" shell --workdir / c findmnt -rn -t virtiofs -o TARGET > "$J/mounts.txt"
+cat "$J/mounts.txt"
+diff <(printf '/host/w%s\n' "$DIR1" "$DIR2" | sort) <(sort "$J/mounts.txt")
+echo "test engine isolated"; date
+sed 's/1\.5\.16-beta\.5/1.5.16-beta.9/g' "$T/evidence/api-e2e/scripts/node-image.sh" > "$J/guest-image.sh"
+grep -Fxq 'BASE=autobyteus/autobyteus-server:1.5.16-beta.9' "$J/guest-image.sh"
+bash "$J/guest-image.sh"
+echo "CMP started"; date
+ret=0
+env -i PATH="$PATH" USER="$USER" LOGNAME="$LOGNAME" HOME="$HOME" TMPDIR="$TMPDIR" COREPACK_HOME="$COREPACK_HOME" COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false NO_COLOR=1 \
+  AUTOBYTEUS_TEST_VAULT="$2" RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_DOCKER_HOST="unix://$socket" COMPUTER_LIVE_E2E_DOCKER_COMMAND="$cli" COMPUTER_LIVE_E2E_DOCKER_CONFIG="$config" COMPUTER_LIVE_E2E_IMAGE=ab808/autobyteus-server:t1 COMPUTER_LIVE_E2E_EVIDENCE_DIR="$J/CMP" \
+  pnpm -C "$S" exec vitest run tests/e2e/computers/computer-live.e2e.test.ts --no-watch --reporter=verbose --bail=1 > "$J/cmp-test.log" 2>&1 || ret=$?
+echo "CMP exit=$ret"; date
+env -i PATH="$PATH" HOME="$HOME" DOCKER_CONFIG="$config" DOCKER_HOST="unix://$socket" "$cli" ps -a --filter label=autobyteus.computer --format '{{.Names}}' > "$J/cmp-left.txt"
+test ! -s "$J/cmp-left.txt" || { echo "unexpected guest containers"; exit 1; }
+echo "zero leftover guest computers"
+test "$ret" -eq 0 || exit "$ret"
+for file in 01 02 03 04 05 06 07 08 host-docker; do test -s "$J/CMP/CMP-$file.json" || exit 9; done
+echo "CMP evidence complete"

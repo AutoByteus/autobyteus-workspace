@@ -751,6 +751,10 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                         detail: z.ZodString;
                     }, z.core.$strict>>;
                 }, z.core.$strict>, z.ZodObject<{
+                    origin: z.ZodLiteral<"delegator">;
+                    chooser: z.ZodString;
+                    fallbacks: z.ZodTuple<[], null>;
+                }, z.core.$strict>, z.ZodObject<{
                     origin: z.ZodLiteral<"model_router">;
                     fallbacks: z.ZodArray<z.ZodObject<{
                         layer: z.ZodEnum<{
@@ -850,6 +854,10 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                         }>;
                         detail: z.ZodString;
                     }, z.core.$strict>>;
+                }, z.core.$strict>, z.ZodObject<{
+                    origin: z.ZodLiteral<"delegator">;
+                    chooser: z.ZodString;
+                    fallbacks: z.ZodTuple<[], null>;
                 }, z.core.$strict>, z.ZodObject<{
                     origin: z.ZodLiteral<"model_router">;
                     fallbacks: z.ZodArray<z.ZodObject<{
@@ -980,6 +988,10 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                         detail: z.ZodString;
                     }, z.core.$strict>>;
                 }, z.core.$strict>, z.ZodObject<{
+                    origin: z.ZodLiteral<"delegator">;
+                    chooser: z.ZodString;
+                    fallbacks: z.ZodTuple<[], null>;
+                }, z.core.$strict>, z.ZodObject<{
                     origin: z.ZodLiteral<"model_router">;
                     fallbacks: z.ZodArray<z.ZodObject<{
                         layer: z.ZodEnum<{
@@ -1079,6 +1091,10 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                         }>;
                         detail: z.ZodString;
                     }, z.core.$strict>>;
+                }, z.core.$strict>, z.ZodObject<{
+                    origin: z.ZodLiteral<"delegator">;
+                    chooser: z.ZodString;
+                    fallbacks: z.ZodTuple<[], null>;
                 }, z.core.$strict>, z.ZodObject<{
                     origin: z.ZodLiteral<"model_router">;
                     fallbacks: z.ZodArray<z.ZodObject<{
@@ -1672,6 +1688,10 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                             detail: z.ZodString;
                         }, z.core.$strict>>;
                     }, z.core.$strict>, z.ZodObject<{
+                        origin: z.ZodLiteral<"delegator">;
+                        chooser: z.ZodString;
+                        fallbacks: z.ZodTuple<[], null>;
+                    }, z.core.$strict>, z.ZodObject<{
                         origin: z.ZodLiteral<"model_router">;
                         fallbacks: z.ZodArray<z.ZodObject<{
                             layer: z.ZodEnum<{
@@ -1771,6 +1791,10 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                             }>;
                             detail: z.ZodString;
                         }, z.core.$strict>>;
+                    }, z.core.$strict>, z.ZodObject<{
+                        origin: z.ZodLiteral<"delegator">;
+                        chooser: z.ZodString;
+                        fallbacks: z.ZodTuple<[], null>;
                     }, z.core.$strict>, z.ZodObject<{
                         origin: z.ZodLiteral<"model_router">;
                         fallbacks: z.ZodArray<z.ZodObject<{
@@ -1901,6 +1925,10 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                             detail: z.ZodString;
                         }, z.core.$strict>>;
                     }, z.core.$strict>, z.ZodObject<{
+                        origin: z.ZodLiteral<"delegator">;
+                        chooser: z.ZodString;
+                        fallbacks: z.ZodTuple<[], null>;
+                    }, z.core.$strict>, z.ZodObject<{
                         origin: z.ZodLiteral<"model_router">;
                         fallbacks: z.ZodArray<z.ZodObject<{
                             layer: z.ZodEnum<{
@@ -2000,6 +2028,10 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                             }>;
                             detail: z.ZodString;
                         }, z.core.$strict>>;
+                    }, z.core.$strict>, z.ZodObject<{
+                        origin: z.ZodLiteral<"delegator">;
+                        chooser: z.ZodString;
+                        fallbacks: z.ZodTuple<[], null>;
                     }, z.core.$strict>, z.ZodObject<{
                         origin: z.ZodLiteral<"model_router">;
                         fallbacks: z.ZodArray<z.ZodObject<{
@@ -2111,6 +2143,10 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                         }>;
                         detail: z.ZodString;
                     }, z.core.$strict>>;
+                }, z.core.$strict>, z.ZodObject<{
+                    origin: z.ZodLiteral<"delegator">;
+                    chooser: z.ZodString;
+                    fallbacks: z.ZodTuple<[], null>;
                 }, z.core.$strict>, z.ZodObject<{
                     origin: z.ZodLiteral<"model_router">;
                     fallbacks: z.ZodArray<z.ZodObject<{
@@ -2254,6 +2290,7 @@ export declare const CollaborationStreamClientMessageSchema: z.ZodDiscriminatedU
         switch_to: z.ZodNullable<z.ZodObject<{
             runtime_kind: z.ZodString;
             llm_model_identifier: z.ZodString;
+            llm_config: z.ZodOptional<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodType<import("@autobyteus/agent-presentation-contracts").JsonValue, unknown, z.core.$ZodTypeInternals<import("@autobyteus/agent-presentation-contracts").JsonValue, unknown>>>>>;
         }, z.core.$strict>>;
         root_subject_kind: z.ZodEnum<{
             agent: "agent";

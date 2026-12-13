@@ -5,6 +5,8 @@ import { setActivePinia } from 'pinia';
 import AgentList from '../AgentList.vue';
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import { useServerSettingsStore } from '~/stores/serverSettings';
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { useNodeStore } from '~/stores/nodeStore';
 import { FEATURED_CATALOG_ITEMS_SETTING_KEY } from '~/utils/catalog/featuredCatalogItems';
 
 const { addToastMock } = vi.hoisted(() => ({
@@ -46,6 +48,8 @@ describe('AgentList', () => {
     agentDefs?: any[];
     deleteResult?: { success: boolean; message: string } | null;
     featuredSettingValue?: string | null;
+    /** The window's node entry when it is not this computer's own window. */
+    windowEntry?: { id: string; name: string };
   }) => {
     const pinia = createTestingPinia({
       createSpy: vi.fn,
@@ -71,6 +75,11 @@ describe('AgentList', () => {
         }];
     (serverSettingsStore.fetchServerSettings as any).mockResolvedValue(serverSettingsStore.settings);
     (serverSettingsStore.reloadServerSettings as any).mockResolvedValue(serverSettingsStore.settings);
+    if (options?.windowEntry) {
+      const entry = { ...options.windowEntry, baseUrl: 'http://127.0.0.1:41001', nodeType: 'remote', createdAt: '', updatedAt: '' };
+      (useNodeStore().getEntryById as any).mockImplementation((id: string) => (id === entry.id ? entry : null));
+      useWindowNodeContextStore().entryId = options.windowEntry.id;
+    }
 
     const wrapper = mount(AgentList, {
       global: {
@@ -229,6 +238,31 @@ describe('AgentList', () => {
     const cards = wrapper.findAllComponents({ name: 'AgentCard' });
     expect(cards).toHaveLength(1);
     expect(cards[0].props('agentDef')).toMatchObject({ id: 'app-agent' });
+  });
+
+  describe('with no agents (autobyteus-808 UIS-006)', () => {
+    it("another node's window names that node and offers New agent", async () => {
+      const wrapper = await mountComponent({ agentDefs: [], windowEntry: { id: 'remote-books', name: 'Books' } });
+      const empty = wrapper.find('[data-testid="computer-agents-empty"]');
+      expect(empty.exists()).toBe(true);
+      expect(empty.text()).toContain('Books has no agents yet');
+      expect(empty.text()).toContain('It is a separate AutoByteus with its own agents. Make its first one here.');
+      await wrapper.find('[data-testid="computer-agents-new"]').trigger('click');
+      expect(wrapper.emitted('navigate')).toEqual([[{ view: 'create' }]]);
+    });
+
+    it("this computer's own window keeps today's empty state", async () => {
+      const wrapper = await mountComponent({ agentDefs: [] });
+      expect(wrapper.find('[data-testid="computer-agents-empty"]').exists()).toBe(false);
+      expect(wrapper.text()).toContain('No agents found');
+    });
+
+    it("a search with no matches keeps today's empty state, in another node's window too", async () => {
+      const wrapper = await mountComponent({ agentDefs: [], windowEntry: { id: 'remote-books', name: 'Books' } });
+      await wrapper.find('input[name="agent-search"]').setValue('nothing here');
+      expect(wrapper.find('[data-testid="computer-agents-empty"]').exists()).toBe(false);
+      expect(wrapper.text()).toContain('No agents found');
+    });
   });
 
   it('reloads agent definitions when reload is clicked', async () => {

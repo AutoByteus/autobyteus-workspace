@@ -1,0 +1,13 @@
+# IMP-77-sr027-module-cycles-strict
+# command: (cd autobyteus-808-share-any-folder && env -u AUTOBYTEUS_COMPACTION_MODEL_IDENTIFIER -u AUTOBYTEUS_COMPACTION_DEBUG_LOGS -u AUTOBYTEUS_AGENT_PACKAGE_ROOTS -u AUTOBYTEUS_VNC_SERVER_URL -u AUTOBYTEUS_LLM_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_RUNTIME -u AUTOBYTEUS_VNC_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_MODEL -u AUTOBYTEUS_SHOW_INTERNAL_AGENTS -u AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE -u AUTOBYTEUS_BROWSER_BRIDGE_TOKEN -u AUTOBYTEUS_API_KEY -u AUTOBYTEUS_VNC_SERVER_URLS -u AUTOBYTEUS_DESKTOP_EMBEDDED_NODE -u AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL -u AUTOBYTEUS_SERVER_HOST -u AUTOBYTEUS_DEFINITION_SOURCE_PATHS -u AUTOBYTEUS_FEATURED_CATALOG_ITEMS -u AUTOBYTEUS_COMPACTION_AGENT_DEFINITION_ID -u AUTOBYTEUS_MEMORY_DIR -u AUTOBYTEUS_MODEL_ROUTING_ENABLED -u AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS -u AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG -u AUTOBYTEUS_COMPACTION_TRIGGER_RATIO -u AUTOBYTEUS_SKILLS_PATHS -u AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED -u AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS -u AUTOBYTEUS_RELEASE_VERSION -u AUTOBYTEUS_SKILL_EVOLVER_AGENT_DEFINITION_ID pnpm check:module-cycles)
+# commit: working tree over 5d159078a5 (codex/autobyteus-808-share-any-folder), working tree state (see git status)
+# environment: macOS 26.5.2 arm64, node v22.23.1, pnpm 10.28.2
+# date: 2026-12-12T22:50:22Z; load at start: { 16.83 13.03 14.01 }
+
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder
+> node scripts/module-cycles/check.mjs
+
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-server-ts/docs/modules/computers.md, autobyteus-server-ts/docs/modules/extensions.md, autobyteus-server-ts/src/api/graphql/types/extensions.ts, autobyteus-server-ts/src/extensions/domain/extension-description.ts, autobyteus-server-ts/src/extensions/services/extension-manager.ts, autobyteus-web/components/settings/sharedFolders/ComputerDialogs.vue, autobyteus-web/components/settings/sharedFolders/ComputerRow.vue, autobyteus-web/components/settings/sharedFolders/ComputersManager.vue, autobyteus-web/components/settings/sharedFolders/EngineRestartDialog.vue, autobyteus-web/components/settings/sharedFolders/computerTitle.ts, and 2 more; commit or stash them and rerun
+ ELIFECYCLE  Command failed with exit code 2.
+# exit code: 2

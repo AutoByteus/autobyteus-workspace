@@ -1,0 +1,29 @@
+{
+  "header": "# DSK-APP/DSK-APP-nodes-stopped | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs nodes stopped",
+  "step": "nodes",
+  "label": "stopped",
+  "at": "2026-12-12T21:01:51.520Z",
+  "nodes": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": "srv_OhpuyqdkOpfNdEFudeUUSmSV41IhgTwO",
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    },
+    {
+      "id": "remote-fb38faa8-a13e-4852-85ed-2d912208e9b1",
+      "name": "Lab",
+      "nodeId": "srv_MiZPBRffCJc3TvBF15eVj3S9rphUgvOU",
+      "baseUrl": "http://127.0.0.1:61145",
+      "nodeType": "remote"
+    }
+  ],
+  "rows": [
+    "Lab computer Stopped 127.0.0.1:61145 Paired Unpair Agents on both nodes can work together. Connection details Not reachable. Nothing answers at that address and port. Check again"
+  ],
+  "computerLabels": [
+    "computer"
+  ],
+  "ok": true
+}

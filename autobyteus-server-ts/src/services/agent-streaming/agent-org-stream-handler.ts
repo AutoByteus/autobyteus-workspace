@@ -1,3 +1,4 @@
+import { switchChoiceOf } from "./continue-turn-command.js";
 import { executePeerCommand, PEER_MENTIONS_REFUSAL } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import { randomUUID } from "node:crypto";
 import {
@@ -256,7 +257,7 @@ export class AgentOrgStreamHandler {
     const input = unit ? await this.unitInputTarget(unit, target) : null;
     if (!input) return answer(NOT_CONTINUABLE);
     answer(await this.continuation.continueTurn({
-      target: input, turnId, switchTo: switchTo ? { runtimeKind: switchTo.runtime_kind, llmModelIdentifier: switchTo.llm_model_identifier } : null,
+      target: input, turnId, switchTo: switchChoiceOf(switchTo),
     }));
   }
 

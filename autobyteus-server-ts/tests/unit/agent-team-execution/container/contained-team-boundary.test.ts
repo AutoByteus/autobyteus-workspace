@@ -41,7 +41,7 @@ const delivery = (overrides: { reached?: unknown; standalone?: boolean } = {}) =
   const index = new TeamExecutionIndex(overrides.standalone ? initial : tree);
   const subject = new TeamRunMessageDelivery({
     rootTeamRunId: TEAM, getIndex: () => index,
-    collaborators: { reachedPlacementAt, catalogTaskSource } as never,
+    collaborators: { reachedPlacementAt, catalogTaskSource, listAvailable: async () => [{ kind: "agent_team", address: "/product" }] } as never,
     communication: { deliver } as never,
     authorizeIdentity: () => undefined, isLiveAgent: () => true, receivedFiles: {} as never, memberFolderOf: async () => "/unused",
     remoteLinks: { endpointFor: () => null } as never, remoteSend: {} as never,
@@ -50,7 +50,7 @@ const delivery = (overrides: { reached?: unknown; standalone?: boolean } = {}) =
     rootTeamRunId: TEAM, recipientAddress, content: "hello",
     sender: buildDeliveryEndpointForParticipant({ kind: "agent", identity: sender, displayName: sender.memberAddress.slice(1) }),
   } as never);
-  const delegate = (sender: typeof REVIEWER, address: string) => subject.resolveDelegationPlacement(sender, address, {} as never, null);
+  const delegate = (sender: typeof REVIEWER, address: string) => subject.resolveDelegationPlacement(sender, address, {} as never, null, null);
   return { subject, deliver, reachedPlacementAt, catalogTaskSource, send, delegate };
 };
 
@@ -113,6 +113,20 @@ describe("send_message_to from a Team unit's member (R-1'' In/Out, R-1''')", () 
 });
 
 describe("delegate_task from a Team unit's member (R-1''', MP-05)", () => {
+  it("reads a listed Team from its Org placement, without admitting it or resolving an unlisted address", async () => {
+    const d = delivery({ reached: { kind: "agent_team", address: "/product", source: {
+      kind: "agent_team", coordinatorAddress: "/lead",
+      members: [{ address: "/lead", launchConfiguration: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus" } }],
+    } } });
+    await expect(d.subject.describeTeam(DESIGNER, "/hidden")).resolves.toBeNull();
+    expect(d.reachedPlacementAt).not.toHaveBeenCalled();
+    await expect(d.subject.describeTeam(DESIGNER, "/product")).resolves.toMatchObject({
+      members: [{ name: "lead", coordinator: true, configured: { runtime: "claude_agent_sdk", model: "opus" } }],
+    });
+    expect(d.reachedPlacementAt).toHaveBeenCalledWith("/product");
+    expect(d.catalogTaskSource).not.toHaveBeenCalled();
+  });
+
   it("P and P/x are its own Team: refused with CM-1's exact text naming the address given, before any placement", async () => {
     const d = delivery();
     await expect(d.delegate(REVIEWER, P)).rejects.toMatchObject({ code: "COLLABORATION_SELF_TARGET_REJECTED",

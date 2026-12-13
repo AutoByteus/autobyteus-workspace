@@ -1,0 +1,4 @@
+# DSK-APP-nodes-after-remove Sat Dec 12 22:04:02 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs nodes --label=after-remove --absent=Notes --control-port=59455 --out=/private/tmp/ab808t/DSK-APP
+22:04  up 11 days,  4:28, 9 users, load averages: 47.16 49.22 61.21
+{"step":"nodes","label":"after-remove","at":"2026-12-12T21:04:03.016Z","nodes":[{"id":"embedded-local","name":"Embedded Node","nodeId":"srv_OhpuyqdkOpfNdEFudeUUSmSV41IhgTwO","baseUrl":"http://127.0.0.1:59456","nodeType":"embedded"}],"node-list-empty":"No nodes yet. Add one above with its access code.","paired-list-empty":"No paired nodes of other people yet.","rows":[],"computerLabels":[],"ok":true}
+exit 0

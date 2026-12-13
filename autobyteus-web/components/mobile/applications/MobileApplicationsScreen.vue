@@ -25,7 +25,8 @@
         <button type="button" class="mt-4 h-12 rounded-xl border border-slate-300 px-6 text-sm font-semibold text-slate-700 active:bg-slate-100" data-testid="mobile-applications-retry" @click="load">Retry</button>
       </div>
 
-      <div v-else-if="applicationStore.applications.length === 0" class="flex flex-col items-center px-8 pt-24 text-center" data-testid="mobile-applications-empty">
+      <!-- autobyteus-816: "No applications" only when nothing is installed at all, runnable or refused. -->
+      <div v-else-if="applicationStore.applications.length === 0 && applicationStore.unavailableApplications.length === 0" class="flex flex-col items-center px-8 pt-24 text-center" data-testid="mobile-applications-empty">
         <p class="text-base font-semibold">No applications on {{ nodeName }}</p>
         <p class="mt-1 text-sm text-slate-500">Install them from AutoByteus on your computer.</p>
       </div>
@@ -33,6 +34,10 @@
       <ul v-else aria-label="Applications" data-testid="mobile-applications-list">
         <li v-for="application in applicationStore.applications" :key="application.id" class="border-b border-slate-100 last:border-b-0">
           <MobileApplicationRow :application="application" :not-set-up="notSetUpIds.has(application.id)" @open="$emit('open', $event)" />
+        </li>
+        <!-- autobyteus-816 (UC-003): then the applications the node refused, which do not open -->
+        <li v-for="application in applicationStore.unavailableApplications" :key="`unavailable:${application.id}`" class="border-b border-slate-100 last:border-b-0">
+          <MobileUnavailableApplicationRow :application="application" />
         </li>
       </ul>
     </div>
@@ -44,6 +49,7 @@ import { Icon } from '@iconify/vue';
 import { onMounted, ref } from 'vue';
 import MobileScreenBar from '~/components/mobile/MobileScreenBar.vue';
 import MobileApplicationRow from '~/components/mobile/applications/MobileApplicationRow.vue';
+import MobileUnavailableApplicationRow from '~/components/mobile/applications/MobileUnavailableApplicationRow.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useApplicationStore } from '~/stores/applicationStore';
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore';

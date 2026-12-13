@@ -1,0 +1,49 @@
+{
+  "platform": "darwin-arm64",
+  "steps": [
+    {
+      "step": "the list cannot be read",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "Computers need the Computer Engine, and the list of extensions cannot be read now: try again when this computer is online."
+    },
+    {
+      "step": "the verified list does not offer the engine",
+      "ok": false,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers are not available on this node: the list of extensions does not offer the Computer Engine."
+    },
+    {
+      "step": "offered for darwin-x64 only",
+      "ok": false,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers are not available on this computer: the Computer Engine has no build for darwin-arm64."
+    },
+    {
+      "step": "it needs a newer AutoByteus",
+      "ok": false,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers need a newer AutoByteus: this Computer Engine needs it."
+    },
+    {
+      "step": "offered, not installed",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "Computers need the Computer Engine: install it in Settings → Extensions."
+    },
+    {
+      "step": "its install failed",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "The Computer Engine failed: the test's install fails on purpose. Install it again in Settings → Extensions."
+    },
+    {
+      "step": "installed and turned off",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "The Computer Engine is turned off: turn it on in Settings → Extensions."
+    }
+  ],
+  "hostDockerCalls": [],
+  "records": 0
+}

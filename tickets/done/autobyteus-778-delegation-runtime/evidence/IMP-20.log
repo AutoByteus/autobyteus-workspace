@@ -1,0 +1,10 @@
+IMP-20 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): d954513e5a
+Command or step in autobyteus-server-ts: pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-collaboration/{delegation/{task-delegation,run-tree-records,delegator-source},collaborators/{runtime-choice,collaborator-admission-launch-defaults}}.test.ts tests/unit/agent-team-execution/agent-team-collaboration-llm-contract.test.ts tests/unit/remote-collaboration/{remote-delegation-receiver,standalone-remote-delegation,team-remote-delegation}.test.ts tests/unit/llm-management/services/model-config-schema-validation tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts tests/unit/services/agent-streaming/launch-source-dto-projection.test.ts tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts
+Delegation, run tree, peers, settings, pins, MCP; CR-001–004. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+r4:
+ Test Files  12 passed (12)
+      Tests  116 passed (116)
+   Start at  16:57:23
+   Duration  17.50s (transform 5.75s, setup 543ms, import 12.12s, tests 3.17s, environment 1ms)

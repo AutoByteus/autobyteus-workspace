@@ -1,3 +1,4 @@
+import type { RuntimeChoice } from "../../runtime-choice/runtime-choice.js";
 import type { DelegationWork } from "../../../model-routing/domain/model-routing-types.js";
 import type { AgentTeamAddress } from "../../domain/agent-team-address.js";
 import type { PeerRunLink } from "../remote/peer-run-link.js";
@@ -23,7 +24,7 @@ export type DelegationRefusal = Extract<TaskDelegationOutcome, { delegated: fals
 export type DelegationSource = Readonly<{
   sender: CollaborationMemberExecutionIdentity;
   senderRun: RootExecutionIdentity;
-  resolvePlacement(address: string, work: DelegationWork, folder: string | null): Promise<LocalDelegationPlacement>;
+  resolvePlacement(address: string, work: DelegationWork, folder: string | null, choice: RuntimeChoice | null): Promise<LocalDelegationPlacement>;
 }>;
 
 /**

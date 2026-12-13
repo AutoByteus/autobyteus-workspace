@@ -1,0 +1,89 @@
+API-07 DR-003 ui Sat Dec 12 23:04:14 CET 2026 Darwin arm64 Node v22.23.1 LR 21aa4cc0a5a83a0daef7dec2975c19dbcc0365fa isolated env
+2b40a2a94c2f2877892a6cd7ffd0206737b4b92118809bad198063f6828783eb  /private/tmp/api789dr3/start/lr/release/lead-radar-1.2.0.tar.gz
+beta.7, /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-finalize; no shots, local scripted model and search stand-in; npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch --no-file-parallelism --reporter=verbose
+
+ RUN  v3.2.7 /private/tmp/api789dr3/start/lr
+
+(node:14060) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Enter Tavily API key is not set."," Tavily API key is not set."]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 3433ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 3565ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1699ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1794ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 4473ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+UI-80-02 the row opened: http://127.0.0.1:60485/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738396472332532467374617274253246746d702532466c6561642d72616461722d6532652d70506559394d25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 60291ms
+   → page.waitForURL: Timeout 60000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+  navigated to "http://127.0.0.1:60485/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738396472332532467374617274253246746d702532466c6561642d72616461722d6532652d70506559394d25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:60485/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738396472332532467374617274253246746d702532466c6561642d72616461722d6532652d70506559394d25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:60485/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738396472332532467374617274253246746d702532466c6561642d72616461722d6532652d70506559394d25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:60485/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738396472332532467374617274253246746d702532466c6561642d72616461722d6532652d70506559394d25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+============================================================
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+UI-789-01 failed chat turns (Known Risk 6): [{"round":1,"shownMs":137,"lowestAfterShown":1,"expected":1},{"round":2,"shownMs":156,"lowestAfterShown":2,"expected":2},{"round":3,"shownMs":162,"lowestAfterShown":3,"expected":3},{"round":4,"shownMs":194,"lowestAfterShown":4,"expected":4},{"round":5,"shownMs":144,"lowestAfterShown":5,"expected":5}] line: "The agent couldn't finish 400 scripted failure Try again"
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 20650ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+API-36: 4941 responses, 0 refused by the node itself with "database is locked" (FU-005), 1 intended refusal, 0 other errors
+API-36 browser errors listed (outside the application): ["console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:60485/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:60485/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 586ms
+   → expected [ Array(1) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+TimeoutError: page.waitForURL: Timeout 60000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+  navigated to "http://127.0.0.1:60485/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738396472332532467374617274253246746d702532466c6561642d72616461722d6532652d70506559394d25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:60485/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738396472332532467374617274253246746d702532466c6561642d72616461722d6532652d70506559394d25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:60485/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738396472332532467374617274253246746d702532466c6561642d72616461722d6532652d70506559394d25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:60485/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738396472332532467374617274253246746d702532466c6561642d72616461722d6532652d70506559394d25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+============================================================
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:547:18
+    545|     // An agent run opens in the chat view by its run ID (the product'…
+    546|     try {
+    547|       await page.waitForURL((url: URL) => url.pathname === "/chat" && …
+       |                  ^
+    548|     } catch (error) {
+    549|       console.log("UI-80-02 the row opened:", page.url());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
++ ]
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:836:76
+    834|       /Failed to load resource: the server responded with a status of …
+    835|     console.log("API-36 browser errors listed (outside the application…
+    836|     expect(browserErrors.filter((entry) => !outsideTheApplication(entr…
+       |                                                                            ^
+    837|   }, 120_000);
+    838| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  23:04:15
+   Duration  116.98s (transform 79ms, setup 0ms, collect 91ms, tests 116.73s, environment 0ms, prepare 38ms)

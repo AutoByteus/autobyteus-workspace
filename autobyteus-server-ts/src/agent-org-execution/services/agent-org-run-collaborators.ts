@@ -1,3 +1,4 @@
+import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
 import { buildInRunPlacements, type CollaboratorRootPort } from "../../agent-collaboration/collaborators/collaborator-root-port.js";
 import type { DelegationWork } from "../../model-routing/domain/model-routing-types.js";
 import { type MentionViewer } from "../../agent-collaboration/collaborators/mention-viewer.js";
@@ -56,7 +57,15 @@ export class AgentOrgRunCollaborators {
 
   listAvailable(): Promise<readonly AvailableCollaborator[]> { return this.admission.policy.listEligible(this.port()); }
 
-  catalogTaskSource(input: Readonly<{ address: string; senderRunId: string; work: DelegationWork; workspaceRootPath: string | null }>): Promise<CatalogTaskSource | null> {
+  chooseOnSnapshot(input: Parameters<CollaboratorAdmission["chooseOnSnapshot"]>[0]) {
+    return this.admission.chooseOnSnapshot(input);
+  }
+
+  catalogChoiceTarget(address: string) {
+    return this.admission.catalogChoiceTarget(this.port(), address);
+  }
+
+  catalogTaskSource(input: Readonly<{ address: string; senderRunId: string; work: DelegationWork; choice: RuntimeChoice | null; workspaceRootPath: string | null }>): Promise<CatalogTaskSource | null> {
     return this.admission.catalogTaskSource(this.port(), input);
   }
 

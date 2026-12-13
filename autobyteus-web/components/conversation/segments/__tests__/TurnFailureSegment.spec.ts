@@ -11,6 +11,10 @@ const active = reactive({
 });
 vi.mock('~/stores/activeContextStore', () => ({ useActiveContextStore: () => active }));
 const reading = vi.hoisted(() => vi.fn());
+vi.mock('~/composables/chat/useChatModelCatalog', async original => ({
+  ...await original<typeof import('~/composables/chat/useChatModelCatalog')>(),
+  useChatModelCatalog: () => ({ ensureCatalog: vi.fn(), schemaFor: () => null, modelLabel: (_: string, id: string) => id }),
+}));
 const suggestion = vi.hoisted(() => vi.fn());
 vi.mock('~/services/runContinuation/fallbackSuggestionReading', () => ({ readFallbackSuggestion: suggestion }));
 vi.mock('~/services/runContinuation/nodeRuntimeReading', async (importOriginal) => ({
@@ -101,6 +105,7 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
     ['not_continuable', null, 'This turn can no longer be continued.'],
     ['already_switched', null, 'The run was switched to another model in the meantime. Nothing changed.'],
     ['switch_refused', 'gpt-x is not available.', 'Couldn’t switch: gpt-x is not available. Nothing changed.'],
+    ['switched_not_continued', null, 'The run was switched, but it could not be continued. Use Continue.'],
     ['not_accepted', null, 'Couldn’t continue. Nothing changed; try again.'],
   ] as const)('a refusal (%s) is one line on the card, announced politely', (outcome, reason, text) => {
     const wrapper = mountCard(segment({ refusal: { outcome, reason } }));
@@ -141,7 +146,7 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
     await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
     await flushPromises();
     await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
-    expect(active.continueFailedTurnOf).toHaveBeenCalledExactlyOnceWith(card, { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
+    expect(active.continueFailedTurnOf).toHaveBeenCalledExactlyOnceWith(card, { llmConfig: null, runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
   });
 
   it('while a switch is pending both buttons are disabled and the form says "Switching…"; a refusal is one line on the card and the form stays open (TR-008)', async () => {

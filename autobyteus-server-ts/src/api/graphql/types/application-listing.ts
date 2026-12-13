@@ -28,6 +28,8 @@ export class ApplicationListingItem {
   @Field(() => String, { nullable: true }) icon!: string | null;
   /** `{ "<language>": { name?, description? } }`. */
   @Field(() => GraphQLJSON, { nullable: true }) translations!: Record<string, { name?: string; description?: string }> | null;
+  @Field(() => String, { nullable: true }) minimumAutoByteus!: string | null;
+  @Field(() => Boolean) madeForOlderAutoByteus!: boolean;
   @Field(() => Boolean) needsNewerAutoByteus!: boolean;
   @Field(() => String, { nullable: true }) installedPackageId!: string | null;
   @Field(() => String, { nullable: true }) installedVersion!: string | null;
@@ -52,8 +54,8 @@ const toListing = (view: ApplicationListingView): ApplicationListing => ({
 });
 
 /**
- * The application listing on the Applications page: the signed list with what is installed from it, and Install and
- * Update of a listed application. Every operation is an owner action (REQ-010): it installs code on the node. Removing
+ * The application listing on the Applications page: the signed list with what is installed from it, and Install,
+ * Update and Reinstall of a listed application. Every operation is an owner action (REQ-010): it installs code on the node. Removing
  * a listed application is `removeApplicationPackage`.
  */
 @Resolver()
@@ -83,5 +85,14 @@ export class ApplicationListingResolver {
   ): Promise<ApplicationListing> {
     requireOwner(context);
     return reportingRefusals(async () => toListing(await getStudioApplicationListing().update(listingId)));
+  }
+
+  @Mutation(() => ApplicationListing)
+  async reinstallListedApplication(
+    @Arg("listingId", () => String) listingId: string,
+    @Ctx() context: GraphqlRequestContext,
+  ): Promise<ApplicationListing> {
+    requireOwner(context);
+    return reportingRefusals(async () => toListing(await getStudioApplicationListing().reinstall(listingId)));
   }
 }

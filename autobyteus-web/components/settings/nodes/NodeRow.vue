@@ -24,8 +24,8 @@
             <p v-if="renameError" class="mt-1 text-sm text-red-600" role="alert" :data-testid="`node-rename-error-${row.key}`">{{ renameError }}</p>
           </template>
           <template v-else>
+            <div v-if="!row.isEmbedded" class="flex flex-wrap items-center gap-x-2">
             <button
-              v-if="!row.isEmbedded"
               type="button"
               class="group -mx-1.5 inline-flex max-w-full items-center gap-1.5 rounded-md px-1.5 text-left text-sm font-semibold leading-6 text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               :title="t(k('row.rename'))"
@@ -41,6 +41,9 @@
               >{{ t(k('row.computerLabel')) }}</span>
               <svg class="h-3.5 w-3.5 flex-shrink-0 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m13.5 4.5 2 2M4 16l.7-3.1L13.8 3.8a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2l-9.1 9.1L4 16Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
+            <!-- autobyteus-808 (DEC-031): a computer the user made With AutoByteus that is not running says so; Open starts it. -->
+            <span v-if="computerState" class="text-xs leading-6 text-slate-500" :data-testid="`node-computer-state-${row.key}`">{{ t(`computers.state.${computerState}`) }}</span>
+            </div>
             <p v-else class="truncate text-sm font-semibold leading-6 text-slate-900" :data-testid="`node-name-${row.key}`">{{ row.name }}</p>
             <p class="break-all font-mono text-xs leading-4 text-slate-500" :data-testid="`node-url-${row.key}`">{{ shownUrl }}</p>
           </template>
@@ -117,7 +120,7 @@
           :title="t(k('row.openNode'), { name: row.name })"
           :aria-label="t(k('row.openNode'), { name: row.name })"
           :data-testid="`node-open-${row.key}`"
-          @click="store.openNode(row.key)"
+          @click="openRow"
         >
           <svg class="h-[18px] w-[18px]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M11 3.5h5.5V9M16.2 3.8 9.5 10.5M8 4.5H5.5A2 2 0 0 0 3.5 6.5v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V12" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
@@ -210,7 +213,7 @@
 </style>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import NodeAccessNotice from '~/components/settings/nodes/NodeAccessNotice.vue'
 import LocalAllowPrompt from '~/components/settings/nodes/LocalAllowPrompt.vue'
 import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
@@ -223,6 +226,7 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeChangeDialogStore } from '~/stores/nodeChangeDialogStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
+import { shownStateOf, useManagedComputersStore } from '~/stores/managedComputersStore'
 import type { NodeRow } from '~/stores/nodeRowStatus'
 import { useNodeServerUpdateStore } from '~/stores/nodeServerUpdateStore'
 import { useExtensionsStore } from '~/stores/extensionsStore'
@@ -354,11 +358,21 @@ const summaryLabel = computed(() => {
 
 /** autobyteus-736 (UI/UX spec own-vpn-736, C5; autobyteus-737 AC-017): a peer paired over a provider that is not on cannot be reached. */
 const providerOff = computed(() => privateMark.value?.via === 'network' && providerOn.value === false)
-const dotClass = computed(() => view.value.different ? 'bg-red-500'
+/** autobyteus-808 (DEC-031): this node is a computer the user made With AutoByteus; stopped, starting or stopping shows here. */
+const managedComputers = useManagedComputersStore()
+const releaseComputers = props.row.peer?.computer ? managedComputers.observe() : null
+onBeforeUnmount(() => releaseComputers?.())
+const computer = computed(() => (props.row.nodeId ? managedComputers.kept.find((item) => item.nodeId === props.row.nodeId) ?? null : null))
+const computerState = computed(() => (computer.value && computer.value.state !== 'ready' ? shownStateOf(computer.value) : null))
+const openRow = async () => {
+  if (computer.value && !(await managedComputers.readyForWindow(computer.value.computerId))) return
+  await store.openNode(props.row.key)
+}
+const dotClass = computed(() => computerState.value ? 'bg-slate-300' : view.value.different ? 'bg-red-500'
   : providerOff.value ? 'border-2 border-slate-400 bg-white'
   : view.value.reachable === true ? 'bg-emerald-500'
     : view.value.reachable === false ? 'border-2 border-slate-400 bg-white' : 'bg-slate-300')
-const dotLabel = computed(() => view.value.checking ? t(k('row.checking'))
+const dotLabel = computed(() => computerState.value ? t(`computers.state.${computerState.value}`) : view.value.checking ? t(k('row.checking'))
   : view.value.reachable === true && !view.value.different && !providerOff.value ? t(k('row.reachable')) : t(k('row.notReachable')))
 
 const switchDisabled = computed(() => !props.row.nodeId || view.value.checking || dialog.preparing === props.row.key

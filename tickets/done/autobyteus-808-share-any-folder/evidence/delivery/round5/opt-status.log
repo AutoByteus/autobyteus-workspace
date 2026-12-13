@@ -1,0 +1,6 @@
+Sun Dec 13 02:39:59 UTC 2026
+drwxr-xr-x  3 root  wheel  96 Nov 24  2025 /opt
+Current account cannot write directly to /opt. Noninteractive mktemp not authorized.
+macOS approval requested for private /opt/ab808XXXXXX; no response after 18 min.
+Terminated only delivery's osascript (15384, PPID 15383) after identity check. Session exit 143.
+No fixture receipt and no matching directory under /opt; no change to Homebrew.

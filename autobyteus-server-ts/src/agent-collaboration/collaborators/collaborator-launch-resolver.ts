@@ -1,3 +1,7 @@
+import type { RuntimeChoiceCheck } from "../runtime-choice/runtime-choice-check.js";
+import type { RuntimeChoice } from "../runtime-choice/runtime-choice.js";
+import { choiceTargetOfPlan, matchRuntimeChoice } from "../runtime-choice/runtime-choice-matching.js";
+import { chosenAgent, chosenMember, chosenTeamLevel, type ChosenLaunch } from "../runtime-choice/chosen-launch-records.js";
 import type { AgentLaunchConfiguration } from "../../agent-team-execution/domain/team-run-config.js";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
 import type { DefaultLaunchConfig } from "../../launch-preferences/default-launch-config.js";
@@ -50,11 +54,12 @@ type AgentSlot = Readonly<{ key: object; address: AgentTeamAddress; name: string
  * before it and the runtime it must stay on), or nothing configured covers it and no router is asked.
  */
 type SlotPlan =
+  | Readonly<{ kind: "chosen"; choice: ChosenLaunch }>
   | Readonly<{ kind: "covered"; layer: ConfiguredLaunchLayer; launch: AgentLaunchConfiguration; fallbacks: readonly LaunchConfigurationFallback[] }>
   | Readonly<{ kind: "uncovered"; fallbacks: readonly LaunchConfigurationFallback[]; requiredRuntime: string | null }>;
 
 /** What launch resolution answers. */
-export type ResolvedCopies = Readonly<{ plans: CollaboratorEntryPlan[]; modelRoutingOn: boolean }>;
+export type ResolvedCopies = Readonly<{ plans: CollaboratorEntryPlan[]; modelRoutingOn: boolean; launchNotes: readonly string[] }>;
 
 /** The final launch of one agent. */
 type Resolved = Readonly<{ launch: AgentLaunchConfiguration; source: LaunchConfigurationSource }>;
@@ -98,6 +103,7 @@ export class CollaboratorLaunchResolver {
   constructor(private readonly dependencies: Readonly<{
     usability: Pick<LaunchUsabilityCheck, "check">;
     router: ModelRouterPort;
+    choiceCheck: RuntimeChoiceCheck;
     /**
      * autobyteus-646 R-2: exhausted models (C-3), checked only while Model Routing is on for the delegation (autobyteus-675
      * W5: off is as before 646); without it nothing counts as exhausted.
@@ -108,10 +114,16 @@ export class CollaboratorLaunchResolver {
   }>) {}
 
   /** The entry plans, and whether Model Routing was on for this resolution (its decisions are then recorded, REQ-012). */
-  async resolve(plans: readonly CollaboratorDefinitionPlan[], base: CollaboratorLaunchBase, work: DelegationWork): Promise<ResolvedCopies> {
-    if (plans.length === 0) return { plans: [], modelRoutingOn: false };
-    const routing = await this.dependencies.router.openDelegation();
-    return { plans: await this.resolveWith(plans, base, work, routing), modelRoutingOn: routing !== null };
+  async resolve(plans: readonly CollaboratorDefinitionPlan[], base: CollaboratorLaunchBase, work: DelegationWork,
+    choice: RuntimeChoice | null): Promise<ResolvedCopies> {
+    if (plans.length === 0) return { plans: [], modelRoutingOn: false, launchNotes: [] };
+    const routing = choice ? null : await this.dependencies.router.openDelegation();
+    const context = launchContextOf(base);
+    const { launches, launchNotes } = choice ? await this.dependencies.choiceCheck.check({
+      chooser: choice.chooser,
+      requests: plans.flatMap(plan => matchRuntimeChoice(choiceTargetOfPlan(plan), choice)).map(item => ({ ...item, context })),
+    }) : { launches: new Map<object, ChosenLaunch>(), launchNotes: [] };
+    return { plans: await this.resolveWith(plans, base, work, routing, launches), modelRoutingOn: routing !== null, launchNotes };
   }
 
   private async resolveWith(
@@ -119,10 +131,11 @@ export class CollaboratorLaunchResolver {
     base: CollaboratorLaunchBase,
     work: DelegationWork,
     routing: DelegationRouting | null,
+    chosen: ReadonlyMap<object, ChosenLaunch>,
   ): Promise<CollaboratorEntryPlan[]> {
     const routerActive = routing !== null && routing.notActiveReason === null;
     const delegatorLaunch = base.kind === "inherited" ? cloneLaunch(base.launch) : null;
-    const verdicts = await this.checkConfigured(plans, base, delegatorLaunch, routing);
+    const verdicts = await this.checkConfigured(plans, base, delegatorLaunch, routing, chosen);
     // The inherited layer launches the checked, canonical copy of the delegator's launch. When that check failed the
     // raw copy stays (as before): every member that would take it is refused with the check's reason.
     const inherited = verdicts.inherited?.usable === true ? verdicts.inherited.launch : delegatorLaunch;
@@ -131,8 +144,8 @@ export class CollaboratorLaunchResolver {
     // Steps 1–2 for every agent of every plan.
     const slots = new Map<object, SlotPlan>();
     for (const plan of plans) {
-      if (plan.kind === "agent") { slots.set(plan, planSlot(verdictOf(plan), null, routerActive)); continue; }
-      for (const member of plan.members) slots.set(member, planSlot(verdictOf(member), verdictOf(plan), routerActive));
+      if (plan.kind === "agent") { slots.set(plan, planSlot(verdictOf(plan), null, routerActive, chosen.get(plan))); continue; }
+      for (const member of plan.members) slots.set(member, planSlot(verdictOf(member), verdictOf(plan), routerActive, chosen.get(member)));
     }
 
     // Step 3: one routing request for every uncovered agent, while Model Routing is on.
@@ -195,6 +208,8 @@ export class CollaboratorLaunchResolver {
       const identity = { name: plan.name, address: plan.address };
       if (plan.kind === "agent") {
         const planned = slots.get(plan)!;
+        if (planned.kind === "chosen") return Object.freeze({ kind: "agent", ...identity,
+          agentDefinitionId: plan.agentDefinitionId, ...chosenAgent(planned.choice) });
         const resolved = planned.kind === "covered"
           ? { launch: planned.launch, source: source(planned.layer, planned.fallbacks) }
           : finish(plan, { key: plan, ...identity, description: plan.description, role: plan.role, agentDefinitionId: plan.agentDefinitionId }, planned);
@@ -206,6 +221,7 @@ export class CollaboratorLaunchResolver {
       const members = plan.members.map((member): CollaboratorEntryPlanMember => {
         const planned = slots.get(member)!;
         const layout = { address: member.address, agentDefinitionId: member.agentDefinitionId };
+        if (planned.kind === "chosen") return Object.freeze({ ...layout, ...chosenMember(planned.choice) });
         if (planned.kind === "covered" && planned.layer === "agent_default") {
           return Object.freeze({ ...layout, launchConfiguration: planned.launch, followsTeam: false, launchSource: source("agent_default") });
         }
@@ -224,15 +240,15 @@ export class CollaboratorLaunchResolver {
         const ownNotes = resolved.source.fallbacks.filter((fallback) => fallback !== teamFallback);
         return Object.freeze(ownNotes.length ? { ...follower, launchSource: source("inherited", ownNotes) } : follower);
       });
-      const teamLevel = this.teamLevel(plan, team, teamFallback, members, inherited);
+      const whole = chosen.get(plan);
+      const teamLevel = whole ? chosenTeamLevel(whole) : this.teamLevel(plan, team, teamFallback, members, inherited);
       return Object.freeze({
         kind: "agent_team", ...identity,
         teamDefinitionId: plan.teamDefinitionId,
         coordinatorAddress: plan.coordinatorAddress,
         members: Object.freeze(members),
         handoffs: plan.handoffs,
-        defaultLaunchConfiguration: teamLevel.launch,
-        defaultLaunchSource: teamLevel.source,
+        ...teamLevel,
       });
     });
   }
@@ -247,21 +263,21 @@ export class CollaboratorLaunchResolver {
     teamFallback: LaunchConfigurationFallback | null,
     members: readonly CollaboratorEntryPlanMember[],
     inherited: AgentLaunchConfiguration | null,
-  ): Resolved {
-    if (team?.usable === true) return { launch: team.launch, source: source("team_default") };
+  ) {
+    if (team?.usable === true) return { defaultLaunchConfiguration: team.launch, defaultLaunchSource: source("team_default") };
     // A skipped Team default is noted at Team level unless every member without its own default was routed (each
     // routed member's note already names it).
-    const ownLaunch = (member: CollaboratorEntryPlanMember) => ["model_router", "agent_history", "node_fallback"].includes(member.launchSource?.origin ?? "");
+    const ownLaunch = (member: CollaboratorEntryPlanMember) => ["model_router", "agent_history", "node_fallback", "delegator"].includes(member.launchSource?.origin ?? "");
     const routedOnly = members.some(ownLaunch) && !members.some((member) => member.followsTeam);
     const fallbacks = teamFallback && !routedOnly ? [teamFallback] : [];
-    if (inherited) return { launch: inherited, source: source("inherited", fallbacks) };
+    if (inherited) return { defaultLaunchConfiguration: inherited, defaultLaunchSource: source("inherited", fallbacks) };
     // Without a usable Team default every member runs on its own launch; the coordinator's stands in as the Team's
     // recorded default (autobyteus-247 decides Teams).
     const coordinator = members.find((member) => member.address === plan.coordinatorAddress) ?? members[0]!;
     const coordinatorSource = coordinator.launchSource;
     return {
-      launch: coordinator.launchConfiguration,
-      source: coordinatorSource?.origin === "model_router" || coordinatorSource?.origin === "agent_history" || coordinatorSource?.origin === "node_fallback"
+      defaultLaunchConfiguration: coordinator.launchConfiguration,
+      defaultLaunchSource: coordinatorSource?.origin === "model_router" || coordinatorSource?.origin === "agent_history" || coordinatorSource?.origin === "node_fallback"
         ? Object.freeze({ ...coordinatorSource, fallbacks: Object.freeze(fallbacks) })
         : source("agent_default", fallbacks),
     };
@@ -305,16 +321,20 @@ export class CollaboratorLaunchResolver {
     base: CollaboratorLaunchBase,
     inherited: AgentLaunchConfiguration | null,
     routing: DelegationRouting | null,
+    chosen: ReadonlyMap<object, ChosenLaunch>,
   ): Promise<Readonly<{ layers: ReadonlyMap<object, LayerVerdict>; inherited: InheritedLaunchVerdict | null;
     exhausted: ReadonlySet<LaunchConfigurationFallback> }>> {
     const candidates: { key: object; layer: ConfiguredLaunchLayer; value: DefaultLaunchConfig }[] = [];
     const consider = (key: object, layer: ConfiguredLaunchLayer, value: DefaultLaunchConfig | null) => {
-      if (value) candidates.push({ key, layer, value });
+      if (value && !chosen.has(key)) candidates.push({ key, layer, value });
     };
     for (const plan of plans) {
       if (plan.kind === "agent") { consider(plan, "agent_default", plan.agentDefault); continue; }
       consider(plan, "team_default", plan.teamDefault);
       plan.members.forEach((member) => consider(member, "agent_default", member.agentDefault));
+    }
+    if (plans.every(plan => chosen.has(plan))) {
+      return { layers: new Map(), inherited: null, exhausted: new Set() };
     }
     let result;
     try {
@@ -353,7 +373,8 @@ export class CollaboratorLaunchResolver {
  * Steps 1–2 for one agent (supplement §§ 3.1–3.2): its own default; a usable runtime-only own default goes to the router
  * on that runtime while it is active; then (a Team member) the Team's default, likewise; else uncovered.
  */
-const planSlot = (own: LayerVerdict | null, team: LayerVerdict | null, routerActive: boolean): SlotPlan => {
+const planSlot = (own: LayerVerdict | null, team: LayerVerdict | null, routerActive: boolean, choice?: ChosenLaunch): SlotPlan => {
+  if (choice) return { kind: "chosen", choice };
   if (own?.usable === true) return { kind: "covered", layer: "agent_default", launch: own.launch, fallbacks: [] };
   const ownSkipped = skippedOf(own, routerActive);
   const skipped = ownSkipped ? [ownSkipped] : [];

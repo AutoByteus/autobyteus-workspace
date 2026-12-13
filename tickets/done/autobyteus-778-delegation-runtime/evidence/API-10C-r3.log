@@ -1,0 +1,55 @@
+API-10C / 2026-12-12 macOS arm64 Node 22.23.1 / b32b5d5bd2 (revision-specific inputs below)
+Sat Dec 12 17:47:08 CET 2026
+macOS arm64 Node 22.23.1 / cd autobyteus-server-ts; node control3.cjs for each revision below
+17:47  up 11 days, 11 mins, 9 users, load averages: 43.18 36.49 36.59
+node control3.cjs a8d348cd22
+verified inputs 14 package TypeScript 5.9.3
+{
+  "added": [],
+  "higher": [],
+  "lower": []
+}
+node control3.cjs 528da999bf
+verified inputs 14 package TypeScript 5.9.3
+{
+  "added": [],
+  "higher": [],
+  "lower": []
+}
+const path = require('node:path'), {execFileSync} = require('node:child_process');
+const root = process.cwd();
+const git = (...args) => execFileSync('git', args, {encoding:'utf8'}).trimEnd();
+const ts = require(root + '/node_modules/typescript');
+const baseline = JSON.parse(git('show',process.argv[2]+':autobyteus-server-ts/typecheck-baseline.json'));
+const initial = JSON.parse(git('show','a8d348cd22:autobyteus-server-ts/typecheck-baseline.json'));
+const head = process.argv[2];
+const files = git('diff','--name-only','--relative','a8d348cd22..20b453b631','--','tests').split('\n').filter(f=>initial[f]);
+const config = ts.getParsedCommandLineOfConfigFile(path.resolve('tsconfig.tests.json'), {}, {...ts.sys,onUnRecoverableConfigFileDiagnostic:console.error});
+const host = ts.createCompilerHost(config.options);
+const changed = new Set(git('diff','--name-only','--relative','a8d348cd22','--','src','tests').split('\n'));
+const tracked = new Set(git('ls-tree','-r','--name-only',head,'--','src','tests').split('\n'));
+const original = host.fileExists.bind(host), read = host.readFile.bind(host);
+host.fileExists = f => {
+  const relative = path.relative(root,f);
+  return changed.has(relative) ? tracked.has(relative) : original(f);
+};
+host.readFile = f => {
+  const relative = path.relative(root,f);
+  if (!changed.has(relative)) return read(f);
+  return tracked.has(relative) ? git('show',head+':autobyteus-server-ts/'+relative)+'\n' : undefined;
+};
+const p = ts.createProgram(files, config.options, host);
+const counts = {}, scope = {};
+for(const f of files) {
+  const source = p.getSourceFile(f);
+  if (!source || source.text.trimEnd() !== git('show',head+':autobyteus-server-ts/'+f)) throw Error('source mismatch: '+f);
+  const errors = [...p.getSyntacticDiagnostics(source),...p.getSemanticDiagnostics(source)].filter(d=>d.category===ts.DiagnosticCategory.Error);
+  if (baseline[f]) scope[f] = baseline[f];
+  if(errors.length) counts[f] = errors.length;
+}
+import(root+'/../scripts/typecheck-gate/typecheck-gate-rules.mjs').then(({compareWithBaseline})=>{
+  const diff = compareWithBaseline(counts, scope);
+  console.log('verified inputs',files.length, 'package TypeScript', ts.version);
+  console.log(JSON.stringify(diff,null,2));
+  process.exitCode = Object.values(diff).some(a=>a.length) ? 1 : 0;
+});

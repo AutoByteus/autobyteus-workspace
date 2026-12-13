@@ -27,7 +27,7 @@ import { TeamRunExecutionTreeStore } from "../run-history/store/team-run-executi
 import { TeamRunHistoryIndexStore } from "../run-history/store/team-run-history-index-store.js";
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
-import { liveAgentRootOf } from "./live-agent-root-of.js";
+import { liveAgentRootOf, type LaunchChanged } from "./live-agent-root-of.js";
 import type { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 
 /** How long a switch waits for a run still in its turn to become idle before it is recorded as failed. */
@@ -106,7 +106,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
   let unsubscribeSwitching: (() => void) | null = null;
 
   const startSwitching = (wiring: Readonly<{
-    appDataDir: string; memoryDir: string; rootResolver: CollaborationRootResolver;
+    appDataDir: string; memoryDir: string; rootResolver: CollaborationRootResolver; launchChanged: LaunchChanged;
     /** The one claim per failed turn, shared with the user's Continue (autobyteus-83 DEC-016). */
     turnFailures: Pick<TurnFailureClaims, "claimOpen" | "markContinued" | "release">;
     agentDefinitions: Pick<AgentDefinitionService, "getAgentDefinitionById">;
@@ -122,7 +122,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
       roots: getActiveCollaborationRootDirectory(),
       liveRoot: (root) => {
         const resolved = wiring.rootResolver.resolveActive(root);
-        return resolved ? liveAgentRootOf(resolved) : null;
+        return resolved ? liveAgentRootOf(resolved, wiring.launchChanged) : null;
       },
     });
     const listener = new UsageLimitSwitchListener({

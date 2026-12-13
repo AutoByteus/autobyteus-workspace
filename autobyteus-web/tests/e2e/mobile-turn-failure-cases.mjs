@@ -33,7 +33,7 @@
 //                  both orders (two failures): exactly one continue turn each time; the loser receives a refusal and neither card
 //                  keeps its buttons.
 //   MSP-83-6 AC-014  No other model can run now: "Switch model" says "No other model can run now; continue after the reset.",
-//                  its button is disabled and Continue is still offered.
+//                  only Cancel is in the form and Continue is still offered.
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
@@ -243,22 +243,28 @@ export const runTurnFailureCases = async (probe) => {
     const phoneA = driver(await pairedPhone('a'));
     const { page } = phoneA;
 
-    /** The model the open form holds (its trigger's text); when it is not the scripted LM Studio model, the form's menu picks it. */
+    // The node has one alternative. Verify both phone sheets and the preselection before continuing.
     const holdScriptedModel = async (phone, picker) => {
-      const trigger = picker.locator('[data-test="chat-model-trigger"]');
-      await trigger.waitFor({ timeout: 30_000 });
-      const read = async () => (await trigger.innerText()).replace(/\s+/g, ' ').trim();
-      const first = await read();
-      if (first.includes(MODEL_KEY)) return { suggested: true, shown: first };
-      await trigger.click();
-      await phone.page.locator('[data-test="chat-model-menu"]').waitFor({ timeout: 10_000 });
-      await phone.page.locator('[data-test="chat-runtime-autobyteus"]').click();
-      await sleep(400);
-      await phone.page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]', { hasText: MODEL_KEY }).first().click();
-      await sleep(300);
-      const picked = await read();
-      assert(picked.includes(MODEL_KEY), 'the form holds the scripted model', { first, picked });
-      return { suggested: false, first, shown: picked };
+      const row = id => picker.getByTestId('mobile-run-' + id + '-select');
+      const runtime = row('runtime');
+      const modelRow = row('model');
+      await modelRow.getByTestId('mobile-run-model-select-help').filter({ hasText: /^Suggested$/ }).waitFor({ timeout: 30_000 });
+      const shown = await modelRow.getByTestId('mobile-run-model-select-value').innerText();
+      assert(shown.includes(MODEL_KEY), 'the scripted model is preselected', shown);
+      for (const [name, control, label] of [['runtime', runtime, /AutoByteus/i], ['model', modelRow, MODEL_KEY]]) {
+        const id = 'mobile-run-' + name + '-select';
+        await control.getByTestId(id + '-toggle').click();
+        const sheet = phone.page.getByTestId(id + '-sheet');
+        const options = sheet.getByTestId(id + '-option');
+        const selected = options.filter({ hasText: label });
+        await selected.waitFor({ timeout: 30_000 });
+        assert(await options.count() === 1 && await selected.getAttribute('aria-current') === 'true',
+          'only the runnable ' + name + ' is offered, already selected', await options.allInnerTexts());
+        if (name === 'model') await sheet.getByText('Suggested', { exact: true }).waitFor();
+        await selected.click();
+        await sheet.waitFor({ state: 'hidden' });
+      }
+      return { suggested: true, shown };
     };
 
     const standalone = async (name) => {
@@ -371,8 +377,6 @@ export const runTurnFailureCases = async (probe) => {
       await phoneA.cards().last().locator('[data-testid="turn-failure-switch"]').click();
       const picker = phoneA.cards().last().locator('[data-testid="turn-failure-picker"]');
       await picker.locator('[data-testid="turn-failure-picker-submit"]').waitFor({ timeout: 30_000 });
-      await picker.locator('[data-testid="turn-failure-model-row"]').waitFor({ timeout: 30_000 });
-      await waitFor('the suggested model chip', async () => (await picker.locator('[data-testid="turn-failure-suggested-chip"]').count()) > 0, 30_000);
       const held = await holdScriptedModel(phoneA, picker);
       await phoneA.shot('MSP-83-2-picker');
       await picker.locator('[data-testid="turn-failure-picker-submit"]').click();
@@ -475,8 +479,6 @@ export const runTurnFailureCases = async (probe) => {
       const codexBefore = (await codexTurns()).length;
       await card().locator('[data-testid="turn-failure-switch"]').click();
       const picker = card().locator('[data-testid="turn-failure-picker"]');
-      await picker.locator('[data-testid="turn-failure-model-row"]').waitFor({ timeout: 30_000 });
-      await waitFor('the suggested model chip', async () => (await picker.locator('[data-testid="turn-failure-suggested-chip"]').count()) > 0, 30_000);
       const held = await holdScriptedModel(phoneA, picker);
       // The model the form offered stops being offered before the click.
       model.state.down = true;
@@ -522,27 +524,29 @@ export const runTurnFailureCases = async (probe) => {
       // Promise.all(clicks) races Playwright's actionability checks: one accepted Continue can remove the
       // other phone's button before that click lands. Hold the two real outgoing frames until both clicks
       // land, then send them unchanged over the original sockets. Never hold a server response.
-      const holdContinue = (phone, turnId) => phone.page.evaluateHandle((id) => {
+      const holdContinue = (phone, runId, turnId) => phone.page.evaluateHandle(({ run, id }) => {
         const send = WebSocket.prototype.send;
         const pending = [];
         WebSocket.prototype.send = function (data) {
-          if (typeof data === 'string' && data.includes('CONTINUE_TURN')) {
+          if (typeof data === 'string' && data.includes('CONTINUE_TURN') && new URL(this.url).pathname === '/ws/agent/' + run) {
             const frame = JSON.parse(data);
             if (frame.type === 'CONTINUE_TURN' && frame.payload.turn_id === id) {
-              pending.push(() => send.call(this, data));
+              pending.push({ switching: !!frame.payload.switch_to, send: () => send.call(this, data) });
               return;
             }
           }
           return send.call(this, data);
         };
         return {
-          release() {
+          ready() { return pending.length > 0; },
+          check(switching) {
             if (pending.length !== 1) throw new Error(`Expected one Continue from this phone, got ${pending.length}`);
-            pending[0]();
+            if (pending[0].switching !== switching) throw new Error('Unexpected Continue or Switch command');
           },
+          release() { pending[0].send(); },
           restore() { WebSocket.prototype.send = send; },
         };
-      }, turnId);
+      }, { run: runId, id: turnId });
       const outcomes = [];
       for (const order of ['continue-first', 'switch-first']) {
         await setCodex('limit');
@@ -559,15 +563,18 @@ export const runTurnFailureCases = async (probe) => {
         // B's picker is open with the suggested model before the clicks.
         await phoneB.cards().last().locator('[data-testid="turn-failure-switch"]').click();
         const pickerB = phoneB.cards().last().locator('[data-testid="turn-failure-picker"]');
-        await waitFor('B: the suggested model chip', async () => (await pickerB.locator('[data-testid="turn-failure-suggested-chip"]').count()) > 0, 30_000);
         await holdScriptedModel(phoneB, pickerB);
         const clickContinue = () => phoneA.cards().last().locator('[data-testid="turn-failure-continue"]').click();
         const clickSwitch = () => pickerB.locator('[data-testid="turn-failure-picker-submit"]').click();
         const [{ turnId }] = await phoneA.cardFacts();
         const phones = order === 'continue-first' ? [phoneA, phoneB] : [phoneB, phoneA];
-        const gates = await Promise.all(phones.map(phone => holdContinue(phone, turnId)));
+        const gates = await Promise.all(phones.map(phone => holdContinue(phone, runId, turnId)));
         try {
           await Promise.all([clickContinue(), clickSwitch()]);
+          await Promise.all(gates.map(async (gate, i) => {
+            await phones[i].page.waitForFunction(control => control.ready(), gate);
+            await gate.evaluate((control, switching) => control.check(switching), phones[i] === phoneB);
+          }));
           for (const gate of gates) await gate.evaluate(control => control.release());
         } finally {
           for (const gate of gates) {
@@ -614,7 +621,8 @@ export const runTurnFailureCases = async (probe) => {
         const text = (await picker.locator('[data-testid="turn-failure-picker-empty"]').innerText()).trim();
         const facts = (await phoneA.cardFacts()).at(-1);
         assert(text === 'No other model can run now; continue after the reset.', 'the empty picker says so', text);
-        assert(await picker.locator('[data-testid="turn-failure-picker-submit"]').isDisabled(), 'its button is disabled');
+        assert(await picker.getByRole('button').count() === 1 && await picker.getByRole('button', { name: 'Cancel' }).isEnabled(),
+          'only Cancel is in the form');
         assert(facts.continueButton, 'Continue is still offered', facts);
         return { runId, text };
       } finally {

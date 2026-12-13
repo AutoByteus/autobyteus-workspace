@@ -22,7 +22,7 @@ The devkit contains no AutoByteus server code. The standalone check, the standal
 
 ### Versions and compatibility
 
-The four packages always carry the same version. A version records the application contract versions it writes and the oldest AutoByteus that can run its packages. A change of a contract version is a breaking change of the SDK version.
+The four packages always carry the same version. A version records the application contract versions it writes and the minimum AutoByteus installation required by its devkit. A change of a contract version is a breaking change of the SDK version.
 
 | SDK version | Manifest | Frontend SDK | Backend definition | Backend bundle | Minimum AutoByteus |
 | --- | --- | --- | --- | --- | --- |
@@ -32,6 +32,10 @@ The four packages always carry the same version. A version records the applicati
 | 0.1.4 | 5 | 6 | 7 | 1 | 1.5.16-beta.3 |
 | 0.2.0 | 5 | 6 | 7 | 1 | 1.5.16-beta.4 |
 | 0.3.0 | 5 | 6 | 7 | 1 | 1.5.16-beta.6 |
+| 0.4.0 | 5 | 7 | 7 | 1 | 1.5.16-beta.7 |
+| 0.4.1 | 5 | 7 | 7 | 1 | 1.5.16-beta.9 |
+
+**0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -621,8 +625,10 @@ chat.open();
 ```
 
 By default a message reopens the binding, connects and sends; give `send` (and `stop`) when your backend owns that, for
-example to queue work. After every turn the panel settles from the stored conversation, so what it shows matches what
-was stored. `setConversation` switches to another binding, and `addNote` shows a line of your own (not stored). The
+example to queue work. After a turn the panel reads the stored conversation. It also reads once when the live
+connection closes, so a turn that finished before the panel connected still appears, including a failure. The
+panel does not reconnect automatically. If the connection drops during ongoing work, reload to see later changes.
+`setConversation` switches to another binding, and `addNote` shows a line of your own (not stored). The
 panel adds one style element; restyle it with the `--agent-chat-*` custom properties.
 
 ## Delete the runs your application started

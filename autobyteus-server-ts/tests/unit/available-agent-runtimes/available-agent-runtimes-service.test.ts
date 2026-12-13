@@ -481,3 +481,26 @@ describe("AvailableAgentRuntimesService", () => {
     expect(catalog.mock.calls.map(([kind]) => kind)).toEqual([RuntimeKind.AUTOBYTEUS]);
   });
 });
+
+it("reads settings and usage for one runtime only, without expanding the full report", async () => {
+  const calls: string[] = [];
+  const node = service({ catalog: async kind => {
+    calls.push(kind);
+    return MODELS[kind]!.map(m => ({ ...m, config_schema: { properties: {
+      effort: { type: "string", enum: ["low", "high"], default: "low" },
+    } } }));
+  } });
+  expect(await node.readOne("unknown")).toBeNull();
+  const settings = [{ name: "effort", type: "string", values: ["low", "high"], default: "low" }];
+  const reading = await node.readOne("codex_app_server");
+  expect(calls).toEqual(["codex_app_server"]);
+  expect(reading?.report.agentRuntimes).toHaveLength(1);
+  expect(reading?.report.agentRuntimes[0]).toMatchObject({ runtime: "codex_app_server", limits: expect.any(Array),
+    models: expect.arrayContaining([expect.objectContaining({ settings })]) });
+  const api = await node.readOne("autobyteus");
+  expect(calls).toEqual(["codex_app_server", "autobyteus"]);
+  expect(api?.report.agentRuntimes[0]).toMatchObject({ providers: expect.arrayContaining([
+    expect.objectContaining({ models: expect.arrayContaining([expect.objectContaining({ settings })]) }),
+  ]) });
+  expect(JSON.stringify(await node.read())).not.toContain('"settings"');
+});

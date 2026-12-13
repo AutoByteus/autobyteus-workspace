@@ -116,6 +116,7 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
       ["applicationListing", "query { applicationListing(refresh: true) { status } }"],
       ["installListedApplication", "mutation { installListedApplication(listingId: \"acme/other\") { status } }"],
       ["updateListedApplication", `mutation { updateListedApplication(listingId: "${LISTING_ID}") { status } }`],
+      ["reinstallListedApplication", `mutation { reinstallListedApplication(listingId: "${LISTING_ID}") { status } }`],
       ["applicationPackages", "query { applicationPackages { packageId } }"],
       ["applicationPackageDetails", `query { applicationPackageDetails(packageId: "${LISTING_PACKAGE_ID}") { packageId } }`],
       ["importApplicationPackage", "mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }", { input: { sourceKind: "LOCAL_PATH", source: folder } }],

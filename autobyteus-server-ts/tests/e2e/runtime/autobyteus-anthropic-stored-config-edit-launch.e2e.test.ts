@@ -5,7 +5,7 @@
  *
  * Real studio server in process (HTTP GraphQL + agent WebSocket); no provider credits. A synthetic test vault holds a
  * synthetic Anthropic key, and `globalThis.fetch` answers Anthropic `POST /v1/messages` itself: a canned "OK" reply,
- * except for the one scripted `delegate_task` call of AC-013 (b). Every other request goes to the real fetch.
+ * except for the scripted `delegate_task` calls of AC-013 (b) and AC-778. Every other request goes to the real fetch.
  *
  * Cases:
  *   AC-012 (a) stopped agent run and stopped team run whose stored config holds the stale key: a settings save that
@@ -17,6 +17,8 @@
  *   AC-013 (a) an AgentOrg launch whose launch configuration holds the stale key creates a tree without it.
  *   AC-013 (b) a catalog Agent whose definition default launch config holds the stale key is delegated by a running root:
  *              its default is used (not skipped as invalid) and the copy's recorded launch has no stale key.
+ *
+ *   AC-778: a native tool call overrides the default with scripted Codex, with effort checked at turn/start.
  *
  * Run with a clean environment (TESTING.md), from the repository root:
  *   env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" corepack pnpm -C autobyteus-server-ts exec vitest run \
@@ -30,7 +32,8 @@ import os from "node:os";
 import path from "node:path";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
@@ -182,6 +185,9 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
       { "provider.anthropic.api-key": "synthetic-anthropic-key-for-stored-config-edit-e2e" });
     captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: vault.directory });
     await initializeLiveServerVault();
+    vi.stubEnv("CODEX_APP_SERVER_COMMAND", path.resolve(__dirname, "../../fixtures/codex-usage-limit-app-server.mjs"));
+    vi.stubEnv("CODEX_FAKE_LOG", path.join(dataDir, "choice-turns"));
+    vi.stubEnv("CODEX_FAKE_MODEL", "gpt-e2e");
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     mainUrl = started.mainUrl;
@@ -202,6 +208,7 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
     await closeLiveServerVault();
     captureTestVaultSelection({ [TEST_VAULT_SETTING_NAME]: previousTestVaultSetting ?? "" });
     globalThis.fetch = originalFetch;
+    vi.unstubAllEnvs();
     for (const dir of [workspaceRootPath, otherWorkspacePath, dataDir]) if (dir) await rm(dir, { recursive: true, force: true });
   }, 120_000);
 
@@ -348,4 +355,43 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
     ws.close();
     await gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId }).catch(() => undefined);
   }, 240_000);
+  it.each(["codex", "api"])("AC-778 native delegation reports the selected launch (%s)", async target => {
+    const helperName = `Native Choice Assistant ${target}`;
+    await gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
+      { input: { name: helperName, role: "assistant", description: "Test author", instructions: "Reply briefly.",
+        toolNames: [], skillNames: [], defaultLaunchConfig: { runtimeKind: "autobyteus", llmModelIdentifier: OPUS } } });
+    const created = await gql<{ createAgentRun: { success: boolean; message: string; runId: string } }>(
+      "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+      { input: { agentDefinitionId, workspaceRootPath, llmModelIdentifier: OPUS, autoExecuteTools: true, runtimeKind: "autobyteus" } });
+    const runId = created.createAgentRun.runId;
+    expect(created.createAgentRun.success, created.createAgentRun.message).toBe(true);
+    const frames: WsMessage[] = [];
+    const ws = new WebSocket(`ws://${mainUrl.host}/ws/agent/${runId}`);
+    ws.on("message", raw => frames.push(JSON.parse(String(raw))));
+    try {
+      await until(() => frames.some(frame => frame.type === "CONNECTED"), "native delegator ready");
+      const runtime_model = target === "api" ? { runtime: "autobyteus", model: SONNET }
+        : { runtime: "codex_app_server", model: "gpt-e2e", settings: { reasoning_effort: "high" } };
+      scriptedToolCall = { toolNamePart: "delegate_task", input: {
+        recipient_address: `/native_choice_assistant_${target}`, description: "Outline the chapter.", runtime_model,
+      } };
+      sendE2eSendMessageCommand(ws, { content: "Delegate the outline." });
+      await until(() => frames.some(frame => frame.type === "TOOL_EXECUTION_SUCCEEDED"), "native delegation result", 60_000);
+      const event = frames.find(frame => frame.type === "TOOL_EXECUTION_SUCCEEDED")!.payload;
+      console.log("native tool receipt", JSON.stringify(event).slice(0, 1200));
+      expect(event.tool_name).toBe("delegate_task");
+      const receipt = typeof event.result === "string" ? JSON.parse(event.result) : event.result;
+      expect(receipt).toMatchObject({ delegated: true, launches: [{ ...runtime_model, chosen_by: "delegator" }] });
+      if (target === "api") {
+        expect(receipt.launch_notes).toContainEqual(expect.stringContaining("usage not reported"));
+        return;
+      }
+      const first = async () => (await readFile(path.join(dataDir, "choice-turns"), "utf8").catch(() => "")).split("\n")[0];
+      await until(async () => !!(await first()), "first Codex turn", 60_000);
+      expect(JSON.parse((await first())!)).toMatchObject({ model: "gpt-e2e", effort: "high", text: expect.stringContaining("Outline the chapter.") });
+    } finally {
+      ws.close();
+      await gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId });
+    }
+  }, 180_000);
 });

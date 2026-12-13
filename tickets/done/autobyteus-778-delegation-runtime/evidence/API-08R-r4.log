@@ -1,0 +1,52 @@
+API-08R Sat Dec 12 21:39:01 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root cbddc6aef7 (product 0c4216d01b) / 1-min load 43.33
+bash -ec cd\ autobyteus-web\;\ node\ --import\ \"\$1/observe.mjs\"\ tests/e2e/mobile-shell-probe.mjs\ --cases=MSP-28\,MSP-83-5\ --output-dir=\"\$1/phoneR\" _ /tmp/api778.WwySga
+exit 0
+[mobile-shell] MSP-28 …
+TRACE28 1797108011173 send
+TRACE28 1797108011222 GET draft png 200
+TRACE28 1797108011224 POST file finalize 200
+TRACE28 1797108011227 GET file png 200
+TRACE28 1797108011577 GET file png 200
+TRACE28 1797108011777 GET file png 200
+TRACE28 1797108012027 GET file pdf 200
+TRACE28 1797108012232 GET file png 200
+TRACE28 1797108012342 GET file txt 200
+TRACE28 1797108012544 GET file png 200
+TRACE28 1797108012978 GET file png 200
+[mobile-shell] MSP-28 Pass
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+mobile-shell probe: Pass
+{
+  "result": "Pass",
+  "summary": {
+    "cases": {
+      "MSP-28": "Pass",
+      "MSP-83-5": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "orders": [
+    {
+      "order": "continue-first",
+      "continued": 1,
+      "a": null,
+      "b": "Already continued."
+    },
+    {
+      "order": "switch-first",
+      "continued": 1,
+      "a": null,
+      "b": null
+    }
+  ],
+  "sent": {
+    "blob": true,
+    "width": 4
+  }
+}

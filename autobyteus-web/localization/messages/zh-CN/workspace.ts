@@ -361,7 +361,7 @@ const messages = {
   "workspace.components.workspace.tools.ComputersPanel.checking": "正在检查此运行的电脑…",
   "workspace.components.workspace.tools.ComputersPanel.no_computers": "此运行没有电脑。",
   "workspace.components.workspace.tools.ComputersPanel.cannot_list_computers": "无法获取此运行的电脑。",
-  "workspace.components.workspace.tools.ComputersPanel.starting": "正在启动…",
+  "workspace.components.conversation.DelegatedLaunchList.team": "团队启动配置 · {count} 人",
   "workspace.components.conversation.ToolCallIndicator.open_computer": "打开电脑",
   "workspace.components.workspace.tools.ComputersPanel.cannot_reach_node": "无法连接到该节点。",
   "workspace.components.workspace.tools.ComputersPanel.retry": "重试",

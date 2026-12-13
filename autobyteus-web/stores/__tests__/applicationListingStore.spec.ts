@@ -16,7 +16,7 @@ import { APPLICATION_LISTING_POLL_INTERVAL_MS, useApplicationListingStore } from
 
 const item = (overrides: Partial<ApplicationListingItem> = {}): ApplicationListingItem => ({
   listingId: 'acme/todo', name: 'Todo', description: 'Tasks.', publisher: 'Acme', version: '1.1.0', icon: null, translations: null,
-  needsNewerAutoByteus: false, installedPackageId: null, installedVersion: null, updateAvailable: false, busy: false, ...overrides,
+  minimumAutoByteus: null, madeForOlderAutoByteus: false, needsNewerAutoByteus: false, installedPackageId: null, installedVersion: null, updateAvailable: false, busy: false, ...overrides,
 })
 const listing = (items: ApplicationListingItem[], status: ApplicationListing['status'] = 'VERIFIED'): ApplicationListing => ({ status, items })
 const refused = { graphQLErrors: [{ extensions: { code: 'NODE_ROUTE_NOT_PERMITTED' } }], message: 'refused' }
@@ -73,6 +73,27 @@ describe('applicationListingStore (the Applications page, the signed listing)', 
     expect(store.items[0].installedVersion).toBe('1.1.0')
     expect(mutateMock).toHaveBeenCalledWith(expect.objectContaining({ variables: { listingId: 'acme/todo' } }))
     expect(packagesStore.refreshDependentCatalogs).toHaveBeenCalledOnce()
+  })
+
+  it('Reinstall is serialized, updates the listing and never calls Remove', async () => {
+    const store = useApplicationListingStore()
+    const result = listing([item({ installedPackageId: 'p', installedVersion: '1.1.0' })])
+    mutateMock.mockResolvedValueOnce({ data: { reinstallListedApplication: result } })
+    const pending = store.reinstall('acme/todo')
+    expect(store.pending['acme/todo']).toBe('reinstall')
+    await store.reinstall('acme/todo')
+    await pending
+    expect(mutateMock).toHaveBeenCalledOnce()
+    expect(mutateMock.mock.calls[0][0].mutation.definitions[0].name.value).toBe('ReinstallListedApplication')
+    expect(store.pending).toEqual({})
+    expect(store.listing).toEqual(result)
+    expect(packagesStore.removeApplicationPackage).not.toHaveBeenCalled()
+    expect(packagesStore.refreshDependentCatalogs).toHaveBeenCalledOnce()
+    mutateMock.mockRejectedValueOnce(new Error('Use Update.'))
+    queryMock.mockResolvedValueOnce({ data: { applicationListing: result } })
+    await store.reinstall('acme/todo')
+    expect(store.failures['acme/todo']).toBe('Use Update.')
+    expect(store.pending).toEqual({})
   })
 
   it('a second action on a card that is pending is not sent', async () => {

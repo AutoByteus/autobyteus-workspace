@@ -1,0 +1,27 @@
+# SKL-11 | 2026-12-12 18:03–18:06 CET | macOS arm64 Node 22 | 6f0944bacb d2bf61e | Update; VM state and failed diagnostic journal query through owned limactl
+18:05:12: ps -o pid,ppid,etime,comm, owned processes:
+75710 70527       02:00 /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-940bb0/extensions/computer-engine/data/lima/bin/limactl
+75713 75710       02:00 /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-940bb0/extensions/computer-engine/data/lima/bin/limactl
+limactl list c --json (selected):
+{'name': 'c', 'status': 'Running', 'sshLocalPort': 53914, 'dir': '/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-940bb0/vm/c8ce75/c'}
+limactl shell --workdir / c sudo journalctl -b --no-pager -u docker -n 40 (exit 255):
+ssh: connect to host 127.0.0.1 port 53914: Connection refused
+18:05:21: lsof -nP -a -p 75713 -iTCP -sTCP:LISTEN:
+COMMAND   PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+limactl 75713 normy    8u  IPv4 0xe4dd97e305202912      0t0  TCP 127.0.0.1:53915 (LISTEN)
+# SKL-11 at Sat Dec 12 18:05:53 CET 2026, installation in progress; server 6f0944bacb package d2bf61e on clean test VM
+limactl version 2.3.1
+Docker version 29.10.2, build 57d3ebd
+/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-940bb0/vm/c8ce75/c/disk inode=906869477 created=1797094361
+engine.json at 18:05:53 and after return to service 18:06:28 identical (cmp):
+{
+  "pins": {
+    "lima": "b7af444bd8f91d3c307477e562f2cf3bd7595d62b9429185e4fa841563578cfc",
+    "cli": "c4fc3a3afe720b76a23d499a8f43d5b9774a09f7b85f1af75d9005b32a7b2cf4",
+    "engine": "a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e"
+  },
+  "image": {
+    "file": "ubuntu-26.04-server-cloudimg-arm64-20261129.img",
+    "sha256": "acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89"
+  }
+}

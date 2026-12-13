@@ -1,0 +1,8 @@
+Sat Dec 12 17:26:07 CET 2026
+20b453b631
+pnpm -C autobyteus-web test:nuxt components/conversation/__tests__/ToolCallIndicator.spec.ts --run --maxWorkers=1 -t 'AGY delegation receipt'
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts (22 tests | 21 skipped) 18ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 21 skipped (22)
+   Start at  17:26:11
+   Duration  9.64s (transform 5.18s, setup 8.83s, collect 138ms, tests 18ms, environment 284ms, prepare 163ms)

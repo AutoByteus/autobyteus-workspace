@@ -1,0 +1,20 @@
+# AE-03-prep Sat Dec 12 18:07:02 CET 2026 6f0944bacb d2bf61e macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web exec nuxt prepare
+18:07  up 11 days, 31 mins, 9 users, load averages: 21.18 26.17 31.45
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+exit 0

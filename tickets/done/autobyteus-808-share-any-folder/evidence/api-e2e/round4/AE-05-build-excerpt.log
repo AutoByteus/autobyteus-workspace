@@ -1,0 +1,5 @@
+# AE-05-build Sat Dec 12 22:37:13 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/msp-home TMPDIR=/private/tmp/ab808t pnpm -C autobyteus-web build:mobile-web
+22:37  up 11 days,  5:01, 9 users, load averages: 56.62 57.75 55.52
+The /mobile build holds no demo code.
+Mobile web assets written to /private/tmp/ab808w/autobyteus-web/dist-mobile/public
+exit 0

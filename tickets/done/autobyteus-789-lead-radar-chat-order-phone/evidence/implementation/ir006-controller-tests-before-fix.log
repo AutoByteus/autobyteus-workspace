@@ -1,0 +1,15 @@
+# IR-006 reproduction: the new controller tests against the unfixed panel (HEAD 067fe5d0e3), load: 19.89 18.04 27.19
+build exit 0
+not ok 1 - a custom send whose attach is refused (ESTABLISHMENT_FAILED) settles from the stored turn failure
+    Working is off
+  name: 'AssertionError'
+  expected: false
+  actual: true
+not ok 2 - a connection that closes after READY with TRANSPORT_FAILED settles from the stored page
+    Working is off
+  name: 'AssertionError'
+  expected: false
+  actual: true
+ok 3 - the default send: a refused attach is still the send's error, with the message back in the box
+# pass 1
+# fail 2

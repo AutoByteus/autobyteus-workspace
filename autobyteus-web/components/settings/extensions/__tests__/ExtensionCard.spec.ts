@@ -11,7 +11,7 @@ const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
   id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], provides: null, networkKind: null,
   translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。' } }, state: 'notInstalled', catalogVersion: '1.0.0',
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null, starting: false,
-  update: null, failureMessage: null, ...overrides,
+  update: null, failureMessage: null, updateFailure: null, ...overrides,
 })
 const installed = (overrides: Partial<ExtensionItem> = {}) => item({ state: 'installed', installedVersion: '1.0.0', enabled: true, ready: true, message: 'Ready.', update: 'none', ...overrides })
 const render = (value: ExtensionItem, options: { canInstall?: boolean; platform?: string } = {}) => mount(ExtensionCard, {

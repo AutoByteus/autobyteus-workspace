@@ -1,0 +1,10 @@
+API-03S Sun Dec 13 10:24:15 CET 2026 | worktree root 54cf2b8263 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:24  up  3:12, 8 users, load averages: 26.77 32.36 35.31
+clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-820-settings-after-switch/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose --maxWorkers=4 tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  24.49s (transform 107ms, setup 116ms, import 87ms, tests 23.86s, environment 0ms)
+exit 0
+ ✓ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts > switching back to Antigravity: Org member, delegated copy and Team member > SB-01: an Org member Antigravity -> native -> Antigravity: restart before the third era, a start that fails after the capsule was made, then the retry 9253ms
+ ✓ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts > switching back to Antigravity: Org member, delegated copy and Team member > SB-02: a delegated copy Antigravity -> native -> Antigravity 5817ms
+ ✓ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts > switching back to Antigravity: Org member, delegated copy and Team member > SB-03: a Team member Antigravity -> native -> Antigravity with a restart between the save and the message of the third era 5227ms

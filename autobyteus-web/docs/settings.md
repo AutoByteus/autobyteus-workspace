@@ -531,8 +531,31 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   extension agents' computers run in, a small virtual machine on this computer with Docker inside (server side:
   [computers.md](../../autobyteus-server-ts/docs/modules/computers.md#the-computer-engine)). Its card states what
   Install downloads and the disk it may use before Install, shows the download's progress, and then reads "Stopped:
-  starts when an agent creates a computer" while no computer exists. Off, Update and Remove remove the computers it
-  runs. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
+  starts when a computer starts" while the engine is stopped, even if kept computers exist. Above its page are two panels
+  (autobyteus-808, `components/settings/sharedFolders/`): **Shared folders** (`SharedFoldersPanel.vue`,
+  `stores/sharedFoldersStore.ts`: AutoByteus-Shared plus up to 10 added folders) and **Computers**
+  (`ComputersManager.vue`, `stores/managedComputersStore.ts`: the kept computers with
+  New computer, Open, Start, Stop, Edit and Delete, and the agents' temporary computers with Close; a computer With
+  AutoByteus also offers Open its AutoByteus, which adds its node to this app's nodes with an access code and opens
+  its window, `composables/useControlledComputerNodes.ts`; Delete, and the engine's Remove once it succeeded, remove
+  that node from Controlled nodes through the list's own removal, with this app's credential). In another node's
+  window, the panels explain that computers are managed in that node's own app.
+
+  In **Shared folders**, choose **Open** to put files in AutoByteus-Shared, or **Add folder** to pick an existing
+  folder. A computer gets only the folders requested for it. The default access is **Read**. Choose **Read, write**
+  to allow changes and deletions. The panel explains why a folder such as `~/.ssh` is refused. The
+  [sharing rules](../../autobyteus-server-ts/docs/modules/computers.md#shared-folders) describe where writing is allowed.
+  A new subfolder in AutoByteus-Shared can be used immediately. If a change shows **Waiting for the Computer
+  Engine to restart**, choose **Later** to apply it when the last computer stops, or **Restart now** to review
+  which computers will close or stop and confirm. Use the row menu for **Copy path** or, for an added folder,
+  **Remove from list**. Removal keeps the folder and its files. Running computers keep access until they stop.
+
+  Off, Update and Remove stop the kept computers and remove the
+  temporary ones; Update asks first and names what stops; a failed Update (the item's `updateFailure`) shows the
+  retry steps under the card's message line (`EngineUpdateSteps.vue`, in the card's `notice` slot: nothing was deleted,
+  the computers and their files are kept; Update again; if it fails again, restart this computer and Update again; if
+  it still fails, copy the line above when asking for help. They name only the version tried: after a replacement the
+  installed version reads "Not set up" until an Update succeeds, SR-025); Remove names the kept computers it forgets. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
   container it is "Not available on this node": "This node runs in Docker; Computer Engine works for AutoByteus
   running directly on a computer." (the container reason takes the extension's name, so it serves Your VPN too).
   An agent's `create_computer` refused with `COMPUTER_ENGINE_UNAVAILABLE` points the user here.
@@ -869,6 +892,9 @@ shows what its Model Router chose (server side:
   or on but not usable, with the reason (no launch set, runtime missing or
   signed out, model unknown or blocked) and a link to Configuration. **Talk to the
   router** (`openModelRouterAgent`) opens the router's run in the chat.
+  A [runtime choice](../../autobyteus-server-ts/docs/modules/agent_tools.md#choosing-the-launch-of-a-delegated-run)
+  in `delegate_task` bypasses the router for that entire launch, even when only
+  one member was named. It adds no routing decision and does not change the switch.
 - **Tabs** (`?tab=`): **Configuration** (`setup`), **Decisions** (`decisions`),
   **Overview** (`overview`) and **Runtimes** (`runtimes`, the "Agent runtimes
   now" section).
@@ -1038,6 +1064,18 @@ context (a New chat whose first send failed) has no saved settings and hides ⚙
 A cached history response may relock an in-flight view when activity appears,
 but it cannot unlock a run or replace the Settings-owned network read.
 
+**When the model switches during a run.** On desktop and phone, open Settings
+follows the current launch without a reload. `useFollowRunLaunchChanges` watches
+the held run's tree revision and rereads the saved configuration. Delegated
+agents and Team copies follow the new rows when their tree publishes them.
+Each agent's runtime, model and settings are compared with its original values.
+Unedited rows follow the switch immediately, even while another row has edits.
+
+If a switch changes a row you are editing, your draft stays visible. A note
+shows the new model and runtime, naming the member where applicable. Save waits
+until the conflict is resolved. **Refresh** replaces the affected drafts with
+the current values and keeps unrelated edits. A running copy stays locked.
+
 The saved-run view uses the start surfaces' visual language:
 
 - **Header:** icon, run name and a Running/Stopped badge. While the run is
@@ -1065,7 +1103,8 @@ The saved-run view uses the start surfaces' visual language:
   - A standalone run: its own card. With open copies, one line says "Select a copy
     on the left to change its settings."
   - A delegated copy: its own card, with its Delegated copy badge, its source and
-    notes. Its header's stop icon stops that copy. A copy another node runs is
+    notes. For an explicit launch choice, “Chosen by” names the delegating agent.
+    Its header's stop icon stops that copy. A copy another node runs is
     read-only, with that node's chip.
   - A member of a Team copy: its own card, a line naming its Team, and a **Team
     settings** switch: the copy's Team card, then its Members.
@@ -1119,7 +1158,10 @@ The saved-run view uses the start surfaces' visual language:
       also shows the router's reason and **View decision**, which opens
       Settings -> Model Routing on Decisions with that decision in focus
       (`?section=model-routing&tab=decisions&decisionRun=<delegator run>&decisionCopy=<copy>&decisionAgent=<agent>`).
-      A user's model choice hides both (it is no longer the router's launch).
+      This link applies to a delegation decision. An automatic switch chosen by
+      the router shows its reason and **Model Router · runtime switch**, without
+      a decision link. A manual switch records `settings` and shows neither the
+      previous source nor a new source line.
   - **Copies another node runs** (the tree's `peer_agent` / `peer_team` rows):
     read-only rows with that node's chip, built from the row's `launch`, the node's
     answer (runtime, model, source and the router's reason). A copy

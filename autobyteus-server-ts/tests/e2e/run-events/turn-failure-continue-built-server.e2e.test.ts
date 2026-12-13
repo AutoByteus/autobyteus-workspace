@@ -278,7 +278,7 @@ const orgSurface = (orgRunId: string): Surface => ({
 const failedFrames = (conn: Connection) => conn.frames.filter((frame) => frame.type === "TURN_FAILED").map((frame) => frame.payload);
 /** The answers to this client's Continues, in order. */
 const answers = (conn: Connection) => conn.frames.filter((frame) => frame.type === "CONTINUE_TURN_RESULT").map((frame) => frame.payload);
-type SwitchTo = { runtime_kind: string; llm_model_identifier: string } | null;
+type SwitchTo = { runtime_kind: string; llm_model_identifier: string; llm_config?: Json | null } | null;
 /** One Continue as a client sends it: sent now, and its answer awaited (the call returns at once with the promise of the answer). */
 const ask = (surface: Surface, conn: Connection, agentRunId: string, turnId: string, switchTo: SwitchTo, ms = 90_000): Promise<Json> => {
   const before = answers(conn).length;
@@ -928,6 +928,33 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     return { definitionId, runId, surface, watcher };
   };
   const occurrences = (text: string, part: string) => text.split(part).length - 1;
+
+  it("TFC-820 rejects an invalid switch setting before commit, then applies the corrected effort on the first turn", async () => {
+    const { surface, watcher, runId } = await nativeRun("TFC-820");
+    await node.setCodex("ok");
+    model.failProvider = { status: 500, body: JSON.stringify({ error: { message: "Model unavailable" } }) };
+    surface.send(watcher, runId, "CASE:TFC-820 Review this draft.");
+    const failure = await until(() => failedFrames(watcher)[0], "native turn failed", 90_000)
+      .finally(() => { model.failProvider = null; });
+    const before = await node.metadata(runId);
+    const choose = (reasoning_effort: string) => ask(surface, watcher, runId, failure.turn_id, {
+      runtime_kind: CODEX, llm_model_identifier: CODEX_MODEL, llm_config: { reasoning_effort },
+    });
+    const refused = await choose("impossible");
+    expect(refused.outcome, JSON.stringify(refused)).toBe("switch_refused");
+    expect(refused.reason).toBe(`${CODEX_MODEL} can't run now: Value is not one of the supported options.`);
+    const unchanged = await node.metadata(runId);
+    expect(unchanged).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: before.llmModelIdentifier });
+    expect(unchanged.llmConfig).toEqual(before.llmConfig);
+    expect((await jsonLines(node.codexLog)).slice(codexBase)).toEqual([]);
+    const accepted = await choose("high");
+    expect(accepted.outcome, JSON.stringify(accepted)).toBe("accepted");
+    const turn = await until(async () => (await continueTurnsOnCodexList())[0], "Codex turn/start");
+    expect(turn).toMatchObject({ model: CODEX_MODEL, effort: "high" });
+    const stored = await node.metadata(runId);
+    expect(stored).toMatchObject({ runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL, llmConfig: { reasoning_effort: "high" } });
+    console.log("TFC-820", JSON.stringify({ refused: refused.reason, effort: turn.effort, stored: stored.llmConfig }));
+  }, 240_000);
 
   it("TFC-09 a native AutoByteus run: the provider fails (HTTP 500) on the first call, and after a tool call; one card each, also after a reload and a restart; Continue's request holds the failed input once, the earlier tool call and its result, and the continue sentence (AC-006, AC-007, AC-011)", async () => {
     await fs.writeFile(path.join(node.workspace, "notes.txt"), "TFC09-SENTINEL-CONTENT\n");

@@ -1,3 +1,4 @@
+import { RuntimeChoiceCheck } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice-check.js";
 import { describe, expect, it, vi } from "vitest";
 import { CollaboratorLaunchResolver } from "../../../../src/agent-collaboration/collaborators/collaborator-launch-resolver.js";
 import { LaunchUsabilityCheck } from "../../../../src/launch-preferences/launch-usability-check.js";
@@ -7,7 +8,7 @@ import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-rou
 const WORK = { text: "Do it", task: { taskId: "task-1", taskKey: null, projectId: null, title: "Do it" } };
 const plansOnly = (resolver: CollaboratorLaunchResolver) => ({
   resolve: async (plans: readonly CollaboratorDefinitionPlan[], base: Parameters<CollaboratorLaunchResolver["resolve"]>[1]) =>
-    (await resolver.resolve(plans, base, WORK)).plans,
+    (await resolver.resolve(plans, base, WORK, null)).plans,
 });
 import type { CollaboratorDefinitionPlan } from "../../../../src/agent-collaboration/collaborators/collaborator-entry-builder.js";
 import type { DefaultLaunchConfig } from "../../../../src/launch-preferences/default-launch-config.js";
@@ -67,7 +68,9 @@ const setup = (options: {
           : { kind };
     }));
   const validator = { validate: vi.fn(), validateMany } as unknown as RunModelSelectionValidator;
-  return { availability, validateMany, resolver: plansOnly(new CollaboratorLaunchResolver({ usability: new LaunchUsabilityCheck({ availability, validator }), router: NO_MODEL_ROUTING })) };
+  const usability = new LaunchUsabilityCheck({ availability, validator });
+  const choiceCheck = new RuntimeChoiceCheck({ usability, reader: { read: async () => null } });
+  return { availability, validateMany, resolver: plansOnly(new CollaboratorLaunchResolver({ usability, choiceCheck, router: NO_MODEL_ROUTING })) };
 };
 
 describe("CollaboratorLaunchResolver", () => {
@@ -147,7 +150,9 @@ describe("CollaboratorLaunchResolver", () => {
           catalogDiagnostic: { code: "GROK_MODEL_DISCOVERY_TIMEOUT", message: "Grok Build model discovery timed out; check the CLI and retry." } }
         : { kind: "valid" as const, selection: { llmModelIdentifier: selection.llmModelIdentifier, llmConfig: selection.llmConfig } }));
     const validator = { validate: vi.fn(), validateMany } as unknown as RunModelSelectionValidator;
-    const resolver = plansOnly(new CollaboratorLaunchResolver({ usability: new LaunchUsabilityCheck({ availability, validator }), router: NO_MODEL_ROUTING }));
+    const usability = new LaunchUsabilityCheck({ availability, validator });
+    const choiceCheck = new RuntimeChoiceCheck({ usability, reader: { read: async () => null } });
+    const resolver = plansOnly(new CollaboratorLaunchResolver({ usability, choiceCheck, router: NO_MODEL_ROUTING }));
     const [plan] = await resolver.resolve([teamPlan({
       reviewer: { runtimeKind: RuntimeKind.GROK_BUILD, llmModelIdentifier: "grok-4", llmConfig: null },
     })], inheritedBase);

@@ -51,6 +51,8 @@ const runSettingsMessages = {
   'runSettings.status.stopped': '已停止',
   'runSettings.status.error': '错误',
   'runSettings.existing.readOnlyNote': '此运行的设置无法更改。',
+  'runSettings.existing.runSwitched': '此运行现在使用 {{model}}（{{runtime}}）。',
+  'runSettings.existing.memberSwitched': '{{name}} 现在使用 {{model}}（{{runtime}}）。',
   'runSettings.existing.refreshNote': '需要刷新已保存的设置后才能更改。',
   'runSettings.existing.runtimeChangeHint': '更换智能体运行时的智能体会保留其运行及对话。该智能体下次收到消息时，新的智能体运行时将接手。',
   'runSettings.existing.savedRefreshFailed': '设置已保存，但未能刷新。请先刷新再继续修改。',
@@ -75,6 +77,7 @@ const runSettingsMessages = {
   'runSettings.orgLaunch.failed': '无法启动此智能体组织，请重试。',
   'runSettings.orgLaunch.back': '返回智能体组织',
   'runSettings.orgLaunch.preparing': '正在复制该运行的设置…',
+  'runSettings.delegated.source.delegator': '由 {chooser} 选择',
   'runSettings.delegated.source.model_router': '模型路由器',
   'runSettings.delegated.viewDecision': '查看决策',
 } satisfies TranslationCatalog;

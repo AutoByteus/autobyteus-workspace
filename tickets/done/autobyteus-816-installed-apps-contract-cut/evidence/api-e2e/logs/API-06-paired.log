@@ -1,0 +1,17 @@
+# API-06 paired Sun Dec 13 09:51:22 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:51  up  2:40, 8 users, load averages: 29.58 31.23 26.79
+79.0 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+71.5 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+38.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+11.5 /bin/bash
+(node:60728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.2.0 0.2.2
+Start ticket paired
+Owner row Lead Radar LISTING 1.1.0 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Owner row Proofline LISTING 0.2.2 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Refused {"name":"Lead Radar","subtitle":null,"action":"","message":["Made for an older AutoByteus.","Only the node's owner can fix it."],"detailPresent":false}
+Refused {"name":"Proofline","subtitle":null,"action":"","message":["Made for an older AutoByteus.","Only the node's owner can fix it."],"detailPresent":false}
+rc=0
+Sun Dec 13 09:51:43 CET 2026
+ 9:51  up  2:40, 8 users, load averages: 27.92 30.69 26.69

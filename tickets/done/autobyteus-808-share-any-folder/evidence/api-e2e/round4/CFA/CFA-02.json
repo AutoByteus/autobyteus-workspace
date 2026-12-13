@@ -1,0 +1,49 @@
+{
+  "header": "# CFA Sat Dec 12 22:42:29 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/cfa-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/cfa-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/cfa-merged.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions",
+  "screen": {
+    "width": 1920,
+    "height": 1080
+  },
+  "afterView": [
+    "chrome://newtab/",
+    "chrome://omnibox-popup.top-chrome/",
+    "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+  ],
+  "afterControl": [
+    "chrome://omnibox-popup.top-chrome/",
+    "about:blank#cfa02control",
+    "chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+  ],
+  "lastUsedAt": {
+    "start": "2026-12-12T21:47:19.268Z",
+    "afterView": "2026-12-12T21:47:19.268Z",
+    "afterControl": "2026-12-12T21:48:28.286Z"
+  },
+  "otherApp": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "unknown": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "wrongToken": {
+    "list": 404,
+    "stream": {
+      "opened": false,
+      "status": 404,
+      "closeCode": null,
+      "reason": "HTTP 404"
+    }
+  },
+  "badMode": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4400,
+    "reason": "COMPUTER_DESKTOP_INVALID_REQUEST"
+  }
+}

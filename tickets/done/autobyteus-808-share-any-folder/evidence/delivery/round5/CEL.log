@@ -1,0 +1,120 @@
+DR-005 de94fdfc50 + eeb89b5; macOS arm64 v22.23.1
+Sun Dec 13 02:24:28 UTC 2026
+ 3:24  up 11 days,  9:48, 9 users, load averages: 74.65 47.61 25.59
+in /private/tmp/ab808w: env -i PATH=... USER=normy LOGNAME=normy HOME=/private/tmp/ab808t/home-CEL TMPDIR=/private/tmp/ab808t/tmp COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false NUXT_TELEMETRY_DISABLED=1 NO_COLOR=1 env RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/CEL pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-live.e2e.test.ts --no-watch --reporter=verbose --bail=1 -t CEL-\(02\|03\|08\)\ \\\(
+
+ RUN  v4.1.12 /private/tmp/ab808w/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:28702) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine's refusals on a node without one (autobyteus-770 CEL-01) > CEL-01 (AC-006, AC-005 Off, AC-008; C-3): each state refuses with its code and text; the host's Docker is never called
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-09 (UC-001, DS-001): quit, then crash, during Install's machine creation leaves nothing; the next start clears it
+ ✓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-02 (AC-001 on a test node, QR-005, SR-007): Install brings the engine: progress, On, Ready, its machine in the short folder 146110ms
+ ✓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer in the machine, its folders, its screen 135959ms
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-04 (AC-004, QR-004, QR-002): the last computer destroyed stops the machine; the next starts it within 30 s
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-05 (AC-004 node stop, DS-006): the node stops with a computer: no machine left; the next start and create clear it
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-06 (AC-007 Off): Off removes the computers and stops the machine; create is refused; On, create works
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-07 (AC-007 Update; CRR-002 F-4): Update with the same pins removes the computers, stops and keeps the machine
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-12 (AC-007 Update; SR-009 AR-010): Update right after the last computer went joins the machine's stop: no EXTENSION_STOP_FAILED
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-13 (AC-007 Update; SR-008 FO-2, C-15): Update while the machine boots for a computer cancels the start; the new version installs and starts at the next create
+ ✓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-08 (AC-007 Remove, SR-007): Remove with a computer leaves no computer, no machine and no extension file 3596ms
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-11 (AC-007 Off; DS-004 step 3, SR-008 FO-1): Off while a computer starts (its image downloading) removes it at once: no record left, none `removing`
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-10 (AC-007 Remove; SR-008 FO-2, C-15): Remove while the machine boots for a computer answers within seconds and leaves no process, folder or computer
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 10 skipped (13)
+   Start at  03:24:29
+   Duration  303.84s (transform 124ms, setup 109ms, import 73ms, tests 303.24s, environment 0ms)
+
+exit=0

@@ -26,11 +26,14 @@ export type ModelOption = {
   valueLabel: string
   choices: ModelOptionChoice[]
   icon: string
+  activeIcon: string
 }
 
-/** Known settings get a meaningful icon; the "on" state uses the `-solid` variant. */
-const ICONS: Record<string, string> = { service_tier: 'heroicons:bolt' }
-const DEFAULT_ICON = 'heroicons:adjustments-horizontal'
+/** Both names must be literals so the offline icon bundle includes the selected state. */
+const ICONS: Record<string, Pick<ModelOption, 'icon' | 'activeIcon'>> = {
+  service_tier: { icon: 'heroicons:bolt', activeIcon: 'heroicons:bolt-solid' },
+}
+const DEFAULT_ICONS = { icon: 'heroicons:adjustments-horizontal', activeIcon: 'heroicons:adjustments-horizontal-solid' }
 
 const labelOf = (value: unknown, labels: ModelOptionLabels): string => {
   if (value === true) return labels.on
@@ -70,7 +73,7 @@ export const buildModelOptions = (
       { id: 'default', label: labels.default, value: undefined, checked: !isSet },
       ...values.map((value) => ({ id: String(value), label: labelOf(value, labels), value, checked: isSet && Object.is(current, value) })),
     ],
-    icon: ICONS[key] ?? DEFAULT_ICON,
+    ...(ICONS[key] ?? DEFAULT_ICONS),
   }
 })
 

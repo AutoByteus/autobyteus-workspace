@@ -1,0 +1,41 @@
+{
+  "header": "# CFA Sat Dec 12 22:42:29 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/cfa-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/cfa-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/cfa-merged.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions",
+  "idleMinutes": 3,
+  "removedAfterS": 239,
+  "events": [
+    {
+      "eventId": "70f2eb64-c3ab-4387-95a1-65c7623dd40f",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d612d566136754f432532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "6e6f0421-ead0-42f0-932a-9a51c0dacc47",
+      "producer": {
+        "agentRunId": "computer_agent_4f5fb4a729c04018b3ebcb2c4e07f9b0",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_b1df8c5be2",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-12T21:50:08.266Z",
+      "deliveredAt": "2026-12-12T21:50:08.276Z"
+    },
+    {
+      "eventId": "513d38b9-4ccf-46e3-bc77-372c3fb59bfd",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d612d566136754f432532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "6e6f0421-ead0-42f0-932a-9a51c0dacc47",
+      "producer": {
+        "agentRunId": "computer_agent_4f5fb4a729c04018b3ebcb2c4e07f9b0",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_b1df8c5be2",
+        "kind": "plain",
+        "reason": "idle"
+      },
+      "publishedAt": "2026-12-12T21:54:06.617Z",
+      "deliveredAt": "2026-12-12T21:54:06.635Z"
+    }
+  ],
+  "containerGone": true
+}

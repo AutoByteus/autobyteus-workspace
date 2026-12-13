@@ -23,7 +23,7 @@
       </template>
       <template v-if="groups.length">
         <section v-for="group in groups" :key="group.label">
-          <p v-if="groups.length > 1" class="sticky top-0 bg-white px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{{ group.label }}</p>
+          <p v-if="groups.length > 1 || showGroupLabels" class="sticky top-0 bg-white px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{{ group.label }}</p>
           <button
             v-for="item in group.items"
             :key="item.id"
@@ -67,6 +67,7 @@ const props = withDefaults(defineProps<{
   selectedLabel?: string;
   /** The setting's help text, under the row. */
   help?: string;
+  showGroupLabels?: boolean;
   /** A note at the top of the sheet (a model setting's description). */
   sheetNote?: string;
   /** The node's reason when Save refused this setting. */

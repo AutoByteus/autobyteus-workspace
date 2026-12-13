@@ -52,6 +52,8 @@ const runSettingsMessages = {
   'runSettings.status.stopped': 'Stopped',
   'runSettings.status.error': 'Error',
   'runSettings.existing.readOnlyNote': "This run's settings can't be changed.",
+  'runSettings.existing.runSwitched': 'This run now uses {{model}} ({{runtime}}).',
+  'runSettings.existing.memberSwitched': '{{name}} now uses {{model}} ({{runtime}}).',
   'runSettings.existing.refreshNote': 'Saved settings need a refresh before you can change them.',
   'runSettings.existing.runtimeChangeHint': 'An agent that changes its agent runtime keeps its run and chat. The new agent runtime takes over when that agent next receives a message.',
   'runSettings.existing.savedRefreshFailed': 'Settings were saved, but could not be refreshed. Refresh before making more changes.',
@@ -76,6 +78,7 @@ const runSettingsMessages = {
   'runSettings.orgLaunch.failed': "Couldn't start this Agent Org. Try again.",
   'runSettings.orgLaunch.back': 'Back to Agent Orgs',
   'runSettings.orgLaunch.preparing': "Copying the run's settings…",
+  'runSettings.delegated.source.delegator': 'Chosen by {chooser}',
   'runSettings.delegated.source.model_router': 'Model Router',
   'runSettings.delegated.viewDecision': 'View decision',
 } satisfies TranslationCatalog;

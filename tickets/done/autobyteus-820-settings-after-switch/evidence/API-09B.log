@@ -1,0 +1,113 @@
+API-09B Sun Dec 13 10:10:20 CET 2026 | worktree root 7c9fd105d8 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:10  up  2:59, 8 users, load averages: 39.95 35.78 34.89
+clean COREPACK_HOME=/Users/normy/.cache/node/corepack node autobyteus-web/tests/e2e/turn-failure-desktop-probe.mjs --settings=all --output-dir=/tmp/api820.xzBNIx/ui09B
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 1
+{
+  "result": "Fail",
+  "outage": {
+    "from": "2026-12-13T09:11:11.813Z",
+    "to": "2026-12-13T09:11:14.402Z"
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "browserErrors": [
+    "pageerror: Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+  ],
+  "cases": {
+    "SW-agent": {
+      "result": "Pass",
+      "id": "editoragent_d2130977d3c247e192a51566da76734c",
+      "form": {
+        "initial": "Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Medium Cancel Switch and continue",
+        "chosen": "Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking High Cancel Switch and continue",
+        "effort": "high"
+      },
+      "stored": {
+        "model": "gpt-e2e",
+        "settings": {
+          "reasoning_effort": "high"
+        }
+      },
+      "desktop": "E editoragent Running Workspace workspace Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve",
+      "phone": "Settings editoragent Idle Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save"
+    },
+    "SW-team": {
+      "result": "Fail",
+      "error": "Cannot read properties of undefined (reading 'runtimeKind')",
+      "details": null
+    },
+    "SW-org": {
+      "result": "Fail",
+      "error": "Cannot read properties of undefined (reading 'runtimeKind')",
+      "details": null
+    },
+    "SW-copy": {
+      "result": "Pass",
+      "id": "editorcopy_42aabd685bcf4578a89ca7e2bf80db7f",
+      "form": {
+        "initial": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort medium Cancel Switch and continue",
+        "chosen": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort high Cancel Switch and continue",
+        "effort": "high"
+      },
+      "stored": {
+        "model": "gpt-e2e",
+        "settings": {
+          "reasoning_effort": "high"
+        },
+        "source": {
+          "origin": "settings",
+          "fallbacks": []
+        }
+      },
+      "desktop": "E editorcopy Running Delegated copy Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop this copy to change its model; its next message resumes it on the new model.",
+      "phone": "Settings editorcopy Idle · in managercopy Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save"
+    },
+    "SW-dirty": {
+      "result": "Pass",
+      "id": "editordirty_3835cdeeecc9401d870613d5b650a280",
+      "form": {
+        "initial": "Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Medium Cancel Switch and continue",
+        "chosen": "Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking High Cancel Switch and continue",
+        "effort": "high"
+      },
+      "stored": {
+        "model": "gpt-e2e",
+        "settings": {
+          "reasoning_effort": "high"
+        }
+      },
+      "dirty": "Settings editordirty Error This run now uses GPT E2E (default reasoning: medium) (Codex App Server). Refresh Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort low Save",
+      "desktop": "E editordirty Running Workspace workspace Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve",
+      "phone": "Settings editordirty Error Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save"
+    },
+    "SW-crew": {
+      "result": "Pass",
+      "id": "editorcrew_3cc4ea4bf69046478989c02051bedf47",
+      "form": {
+        "initial": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort medium Cancel Switch and continue",
+        "chosen": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort high Cancel Switch and continue",
+        "effort": "high"
+      },
+      "stored": {
+        "model": "gpt-e2e",
+        "settings": {
+          "reasoning_effort": "high"
+        },
+        "source": {
+          "origin": "settings",
+          "fallbacks": []
+        }
+      },
+      "desktop": "E editorcrew Running In reviewcrew Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop this copy to change its model; its next message resumes it on the new model.",
+      "phone": "Settings editorcrew Idle · in reviewcrew Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save",
+      "reloaded": "E editorcrew Running In reviewcrew Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop this copy to change its model; its next message resumes it on the new model.",
+      "restarted": "E editorcrew Stopped In reviewcrew Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve",
+      "restartedPhone": "Settings editorcrew Stopped · in reviewcrew Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save",
+      "automatic": "E editorcrew Running In reviewcrew Coordinator This agent Team settings The editor has capacity. Model editor-820:lmstudio@127.0.0.1:49765 AutoByteus Thinking Not available for this model Tool approval Auto-approve Model Router · runtime switch Stop this copy to change its model; its next message resumes it on the new model."
+    }
+  },
+  "error": null
+}

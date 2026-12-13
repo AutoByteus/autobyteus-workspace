@@ -39,7 +39,7 @@ const agentSelection = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'g
 /** A fake of the store's contract, enough for the screen: the draft follows the update actions as the store's does. */
 const makeStore = (draft: any) => {
   const store: any = reactive({
-    draft: null, saving: false, loadingCanonical: false, reconciling: false, reconciliationRequired: false, feedback: null,
+    draft: null, switchedUnderEdit: {}, saving: false, loadingCanonical: false, reconciling: false, reconciliationRequired: false, feedback: null,
     canSave: false,
     loadAgentCanonical: vi.fn(async () => { store.draft = draft; }),
     loadTeamCanonical: vi.fn(async () => { store.draft = draft; }),
@@ -86,6 +86,20 @@ beforeEach(() => {
 });
 
 describe('the phone Settings for the open run (autobyteus-458)', () => {
+  it('keeps the edit beside the switch notice until Refresh', async () => {
+    mocks.store = makeStore(agentDraft());
+    mocks.store.refreshSwitched = vi.fn(() => { mocks.store.switchedUnderEdit = {}; });
+    const wrapper = await mountSettings(agentTarget());
+    mocks.store.switchedUnderEdit = { '/': { ...agentSelection, llmModelIdentifier: 'gpt-5.4' } };
+    await flushPromises();
+    const notice = wrapper.get('[data-testid="mobile-run-settings-switch"]');
+    expect(notice.text()).toContain('This run now uses gpt-5.4 (Codex App Server).');
+    expect(rows(wrapper).text()).toContain('gpt-5.5');
+    await notice.get('button').trigger('click');
+    expect(mocks.store.refreshSwitched).toHaveBeenCalledOnce();
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  });
+
   it('REQ-005 shows the run\'s name and status line and New run\'s rows with the run\'s saved runtime and model; Save is disabled', async () => {
     mocks.store = makeStore(agentDraft());
     const wrapper = await mountSettings(agentTarget('offline'));
@@ -213,6 +227,10 @@ describe('the phone Settings for the open run (autobyteus-458)', () => {
     await flushPromises();
     expect(mocks.store.updateTeamScopeModelConfig).toHaveBeenCalledWith('/content_creator', { ...memberSelection, llmModelIdentifier: 'qwen-3-max' });
     expect(mocks.stop.subject.value).toEqual({ kind: 'team', teamRunId: 'team-1' });
+    mocks.store.switchedUnderEdit = { '/content_creator': agentSelection };
+    await flushPromises();
+    const name = wrapper.get('[data-testid="mobile-run-settings-subject"] .font-semibold').text();
+    expect(wrapper.get('[role="alert"]').text()).toContain(name + ' now uses gpt-5.5 (Codex App Server).');
   });
 
   it('an Org member: its scope in its Org run', async () => {

@@ -1,0 +1,5 @@
+# IMP-03-guards | 96a5d9b6b3 (working tree before commit); codegen:check 96a5d9b6b3 | 2026-12-13 | macOS arm64, Node 22 | pnpm -C autobyteus-web <guard:web-boundary, guard:localization-boundary, audit:localization-literals>; codegen:local then codegen:check
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+autobyteus-web/generated/graphql.ts is current.

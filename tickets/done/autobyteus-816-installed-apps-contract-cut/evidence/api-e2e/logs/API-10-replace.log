@@ -1,0 +1,19 @@
+# API-10 replace Sun Dec 13 09:52:14 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:52  up  2:40, 8 users, load averages: 35.93 32.38 27.47
+480.6 /Applications/Xcode.app/Contents/Developer/usr/bin/git
+77.7 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+56.3 node
+47.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+(node:71875) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Start 6 replace
+Search 1 done 3 leads
+Read replace {"searches":1,"leads":3,"drafts":3} non-default settings, one key, one record
+Test signed listing 1.2.0 0.3.0
+Start ticket replace
+Refused {"name":"Lead Radar","subtitle":"From a file","action":"Reinstall","message":["Made for an older AutoByteus."],"detailPresent":true}
+Read replace {"searches":1,"leads":3,"drafts":3} non-default settings, one key, one record
+replace reopened, package and app IDs, old search/lead/draft fields, settings and vault ciphertext matched
+rc=0
+Sun Dec 13 09:52:50 CET 2026
+ 9:52  up  2:41, 8 users, load averages: 45.26 35.05 28.63

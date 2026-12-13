@@ -1,0 +1,74 @@
+IMP-11 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): bf4577eb2f
+Command or step (server cwd unless indicated): From autobyteus-web: compile DelegatedLaunchList.vue with vue/compiler-sfc, bundle with esbuild, generate Tailwind CSS for this file, mount in headless Chrome via playwright-core with real catalogs and fixture translation lookup. Use synthetic launches. Verify fold, keyboard, touch, scrollWidth, button height and errors.
+Browser component; 720px en single/large; 320px en small, zh-CN large. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+probe/log:
+720 en 1 "reviewer · Codex App Server · gpt-5.5 · Chosen by manager"
+720 en 4 "Team launches · 4\nreviewer · Codex App Server · gpt-5.5 · Chosen by manager\nauthor · Claude Agent SDK · opus · Team default\ndesigner · Codex App Server · a-very-long-identifier-that-would-otherwise-overflow-the-column · Chosen by manager\ntester · Codex App Server · gpt-5.5 · Inherited from the run"
+320 zh 4 "团队启动配置 · 4 人\nreviewer · Codex App Server · gpt-5.5 · 由 manager 选择\nauthor · Claude Agent SDK · opus · 团队默认配置\ndesigner · Codex App Server · a-very-long-identifier-that-would-otherwise-overflow-the-column · 由 manager 选择\ntester · Codex App Server · gpt-5.5 · 沿用本次运行"
+320 en 2 "Team launches · 2\nreviewer · Codex App Server · gpt-5.5 · Chosen by manager\nauthor · Claude Agent SDK · opus · Team default"
+PASS: 4 layouts, no overflow, tap, Space and Enter, no page/console errors
+
+probe/log2:
+720 en 1 "reviewer · Codex App Server · gpt-5.5 · Chosen by manager"
+720 en 4 "Team launches · 4\nreviewer · Codex App Server · gpt-5.5 · Chosen by manager\nauthor · Claude Agent SDK · opus · Team default\ndesigner · Codex App Server · a-very-long-identifier-that-would-otherwise-overflow-the-column · Chosen by manager\ntester · Codex App Server · gpt-5.5 · Inherited from the run"
+320 zh 4 "团队启动配置 · 4 人\nreviewer · Codex App Server · gpt-5.5 · 由 manager 选择\nauthor · Claude Agent SDK · opus · 团队默认配置\ndesigner · Codex App Server · a-very-long-identifier-that-would-otherwise-overflow-the-column · 由 manager 选择\ntester · Codex App Server · gpt-5.5 · 沿用本次运行"
+320 en 2 "Team launches · 2\nreviewer · Codex App Server · gpt-5.5 · Chosen by manager\nauthor · Claude Agent SDK · opus · Team default"
+PASS: 4 layouts, no overflow, tap, Space and Enter, no page/console errors
+Fixture script, in scratch dir with node_modules linked to web/node_modules; run from web.
+Tailwind input: @tailwind base; @tailwind utilities; (--content components/conversation/DelegatedLaunchList.vue, output style.css)
+const fs=require("fs"),{parse,compileScript}=require("vue/compiler-sfc"),{createRequire}=require('module'),{chromium}=require("playwright-core"),assert=require("node:assert/strict")
+const esbuild=createRequire(require.resolve('vite'))('esbuild')
+const loc='components/conversation/DelegatedLaunchList.vue'
+const compiled=compileScript(parse(fs.readFileSync(loc,"utf8"),{filename:loc}).descriptor,{inlineTemplate:true,id:'abc'})
+const code=compiled.content.replace("import { useLocalization } from '~/composables/useLocalization';", `
+import en from './localization/messages/en/workspace'
+import enR from './localization/messages/en/runSettings'
+import cn from './localization/messages/zh-CN/workspace'
+import cnR from './localization/messages/zh-CN/runSettings'
+const useLocalization=()=>({t:(key,props={})=>(window.lang==='en'?{...en,...enR}:{...cn,...cnR})[key].replace(/\\{(\\w+)\\}/g,(_,p)=>props[p])})
+`).replace("export default","const List=")+`
+import {createApp,h} from 'vue'
+import {addCollection} from '@iconify/vue'
+import icons from '@iconify-json/heroicons/icons.json'
+addCollection(icons)
+const one={name:"reviewer",chosenBy:"delegator",chooser:"manager",runtime:"codex_app_server",model:"gpt-5.5"}
+const rows=[one,{...one,name:'author',chosenBy:"team_default",runtime:'claude_agent_sdk',model:'opus'},{...one,name:'designer',model:'a-very-long-identifier-that-would-otherwise-overflow-the-column'},{...one,name:'tester',chosenBy:'inherited'}]
+createApp({render:()=>h(List,{launches:{entries:rows.slice(0,window.count),team:window.count>1,notes:[]}})}).mount('main')
+`
+const js=esbuild.buildSync({stdin:{contents:code,loader:"ts",resolveDir:process.cwd()},define:{'process.env.NODE_ENV':'"production"'},bundle:true,write:false}).outputFiles[0].text
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
+ try {
+ for(const [width,lang,count] of [[720,'en',1],[720,'en',4],[320,'zh',4],[320,'en',2]]) {
+ const page=await b.newPage({viewport:{width,height:520},hasTouch:width<500})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.setContent('<!doctype html><body style="padding:8px"><main></main>')
+ await page.addStyleTag({path:__dirname+'/style.css'})
+ await page.evaluate(({count,lang})=>Object.assign(window,{count,lang}),{count,lang})
+ await page.addScriptTag({content:js})
+ const btn=page.locator('button')
+ const expanded=async()=>await btn.getAttribute('aria-expanded')
+ if(count>1){
+   assert.equal(await expanded(),String(count<=3))
+   assert.ok((await btn.boundingBox()).height>=44)
+   if(count>3){
+     if(width<500)await btn.tap()
+     else {await page.keyboard.press('Tab');await page.keyboard.press('Space')}
+     assert.equal(await expanded(),'true')
+   }
+ }
+ assert.equal(await page.locator('li:visible').count(),count)
+ assert.equal(await page.evaluate(()=>document.body.scrollWidth),width)
+ const content=await page.locator('main').innerText()
+ console.log(width,lang,count,JSON.stringify(content))
+ await page.locator('main').screenshot({path:__dirname+'/'+lang+count+'.png'})
+ if(count>1){await btn.focus();await page.keyboard.press('Enter');assert.equal(await expanded(),'false')}
+ assert.deepEqual(errors,[])
+ await page.close()
+ }
+ console.log('PASS: 4 layouts, no overflow, tap, Space and Enter, no page/console errors')
+ } finally {await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

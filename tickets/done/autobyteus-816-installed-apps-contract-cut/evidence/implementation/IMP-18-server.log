@@ -1,0 +1,27 @@
+# IMP-18 | AutoByteus 9b0a67a1f8, HEAD bbd1440498 | 2026-12-13 macOS arm64, Node 22 | server build + one affected integration | one-minute loads 26.54 and 41.70
+env -i isolated HOME and TMPDIR; local pnpm via COREPACK_HOME; UV_THREADPOOL_SIZE=2 GOMAXPROCS=2 npm_config_workspace_concurrency=1 npm_config_child_concurrency=1 for build.
+pnpm -C autobyteus-server-ts test:integration:prepare (excerpt, exit 0)
+Sun Dec 13 05:28:26 CET 2026
+ 5:28  up 11 days, 11:52, 9 users, load averages: 26.54 37.73 42.43
+[integration prerequisites] server build (with shared packages)
+[verify:runtime-deps] OK
+> autobyteus-server-ts@0.1.1 build:full /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-installed-apps-contract-cut/autobyteus-server-ts
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+[integration prerequisites] application frontend SDK
+[integration prerequisites] application devkit
+[integration prerequisites] Brief Studio importable package
+Integration test prerequisites are present.
+
+pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=1 tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (excerpt, exit 0)
+Sun Dec 13 05:30:00 CET 2026
+ 5:30  up 11 days, 11:54, 9 users, load averages: 41.70 38.14 41.96
+
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (3 tests) 1155ms
+     ✓ discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS  348ms
+     ✓ preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount  518ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  05:30:01
+   Duration  5.07s (transform 2.25s, setup 131ms, import 3.27s, tests 1.16s, environment 0ms)
