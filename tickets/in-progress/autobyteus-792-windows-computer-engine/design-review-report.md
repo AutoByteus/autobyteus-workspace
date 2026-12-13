@@ -1,8 +1,8 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
 
-**Latest: round 5, ARCH-REV-005, `Fail` (9.5), one Medium (AR-019) and two Lows (AR-018, AR-020).** See "Round 5" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
+**Latest: round 6, ARCH-REV-006, `Pass` (9.95), with one Low (AR-018).** See "Round 6" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -42,6 +42,20 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 6: SR-016 Resolution Review (ARCH-REV-006)
+
+- Trigger: SR-016 @ `1bb57fcd40`, re-review of ARCH-REV-005's AR-019 and AR-020. It adds P-33. The base is still 1 commit ahead (`de78c96233`, `TESTING.md` only).
+
+| ID | Resolution in SR-016 | Verified against | Status |
+| --- | --- | --- | --- |
+| AR-019 part 1 | The detach step acts only on `/mnt/[a-z]` (C-W3's drive folders) and the AutoByteus-Shared mount point. It unmounts only mounts at or under those paths and removes empty folders with `find /mnt/[a-z] -xdev -mindepth 1 …`. `/mnt/wsl` and `/mnt/wslg` are never touched. It sets each `/mnt/[a-z]` to root 0755 at each start. | P-33 (both shared mounts exist with automount off; `/mnt/c` and `/mnt/d` were 0777); DS-B2; B.13 checks with scripted `/mnt/wsl` and `/mnt/wslg` | Resolved |
+| AR-019 part 2 | `starter.pid` is in `/run/autobyteus-root` (root 0700, made at each start; `/run` is root's, so `vncuser` cannot create or replace it). It is written as a new file without following links and renamed into place. `--stop` signals only a pid that is still the starter (exe, entry, uid), else it goes to supervisord. | DS-B2, DS-B5; B.13 (a planted link is not followed; a non-starter pid is not signalled) | Resolved |
+| AR-020 | The flag is in `starter.mjs`, through a small entry that reads and deletes the variable and then imports the starter dynamically. The "crash restart" is dropped. The positive check covers first start, switch and rollback. | DS-B2, B.13; `starter.mjs`, `cli.mjs` | Resolved |
+| AR-018 | Left for implementation (round 4). | — | Open (Low) |
+
+- If the pid check fails, `--stop` skips the starter. The held process then ends through DS-B5's 150 s timeout and `wsl --terminate`. That is an outcome already decided, and it is reached only in an abnormal state.
+- No other section changed. The rest of the package stands as reviewed in rounds 4 and 5.
 
 ## Round 5: SR-015 Resolution Review (ARCH-REV-005)
 
@@ -485,7 +499,9 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Findings
 
-Round 5 (ARCH-REV-005): IR4-F1…F4 are resolved (round-5 table). AR-019 (Medium) is open. AR-018 and AR-020 (Low) can be fixed in passing.
+Round 6 (ARCH-REV-006): AR-019 and AR-020 are resolved (round-6 table). AR-018 (Low) is open and can be fixed in passing.
+
+Round 5 (ARCH-REV-005): IR4-F1…F4 were resolved. AR-019 (Medium) was open, and AR-018 and AR-020 (Low).
 
 ### AR-019 — Medium — categories 4 (Boundary) and 5 (Ownership): the root start script acts on paths it does not own
 
@@ -747,6 +763,24 @@ Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 were open. AR-013 and AR-014 a
 
 ## Review Scorecard
 
+Round 6 (ARCH-REV-006):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 10 | — |
+| 2 | Data Contract And Persisted Data | 10 | — |
+| 3 | Data-Flow Spines | 10 | — |
+| 4 | Boundary Encapsulation | 10 | — (AR-019 resolved) |
+| 5 | Ownership Overlap And Reuse | 10 | — (AR-019 resolved) |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | 10 | — |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — (AR-020 resolved) |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 9.5 | AR-018 (Low, carried) |
+
+Overall: 9.95 / 10. Every category is at or above 9.5. Round 5 scored 9.5.
+
 Round 5 (ARCH-REV-005):
 
 | # | Category | Score | Open finding IDs |
@@ -821,6 +855,8 @@ Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
+Round 6: none (`Pass`).
+
 Round 5: `Design Impact` (AR-019). Not recurring: it is new in SR-015's start script.
 
 Round 4: none (`Pass`).
@@ -830,6 +866,8 @@ Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: t
 Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
+
+Round 6: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
 Round 5: Solution Designer.
 
@@ -847,6 +885,20 @@ Round 4: `/implementation_engineer` (Pass), then the informational notice to the
 - Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Pass` (ARCH-REV-006, SR-016 at `1bb57fcd40`). AR-001…AR-017, AR-019, AR-020 and IR4-F1…F4 are resolved. AR-018 (Low) is open and can be fixed in passing.
+- Material-Premise Gate: `Pass`. MP-6 is confirmed by P-33 and answered by AR-019's resolution.
+- Score: overall 9.95 / 10. Category 11 = 9.5 (AR-018); every other category 10.
+- Implementation notes (not findings):
+  1. ARCH-REV-004's notes still apply:
+     - `wslinfo` fails closed, and never fails the start;
+     - `restartWsl` does not run during an update or a share change;
+     - AC-B15's Allow step checks that the report and admission use the same network ID.
+  2. `/mnt/[a-z]` is a shell glob. When nothing matches it stays literal, so loop over existing single-letter folders, and quote every path.
+  3. The detach step and the share step both make mount points as root 0755. A folder that a failed share made is removed deepest first, never above `/mnt/<letter>`.
+  4. Merge `origin/personal` (`de78c96233`, TESTING.md only) and follow its impact-analysis rule when you choose the tests.
+
+## Round 5 Result (ARCH-REV-005, superseded)
 
 - Review Decision: `Fail` (ARCH-REV-005, SR-015 at `3b7664c186`). IR4-F1…F4 are resolved. AR-019 (Medium) is open. AR-018 and AR-020 (Low) are open and can be fixed in passing.
 - Material-Premise Gate: `Pass`. MP-6 (below) is Reachable.

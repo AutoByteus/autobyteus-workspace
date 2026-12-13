@@ -155,3 +155,25 @@ N/A (first round).
 - Score change: 9.95 → 9.5. Categories 4 and 5 = 8 (AR-019); 9 = 9.5 (AR-020); 11 = 9.5 (AR-018); every other category 10.
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: FU-792-07 (same-user `/proc` reads and the control socket); AC-B15's real-PC checks; UC-B6 waits on 800.
+
+### ARCH-REV-006: Round 6, SR-016
+
+- Canonical design review report: `tickets/in-progress/autobyteus-792-windows-computer-engine/design-review-report.md` (section "Round 6: SR-016 Resolution Review")
+- Review round and trigger: round 6. SR-016 @ `1bb57fcd40`, re-review of ARCH-REV-005's AR-019 and AR-020; adds P-33.
+- Relevant solution revision IDs: SR-016 (on SR-014, SR-015)
+- Prior authoritative decision: Fail (ARCH-REV-005, 9.5)
+- Current authoritative decision: Pass
+- What changed in the review result: AR-019 (both parts) and AR-020 are resolved and checked against DS-B2, DS-B5, B.13 and P-33. No other section changed. AR-018 is carried as a Low.
+
+#### Prior Finding Resolution
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| AR-019 | Resolved | the detach step is scoped to `/mnt/[a-z]` and AutoByteus-Shared, with `-xdev`; `/mnt/wsl` and `/mnt/wslg` are untouched (P-33); `starter.pid` is in root's `/run/autobyteus-root`, written without following links; `--stop` checks the pid; B.13 |
+| AR-020 | Resolved | `starter.mjs` through a small entry with a dynamic import; no crash restart; B.13 |
+| AR-018 | Open (Low, carried) | left for implementation |
+
+- New finding IDs: none.
+- Score change: 9.5 → 9.95. Category 11 = 9.5 (AR-018); every other category 10.
+- Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
+- Remaining risks or uncertainty: FU-792-07; AC-B15's real-PC checks; UC-B6 waits on 800; AC-B2 needs an evidence decision.
