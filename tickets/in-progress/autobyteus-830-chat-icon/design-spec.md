@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- `SR-001`. Requirements are approved within the direction (`requirements-doc.md`); the founder is informed.
+- `SR-001a` (IR-001 DI-001: the version lives only in `package.json`; the phone scroll margin goes with the pill). `SR-001`: requirements are approved within the direction (`requirements-doc.md`); the founder is informed.
 - Authorities read:
   - `design-principles.md`;
   - AutoByteus `DESIGN.md` (rules 9, 11, 12; the "Before accepting a design" check) and `RELEASE.md` § Application SDK packages;
@@ -70,16 +70,16 @@ The SDK test fake DOM (`tests/agent-chat-fake-dom.mjs`) no longer needs the laun
 ## Lead Radar (`AutoByteus/autobyteus-lead-radar`)
 
 - `src/frontend/index.html`: remove the pill `<span>` (`:19`).
-- `src/frontend/styles.css`: remove `.topbar .pill { … }` (`:177`): dead once the pill goes (Principle 17). Keep `.topbar`'s 88 px right padding, which leaves room for Studio's configure button. Keep `.pill-muted`, which lead kinds and "Edited" still use.
+- `src/frontend/styles.css`: remove `.topbar .pill { … }` (`:177`) and the phone override `.lead, .draft, .card { scroll-margin-top: 116px; }` (`:183`). Both are dead once the pill goes (Principle 17): the override existed only because the note wrapped and made the top bar taller, so the standard 72 px (`:120`) applies again. Keep `.topbar`'s 88 px right padding, which leaves room for Studio's configure button. Keep `.pill-muted`, which lead kinds and "Edited" still use.
 - `tests/topbar-style.test.ts`: remove the pill-wrap test (`:15-17`); keep the others.
 - `src/frontend/app.ts`: `placeholder: "Ask about these leads"`. Remove `launcherLabel: "Chat with the agent"`, which only repeats the SDK default.
 - `README.md` (`:16, :71`): call it "The chat button (the speech bubble at the bottom right)".
 - `package.json`:
-  - version 1.2.1;
+  - version 1.2.1, with the two root `version` values in `package-lock.json` kept in sync (`npm version --no-git-tag-version 1.2.1`, Lead Radar `RELEASE.md`);
   - `@autobyteus/application-frontend-sdk`, `-backend-sdk` and `-devkit` `^0.4.2` (the four move together);
   - lockfile.
   Until 0.4.2 is published, build and test against the local SDK: pack the four from the AutoByteus worktree (`pnpm application-sdk:verify-packed`, or `pnpm pack` of each built package) and install the tarballs in a scratch copy of the Lead Radar worktree. Never commit tarball paths. Commit the `^0.4.2` ranges and the lockfile only after publication (Delivery), as 816 did for 0.4.1.
-- `application.json`: version 1.2.1; contract values unchanged.
+- `application.json`: unchanged. It has no version field, and the manifest parser rejects unknown fields (`application-manifest.ts:209`); the version lives only in `package.json` (Lead Radar `RELEASE.md`).
 
 ## Change Scope (Mandatory)
 
@@ -90,7 +90,7 @@ The SDK test fake DOM (`tests/agent-chat-fake-dom.mjs`) no longer needs the laun
 | `…/agent-chat.ts` | Modify (the `launcherLabel` comment) |
 | `…/tests/agent-chat-fake-dom.mjs`, `agent-chat-controller.test.mjs` | Modify (assert name and title) |
 | `docs/custom-application-development.md:608` | Modify: "a round chat button (its label is its name and tooltip)" |
-| Lead Radar `index.html`, `styles.css`, `app.ts`, `README.md`, `package.json`, `application.json`, `tests/topbar-style.test.ts` | Modify, as above |
+| Lead Radar `index.html`, `styles.css`, `app.ts`, `README.md`, `package.json`, `package-lock.json` (root version only), `tests/topbar-style.test.ts` | Modify, as above. `application.json`: Keep |
 
 Left alone:
 - the panel's header, sheet, composer, send and Stop;
@@ -109,7 +109,7 @@ Dependencies: none added. Lead Radar keeps depending on the published packages o
 | UC-001, phone | Round 52 px button above the safe area; tap → the sheet |
 | UC-002 | `state.working` → white circle, spinner, name "Agent working…"; the turn ends → the icon is back |
 | UC-003 | A reply arrives while closed (`unseen`) → dot on the edge, name "Chat with the agent, new reply"; open → `unseen` clears (existing) |
-| UC-004 | Title bar shows only the brand; Studio's button still has its 88 px; phone header one row |
+| UC-004 | Title bar shows only the brand; Studio's button still has its 88 px; phone header one row, so a lead or draft scrolled into view clears it with the standard 72 px |
 | UC-005 | Phone sheet, empty input → "Ask about these leads" on one line |
 | UC-006 | Lead Radar e2e (`data-testid` selectors) unchanged |
 | A search with no agent | `chat.showLauncher(false)`, unchanged |
