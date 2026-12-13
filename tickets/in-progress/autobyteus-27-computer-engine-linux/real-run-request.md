@@ -1,6 +1,6 @@
 # autobyteus-27 / Mac -800 · one Linux run decision for the Mac PTM · 2026-12-13
 
-**Answered YES through Mac and Linux PTMs on 2026-12-13.** See the [binding execution gate](handoff-execution-gate.md), DEC-014/015. Only after review on corrected base 331725ecd9e386cb82401c234de3f1ec026bae31 plus Linux port. Guest-only noninteractive root solely for Docker setup, v4 guest swap and Read remount check. Successive disposable machines allowed only after exact teardown, paired checks on the same VM. Any new I/O error or timeout: STOP and report immediately, no automatic retry. No host changes, providers or release. No separate founder request.
+**Answered YES through Mac and Linux PTMs on 2026-12-13.** See the [binding execution gate](handoff-execution-gate.md), DEC-014/015 including L25 incidental-only tmpfs clarification, pre-launch host RAM/swap checks, read-only monitoring and STOP at swap growth ≥256,000,000 bytes. Only the three explicitly asserted CEL-03/PLC-02/RDC-03 fixture outcomes are exempt from the timeout rule. Only after review on corrected base 331725ecd9e386cb82401c234de3f1ec026bae31 plus Linux port. Guest-only noninteractive root solely for Docker setup, v4 guest swap and Read remount check. Successive disposable machines allowed only after exact teardown, paired checks on the same VM. Any new I/O error or timeout: STOP and report immediately, no automatic retry. No host changes, providers or release. No separate founder request.
 
 ## Proposal sent through PTM (accepted subject to the gate)
 
