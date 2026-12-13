@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005` (DEC-008: greyed card, bright Update). Earlier: `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Current solution revision ID: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-003, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -122,7 +122,7 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 | Any refusal, window without the owner credential | (same label) | The node's owner can update it. (no button, no Remove, no detail) | — |
 | Update running (the listing item is busy or pending) | (same) | Updating… (button disabled), as the normal card's pending state | — |
 | NEEDS_NEWER | Needs a newer AutoByteus. | Update AutoByteus. | Update AutoByteus on your computer. |
-| INVALID | Can't be opened. | The node's message (owner), in the card's details | Check it in AutoByteus on your computer. |
+| INVALID | Its files have a problem. (SR-006, DEC-010; was "Can't be opened.") | The node's message (owner), in the card's details, open by default; Remove… when `removable` | See why in AutoByteus on your computer. |
 
 The card shows the name, "Version {installedVersion}" when known, and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
 
