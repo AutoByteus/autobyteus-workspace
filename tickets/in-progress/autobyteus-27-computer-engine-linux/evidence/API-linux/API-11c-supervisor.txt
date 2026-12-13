@@ -1,0 +1,353 @@
+API-11c | 2026-12-13 UTC | CRR-004 W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 + SKL observations only, E 92ba78f9c1dff018d72c59878776ee9d3b5502fd | DEC-020/021 changed-build attempt. Launch in API-11c-supervisor.txt.
+From W; A=/home/ryan-ai/hdd_drive/ab27 E=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions. Private clean wrapper in API-03c-build.txt; cwd A/w. Observer in the supervisor only at confirmed first readiness. Monitor records pre-launch RAM/swap, estimated total bytes (small api directory double counted), actual process and socket milestones.
+"$A/api/bin/clean" python3 -B "$A/api/monitor.py" API-11c RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR="$A/api/API-11c" COMPUTER_ENGINE_LIVE_E2E_PACKAGE="$E/computer-engine" COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS="$A/downloads" COMPUTER_ENGINE_LIVE_E2E_FIXTURES="$A" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts -t 'SKL-L[12]:' --no-watch --bail=1
+Source at launch, evidence only:
+#!/usr/bin/python3
+"""Ticket-local run supervisor. Only starts clean jobs in this run's private HDD tree."""
+import os,sys,pathlib,subprocess as sp,time,re,datetime,signal,selectors,stat
+P=pathlib.Path
+A=P('/home/ryan-ai/hdd_drive/ab27')
+run=A/'api'; W=A/'w'; T=W/'autobyteus-server-ts/tests/.tmp'
+uid=os.getuid()
+def stamp():
+ return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds')
+def mem():
+ m={k[:-1]:int(v)*1024 for k,v,*_ in (l.split() for l in P('/proc/meminfo').read_text().splitlines())}
+ return m['MemAvailable'],m['SwapTotal']-m['SwapFree'],max(m['MemTotal']//(2<<30),4)<<30
+def usage():
+ return int(sp.check_output(['du','-sxB1',str(A)],text=True).split()[0])
+def owned(d):
+ if d.resolve(strict=True)!=d or d.stat().st_uid!=uid or not d.is_dir():raise ValueError('unsafe path '+str(d))
+for p in (A,W,run,run/'logs',T.parent):owned(p)
+case=sys.argv[1]
+assert re.fullmatch('API-[0-9]+[a-z]?',case)
+log=(run/'logs'/(case+'-watch.txt')).open('x')
+def note(*msg):
+ print(stamp(),*msg,flush=True)
+ print(stamp(),*msg,file=log,flush=True)
+def active():
+ # Only inspect processes of this test tree. Match Linux QEMU by both program name and private machine directory.
+ procs=[]
+ for p in P('/proc').iterdir():
+  if not p.name.isdigit() or p.name=='5449':continue
+  try:
+   if p.stat().st_uid!=uid:continue
+   name=(p/'comm').read_text().strip()
+   if not name.startswith(('qemu-system','limactl','node','ssh','lima','docker','vitest','pnpm')):continue
+   cmd=(p/'cmdline').read_bytes().split(b'\0')
+   if not any(bytes(T)+b'/' in arg for arg in cmd):continue
+   if name.startswith('qemu-system') and not (cmd[0].endswith(b'qemu-system-x86_64') and any(b'/vm/' in arg and b'/c/' in arg for arg in cmd)):continue
+   procs.append((int(p.name),name))
+  except (FileNotFoundError,ProcessLookupError):continue
+ return procs
+import ctypes as ct, yaml
+lib=ct.CDLL("libarchive.so.13")
+def api(name,ret,*args):
+ fn=getattr(lib,"archive_"+name)
+ fn.restype=ret;fn.argtypes=args
+ return fn
+ptr=ct.c_void_p;ci=ct.c_int;sz=ct.c_size_t
+new=api("read_new",ptr)
+iso=api("read_support_format_iso9660",ci,ptr)
+openfd=api("read_open_fd",ci,ptr,ci,sz)
+header=api("read_next_header",ci,ptr,ct.POINTER(ptr))
+pathof=api("entry_pathname",ct.c_char_p,ptr)
+filetype=api("entry_filetype",ct.c_uint,ptr)
+hard=api("entry_hardlink",ct.c_char_p,ptr)
+symlink=api("entry_symlink",ct.c_char_p,ptr)
+length=api("entry_size",ct.c_longlong,ptr)
+read=api("read_data",ct.c_ssize_t,ptr,ptr,sz)
+release=api("read_free",ci,ptr)
+def ownedfile(f):
+ st=f.lstat()
+ assert st.st_uid==uid and stat.S_ISREG(st.st_mode) and st.st_nlink==1 and f.resolve(strict=True)==f
+def getseed(c,guest_mac):
+ f=c/'cidata.iso'
+ if not f.exists():note('GAP','no owned cidata.iso visible');return
+ ownedfile(f)
+ fd=os.open(f,os.O_NOFOLLOW|os.O_RDONLY)
+ a=new();entry=ptr()
+ try:
+  assert os.fstat(fd).st_ino==f.lstat().st_ino and a and iso(a)==0 and openfd(a,fd,32768)==0
+  while True:
+   rc=header(a,ct.byref(entry))
+   if rc==1:note("GAP","network-config member not available");return
+   if rc!=0:cease('seed header code '+str(rc))
+   if pathof(entry) not in (b'network-config',b'./network-config',b'/network-config'):continue
+   n=length(entry)
+   assert filetype(entry)==stat.S_IFREG and not hard(entry) and not symlink(entry) and 0<n<=65536
+   buf=ct.create_string_buffer(n)
+   assert read(a,buf,n)==n
+   cfg=yaml.safe_load(buf.raw)
+   nics=cfg.get('network',cfg).get('ethernets',{})
+   for label,dev in nics.items():
+    if str(dev.get('match',{}).get('macaddress','')).lower()==guest_mac.lower():
+     note('supplied network-config','seed inode',f.stat().st_ino,'matching QEMU MAC',guest_mac,'optional',dev.get('optional') is True,'dhcp4',dev.get('dhcp4') is True)
+     if dev.get('optional') is not True:cease('matching NIC optional not true')
+     return
+   note('GAP','no matching MAC in supplied network-config');return
+ finally:
+  release(a);os.close(fd)
+
+
+guest="import json,sys,os,re,subprocess\nfrom pathlib import Path\nassert os.geteuid()!=0\nunit=\"systemd-networkd-wait-online.service\"\nwant=\"/run/systemd/generator/network-online.target.wants/\"+unit\nmac=sys.argv[1]\ndef query(*args,ok=(0,)):\n p=subprocess.run(args,capture_output=True,text=True,env={\"PATH\":\"/usr/bin:/bin:/usr/sbin:/sbin\",\"LANG\":\"C\",\"SYSTEMD_COLORS\":\"0\",\"SYSTEMD_PAGER\":\"cat\"})\n if p.returncode not in ok:print(\"query-exit\",args[0],p.returncode,flush=True)\n for term in (\"Input/output error\",\"I/O error\",\"timed out\",\"TimeoutError\",\"ENOSPC\"):\n  if term in p.stdout+p.stderr:print(\"fault\",term,flush=True)\n return p.stdout\nprint(\"unprivileged uid\",os.geteuid(),flush=True)\nshow=query(\"systemctl\",\"show\",unit,\"--no-pager\",\"-p\",\"ActiveState,SubState,Result,ConditionResult,ConditionTimestampMonotonic,Conditions\")\nfor k in (\"ActiveState\",\"SubState\",\"Result\",\"ConditionResult\",\"ConditionTimestampMonotonic\"):\n m=re.search(r\"^\"+k+r\"=([A-Za-z0-9_-]+)$\",show,re.M)\n if m:print(\"unit\",k,m[1],flush=True)\nstatus=query(\"systemctl\",\"status\",\"--no-pager\",\"--full\",\"--lines=0\",unit,ok=(0,3))\njournal=query(\"journalctl\",\"--boot=0\",\"--unit=\"+unit,\"--no-pager\",\"--quiet\",\"--output=cat\",ok=(0,1))\nfor source,txt in ((\"show\",show),(\"status\",status),(\"journal\",journal)):\n for line in txt.splitlines():\n  if \"ConditionPathIsSymbolicLink\" in line and want in line:\n   reason=\"unmet\" if re.search(r\"(?i)not met|unmet|was not satisfied|failed|result=(?:false|fail|no)\",line) else \"listed\"\n   print(source,reason,\"ConditionPathIsSymbolicLink=\"+want,flush=True)\n  if \"skipped\" in line.lower() and (\"condition\" in line.lower() or unit in line):\n   print(source,\"unit skipped by condition\" if \"condition\" in line.lower() else \"unit skipped\",flush=True)\nf=Path(\"/run/cloud-init/network-config.json\")\nif f.is_file() and not f.is_symlink() and os.access(f,os.R_OK):\n data=json.loads(f.read_text())\n for dev in data.get(\"network\",data).get(\"ethernets\",{}).values():\n  if str(dev.get(\"match\",{}).get(\"macaddress\",\"\")).lower()==mac.lower():\n   print(\"guest-config matching-MAC\",mac,\"optional\",dev.get(\"optional\") is True,\"dhcp4\",dev.get(\"dhcp4\") is True,flush=True)\nelse: print(\"guest-config not readable\",flush=True)\nfor iface in json.loads(query(\"ip\",\"-j\",\"address\",\"show\")):\n if iface.get(\"address\",\"\").lower()!=mac.lower():continue\n name=iface[\"ifname\"]\n print(\"guest-link\",name,mac,iface.get(\"operstate\"),\"ipv4\",[(a[\"local\"],a[\"prefixlen\"]) for a in iface.get(\"addr_info\",[]) if a[\"family\"]==\"inet\"],flush=True)\n for route in json.loads(query(\"ip\",\"-j\",\"-4\",\"route\",\"show\",\"dev\",name)):\n  print(\"guest-route\",name,route.get(\"dst\"),route.get(\"gateway\"),route.get(\"protocol\"),flush=True)\n"
+observer=None; first_mac=None; first_c=None
+boots=0; observed_start=None; observer_done=False; create_t=None; wait_start=None; published=False
+def start_observer(reason):
+ global observer
+ if boots!=1 or observer is not None or not first_mac or not first_c or not install:return
+ root=first_c.parents[2]
+ data=root/'extensions/computer-engine/data'
+ lima=data/'lima/bin/limactl'
+ owned(data);owned(data/'home');owned(first_c.parent);ownedfile(lima)
+ note('first ready',reason,'since QEMU command',round(time.monotonic()-observed_start,3),'s')
+ observer=sp.Popen([str(lima),'shell','--workdir','/','c','python3','-I','-B','-c',guest,first_mac],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.PIPE,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(data/'home'),'LIMA_HOME':str(first_c.parent)},start_new_session=True)
+ note('single unprivileged first-boot observer',observer.pid)
+def collect_observer():
+ global observer_done,wait_start
+ if observer is None or observer_done or observer.poll() is None:return
+ out,err=observer.communicate();observer_done=True
+ note('observer exit',observer.pid,observer.returncode)
+ problem=watch.search(out+err)
+ if problem:cease('guest observer: '+problem[0].decode())
+ for line in out.decode(errors='replace').splitlines():
+  if line.startswith(('unit ','status ','show ','journal ','unprivileged uid ','guest-config ','guest-link ','guest-route ','query-exit ')):
+   note("first-guest",redact(line))
+   if line.startswith(('unit ActiveState failed','unit SubState failed','query-exit ')):cease('guest unit/query failure: '+redact(line))
+   if 'unmet ConditionPathIsSymbolicLink=' in line:wait_start=None
+ if observer.returncode:cease("guest observer exited "+str(observer.returncode))
+
+import json
+ansi=re.compile(r'\x1b\[[0-9;?]*[a-zA-Z]')
+netname=r'\b(?:eth\d+|en[opsx][a-z0-9]+|ens\d+|lo)\b'
+mac=r'(?i:\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b)'
+netevents=re.compile(r'(?i)DHCP[46]?|carrier|lease|[Ll]ink (?:is )?(?:up|down)|configured|rename[ds]?|network (?:configuration|config)|unmanaged|renaming|networking|configuring|waiting for|link becomes ready|network.*online')
+pending={};matched=set();install=None
+def signal_event(kind,*args):
+ msg=' '.join(map(str,args))
+ if (kind,msg) not in matched:
+  matched.add((kind,msg));note(kind,msg)
+def redact(line):
+ return re.sub(r'[^\x20-\x7e…]','',line).strip()[:210]
+def record(e,data,ident):
+ global install,create_t,first_mac,first_c,boots,observed_start,wait_start,published
+ # Reassemble partial writes; restrict to the run's allowlisted, non-secret observations.
+ data=pending.pop(ident,b'')+data
+ lines=re.split(rb'[\r\n]',data)
+ pending[ident]=lines.pop()[-4096:]
+ for line in lines:
+  s=ansi.sub('',line.decode(errors='replace')).strip()
+  if not s:continue
+  bad=watch.search(s.encode())
+  if bad:cease(e.name+' '+bad[0].decode())
+  if e.name.startswith('serial'):
+   uptime=re.search(r'\[\s*(\d+\.\d+)\]',s)
+   g='guest_s='+(uptime[1] if uptime else '-')
+   if '[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s:
+    unit=re.search(r'(?:Failed to start|Dependency failed for) [\w.@ …-]{1,140}',s)
+    event=redact(unit[0]) if unit else '[FAILED] guest service'
+    cease(e.name+' '+g+' '+event+' ; Install completion event='+str((run/case/'SKL-L1.json').exists()))
+   if 'Wait for Network to be Online' in s or 'systemd-networkd-wait-on' in s:
+    if 'skipped' in s or 'ConditionPathIsSymbolicLink' in s or 'condition' in s:
+     note('wait-unit condition',g,redact(s));wait_start=None
+    if 'Starting systemd-networkd-wait-on' in s and wait_start is None:wait_start=time.monotonic()
+    if 'Finished systemd-networkd-wait-on' in s:wait_start=None
+   if 'ci-info:' in s:
+    # Only the disposable guest interface/route rows, no credentials or user data.
+    row=s.split('ci-info:',1)[-1].strip()
+    if re.fullmatch(r'\|[a-zA-Z0-9 |_:./+-]+\|',row) and not re.search('(?i)key|password|token',row):
+     signal_event('guest-net',g,redact(row))
+    continue
+   stage=re.search(r"Cloud-init v\..*?running '([a-z-]+)'",s,re.I)
+   if stage:signal_event('cloud-init',g,stage[1])
+   if re.search(r'Cloud-init v\..*finished at',s,re.I):signal_event('cloud-init',g,'finished')
+   svc=re.search(r'(?:Starting |Started |Reached target |Finished |Listening on |A start job is running for )[\w @.()…/-]{1,146}',s)
+   if svc and re.search(r'network|online|cloud|ssh|agent|dhcp|lima|resolved',svc[0],re.I):
+    signal_event('guest-unit',g,redact(svc[0]))
+   if re.search(r'failed to rename devices|unable to rename interfaces|error renaming mac',s,re.I):
+    m=re.search(r'Error renaming mac=('+mac+r') from ('+netname+r') to ('+netname+r')',s)
+    signal_event('guest-net',g,'cloud-init rename failure','busy' if '[busy]' in s else '-',m.groups() if m else re.findall(netname+'|'+mac,s)[:6])
+   elif re.search(netname,s) or ('cloud-init' in s and netevents.search(s)):
+    events=netevents.findall(s)
+    signal_event('guest-link',g,re.findall(netname+'|'+mac,s)[:6],events[:6])
+   if 'cloud-init' in s and re.search(r'\[(?:WARNING|ERROR)\]',s):signal_event('cloud-init',g,'warning/error')
+  elif e.name.startswith('ha.'):
+   try:
+    info=json.loads(s)
+    msg=info.get('msg','')
+    clock=info.get('time','-')
+   except (ValueError,TypeError):continue
+   if 'qCmd.Args:' in msg:
+    boots+=1; observed_start=time.monotonic();matched.clear()
+    note("boot",boots,"guest instance",e.parent,"inode",e.parent.stat().st_ino)
+    cfg=e.parent/"lima.yaml"
+    ownedfile(cfg)
+    param=yaml.safe_load(cfg.read_text()).get("param",{}).get("internal_netplanOptional")
+    note("actual lima.yaml optional string",param=="true")
+    if param!="true":cease("unexpected guest parameter")
+    if boots==1:
+     first_c=e.parent
+     match=re.search(r'mac=('+mac+r')',msg)
+     if match:
+      first_mac=match[1]
+      getseed(first_c,first_mac)
+     else:note("GAP","no unambiguous QEMU MAC")
+    signal_event('lima-net',clock,'nic',re.findall(r'\b(?:virtio-net(?:-pci)?|e1000|vmnet|user-v2|netdev=[a-zA-Z0-9_-]+|mac='+mac+r')',msg),'backend',re.findall(r'-netdev ([\w-]+)',msg))
+   elif msg:
+    terms=re.findall(r'(?i)starting qemu|running qemu|ssh(?: is ready| local port| server| master)?|guest agent|guestagent|waiting for|essential|running|degraded|started|ready|connection refused|connecting|connected|forwarding|unavailable|not ready|requirements?|network|exited|closing',msg)
+    if terms:
+     if 'ssh' in msg.lower() or 'guest agent' in msg.lower() or 'guestagent' in msg.lower():
+      matched_key=tuple(terms[:8])
+      if matched_key not in matched:matched.add(matched_key);signal_event('lima',clock,terms[:8])
+     else:signal_event('lima',clock,terms[:8])
+   if 'status' in info:
+    status=info['status']
+    if isinstance(status,dict):signal_event('lima-status',clock,{k:status[k] for k in ('running','degraded','exiting','sshLocalPort') if k in status})
+    if isinstance(status,dict):
+     if status.get('degraded'):cease("Lima degraded")
+     if status.get('running') and not status.get('exiting'):
+      if observed_start:note("Lima running",boots,'observed seconds since QEMU command',round(time.monotonic()-observed_start,3))
+      start_observer("non-degraded Lima running")
+   if info.get('level') in ('fatal','panic'):cease(e.name+' fatal')
+  elif e.name=='extension.log':
+   phase=re.search(r'install: (?:computer-engine [0-9.]+|downloading [A-Za-z]+ [0-9.]+|creating the virtual machine|installing Docker in the virtual machine|the virtual machine is set up and stopped)',s)
+   if phase:
+    signal_event('extension',s[:24],phase[0])
+    if 'install: computer-engine' in s:install=time.monotonic()
+    if 'install: creating' in s:create_t=time.monotonic()
+    if 'install: installing Docker' in s:
+     if create_t:note("creation-to-provisioning bound seconds",round(time.monotonic()-create_t,3))
+     start_observer("extension provisioning after successful limactl return")
+   if re.search(r'(?i)install:.*failed|could not be created|installation failed',s):cease('extension: install failure')
+
+def cease(msg):
+ # Prevent further scheduling; stop an owned guest first, then only our exact supervised process group.
+ try:os.killpg(job.pid,signal.SIGSTOP)
+ except ProcessLookupError:pass
+ targets=active()
+ for pid,name in targets:
+  if name.startswith('qemu-system'):
+   try:
+    if (pid,name) in active():os.kill(pid,signal.SIGTERM)
+   except ProcessLookupError:pass
+ if observer and observer.poll() is None:
+  try:os.killpg(observer.pid,signal.SIGTERM)
+  except ProcessLookupError:pass
+ note('STOP',msg,'elapsed_s',round(time.monotonic()-start,1),'last sample',sample,'peak',peak,'minAvail',low,'maxSwap',high,'owned active',targets)
+ for pid,name in targets:
+  if not name.startswith('qemu-system'):
+   try:
+    if (pid,name) in active():os.kill(pid,signal.SIGTERM)
+   except ProcessLookupError:pass
+ try:
+  os.killpg(job.pid,signal.SIGTERM)
+  os.killpg(job.pid,signal.SIGCONT)
+ except ProcessLookupError:pass
+ raise SystemExit(90)
+base=usage()
+av,swap,vm=mem()
+assert not active()
+if case=="API-11c":
+ assert not os.path.lexists(A/'fx') and P('/dev/kvm').exists() and os.access('/dev/kvm',os.R_OK|os.W_OK)
+ owned(A/'downloads')
+if T.exists():owned(T);assert not list(T.iterdir())
+load=os.getloadavg()[0]
+note(case,'W/E test launch','scratch_B',base,'MemAvailable_B',av,'swapUsed_B',swap,'stopAt_B',swap+256000000,'vm_B',vm,'load',load)
+assert av>=vm+5_000_000_000 and base<5_000_000_000 and load < 2*os.cpu_count()
+start=time.monotonic();last=start;peak=base;high=swap;low=av;observed=set()
+sample=(base,av,swap)
+output=(run/'logs'/(case+'-vitest.txt')).open('xb')
+watch=re.compile(rb'\bEIO\b|\bENOSPC\b|I/O error|[Ii]nput/output error|[Tt]imed out|[Tt]imeout[Ee]rror|ETIMEDOUT|[Tt]est [Tt]imeout|[Hh]ook [Tt]imeout|TEST_SERVER_.*TIMEOUT')
+job=sp.Popen([str(run/'bin/clean'),*sys.argv[2:]],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.STDOUT,start_new_session=True)
+try:
+ sel=selectors.DefaultSelector()
+ sel.register(job.stdout, selectors.EVENT_READ)
+ tail=b'';seen={}; outputs=set()
+ while True:
+  if sel.select(.20):
+   chunk=os.read(job.stdout.fileno(),65536)
+   if chunk:
+    output.write(chunk);output.flush()
+    tail=(tail+chunk)[-70000:]
+    error=watch.search(tail)
+    if error:cease('runner: '+error[0].decode())
+    if b'AssertionError:' in tail or b'UnhandledPromiseRejection' in tail:cease('runner assertion/rejection')
+   elif job.poll() is not None:break
+  av,cur,_=mem()
+  low=min(low,av);high=max(high,cur)
+  if cur-swap>=256000000 or av<2500000000:cease('swap/memory: '+str((cur,cur-swap,av)))
+  for jsonfile in (run/case).glob('*.json'):
+   if jsonfile not in outputs:
+    outputs.add(jsonfile)
+    note("event",jsonfile.name)
+    if 'failure' in jsonfile.name:cease('failure marker '+jsonfile.name)
+    if jsonfile.name=='SKL-L-versions.json':
+     v=json.loads(jsonfile.read_text())
+     if "2.3.1" not in v.get("lima","") or v.get("cliAndDaemon")!="29.10.2 29.10.2":cease("version mismatch")
+    if jsonfile.name=='SKL-L-package.json':
+     p=json.loads(jsonfile.read_text())
+     if p.get("server")!="0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53" or p.get("page")!="ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59":cease("package changed")
+     note("test-signed input",p.get("signedInput"))
+    if jsonfile.name=='SKL-L1.json':
+     j=json.loads(jsonfile.read_text())
+     note("install result",j.get("state"),j.get("installMs"),j.get("ready"),j.get("processes"))
+     if not (j['ready'] and j['state']=='installed' and j['installMs']<=300000 and j['processes']==0 and not j['hostDockerCalls']):cease("unexpected Install result")
+     install=None
+  for root in T.glob('??????'):
+   owned(root)
+   for c in root.glob('vm/??????/c'):
+    owned(c)
+    for sock in [*c.glob('ssh.sock.*'),c/'sock/docker.sock']:
+     if len(bytes(sock))>=108:cease('socket extent')
+     if sock.exists():
+      if sock.lstat().st_uid!=uid or sock.resolve()!=sock:cease('socket identity')
+      signal_event("socket",sock.name.split('.')[0],len(bytes(sock)))
+   for e in [root/'extensions/computer-engine/extension.log',*root.glob('vm/??????/c/ha.*.log'),*root.glob('vm/??????/c/serial*.log')]:
+    try:f=e.open('rb')
+    except FileNotFoundError:continue
+    with f:
+     ident=(str(e),os.fstat(f.fileno()).st_ino)
+     if not stat.S_ISREG(os.fstat(f.fileno()).st_mode) or os.fstat(f.fileno()).st_uid!=uid or e.resolve()!=e:cease('unsafe log identity')
+     pos=seen.get(ident,0)
+     if os.fstat(f.fileno()).st_size<pos:pos=0;pending.pop(ident,None)
+     f.seek(pos);data=f.read();seen[ident]=f.tell()
+     if not data:continue
+     record(e,data,ident)
+     error=watch.search(data)
+     if error:cease(str(e)+': '+error[0].decode())
+  now=time.monotonic()
+  collect_observer()
+  if wait_start and now-wait_start>=120:cease('120 s guest wait-online blocker')
+  if install and now-install>=300:cease('300 s elapsed since install log with no Install result')
+  if now-last>=1:
+   jobs=active()
+   q={pid for pid,name in jobs if name.startswith('qemu-system')}
+   if q!=observed:
+    note('qemu',sorted(q),'swapUsed_B',cur,'available_B',av)
+    if len(q)>1:cease('multiple guests')
+    observed=q
+   # Count stable checkout once and all mutable runtime roots separately (upper estimate).
+   size=base
+   for root in [T,run,A/'fx']:
+    if not root.is_dir():continue
+    for d,dirs,files in os.walk(root,onerror=lambda err: None if isinstance(err,FileNotFoundError) else (_ for _ in ()).throw(err)):
+     for file in ['.',*files]:
+      try:size+=os.lstat(os.path.join(d,file)).st_blocks*512
+      except FileNotFoundError:continue # concurrent removal of a transient file
+   sample=(size,av,cur)
+   peak=max(peak,size)
+   if size>=22_000_000_000:cease('physical reserve reached')
+   if int(now-start)//20!=int(last-start)//20:note('sample',sample,'peak',peak,'elapsed_s',int(now-start))
+   last=now
+  if datetime.datetime.now(datetime.timezone.utc).strftime('%H%M')>='0844':cease('active time reserve reached')
+ code=job.wait()
+ collect_observer()
+ if observer is not None and not observer_done:cease('observer left running')
+ if code:cease('test exit '+str(code))
+ left=active()
+ if left:cease('owned processes remain '+str(left))
+ if not all((run/case/f).exists() for f in ('SKL-L1.json','SKL-L2-three.json','SKL-L2-four.json','SKL-L-cleanup.json')):cease('missing required evidence')
+ note('exit',code,'elapsed_s',round(time.monotonic()-start,1),'minAvail_B',low,'maxSwap_B',high,'delta_B',high-swap,'peakEstimate_B',peak,'actualEnd_B',usage(),'remaining_owned',left)
+except BaseException as e:
+ if isinstance(e,SystemExit):raise
+ cease(repr(e))

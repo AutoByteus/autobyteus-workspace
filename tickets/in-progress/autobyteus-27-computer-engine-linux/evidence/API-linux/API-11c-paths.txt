@@ -1,0 +1,52 @@
+API-11c | 2026-12-13 UTC | CRR-004 W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 + SKL observations only, E 92ba78f9c1dff018d72c59878776ee9d3b5502fd | DEC-020/021 changed-build attempt. Launch in API-11c-supervisor.txt.
+2026-12-13T06:54:04.270+00:00 API-11c W/E test launch scratch_B 3156971520 MemAvailable_B 23016607744 swapUsed_B 5070848 stopAt_B 261070848 vm_B 16106127360 load 1.03173828125
+2026-12-13T06:55:13+00:00
+{
+  "data": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/qJJfnf",
+  "dataBytes": 69,
+  "sockets": [
+    "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/qJJfnf/vm/c8ce75/c/ssh.sock.1234567890123456",
+    "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/qJJfnf/vm/c8ce75/c/sock/docker.sock"
+  ],
+  "bytes": [
+    107,
+    98
+  ],
+  "limit": 108
+}
+{
+  "read": {
+    "os": {
+      "target": "/",
+      "device": "/dev/sdc2",
+      "fsType": "ext4",
+      "majorMinor": "8:34",
+      "parent": "sdc"
+    },
+    "test": {
+      "target": "/home/ryan-ai/hdd_drive/ab27/fx/ro",
+      "device": "/dev/sdb1",
+      "fsType": "ext4",
+      "majorMinor": "8:17",
+      "parent": "sdb"
+    }
+  },
+  "write": {
+    "os": {
+      "target": "/",
+      "device": "/dev/sdc2",
+      "fsType": "ext4",
+      "majorMinor": "8:34",
+      "parent": "sdc"
+    },
+    "test": {
+      "target": "/home/ryan-ai/hdd_drive/ab27/fx/home/projects",
+      "device": "/dev/sdb1",
+      "fsType": "ext4",
+      "majorMinor": "8:17",
+      "parent": "sdb"
+    }
+  },
+  "uid": 1000
+}
+1000 2065 28084126 700 /home/ryan-ai/hdd_drive/ab27/fx

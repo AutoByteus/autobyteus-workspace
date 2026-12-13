@@ -52,3 +52,24 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+## CRR-004 resumed checkpoint · DEC-020/021
+
+Source Pass only: W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 / E 92ba78f9c1dff018d72c59878776ee9d3b5502fd, ARCH-REV-006 IR-004, 108 active min charged before this work. Previous two interrupted Install attempts remain blocked on superseded code. No API-REV completed. Review of API-owned suites still required after success.
+
+| ID | UC / AC | Surface | Command or steps | Env | Result | Evidence | Look for | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-12 | DI-27-boot | change impact | git diff --name-only 83ff948238 HEAD -- ':!tickets'; review IR-004 E06–09 | W4, E4 | Pass | implementation-handoff.md and evidence/IR-004/IMP-12-engine.txt, IMP-13-pack-validate.txt | only W docs; shared guest param; 75 selected pass, four parser results | Reused API-01 scripted scope via E07 in place of old run; #25 old stop code only. W unchanged checks retain their original scope, not guest or UI evidence. |
+| API-07a | AC-001,009 | reviewed E pack | API-11c-pack.txt inline Node script from E4 | Node 22.23.2 | Pass | API-11c-pack.txt | f0605f53…, server 0ebe3971…, 3 file matches | Different from reserialized test tar, verified separately. |
+| API-11c L1 | AC-001, QR-003 | signed Install → KVM → guest Docker setup → stop | API-11c-supervisor.txt line 3; SKL-L1 | W4 + logging, E4 | Pass (Install only) | API-11c-{preflight,pack,paths,first-start,boot1,results}.txt | boot 952843, ready + stopped 136.604 s, zero residual engine or host Docker; extension create → provision 113.656 s | DEC-021 supplied seed true, guest ConditionResult no, exact unmet condition not captured; boot proof partial. |
+| API-11c L2 | AC-003,007, 808:AC-012 | same VM, first create | same command SKL-L2 create ro | W4 + logging, E4 | Fail | API-11c-{boot2,results,stop}.txt | PID 953933 Lima running 30.927 s, COMPUTER_START_FAILED at 92.966 s: desktop image HEAD request failed, message ends at colon | No /host refusal or timeout text in marker. Origin unresolved. Running versions, grant counts, retention, swap and pair not proven; immediate supervisor STOP. |
+| API-16 | QR-003, safety | observe and verify exact cleanup | DEC-020/021 supervised, no new probe | W4/E4 | Pass (teardown) | API-11c-stop.txt | both QEMUs and observer absent; no active owned listeners, mounts or sockets; 963,764,224 pre-existing B only | Owner notified on obtaining output, delayed vs automated stop. 130/240 charged. |
+
+**Paused after DEC-020.** No new execution or diagnosis. [Evidence](evidence/API-linux/API-11c-stop.txt) distinguishes the two boots. No software acceptance or complete round result. The stopped setup and usable guest IPv4 do not prove a successful image retrieval or 808 paired grants.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
