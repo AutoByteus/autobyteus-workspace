@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | API-REV-002 | N/A | Verified locally; finalization blocked pending decision | [Docs](docs-sync-report.md), [handoff](handoff-summary.md), [delivery](release-deployment-report.md), [evidence](evidence/DR-001-integration.log) |
 | DR-002 | User requested latest local branch and retest | DR-001 local pass, finalization held | Refreshed and verified locally; no finalization authority | [Plan](delivery-coverage-investigation.md), [docs](docs-sync-report.md), [handoff](handoff-summary.md), [report](release-deployment-report.md), [evidence](evidence/DR-002-integration.log) |
-| DR-003 | DEC-003 / SR-005 | DR-002 local pass | Verified for finalization | [Decision](round-2-finalization-approval.md), [docs](docs-sync-report.md), [handoff](handoff-summary.md), [report](release-deployment-report.md) |
+| DR-003 | DEC-003 / SR-005 | DR-002 local pass | Merged and pushed to personal | [Decision](round-2-finalization-approval.md), [docs](docs-sync-report.md), [handoff](handoff-summary.md), [report](release-deployment-report.md) |
 
 ## DR-001 · 2026-12-12 · Integrated verification
 
@@ -20,4 +20,4 @@ Local request complete. Terminal delivery remains blocked by scope, not by retes
 
 ## DR-003 · 2026-12-13 · Round 2 finalization
 
-User approved merge and push to personal after DR-002. No release. Small / Low, review route unchanged. Fresh origin/personal 147b717d2a already integrated in 43810e2e29. No new test inputs; AC-001–003 verified from the DR-002 and earlier evidence, no waivers. Synchronized the ownership note, included approval records and prepared the archive under tickets/done/module-dependency-r2-apollo. Repository gates pending at archive preparation. Task 98 stays open.
+User approved merge and push to personal after DR-002. No release. Small / Low, review route unchanged. Fresh origin/personal 147b717d2a already integrated in 43810e2e29. No new test inputs; AC-001–003 verified from the DR-002 and earlier evidence, no waivers. Synchronized the ownership note, included approval records and prepared the archive under tickets/done/module-dependency-r2-apollo. Ticket 9a026315e2 and merge 10350536b1: strict and secrets passed; identical trees. [Finalization evidence](evidence/DR-003-finalization.log). Verified personal push and fast-forward of the user's checkout. Removed the merged codex branch. Final records-only SHA, checkout update and worktree/finalize cleanup in the terminal DR-003 receipt. No release or deployment. Task 98 stays open.
