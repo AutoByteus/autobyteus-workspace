@@ -632,19 +632,19 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
   temp data root and needs Chrome, logged-in `claude` and `codex` CLIs and a
   prior `pnpm -C autobyteus-server-ts build`.
 - `composables/__tests__/composer/useDraftRunPromotionRouteSync.spec.ts`
-- `components/chat/__tests__/ChatComposer.spec.ts`, `chatComposerMenus.spec.ts`
-- `components/chat/__tests__/ChatThinkingControl.spec.ts`, `chatThinkingMenu.spec.ts`,
+- `components/chat/__tests__/composer/ChatComposer.spec.ts`, `chatComposerMenus.spec.ts`
+- `components/chat/__tests__/run-settings/ChatThinkingControl.spec.ts`, `chatThinkingMenu.spec.ts`,
   `ChatWorkspaceMenu.spec.ts`; `utils/__tests__/run-settings/llmThinkingConfigAdapter.spec.ts`
 - Browser probe: `pnpm test:e2e:chat-composer-polish` (`tests/e2e/chat-composer-polish-probe.mjs`)
 - `composables/popover/__tests__/useAnchoredPopover.spec.ts`;
-  `components/chat/__tests__/ChatMessageInput.spec.ts`, `ChatModelMenu.spec.ts`
+  `components/chat/__tests__/composer/ChatMessageInput.spec.ts`, `ChatModelMenu.spec.ts`
 - Browser probe: `pnpm test:e2e:chat-composer-menus-open-upward`
   (`tests/e2e/chat-composer-menus-open-upward-probe.mjs`). It needs Chrome, a
   logged-in `claude` CLI and a prior `pnpm -C autobyteus-server-ts build`.
 - `composables/chat/__tests__/run-settings/useChatModelCatalog.spec.ts`,
   `useChatModelCatalog.refresh.spec.ts`; model-list refresh:
   `components/common/__tests__/ModelListRefreshControl.spec.ts`,
-  `components/chat/__tests__/ChatModelMenu.refresh.spec.ts`,
+  `components/chat/__tests__/run-settings/ChatModelMenu.refresh.spec.ts`,
   `components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts`,
   `composables/__tests__/run-settings/useLockedModelOptionsRefresh.spec.ts`,
   `services/runConfigEditing/__tests__/existingRunModelOptionsState.spec.ts`,
@@ -656,12 +656,12 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
   failing CLI at refresh and at first open). `--cli scripted` (default) needs no
   credentials; `--cli real` needs the test vault, two Claude Code versions and a
   prior `pnpm -C autobyteus-server-ts build`.
-- `components/workspace/agent/__tests__/AgentWorkspaceView.spec.ts`
+- `components/workspace/agent/__tests__/workspaces/AgentWorkspaceView.spec.ts`
 - `components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts`
 - `components/workspace/config/__tests__/RunConfigPanel.spec.ts`,
   `ExistingRunConfigEditor.workspace.spec.ts`
 - `composables/__tests__/web-shell/useRightSideTabs.contextualDefault.spec.ts`
-- `pages/__tests__/chat.spec.ts`, `pages/__tests__/workspace-chat-redirect.spec.ts`
+- `pages/__tests__/web-shell/chat.spec.ts`, `pages/__tests__/workspaces/workspace-chat-redirect.spec.ts`
 - `components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts`,
   `utils/collaborators/__tests__/collaboratorMentionText.spec.ts`,
   `services/collaborators/__tests__/*.spec.ts`,

@@ -278,7 +278,7 @@ Model Router (an agent definition with `"internal": true`).
   (`AgentCard.vue`).
 - Server rule and the surfaces it covers:
   [Agent Definition: Internal Agents](../../autobyteus-server-ts/docs/modules/agent_definition.md#internal-agents).
-- Tests: `components/settings/__tests__/ShowInternalAgentsCard.spec.ts`,
+- Tests: `components/settings/__tests__/settings/ShowInternalAgentsCard.spec.ts`,
   `components/agents/__tests__/AgentCard.spec.ts`;
   `tests/e2e/internal-agents-probe.mjs` (`pnpm test:e2e:internal-agents`, after a
   server build) drives the Agents page, featured picker, run history and the
@@ -966,7 +966,7 @@ the opt-in agent tool
   `graphql/queries/modelRoutingQueries.ts`, `graphql/mutations/modelRoutingMutations.ts`;
   types `types/modelRouting.ts`. Copy:
   `localization/messages/{en,zh-CN}/modelRoutingSettings.ts`.
-- Tests: `components/settings/model-routing/__tests__/ModelRoutingManager.spec.ts`
+- Tests: `components/settings/model-routing/__tests__/llm-providers/ModelRoutingManager.spec.ts`
   (the page), `AgentRuntimesNowSection.spec.ts`;
   `tests/e2e/model-routing-settings-probe.mjs`
   (`pnpm test:e2e:model-routing-settings`, after a server build) drives the

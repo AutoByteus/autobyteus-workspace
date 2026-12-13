@@ -249,7 +249,7 @@ const baseConfig: NuxtConfig = {
       exclude: [
         '../electron/**',
         '../build/**',
-        '../components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts',
+        '../components/conversation/__tests__/conversation-view/UserMessageStoredUploadNames.spec.ts',
         '../services/runHydration/__tests__/acceptedInputIdentity.spec.ts',
         '../tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts',
         '../tests/integration/novnc-desktop-stream-filter-contract.integration.test.ts',
