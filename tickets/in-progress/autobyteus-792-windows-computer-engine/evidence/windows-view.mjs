@@ -25,7 +25,7 @@ try {
   await symlink(join(web, 'node_modules'), join(root, 'node_modules'))
   for (const path of ['components/windowsSetup', 'components/settings/phone/WslNetworkSetupCard.vue',
     ...['YourAutoByteusRow','RowMenu','ComputerConfirmDialog'].map(file => 'components/settings/sharedFolders/' + file + '.vue'),
-    'stores/windowsSetupStore.ts','types/serverStatus.ts', 'composables/useLocalization.ts','localization/runtime',
+    'utils/phoneAccess/wslFirewallCommand.ts','utils/windowsOperation.ts','stores/windowsSetupStore.ts','types/serverStatus.ts', 'composables/useLocalization.ts','localization/runtime',
     ...['en','zh-CN'].flatMap(locale => ['windowsSetup','sharedFolders'].map(name => 'localization/messages/' + locale + '/' + name + '.ts'))]) {
     await cp(join(web, path), join(root, path), { recursive: true, filter: path => !path.includes('__tests__') })
   }
@@ -55,7 +55,7 @@ try {
       getWindowsSetupState:async()=>state, onWindowsSetupState:fn=>{update=fn; return ()=>{}},
       actWindowsSetup:async action=>window.calls.push(action),
       chooseWindowsDrive:async drive=>window.calls.push(drive),
-      getYourAutoByteusInfo:async()=>({version:'1.5.17',drive:'D',diskBytes:6012000000,wslNetworkingRequested:'mirrored'}),
+      getYourAutoByteusInfo:async()=>({version:'1.5.17',drive:'D',diskBytes:6012000000,wslNetworkingRequested:'mirrored',wslConfigNewerThanVm:!window.calls.includes('restart-wsl')}),
       restartWsl:async()=>{ window.calls.push('restart-wsl'); return {ok:true} },
     }
     window.show = (name, patch, status) => {
@@ -68,7 +68,7 @@ try {
   <template>
     <WindowsSetup v-if="mode==='setup'"/>
     <main v-else class="mx-auto max-w-3xl p-6">
-      <WslNetworkSetupCard v-if="mode==='phone'" :port="29695"/>
+      <WslNetworkSetupCard v-if="mode==='phone'||mode==='docker'" :port="29695" :docker-name="mode==='docker'?'Studio':undefined"/>
       <template v-else>
         <YourAutoByteusRow class="rounded-xl border border-slate-200"/>
         <WindowsFolderRefusal path="D:\\Contracts"/>
@@ -104,15 +104,14 @@ try {
       })
     }}]})
   const tailwind = await require('postcss')([require('tailwindcss')({content})]).process('@tailwind base;@tailwind components;@tailwind utilities;', {from:undefined})
-  const url = 'http://127.0.0.1/'
+  await write('index.html','<!doctype html><meta charset="utf-8"><style>'+tailwind.css+css.join('')+'</style><div id="app"></div><script src="./views.js"></script>')
+  await write('views.js',result.outputFiles[0].text)
+  const url = new URL('file://'+join(root,'index.html')).href
   browser = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     headless:true, chromiumSandbox:true, args:['--disable-background-networking']})
-  const page = await browser.newPage({viewport:{width:1024,height:740},locale:'en-US',reducedMotion:'reduce'})
-  await page.route('**/*', route => {
-    if(route.request().url() === url) return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><style>'+tailwind.css+css.join('')+'</style><div id="app"></div><script src="/views.js"></script>'})
-    if(route.request().url() === url+'views.js') return route.fulfill({contentType:'text/javascript',body:result.outputFiles[0].text})
-    return route.abort()
-  })
+  const context = await browser.newContext({viewport:{width:1024,height:740},locale:'en-US',reducedMotion:'reduce'})
+  const page = await context.newPage()
+  await context.route(/^https?:/, route => route.abort())
   page.on('console',m=>{if(m.type()==='error') evidence.errors.push(m.text())})
   page.on('pageerror', e => evidence.errors.push(e.message))
   page.setDefaultTimeout(12000)
@@ -122,8 +121,8 @@ try {
     await page.evaluate(()=>document.fonts.ready)
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), true, name)
     const text = await page.locator('body').innerText()
-    assert(!/windowsSetup\.|windowsFirstStart\.|wslNetwork\.|computers\./.test(text))
-    await page.screenshot({path:join(out,name+'.png')})
+    assert(!/windowsNetwork\.|windowsSetup\.|windowsFirstStart\.|wslNetwork\.|computers\./.test(text))
+    await page.screenshot({path:join(out,name+'.png'),fullPage:true})
     evidence.checks.push(name)
   }
   await page.goto(url)
@@ -154,9 +153,13 @@ try {
   await id('windows-continue').click()
   await id('windows-setup').waitFor({state:'hidden'})
   await show('phone')
-  await id('wsl-restart').waitFor()
+  await id('wsl-setup-restart').waitFor()
   await snap('phone')
-  await id('wsl-restart').click()
+  await show('docker')
+  await page.getByText("can't list the ways to reach Studio",{exact:false}).waitFor()
+  await page.setViewportSize({width:930,height:770})
+  await snap('docker')
+  await id('wsl-setup-restart').click()
   assert((await page.getByRole('alertdialog').innerText()).includes('Docker Desktop'))
   await id('wsl-restart-confirm').click()
   await page.getByText('Windows did not turn on mirrored networking',{exact:false}).waitFor()
@@ -171,6 +174,17 @@ try {
   await id('computer-own-restart').click()
   await page.getByRole('alertdialog').waitFor()
   await snap('confirm-zh')
+  await page.keyboard.press('Escape')
+  await page.getByRole('alertdialog').waitFor({state:'hidden'})
+  const other = await page.context().newPage()
+  other.on('pageerror', e => evidence.errors.push(e.message))
+  await other.goto(url)
+  await other.evaluate(() => new Promise(resolve => {
+    void navigator.locks.request('autobyteus-wsl', () => new Promise(unlock => { window.unlock=unlock; resolve() }))
+  }))
+  assert.equal(await page.evaluate(()=>navigator.locks.request('autobyteus-wsl',{ifAvailable:true},lock=>!!lock)),false)
+  await other.close()
+  evidence.checks.push('file renderer lock across windows')
   assert.deepEqual(evidence.errors,[])
   console.log('PASS',evidence.checks)
 } finally {

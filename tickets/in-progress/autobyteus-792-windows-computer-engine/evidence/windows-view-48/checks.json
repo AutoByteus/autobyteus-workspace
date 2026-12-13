@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "download",
+    "choice",
+    "blocked",
+    "import",
+    "rollback",
+    "phone",
+    "docker",
+    "phone-zh",
+    "menu-zh",
+    "confirm-zh",
+    "file renderer lock across windows"
+  ],
+  "errors": [],
+  "cleanup": {
+    "scratchRemoved": true,
+    "browserClosed": true
+  }
+}
