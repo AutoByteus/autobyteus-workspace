@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, design-review-report.md, round 2 Pass | N/A | Initial Baseline | SR-003 / ARCH-REV-002; CRR, API-REV, DR N/A | Design Impact DI-001 → Solution Designer |
 | IR-002 | Solution Designer SR-004, Architecture reviewer design-review-report.md round 3 Pass | IR-001 DI-001; L-3 resolved | Design Impact resolved; local corrections | SR-004 / ARCH-REV-003; CRR, API-REV, DR N/A | Implementation complete → Code Review |
+| IR-003 | Solution Designer SR-005, design-spec.md Visual State Of A Refused App | DEC-008; no defect finding | Local Fix — styling only | SR-005 / ARCH-REV-003 / CRR-001; API-REV-001 active, DR N/A | Complete → focused Code Review |
 
 ### IR-001 — Keep refused installs visible; prepare Proofline contract 7
 
@@ -21,3 +22,9 @@
 - UC-009/010: no more Proofline source changes. Listing draft `9c5656e`; local candidate and beta.9 validation recorded in `546bdc0`. No release made.
 - `implementation-handoff.md` IMP-12–20: 97 server and 77 final web tests, type baselines, build and 3 imported-package integration tests, 8 browser checks with touch, owner Update and mixed-folder removal, Proofline pack/engine and archive rehearsal, dependency and repo checks passed. AutoByteus evidence `bbd1440498`, `17eb08a032`, `2a1f91e44e`. Reuse IR-001 suites with the IMP-07 interruption caveat.
 - Limits: FU-003 escaped-path IDs are not opaque. Real data continuity, mobile shell, isolated app journeys and fresh-start desktop remain for API/E2E. Release and signed listing are delivery, not implementation evidence.
+
+### IR-003 — Grey refused apps, keep Update bright
+
+- Trigger: Solution Designer, SR-005 / DEC-008 (`design-spec.md`, `solution-revision-record.md`, `a4440993d1`); no review finding. Prior: IR-002, CRR-001 Pass (`code-review-report.md` and `code-review-revision-record.md`, `1d1d02fef0`). Current: implementation complete. ARCH-REV-003 stands. API-REV-001 active, DR N/A. Small / Low visual delta; cumulative package Medium / High unchanged, focused source review.
+- UC-001–006/012/013: `6568f0a3dc` changes the surface, name and icon classes of the refused desktop card and the icon/name of its phone row; the amber reason and blue action are unchanged. Added class assertions, `7a0ec4479d` selects the actual surfaces rather than Vue fragments. No server, data, update, runnable-app or Proofline changes.
+- IMP-21–23 at `df9ae5cf58`: 32 targeted tests, web type baseline, 8 preview cases with computed contrast ≥4.5:1 for measured text, guards and ticket module check passed. IMP-22 replaces the screenshot baseline. API/E2E refreshes card and phone visuals; broader evidence remains reusable. Any different Product styling comes as a separate revision, not a blocker for SR-005.
