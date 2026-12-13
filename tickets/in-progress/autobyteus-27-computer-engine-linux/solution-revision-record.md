@@ -175,3 +175,13 @@ Linux SR-012 x64 requirements remain approved; design rejected at 9.2, three Hig
 - All UC-001…009 retraced. [Design](design-spec.md) DS-004/R1–3 correct installed vs fresh guidance (AR27-004, REQ-002/003/006, AC-006/013); C-D/C-J, DS-007 and recovery tables cover atomic marker, status/start, retry, restore and actual card actions after publication failures (AR27-005/006, REQ-008/009, AC-004/005/011/012). No shared core fork. See also docs/design-cases.md Cases 2 and 24. Revised v4 reader inventory, L-start/stop/update, 790-line exception, real checks and change scope. User informed “The merged contract requires version 4” (2026-12-13).
 - [Requirements](requirements-doc.md) Prerequisites, approved references, Exact 808:AC-012 and DEC-013: under 808 DEC-041, Linux SD adopts 808 SD + PTMs’ evidence ruling for REQ-004/005, Linux AC-003/007 and 808:AC-001/004/005. User informed “The 808 owner accepted a two-start check” (2026-12-13). Test-owned HDD split, no privilege, live device proof and both inventories required. Prefix tests do not establish three real-path cases; carry the exact lines in [handoff](handoff-architecture-review.md) and release report. No real result or waiver.
 - **Architecture Design Complete; Medium / High** (bounded package and adapters; grant isolation, retained data and update risk). Fresh architecture review now. L12 read-error and download risks escalated to PTM; Mac -819 owns both, no contract change expected. Package held until fixed hash, PTM clearance and reconciliation. No build/test in this round; all final Linux gates pending. DEC-006 remains open outside x64. No merge or release authorization. Route in handoff.
+
+#### SR-013 review receipt · 2026-12-13
+
+- Linux [ARCH-REV-005 report](design-review-report.md) and [round record](architecture-review-revision-record.md): **Pass** on `6e7e8e07fb`, Medium / High, 109.5/11 (10.0 rounded), minimum 9.5. AR27-004…006 resolved in design. Reviewer already delivered the primary handoff to Implementation. No reroute or new SR.
+- AR27-007 Low: at Implementation’s request checked and refreshed only two citations (design lines 31 and 71): W `src/computers/computer-engine.ts:103–118`, M `design-spec.md:434–440`. No change of intent, design or approval. Unaffected static W documentation, unit tests and mechanical harness wiring only; API/E2E owns scenarios, assertions, fixtures and evidence.
+- No Linux v4 execution result or run authorization. Mac -819 hold remains until PTM clearance, fixed SHA verification and reconciliation. DEC-013 and all founder/Mac gates continue. Carry into the release report:
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
