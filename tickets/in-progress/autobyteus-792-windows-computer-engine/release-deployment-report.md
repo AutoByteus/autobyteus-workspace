@@ -1,5 +1,16 @@
 # Delivery report — autobyteus-792
 
+## Part B · DEC-023(a) IR-010 branch checks · 2026-12-13
+
+**Build-only passed.** [Detailed receipt and digests](evidence/DEL-B-CI-r5.md)
+at `c1d87651fd`, reviewed in CRR-010. Desktop 49138647100 and Server
+Docker 49138649896 passed on their first attempts. Chromium opened
+the local sign-in page and all three loopback listeners belonged to
+the server. Sent API/E2E the fresh Windows 16686579720 and WSL 16686623106
+pair. Retained the unchanged SDK result. This checks CI only; Windows
+runtime testing is separate. No separate signing, tag, publication,
+release or merge.
+
 ## Part B · DEC-023(a) IR-009 branch checks · 2026-12-13
 
 **Build-only passed.** [Detailed receipt and digests](evidence/DEL-B-CI-r4.md)
