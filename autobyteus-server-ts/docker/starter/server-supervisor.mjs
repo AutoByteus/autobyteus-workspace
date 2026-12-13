@@ -13,6 +13,7 @@ import { portInUse, sleep, spawnServer, stopServer } from './server-process.mjs'
 
 export class ServerSupervisor {
   #host
+  #launchCredential
   #port
   #dataDir
   #socketPath
@@ -27,8 +28,9 @@ export class ServerSupervisor {
   /** Resolves with { code, signal } when the server exits while supervising. */
   supervisedExit = new Promise((resolve) => { this.#resolveSupervisedExit = resolve })
 
-  constructor({ host, port, dataDir, socketPath, stopMs, portFreeMs, log }) {
+  constructor({ launchCredential, host, port, dataDir, socketPath, stopMs, portFreeMs, log }) {
     this.#host = host
+    this.#launchCredential = launchCredential
     this.#port = port
     this.#dataDir = dataDir
     this.#socketPath = socketPath
@@ -53,7 +55,13 @@ export class ServerSupervisor {
     await this.#waitForFreePort()
     const child = await spawnServer({
       packageDir: serverPackage.dir, host: this.#host, port: this.#port, dataDir: this.#dataDir,
-      env: { ...process.env, AUTOBYTEUS_STARTER_SOCKET: this.#socketPath }, log: this.#log,
+      env: {
+        ...process.env,
+        AUTOBYTEUS_STARTER_SOCKET: this.#socketPath,
+        AUTOBYTEUS_RELEASE_VERSION: serverPackage.version,
+        ...(this.#launchCredential ? { AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: this.#launchCredential } : {}),
+      },
+      log: this.#log,
     })
     const pid = child.process.pid
     const exited = child.exited.then((ended) => {

@@ -20,10 +20,18 @@ const arg = (name) => process.argv[process.argv.indexOf(name) + 1]
 const behaviorFile = new URL('./behavior.json', import.meta.url)
 const behavior = existsSync(behaviorFile) ? JSON.parse(readFileSync(behaviorFile, 'utf8')) : {}
 const supervised = Boolean(process.env.AUTOBYTEUS_STARTER_SOCKET)
+const owner = process.env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL
+delete process.env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL
+if (!supervised && owner) process.exit(4)
 if (behavior.exitImmediately !== undefined) { console.error('fake server: cannot start'); process.exit(behavior.exitImmediately) }
 if (behavior.writeDataFile && supervised) writeFileSync(path.join(arg('--data-dir'), behavior.writeDataFile), 'written by the new version')
 if (behavior.exitWhenSupervised !== undefined && supervised) process.exit(behavior.exitWhenSupervised)
 const server = http.createServer((request, response) => {
+  if (request.url === '/fixture/owner') {
+    response.writeHead(owner && request.headers.authorization === 'Bearer ' + owner ? 200 : 401)
+    response.end(process.env.AUTOBYTEUS_RELEASE_VERSION)
+    return
+  }
   response.writeHead(200, { 'content-type': 'application/json' })
   response.end(JSON.stringify({ status: 'ok', socket: process.env.AUTOBYTEUS_STARTER_SOCKET, args: process.argv.slice(2), cwd: process.cwd() }))
 })
@@ -122,7 +130,12 @@ export async function startReleaseSource({ stable, feed = [] } = {}) {
       return response.end()
     }
     if (url.pathname === '/releases.atom') {
-      response.writeHead(200, { 'content-type': 'application/atom+xml' })
+      if (request.url === '/fixture/owner') {
+    response.writeHead(owner && request.headers.authorization === 'Bearer ' + owner ? 200 : 401)
+    response.end(process.env.AUTOBYTEUS_RELEASE_VERSION)
+    return
+  }
+  response.writeHead(200, { 'content-type': 'application/atom+xml' })
       return response.end(feed.map((version) => `<entry><link href="https://github.com/o/r/releases/tag/v${version}"/></entry>`).join('\n'))
     }
     try {
