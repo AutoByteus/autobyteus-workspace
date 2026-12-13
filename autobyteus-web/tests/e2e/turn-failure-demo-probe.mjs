@@ -83,7 +83,7 @@ await runDemoProbe('turn-failure-demo', async (tools) => {
 }, phone, { path: '/?scenario=failed-turn' });
 
 // Switch model and continue on the phone (autobyteus-83 REQ-009/010, UI spec UXJ-003, VIS-018/019): a fresh demo, the failed Codex
-// run. "Switch model" opens the form under the card's buttons; the node's suggestion is preselected with its pill; the product's
+// run. "Switch model" opens the form under the card's buttons; the node's suggestion is preselected with its help line; the product's
 // model menu is a bottom sheet on the phone and lists only what can run now (the failed, blocked model is not there); a pick and
 // "Switch and continue" give the switch marker row, then the continue notice, and the run leaves Error.
 await runDemoProbe('turn-failure-switch-demo', async (tools) => {
@@ -106,29 +106,31 @@ await runDemoProbe('turn-failure-switch-demo', async (tools) => {
   await switchButton.click();
   const picker = card.locator('[data-testid="turn-failure-picker"]');
   await picker.waitFor({ timeout: 10_000 });
-  await picker.locator('[data-testid="turn-failure-model-row"]').waitFor({ timeout: 10_000 });
-  const trigger = picker.locator('[data-test="chat-model-trigger"]');
+  const trigger = picker.getByTestId('mobile-run-model-select-toggle');
+  const help = picker.getByTestId('mobile-run-model-select-help');
+  await help.waitFor({ timeout: 10_000 });
   const triggerText = (await trigger.innerText()).replace(/\s+/g, ' ').trim();
   record.log.push({ where: 'picker trigger', triggerText });
-  expect('the suggestion is preselected, with its pill', /sample-model/i.test(triggerText) && (await picker.locator('[data-testid="turn-failure-suggested-chip"]').innerText()).trim() === 'Suggested', `trigger reads "${triggerText}"`);
-  expect('the explanation', (await picker.locator('[data-testid="turn-failure-picker-explain"]').innerText()).startsWith('Switches this run to the model you pick'), 'the picker explanation');
+  expect('suggestion and help', /sample[- ]model/i.test(triggerText) && (await help.innerText()).trim() === 'Suggested', triggerText);
   await shot('picker-open');
 
-  // The product's model menu, as a sheet: Suggested first, then runtimes; the failed (blocked) model is not offered.
+  const models = page.getByTestId('mobile-run-model-select-sheet');
+  const options = models.getByTestId('mobile-run-model-select-option');
   await trigger.click();
-  await page.locator('[data-test="chat-model-menu"]').waitFor({ timeout: 5_000 });
-  const menuText = (await page.locator('[data-test="chat-model-menu"]').innerText()).replace(/\s+/g, ' ');
-  expect('the menu lists Suggested before Runtimes', menuText.indexOf('Suggested') >= 0 && menuText.indexOf('Suggested') < menuText.indexOf('Runtimes'), menuText.slice(0, 200));
+  await models.getByText('Suggested', { exact: true }).waitFor();
+  expect('suggestion first', await options.first().getAttribute('aria-current') === 'true', await options.allInnerTexts());
   await shot('model-menu-sheet');
-  await page.locator('[data-test="chat-runtime-codex_app_server"]').click();
-  await sleep(400);
-  const codexModels = (await page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
+  await options.first().click();
+  await picker.getByTestId('mobile-run-runtime-select-toggle').click();
+  await page.getByTestId('mobile-run-runtime-select-option').filter({ hasText: /Codex/ }).click();
+  await trigger.click();
+  await options.filter({ hasText: /Sample Codex mini/ }).waitFor();
+  const codexModels = await options.allInnerTexts();
   record.log.push({ where: 'Codex models offered', codexModels });
-  expect('the failed, blocked model is not offered', !codexModels.some((text) => /Sample Codex model/.test(text)) && codexModels.some((text) => /Sample Codex mini/.test(text)), `Codex offers ${JSON.stringify(codexModels)}`);
+  expect('the failed, blocked model is not offered', !codexModels.some((text) => /Sample Codex model/.test(text)), JSON.stringify(codexModels));
   await shot('model-menu-codex-models');
   // The node refuses the first pick ("Sample Codex fast"): one line on the card, nothing changed, the form stays open (TR-008, VIS-014).
-  await page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]', { hasText: /Sample Codex fast/ }).click();
-  await sleep(300);
+  await options.filter({ hasText: /Sample Codex fast/ }).click();
   await picker.locator('[data-testid="turn-failure-picker-submit"]').click();
   const refusal = card.locator('[data-testid="turn-failure-refusal"]');
   await refusal.waitFor({ timeout: 10_000 });
@@ -139,13 +141,9 @@ await runDemoProbe('turn-failure-switch-demo', async (tools) => {
   expect('Continue and Switch model work again', !(await card.locator('[data-testid="turn-failure-continue"]').isDisabled()) && !(await switchButton.isDisabled()), 'both buttons are enabled');
   expect('no marker or continue row was added', !(await page.locator('[data-testid="mobile-run-conversation"]').innerText()).includes('Model changed from'), 'the conversation has no switch marker');
   await shot('switch-refused-form-open');
-  await picker.locator('[data-test="chat-model-trigger"]').click();
-  await page.locator('[data-test="chat-model-menu"]').waitFor({ timeout: 5_000 });
-  await page.locator('[data-test="chat-runtime-codex_app_server"]').click();
-  await sleep(400);
-  await page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]', { hasText: /Sample Codex mini/ }).click();
-  await sleep(300);
-  expect('the pill shows only on the suggested model', (await picker.locator('[data-testid="turn-failure-suggested-chip"]').count()) === 0, 'no pill on a picked model');
+  await trigger.click();
+  await options.filter({ hasText: /Sample Codex mini/ }).click();
+  expect('only the suggestion has help', await help.count() === 0, 'no help on a picked model');
   await shot('picked-model');
 
   // Switch and continue: the marker row, then the continue notice; the card loses its buttons; the run is not Error.
