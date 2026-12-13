@@ -120,3 +120,9 @@
   - the version shows bare ("0.2.2"), not "Version 0.2.2", as on working cards.
   The phone line "{version} available" is unchanged.
 - Delta: Small / Low (styling classes and two strings) → `/implementation_engineer`, together with the SR-007 work in progress.
+
+### SR-007e: Labels say what is wrong, footers say what to do (DEC-012, 2026-12-13)
+
+- Trigger: the founder, on the design reference: "Update needed, but no update yet. What is that? … updates needed, but no details … updates its folder. It's so strange." The contradiction was in the Solution Designer's own SR-007b Words table. The SR-007d review checked the design against that table, not the table against a user's reading.
+- Changes: the Words table rows plus rules 1–5. Labels: "Made for older AutoByteus", "Made for newer AutoByteus", "Broken". Details only on Broken. The folder footer becomes "Rebuild for this AutoByteus". The phone says "Check on your computer" without a known version.
+- Delta: words and one display rule (Details shown only for INVALID). Small / Low → `/implementation_engineer`. The Product Team updates its reference so the founder can see it.

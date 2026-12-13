@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Current solution revision ID: `SR-007e` (labels say what is wrong, footers what to do; Details only on Broken). Earlier: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-007c, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -111,20 +111,30 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 
 ## Words (en; zh in the localization files, as the guard requires)
 
-| State | Label | Desktop | Phone (line 1 / line 2) |
+| State | Label (what is wrong) | Desktop footer (what to do) | Phone (line 1 / line 2) |
 | --- | --- | --- | --- |
-| MADE_FOR_OLDER, listing, update available | Update needed | Button **Update {version}** | {availableVersion} available / Update on your computer (no known version: Update needed / Update on your computer) |
-| MADE_FOR_OLDER, listing, no runnable version | Update needed | No update yet | Update needed / Update on your computer |
-| MADE_FOR_OLDER, listing not verified or unreachable | Update needed | Can't check updates | Update needed / Update on your computer |
-| MADE_FOR_OLDER, file | Update needed | Install newer file | Update needed / Update on your computer |
-| MADE_FOR_OLDER, folder (with or without a record) | Update needed | Update its folder (Remove… when `removable`; L-3) | Update needed / Update on your computer |
-| MADE_FOR_OLDER or INVALID, BUILT_IN | (same label) | Update AutoByteus (no Remove) | (label) / Update AutoByteus on your computer |
-| Any refusal, window without the owner credential | (same label) | Owner can fix this (no button, no Remove, no detail) | — |
+| MADE_FOR_OLDER, listing, update available | Made for older AutoByteus | Button **Update {version}** | {availableVersion} available / Update on your computer |
+| MADE_FOR_OLDER, listing, no runnable version | Made for older AutoByteus | No new version yet | Made for older AutoByteus / Check on your computer |
+| MADE_FOR_OLDER, listing not verified or unreachable | Made for older AutoByteus | Can't check for new versions | Made for older AutoByteus / Check on your computer |
+| MADE_FOR_OLDER, file | Made for older AutoByteus | Install a newer file | Made for older AutoByteus / Check on your computer |
+| MADE_FOR_OLDER, folder (with or without a record) | Made for older AutoByteus | Rebuild for this AutoByteus (Remove… when `removable`; L-3) | Made for older AutoByteus / Check on your computer |
+| NEEDS_NEWER | Made for newer AutoByteus | Desktop window of its own embedded node (`isEmbeddedWindow`, `appUpdateStore`): "Update AutoByteus to {available}" when an update is offered, else "Update AutoByteus"; other windows "Update AutoByteus" | Made for newer AutoByteus / Update AutoByteus on your computer |
+| INVALID, listing, same version listed | Broken | Button **Reinstall** | Broken / Reinstall on your computer |
+| INVALID, listing, newer version listed | Broken | Button **Update {version}** | Broken / Update on your computer |
+| INVALID, listing otherwise | Broken | Can't check for new versions / No longer listed | Broken / Check on your computer |
+| INVALID, file | Broken | Reinstall its file | Broken / Reinstall on your computer |
+| INVALID, folder | Broken | Fix its folder | Broken / Check on your computer |
+| BUILT_IN (any refusal) | (label as above) | Update AutoByteus (no Remove) | (label) / Update AutoByteus on your computer |
+| Any refusal, window without the owner credential | (label as above) | Owner can fix this (no button, no ⋯, no Details) | — |
 | Update or Reinstall running | (same) | Updating… / Reinstalling… (button disabled) | — |
-| NEEDS_NEWER | Needs newer AutoByteus | Desktop window of its own embedded node (`appUpdateStore`): "Update AutoByteus to {available}" when an update is offered, else "Update AutoByteus"; other windows "Update AutoByteus" | Needs newer AutoByteus / Update on your computer |
-| INVALID | Broken | Listing, same version listed → button **Reinstall**; listing, newer version → **Update {version}**; listing otherwise → "Can't check updates" / "No longer listed"; file → "Reinstall its file"; folder → "Fix its folder"; built-in → "Update AutoByteus". Always Details (owner, open) and Remove… when `removable` | Broken / Reinstall on your computer |
+| Update or Reinstall failed | (same) | Red box with the node's message, then the button again | — |
 
-SR-007b (founder 2026-12-13: "please make texts concise, only keep neccessary words"): labels and lines are short phrases without end periods. The version appears only on the button (desktop) or in the phone's line 1. The reason ("made for an older AutoByteus") is in Details, owner only. "You have {current}" is dropped. zh-CN follows the same brevity: 需要更新 / 更新到 {version} / {version} 可用 / 在电脑上更新 / 需要更新版 AutoByteus / 已损坏 / 重新安装 / 在电脑上重新安装 / 暂无更新 / 无法检查更新 / 已不在列表中 / 仅所有者可处理.
+**Rules (SR-007e, the founder: "Update needed, but no update yet. What is that?")**
+1. **The label says what is wrong** with the app (its cause), never an action. So it can never contradict the footer.
+2. **The footer says what to do.** It is a button when AutoByteus can do it, else a short instruction or the plain fact ("No new version yet").
+3. **Read together, label and footer make one sensible sentence** for every row above. For example: "Made for older AutoByteus" → "No new version yet"; "Broken" → "Reinstall".
+4. **Details exist only on Broken cards**, closed by default, owner only. There the node's message says what is broken. On "Made for older / newer AutoByteus" the label is the whole reason, so those cards have no Details. A non-owner card never has Details.
+5. **The phone never claims an update exists unless it knows the version.** Without a known version it says "Check on your computer".
 
 The card shows the name, the installed version as "{installedVersion}" when known (no "Version" word, as on working cards; SR-007d), and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
 
