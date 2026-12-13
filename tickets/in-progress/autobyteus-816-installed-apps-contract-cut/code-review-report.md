@@ -3,25 +3,63 @@
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-005)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (E-1..E-15)
-- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-001..SR-004)
+- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-001..SR-005, DEC-008/009)
 - Design Spec Reviewed As Context: `design-spec.md` (Data Contracts A/B, Words table, walks, Dependency Rules)
 - Supplemental Task Artifacts Reviewed As Context: `follow-ups.md` (FU-001..003); Proofline `tickets/in-progress/autobyteus-816-installed-apps-contract-cut/listing-change.md`
-- Relevant Solution Revision IDs: SR-001..SR-004
+- Relevant Solution Revision IDs: SR-001..SR-005
 - Design Review Report Reviewed As Context: `design-review-report.md` (round 3 Pass, L-3 resolved)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: ARCH-REV-001..003
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IMP-01..IMP-20)
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: implementation engineer, IR-002 ready for first independent source review
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review` (round 2). Round 1 (CRR-001) was a `Full Review`.
+- Review Scope Evidence (round >1):
+  - IR-003 (SR-005 / DEC-008) changes only the CSS classes of `ApplicationUnavailableCard.vue` (3 lines) and `MobileUnavailableApplicationRow.vue` (2 lines), plus two class-assertion specs: `6568f0a3dc`, `7a0ec4479d`.
+  - `git diff --stat 1d1d02fef0 c43bb18e91 -- autobyteus-server-ts/src autobyteus-web` shows no other production source change. The two `autobyteus-web/tests/e2e/*816*` / `mobile-shell-probe.mjs` files are API/E2E work and are left to the test-code review.
+  - No data, spine, interface or contract change.
+- Trigger:
+  - Round 1: implementation engineer, IR-002 ready for first independent source review.
+  - Round 2: implementation engineer, IR-003 (SR-005 founder styling), HEAD `c43bb18e91`.
+- Prior Review Round Reviewed: CRR-001 (Pass, no findings)
+- Latest Authoritative Round: 2
+
+### Round 2 Delta (IR-003, SR-005 / DEC-008)
+
+Every class in the delta matches the design spec's "Visual State Of A Refused App" item by item.
+
+**Card (`ApplicationUnavailableCard.vue:11-18`):**
+
+| Element | Before | After |
+| --- | --- | --- |
+| Card surface | `bg-white shadow-sm` | `bg-slate-50 shadow-none`, with no opacity or grayscale on the card root |
+| Icon tile | — | `grayscale opacity-60` |
+| Name | `text-slate-900` | `text-slate-500` |
+
+The version stays `text-slate-500`. The amber reason, the `bg-blue-600` Update button, the remedy line, the error box, Details and the ⋯ menu are unchanged.
+
+**Phone row (`MobileUnavailableApplicationRow.vue:10-12`):** the icon gains `grayscale` and the name becomes `text-slate-500`. The reason and remedy are unchanged, and the row is still a non-interactive `div`.
+
+**Behavior:** no computed values, props, events or words changed.
+
+**Tests:**
+- The new specs assert that the muted classes are present and that the card or row root carries no opacity or grayscale. They pin the reason and Update at full strength. They enter through the real component mount.
+- IMP-21 passed 24 + 8, and the web typecheck stayed at its 85 baseline.
+
+**Visual evidence:**
+- IMP-22 R03 (I viewed it): the refused cards recede and Update stays blue. The run passed 8/8 with zero browser errors.
+- Computed text contrast: minimum 4.548:1, Update 5.169:1, phone 4.759:1.
+
+**Repository gates:** IMP-23 module cycles on `f4d34290bf` found 0 new pairs, and the guards are clean. I reused these: nothing changed in production source after them.
+
+**Scores:** carried from CRR-001. The delta adds no finding in any category.
+
+**Pending:** the Product Team styling may replace this as SR-006, which would be a new round.
 - Reviewed commits: AutoByteus `codex/autobyteus-816-installed-apps-contract-cut` `fea66302fa..d8fb4c5915` (source through `4e2190f44a`; `d8fb4c5915` is docs only). Proofline `codex/autobyteus-816-contract-7` `c61d41b..546bdc0` (product/test through `1106f5a`). I reviewed the commits, not the working trees; both trees are clean apart from the untracked SDK/devkit/brief-studio `dist/` folders.
 - Machine load at review: 39.59 at start, 41.61 at the end. I ran only `git` reads; no heavy job.
 
@@ -262,5 +300,7 @@ N/A (Pass).
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10.0/10; all categories 10.
-- Notes: no findings; no Low findings passed with.
+- Score: overall 10.0/10; all categories 10 (round 2 carried from CRR-001; the delta adds no finding).
+- Notes:
+  - CRR-002, Targeted Delta Review of IR-003 (SR-005 / DEC-008 styling).
+  - No findings and no Low findings passed with.
