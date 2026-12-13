@@ -1,6 +1,8 @@
 #!/bin/bash
 # Runs only on the release worker, against the rejoined exported archive.
 set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+checks="type=bind,source=$here,target=/archive-check,readonly"
 archive=$1
 version=$2
 listing=$(mktemp)
@@ -14,7 +16,7 @@ tar -tzf "$archive" >"$listing"
 if grep -Ex '(\./)?\.dockerenv' "$listing"; then echo 'Docker marker in WSL archive' >&2; exit 1; fi
 image=$(docker import "$archive")
 # The test container gets a new .dockerenv. The archive listing above is the proof for the export.
-docker run --rm --network none -i "$image" /bin/bash -seu -- "$version" <<'CHECK'
+docker run --rm --network none --mount "$checks" -i "$image" /bin/bash -seu -- "$version" <<'CHECK'
 rm -f /.dockerenv
 test ! -e /.dockerenv
 for line in 'enabled=false' 'mountFsTab=false' 'appendWindowsPath=false' 'default=vncuser' 'systemd=false'; do
@@ -26,7 +28,7 @@ test ! -f /etc/sudoers.d/vncuser
 id -nG vncuser | grep -qw kvm
 test -x /usr/local/bin/autobyteus-wsl-start
 bash -n /usr/local/bin/autobyteus-wsl-start
-grep -Fq start-vnc-wsl.sh /etc/supervisor/wsl/desktop-wsl.conf
+node /archive-check/desktop-programs.mjs check < /etc/supervisor/wsl/desktop-wsl.conf
 grep -Fq -- '-rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600' /usr/local/bin/start-vnc-wsl.sh
 cd /opt/autobyteus/server-package
 test "$(node -p "require('./server-package.json').version")" = "$1"
@@ -40,5 +42,31 @@ assert.equal(platform, 'linux-x64')
 assert.equal(unavailableReason({ provides: 'computer-engine', contractVersion: 4, platforms: [platform] },
   { platform, runsInContainer: runsInContainer() }), null)
 JS
-du -sx --block-size=1 / | cut -f1
+du -sx --block-size=1 --exclude=/archive-check / | cut -f1
 CHECK
+
+# Only the size goes to stdout. Give the DS-B2 start its packages mount
+# without granting mount privileges, exposing a port or sharing any node data.
+docker run --rm --init --network none --mount "$checks" --shm-size=256m \
+  --tmpfs /home/autobyteus/server-packages:rw,exec,mode=0755,uid=1000,gid=1000 \
+  -i "$image" /bin/bash -seu >&2 <<'DESKTOP'
+rm -f /.dockerenv
+export AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1 AUTOBYTEUS_SERVER_PORT=29700
+export AUTOBYTEUS_SERVER_HOST=http://localhost:29700
+start=/usr/local/bin/autobyteus-wsl-start
+"$start" --start <<<"$(node -p "require('crypto').randomBytes(32).toString('hex')")" >/tmp/held.log 2>&1 &
+held=$!
+for ((i=0;i<120;i++)); do
+  kill -0 "$held" || { echo 'WSL starter exited before readiness'; exit 1; }
+  if test -S /run/autobyteus/vnc.sock && pgrep -u 1000 -x xfce4-session >/dev/null &&
+     curl -fs --max-time 2 http://127.0.0.1:29700/rest/health >/dev/null; then
+    break
+  fi
+  sleep 1
+done
+if ((i == 120)); then echo 'WSL desktop or server not ready'; exit 1; fi
+test "$(cat /run/autobyteus-root/starter.pid)" = "$held"
+HOME=/home/vncuser LANG=C.UTF-8 setpriv --reuid=1000 --regid=1000 --init-groups \
+  node /archive-check/check-sign-in.mjs "$held" "$AUTOBYTEUS_SERVER_PORT"
+# The disposable container and all its processes end here. Shutdown is tested in WSL.
+DESKTOP

@@ -3,7 +3,7 @@ FROM ${RELEASE_IMAGE}
 
 USER root
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    qemu-system-x86 qemu-utils ovmf seabios util-linux \
+    qemu-system-x86 qemu-utils ovmf seabios util-linux iproute2 procps \
     && rm -rf /var/lib/apt/lists/* \
     && test "$(id -u vncuser)" = 1000 && test "$(id -g vncuser)" = 1000 \
     && rm -f /etc/sudoers.d/vncuser && gpasswd -d vncuser sudo \
@@ -16,13 +16,13 @@ COPY --chmod=755 autobyteus-wsl-start /usr/local/bin/autobyteus-wsl-start
 
 # Preserve the pinned desktop's checks, geometry and session setup. Fail the build
 # if the base no longer has the expected VNC invocation.
-RUN set -eu; \
+RUN --mount=type=bind,source=desktop-programs.mjs,target=/tmp/desktop-programs.mjs \
+    set -eu; \
     conf=/etc/supervisor/wsl/desktop-wsl.conf; \
     base=/etc/supervisor/conf.d/base.conf; \
     original="$(find /usr /opt -name start-vnc.sh -type f -print -quit)"; \
     test -n "$original"; \
-    sed -E 's#(/[^ "]*\/)?start-vnc\.sh#/usr/local/bin/start-vnc-wsl.sh#g' "$base" > "$conf"; \
-    grep -Fq /usr/local/bin/start-vnc-wsl.sh "$conf"; \
+    node /tmp/desktop-programs.mjs generate < "$base" > "$conf"; \
     script=/usr/local/bin/start-vnc-wsl.sh; \
     sed -E 's@-rfbport[[:space:]]+[^[:space:]]+@-rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600@g' "$original" > "$script"; \
     grep -Fq -- '-rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock' "$script"; \
