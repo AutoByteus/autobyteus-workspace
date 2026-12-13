@@ -296,6 +296,17 @@ or because Gradle's cache already holds a dependency the runner must download.
   `GRADLE_USER_HOME=<new empty folder> ./gradlew --no-daemon clean :app:assembleDebug` (the job's
   unsigned command; the empty Gradle home makes Gradle download what the runner downloads). The
   signed `:app:assembleRelease` needs the runner's keystore secrets: record it as not tested.
+- **Windows Linux archive** (Desktop Release). For a change to the WSL layer,
+  its archive builder or desktop launch inputs, check the exported, rejoined
+  archive before merge. From a fresh clone on a disposable Linux x64 host with
+  Node 22 and its own Docker engine, run
+  `GITHUB_OUTPUT="$(mktemp)" bash scripts/release/build-wsl-archive.sh`.
+  The build creates local image tags; discard the test host and output afterwards.
+  Without that environment, use the ticket branch's Desktop build-only job
+  `Build and verify Windows Linux archive`. Require the actual sandboxed browser
+  to open the test page and the listener check to pass. A substitute browser or a
+  successful Windows installer build alone does not prove the archive. Use only
+  the Windows and WSL artifacts from the same passing job set for a PC test.
 - **The application SDK workflow** (`.github/workflows/release-application-sdk.yml`) runs a `verify` job on a branch push
   that touches the packages (the dry run) and again before `publish`: the same fresh clone and
   `pnpm install --frozen-lockfile`, then the job's steps in its order (build the four packages, their tests,
