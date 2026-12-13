@@ -10,3 +10,4 @@
 - Documents: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md` (FU-792-01…05, not yet sent), prior review `design-review-report.md` (ARCH-REV-001 on `ea9993eb98`).
 
 - Route (2026-12-13): sent to `/architecture_reviewer` (run `architecture_reviewer_8e7ac7acc7d0497096f82025eafb6c3e`) at head `2500a020fe`, per the handoff rule for Large/High. Product correction for SR-011 copy sent to the Product UI/UX Designer the same day.
+- Round 3 (SR-012, 2026-12-13): ARCH-REV-002's AR-013 answered by DEC-019 (the founder: configuration first; WSL's mirrored networking plus one Hyper-V firewall rule, with the app's steps and warnings; DS-B12; P-30 shows a device on his Wi-Fi reaching the node) and AR-014 fixed with the reviewer's notes 1–4. Re-review requested from `/architecture_reviewer`.
