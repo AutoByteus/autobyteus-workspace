@@ -1,0 +1,71 @@
+# API-05c | 2026-12-12T21:16:21Z | Linux aarch64 Node v22.23.5 | b4219262a37a5432e4961aac3948e3ae8c03905d
+# ISO pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/api98r2/API-05c --cases=MSP-781-7
+netns net:[4026534578] -> net:[4026535567]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+# Selected socket chronology from mobileApplications781.sockets (app ids → APP, passes redacted by probe). Times in epoch ms.
+MSP-781-7 1797110281440 notifications closedAt 1797110281748
+MSP-781-7 1797110281587 echo closedAt 1797110281748
+App cleanup: {'browserClosed': True, 'linkServerClosed': True, 'nodeStopped': True}
+{
+  "MSP-781-7": {
+    "result": "Pass",
+    "seconds": 77.1,
+    "revoke": 200,
+    "openBefore": [
+      "/ws/agent-package-definitions",
+      "/ws/applications/running",
+      "/ws/application-pages/APP/pp.…/backend/notifications",
+      "/ws/application-pages/APP/pp.…/backend/routes/echo"
+    ],
+    "stillOpen": [],
+    "closedWithin": [
+      {
+        "path": "/ws/agent-package-definitions",
+        "ms": 1
+      },
+      {
+        "path": "/ws/applications/running",
+        "ms": 1
+      },
+      {
+        "path": "/ws/application-pages/APP/pp.…/backend/notifications",
+        "ms": 1
+      },
+      {
+        "path": "/ws/application-pages/APP/pp.…/backend/routes/echo",
+        "ms": 1
+      }
+    ],
+    "pageSaw": {
+      "code": 4403,
+      "reason": "REMOTE_ACCESS_DEVICE_REVOKED"
+    },
+    "reopenedAfter": [],
+    "pairingByItself": 0,
+    "pairingShown": 0,
+    "sessionLeft": true,
+    "further": {
+      "applicationsScreen": "Applications Couldn’t load applications. Retry",
+      "afterRetry": {
+        "pairing": 0,
+        "text": "Applications Couldn’t load applications. Retry"
+      },
+      "onRunList": {
+        "pairing": 0,
+        "sessionLeft": true,
+        "text": "Apps Test Node Connected Couldn’t load your runs. Retry"
+      },
+      "afterCheck": {
+        "pairing": 1,
+        "sessionLeft": false
+      }
+    },
+    "oldAnswer": {
+      "status": 403,
+      "code": "REMOTE_ACCESS_DEVICE_REVOKED"
+    }
+  }
+}
+suite: Pass cleanup: {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}
+# exit 0 2026-12-12T21:19:18Z

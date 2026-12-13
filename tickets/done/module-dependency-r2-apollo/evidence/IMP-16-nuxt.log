@@ -1,0 +1,16 @@
+# IMP-16-nuxt | 5c8a14e97e3a7d607d7269a35076ff3772bd28aa | 2026-12-12T19:28:08Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+# Detached clean clone, no fixture or responder. Lines selected from /tmp/98r2-imp-8cJY9e/IMP-16-nuxt.log.
+ ✓ stores/__tests__/projectRunsStore.spec.ts (11 tests) 89ms
+ ✓ stores/__tests__/projectStore.spec.ts (13 tests) 127ms
+ ✓ plugins/__tests__/apollo.client.spec.ts (6 tests) 41ms
+ ✓ tests/integration/product-license-packaging.integration.test.ts (4 tests | 1 skipped) 3ms
+ ✓ tests/integration/isolated-launch-marker.integration.test.ts (4 tests | 1 skipped) 3ms
+ ↓ tests/integration/private-network-one-click-pair.integration.test.ts (1 test | 1 skipped)
+ Test Files  886 passed | 1 skipped (887)
+      Tests  7028 passed | 3 skipped (7031)
+   Start at  19:28:10
+   Duration  1052.32s (transform 36.91s, setup 1538.88s, collect 142.06s, tests 103.11s, environment 130.15s, prepare 84.18s)
+
+# exit 0

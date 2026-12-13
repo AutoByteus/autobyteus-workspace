@@ -1,0 +1,52 @@
+# API-05 | 2026-12-12T19:54:14Z | Linux aarch64 Node v22.23.5 | 5f9e412de4d6b2b89ef9541d1240de9153febd56
+# ISO pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/api98r2/whole
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+# Excerpt from ongoing whole/mobile-shell-probe.json. Relevant failed cases, browser errors and failed CDN request:
+{
+  "MSP-08": {
+    "result": "Fail",
+    "seconds": 30.9,
+    "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"mobile-artifacts\"]') to be visible\n",
+    "details": null
+  },
+  "MSP-16": {
+    "result": "Fail",
+    "seconds": 113.3,
+    "error": "locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"mobile-run-conversation\"]').locator('[data-event-monitor-file-action-control=\"true\"][title=\"/tmp/api98r2/tmp/mobile-shell-probe-ukaj8o/alpha/outside-427/private.txt\"]').last()\n",
+    "details": null
+  }
+}
+browserErrors [
+  {
+    "case": "MSP-08",
+    "line": "phone console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "known": false
+  },
+  {
+    "case": "MSP-08",
+    "line": "phone pageerror: Event",
+    "known": false
+  },
+  {
+    "case": "MSP-16",
+    "line": "phone pageerror: Event",
+    "known": false
+  }
+]
+failedRequests [
+  {
+    "case": "MSP-08",
+    "label": "phone",
+    "url": "https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs/loader.js",
+    "error": "net::ERR_INTERNET_DISCONNECTED"
+  }
+]
+# Existing CDN dependency; grep on installed loader and web sources:
+    vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs'
+123:  monaco = await loader.init();
+277:onMounted(async () => {
+278:  await initMonaco();
+# git diff --exit-code ef4ec629c4 HEAD -- autobyteus-web/{components,tests/e2e,package.json} pnpm-lock.yaml
+# exit 0: unchanged
