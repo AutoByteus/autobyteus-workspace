@@ -1,6 +1,19 @@
 # API/E2E Coverage Investigation — autobyteus-27 Computer Engine on Linux hosts
 
-**HOLD — 2026-12-12, PTM via Solution Designer (Linux autobyteus-27 / Mac -800).** The pre-808 plan below is historical. No old-contract build, test, probe, keyless run or rerun is authorized. The Mac 808 handoff (SR-018, ARCH-REV-002, plus CR-6 at extensions `d2bf61e`) supersedes draft C-2 assumptions. See the execution report's Latest Authoritative Result for the restart conditions.
+## Current operating limits — 2026-12-13 (PTM via Solution Designer)
+
+**HOLD all live starts.** Wait for explicit relay resolving guest elevation and successive machines. No host elevation. API/E2E also waits for the fresh implementation and source-review handoff on the reviewed Linux x64 port over corrected extensions base `331725ecd9e386cb82401c234de3f1ec026bae31`. No old-contract jobs. The pre-808 record below is historical, not a runbook.
+
+- **DEC-014 replaces DEC-011.** All scratch, including clones, synthetic HOME, temporary files, caches, downloads, archives, build/test output and VM storage, must be inside `/home/ryan-ai/hdd_drive/ab27/`. No overlapping clones. For CEL/SKL the dedicated clone is `/home/ryan-ai/hdd_drive/ab27/w` only if free. Use a unique six-character runtime leaf **without a prefix** in `autobyteus-server-ts/tests/.tmp/`. Calculated lengths: 69 bytes for data, 107 for the longest socket; not measurements. Verify ownership and resolved containment, refuse pre-existing or foreign run paths, and verify actual data root ≤69 bytes and **both** full sockets <108 bytes before live use. Stop and report if unverified. No outside clone, symlink shortcut, guard bypass or external fixture.
+- One heavy job and one isolated QEMU/KVM VM; no assumption that a second machine is allowed. At most four active hours including retries and 25,000,000,000 bytes aggregate simultaneous scratch. Check headroom including cleanup before every step. **Any new I/O error or timeout: stop immediately, no automatic retry, immediately notify Solution Designer for PTM/Mac.** Pause there for any scope or headroom problem.
+- Keyless only; verified missing engine/test files only. No SSD, host changes, host Docker, real data, founder services (including 29695, 8001 and 8002), passwords, keys, sudo or founder commands. Remove only run-created resources by exact identity, preserve sanitized evidence. No merge, tag, publication, catalog or release.
+- Preserve DEC-013: both starts of the same VM for 808:AC-012, actual HDD versus OS device proof, retention and the separate Linux AC-012 guest-only v4 swap. Send the Solution Designer separate immediate milestones for first VM start, guest swap and 808:AC-012 result. Flag gaps, mount refusal or divergent swap immediately as Design Impact. Include the following unchanged in every milestone, handoff and release report:
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+
+## Historical pre-808 investigation — not execution directions
 
 The plan: what must be proven, how, the decisions about existing tests, and the planned cases. Results are in `api-e2e-execution-coverage-report.md`.
 
@@ -100,10 +113,7 @@ Code under validation (not merged, not pushed):
   - § Computers: test-owned host node, exact names.
   - § Gates; § Test vault; Rules 2, 4, 5, 9.
   - The live suites' file headers give their gates and commands.
-- Conflicting or unclear instructions:
-  - The CEL suite requires the data root's real path ≤ 69 bytes on Linux. The data root is `<clone>/autobyteus-server-ts/tests/.tmp/cel-<6 hex>`: the clone's path plus 43 bytes. `startBuiltTestServer` refuses a root outside `tests/.tmp`. So the clone itself must sit at a path of ≤ 26 bytes.
-  - The shortest clone inside `/home/ryan-ai/hdd_drive/ab27/` is `/home/ryan-ai/hdd_drive/ab27/w`, which gives 73 bytes (measured with `wc -c`).
-  - A compliant clone on the HDD must therefore sit outside `ab27/`, for example `/home/ryan-ai/hdd_drive/w` (68 bytes). `/home/ryan-ai/hdd_drive/w27` gives 70 and is too long. That needs the Solution Designer's word on the founder's location rule (asked with the evidence decision).
+- Superseded constraint: the historical prefixed CEL runtime leaf was too long. DEC-014 shortens the test leaf only; see Current operating limits.
 - Changed build-input paths: None. Core changes are test files whose import set is unchanged (CRR-001) and docs; the extensions repo has no build. No fresh-start build case.
 - Required secrets: the test vault is **absent** on this machine (`~/.autobyteus-test/vault` missing). CMP and DSK-06/07 need it.
 
@@ -114,7 +124,7 @@ Code under validation (not merged, not pushed):
 | `computer-engine-live.e2e.test.ts` header | suite | gate `RUN_COMPUTER_ENGINE_LIVE_E2E=1`; package, downloads, evidence dir; data root ≤ 69 bytes on Linux |
 | other live-suite headers | suites | `RUN_COMPUTER_LIVE_E2E=1` + test engine endpoint printed by `helpers/test-engine-host.mjs` |
 | `test-support/live-e2e/test-runtime-bootstrap.mjs` | helper | runtime root must be inside `autobyteus-server-ts/tests/.tmp` |
-| implementation handoff § Environment | ticket | `PATH=/tmp/ab27-bin:$HOME/.nvm/versions/node/v22.23.2/bin:$PATH`; pinned files in `/home/ryan-ai/hdd_drive/ab27/downloads` |
+| implementation handoff § Environment | historical only | Pre-808 setup is not authorized for reuse. DEC-014 applies to tools' scratch and caches too. |
 
 | Component / Dependency | Working Directory | Start / Setup Command | Runtime / Resource Notes | Readiness Check | Stop / Cleanup Method |
 | --- | --- | --- | --- | --- | --- |
@@ -207,8 +217,8 @@ None.
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up Or Escalation |
 | --- | --- | --- | --- | --- |
 | Phase 2 live suites (API-08…API-11) | wait for the rebase onto 808 (not merged). Before 808 core refuses every shared folder on Linux, and 808 changes every computer's bind path and `vmYaml`'s mount line, so a run now would be redone | Linux defects found later | No | Next Round, after the rebase reaches API/E2E |
-| CEL on the HDD with a ≤ 69-byte data root | the clone must sit outside `ab27/` | — | No | DEC-011: clone at `/home/ryan-ai/hdd_drive/w` (68 bytes), test-owned, deleted by its exact path afterwards, named in the cleanup report |
-| CMP, DSK-06, DSK-07 as written | no test vault on this machine | real provider calls (OS-independent) | No | DEC-010: (b) required as API-13; (a) requested of the founder through the PTM. If the vault arrives before Phase 2 ends, these run as written (check with `pnpm test-vault status`) |
+| CEL/SKL on the HDD | actual ownership and byte lengths not yet verified | path or socket too long | No | DEC-014 only; verify or stop per Current operating limits. |
+| CMP, DSK-06, DSK-07 as written | keyless scope only | real provider calls | No | No credentialed runs, even if a vault appears. |
 | AC-008 linux-arm64 | DEC-006 open | — | — | per DEC-006 |
 | Fedora / Arch steps on real systems (R-L4) | no such hosts | step text for those families | No | design-accepted risk |
 | darwin CLI member `docker/docker` | Mac only | Mac Install | No | Mac rerun (design step 6) |
@@ -219,13 +229,13 @@ None now. After the rebase: if `vmYaml`/`hostFoldersOf` change beyond the planne
 
 ## Investigation Decision
 
-- Proceed To API/E2E Execution: `Yes` (API-01…07 now; Phase 2 after the rebase)
+- Proceed To API/E2E Execution: `No` (see Current operating limits)
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No` (round 1)
 - Reroute Required Before Validation Execution: `No`
 - Notes:
   - API-05 and API-06 prove AC-006 live without a root change, so AC-006 needs no evidence decision.
   - Decided by the Solution Designer (SR-011, commit `f506298446`):
-    - DEC-010: the keyless relay case (API-13) is required; the vault is requested of the founder.
-    - DEC-011: the Phase 2 clone at `/home/ryan-ai/hdd_drive/w`.
+    - DEC-010: the keyless relay case (API-13) is required; no real providers authorized.
+    - DEC-011: withdrawn; DEC-014 applies instead.
   - SR-009/SR-010: 808's mechanism changed (an explicit folder list, not `/host/<dir>`). That reaches this plan only through the rebase's rerun plan (API-12).
   - API-05's probe passes this host's Prisma engine pair to the node. An emulated os-release must reach only the part (execution report, API-05 notes).
