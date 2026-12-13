@@ -44,7 +44,7 @@
           </fieldset>
 
           <!-- Folders, from the Shared folders list, each with its access -->
-          <fieldset class="mt-5">
+          <fieldset v-if="choosable.length" class="mt-5">
             <legend class="text-sm font-medium text-slate-700">{{ t('computers.form.folders') }}</legend>
             <ul class="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200" data-testid="computer-form-folders">
               <li v-for="folder in choosable" :key="folder.name">

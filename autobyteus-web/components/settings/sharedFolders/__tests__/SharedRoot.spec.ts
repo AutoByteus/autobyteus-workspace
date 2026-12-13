@@ -73,6 +73,9 @@ describe('DS-B3a: Windows implicit share', () => {
       const root = '[data-testid="computer-form-folder-autobyteus-shared"]';
       expect(dialog.find('[data-testid="computer-form-folder-books"]').exists()).toBe(true);
       expect(dialog.find(root).exists()).toBe(false);
+      folders.list = { ...listed(true), added: [] };
+      await flushPromises();
+      expect(dialog.find('[data-testid="computer-form-folders"]').exists()).toBe(false);
       folders.list = listed(false);
       await flushPromises();
       expect((dialog.get(root).element as HTMLInputElement).checked).toBe(mode === 'kept');
