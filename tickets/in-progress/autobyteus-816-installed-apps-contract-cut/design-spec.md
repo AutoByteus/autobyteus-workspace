@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002` (releases in scope, DEC-006)
-- Requirements: `requirements-doc.md` at SR-001, approved within the direction (founder informed). DEC-001 (contract policy) is the founder's and is not built in this round.
+- Current solution revision ID: `SR-003` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2)
+- Requirements: `requirements-doc.md` at SR-003, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
   - AutoByteus DESIGN.md and `docs/design-cases.md` (Case 45: a port lives with its asker);
@@ -51,9 +51,10 @@ type UnavailableApplication {
   packageId: String!
   name: String!                 # listing record name > manifest name > local application id
   installedVersion: String      # listing record's version; null for file, folder and built-in installs
-  source: ApplicationPackageSource!   # LISTING | FILE | LOCAL_PATH | BUILT_IN (existing enum if present, else new)
-  listingId: String             # LISTING only
-  fileName: String              # FILE only
+  sourceKind: ApplicationPackageSourceKind!   # the existing GraphQL enum (api/graphql/types/application-packages.ts:38): BUILT_IN | LOCAL_PATH | LISTING | FILE
+  removable: Boolean!           # the registry entry's isRemovable
+  listingId: String             # LISTING only: the registry entry's `source`
+  fileName: String              # FILE only: the registry entry's `source`
   refusal: ApplicationRefusal!  # MADE_FOR_OLDER_AUTOBYTEUS | NEEDS_NEWER_AUTOBYTEUS | INVALID
   detail: String                # the node's message; owner requests only, else null (it may name node paths)
 }
@@ -77,18 +78,19 @@ extend type Query { listUnavailableApplications: [UnavailableApplication!]! }
 | --- | --- |
 | UC-001/002/004/005 | Page opens → `applicationStore.fetchApplications` (one query: `listApplications` + `listUnavailableApplications`) → Installed renders catalog cards and `ApplicationUnavailableCard`s together, by name. The card's remedy comes from `refusal`, `source` and the owner-only listing item with `installedPackageId === packageId` (already fetched by the page): `updateAvailable` → **Update to <version>** → the page's existing update action → `updateListedApplication` → `updateListedPackage` (same package id) → catalog refresh → the app is now a normal card |
 | UC-003 | Phone screen → same store fetch → runnable rows, then `MobileUnavailableApplicationRow`s (not buttons). The empty state shows only when both lists are empty |
-| UC-006 | Card ⋯ → Remove… → the page's existing `askRemove` with `{ id: applicationId, name, packageId }` and the listing item |
+| UC-006 | Card ⋯ → Remove… (owner window, `removable`) → `askRemove(target: RemovableApplication, pkg, listingItem)` where `RemovableApplication = { id: string; name: string; packageId: string }` (both `ApplicationCatalogEntry` and `UnavailableApplication` satisfy it). "Removed together" = names of catalog apps **and** unavailable apps with the same `packageId` (AR-003); the kind stays from the package item (`pkg.sourceKind`), with `folderMany` counted over both lists |
+| UC-013 | Non-owner window: no listing view, so the card shows its label and "The node's owner can update it."; no Update, no Remove, `detail` null (AR-002) |
 | UC-007/008 | No code change: `updateListedPackage` over the refused package; the transition keeps the invalid app's secrets (E-9), and Lead Radar's own migration runs at its first start |
 | UC-009/010 | Proofline 0.3.0 package → install from file or listing → Update from the 0.2.2 listing record keeps the package id, so the configuration and vault secrets stay |
 | UC-011 | Release notes of the next beta (delivery) |
 
-Server spine for B: `ApplicationResolver.listUnavailableApplications` → `ApplicationBundleService.listUnavailableApplications()` → catalog snapshot diagnostics (existing cache) + `packageRegistryService.findPackageRecord(packageId)` per diagnostic (built-in roots have no record → `BUILT_IN`) → entries.
+Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplications` → `ApplicationBundleService.listUnavailableApplications()` → for each catalog diagnostic, the **registry snapshot entry** of its package (`packageRegistryService.getRegistrySnapshot()`, whose entries `mapPackageRecordEntry` / `mapBuiltInPackageEntry` already classify: `sourceKind`, `source` = listing id or file name or folder path, `displayName`, `isRemovable`), and for `LISTING` the record's `version` (`findPackageRecord`). Roots from `AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS` without a record are `LOCAL_PATH` there, never built-in. Superseded first draft: catalog snapshot diagnostics (existing cache) + `packageRegistryService.findPackageRecord(packageId)` per diagnostic (built-in roots have no record → `BUILT_IN`) → entries.
 
 ## Ownership Map
 
 - **`application-manifest.ts` (parser).** Owns the refusal kind of a contract mismatch: it already decides the mismatch. `ApplicationManifestParseError` gets `refusal`. The backend-manifest parser does the same for its contract checks.
 - **`FileApplicationBundleProvider`.** Owns the diagnostic: it adds `refusal` (from the typed error, else `INVALID`) and `name`, with a lenient JSON read in a small helper beside `createDiagnostic`.
-- **`ApplicationBundleService.listUnavailableApplications()`.** Owns the join of diagnostics and package records. It already holds the catalog and the registry service. It decides `name`, `installedVersion` and `source`.
+- **`ApplicationBundleService.listUnavailableApplications()`.** Owns the join of diagnostics with the registry snapshot entries (the source classification stays the registry's, `mapPackageRecordEntry`; this service does not re-derive it). It already holds the catalog and the registry service. It decides `name`, `installedVersion` and `source`.
 - **`ApplicationResolver` (GraphQL).** Owns the mapping and the owner-only `detail`.
 - **Web `applicationStore`.** Holds `unavailableApplications` beside `applications`, from the same query.
 - **Desktop `ApplicationUnavailableCard.vue` (new).** Owns the card: label, reason, remedy, the Update button (emits `update` with the listing item) and the ⋯ Remove. The page keeps the update and remove actions (existing owners).
@@ -114,6 +116,10 @@ Server spine for B: `ApplicationResolver.listUnavailableApplications` → `Appli
 | MADE_FOR_OLDER, listing, no runnable version | (same) | A newer version is not out yet. | A newer version is not out yet. |
 | MADE_FOR_OLDER, listing, listing not verified or unreachable | (same) | Can't check for a newer version right now. | Update it in AutoByteus on your computer. |
 | MADE_FOR_OLDER, file / folder | (same) | Install a newer version of its file. / … of its folder. | Update it in AutoByteus on your computer. |
+| MADE_FOR_OLDER, folder without a record (`AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS`) | (same) | Install a newer version of its folder. (no Remove: not removable) | Update it in AutoByteus on your computer. |
+| MADE_FOR_OLDER or INVALID, BUILT_IN | (same label) | Update AutoByteus. (no Remove) | Update AutoByteus on your computer. |
+| Any refusal, window without the owner credential | (same label) | The node's owner can update it. (no button, no Remove, no detail) | — |
+| Update running (the listing item is busy or pending) | (same) | Updating… (button disabled), as the normal card's pending state | — |
 | NEEDS_NEWER | Needs a newer AutoByteus. | Update AutoByteus. | Update AutoByteus on your computer. |
 | INVALID | Can't be opened. | The node's message (owner), in the card's details | Check it in AutoByteus on your computer. |
 
@@ -151,9 +157,9 @@ Nothing is removed. The page watcher (`index.vue` ~206-211) that refetches when 
 ## Release Plan (DEC-006, SR-002)
 
 The releases are part of this ticket. Each follows its repository's RELEASE.md and checks, then:
-1. **AutoByteus beta** `v1.5.16-beta.N` (the next free after beta.9) from `personal` after the merge. The notes (REQ-011) say: "Apps made for an earlier AutoByteus now stay in your Applications list, marked Needs an update. Click Update when a newer version is listed (Lead Radar 1.2.0 is; Proofline 0.3.0 is out with this release). Your app's data, settings and keys are kept." The SDK is not republished (no SDK source change), so the compatibility table is unchanged.
+1. **AutoByteus beta** `v1.5.16-beta.N` (the next free after beta.9) from `personal` after the merge. The notes (REQ-011) say: "Apps made for an earlier AutoByteus now stay in your Applications list, marked Needs an update. Click Update when a newer version is listed (Lead Radar 1.2.0 is). Your app's data, settings and keys are kept." The SDK is not republished (no SDK source change), so the compatibility table is unchanged.
 2. **Proofline 0.3.0**: `package.json` version committed on `main`, tag `v0.3.0`, `release.yml` builds `proofline-0.3.0.tar.gz` and `.sha256` on Linux (no AppleDouble). Verify the members are only `./applications/proofline/…` and `./README.md`.
-3. **Listing**: a PR on `AutoByteus/autobyteus-applications` sets `autobyteus/proofline` to 0.3.0, `packageUrl`, `sha256` and `requires` frontend 7. After it is merged, the maintainers' "Release the listing" signs it. Verify the signature and a fresh install plus a 0.2.2 → 0.3.0 update on an isolated node of the new beta (AC-013).
+3. **Listing** (after it is out, delivery adds one line to the beta's release notes: "Proofline 0.3.0 is now listed."): a PR on `AutoByteus/autobyteus-applications` sets `autobyteus/proofline` to 0.3.0, `packageUrl`, `sha256` and `requires` frontend 7. After it is merged, the maintainers' "Release the listing" signs it. Verify the signature and a fresh install plus a 0.2.2 → 0.3.0 update on an isolated node of the new beta (AC-013).
 4. Order: the beta first, so the card exists when the listing offers 0.3.0. A node still on beta.9 sees Proofline 0.3.0 as an installable listing entry but its refused 0.2.2 has no card there. The founder's Lead Radar can also use the proven manual path (AC-003) on beta.9.
 
 ## Design Walk
@@ -169,7 +175,10 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 | UC-007/008 | Proof | API/E2E |
 | UC-012 runnable apps | Pass | Catalog cards untouched; Available filter unchanged |
 | Listing unreachable while a refused app is shown | Pass | Third Words row; no button |
-| A refused app whose package also has a runnable app | Pass | Diagnostics are per application, so both show |
+| A refused app whose package also has a runnable app | Pass | Diagnostics are per application, so both show; Remove names both (AR-003) |
+| Refused app in an env-root folder (no record) | Pass | `LOCAL_PATH` from the registry entry; folder remedy; no Remove (AR-001) |
+| Non-owner window | Pass | UC-013 (AR-002) |
+| Update clicked twice | Pass | Pending state disables the button; the command service refuses a second action (busy) |
 
 ## Change Scope
 
@@ -180,6 +189,17 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 - **Proofline:** `package.json`, `package-lock.json`, `application.json`, `.github/workflows/ci.yml` (engine release), README's version lines if any, and its ticket folder.
 - **Left alone:** the listing service and the install/update rules; Lead Radar; the contract versions (DEC-001); other apps.
 - **Follow-ups:** none yet.
+
+## Review Response (ARCH-REV-001)
+
+| Finding | Answer | Where |
+| --- | --- | --- |
+| AR-001 source from record presence | Source, listing id, file name and removability come from the registry snapshot entry (`mapPackageRecordEntry` decides them); the version from the LISTING record; the existing `ApplicationPackageSourceKind` enum is reused; Words rows for BUILT_IN and a folder without a record | Data Contract B; server spine; Ownership; Words |
+| AR-002 non-owner window | UC-013: label + "The node's owner can update it."; no Update, no Remove, no detail | Paths; Words; requirements UC-013, AC-007 |
+| AR-003 Remove over refused apps | Input `RemovableApplication = { id, name, packageId }`; "removed together" counts catalog and unavailable apps of the package; `folderMany` over both | Paths UC-006; requirements REQ-006, AC-007 |
+| L-1 | Status, REQ-010, AC-010 and the basis line now agree with DEC-006 / REQ-012 / AC-013 | requirements; design basis |
+| L-2 | The beta notes no longer claim Proofline 0.3.0; delivery adds the line after the listing step | Release Plan |
+| Suggestions | Update pending state taken (Words). A package that yields neither an app nor a diagnostic (no `applications/` folder) stays as today: follow-up FU-001. Reading version fields before shape checks belongs to DEC-001 | Words; follow-ups.md |
 
 ## Guidance For Implementation
 

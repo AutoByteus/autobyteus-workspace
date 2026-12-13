@@ -30,3 +30,18 @@
   - the design gains a "Release Plan": AutoByteus beta → Proofline 0.3.0 → listing PR and signed list.
 - Approval: the founder's words. The intended app behavior is unchanged.
 - Routing: the revised package goes to the architecture reviewer, who already holds SR-001.
+
+### SR-003: Architecture review ARCH-REV-001 answered
+
+- Trigger: `design-review-report.md` ARCH-REV-001 (Fail, Design Impact): AR-001, AR-002, AR-003 (Medium); L-1, L-2 (Low).
+- Changes:
+  - the source classification comes from the registry snapshot entry;
+  - the existing enum is reused, with a `removable` field;
+  - UC-013 covers the non-owner window;
+  - `RemovableApplication`, and Remove counts refused apps;
+  - the wording contradictions are fixed;
+  - the beta notes are reworded;
+  - an Update pending state is added;
+  - FU-001 is recorded.
+- Approval: UC-013 is a consistency detail within the direction (Solution Designer). The founder's intended behavior is unchanged.
+- Routing: architecture review, round 2.
