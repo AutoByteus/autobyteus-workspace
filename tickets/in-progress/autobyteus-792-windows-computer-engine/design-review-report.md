@@ -1,8 +1,8 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `69453a66e6`, SR-029; round 9 was at `9b5e510031`, SR-026; round 8 was at `fcf137d2da`, SR-025; round 7 was at `118ffd042b`, SR-021; round 6 was at `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind at round 9; at round 10 `origin/personal` is 15 commits ahead, all autobyteus-98 (`autobyteus-ts/src/agent/loop`, `autobyteus-server-ts/src/agent-work-journal/rendering` and docs), none in Part B's files).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `804f5292d2`, SR-030; round 10 was at `69453a66e6`, SR-029; round 9 was at `9b5e510031`, SR-026; round 8 was at `fcf137d2da`, SR-025; round 7 was at `118ffd042b`, SR-021; round 6 was at `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind at round 9; at round 10 `origin/personal` is 15 commits ahead, all autobyteus-98 (`autobyteus-ts/src/agent/loop`, `autobyteus-server-ts/src/agent-work-journal/rendering` and docs), none in Part B's files).
 
-**Latest: round 10, ARCH-REV-010, `Fail` (Design Impact; 9.77), AR-024 (Medium) and AR-025 (Low).** See "Round 10" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
+**Latest: round 11, ARCH-REV-011, `Pass` (10).** See "Round 11" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -42,6 +42,19 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 11: SR-030 Resolution Review (ARCH-REV-011)
+
+- Trigger: SR-030 @ `804f5292d2`, answering ARCH-REV-010's AR-024 (Medium) and AR-025 (Low) in DS-B2 step 0. Nothing else in the design changed. `origin/personal` is still 15 commits ahead, all autobyteus-98, none in Part B's files.
+
+| ID | Resolution in SR-030 | Verified against | Status |
+| --- | --- | --- | --- |
+| AR-024 | A listening row is recognized by fields alone: `TCP`, local address ending in `:<port>`, foreign `0.0.0.0:0` / `[::]:0`, pid from the last column; the state word is never read. `tasklist`: first CSV field only; WSL images compared case-insensitively; 5 s limit per read. Failure rule: a failed or timed-out `netstat` read is logged and counts as nothing found (the Linux decides); an unreadable image is a foreign holder named by pid. Tests: `ABHÖREN`, established/`TIME_WAIT` rows, a CSV-less `tasklist` answer, a failed or timed-out read. | Windows prints those foreign addresses only for listening sockets, and the protocol, the addresses and the pid columns are not localized; `tasklist`'s `/FI "PID eq"` filter and CSV image field are not either. The walk of round 10's case (a German PC, another program on 42817) now refuses at once with the program named, as the base did. The failure rule falls back to the guest's bind probe, the same path step 0 already uses for what it cannot see. | Resolved |
+| AR-025 | The refusal is `PortConflictError` with `PortConflictDiagnostic` (`kind`, port, `owners [{pid, executable?}]`, `inspection: 'available'`, `observedAt`); `windowsPortHolder.ts` returns owners in that shape and imports nothing from `electron/server`; `WindowsServerManager` raises the error; `portOwnerInspector.ts` stays darwin/linux. | `backendPortAvailability.ts`, `types/serverStatus.ts`, `portOwnerInspector.ts`; the only new edge stays `electron/server` → `electron/windows`. | Resolved |
+
+- No new finding. Residual risks, accepted (not findings):
+  - a failed `netstat` read together with a real Windows holder, under NAT, leaves the window on Starting with the `takingLonger` note (two faults at once; the Solution Designer accepts it in SR-030's message; the spec does not yet record it);
+  - a holder that exits between the `netstat` and `tasklist` reads is refused by pid only; Restart Server then succeeds.
 
 ## Round 10: SR-029 Resolution Review (ARCH-REV-010)
 
@@ -597,9 +610,13 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Review Decision
 
+Round 11 (ARCH-REV-011): `Pass`.
+
 Round 10 (ARCH-REV-010): `Fail` (Design Impact, AR-024).
 
 ## Findings
+
+Round 11 (ARCH-REV-011): AR-024 and AR-025 are resolved (round-11 table). No finding is open.
 
 Round 10 (ARCH-REV-010): AR-023 and CR-18 are resolved; CR-17's direction is right, with AR-024 (Medium) open in its rule and AR-025 (Low) in its contract.
 
@@ -920,6 +937,24 @@ Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 were open. AR-013 and AR-014 a
 
 ## Review Scorecard
 
+Round 11 (ARCH-REV-011):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 10 | — |
+| 2 | Data Contract And Persisted Data | 10 | — (the existing `PortConflictDiagnostic`) |
+| 3 | Data-Flow Spines | 10 | — |
+| 4 | Boundary Encapsulation | 10 | — |
+| 5 | Ownership Overlap And Reuse | 10 | — (AR-025 resolved) |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | 10 | — |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 10 | — (AR-024 resolved: language-independent read and a failure rule) |
+
+Overall: 10 / 10.
+
 Round 10 (ARCH-REV-010):
 
 | # | Category | Score | Open finding IDs |
@@ -1084,6 +1119,8 @@ Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
+Round 11: none (`Pass`).
+
 Round 10: `Design Impact` (AR-024; AR-025 Low). Not recurring: both are new in SR-029's step 0.
 
 Round 9: none (`Pass`).
@@ -1103,6 +1140,8 @@ Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: t
 Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
+
+Round 11: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
 Round 10: Solution Designer (`Fail`).
 
@@ -1130,6 +1169,19 @@ Round 4: `/implementation_engineer` (Pass), then the informational notice to the
 - Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Pass` (ARCH-REV-011, SR-030 at `804f5292d2`). AR-024 and AR-025 are resolved; with ARCH-REV-010, AR-023, CR-17 and CR-18 are resolved. No finding is open.
+- Material-Premise Gate: `Pass`.
+- Score: overall 10 / 10; every category 10.
+- Implementation notes (not findings):
+  1. **The parser** (`windowsPortHolder.ts`): split each row on whitespace; take rows whose first field is `TCP`, whose second ends in `:<port>` exactly (not `:<port>` as a prefix of a longer port), and whose third is `0.0.0.0:0` or `[::]:0`; the pid is the last field and must be a positive integer. Run `netstat`/`tasklist` with `execFile` (no shell), `windowsHide`, a 5 s timeout and a small `maxBuffer`, and decode as bytes-tolerant text: only ASCII fields are read.
+  2. **De-duplicate pids** across the IPv4 and IPv6 reads before calling `tasklist`, and cap them (8, as `parsePortOwners` does).
+  3. **The override** honors the abort signal and runs once, with no 5 s retry loop: a Windows listener does not clear by waiting, and the guest's bind probe owns `TIME_WAIT`.
+  4. **Log** what step 0 found (owners by name and pid, or "nothing", or the failed read) in one line, so API/E2E can read Restart Server after the switch and Restart AutoByteus with the VM held up from the log.
+  5. **The accepted residual** (a failed read plus a real holder under NAT) can be one sentence in DS-B2 step 0 when the Solution Designer next touches it; nothing to build.
+  6. **API/E2E** (DS-B12's recheck list) adds the refusal with a real Windows program on the port; a non-English Windows run is not required, since the parser tests cover the localized row.
+
+## Round 10 Result (ARCH-REV-010, superseded)
 
 - Review Decision: `Fail` (ARCH-REV-010, SR-029 at `69453a66e6`), `Design Impact`. AR-023 and CR-18 are resolved. CR-17's direction is right; its listener rule must not depend on Windows' display language, and a failed read needs a stated outcome (AR-024, Medium). AR-025 (Low) names the existing port-conflict contract.
 - Material-Premise Gate: `Pass`. AR-024's trigger is a supported PC (REQ-B9 sets no language) and the case CR-17 keeps; `netstat`'s localized state column is documented (sources in Round 10).

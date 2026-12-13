@@ -290,3 +290,28 @@ N/A (first round).
   - the switch's ~120 s wait, accepted once per PC (CR-18);
   - FU-792-07, -11, -12;
   - UC-B6 waits on 800.
+
+### ARCH-REV-011: Round 11, SR-030
+
+- Canonical design review report: `tickets/in-progress/autobyteus-792-windows-computer-engine/design-review-report.md` (section "Round 11: SR-030 Resolution Review")
+- Review round and trigger: round 11. SR-030 @ `804f5292d2`, answering ARCH-REV-010's AR-024 and AR-025 in DS-B2 step 0.
+- Relevant solution revision IDs: SR-030 (with SR-029)
+- Prior authoritative decision: Fail (ARCH-REV-010, 9.77)
+- Current authoritative decision: Pass
+- What changed in the review result: the listener read no longer depends on Windows' display language, a failed read has a stated rule, and the refusal reuses `PortConflictError` / `PortConflictDiagnostic`.
+
+#### Prior Finding Resolution
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| AR-024 | Resolved | DS-B2 step 0 (fields, 5 s limits, failure rule, parser tests) |
+| AR-025 | Resolved | DS-B2 step 0 (the reused contract; `windowsPortHolder.ts` imports; `portOwnerInspector.ts` unchanged) |
+
+- New finding IDs: none.
+- Score change: 9.77 → 10. Every category 10.
+- Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
+- Remaining risks or uncertainty:
+  - a failed `netstat` read plus a real holder under NAT stays on Starting (accepted);
+  - the switch's ~120 s wait, accepted once per PC;
+  - FU-792-07, -11, -12;
+  - UC-B6 waits on 800.
