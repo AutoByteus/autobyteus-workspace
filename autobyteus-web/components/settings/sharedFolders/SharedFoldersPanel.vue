@@ -1,6 +1,6 @@
 <template>
   <!-- autobyteus-808 (flow parts 1–3): the Computer Engine card's Shared folders. AutoByteus-Shared and the folders in it
-       work at once, always; any other folder is added with the system picker (up to 10) and, while computers run, waits
+       work at once when present; any other folder is added with the system picker (up to 10) and, while computers run, waits
        for the engine's restart. Shown in the desktop app, in this computer's own window only (DEC-034). -->
   <section id="shared-folders" class="scroll-mt-6" data-testid="shared-folders-panel">
     <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
@@ -46,10 +46,7 @@
 
     <p v-if="store.status === 'error' && !store.list" class="mt-4 text-sm text-red-700" role="alert" data-testid="shared-folders-error">{{ t('workspace.components.workspace.tools.ComputersPanel.cannot_reach_node') }}</p>
     <ul v-if="store.list" class="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200" data-testid="shared-folders-list">
-      <SharedFolderRow
-        kind="shared"
-        :folder="{ name: SHARED_ROOT_NAME, path: store.list.sharedRoot.path, writable: store.list.sharedRoot.writable, canBeWritable: true, missing: false, waiting: null }"
-      />
+      <SharedFolderRow v-if="store.rootFolder" kind="shared" :folder="store.rootFolder" />
       <li v-if="store.added.length || store.draft" class="flex items-baseline justify-between gap-3 bg-slate-50/70 px-4 pb-1.5 pt-3" data-testid="shared-folders-added-heading">
         <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('sharedFolders.addedHeading') }}</span>
         <span class="text-xs tabular-nums text-slate-400">{{ t('sharedFolders.addedCount', { count: store.added.length, max: store.maxAdded }) }}</span>
@@ -117,7 +114,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
-import { SHARED_ROOT_NAME, useSharedFoldersStore } from '~/stores/sharedFoldersStore';
+import { useSharedFoldersStore } from '~/stores/sharedFoldersStore';
 import { useWindowsSharedFoldersStore } from '~/stores/windowsSharedFoldersStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import SharedFolderRow from '~/components/settings/sharedFolders/SharedFolderRow.vue';

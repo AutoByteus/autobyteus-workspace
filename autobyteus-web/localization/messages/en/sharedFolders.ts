@@ -10,6 +10,8 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.description': 'Folders computers can use.',
   'sharedFolders.addFolder': 'Add folder',
   'sharedFolders.alwaysShared': 'always shared',
+  'sharedFolders.rootNotShared': 'not shared right now',
+  'sharedFolders.rootNotSharedHelp': 'Your AutoByteus could not share this folder when it started. Restart Your AutoByteus from its ⋯ menu to try again.',
   'sharedFolders.hint': 'Put files or folders here, then tell your agent: “Use my folder …”.',
   'sharedFolders.addedHeading': 'Other folders',
   'sharedFolders.addedCount': '{{count}} of {{max}}',

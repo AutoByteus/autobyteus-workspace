@@ -123,7 +123,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { firstDownload, isKept, useManagedComputersStore } from '~/stores/managedComputersStore';
-import { SHARED_ROOT_NAME, inComputerName, useSharedFoldersStore } from '~/stores/sharedFoldersStore';
+import { inComputerName, useSharedFoldersStore } from '~/stores/sharedFoldersStore';
 import type { ComputerKind } from '~/utils/computersClient';
 import { computerTitleOf } from '~/utils/computerTitle';
 import ComputerConfirmDialog from '~/components/settings/sharedFolders/ComputerConfirmDialog.vue';
@@ -140,10 +140,8 @@ const nameInput = ref<HTMLInputElement | null>(null);
 const editing = computed(() => { const computer = store.byId(store.editFor); return computer && isKept(computer) ? computer : null; });
 const editingName = computed(() => (editing.value?.owner.kind === 'user' ? editing.value.owner.name : ''));
 /** The list's entries a computer can be given: AutoByteus-Shared and each added folder that is there now. */
-const choosable = computed(() => (shared.list ? [
-  { name: SHARED_ROOT_NAME, writable: shared.list.sharedRoot.writable, waiting: null },
-  ...shared.added.filter((folder) => !folder.missing),
-] : []));
+const choosable = computed(() => shared.rootFolder
+  ? [shared.rootFolder, ...shared.added].filter((folder) => !folder.missing) : []);
 
 watch(() => [store.newOpen, store.editFor] as const, async ([newOpen]) => {
   formError.value = null;

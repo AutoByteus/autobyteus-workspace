@@ -26,7 +26,7 @@ describe('Shared folder row (AC-007, AC-008)', () => {
       const store = useSharedFoldersStore();
       const folder = { name, path: `/Users/anna/${name}`, writable: false, canBeWritable: true, missing: false, waiting: null };
       store.list = {
-        sharedRoot: { path: '/Users/anna/AutoByteus-Shared', writable: true, canBeWritable: true },
+        sharedRoot: { path: '/Users/anna/AutoByteus-Shared', writable: true, canBeWritable: true, missing: false },
         added: kind === 'added' ? [folder] : [], maxAdded: 10,
       };
       const openFolder = vi.fn().mockResolvedValue(undefined);

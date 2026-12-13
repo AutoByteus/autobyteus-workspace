@@ -64,7 +64,7 @@ describe('ExtensionsManager', () => {
       const folders = useSharedFoldersStore()
       const refresh = vi.spyOn(folders, 'refresh').mockResolvedValue()
       const pick = vi.spyOn(folders, 'startPick').mockResolvedValue()
-      folders.list = { added: [], maxAdded: 10, sharedRoot: { path: '/home/vncuser/AutoByteus-Shared', writable: true, canBeWritable: true } }
+      folders.list = { added: [], maxAdded: 10, sharedRoot: { path: '/home/vncuser/AutoByteus-Shared', writable: true, canBeWritable: true, missing: false } }
       const missing = scenario === 'missing'
       const on = scenario === 'on'
       const installed = on || scenario === 'off'

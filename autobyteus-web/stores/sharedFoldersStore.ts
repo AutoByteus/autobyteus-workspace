@@ -47,6 +47,8 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   const busy = computed(() => adding.value || windows.changing);
 
   const endpoints = () => windowNode.getBoundEndpoints();
+  const rootFolder = computed<AddedFolder | null>(() => list.value
+    ? { ...list.value.sharedRoot, name: SHARED_ROOT_NAME, waiting: null } : null);
   const added = computed(() => list.value?.added ?? []);
   const maxAdded = computed(() => list.value?.maxAdded ?? 10);
   const home = computed(() => (list.value ? list.value.sharedRoot.path.slice(0, list.value.sharedRoot.path.lastIndexOf('/')) : null));
@@ -187,7 +189,7 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   }
 
   return {
-    ownWindows, canOpen, list, status, added, maxAdded, displayPath, waitingCount, removedWaiting, later, draft, refusal, removeFor, recentName,
+    ownWindows, canOpen, list, status, rootFolder, added, maxAdded, displayPath, waitingCount, removedWaiting, later, draft, refusal, removeFor, recentName,
     runningKeepNote, copiedPath, busy,
     refresh, startPick, setDraftName, cancelDraft, submitDraft, open, copyPath, setAccess, askRemove, confirmRemove, clearTransient,
   };
