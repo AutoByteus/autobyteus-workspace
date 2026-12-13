@@ -27,6 +27,7 @@
 | SR-021 | Evidence Decision | Mac 792 owner API-REV-003 clarification | L30, DEC-021 | SR-020 reconciled; DEC-020 pending real proof | Same gates, specify Linux guest evidence | UC-001/003/007/009, AC-001/010/012, QR-003 | Report optional NIC + condition skip, readiness and actual deltas, no bypass |
 | SR-022 | Evidence Decision | API/E2E STOP API-11c, W 30f3d643c5; founder reports unstable connection | L31, P-22, DEC-022, FU-27-03 | L1 installed, L2 failed; DEC-020 consumed | One focused safe reproduction; prior failure retained | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Better evidence, not a bypass or product change |
 | SR-023 | Evidence Decision | API-REV-001 Fail; CRR-005 failure-origin Blocked | L32, F27-IMAGE, F27-SUPERVISION, DEC-023 | DEC-022 spent, live STOP | STOP retained; inert supervision proof only | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Local validation recovery before any new live decision |
+| SR-024 | Evidence environment | API-16 / W 818e4ff5ea | L33, F27-SUPERVISION, DEC-024 | Live STOP; inert proof | 6/6 isolated controls only. Runtime exception Needs user | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | No live or manager access on this record |
 
 ## Revision Entries
 
@@ -250,3 +251,7 @@ DEC-021, [L30](investigation-notes.md) and [observer handoff](handoff-evidence-s
 [DEC-023](requirements-doc.md) and [L32](investigation-notes.md): [API/E2E local fix and inert proof](handoff-evidence-sr023.md) only. CRR-005 found separate loss of supervision, not a proven cause for API-11c. Require independent protection and exit evidence even on loss of the controlling process. Preserve the original unresolved failure, partial startup evidence, all DEC-013 and networking requirements and the open -822 gate. No new real run, waiver or speculative source change. SR-012 x64 REQ-001/004/005, SR-019 ARCH-REV-006, IR-004 CRR-004 unchanged. No reapproval or repeat design review.
 
 SR-023 addendum: API-16 failed at scalar indexing before releasing inert work; see L32 and [correction](handoff-evidence-sr023.md). Verified disposal, one corrected inert proof only. No live authority.
+
+### SR-024 — 2026-12-13 · Guarding loss of the actual launcher
+
+[DEC-024](requirements-doc.md) and [L33](investigation-notes.md): [execution proposal](handoff-evidence-sr024.md). The six corrected controls depend on their collector surviving. The current tool's application scope is not a private runner. Preserve STOP; ask only about transient user-manager contact for a dedicated process group, not about the technical retry. No service installation, reduced proof, additional budget or automatic live retry. API-REV-001 Fail and CRR-005 Blocked stand. No product change: SR-012 x64 REQ-001/004/005 approved, SR-019 ARCH-REV-006 and IR-004 CRR-004 unchanged. Execution approval hold; no implementation or review routing.
