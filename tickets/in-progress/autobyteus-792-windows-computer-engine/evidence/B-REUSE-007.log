@@ -1,0 +1,35 @@
+# B-REUSE-007 | 2026-12-13 | 05604f6fe0 | Darwin arm64 / reviewed tree | implementation checks and delta review
+Sun Dec 13 15:31:28 UTC 2026
+05604f6fe01b696f95824919939f9d865496da9a
+git diff --stat c00da54666 05604f6fe0 outside tickets
+ autobyteus-server-ts/docker/wsl/check-archive.sh | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+No signing/witness input changes since IMP-99
+IMP-105-profile-red.log
+    assert desktop == ['run','--rm','--init','--network','none','--mount',mount,'--shm-size=256m',
+AssertionError: unexpected desktop check profile
+# exit 1
+IMP-106-profile.log
+Desktop argv: ['run', '--rm', '--init', '--network', 'none', '--mount', 'type=bind,source=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-
+PASS: wrapper and both payloads parse; only the networkless desktop check uses the node profile.
+# exit 0
+IMP-108-isolation.log
+ rm -f /.dockerenv
+PASS: static check and desktop payload unchanged from cee95ba020; no other runtime, workflow or signing diff.
+# exit 0
+IMP-107-web-excerpt.log
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0
+IMP-109-ticket-cycles-excerpt.log
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status
+# exit 0
+IMP-110-server-excerpt.log
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0
+IMP-111-repo.log
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-ba
+# exit 0

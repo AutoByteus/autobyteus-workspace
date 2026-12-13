@@ -1,0 +1,9 @@
+# B-CI-007-copy | 2026-12-13 | 05604f6fe0 | GitHub Actions / Darwin arm64 | unpack NSIS and prepare isolated fixture
+Sun Dec 13 15:52:54 UTC 2026
+# B-CI 007: 05604f6fe0 Darwin arm64, fresh NSIS 7z extraction and asar test copy per DEC-022, no execution
+NSIS windows-x64/AutoByteus_personal_windows-1.5.16.exe 144275051 verified latest.yml SHA512 8nl1+E6ARQ/ludtu2SZCDg11d5t/B0jFRRKCHIEh5kdUgRxp/LlO/MShV4poilFAxIKu7TWeD604htq15N0bHQ==
+payload 143434192 unpacked 737992484 resources/server absent
+unmodified WslArchive SHA-256 5960f52ec6785d9df78083d6b23eecf5d663d5ac61c489b1ad9290df886bd17a
+confirmed r+ exclusive wx+ and positional write loop
+1.5.16 isolatedLaunchContract=2; only application edit: WslArchive URL -> http://127.0.0.1:42819/
+a641b7639bcf3a5eed34835619f71603e8142aee8a227a3523d464ec5563ff77  copy.tgz

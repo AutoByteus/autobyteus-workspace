@@ -1,0 +1,35 @@
+# B-CI-007-jobs | 2026-12-13 | 05604f6fe0 | GitHub Actions / Darwin arm64 | build_only status and SHA checks
+# B-CI 007, 05604f6fe0: GET GH run and job metadata. No release.
+Sun Dec 13 15:32:13 UTC 2026
+49128267056	Desktop Release	1	05604f6fe01b696f95824919939f9d865496da9a	codex/autobyteus-792-windows-computer-engine	workflow_dispatch	in_progress	2026-12-13T15:31:56Z
+49128269929	Server Docker Release	1	05604f6fe01b696f95824919939f9d865496da9a	codex/autobyteus-792-windows-computer-engine	workflow_dispatch	in_progress	2026-12-13T15:31:57Z
+Sun Dec 13 15:59:38 UTC 2026
+GET actions/runs/49128269929 /jobs /artifacts
+49128269929	completed	05604f6fe01b696f95824919939f9d865496da9a	success	2026-12-13T15:40:52Z
+151125052206	Resolve Release Metadata	completed	success
+151125082384	Build Server Image (linux/arm64)	completed	success
+151125082392	Build Server Image (linux/amd64)	completed	success
+151127416900	Publish Server Image	completed	success
+151127513705	Publish Server Package (linux/amd64)	completed	success
+151127513753	Publish Server Package (linux/arm64)	completed	success
+16682581896	server-image-digest-arm64	186	sha256:07a521547cf9042e0917e6bcc8041579787dd50f2e6b0446f7b46cbf672926d2
+16682257942	AutoByteus~autobyteus-workspace~41CVJM.dockerbuild	151409	sha256:09f0d25391592c5e10ca21eb58e3d6e35430441bc21881f0adde17426d9e3349
+16681629598	AutoByteus~autobyteus-workspace~VIFLKX.dockerbuild	153714	sha256:828b0865e82501cda6b0ae5575231944d15ce7b555f0cb7cc546ea36b71a08e8
+16681629592	server-image-digest-amd64	185	sha256:991790f98b66ff52cf51d8f5e666677ed4c3e84a927092a8220cf2fd390db2d5
+GET actions/runs/49128267056 /jobs /artifacts
+49128267056	completed	05604f6fe01b696f95824919939f9d865496da9a	success	2026-12-13T15:56:00Z
+151125043231	Resolve Release Metadata	completed	success
+151125656701	Build Linux x64	completed	success
+151125656703	Build Windows x64	completed	success
+151125656726	Build Linux ARM64	completed	success
+151125656727	Build and verify Windows Linux archive	completed	success
+151125656728	Build macOS Intel x64	completed	success
+151125656768	Build macOS ARM64	completed	success
+151128602161	Sign authenticated Linux desktop releases	completed	skipped
+151133116732	Publish GitHub Release	completed	skipped
+16682932646	macos-x64	839698998	sha256:8b2eb92faa527c96b946d45ed32c38cc522ae63d6ee1870de92c04293899c694
+16682603548	macos-arm64	791737580	sha256:c5e37f772cceb7ffc04dd3c9d5e89618dd2d300016fec541b670b6cc29c94ca0
+16682561634	windows-x64	144025275	sha256:4d0427198ffd980c677bbec9fd27f9beadcf749abfd6f1a90e7ed85519dd14b0
+16682292622	wsl-x64	2433243024	sha256:b40dc8e62c05ab31ec118a34beae9e492f4d05af7bb2f6b3d6fd76af0d283585
+16681688750	linux-x64	360302096	sha256:b9a6b4c7a13e32da1aacee7763ce9d1a0e2c726854f04971df206c19d4c95613
+16681439967	linux-arm64	350653588	sha256:8a7fe1f1555541cd8639db37ea1446d5799466bc7ed577cf5cc6bea6d2f2a9e4

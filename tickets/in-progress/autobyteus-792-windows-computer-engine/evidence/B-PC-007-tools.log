@@ -1,0 +1,11 @@
+# B-PC-007-tools | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | All Categories, Server Settings and GraphQL tools
+Sun Dec 13 16:19:59 UTC 2026
+"clicked Local Tools"
+Sun Dec 13 16:20:07 UTC 2026
+{"names":["get_handoff_rules","list_available_agents","list_peer_nodes","list_running_agents","send_message_to","publish_artifacts","edit_file","read_file","write_file","search_memory","download_media","edit_image","generate_image","generate_speech","generate_video","create_computer","destroy_computer","list_available_agent_runtimes","list_computers","run_bash","run_in_computer","submit_launch_choices","submit_runtime_switch","create_project","create_task","delegate_task","get_project_task","list_project_tasks","list_projects","search_project_tasks","update_project","update_task","read_url","search_web"],"count":34,"browser":[],"all":true}
+Sun Dec 13 16:20:08 UTC 2026
+"clicked Server Settings"
+Sun Dec 13 16:20:09 UTC 2026
+{"reset":false,"heading":"LM Studio\n\nLocal LLM inference server\n\nhttp\nhttps\n\nOllama\n\nRun open-so"}
+Sun Dec 13 16:22:25 UTC 2026
+{"status":200,"count":34,"browser":[]}
