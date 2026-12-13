@@ -259,3 +259,5 @@ SR-023 addendum: API-16 failed at scalar indexing before releasing inert work; s
 **SR-024 hold resolved, 2026-12-13.** User “ask it to continue downloading” directly in response to the stated temporary-group blocker. DEC-024 updated with this limited authority; no blanket service access. [API-16 handoff](handoff-evidence-sr024.md), outer-loss proof first. Preserve one requested real download retry, not yet a live clearance. No approval or review change to the software.
 
 SR-024 base addendum: local incoming-only W merge a1f39bf234, personal de78c96233 (TESTING.md guidance only). L33 records scope, preservation and rerun plan. No change to DEC-024, approval or prior results.
+
+SR-024 inert receipt addendum: s24 failed on duplicate event key after survivor alert. L33 and DEC-024 handoff record disposal and one isolated serialization correction/proof. No product, review or live clearance change.

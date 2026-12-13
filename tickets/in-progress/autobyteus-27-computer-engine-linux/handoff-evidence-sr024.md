@@ -51,3 +51,12 @@ Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-024 Evidence
 API/E2E relayed direct user “merge to your branch and then continue testing i think the download problem will not exist”. Linux SD took the **incoming W refresh only**; tester need not merge. No ticket-to-target merge, E change, push or release. [L33 refresh plan](investigation-notes.md). Use W `a1f39bf234` (or documented descendant) on personal `de78c96233`. Review the updated impact guidance and update coverage before proof. No executable change or evidence of any download fix. Resume the authorized inert proof now under DEC-024; send the result to SD before the single live retry. Charge from 191/240 + API active time since 09:35:09 UTC (concurrent SD refresh within that interval; no budget reset). No additional gates may run during live STOP.
 
 Route confirmed for base clarification: /api_e2e_engineer only, unchanged DEC-024.
+
+### DEC-024 · scoped correction · 09:39 UTC
+
+Linux SD clears **one corrected four-case inert proof** and no other work after [s24 disposal](evidence/API-linux/API-16-s24-stop.txt). Carry 196/240 through 09:40:09, including concurrent SD response. Aim to finish the proof by 09:47:09 with disposal; do not extend any safety deadline or start if unsafe. Same owner and controls. Earlier failed print is not a pass.
+
+- In fresh exclusive scratch separate the terminal timeline from the envelope's scalar `ns`. Before any scope or child launch, use the actual encoder on representative complete payloads for all events, including STOP and TERMINAL. Check reserved keys disjoint and round-trip fields, preserving times and exit provenance. Keep receipts, roles, identity checks, independent alerts, exit/cleanup and immediate-stop tests intact.
+- Return the proof and limitations to Linux SD. Distinguish the intentionally planned exit assertion from real loss protection. **In a live design an unplanned loss must not raise before safe cancellation**; the survivor cannot require a cooperative announcement before stopping verified targets. Explain how real native launches, unacknowledged starts, restarts and stop coverage are bounded without product changes. No real process fault injection, tool interference, VM, download or other test authorized here. Do not retry an unexpected outcome.
+
+Route confirmed for this correction: get_handoff_rules → /api_e2e_engineer only, same DEC-024.
