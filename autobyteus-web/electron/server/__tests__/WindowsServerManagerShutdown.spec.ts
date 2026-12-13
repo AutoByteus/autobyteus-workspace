@@ -122,7 +122,7 @@ it.each(['succeeded', 'failed'])('waits across update downtime before ready: %s'
   await start
   expect(manager.isRunning()).toBe(true)
   expect(bridge.getStatus().diagnostic).toEqual(state === 'failed'
-    ? { kind: 'update-failed', message: 'rollback details', version: '1.5.16' } : undefined)
+    ? { kind: 'update-failed', message: 'rollback details', version: '1.5.16', targetVersion: '1.5.17' } : undefined)
 })
 
 it('keeps the previous node usable on NEEDS_NEW_IMAGE', async () => {

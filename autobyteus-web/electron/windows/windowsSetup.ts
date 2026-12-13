@@ -88,7 +88,7 @@ export class WindowsSetup {
 
   private async check() {
     const chosen = this.state.drive ?? this.resumed
-    this.send(initial())
+    this.send({ ...initial(), resumed: Boolean(this.resumed) })
     if (await this.host.distribution()) {
       this.enter('start')
       this.finish()

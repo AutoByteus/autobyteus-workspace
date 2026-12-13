@@ -20,6 +20,16 @@
       </button>
     </div>
 
+    <div v-if="store.ownWindows && windows.issue" role="alert" data-testid="windows-share-error" class="mt-4 flex gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ t(`windowsShare.${windows.issue.code}`, { detail: windows.issue.detail }) }}</p>
+      <button type="button" class="font-medium underline" @click="windows.issue = null">{{ t('sharedFolders.dismiss') }}</button>
+    </div>
+    <template v-if="store.ownWindows">
+      <p v-for="path in windows.stillSeen" :key="path" role="status" class="mt-3 break-all rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        <strong>{{ path }}</strong> · {{ t('windowsShare.stillSeen') }}
+      </p>
+    </template>
+
     <!-- A folder that cannot be added: its reason, until the next action or dismissed. -->
     <div
       v-if="store.refusal"
@@ -108,12 +118,14 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { SHARED_ROOT_NAME, useSharedFoldersStore } from '~/stores/sharedFoldersStore';
+import { useWindowsSharedFoldersStore } from '~/stores/windowsSharedFoldersStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import SharedFolderRow from '~/components/settings/sharedFolders/SharedFolderRow.vue';
 import SharedFolderDraftRow from '~/components/settings/sharedFolders/SharedFolderDraftRow.vue';
 
 const { t } = useLocalization();
 const store = useSharedFoldersStore();
+const windows = useWindowsSharedFoldersStore();
 const computers = useManagedComputersStore();
 const removeCancel = ref<HTMLButtonElement | null>(null);
 

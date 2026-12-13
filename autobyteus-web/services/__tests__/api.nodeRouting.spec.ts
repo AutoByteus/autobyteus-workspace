@@ -45,7 +45,7 @@ describe('apiService node routing', () => {
     const windowNodeContextStore = useWindowNodeContextStore();
     windowNodeContextStore.initializeFromWindowContext(
       {
-        windowId: 3,
+        nodeSharesThisComputer: true, windowId: 3,
         entryId: 'remote-node-1',
       },
       'http://127.0.0.1:8000',
@@ -104,7 +104,7 @@ describe('apiService node routing', () => {
     const windowNodeContextStore = useWindowNodeContextStore();
     windowNodeContextStore.initializeFromWindowContext(
       {
-        windowId: 3,
+        nodeSharesThisComputer: true, windowId: 3,
         entryId: 'remote-node-1',
       },
       'http://127.0.0.1:8000',

@@ -14,7 +14,7 @@ const fileExplorerStoreMock = reactive({
 });
 
 const windowNodeContextStoreMock = reactive({
-  isEmbeddedWindow: true,
+  sharesThisComputersFiles: true,
 });
 
 const workspaceStoreMock = reactive({

@@ -46,7 +46,7 @@ const isEmbeddedWindow = computed(() => windowNodeContextStore.isEmbeddedWindow)
 // there would check a health URL at every start (autobyteus-435 REQ-001).
 const showsServerOverlays = computed(() => isEmbeddedWindow.value && isElectronEnvironment())
 const isAppReady = computed(() =>
-  !isEmbeddedWindow.value || serverStore.status === ServerStatus.RUNNING
+  !isEmbeddedWindow.value || (serverStore.status === ServerStatus.RUNNING && !serverStore.updateFailure)
 )
 // Agents, Teams, Orgs, packages and the `@` menus follow agent package definition changes without a page reload.
 // The phone opens the feed only while it has a paired session (to the paired node, with its credential).

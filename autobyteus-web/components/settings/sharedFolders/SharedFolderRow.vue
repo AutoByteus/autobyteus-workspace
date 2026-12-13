@@ -18,7 +18,7 @@
         <span v-if="folder.missing" class="flex-shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200" :title="t('sharedFolders.missingTitle')" data-testid="shared-folder-missing">{{ t('sharedFolders.missing') }}</span>
       </div>
       <p v-if="store.copiedPath === folder.path" class="mt-0.5 text-xs font-medium text-green-700" role="status" data-testid="shared-folder-copied">{{ t('sharedFolders.copied') }}</p>
-      <p v-else class="mt-0.5 text-xs text-slate-500 [overflow-wrap:anywhere] sm:truncate" :title="folder.path">
+      <p v-else class="mt-0.5 text-xs text-slate-500 [overflow-wrap:anywhere]" :class="{ 'sm:truncate': !store.ownWindows }" :title="store.displayPath(folder.path)">
         {{ kind === 'shared' ? `${store.displayPath(folder.path)} · ${t('sharedFolders.alwaysShared')}` : store.displayPath(folder.path) }}
       </p>
       <p v-if="folder.waiting && !folder.missing" class="mt-1 flex items-center gap-1 text-xs text-blue-800" :data-testid="`shared-folder-waiting-${testid}`">
@@ -39,6 +39,7 @@
           @change="(writable) => store.setAccess(kind === 'shared' ? null : folder.name, writable)"
         />
         <button
+          v-if="!store.ownWindows || store.canOpen(folder.path)"
           type="button"
           class="flex-shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 max-sm:px-2.5"
           :data-testid="`shared-folder-open-${testid}`"

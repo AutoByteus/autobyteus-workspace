@@ -1,3 +1,4 @@
+import windowsSetupMessages from './windowsSetup';
 import manualServerMessages from './server';
 import agentInputMessages from './agentInput.generated';
 import chatMessages from './chat';
@@ -97,6 +98,7 @@ const zhCnMessages: TranslationCatalog = {
   ...voiceInputMessages,
   ...extensionsMessages,
   ...sharedFoldersMessages,
+  ...windowsSetupMessages,
   ...zhCnApplicationsPageMessages,
   ...generatedShellMessages,
   ...shellMessages,

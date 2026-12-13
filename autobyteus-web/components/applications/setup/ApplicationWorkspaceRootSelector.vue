@@ -66,6 +66,7 @@
           {{ $t(`${k}.browse`) }}
         </button>
       </div>
+      <WindowsFolderRefusal v-if="refusedFolder" :path="refusedFolder" @again="browseForFolder" />
       <p v-if="pathMissing" data-testid="application-folder-missing" class="flex flex-wrap items-center gap-x-2 text-sm text-amber-700">
         {{ $t(`${k}.folderMissing`) }}
         <button
@@ -82,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import WindowsFolderRefusal from '~/components/windowsSetup/WindowsFolderRefusal.vue'
 import { Icon } from '@iconify/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -162,11 +164,13 @@ const chooseCustom = (): void => {
   void nextTick(() => pathInput.value?.focus())
 }
 const emitCustomPath = (): void => { emit('update:modelValue', customPath.value) }
+const refusedFolder = ref('')
 const browseForFolder = async (): Promise<void> => {
   if (!canBrowseForFolder.value) return
   const selectedPath = await pickFolderPath()
-  if (!selectedPath) return
-  customPath.value = selectedPath
-  emit('update:modelValue', selectedPath)
+  refusedFolder.value = selectedPath && 'refused' in selectedPath ? selectedPath.windowsPath : ''
+  if (!selectedPath || !('path' in selectedPath)) return
+  customPath.value = selectedPath.path
+  emit('update:modelValue', selectedPath.path)
 }
 </script>

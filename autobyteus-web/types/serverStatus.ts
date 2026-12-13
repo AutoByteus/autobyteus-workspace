@@ -35,5 +35,5 @@ export interface PortConflictDiagnostic {
   kind: 'port-conflict'; port: number; owners: Array<{ pid: number; executable?: string }>;
   inspection: 'available' | 'unavailable'; observedAt: string;
 }
-export type UpdateFailure = { kind: 'update-failed'; message: string; version: string }
+export type UpdateFailure = { kind: 'update-failed'; message: string; version: string; targetVersion: string }
 export type ServerDiagnostic = UpdateFailure | PortConflictDiagnostic | { kind: 'shutdown-incomplete'; message: string };

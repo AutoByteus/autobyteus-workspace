@@ -1,5 +1,6 @@
 <template>
-  <div class="server-loading-container" v-if="windowNodeContextStore.isEmbeddedWindow && (serverStore.status === 'starting' || serverStore.status === 'error' || serverStore.status === 'restarting')">
+  <WindowsSetup v-if="windowNodeContextStore.isWindowsOwnWindow" />
+  <div class="server-loading-container" v-else-if="windowNodeContextStore.isEmbeddedWindow && (serverStore.status === 'starting' || serverStore.status === 'error' || serverStore.status === 'restarting')">
     <div class="server-loading-content">
       <div v-if="serverStore.status === 'starting' || serverStore.status === 'restarting'" class="loading-state">
         <div class="spinner"></div>
@@ -110,6 +111,7 @@
 </template>
 
 <script setup lang="ts">
+import WindowsSetup from '~/components/windowsSetup/WindowsSetup.vue'
 import { computed, ref, onMounted, watch, onBeforeUnmount } from 'vue'
 import { useServerStore } from '~/stores/serverStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -153,6 +155,7 @@ watch(() => serverStore.status, (newStatus, oldStatus) => {
 let healthInterval: NodeJS.Timeout | null = null
 
 onMounted(async () => {
+  if (windowNodeContextStore.isWindowsOwnWindow) return
   console.log('ServerLoading: Component mounted with status:', serverStore.status)
   
   if (windowNodeContextStore.isEmbeddedWindow && window.electronAPI?.getLogFilePath) {

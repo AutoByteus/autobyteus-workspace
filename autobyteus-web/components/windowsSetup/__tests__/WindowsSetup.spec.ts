@@ -1,0 +1,118 @@
+import { afterEach, beforeEach, it, expect, vi } from 'vitest'
+import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createRouter, createMemoryHistory } from 'vue-router'
+import { useServerStore } from '~/stores/serverStore'
+import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
+import { useFirstStartEngineInstall } from '~/composables/useFirstStartEngineInstall'
+import { ServerStatus } from '~/types/serverStatus'
+import type { WindowsSetupState } from '~/shared/windows'
+import WindowsSetup from '../WindowsSetup.vue'
+import WindowsFirstStartView from '../WindowsFirstStartView.vue'
+import WslNetworkSetupCard from '~/components/settings/phone/WslNetworkSetupCard.vue'
+
+const extensions = vi.hoisted(() => ({ itemOf: vi.fn(), install: vi.fn() }))
+vi.mock('~/stores/extensionsStore', () => ({ useExtensionsStore: () => extensions }))
+vi.mock('~/stores/windowsSharedFoldersStore', () => ({
+  useWindowsSharedFoldersStore: () => ({ load: vi.fn(), changing: false }),
+}))
+
+const state = (): WindowsSetupState => ({
+  step: 'wsl', status: 'needsUser', drive: 'D', freshlySetUp: false, failure: null,
+  drives: [{ letter: 'D', fits: true, freeBytes: 44e9 }, { letter: 'C', fits: false, freeBytes: 11e9, reason: 'C_WOULD_KEEP_LESS_THAN_10_GB' }],
+  steps: { wsl: 'running', download: 'waiting', setUp: 'waiting', start: 'waiting' },
+  progress: { doneBytes: 0, totalBytes: 2e9 },
+})
+let view: VueWrapper
+const original = window.electronAPI
+const act = vi.fn()
+const restart = vi.fn()
+beforeEach(() => {
+  setActivePinia(createPinia())
+  vi.clearAllMocks()
+  window.electronAPI = {
+    actWindowsSetup: act, restartWsl: restart,
+    getWindowsSetupState: async () => state(), onWindowsSetupState: () => () => {},
+    getYourAutoByteusInfo: vi.fn().mockResolvedValue({ wslNetworkingRequested: 'mirrored' }),
+  } as any
+})
+afterEach(() => { view?.unmount(); window.electronAPI = original; vi.useRealTimers() })
+
+it('pauses while choosing; one action when the drive panel closes', async () => {
+  vi.useFakeTimers()
+  view = mount(WindowsFirstStartView, { props: { state: state() } })
+  await view.get('[data-testid="windows-drive-change"]').trigger('click')
+  expect(view.get('[data-testid="windows-drive-C"] input').attributes('disabled')).toBeDefined()
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(act).not.toHaveBeenCalled()
+  await view.get('[data-testid="windows-drive-done"]').trigger('click')
+  await vi.advanceTimersByTimeAsync(1500)
+  expect(act).toHaveBeenCalledExactlyOnceWith('turnOnWsl')
+})
+
+it.each(['NOT_X64', 'WINDOWS_TOO_OLD', 'VIRTUALIZATION_OFF'] as const)('shows %s instead of starting any step', code => {
+  view = mount(WindowsFirstStartView, { props: { state: {
+    ...state(), step: 'check', failure: { code, detail: '' }, status: 'failed',
+  } } })
+  expect(view.find('[data-testid="windows-first-start-steps"]').exists()).toBe(false)
+  expect(view.get('[data-testid="windows-blocked"]').text()).not.toContain('windowsSetup.')
+  expect(view.find('button').exists()).toBe(code !== 'NOT_X64')
+})
+
+it.each(['setUp', 'start'] as const)('shows BIOS guidance and copies WSL text on %s', async step => {
+  const detail = 'WSL: HCS_E_HYPERV_NOT_INSTALLED (0x80370102)'
+  view = mount(WindowsFirstStartView, { props: { state: {
+    ...state(), step, failure: { code: step === 'start' ? 'START_FAILED' : 'IMPORT_FAILED', detail }, status: 'failed',
+  } } })
+  const line = view.get('[data-testid="windows-step-' + step + '"]')
+  expect(line.text()).toContain('BIOS')
+  expect(line.text()).not.toContain('0x80370102')
+  await line.findAll('button')[1].trigger('click')
+  expect(view.emitted('copy')?.[0]).toEqual([detail])
+})
+
+it('later opening, update and rollback remain distinct from initial setup and never offer reset', async () => {
+  const server = useServerStore()
+  server.status = ServerStatus.UPDATING
+  server.targetVersion = '1.6.1'
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<div />' } }] })
+  view = mount(WindowsSetup, { global: { plugins: [router] } })
+  await flushPromises()
+  expect(view.text()).toContain('Updating AutoByteus to 1.6.1')
+  server.status = ServerStatus.RUNNING
+  server.updateFailure = { kind: 'update-failed', targetVersion: '1.6.1', version: '1.6.0', message: 'Starter refused.' }
+  await flushPromises()
+  expect(view.text()).toContain("The update didn't finish")
+  expect(view.text()).toContain('1.6.0')
+  expect(view.text()).toContain('Starter refused.')
+  expect(view.text()).not.toMatch(/Reset|isn’t responding/)
+  await view.get('[data-testid="windows-continue"]').trigger('click')
+  expect(view.find('[data-testid="windows-setup"]').exists()).toBe(false)
+})
+
+it.each(['notInstalled', 'installed', 'notAvailableHere', 'failed'])('offers first install once: %s', async status => {
+  const setup = useWindowsSetupStore()
+  const run = useFirstStartEngineInstall()
+  extensions.itemOf.mockReturnValue({ id: 'computer-engine', state: status, notAvailableReason: status === 'notAvailableHere' ? 'platform' : null })
+  await run()
+  expect(extensions.itemOf).not.toHaveBeenCalled()
+  setup.state = { ...state(), step: 'ready', freshlySetUp: true }
+  await run(); await run()
+  expect(extensions.itemOf).toHaveBeenCalledExactlyOnceWith('computer-engine')
+  expect(extensions.install).toHaveBeenCalledTimes(status === 'notInstalled' ? 1 : 0)
+})
+
+it('uses the fixed port and warns before an explicit WSL restart, then shows the NAT fallback', async () => {
+  restart.mockResolvedValue({ ok: true })
+  view = mount(WslNetworkSetupCard, { props: { port: 34567 } })
+  await flushPromises()
+  expect(view.text()).toContain('Saved.')
+  expect(view.text()).toContain('-LocalPorts 34567')
+  await view.get('[data-testid="wsl-restart"]').trigger('click')
+  expect(view.get('[role="alertdialog"]').text()).toContain('Docker Desktop')
+  expect(restart).not.toHaveBeenCalled()
+  await view.get('[data-testid="wsl-restart-confirm"]').trigger('click')
+  await flushPromises()
+  expect(restart).toHaveBeenCalledOnce()
+  expect(view.text()).toContain('Windows did not turn on mirrored networking')
+})

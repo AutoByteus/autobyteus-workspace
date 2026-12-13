@@ -58,7 +58,7 @@ describe('the person\'s picture beside their messages (autobyteus-674)', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     resetAvatarObjectUrlsForTests();
-    useWindowNodeContextStore().initializeFromWindowContext({ windowId: 1, entryId: 'embedded-local' }, NODE);
+    useWindowNodeContextStore().initializeFromWindowContext({ nodeSharesThisComputer: true, windowId: 1, entryId: 'embedded-local' }, NODE);
     io.query.mockReset().mockImplementation(({ query }: { query: unknown }) => Promise.resolve(
       query === GetPersonProfile ? { data: { personProfile: { avatarUrl: PICTURE } } } : { data: {} },
     ));

@@ -12,7 +12,7 @@ const NODE = 'http://127.0.0.1:29695';
 beforeEach(() => {
   setActivePinia(createPinia());
   resetAvatarObjectUrlsForTests();
-  useWindowNodeContextStore().initializeFromWindowContext({ windowId: 1, entryId: 'embedded-local' }, NODE);
+  useWindowNodeContextStore().initializeFromWindowContext({ nodeSharesThisComputer: true, windowId: 1, entryId: 'embedded-local' }, NODE);
 });
 afterEach(() => resetAvatarObjectUrlsForTests());
 

@@ -151,6 +151,7 @@
       </div>
     </div>
 
+    <slot name="windows-node" />
     <div v-if="open && installed && !removing" :id="`extension-body-${item.id}`" class="border-t border-gray-100 px-5 py-5">
       <slot name="before-page" />
       <ExtensionPageFrame :extension-id="item.id" :title="t('extensions.page.title', { name: shown.name })" />

@@ -10,6 +10,19 @@ describe('windowNodeContextStore', () => {
     Reflect.deleteProperty(window, 'electronAPI');
   });
 
+  it.each([
+    [EMBEDDED_ENTRY_ID, true, true, false],
+    [EMBEDDED_ENTRY_ID, false, false, true],
+    ['other', false, false, false],
+    ['other', true, false, false],
+  ] as const)('keeps file sharing independent of identity: %s %s', (entryId, nodeSharesThisComputer, files, ownWindows) => {
+    const store = useWindowNodeContextStore();
+    store.initializeFromWindowContext({ windowId: 2, entryId, nodeSharesThisComputer }, 'http://localhost:3333');
+    expect(store.sharesThisComputersFiles).toBe(files);
+    expect(store.isWindowsOwnWindow).toBe(ownWindows);
+    expect(store.isEmbeddedWindow).toBe(entryId === EMBEDDED_ENTRY_ID);
+  });
+
   it('defaults to embedded context', () => {
     const store = useWindowNodeContextStore();
     expect(store.entryId).toBe(EMBEDDED_ENTRY_ID);
@@ -23,7 +36,7 @@ describe('windowNodeContextStore', () => {
     const store = useWindowNodeContextStore();
     store.initializeFromWindowContext(
       {
-        windowId: 42,
+        nodeSharesThisComputer: true, windowId: 42,
         entryId: 'remote-node-1',
       },
       'https://node.example.com',
@@ -43,7 +56,7 @@ describe('windowNodeContextStore', () => {
     const store = useWindowNodeContextStore();
     store.initializeFromWindowContext(
       {
-        windowId: 1,
+        nodeSharesThisComputer: true, windowId: 1,
         entryId: 'remote-node-4',
       },
       'https://node-a.example.com',
@@ -53,7 +66,7 @@ describe('windowNodeContextStore', () => {
 
     store.initializeFromWindowContext(
       {
-        windowId: 1,
+        nodeSharesThisComputer: true, windowId: 1,
         entryId: 'remote-node-4',
       },
       'https://node-a.example.com',
@@ -69,7 +82,7 @@ describe('windowNodeContextStore', () => {
     const store = useWindowNodeContextStore();
     store.initializeFromWindowContext(
       {
-        windowId: 7,
+        nodeSharesThisComputer: true, windowId: 7,
         entryId: 'remote-node-2',
       },
       'http://127.0.0.1:8000',
@@ -93,7 +106,7 @@ describe('windowNodeContextStore', () => {
     const store = useWindowNodeContextStore();
     store.initializeFromWindowContext(
       {
-        windowId: 8,
+        nodeSharesThisComputer: true, windowId: 8,
         entryId: 'remote-node-3',
       },
       'http://127.0.0.1:8001',
@@ -178,7 +191,7 @@ describe('windowNodeContextStore', () => {
     const store = useWindowNodeContextStore();
     store.initializeFromWindowContext(
       {
-        windowId: 10,
+        nodeSharesThisComputer: true, windowId: 10,
         entryId: 'remote-node-5',
       },
       'http://127.0.0.1:8010',
@@ -214,7 +227,7 @@ describe('windowNodeContextStore', () => {
     const store = useWindowNodeContextStore();
     store.initializeFromWindowContext(
       {
-        windowId: 9,
+        nodeSharesThisComputer: true, windowId: 9,
         entryId: 'remote-node-4',
       },
       'http://127.0.0.1:8002',

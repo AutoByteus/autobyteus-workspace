@@ -157,7 +157,7 @@
             :aria-invalid="error ? 'true' : undefined"
             :aria-describedby="error ? 'chat-workspace-path-error' : pickerError ? 'chat-workspace-picker-error' : 'chat-workspace-path-hint'"
             :placeholder="$t('chat.workspace.folderPlaceholder')"
-            @input="error = ''; pickerError = false"
+            @input="error = ''; pickerError = false; refusedFolder = ''"
           >
           <button
             v-if="pickerEligible"
@@ -170,7 +170,8 @@
             @click="browseFolder"
           >{{ picking ? t('chat.workspace.openingPicker') : t('chat.workspace.browse') }}</button>
         </div>
-        <p v-if="pickerError" id="chat-workspace-picker-error" class="text-xs leading-4 text-red-600" role="alert" data-test="chat-workspace-picker-error">{{ t('chat.workspace.pickerError') }}</p>
+        <WindowsFolderRefusal v-if="refusedFolder" :path="refusedFolder" @again="browseFolder" />
+        <p v-else-if="pickerError" id="chat-workspace-picker-error" class="text-xs leading-4 text-red-600" role="alert" data-test="chat-workspace-picker-error">{{ t('chat.workspace.pickerError') }}</p>
         <p v-else id="chat-workspace-path-hint" class="text-xs leading-4 text-gray-500">{{ pickerEligible ? t('chat.workspace.localPathHint') : t('chat.workspace.serverPathHint') }}</p>
         <p v-if="error" id="chat-workspace-path-error" class="text-xs text-red-600" data-test="chat-workspace-path-error">{{ error }}</p>
         <div class="flex justify-end gap-2">
@@ -199,6 +200,8 @@
 </template>
 
 <script setup lang="ts">
+import WindowsFolderRefusal from '~/components/windowsSetup/WindowsFolderRefusal.vue'
+import { pickFolderPath } from '~/composables/useNativeFolderDialog'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useAnchoredPopover } from '~/composables/popover/useAnchoredPopover'
@@ -252,6 +255,7 @@ const pickerEligible = computed(() => canUseLocalFolderPicker({
 const browseRef = ref<HTMLButtonElement | null>(null)
 const picking = ref(false)
 const pickerError = ref(false)
+const refusedFolder = ref('')
 let formGeneration = 0
 let disposed = false
 // A dismissed form or changed destination must not receive a late native reply.
@@ -365,6 +369,7 @@ const startFolder = async () => {
   path.value = ''
   error.value = ''
   pickerError.value = false
+  refusedFolder.value = ''
   await nextTick()
   pathRef.value?.focus()
 }
@@ -380,14 +385,14 @@ const browseFolder = async () => {
   const isCurrentForm = () => !disposed && generation === formGeneration && pickerEligible.value
   picking.value = true
   pickerError.value = false
+  refusedFolder.value = ''
   let chosen = false
   try {
-    const result = await window.electronAPI.showFolderDialog()
+    const result = await pickFolderPath(() => { if (isCurrentForm()) pickerError.value = true })
     if (!isCurrentForm()) return
-    // Main also sets canceled:true on failure; error presence takes precedence.
-    if ('error' in result) {
-      pickerError.value = true
-    } else if (!result.canceled && result.path) {
+    if (result && 'refused' in result) {
+      refusedFolder.value = result.windowsPath
+    } else if (result) {
       path.value = result.path
       error.value = ''
       chosen = true

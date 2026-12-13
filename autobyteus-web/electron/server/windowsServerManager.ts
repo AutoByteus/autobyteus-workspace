@@ -118,7 +118,7 @@ export class WindowsServerManager extends BaseServerManager {
   }
 
   private updateFailed(message: string) {
-    this.emit('update-failed', { kind: 'update-failed', message, version: this.version })
+    this.emit('update-failed', { kind: 'update-failed', message, version: this.version, targetVersion: this.launchConfig.releaseVersion })
   }
 
   canRestart() { return !this.updating && !this.restarting && !this.services.busy() }

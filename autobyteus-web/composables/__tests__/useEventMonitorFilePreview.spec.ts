@@ -15,7 +15,7 @@ const {
   activeContextStoreMock: { activeWorkspaceTarget: null as any, resolveWorkspaceMetadataForTarget: vi.fn() },
   fileExplorerStoreMock: { openFilePreview: vi.fn() },
   mobileNavigationMock: { openFile: vi.fn(async () => undefined), openNodeFile: vi.fn(async () => undefined) },
-  windowNodeContextStoreMock: { isEmbeddedWindow: false, bindingRevision: 0 },
+  windowNodeContextStoreMock: { sharesThisComputersFiles: false, bindingRevision: 0 },
   workspaceStoreMock: {
     activeWorkspaceMetadata: {
       workspaceId: 'workspace-1',
@@ -76,7 +76,7 @@ describe('useEventMonitorFilePreview', () => {
     activeContextStoreMock.activeWorkspaceTarget = null;
     activeContextStoreMock.resolveWorkspaceMetadataForTarget.mockReset();
     windowNodeContextStoreMock.bindingRevision = 0;
-    windowNodeContextStoreMock.isEmbeddedWindow = false;
+    windowNodeContextStoreMock.sharesThisComputersFiles = false;
     isMobileRemoteAccessRuntimeMock.mockReturnValue(false);
     hasTrustedElectronLocalFileCapabilityMock.mockReturnValue(false);
     mapAbsolutePathToWorkspaceRelativeMock.mockReturnValue({
@@ -136,7 +136,7 @@ describe('selected execution preview identity', () => {
     revealToolMock.mockReset().mockResolvedValue(true);
     activeContextStoreMock.activeWorkspaceTarget = selected();
     activeContextStoreMock.resolveWorkspaceMetadataForTarget.mockReset();
-    windowNodeContextStoreMock.isEmbeddedWindow = true;
+    windowNodeContextStoreMock.sharesThisComputersFiles = true;
     windowNodeContextStoreMock.bindingRevision = 0;
     hasTrustedElectronLocalFileCapabilityMock.mockReturnValue(true);
     isMobileRemoteAccessRuntimeMock.mockReturnValue(false);
@@ -198,7 +198,7 @@ describe('selected execution preview identity', () => {
 
   for (const runtime of ['remote-electron', 'embedded-no-bridge'] as const) {
     it(`opens a path outside the run's folder in ${runtime} as a node file, read-only, by its absolute path (autobyteus-471)`, async () => {
-      windowNodeContextStoreMock.isEmbeddedWindow = runtime !== 'remote-electron';
+      windowNodeContextStoreMock.sharesThisComputersFiles = runtime !== 'remote-electron';
       hasTrustedElectronLocalFileCapabilityMock.mockReturnValue(runtime !== 'embedded-no-bridge');
       expect((await useEventMonitorFilePreview(options()).openPath(action)).status).toBe('opened');
       expect(fileExplorerStoreMock.openFilePreview).toHaveBeenCalledWith(action.normalizedCandidate, 'B',
@@ -207,7 +207,7 @@ describe('selected execution preview identity', () => {
   }
 
   it('says where a run another node runs keeps its file, and opens nothing (autobyteus-471 REQ-003)', async () => {
-    windowNodeContextStoreMock.isEmbeddedWindow = false;
+    windowNodeContextStoreMock.sharesThisComputersFiles = false;
     remoteRunsMock.peerRunOf.mockImplementation((id?: string | null) => (id === 'remote-run' ? { nodeName: 'studio' } : null));
     expect(await useEventMonitorFilePreview({ ...options(), originRunId: () => 'remote-run' }).openPath(action)).toEqual({
       status: 'unavailable', message: 'workspace.components.conversation.segments.renderer.MarkdownRenderer.file_on_other_node' });
@@ -218,7 +218,7 @@ describe('selected execution preview identity', () => {
   });
 
   it('maps selected source root in a remote window without metadata', async () => {
-    windowNodeContextStoreMock.isEmbeddedWindow = false;
+    windowNodeContextStoreMock.sharesThisComputersFiles = false;
     mapAbsolutePathToWorkspaceRelativeMock.mockReturnValue({ workspaceId: 'B', relativePath: 'brief.md' });
     expect(await useEventMonitorFilePreview(options()).openPath(action)).toEqual({ status: 'opened', path: 'brief.md' });
     expect(mapAbsolutePathToWorkspaceRelativeMock).toHaveBeenCalledWith(action.normalizedCandidate, { workspaceId: 'B', workspaceRootPath: '/owned/B' });
@@ -259,7 +259,7 @@ describe('bounded reveal acceptance and focus', () => {
     vi.clearAllMocks();
     revealToolMock.mockReset().mockResolvedValue(true);
     activeContextStoreMock.activeWorkspaceTarget = selected();
-    windowNodeContextStoreMock.isEmbeddedWindow = true;
+    windowNodeContextStoreMock.sharesThisComputersFiles = true;
     hasTrustedElectronLocalFileCapabilityMock.mockReturnValue(true);
     isMobileRemoteAccessRuntimeMock.mockReturnValue(false);
     fileExplorerStoreMock.openFilePreview.mockReset().mockResolvedValue(undefined);
@@ -316,7 +316,7 @@ describe('selected identity across reveal and deferred focus', () => {
     vi.clearAllMocks();
     activeContextStoreMock.activeWorkspaceTarget = selected();
     windowNodeContextStoreMock.bindingRevision = 0;
-    windowNodeContextStoreMock.isEmbeddedWindow = true;
+    windowNodeContextStoreMock.sharesThisComputersFiles = true;
     isMobileRemoteAccessRuntimeMock.mockReturnValue(false);
     hasTrustedElectronLocalFileCapabilityMock.mockReturnValue(true);
     fileExplorerStoreMock.openFilePreview.mockReset().mockResolvedValue(undefined);

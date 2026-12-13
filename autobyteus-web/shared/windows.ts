@@ -24,6 +24,7 @@ export type WindowsSetupState = {
   drives: WindowsDrive[]
   drive: string | null
   failure: { code: WindowsSetupFailure; detail: string } | null
+  resumed?: boolean
   freshlySetUp: boolean
 }
 export type WindowsNodeInfo = { version: string; drive: string; diskBytes: number; wslNetworkingRequested: 'mirrored' | 'nat' }

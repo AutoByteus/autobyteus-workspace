@@ -53,6 +53,9 @@ export const useWindowNodeContextStore = defineStore('windowNodeContext', () => 
   let electronHealthCheckPromise: Promise<unknown> | null = null;
 
   const isEmbeddedWindow = computed(() => entryId.value === EMBEDDED_ENTRY_ID);
+  const nodeSharesThisComputer = ref(true);
+  const sharesThisComputersFiles = computed(() => isEmbeddedWindow.value && nodeSharesThisComputer.value);
+  const isWindowsOwnWindow = computed(() => isEmbeddedWindow.value && !nodeSharesThisComputer.value);
   const boundEndpoints = computed<NodeEndpoints>(() => deriveNodeEndpoints(nodeBaseUrl.value));
 
   function bumpBindingRevisionIfChanged(nextEntryId: string, nextBaseUrl: string): void {
@@ -73,6 +76,7 @@ export const useWindowNodeContextStore = defineStore('windowNodeContext', () => 
     bumpBindingRevisionIfChanged(resolvedEntryId, resolvedBaseUrl);
 
     windowId.value = context.windowId;
+    nodeSharesThisComputer.value = context.nodeSharesThisComputer;
     entryId.value = resolvedEntryId;
     nodeBaseUrl.value = resolvedBaseUrl;
     initialized.value = true;
@@ -205,6 +209,7 @@ export const useWindowNodeContextStore = defineStore('windowNodeContext', () => 
     initialized,
     lastReadyError,
     isEmbeddedWindow,
+    nodeSharesThisComputer, sharesThisComputersFiles, isWindowsOwnWindow,
     boundEndpoints,
     initializeFromWindowContext,
     bindNodeContext,

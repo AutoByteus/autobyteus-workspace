@@ -45,6 +45,9 @@
             <ComputerEnginePanels v-if="item.id === 'computer-engine' && item.state === 'installed'" :on="item.enabled === true" :node-name="nodeName" />
           </template>
           <!-- autobyteus-808 C-J: a failed Update of the Computer Engine shows the retry steps under its message line. -->
+          <template #windows-node v-if="windowNode.isWindowsOwnWindow && item.id === 'computer-engine' && (item.state !== 'installed' || !item.enabled || !store.openPages[item.id])">
+            <YourAutoByteusRow class="mx-5 mb-5 rounded-xl border border-slate-200" />
+          </template>
           <template #notice>
             <EngineUpdateSteps
               v-if="item.provides === 'computer-engine' && item.updateFailure"
@@ -88,6 +91,8 @@ import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.
 import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDialog.vue';
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';
 import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
+import { useFirstStartEngineInstall } from '~/composables/useFirstStartEngineInstall';
+import YourAutoByteusRow from '~/components/settings/sharedFolders/YourAutoByteusRow.vue';
 import ComputerEnginePanels from '~/components/settings/sharedFolders/ComputerEnginePanels.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
@@ -101,6 +106,7 @@ const { t } = useLocalization();
 const store = useExtensionsStore();
 const nodeStore = useNodeStore();
 const windowNode = useWindowNodeContextStore();
+const installFirstEngine = useFirstStartEngineInstall();
 const access = useNodeAccessStore();
 
 /** Extensions are managed in the desktop app, which holds the owner credentials of its nodes. */
@@ -116,7 +122,10 @@ const otherItems = computed(() => store.items.filter((item) => item.provides !==
 onMounted(async () => {
   if (!isDesktop) return;
   await access.initialize();
-  if (!needsConnecting.value) await store.open();
+  if (!needsConnecting.value) {
+    await store.open();
+    if (windowNode.isWindowsOwnWindow) await installFirstEngine();
+  }
 });
 onBeforeUnmount(() => store.close());
 

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef, watch } from 'vue';
+import { useWindowsSharedFoldersStore } from '~/stores/windowsSharedFoldersStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import {
@@ -28,6 +29,8 @@ export type Draft = { path: string; name: string; problem: 'chars' | 'taken' | n
 export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   const windowNode = useWindowNodeContextStore();
   const computers = useManagedComputersStore();
+  const windows = useWindowsSharedFoldersStore();
+  const ownWindows = computed(() => windowNode.isWindowsOwnWindow);
   const list = shallowRef<SharedFoldersList | null>(null);
   const status = ref<'loading' | 'loaded' | 'error'>('loading');
   const removedWaiting = ref<string[]>([]);
@@ -40,17 +43,20 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   /** AutoByteus-Shared's access changed while computers ran: they keep the access they had. */
   const runningKeepNote = ref(false);
   const copiedPath = ref<string | null>(null);
-  const busy = ref(false);
+  const adding = ref(false);
+  const busy = computed(() => adding.value || windows.changing);
 
   const endpoints = () => windowNode.getBoundEndpoints();
   const added = computed(() => list.value?.added ?? []);
   const maxAdded = computed(() => list.value?.maxAdded ?? 10);
   const home = computed(() => (list.value ? list.value.sharedRoot.path.slice(0, list.value.sharedRoot.path.lastIndexOf('/')) : null));
-  const displayPath = computed(() => displayPathIn(home.value));
+  const displayPath = computed(() => ownWindows.value ? windows.display : displayPathIn(home.value));
+  const canOpen = (path: string) => !ownWindows.value || !!windows.grantFor(path);
   const waitingCount = computed(() => added.value.filter((folder) => folder.waiting && !folder.missing).length + removedWaiting.value.length);
 
   async function refresh(): Promise<void> {
     try {
+      if (ownWindows.value) await windows.load();
       list.value = await sharedFoldersClient.list(endpoints());
       status.value = 'loaded';
     } catch (error) {
@@ -69,7 +75,7 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   watch(() => computers.anyRunning, (runningNow, before) => { if (before && !runningNow) settle(); });
   watch(() => computers.restartedAt, () => settle());
 
-  const clearTransient = () => { refusal.value = null; runningKeepNote.value = false; };
+  const clearTransient = () => { windows.issue = null; refusal.value = null; runningKeepNote.value = false; };
   const shown = (folder: AddedFolder) => {
     recentName.value = folder.name;
     if (folder.waiting) later.value = false;
@@ -77,14 +83,18 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
 
   /** The node's answer to an add: listed, or why not (a name it cannot take opens the draft with its suggestion). */
   async function addAs(path: string, name?: string): Promise<void> {
-    busy.value = true;
+    adding.value = true;
     try {
-      const folder = await sharedFoldersClient.add(endpoints(), path, name);
+      const folder = ownWindows.value ? await windows.add(path, name) : await sharedFoldersClient.add(endpoints(), path, name);
       draft.value = null;
       await refresh();
       shown(folder);
     } catch (error) {
-      if (!(error instanceof NodeRefusal)) throw error;
+      if (!(error instanceof NodeRefusal)) {
+        if (!ownWindows.value) throw error;
+        windows.report(error);
+        return;
+      }
       if (error.code === 'SHARED_FOLDER_NAME_INVALID' || error.code === 'SHARED_FOLDER_NAME_TAKEN') {
         const taken = error.code === 'SHARED_FOLDER_NAME_TAKEN';
         const takenBy = taken ? (name ?? path.slice(path.lastIndexOf('/') + 1)) : null;
@@ -100,7 +110,7 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
         throw error;
       }
     } finally {
-      busy.value = false;
+      adding.value = false;
     }
   }
 
@@ -109,6 +119,13 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
     clearTransient();
     draft.value = null;
     if (added.value.length >= maxAdded.value) { refusal.value = { path: '', reason: 'full' }; return; }
+    if (ownWindows.value) {
+      try {
+        const path = await windows.pick();
+        if (path) await addAs(path);
+      } catch (error) { windows.report(error); }
+      return;
+    }
     const picked = await window.electronAPI?.showFolderDialog();
     if (!picked || picked.canceled || !picked.path) return;
     await addAs(picked.path);
@@ -125,7 +142,7 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
 
   async function open(path: string) { await window.electronAPI?.openFolder(path); }
   async function copyPath(path: string) {
-    try { await navigator.clipboard?.writeText(path); } catch { /* the line says Copied either way */ }
+    try { await navigator.clipboard?.writeText(ownWindows.value ? windows.display(path) : path); } catch { /* the line says Copied either way */ }
     copiedPath.value = path;
     setTimeout(() => { if (copiedPath.value === path) copiedPath.value = null; }, 2000);
   }
@@ -138,9 +155,15 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
       if (name === null) {
         await sharedFoldersClient.setSharedRootAccess(endpoints(), writable);
         if (computers.anyRunning) runningKeepNote.value = true;
+      } else if (ownWindows.value) {
+        const row = added.value.find(item => item.name === name);
+        if (row && !busy.value) shown(await windows.setAccess(row, writable));
       } else {
         shown(await sharedFoldersClient.setAccess(endpoints(), name, writable));
       }
+    } catch (error) {
+      if (!ownWindows.value) throw error;
+      windows.report(error);
     } finally {
       await refresh();
     }
@@ -151,7 +174,10 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
     const folder = added.value.find((item) => item.name === removeFor.value);
     removeFor.value = null;
     if (!folder) return;
-    await sharedFoldersClient.remove(endpoints(), folder.name);
+    if (ownWindows.value) {
+      try { await windows.remove(folder); }
+      catch (error) { windows.report(error); await refresh(); return; }
+    } else await sharedFoldersClient.remove(endpoints(), folder.name);
     // Agents can't get it from now on; computers running now keep it until the restart.
     if (computers.anyRunning && folder.waiting !== 'add' && !folder.missing) {
       removedWaiting.value = [...removedWaiting.value, folder.name];
@@ -161,7 +187,7 @@ export const useSharedFoldersStore = defineStore('sharedFolders', () => {
   }
 
   return {
-    list, status, added, maxAdded, displayPath, waitingCount, removedWaiting, later, draft, refusal, removeFor, recentName,
+    ownWindows, canOpen, list, status, added, maxAdded, displayPath, waitingCount, removedWaiting, later, draft, refusal, removeFor, recentName,
     runningKeepNote, copiedPath, busy,
     refresh, startPick, setDraftName, cancelDraft, submitDraft, open, copyPath, setAccess, askRemove, confirmRemove, clearTransient,
   };

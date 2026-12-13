@@ -226,7 +226,7 @@ const workspaceId = computed(
     null,
 );
 const isEmbeddedElectronRuntime = computed(
-  () => windowNodeContextStore.isEmbeddedWindow && typeof window !== 'undefined' && Boolean(window.electronAPI),
+  () => windowNodeContextStore.sharesThisComputersFiles && typeof window !== 'undefined' && Boolean(window.electronAPI),
 );
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -387,7 +387,7 @@ const onFileDrop = async (event: DragEvent): Promise<void> => {
     return;
   }
 
-  if (windowNodeContextStore.isEmbeddedWindow && dataTransfer.files.length > 0 && window.electronAPI) {
+  if (windowNodeContextStore.sharesThisComputersFiles && dataTransfer.files.length > 0 && window.electronAPI) {
     const nativePaths = (
       await Promise.all(Array.from(dataTransfer.files).map((file) => window.electronAPI.getPathForFile(file)))
     ).filter((value): value is string => Boolean(value));

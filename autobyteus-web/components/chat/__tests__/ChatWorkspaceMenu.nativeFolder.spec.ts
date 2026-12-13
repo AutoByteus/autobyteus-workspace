@@ -56,6 +56,18 @@ afterEach(() => {
 })
 
 describe('native folder input (REQ-001..005)', () => {
+  it('shows the Windows refusal and route to the list instead of a silent cancel', async () => {
+    const menu = await mountForm()
+    showFolderDialog.mockResolvedValue({ canceled: true, path: null, refused: 'NOT_SHARED', windowsPath: 'D:\\Contracts' })
+    await browse().trigger('click')
+    await flushPromises()
+    const refusal = menu.get('[data-testid="windows-folder-refusal"]')
+    expect(refusal.text()).toContain('D:\\Contracts')
+    expect(refusal.text()).toContain('Shared folders')
+    expect(field().element.value).toBe('')
+    expect(menu.emitted('select')).toBeUndefined()
+  })
+
   it('labels the input and Browse; chooses text only, then reuses a known workspace on explicit apply', async () => {
     const menu = await mountForm()
     expect(document.activeElement).toBe(field().element)

@@ -10,6 +10,8 @@ import { ServerStatus, type ServerStatusSnapshot, type ServerDiagnostic } from '
 // Define the state interface
 interface ServerState {
   diagnostic?: ServerDiagnostic
+  targetVersion?: string
+  updateFailure?: Extract<ServerDiagnostic, { kind: 'update-failed' }>
   status: ServerStatus
   port: number
   urls: {
@@ -47,6 +49,7 @@ const createInitialServerState = (): ServerState => {
     errorMessage: '',
     isElectron,
     healthCheckStatus: '',
+    targetVersion: undefined, updateFailure: undefined,
     connectionAttempts: 0,
     maxConnectionAttempts: 5,
     isInitialStartup: true,
@@ -311,6 +314,11 @@ export const useServerStore = defineStore('server', {
         }
       }
       
+      if (serverStatus.status === ServerStatus.UPDATING) this.targetVersion = serverStatus.targetVersion
+      if (serverStatus.diagnostic?.kind === 'update-failed') {
+        this.updateFailure = serverStatus.diagnostic
+        this.targetVersion = serverStatus.diagnostic.targetVersion
+      } else if (serverStatus.status !== ServerStatus.RUNNING) this.updateFailure = undefined
       this.diagnostic = serverStatus.status === ServerStatus.ERROR ? serverStatus.diagnostic : undefined
       this.statusMessage = serverStatus.status === ServerStatus.STARTING || serverStatus.status === ServerStatus.RESTARTING
         ? serverStatus.message || ''
@@ -333,6 +341,7 @@ export const useServerStore = defineStore('server', {
         return
       }
       
+      if (this.status === ServerStatus.UPDATING || this.status === ServerStatus.RESTARTING) return
       console.log('serverStore: Initiating server restart.')
       this.diagnostic = undefined
       this.statusMessage = ''
