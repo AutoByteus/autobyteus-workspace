@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft` (discussion with the founder first, as he asked; then investigation with one real Windows test)
-- Current solution revision ID: `SR-002` (Part A approved, corrected SR-002; Part B draft)
+- Current solution revision ID: `SR-003` (Part A approved, corrected SR-002; Part B draft)
 - Package identifier: autobyteus-792-windows-computer-engine
 - Request / ticket: Project Task autobyteus-792 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
@@ -38,7 +38,14 @@
 | AC-A3 | A valid stamp with only the engine changed, and the Lima and CLI archives absent from `downloads/`: only the engine is downloaded. With nothing changed, nothing is downloaded. | package tests |
 | AC-A4 | The package stays within its size bound (808 SR-019/SR-025: 600 effective lines; 490 now). No contract change (C-2, C-D shape). | code review |
 
-Scope Guardrail for Part A: only `computer-engine/server/index.mjs` and its tests in `autobyteus-extensions`. No core, web or contract change; no catalog change; no publication. The Linux build takes the fixed package; it does not edit the file in parallel.
+Part A2 (SR-003, 2026-12-13): the first boot's network wait. The Linux team's real x64 QEMU boot failed twice at Ubuntu 26.04's "Wait for Network to be Online", after about 120 s each time. Lima 2.3.1's own `templates/_images/ubuntu-26.04.yaml` (l. 89-94) sets `param: internal_netplanOptional: "true"` for this image on every architecture, with the comment "the first-boot rename to eth0 fails on 26.04 (LP: #2136392) and would block boot for 120s". Lima's `network-config` template then marks the NIC `optional: true`. The package's own `vmYaml` (extensions `331725ecd9`, l. 174-199; no Lima template) omits it, so the Mac (vz, arm64, the same `release-20261129` image) is exposed by configuration. No Mac first boot failed in 808's real-VM runs. One Mac boot timeout, SKL-11 (an in-place update boot stuck at "SSH connection" for 180 s, cause Unclear), fits this race but is not proven to be it.
+
+| ID | Requirement / criterion | Verification |
+| --- | --- | --- |
+| REQ-A3 | The engine's VM description sets `param: internal_netplanOptional: "true"`, as Lima's own template does for this image, so no boot waits for the NIC rename. | — |
+| AC-A5 | `vmYaml`'s output contains the param, and Lima 2.3.1 accepts it (`limactl validate` on the written YAML, scripted test). One real Mac first install and one in-place update boot (test-owned, as in 808 DEC-040) complete well within `LIMITS.boot`, each with its boot time recorded. Their serial logs show no failed `systemd-networkd-wait-online`. | package test; one real-VM run on this Mac |
+
+Scope Guardrail for Part A (A2 included): only `computer-engine/server/index.mjs` and its tests in `autobyteus-extensions`. No core, web or contract change; no catalog change; no publication. The Linux build takes the fixed package; it does not edit the file in parallel.
 
 ## Problem And Desired Outcome
 

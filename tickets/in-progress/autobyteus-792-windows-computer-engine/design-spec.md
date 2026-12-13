@@ -4,7 +4,7 @@ Part A only, the engine's setup record fix (ex-autobyteus-819). Part B (Windows)
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002` (SR-001's 770 rule narrowed to the genuine record).
+- Current solution revision ID: `SR-003` (SR-002 the genuine 770 record; SR-003 Part A2, the boot's network wait).
 - Approved requirements baseline: Part A of `requirements-doc.md` (REQ-A1, REQ-A2, AC-A1…AC-A4). Approved 2026-12-13 by the Solution Designer within the founder's direction: "the urgent fix also in windows ticket". The founder is informed.
 - User approval of the design: not required for Part A. It is a defect fix inside the package, with no contract or visible-flow change beyond the failure text.
 - Design status: `Ready`.
@@ -38,6 +38,20 @@ Package `autobyteus-extensions/computer-engine/server/index.mjs` at `origin/main
 3. **`status`** catches only this error from `setUpStamp` and returns `{ ready: false, message }` with its text. **`start`** lets it throw. **`install`** lets it throw before `clearUnfinished` or any download.
 4. **Downloads** (REQ-A2): `const list = stamp ? changedPrograms(stamp).map((name) => pins[name]) : Object.values(pins)`. With nothing changed, the list is empty. The cleanup of `downloads/` at the end keeps today's keep-set.
 5. The file header's stamp line says "its absence (not an unreadable one) means not set up".
+
+## Part A2 (SR-003): the network wait at boot
+
+- Change: in `vmYaml`, after `ssh:` and before `hostResolver:`, add
+  ```yaml
+  param:
+    internal_netplanOptional: "true"
+  ```
+  This is Lima 2.3.1's own `_images/ubuntu-26.04.yaml` setting, consumed by `pkg/cidata/cidata.TEMPLATE.d/network-config` (l. 9-10: `optional: true`). Lima's `validate.go` l. 719 accepts the key.
+- Why both platforms: the setting belongs to the image (Ubuntu 26.04, LP #2136392), not to vz or QEMU, and upstream sets it for every architecture.
+- Owner and order: my team changes main's `vmYaml` (the Mac description) and lands it first. The Linux team rebases onto that hash and sets the same param in its own x64 description on its branch; it does not edit main's `vmYaml`.
+- `mountsOf`'s regex reads `mounts:` up to the next top-level key, which stays `containerd:`, so it is unaffected.
+- Size: +2 lines.
+- Classification: Small / Low; direct route. A real-VM proof is required (AC-A5) because the cause cannot be shown in a scripted test.
 
 ## Change Scope
 
