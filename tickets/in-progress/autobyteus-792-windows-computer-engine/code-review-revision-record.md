@@ -418,3 +418,43 @@ None.
 - Remaining risks or uncertainty:
   - PC proof pending (NAT → mirrored, the retry, a quick or clean reopen, Restart while polling, quit after a failed start).
   - `electronApplication.ts` is at 500 non-empty lines.
+
+### CRR-013 — API-REV-009 failure origin: Fail (Design Impact CR-17, CR-18)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 13
+- Review scope: `N/A` (failure-origin). Source is unchanged since `5f2444b299`; evidence is `d78dc182d0`.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-009); F-792-B5-restart, F-792-B15-ws
+- Relevant solution revision IDs: SR-026, SR-027, SR-028
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-011
+- Relevant API/E2E revision IDs: API-REV-009
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10/10 (CRR-012)
+- Current authoritative result: Fail. CR-17 and CR-18 are both `Design Impact`, routed to `/solution_designer`.
+- What changed in the review result and why:
+  - **CR-17:** the base class's Windows-side exclusive bind check (`baseServerManager.ts:76-81, 131`; `backendPortAvailability.ts:9-16`) refuses after the mirrored switch while the VM is up, even though the guest can bind. So Restart Server fails 5 times out of 5.
+    - This is also an earlier review gap. My CR-15 note, that the host preflight "cannot see this", was unmeasured, and in CRR-012 I did not trace this path.
+  - **CR-18:** `closeAllConnections()` leaves renderer WebSockets open, so every switch waits about 120 s.
+    - `WindowsSetup.vue` never shows `connectionMessage`, so the user sees no slow-start notice.
+    - Neither could be seen in the source: the test mocks the Electron call.
+- Supported product scenario / material-premise basis changes: three premises fail:
+  - DS-B12/B5 has no host check decided for a WSL node;
+  - DS-B12 part 1 assumes `closeAllConnections()` closes WebSockets;
+  - DS-B12 assumes the slow-start notice is shown on Windows.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-15 | Resolved | Resolved, proven on the PC (bind within the bound) | API-REV-009 | B-NET-009-mirrored: healthy after the switch. Its part 1 premise is reopened as CR-18 |
+| CR-16 | Resolved | Resolved, proven on the PC | API-REV-009 | B-PC-009-failed-quit, -post-health: `Stopped`, no force |
+| CR-1…CR-14 | Resolved | Resolved | — | Unchanged |
+
+- New or remaining finding IDs: CR-17 (High, Design Impact), CR-18 (Medium, Design Impact)
+- Material score or classification changes: CRR-012's category 1 is reopened (no scorecard this round)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty:
+  - Why Windows refuses in CR-17 is not established.
+  - The cold-open variant is inferred, not run.
+  - CR-18's 150 s bound leaves about 30 s of margin.

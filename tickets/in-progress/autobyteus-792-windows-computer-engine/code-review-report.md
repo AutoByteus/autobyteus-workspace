@@ -2,6 +2,22 @@
 
 ## Review Round Meta
 
+### Round 13 — API/E2E Failure-Origin Review (CRR-013)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round. Review Scope: `N/A`. Current Code Review Revision ID: `CRR-013`.
+- Trigger: API-REV-009, Fail 81.4%, from `/api_e2e_engineer`.
+  - Tested: `110d507787`, with a matched build_only pair.
+  - Evidence commit: `d78dc182d0`.
+  - Source is unchanged since `5f2444b299` (`git diff 110d507787 d78dc182d0 -- ':!tickets'` is empty).
+- Resolved by API-REV-009, and accepted here:
+  - **F-792-B15-bind (CR-15):** NAT → mirrored reaches a healthy node.
+  - **F-792-B6-error (CR-16):** a quit after a failed start, or after the server dies, stops WSL without forcing.
+  - **AC-B11:** proven on the final commit (Mac build and launch, the Linux checks, the starter in the archive, the Docker-mode starter per DEC-026).
+- Failing cases reviewed:
+  - **F-792-B5-restart** (AC-B5): after the mirrored switch, Restart Server ends at "Backend port 42817 is in use" before the starter is launched. This happened 5 times out of 5.
+  - **F-792-B15-ws** (AC-B15, DS-B12 part 1): every switch waits about 120 s for the bind, and the Windows screen shows no slow-start notice.
+- Relevant revision IDs: implementation IR-011, solution SR-026 to SR-028, architecture review ARCH-REV-009, API/E2E API-REV-009.
+
 ### Round 12 — Implementation Review (CRR-012)
 
 - Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-012`. Current Review Round: 12.
@@ -354,6 +370,62 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 - Overall: **10 / 10** (CRR-012, Full Re-Audit of the IR-011 delta). CR-15 and CR-16 (category 1) are resolved. The transport-ownership, dependency, interface, size and test-readiness checks were rerun for the delta, with no new finding. Earlier: CRR-010 scored 10 / 10 (a Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-013 status: **two new findings from API-REV-009, both `Design Impact`.**
+- **CR-17:** High, category 1, with an earlier review gap.
+- **CR-18:** Medium, category 1.
+- CR-15 and CR-16 are proven on the PC. AC-B11 is proven on the final commit.
+
+### Round 13 failure origin (CRR-013)
+
+#### CR-17 — High — category 1 — the desktop's Windows-side port check blocks a WSL node's restart after the mirrored switch (F-792-B5-restart; UC-B3/B12, AC-B5, DS-B5/B12)
+
+- **Scenario:** supported and normal. After Phone Setup's switch, the user restarts the server from Settings → Server Status & Logs → Restart Server.
+- **Observed (Measured):**
+  - 5 of 5 times, 11 to 16 s after the click, the screen shows "AutoByteus isn't responding" and "Backend port 42817 is in use", and the starter is never launched.
+  - `B-REPRO-009-guest-bind.log` shows the state at that point:
+    - an exclusive Windows bind of `127.0.0.1:42817` fails with `EADDRINUSE`;
+    - a Linux listener on `0.0.0.0:42817` starts, and Windows reaches it on `127.0.0.1`.
+  - `B-NET-009-held.log`: while the VM stays up, the refusal lasts the whole 8 minutes observed, with no excluded port range and no TCP entry on either side. It clears once the VM shuts down.
+  - Restart Server in NAT works (7 s). After a fresh mirrored boot, the failure was not seen.
+- **Origin (Read):**
+  - `BaseServerManager.startAttempt` (`baseServerManager.ts:131`) calls `waitForPortToBeFree` (`:76-81`, 5 s on win32), which calls `waitForBackendPort`.
+  - `waitForBackendPort` (`backendPortAvailability.ts:9-16`) binds `127.0.0.1` and `0.0.0.0` exclusively on Windows. `WindowsServerManager` does not override it.
+  - This check was written for a server that runs on the host. For a WSL node, the port's real owner is the Linux. The starter already checks the right thing there, with a bind probe in the guest bounded at 150 s (CR-15).
+  - In mirrored mode, after the switch, Windows refuses the host bind even though the guest can bind and serve. So the host check is the one thing that stops the restart.
+  - The design does not say which check, if any, the desktop should run on Windows for a WSL node.
+- **Why Windows keeps refusing:** not established. Two probes on spare ports did not reproduce it.
+- **Earlier review gap (mine):**
+  - In CR-15 (CRR-011) I wrote "Electron's host-side preflight cannot see this". That was an unmeasured claim about the OS, and the PC shows the opposite: it sees a conflict that does not exist.
+  - In CRR-012 I did not trace Restart Server for a mirrored node through the base class's preflight.
+  - The path itself could be read in the source; the OS behavior could not.
+- **Ticket scope:** this ticket (AC-B5 Restart in the mirrored path of AC-B15).
+- **Hold for Evidence:**
+  - (a) Whether a cold app open, while another program keeps the VM up (for example Docker Desktop), hits the same refusal. It runs the same check; this is inferred, not run.
+  - (b) Whether a Windows program that really holds 42817 can be told apart from a refusal caused by the VM. One sign seen so far: no Windows TCP entry and no excluded range.
+- **Required action (Design Impact):**
+  - Decide what the desktop checks on Windows before it starts a WSL node, in NAT and in mirrored mode.
+  - Keep the busy-port protection. In mirrored mode a Windows program on the port also blocks the guest bind, which the starter's wait and the server's own error already report.
+  - Add a test of the Windows manager's start-path preflight.
+  - API/E2E then rechecks Restart Server after the switch, and Restart AutoByteus while the VM is held up.
+
+#### CR-18 — Medium — category 1 — `closeAllConnections()` leaves the window's WebSockets open, so each switch waits about 120 s, and the Windows screen shows no slow-start notice (F-792-B15-ws; AC-B15, DS-B12 part 1)
+
+- **Scenario:** supported and normal. This is the NAT → mirrored switch through Phone Setup. The switch still completes.
+- **Observed (Measured):**
+  - `B-REPRO-009-electron-websocket.log`, an isolated probe on Electron 42.11.16: `session.defaultSession.closeAllConnections()` closes idle HTTP sockets but leaves an open renderer WebSocket open (`readyState 1` after 4 s).
+  - On the PC, the node closes those connections itself at stop, which leaves the relay's `TIME_WAIT` on the port.
+  - Every switch therefore bound after 119 to 120 s, 5 of 5 times, inside the starter's 150 s bound. Against P-36's 110 to 124 s of `TIME_WAIT`, the margin is about 26 to 30 s.
+  - During that wait, the screen showed only "Restarting WSL and AutoByteus…".
+- **Origin:**
+  - **WebSockets:** DS-B12 part 1 assumes that `closeAllConnections()` closes "the window's requests and WebSockets". That premise is false for WebSockets.
+  - **The test** (`WindowsServerManagerShutdown.spec.ts`) mocks `closeAllConnections`, so it could not catch this. Not reasonably detectable in source review.
+  - **The missing notice:** DS-B12 says the existing slow-start notice is shown. But for the Windows app's own window, `ServerLoading.vue:2` renders `WindowsSetup` instead of its own markup, and `WindowsSetup.vue` shows only the restarting text (`:63`). It never shows `serverStore.connectionMessage`. This is a design premise about existing UI that does not hold.
+- **Ticket scope:** this ticket (AC-B15).
+- **Required action (Design Impact):**
+  - Decide how the desktop closes the window's WebSockets from its own side before `--stop`, or accept the wait.
+  - Decide what the Windows screen shows during it, reusing existing text where possible.
+  - Prove the chosen close with a real Electron WebSocket, not a mock.
 
 CRR-012 status: **CR-15 and CR-16 are resolved and verified at `5f2444b299`.** Every finding (CR-1…CR-16) is resolved in the code. The PC proof is next.
 
@@ -934,6 +1006,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-013 added no follow-ups: CR-17 and CR-18 are AC-B5 and AC-B15 in this ticket.
 - CRR-012 added no follow-ups.
 - CRR-011 added no follow-ups: CR-15 and CR-16 are AC-B15/B5 and AC-B6 in this ticket.
 - CRR-009 added no follow-ups: CR-12 and CR-13 are AC-B6 and AC-B3/B8 in this ticket. CR-14 appears only in this ticket's mirrored-WSL path.
@@ -944,6 +1017,11 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- **CRR-013 (failure-origin):**
+  - **CR-17 (F-792-B5-restart):** `Design Impact`. A host-side check, written for a server on the host, now gates a WSL node, and the design does not decide it. There is also an earlier review gap.
+  - **CR-18 (F-792-B15-ws):** `Design Impact`. The design's premises about `closeAllConnections()` and the Windows screen do not hold.
+  - Both go to the Solution Designer.
+  - Task size `Large` and architectural risk `High` are unchanged.
 - CRR-012: Pass, so no classification applies.
 - **CRR-011 (failure-origin):**
   - **CR-15 (F-792-B15-bind):** `Design Impact`, owned by the Solution Designer. The design premise that the guest port is free once the old server exits is false in mirrored mode. There is also an earlier review gap in CR-14's prescription.
@@ -975,6 +1053,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-013: `/solution_designer` (Design Impact).
 - CRR-012: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-011: `/solution_designer` (Design Impact), with CR-16 for the next implementation handoff.
 - CRR-010: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
@@ -989,6 +1068,9 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-013:
+  - Why Windows refuses (CR-17) is not established, so a fix must not depend on it.
+  - CR-18's 150 s bound has about 30 s of margin.
 - CRR-012:
   - **Nothing has run on the PC yet.** With a fresh matched build_only pair, API/E2E needs to check:
     1. NAT → mirrored binds at once, with no `server-port-busy` log expected after the drain;
@@ -1027,13 +1109,22 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-012, round 12, Full Re-Audit of the IR-011 delta)
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`. P-36 measured CR-15's Hold items (a) to (d), and DS-B12 rests on them.
-- Score: overall 10 / 10, with every category at 10. CR-1…CR-16 are resolved, and no `Low` findings are open.
-- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
-- Next: a fresh matched build_only pair. Then, on the PC first: NAT → mirrored, the retry, a quick reopen and a reopen from clean, Restart while Phone access is polling, and quit from the failed-start screen.
+- Review Decision: **Fail: `Design Impact` (CR-17, CR-18)** (CRR-013, round 13, API/E2E Failure-Origin Review)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass`. Both failures come from real triggers: Restart Server from Settings, and the Phone Setup switch.
+- Material-Premise Gate: `Fail` for three premises:
+  - that no host-side check gates a WSL node (CR-17);
+  - that `closeAllConnections()` closes WebSockets (CR-18);
+  - that the Windows screen shows the slow-start notice (CR-18).
+- Score: no scorecard for a failure-origin round. CRR-012's 10/10 is reopened in category 1 by CR-17 (High) and CR-18 (Medium).
+- Recommended Recipient: `/solution_designer`
+- Next:
+  1. the design decision, after measuring CR-17's Hold items;
+  2. implementation;
+  3. a targeted implementation review;
+  4. API/E2E rechecks of Restart Server after the switch, Restart AutoByteus with the VM held up, the switch's bind time, and the notice.
+
+Previous result (CRR-012): Pass, 10/10, a Full Re-Audit of the IR-011 delta; sent to `/api_e2e_engineer`.
 
 Previous result (CRR-011, failure-origin): Fail, `Design Impact` (CR-15) with an implementation `Local Fix` (CR-16); sent to `/solution_designer`.
 
