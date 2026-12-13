@@ -1,0 +1,58 @@
+# API-01-applicability · 219568725d · Linux ARM64 / Node 22.23.5 / pnpm 10.28.2 · 2026-12-13 UTC · J
+Sun Dec 13 13:04:06 UTC 2026
+219568725d44180104249be4733fa3086f2a5a38
+f711865e43377115160704e9e187d09e07a2f645
+git diff --stat f711865e43...HEAD (outside ticket)
+ .../src/agent-work-journal/rendering/non-tool-record-lines.ts          | 3 ++-
+ autobyteus-ts/src/agent/loop/agent-turn-runner.ts                      | 3 ++-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+git diff --exit-code 51a0015b28 HEAD (outside ticket)
+No differences
+IMP-03-after.log
+51a0015b283e1257d5059c5edd1c884ed92cc4fb:autobyteus-ts/src/memory/operation-boundary-trace.ts:10:  && item.traceType === OPERATION_BOUNDARY_TRACE_TYPE
+# exit 0
+IMP-04-ticket.log
+review: no finding
+# exit 0
+IMP-05-graph.log
+ }
+}
+IMP-06b-cache.log
+cd "$to/$rev"
+for f in */libquery-engine */schema-engine; do echo "$(cat "$f.sha256")  $f" | sha256sum -c -; done
+IMP-06c-prepare.log
+Integration test prerequisites are present.
+# exit 0
+IMP-07-built.log
+console.log('PASS journal: independent of source/turn, no reason, unknown type fallback')
+}finally{fs.rmSync(root,{recursive:true,force:true})}
+IMP-08-core.log
+
+# exit 0
+IMP-09-journal.log
+
+# exit 0
+IMP-10-license.log
+Tracked files scanned: 9816
+# exit 0
+IMP-11-hygiene.log
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+IMP-12-boundary.log
+[guard:web-boundary] Passed.
+# exit 0
+IMP-13-localization.log
+[guard:localization-boundary] Passed.
+# exit 0
+IMP-14-audit.log
+(Use `node --trace-warnings ...` to show where the warning was created)
+# exit 0
+IMP-15-web.log
+[typecheck] PASS
+# exit 0
+IMP-16-server.log
+[typecheck] PASS
+# exit 0
+IMP-17-scope.log
+ print('independent literals unchanged',t)
+print('No other product, manifest, rule, test or golden changes.')

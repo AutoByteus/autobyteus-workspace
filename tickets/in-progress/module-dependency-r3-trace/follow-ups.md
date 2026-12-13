@@ -1,0 +1,5 @@
+# Round 3 follow-ups · autobyteus-98
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent | Suggested Task description | Sent (to, date) |
+|---|---|---|---|---|---|---|---|
+| FU-001 | API/E2E, execution report API-05 | Recurrence of [Round 2 FU-001](../../done/module-dependency-r2-apollo/follow-ups.md). Fresh server typecheck reads Brief Studio generated GraphQL client via integration test line 130, but prepare:shared omits @autobyteus/application-frontend-sdk whose types require dist/index.d.ts. | evidence/API-05-candidate.log (219568725d), evidence/API-05-base.log (f711865e43): same TS2307 at graphql-client.ts:1, server src 0 and unchanged test baseline 848/275. Prepared IMP-16 passes. | Unchanged SDK dependency, script and fixture; not the cross-workspace memory marker. | Yes | Associate with existing Round 2 FU-001, not a duplicate: make the clean server typecheck self-sufficient for the imported Brief Studio client and verify clean and release paths. | User directly, 2026-12-13 (Round 2 clean-install recurrence; API-05 base and candidate logs linked, no duplicate Task). |
