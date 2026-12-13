@@ -34,7 +34,8 @@ function setup(t, answer = 'echo nat') {
     .replace(file('/usr/bin/node') + ' -e', process.execPath + ' -e')
   assert.ok(body.includes(desktop) && body.includes(user))
   const mocks = `#!/bin/bash
-kill() { echo "signal $*" >> @/events; }
+# Record both TERM and liveness probes. A fake process exits on the first probe.
+kill() { echo "signal $*" >> @/events; [[ $1 != -0 ]]; }
 chown() { echo "owner $*" >> @/events; }
 chmod() { echo "mode $*" >> @/events; }
 install() { mkdir -p "\${!#}"; }
@@ -43,6 +44,8 @@ umount() { echo "detach $*" >> @/events; [[ $* != *Busy* || $1 == -l ]]; }
 stat() {
   if [[ $* == '-c %u:%a .' ]]; then
     if [[ -e @/not-root ]]; then echo 1000:755; else echo 0:755; fi
+  elif [[ $1 == -c && $2 == %u && $3 == @/proc/* ]]; then
+    cat "$3/uid"
   else command stat "$@"; fi
 }
 mount() {
@@ -76,6 +79,53 @@ wslinfo() { ${answer}; }
   }
   return { file, read, write, shared, run, marker }
 }
+
+function stopFixture(t, nodePid, desktopPid) {
+  const { file, write, read, run } = setup(t)
+  write('/events', '')
+  write('/run/autobyteus-root/starter.pid', nodePid + '\n')
+  write('/var/run/supervisord.pid', desktopPid + '\n')
+  const proc = '/proc/' + nodePid
+  mkdirSync(file(proc))
+  symlinkSync(file('/usr/bin/node'), file(proc + '/exe'))
+  write(proc + '/uid', '1000\n')
+  write(proc + '/cmdline', [file('/usr/bin/node'), file('/opt/autobyteus/starter/starter.mjs'),
+    '--launch-credential-from-env', ''].join('\0'))
+  mkdirSync(file('/proc/' + desktopPid))
+  write('/proc/' + desktopPid + '/cmdline', file('/usr/local/bin/supervisord') + '\0-c\0')
+  function stop() {
+    const result = run(['--stop'], '')
+    assert.equal(result.status, 0, result.stderr)
+    return read('/events').split('\n').filter(Boolean)
+  }
+  return { stop, file, write, proc }
+}
+
+for (const [nodePid, desktopPid] of [['6', '9'], ['192', '23']]) {
+  test('stop signals the verified starter ' + nodePid + ' before the desktop ' + desktopPid, t => {
+    const { stop } = stopFixture(t, nodePid, desktopPid)
+    assert.deepEqual(stop(), [
+      'signal -TERM ' + nodePid, 'signal -0 ' + nodePid,
+      'signal -TERM ' + desktopPid, 'signal -0 ' + desktopPid,
+    ])
+  })
+}
+
+test('stop rejects zero or zero-padded PIDs even with matching identities', t => {
+  assert.deepEqual(stopFixture(t, '0', '09').stop(), [])
+  assert.deepEqual(stopFixture(t, '06', '0').stop(), [])
+})
+
+test('stop skips a reused single-digit PID but still stops the verified desktop', t => {
+  for (const mismatch of ['uid', 'cmdline', 'exe']) {
+    const { stop, file, write, proc } = stopFixture(t, '6', '9')
+    if (mismatch === 'exe') {
+      rmSync(file(proc + '/exe'))
+      symlinkSync(file('/usr/bin/other'), file(proc + '/exe'))
+    } else write(proc + '/' + mismatch, mismatch === 'uid' ? '0\n' : 'another program\0')
+    assert.deepEqual(stop(), ['signal -TERM 9', 'signal -0 9'], mismatch)
+  }
+})
 
 test('no launch line refuses before starting anything', t => {
   const { run, file } = setup(t)
