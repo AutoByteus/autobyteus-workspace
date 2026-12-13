@@ -47,3 +47,23 @@ API/E2E asked whether one more monitored SKL-L1→L2 with the corrected test cli
 - The fixture change is a durable test change. It follows the normal API/E2E → code review route with the rest of the validation result. FU-27-04 (real-runtime callers with a 300 s header wait) stays a recorded out-of-scope follow-up.
 
 Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision clarification).
+
+### 20:05 UTC · API-11j second-start decision (same DEC-033)
+
+API/E2E asked for an evidence decision after API-11j ([stop](evidence/API-linux/API-11j-stop.txt), evidence f921fbed60). Proven in this run: real pull completed (355.5 s), first create ready at 392.6 s with the reply delivered, first folder start passes 808:AC-012 rows 001/003/004/010. Not proven: row 005 (next start with exactly three exports) and the DEC-013 second start.
+
+**Decision: option (a). One more monitored SKL-L1→L2, start now.** Reasoning from the recorded evidence:
+- The stop came from the monitor's rule that any console `[FAILED]` ends the run, not from a product result. The third boot's lima.yaml and cidata.iso both list exactly three mounts, so the product configured the start correctly. The fourth entry comes from the guest's saved `/etc/fstab`, which the previous boot wrote, and is mounted before cloud-init rewrites the table.
+- Lima's 9p tags are content-derived (`lima-<hash>`), not list positions. The stale tag `lima-b12c87e341a4e50b` is absent from this boot's configuration, and the guest kernel logged `9pnet_virtio: no channels available` for it. So the stale line cannot attach a different host folder; it can only fail, and `nofail` lets the boot continue. This is not an extra grant.
+
+Narrow monitor change, proven first on inert recorded input (the API-11j console lines):
+1. Allow **exactly one** console `[FAILED] Failed to mount` line, and only when all of these hold: it is on a start after a folder was removed; its mount target is the removed folder's guest path; its 9p tag is absent from that boot's lima.yaml and cidata.iso mount lists; and the same boot logs `no channels available` for that tag. Any other `[FAILED]`, a second such line, or any line on another boot still stops the run.
+2. Show on the inert replay that the API-11j line is allowed and that variants are still refused: a different target, a tag present in this boot's config, a second line, a first-start boot, and a non-mount `[FAILED]`.
+
+After that boot, positively prove: exactly three 9p mounts matching this boot's config; nothing mounted at the removed folder's path; the guest `/etc/fstab` rewritten to three host entries; computers ready; and the rest of row 005 (no broader home, app or root grants). If the start then fails, a fourth mount appears, or the table is not rewritten, that is a product finding for this ticket (Linux AC-007, 808 row 005). Stop and report it; do not explain it away.
+
+**Usable desktop:** readiness is enough for SKL-L. Screen View/Control is Linux AC-002 and is proven by the reworked CEL suite in the existing plan, not added to SKL-L.
+
+FU-27-05 stays a follow-up (a harmless boot-log line after a removal) unless the rerun shows any effect beyond that line. Everything else in DEC-033 steps 1–4 is unchanged. On any other genuine fault or unexplained result, stop, clean up, report, and do not start another run.
+
+Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision, second-start clarification).
