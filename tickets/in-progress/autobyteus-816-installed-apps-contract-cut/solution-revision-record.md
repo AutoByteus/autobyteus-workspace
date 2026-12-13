@@ -91,3 +91,7 @@
 - Requirements: UC-014, REQ-013..REQ-015, AC-014..AC-016, DEC-011 (supersedes DEC-010's label). FU-004 is new.
 - Design: Data Contract B `availableVersion`; `ApplicationListingService.availableVersionOf` and `reinstall`; mutation `reinstallListedApplication`; Words rows MADE_FOR_OLDER, NEEDS_NEWER and INVALID.
 - Classification: Medium / High → architecture review (round 4).
+
+### SR-007a: Concise words (2026-12-13)
+
+- The founder: "Needs an update to {version} text too long right? make it concise". The Words table was rewritten short: the version goes on the button or the phone's first line, the reason goes into Details, and the phone lines are "… on your computer.". Words only, in the same review round.

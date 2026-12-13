@@ -113,16 +113,18 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 
 | State | Main line | Remedy (desktop) | Remedy (phone) |
 | --- | --- | --- | --- |
-| MADE_FOR_OLDER, listing, update available | Needs an update to {availableVersion}. This version was made for an older AutoByteus. (SR-007) | Button **Update to {version}** | Label "Needs an update to {availableVersion}."; remedy "Update it in AutoByteus on your computer." (without a known `availableVersion`: "Needs an update.") |
-| MADE_FOR_OLDER, listing, no runnable version | (same) | A newer version is not out yet. | Update it in AutoByteus on your computer. (SR-004: the phone has no listing view, so it never claims what the listing holds; the computer says whether a version is out) |
-| MADE_FOR_OLDER, listing, listing not verified or unreachable | (same) | Can't check for a newer version right now. | Update it in AutoByteus on your computer. |
-| MADE_FOR_OLDER, file / folder | (same) | Install a newer version of its file. / … of its folder. | Update it in AutoByteus on your computer. |
-| MADE_FOR_OLDER, folder without a record (`AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS`) | (same) | Install a newer version of its folder. (Remove… shown when `removable`, which the registry entry sets for this folder; L-3) | Update it in AutoByteus on your computer. |
+| MADE_FOR_OLDER, listing, update available | Needs an update. (SR-007a: short; the version is on the button, the reason in Details) | Button **Update to {version}** | Line 1 "{availableVersion} available"; line 2 "Update on your computer." (without a known `availableVersion`: "Needs an update.") |
+| MADE_FOR_OLDER, listing, no runnable version | Needs an update. | No newer version yet. | Needs an update. / Update on your computer. |
+| MADE_FOR_OLDER, listing, listing not verified or unreachable | Needs an update. | Can't check for updates now. | Needs an update. / Update on your computer. |
+| MADE_FOR_OLDER, file / folder | Needs an update. | Install its newer file. / Update its folder. | Needs an update. / Update on your computer. |
+| MADE_FOR_OLDER, folder without a record (`AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS`) | Needs an update. | Update its folder. (Remove… when `removable`; L-3) | Needs an update. / Update on your computer. |
 | MADE_FOR_OLDER or INVALID, BUILT_IN | (same label) | Update AutoByteus. (no Remove) | Update AutoByteus on your computer. |
-| Any refusal, window without the owner credential | (same label) | The node's owner can update it. (no button, no Remove, no detail) | — |
-| Update running (the listing item is busy or pending) | (same) | Updating… (button disabled), as the normal card's pending state | — |
-| NEEDS_NEWER | Needs a newer AutoByteus. | SR-007: "You have {current}." and "Update AutoByteus to {available}." in the desktop window of its own embedded node, from `appUpdateStore` (`currentVersion`, `availableVersion`); without an offered update, "You have {current}. Update AutoByteus."; other windows "Update AutoByteus." | Update AutoByteus on your computer. |
-| INVALID | This app is broken. (SR-007, DEC-011; supersedes SR-006) | By source: listing with the same version listed → button **Reinstall** (pending "Reinstalling…"); listing with a newer version → **Update to {version}**; listing otherwise → "Can't check for a version to reinstall right now." / "It is no longer listed."; file → "Install its file again."; folder → "Fix its folder. See why below."; built-in → "Update AutoByteus." Always: Details (owner, open) and Remove… when `removable` | Reinstall it in AutoByteus on your computer. |
+| Any refusal, window without the owner credential | (same label) | Only the node's owner can fix this. (no button, no Remove, no detail) | — |
+| Update or Reinstall running | (same) | Updating… / Reinstalling… (button disabled) | — |
+| NEEDS_NEWER | Needs a newer AutoByteus. | Desktop window of its own embedded node (`appUpdateStore`): "You have {current}." plus a button-styled link or text "Update AutoByteus to {available}." when offered, else "Update AutoByteus."; other windows "Update AutoByteus." | Update AutoByteus on your computer. |
+| INVALID | This app is broken. | By source: listing, same version listed → button **Reinstall**; listing, newer version → **Update to {version}**; listing otherwise → "Can't check for updates now." / "No longer listed."; file → "Install its file again."; folder → "Fix its folder."; built-in → "Update AutoByteus." Always Details (owner, open) and Remove… when `removable` | Reinstall on your computer. |
+
+SR-007a (founder 2026-12-13: "text too long right? make it concise"): every line is short. The version sits on the button (desktop) or is the phone's line 1. The why ("made for an older AutoByteus") moves into Details for the owner. "in AutoByteus" is dropped from the phone lines (the phone is AutoByteus).
 
 The card shows the name, "Version {installedVersion}" when known, and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
 
