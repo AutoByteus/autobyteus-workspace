@@ -56,3 +56,24 @@ N/A (initial result).
 | --- | --- | --- | --- |
 | CR-001, CR-002, CR-003 | Resolved (CRR-002) | Still resolved | unchanged code |
 | CR-004 to CR-007 | — | New, open | above |
+
+## CRR-004 — 2026-12-13 — Implementation Review (round 3)
+
+- Prior result: CRR-003 (`Fail`, failure origin)
+- Review scope: `Full Re-Audit` of the catalog tool (`layerOf`'s signature and `runnersIn` are a changed shared interface; fixes layered on IR-002); moves, services owner, guards and templates carried
+- Linked revisions: SR-010, SR-011 (DEC-016); ARCH-REV-006, ARCH-REV-007; IR-003; API-REV-001; delivery N/A
+- Reviewed: `1e83e051c8..292600ae1f`, handoff `443d15196e`
+- Result: `Pass`, 9.95/10; category 4 at 9.5 (CR-008 Low). Re-run at HEAD: check OK (3,573 files, 65 groups, 715 lines); catalog tests 27/27. Independently: 51 case modules (38 phone, 13 desktop, 0 orphaned), 46 keys; each of the 13 run lines read against its probe's argument parser and gate and the ids the module defines; devkit `test`/`test:engine-config` and the template's `verify-packed` run; `migrations:record-released`; IMP-21 reused for the Vitest and package keys (0 not run)
+- New: CR-008 (Low, cat 4, `Local Fix`): `check.mjs:41` re-types the case-module predicate that `catalog.mjs:48-49` owns
+- Routed to: `/api_e2e_engineer`; `/implementation_engineer` informational
+
+### Prior-Finding Resolution
+
+| Finding | Prior Status | Status Now | Evidence |
+| --- | --- | --- | --- |
+| CR-001 to CR-003 | Resolved | Still resolved | unchanged code |
+| CR-004 | Open (Design Impact) | Resolved | DEC-016 implemented: `layerOf(path, runners)` rows 3, 9, 19, 20; key-by-key check in the report |
+| CR-005 | Open | Resolved | every backticked `Code:` path exists or matches (120) |
+| CR-006 | Open | Resolved | `listTestFiles` filters by `existsSync`; "plain rm" test; IMP-22 C |
+| CR-007 | Open | Resolved | comment-only diff; every relative `.ts` path under `autobyteus-server-ts/tests` resolves |
+| CR-008 | — | New, Low, open | above |
