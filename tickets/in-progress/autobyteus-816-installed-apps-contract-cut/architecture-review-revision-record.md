@@ -116,3 +116,33 @@ Canonical report: `design-review-report.md` (this folder).
 - Residual:
   - DEC-008, DEC-010 and DEC-011 quote replaced texts as history (suggest a "superseded by SR-007b" note on DEC-011);
   - the line-13 baseline metadata says SR-001.
+
+## ARCH-REV-006
+
+- Date: 2026-12-13
+- Round: 6
+- Trigger: SR-009 (`8fbe86862e`, `6948da6e9e`), one consolidated design: Contract C `minimumAutoByteus`, the refused-card decision table (rows 1–9), `availableVersion` withdrawn, ⋯ contrast pulled in, interim UI removed.
+- Prior decision: Pass (ARCH-REV-005).
+- Decision: **`Fail`**, `Design Impact`.
+- Score: overall 9.77. Category 11 = 8 (AR-005); category 1 = 9.5 (L-5); all others 10.
+- The Solution Designer's questions:
+  - folder reload and file Replace both run the package transition with `oldInvalidApplicationIds`, so secrets are kept;
+  - a lenient reader with a strict checker is right;
+  - one decision function is the right owner.
+- New findings:
+  - AR-005 (Medium, category 11): `needsNewerAutoByteus` = not runnable (exact match) is true for older entries too, so after the next contract cut an entry carrying `minimumAutoByteus` shows "Needs AutoByteus {minimum}+" on a newer node, on the Available card and in row 2. Fix: the listing entry module decides direction (unknown key or a higher required value) and gives the minimum only then; no new folder edge. The older-entry text is a follow-up.
+  - L-5 (Low): the design basis line says SR-008i; DEC-017's "disabled for non-owners" and phone "on your computer" are not marked superseded.
+
+## ARCH-REV-007
+
+- Date: 2026-12-13
+- Round: 7
+- Trigger: SR-009a (`287144fa76`), answering ARCH-REV-006.
+- Prior decision: Fail (`Design Impact`), ARCH-REV-006.
+- Decision: **`Pass`**.
+- Score: overall 10; all categories 10.
+- Prior-finding resolution:
+  - AR-005: resolved. C2 `runnabilityHere` in the listing entry module (no new import); `needsNewerAutoByteus` means newer only; `madeForOlderAutoByteus` added; the minimum only for newer; all consumers named (Available card, `updateNeedsNewer`, row 4, `requireRunnableEntry`). I checked the consumers by search.
+  - L-5: resolved.
+- Scope note: REQ-019 (the older entry's words) was decided in this ticket by the requirements owner, on the founder's "UI work in this ticket" rule, instead of the follow-up I had suggested. Accepted.
+- Residual: the numeric direction rule exists in two folders by necessity (both unit-tested); module-cycle check at the end.

@@ -2,67 +2,102 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` at SR-007c, commit `695ccac270` (UC-014, REQ-013..REQ-015, AC-014..AC-016, DEC-011; SR-007c turns the quoted texts into references to Words-table states)
+- Upstream Requirements Doc: `requirements-doc.md` at SR-009a (REQ-019 / AC-020 new; DEC-017's superseded parts marked)
 - Upstream Investigation Notes: `investigation-notes.md` (E-1..E-19)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001..SR-007c)
-- Reviewed Design Spec: `design-spec.md` at SR-007c (`a4f9b0ee7e`, `695ccac270`):
-  - "SR-007: Version Numbers And Reinstall";
-  - the Words table (SR-007b), the single authority for texts.
-- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr007.md`; `follow-ups.md` (FU-001..FU-004)
-- Relevant Solution Revision IDs: SR-007, SR-007a, SR-007b, SR-007c
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001..SR-009a)
+- Reviewed Design Spec: `design-spec.md` at **SR-009a** (`287144fa76`). This is the SR-009 consolidated design plus C2 ("Which way a listed entry differs from this node"), the Available card, Words, Ownership, Tests and the Walk row.
+- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr009a.md`; `ui-consistency-checklist.md` (SR-009a addition, referenced)
+- Relevant Solution Revision IDs: SR-009, SR-009a
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-005`
-- Current Review Round: 5
-- Trigger: SR-007c, answering ARCH-REV-004's AR-004
-- Prior Review Round Reviewed: 4 (ARCH-REV-004, Fail, Requirement Gap: AR-004)
-- Latest Authoritative Round: 5
+- Current Architecture Review Revision ID: `ARCH-REV-007`
+- Current Review Round: 7
+- Trigger: SR-009a, answering ARCH-REV-006 (AR-005, L-5)
+- Prior Review Round Reviewed: 6 (ARCH-REV-006, Fail, Design Impact)
+- Latest Authoritative Round: 7
 - Current-State Evidence Basis:
-  - I diffed `d0c2d7e29b..695ccac270`; only ticket documents changed.
-  - I searched both documents for every replaced text named in AR-004.
-  - The code evidence of round 4 still applies, since the code is unchanged:
-    - Reinstall transition: `file-application-bundle-provider.ts:146-153, 197`; `application-catalog-transition-service.ts:78, 119, 156-178`; `application-catalog-transition-plan.ts`;
-    - `application-listing-service.ts`;
-    - `application-package-command-service.ts:130-260`;
-    - `windowNodeContextStore.ts:55`.
-
-## Routing Classification Review
-
-- `Medium` / `High`, unchanged: a new owner mutation over the update path that keeps the founder's data. Review is justified.
-- Approval: within the founder's direction ("make texts concise, only keep necessary words"), by the Solution Designer. Not `Pending`.
+  - the round-6 evidence (code unchanged apart from `64580edf06`, the reinstall implementation, which is not reviewed here);
+  - `application-listing-entry.ts` (`SUPPORTED_REQUIREMENTS`, `isRunnableHere`);
+  - every consumer of `needsNewerAutoByteus` / `isRunnableHere` on the branch, found by search:
+    - server: `application-listing-service.ts:130, 137, 146, 164`, `api/graphql/types/application-listing.ts:32`;
+    - web: `ApplicationUnavailableCard.vue:137`, `ApplicationAvailableCard.vue:46`, `ApplicationCard.vue:232`, `types/applicationListing.ts`, `graphql/applicationListing.ts`.
+    - The extensions module's own `needsNewerAutoByteus` is a separate enum and is not affected.
 
 ## Prior Findings Rechecked First
 
-| ID | Round-4 problem | SR-007c | Status |
+| ID | Round-6 problem | SR-009a | Status |
 | --- | --- | --- | --- |
-| AR-004: behavior, REQ-002 | Reason in plain words on the marked app, phone included | REQ-002: label, name and installed version; "the reason (the node's message) is in Details, owner only". UC-001 and AC-001 match ("the reason in Details (owner)") | **Resolved** |
-| AR-004: behavior, REQ-014 / AC-015 | "You have {current}" | REQ-014 and AC-015: the NEEDS_NEWER remedy names the offered version in the embedded-node desktop window, else the generic one (Words table). "You have" is gone | **Resolved** |
-| AR-004: quoted texts | UC-001..UC-004, UC-011, UC-013, REQ-003, REQ-005, REQ-015, AC-001, AC-004, AC-005, AC-007, lines 25 and 30, the UI rows | All refer to Words-table states (for example "MADE_FOR_OLDER, listing, no runnable version", "the Words-table non-owner text", "the Words-table phone lines"). None of the replaced texts is left in a UC, REQ, AC or UI row | **Resolved** |
-| AR-004: design lines | Basis "at SR-003"; Paths UC-013; Review Response; beta notes; Visual State | Basis "at SR-007c"; UC-013 rows refer to the table; beta notes say "Update needed"; "the label line … keeps full colour"; the DI-001 phone row is marked superseded by SR-007b | **Resolved** |
-| Suggestions | `isEmbeddedWindow`; one rule for `updateAvailable`; version equality on the card | All three taken. `itemOfEntry.updateAvailable` derives from `availableVersionOf`; the card checks equality only, and the server keeps the ordering (`compareReleaseVersions`) | Taken |
+| AR-005 | `needsNewerAutoByteus = !runnable` is true for older entries, so "Needs AutoByteus {minimum}+" and row 2 point backwards after the next cut | C2: `runnabilityHere(entry)` beside `isRunnableHere` in `application-listing-entry.ts`, from `SUPPORTED_REQUIREMENTS`. An unknown key or a higher number is newer; a lower number is older; mixed is newer; non-numeric is newer (today's meaning). There is no import of the bundle-side helper, so the existing pair does not grow. `needsNewerAutoByteus` now means newer only; `madeForOlderAutoByteus` is new; `minimumAutoByteus` is given only for newer. Every consumer is named: the Available card, `ApplicationCard.updateNeedsNewer`, row 4 (runnable = both false), `requireRunnableEntry` (refuses an older entry). Walk row and unit tests added | **Resolved** |
+| L-5 | Basis "SR-008i"; DEC-017 superseded parts | Basis says SR-009a; DEC-017 marked superseded in part (non-owner disabled, phone words, "Update (checks…)") | **Resolved** |
 
-## SR-007 Architecture Verdict (round 4, unchanged)
+## Scope Of REQ-019
 
-- **Reinstall over an INVALID copy:** safe. The same canonical id keeps the app out of `goneApplicationIds`, so its secrets and link trust stay. The new package is validated before the swap, a failure rolls back, and `withBusy` serializes actions.
-- **Contract B `availableVersion`:** from the verified in-memory listing copy, with no network call on reads. Public data.
-- **`reinstall` / `reinstallListedApplication`:** listing questions stay in the listing service; install state, busy and the transition stay in the command service. The mutation is owner-only.
-- **The resolver composes the two services:** right. There is no domain asker for a port, and no new folder edge.
-- **NEEDS_NEWER:** `isEmbeddedWindow` plus `appUpdateStore.availableVersion`, text only.
+- My round-6 advice was a follow-up for the older entry's wording. The Solution Designer instead decided it in this ticket, citing the founder's ruling that UI work is done here, not in follow-ups. That is the requirements owner's call, within the founder's direction.
+- The words reuse the approved reason sentence ("Made for an older AutoByteus"), with no button. That matches REQ-017's rule: a button only when its click acts.
+- Contract-wise it adds one Boolean field to an existing owner-only listing item. No new owner, no new edge.
 
-## Words Verdict (SR-007b, authority)
+## Routing Classification Review
 
-Pass. The Words table is complete for every state:
-- MADE_FOR_OLDER by source and listing state, BUILT_IN, non-owner, pending, NEEDS_NEWER and INVALID by source;
-- desktop and phone, en and zh-CN.
+- `Medium` / `High` (a new read and owner mutation; Reinstall on the data-keeping path; an additive signed-listing field; releases). Review is justified.
+- Approval: requirements at SR-009a, within the direction. The UI was approved through the consistency checklist (SR-009a addition). Not `Pending`.
 
-The requirements now point to it instead of copying it, so the texts have one owner.
+## The Solution Designer's Three Questions (round 6; still valid)
+
+### 1. Do folder and file Reinstall keep the invalid app's secrets?
+
+**Yes.**
+- **Folder (row 9):** `reloadApplicationPackage` → `runPackageTransition({ kind: "reload" })` → `runPackageTransitionExclusive`. That computes `oldInvalidApplicationIds` from the live diagnostics of the package for every kind (`application-catalog-transition-service.ts:111-118`). A folder fixed on disk yields the same canonical id (folder name = manifest id, `:197`). A folder still refused yields the same diagnostic id. Either way the app is not gone, and its secrets and link trust stay.
+- **File (row 8):** `installPackageFile({ replace: true })` → `installStaged({ kind: "update" })` under `application-file:<application id>`. The same package id goes through the same transition, so the result is the same. A file of a different application is a different package. It installs beside the refused one and touches nothing of it.
+- The planned AC proofs (API/E2E items 4–5) are the right evidence.
+
+### 2. Lenient reader vs strict checker for `minimumAutoByteus`
+
+**Right split.**
+- The node must never drop an entry for a display hint, so it reads leniently: a malformed value becomes null and the entry is kept (already in `readApplicationListingEntry`).
+- The listing repository's checker is the publication gate, so it is strict. Both use the same pattern.
+- Older nodes ignore the field (E-17).
+
+### 3. One decision function as the owner of "which button"
+
+**Right.**
+- One pure function over (viewer, refusal, source, listing item, listing status) returns the row. It is tested by table, and the card only renders and emits. The page keeps the actions it already owns. There is no GraphQL in the component.
+- Rows are ordered so the first match wins. Every row's click maps to an existing action.
+- I checked that both navigation targets exist: Settings section `updates` (`settings.vue:187-248`) and `/nodes`.
+
+## Use Cases And Behavior Basis
+
+| UC ID | Review Status | Notes |
+| --- | --- | --- |
+| UC-001, UC-002, UC-007..UC-010 | Confirmed | Rows 3 and 7; the update path is unchanged |
+| UC-003 | Confirmed | Phone: name + reason |
+| UC-004, UC-014 | Confirmed | Rows 4, 8 and 9; keys kept (above) |
+| UC-005 | Confirmed | C2: the minimum only for a newer entry; an older entry reads "Made for an older AutoByteus" (REQ-019) |
+| UC-006, UC-013 | Confirmed | ⋯ Remove (owner, `removable`); row 1 |
+| UC-011 | Confirmed | Release notes |
+
+## Data Contract Verdict
+
+| Record | Verdict | Notes |
+| --- | --- | --- |
+| A. `refusal`, `name` | Pass | Unchanged |
+| B. `UnavailableApplication` | Pass | `availableVersion` is withdrawn cleanly: nothing reads it, and the desktop takes versions from the owner-only listing view |
+| C. `minimumAutoByteus` | Pass | Given only for a newer entry (C2) |
+| C2. `runnabilityHere`, `needsNewerAutoByteus` (newer only), `madeForOlderAutoByteus` | Pass | One owner of direction for listed entries, inside the listing module. Every consumer was updated; the web reads runnability as both flags false |
+| D. `reinstall` / `reinstallListedApplication` | Pass | Unchanged from ARCH-REV-005 |
+
+## Ownership, Dependencies, Interfaces, Files, Removal
+
+- **Ownership:** Pass. Each fact has one owner: the refusal kind (parser), the join (bundle service), listing policy and the version rule (listing service), "which button" (the card's decision function), and the actions (page store).
+- **Dependencies:** Pass. `application-bundles` must not import `application-packages/listing`; the API layer composes. C2 stays inside `application-packages/listing` and imports nothing new. The existing `application-bundles` ↔ `application-packages` pair does not grow.
+- **The numeric rule exists twice** (the bundle parser for installed manifests, the listing entry for listed requirements). They answer the same question over different inputs, in folders that must not import each other. Each is small and unit-tested. Accepted, not a finding. A shared home would be the contracts package; that is not needed now.
+- **Removal:** Pass. The interim UI and its keys are removed, and the page watcher is adjusted.
 
 ## Design Walk Verdict
 
-`Pass`. Walked again against the referenced states:
-- the founder's Lead Radar (Update to 1.2.0) and Proofline (no update yet), desktop and phone;
-- a non-owner window;
-- a broken listing app → Reinstall, with keys kept;
-- NEEDS_NEWER in the embedded window and in a remote window.
+`Pass`. Round 6's walks, plus:
+- **New node (the next cut), an old listed entry carrying the minimum:** `MADE_FOR_OLDER_AUTOBYTEUS`, so no minimum. The Available card reads "Made for an older AutoByteus" with no Install. An installed refused app of it falls to row 7, "No new version yet". Install is refused as older.
+- **A newer entry:** unchanged. "Needs AutoByteus {minimum}+", and row 2 uses the minimum.
+- **A working card whose listed version is older-contract:** `updateNeedsNewer` is false, so no backwards line. `updateAvailable` is false (not runnable), so no Update.
+- **Row 4 for an older item:** not offered (runnable = both flags false). The card falls to row 7.
 
 ## Review Decision
 
@@ -88,14 +123,15 @@ Overall: 10 / 10. No known finding is open; this does not mean nothing could be 
 
 ## Residual Risks And Suggestions (not findings)
 
-1. **Historical texts in the Decisions table.** DEC-008, DEC-010 and DEC-011 quote texts that were later replaced, for example DEC-011's "You have {current}.". They are decision history, and SR-007b / SR-007c record the replacement. Implementation and tests follow the Words table, as REQ-013 states. A one-line "texts superseded by SR-007b" note on DEC-011 would remove any doubt.
-2. The requirements doc's "Exact approved requirements baseline" line (line 13) still says SR-001. That is metadata only.
-3. A hand-renamed app folder inside a managed install would be "gone" on Reinstall. This is not product-supported.
-4. FU-001..FU-004 stand as recorded. Keep `check:module-cycles --ticket` current on the final commit.
+1. Row 2 takes the minimum from the listing item (the listed version). That is acceptable when the listing moved forward.
+2. Reloading a folder that is unchanged on disk gives the same refusal again (DEC-014, approved).
+3. The numeric direction rule exists in two folders (bundle parser, listing entry) by necessity. Keep both unit-tested.
+4. AC-020 may need an evidence decision where a second contract value cannot be built on a node (stated in the AC).
+5. Run `check:module-cycles --ticket` at the end. The `application-bundles` ↔ `application-packages` pair must not grow.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall 10; all categories 10.
-- Prior finding AR-004: resolved.
+- Prior findings AR-005 and L-5: resolved.
