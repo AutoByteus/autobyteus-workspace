@@ -170,3 +170,8 @@
 
 - Trigger: the founder: put the info "in three dots or … next to the app name … that's how people typically show info".
 - Design: an info icon after the name on refused cards. Its popover shows a plain sentence per refusal, plus the node's message for the owner. The ⋯ menu stays actions-only. Web only. Small / Low.
+
+### SR-008f: No-op buttons are disabled (2026-12-13)
+
+- Trigger: the founder: "Why the updates don't have a version afterwards? … there's no version." Draft Ledger's "Update" had no version, because none exists yet.
+- Design: a button is enabled only when its click can act. Update without a version, and Reinstall of an app that is no longer listed, are disabled, with the reason in the info icon. When a version appears, the button reads "Update {version}". Small / Low.
