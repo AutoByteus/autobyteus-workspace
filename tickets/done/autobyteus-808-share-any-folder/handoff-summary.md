@@ -1,6 +1,6 @@
 # autobyteus-808-share-any-folder — DR-006
 
-**Verified for finalization.** Large / High, Code Review. Origin/personal
+**Verified and merged.** Large / High, Code Review. Origin/personal
 fea66302fa merged at de94fdfc50, extensions eeb89b5 plus docs, skills
 c30007e. 341 targeted tests, Mac install, CEL-03, Remove and all eight
 live CMP cases passed. No host Docker calls. See release-deployment-report.md
@@ -35,3 +35,11 @@ Archive: tickets/done/autobyteus-808-share-any-folder/. Keep FU-808-01…06.
 Solution Designer passes the workspace and extension target hashes and
 linux-handoff-note.md to the PM for Linux. No release requested; no tag,
 signing, publication or deployment. release-notes.md is a draft for future use.
+
+## Finalization
+
+Workspace origin/personal merge e57ac88c86, then the DR-006 receipt only.
+Extensions main 43c5911 (contract 4), skills main a3a6836 (PR 17).
+The workspace, extensions and skills checkouts advanced by fast-forward;
+local changes preserved. See the DR-006 finalization table for full hashes
+and verification. No release. No Linux build result claimed.

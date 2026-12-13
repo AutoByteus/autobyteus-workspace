@@ -1,6 +1,6 @@
 # Delivery report — autobyteus-808 · DR-006
 
-## DR-006 — verified for finalization
+## DR-006 — verified and merged
 
 **Verified.** Large / High, Code Review. The founder accepted the custom
 folder evidence and requested finalization. Solution Designer captured
@@ -52,10 +52,43 @@ No product change or rerun. This supersedes DR-005's outstanding checks.
 
 ## DR-006 — repository finalization
 
-Verify and archive first, then scan and push each ticket branch. Use the
-workspace --no-ff finalization branch from origin/personal; for side repos,
-follow the 770 precedent: linear extensions main, skills main via merge PR.
-Record the resulting hashes, checkout updates and cleanup below.
+**Completed: all three targets updated.** No release. Delivery used
+ticket branches named codex/autobyteus-808-share-any-folder. No changes
+made from the user's main working trees except fast-forward updates.
+The ticket's finalization record commit on personal is identified by
+`git log -1 --format=%H -- tickets/done/autobyteus-808-share-any-folder/release-deployment-report.md`
+at handoff. Its parent is the code merge.
+
+| Target | Ticket and integration | Checks and observed result |
+| --- | --- | --- |
+| AutoByteus/autobyteus-workspace personal | 4f0abbe91a6016b5d8a78a68881e0a1e14e108f6 pushed. Created finalize/autobyteus-808-share-any-folder in the ticket worktree from origin/personal fea66302fa. Merged the ticket with --no-ff at **e57ac88c86e1969b4c8c067eb0fe8f8a09904898**, tree 2f330ab5e4d10705c287997c69250c8d83180d7b identical to ticket. Fetched again, checked remote unchanged and pushed HEAD:personal. | Archive 683 files: all 658 prior files and 25 R5 receipts. Licensing and repository artifact hygiene passed on the staged archive and merged state. Secret Gate passed on 100 ticket and 101 merge commits. No extra production delta. |
+| AutoByteus/autobyteus-extensions main | 43c5911aff6cead6ec4ec03987b64162a8c29d2d pushed to ticket, then linear fast-forward of origin/main ac4ed3d to the same commit, as for 770. | Documentation only after eeb89b5; computer-engine unchanged. No catalog change. No push-triggered release (manual catalog or package tag only). |
+| AutoByteus/autobyteus-skills main | c30007e417144430210a7b29ca4810bf8d8f19f4 pushed. [PR 17](https://github.com/AutoByteus/autobyteus-skills/pull/17) clean and mergeable with no checks configured, merged with --merge --match-head-commit into 9473526 at **a3a68369a05946fdfd0d594010d0f2cb36be29d0**. | Tree identical to the ticket. One file, autobyteus-computers/SKILL.md. |
+
+- Re-fetched and compared remote bases, verified the resulting refs and
+  ancestry. Workspace `scripts/check_secrets.sh origin/personal..HEAD`
+  before branch and target pushes, side-repo `gitleaks git` using the
+  workspace config, --redact and the new range on each side: passed.
+  All changed paths portable. No build output added. Only the three
+  archived delivery records change after the merge.
+- GitHub Actions: ticket branch [SDK verification 49058696131](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49058696131)
+  succeeded; Publish to npm skipped. No workflow on the workspace merge
+  or extensions target at the check. No tag or dispatch. No deployment,
+  release pipeline or rollback needed.
+- Owner checkouts fast-forwarded with `git merge --ff-only origin/<target>`:
+  workspace fea66302fa to e57ac88c86 (50 pre-existing local status entries),
+  extensions ac4ed3d to 43c5911 (clean), skills 9473526 to a3a6836 (4 local
+  entries). Porcelain status matched before and after each update.
+- Merged side worktrees, API/E2E worktree (1acec82bbb) and local branches
+  removed. Remote ticket branches removed only at the expected merged
+  commits; API/E2E was local only. Five untracked dist trees in the
+  temporary 808 worktree moved intact to Trash as autobyteus-808-builds.dq3aQJ,
+  not committed. Trash not emptied. No other user's worktree targeted.
+- Closeout after this record push: fast-forward the user's workspace to
+  the record commit; remove the remaining 808 workspace worktree and
+  local finalize branch after ancestry and cleanliness checks. The
+  terminal receipt carries the observed final hash and cleanup checks.
+  No test background tasks or pending admin request.
 
 ---
 

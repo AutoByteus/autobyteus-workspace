@@ -7,7 +7,7 @@
 | DR-003 | CRR-012 Pass after API-REV-005 | DR-002 resolved at 38db0eeebc | Blocked: Design Impact, published host accepts incompatible engine | release-deployment-report.md, docs-sync-report.md, handoff-summary.md |
 | DR-004 | CRR-014 Pass after API-REV-006 | DR-003 resolved by DEC-045 | Integrated checks pass, awaiting founder Mac gate | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md |
 | DR-005 | Founder approval for the final Mac run | DR-004 awaiting owner | Install, CEL-03 and CMP pass; /opt and manual checks pending | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, evidence/delivery/round5 |
-| DR-006 | Finalize request and DEC-046 | DR-005 Mac evidence accepted | Verified for finalization; no release | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md |
+| DR-006 | Finalize request and DEC-046 | DR-005 Mac evidence accepted | Verified and merged in three repositories; no release | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md |
 
 ## DR-001 — integration blocked
 
@@ -85,3 +85,8 @@ DR-005 evidence retained; AC-012 is still the separate Linux gate under
 DEC-041. All bases re-fetched unchanged. Neither the decision nor archiving
 changes the product. Finalization only, no release. See DR-006 there for
 the three repositories, checkout updates and cleanup.
+
+Merged on 2026-12-13: workspace e57ac88c86 plus the DR-006 record,
+extensions 43c5911, skills a3a6836. SDK verify-only run 49058696131
+passed; publish skipped. Owner checkouts fast-forwarded with local
+status unchanged. No release or deployment.
