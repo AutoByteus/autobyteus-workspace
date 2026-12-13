@@ -1,0 +1,22 @@
+# IMP-134-stop-before 2026-12-13T18:19:26Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 27ec7fa98d3a74de482957aa62ecb083c3fe6014; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm -C autobyteus-web test:electron --run --maxWorkers=1 WindowsServerConnections.spec.ts WindowsServerManagerShutdown.spec.ts -t 'keep-alive connection|both Chromium sessions|nothing launched|hold exited|residual desktop|one session'
+# Red before production edits; test-only working changes for this case on the SHA above.
+   ✓ does not open a WSL session on quit if nothing launched 0ms
+ FAIL  server/__tests__/WindowsServerConnections.spec.ts > uses one keep-alive connection for health and C1 and drains both sides of the stop
+AssertionError: expected 2 to be 1 // Object.is equality
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > releases both Chromium sessions around DS-B5: quit
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > releases both Chromium sessions around DS-B5: restart
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > releases both Chromium sessions around DS-B5: restart-wsl
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > releases both Chromium sessions around DS-B5: previous
+AssertionError: expected "spy" to be called with arguments: [ 'autobyteus-node-requests' ]
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > stops the desktop exactly once when its hold exited before health
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > stops the desktop exactly once when its hold exited after health
+AssertionError: expected [ 'port', 'hold' ] to deeply equal [ 'port', 'hold', 'stop' ]
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > forces only if the residual desktop cannot be stopped
+AssertionError: expected "spy" to be called once, but got 0 times
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > does not skip cleanup or force a healthy stop if one session is already unavailable
+AssertionError: expected "spy" to be called 2 times, but got 0 times
+ Test Files  2 failed (2)
+      Tests  9 failed | 1 passed | 15 skipped (25)
+# exit 1

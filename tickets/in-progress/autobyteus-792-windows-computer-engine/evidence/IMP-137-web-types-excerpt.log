@@ -1,0 +1,11 @@
+# IMP-137-web-types 2026-12-13T18:21:22Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine aaf261785f281167eed95d37c25a37b08612b0a6; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 50.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 27 errors, exit 2, 2.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.8s
+[typecheck] more errors than the baseline: electron/server/services/__tests__/HealthChecker.spec.ts (10, baseline 9)
+[typecheck] production errors: 0; test-file errors: 86 in 35 files (baseline 85 in 35 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+# exit 1
