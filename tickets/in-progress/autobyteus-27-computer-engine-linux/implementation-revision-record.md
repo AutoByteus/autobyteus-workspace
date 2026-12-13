@@ -2,7 +2,7 @@
 
 The current code and `implementation-handoff.md` remain authoritative. This record locates each implementation round.
 
-**2026-12-13: IR-001 is historical, not validation or routing authority for v4. IR-002 is ready for independent source review, not delivery.** See the [current handoff](implementation-handoff.md) for the corrected Mac -792 Part A landing, FU-27-02 and DEC-014/015. The original IR-001 handoff and IMP-01…06 table are preserved at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
+**2026-12-13: IR-001 is historical, not validation or routing authority for v4. IR-002 received CRR-002 Fail. IR-003 is ready for independent source re-review, not API/E2E or delivery.** See the [current handoff](implementation-handoff.md) for the corrected Mac -792 Part A landing, FU-27-02 and DEC-014/015. The original IR-001 handoff and IMP-01…06 table are preserved at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
 
 ## Revision Index
 
@@ -10,6 +10,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, ARCH-REV-002 pass (then ARCH-REV-003 pass on SR-008) | N/A | `Initial Baseline` | SR-007, SR-008; ARCH-REV-002, ARCH-REV-003 | Steps 2–4 of the design's sequence built before 808's merge; ready for code review; rebase onto 808 and Phase 2 pending |
 | IR-002 | Architecture reviewer, ARCH-REV-005 Pass after 808 landing; SD/PTM clearance | AR27-004…006 in design; AR27-007 editorial; A1/A2 dependency | `Design Impact` recovery | SR-012…016; ARCH-REV-004/005; CRR/API-REV/DR N/A for this revision | Linux v4 port on corrected E main, W support and checks; independent review required; FU-27-02 FAILED/open |
+| IR-003 | /code_reviewer, CRR-002 Fail on IR-002 | CR27-001 High, CR27-002 Medium | `Local Fix` | SR-012…016; ARCH-REV-004/005; CRR-002; API-REV/DR N/A | E listing and unit expectations corrected, 2/2 affected tests and packed static comparisons pass. Independent re-review required. |
 
 ## Revision Entries
 
@@ -52,6 +53,14 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Trace: REQ-001…009, UC-001…009, AC-001…007/009…013; [handoff](implementation-handoff.md) for files and exact boundaries. No arm64 or acceptance claim. Linux test temp files use dedicated HDD through os.tmpdir().
 - Checks: IMP-07 W build, GraphQL, contracts, hygiene, cycles, web typecheck and guards, 163 server and 14 component units passed. IMP-08 E 75 passed, pack and bytes verified. **IMP-06 server typecheck FAILED** same TS2307 on W and base. [FU-27-02](follow-ups.md) Mac -822, SD allows unaffected review only; no clean-install proof, baseline edit or bypass. IMP-09 17m11s (charge 18 min), 10,625,433,600 bytes max observed aggregate. Removed exact ir002 scratch. No VM or live check.
 - Next: **Medium / High confirmed**, independent Code Review required, then API/E2E after gates. DEC-013 exact paired real starts and second-device proof, guest swap/retention, UI, Linux and Mac validation, shared gate repair, founder and release gates still open. DEC-014 supersedes DEC-011, ab27-only including clones, no overlaps. DEC-015 keyless, one heavy job/VM, 4 active hours total including retries and ≤25,000,000,000 aggregate bytes. Stop immediately and alert Linux SD on any new I/O error or timeout, no auto retry. No host changes/elevation, providers, merge or publication. See [execution gate](handoff-execution-gate.md) for mandatory separate reports and constraints.
+
+### IR-003 — Linux QEMU ownership on Remove and Mac CEL-02 precondition, 2026-12-13
+
+- /code_reviewer [review](code-review-report.md), [CRR-002](code-review-revision-record.md), Implementation Review round 2, **Fail**, CR27-001 High, CR27-002 Medium → implementation Local Fix. SR-012…016, ARCH-REV-004/005 unchanged; API-REV/DR N/A.
+- Prior: IR-002 W `9a17ec5fc7`, E `9b8450be79`. Both locales missed separate QEMU package removal and Mac's English case-sensitive CEL-02 matcher failed statically. UC-001/005, REQ-006, AC-001/009/013.
+- Current: E `93885237a9f73903c4d157bf39d2ecdfb72a0612` (+6/−3), `computer-engine/extension.json` explains QEMU stays installed and users manage removal via the distribution’s package manager in en and zh-CN. Restored “No administrator password is needed on Mac.” after costs. `tests/computer-engine.test.mjs` asserts both disclosures and Mac wording. No runtime, common UI, W consumer, E2E, gate, version or policy change.
+- [IMP-10](evidence/IR-003/IMP-10-listing.txt) reproduced all three mismatches on the original. Two focused units pass. All three comparisons true on the new v4 tar, including exact CEL-02 expression; no live collection or execution. Reuse unchanged IR-002 evidence, not the old digest. [IMP-11](evidence/IR-003/IMP-11-budget.txt) removed exact ir003 scratch, no VM or clone, 33 min cumulative reserved, ≤3h27 left less other use.
+- **Medium / High confirmed**, return to independent source review. No visual or live pass. FU-27-02 remains FAILED/open. All [execution gates](handoff-execution-gate.md), DEC-013/014/015, immediate stop/report, Mac, 808 and founder conditions stand.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.
