@@ -1,0 +1,57 @@
+10:49  up  3:38, 8 users, load averages: 26.30 40.78 40.45
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9815
+10:49  up  3:38, 8 users, load averages: 26.30 40.78 40.45
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119445
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+10:49  up  3:38, 8 users, load averages: 25.24 40.31 40.29
+scripts/check_secrets.sh v1.5.16-beta.10..HEAD
+secret gate: scanning 30 commit(s) in v1.5.16-beta.10..HEAD
+secret gate: PASS (no secrets found)
+10:49  up  3:38, 8 users, load averages: 25.24 40.31 40.29
+node scripts/desktop-package/check-release-trust.mjs
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16-beta.9',
+  sha: 'e1d9516c3e79d45638fe482970209924f676feb4',
+  runId: 49036410478,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}
+10:50  up  3:38, 8 users, load averages: 31.84 41.03 40.54
+python3 /tmp/del820.LENsTh/catalog.py
+catalog public key matches, signed assets: ['extensions-catalog.json', 'extensions-catalog.json.sig']
+extensions: ['voice-input', 'private-network-tailscale', 'private-network-own-vpn']
+listing public key matches, signed assets: ['applications-listing.json', 'applications-listing.json.sig']
+10:50  up  3:38, 8 users, load averages: 33.62 41.25 40.62
+pnpm -C autobyteus-server-ts build
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+10:50  up  3:39, 8 users, load averages: 40.56 42.08 40.94
+env -u AUTOBYTEUS_APPLICATIONS_LISTING_URL -u AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY node tickets/done/applications-catalog/probes/api-post-release-check.mjs
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.2.2
+  autobyteus/lead-radar 1.2.0
+PASS: a built node verifies the released listing
+10:58  up  3:47, 8 users, load averages: 43.59 48.11 45.15
+bash scripts/desktop-release.sh beta --branch finalize/autobyteus-820-settings-after-switch --no-push
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16-beta.9',
+  sha: 'e1d9516c3e79d45638fe482970209924f676feb4',
+  runId: 49036410478,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}
+Updating autobyteus-web/package.json: 1.5.16-beta.10 -> 1.5.16-beta.11
+> RECORD_RELEASED_MIGRATION_ORDER=1 vitest run --no-watch tests/release/record-released-migration-order.test.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+Release prepared locally (not pushed).
