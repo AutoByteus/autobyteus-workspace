@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-27 / Mac -800
 
-**Latest completed result: API-REV-001 Fail, 47.1% ([details](#preliminary-classification-and-latest-authoritative-result)). Round still open under the DEC-033 programme (SR-033 20:30 UTC): item 1, the folder run [API-11l](#dec-033--api-11l--2026-12-13-utc-programme-item-1), passed on real Linux on 2026-12-13; items 2–5 (CEL-02…13, API-14, API-13, API-15/09/10/05/06) are not yet run. The acceptance-criteria table is current; the confidence scores are API-REV-001's and are rescored when the round completes. Earlier checkpoints below are chronological.**
+**Latest completed result: API-REV-001 Fail, 47.1% ([details](#preliminary-classification-and-latest-authoritative-result)). Round still open under the DEC-033 programme (SR-033 20:30 UTC): item 1, the folder run [API-11l](#dec-033--api-11l--2026-12-13-utc-programme-item-1), passed on real Linux on 2026-12-13; item 2, the lifecycle run [API-08](#dec-033--api-08--2026-12-13-utc-programme-item-2), passed CEL-02…13 on real Linux and recorded **QR-001 Fail** (first computer from a stopped engine 34.3 s, limit 30 s; SD decides at the end); items 3–5 (API-14, API-13, API-15/09/10/05/06) are not yet run. The acceptance-criteria table is current; the confidence scores are API-REV-001's and are rescored when the round completes. Earlier checkpoints below are chronological.**
 
 ## Round and routing classification
 
@@ -92,8 +92,8 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 | --- | --- | --- | --- |
 | API-03 (post-test edits) | all | final test typechecks, graph and artifact checks | Typechecks Pass at their recorded state (API-03d). Graph, artifact and module-cycle checks: Next Round, with any further test edits. |
 | API-05/06 | 002,003,007,009 | prerequisite matrix; isolated missing-tool and access transitions | Not Tested live on A2. Reused IMP-12 scripted evidence only. No namespace or host changes. |
-| API-08 | 001,003,005,008,009 | CEL lifecycle, failure, race, command and recovery | Next Round: resume only after origin review and new clearance. CEL-01 separate. |
-| API-09/10 | 003,005,006 | PLC/DSK/RDC/SMG/CFA | Not Tested: real engine desktop unavailable. CEL-03, PLC-02, RDC-03 intentional cases not executed; no assertions credited. |
+| API-08 | 001,003,005,008,009 | CEL lifecycle, failure, race, command and recovery | Done: CEL-02…13 passed and QR-001 failed in [API-08](#dec-033--api-08--2026-12-13-utc-programme-item-2). CEL-01 passed earlier as API-04. |
+| API-09/10 | 003,005,006 | PLC/DSK/RDC/SMG/CFA | Not Tested yet: programme item 5. CEL-03's limited command passed (API-08); PLC-02 and RDC-03 intentional cases not executed. |
 | API-11 remaining | 004,007 | L3 capacity/Remove, aliases, unavailable/pending, access changes, warm timings | Done: passed in [API-11l](#dec-033--api-11l--2026-12-13-utc-programme-item-1). |
 | API-13 | 003,008 | private node + relay, peer and import | Not Tested: network unresolved, no approved equivalent overlays prepared; DEC-017/018 constraints in force. |
 | API-14 | 005,008,009 | retained cases, older-program upgrade and actual daemon swap | Not Tested: no paired setup, no earlier pins fetched or validated, no overlap budget established. Only CPU x64 planned. |
@@ -105,12 +105,12 @@ Critical for x64 unless stated. Cases and specific file markers are in the table
 
 | Criterion | Cases | Result | Direct observation and limit |
 | --- | --- | --- | --- |
-| AC-001 | API-01,07,11c/d L1, 11k/11l SKL-L1 | Not Proven (partial) | API-11l: signed Install to installed, enabled, ready and stopped in 87.7 s with progress, no prompt, no host Docker call (same on 11j, 11k). Engine inputs from the verified local cache; a live or failed download not run. |
-| AC-002 | API-04,08–10,11k,11l,13 | Not Proven (partial) | Plain computers ready after a real guest pull, with the selected folders. With AutoByteus, screen View/Control, Chromium use, timed command, pairing, relay and import not run (items 2 and 4). API-11c's create failure has not recurred in three real pulls; its origin stays unknown. |
-| AC-003 | API-02, 11k/11l SKL-L2, 11l SKL-L4 | Not Proven (partial) | Exact exports, per-computer binds, host user owns written files (also in a Read, write folder and AutoByteus-Shared), guest root cannot write a Read folder even after remount. A write into the computer's own workspace (bound read-write) not exercised. |
-| AC-004 | API-01,08,11k,11l,14,16 | Not Proven (partial) | Closing the last computer and Restart now left no engine process at every start. Node stop within 5 s, interrupted start and kept state not run. |
-| AC-005 | API-01,02,08,11l SKL-L3,14 | Not Proven (partial) | API-11l: Remove with no computer running ended notInstalled, engine folders gone, host files kept. Off, Update and Remove with running or kept computers not run. |
-| AC-006 | API-01,04–06 | Not Proven (partial) | CEL-01 seven refusals, no host calls; scripted checks do not replace isolated missing-tool and access-loss coverage (item 5). |
+| AC-001 | API-01,07,11c/d L1, 11k/11l SKL-L1, 08 CEL-02 | Not Proven (partial) | Signed Install to installed, enabled, ready and stopped with progress, no prompt, no host Docker call (API-11l 87.7 s, API-08c CEL-02 86.7 s). Engine inputs from the verified local cache; a live or failed download not run (item 5). |
+| AC-002 | API-04, 08 CEL-03, 09/10, 11k, 11l, 13 | Not Proven (partial) | Plain computer proven (API-08c CEL-03): ready, its folders, Chrome 156 answering, screen View (keys dropped) and Control (keys typed) at 1920×1080, a command limited to 2 s answered `timedOut: true`. With AutoByteus, pairing, relay call, package import (item 4) and the PLC, RDC, CMP and CFA suites (item 5) not run. A failed engine start was not forced live in this run. API-11c's create failure has not recurred; its origin stays unknown. |
+| AC-003 | API-02, 08 CEL-03, 11k/11l SKL-L2, 11l SKL-L4 | **Proven (x64)**, plain computers, with the unproven places below | Exact exports and per-computer binds for two computers with different choices (SKL-L2/L4); the host user owns written files, in a Read, write folder, AutoByteus-Shared and the computer's own workspace (CEL-03 `ownedByNodeUser` true); guest root cannot write a Read folder even after remount (SKL-L2), and a computer cannot write it (CEL-03 `touch=1`). |
+| AC-004 | API-01, 08 CEL-04/05/10/11/13, 11k, 11l, 14, 16 | Not Proven (partial) | API-08c: destroying the last computer left the machine Stopped; node SIGTERM with a computer exited 0 in 3.7 s (limit 5 s), and the next start cleared the record and the old container; creates interrupted by Off, Remove and Update were refused `COMPUTER_REMOVED_WHILE_STARTING` with no record or process left. Kept computers (just-written data, restart intact, kept stopped) not run (item 3). |
+| AC-005 | API-01,02, 08 CEL-06/07/08/10/11/12/13, 11l SKL-L3, 14 | Not Proven (partial) | Temporary computers proven on real Linux (API-08c): Off removes them and stops the machine; Update keeps the machine and works after; Remove leaves no computer, machine, process, extension folder or Lima folder in the node home; Off, Remove and Update during a start cancel it. Host files and the folder list kept at Remove (SKL-L3). Kept computers, the confirmation naming them and a cancelled or failed Remove not run (items 3 and 5). |
+| AC-006 | API-01,04–06, 08 | Not Proven (partial) | CEL-01 seven refusals, no host calls; scripted checks do not replace isolated missing-tool and access-loss coverage (item 5). |
 | AC-007 | API-02 (reused IMP-07 W08), 11k SKL-L2, 11l SKL-L2/L4/L3 | **Proven (x64)**, with the unproven places below | All five 808 checks on real QEMU (below). Refusals live: 25 refused adds by reason, 12 refused creates by code, no grant for an unlisted, missing, refused or waiting folder. Capacity: the 11th added folder refused, 12 shares start. Unit-level evidence (accepted as covered, SR-033 21:05): a bind-mounted second name and a `.ssh` copy on another disk, refused by host-side path resolution (server unit suite on this host); no live VM case. |
 | AC-008 | DEC-006 | Not Proven, outside x64 approval | Linux arm64 deferred separately; no inference. |
 | AC-009 | API-07a/b; IR-004 IMP-13 E08 | Proven (x64) | v4 listing, Linux x64 and Darwin platform array, licences and pins verified. See API-07b-pins.txt and API-11d-pack.txt. |
@@ -118,9 +118,9 @@ Critical for x64 unless stated. Cases and specific file markers are in the table
 | AC-011 | API-02,09/10,13,14 | Not Proven | Both kept lifecycles, rebuilt identity, pairing and sweeps pending. |
 | AC-012 (Linux) | API-01,14 | Not Proven | No actual old→new transition, same-image retention, daemon swap, marker recovery or UI proof. |
 | AC-013 | API-02,07,15 | Not Proven | Static pack and unit fixtures, no isolated renderer, card control effects or frame fit. |
-| QR-001 | API-08 CEL-03, CEL-04 | Not Proven | Judged by CEL-03 (engine running) and CEL-04 (first computer from a stopped engine), SR-033 21:05; not yet run. Context only: SKL-L3's first computer from a stopped engine took 29.6 s with 2 shares and 31.7 s with 12, through the scripted-agent chain plus share setup, one sample each. |
+| QR-001 | API-08c CEL-03, CEL-04, CEL-13 | **Fail** | CEL-04, the first computer from a stopped engine with the image present, was ready in 34,254 ms (limit 30,000): VM start 25.9 s (QEMU to running 25.4 s) + computer start 8.4 s. The earlier run of the same case (API-08b) took 31.9 s (about 24.5 + 7.3). Within the limit: CEL-03, engine running, 5.6 s; CEL-13, another start from a stopped engine, 24.8 s (20.3 + 4.6). CEL-04 is the first machine start after the image pull; no cause is established. Recorded as SD decided (SR-033 21:05); not a stop. |
 | QR-002 | API-07b, 11k | Proven (x64) | 963,742,513 B of engine inputs; no engine process and no VM after Install and after the last computer closed. |
-| QR-003 | API-11c/d, 11k SKL-L1 | Not Proven (partial) | 87.7 s ≤ 300 s with cached inputs; download time on a normal connection not included. |
+| QR-003 | API-11c/d, 11k SKL-L1, 08 CEL-02 | Not Proven (partial) | 86.7 s (API-08c) and 87.7 s (API-11l) ≤ 300 s with cached inputs; download time on a normal connection not included. |
 | QR-004 | API-11l SKL-L3 | Proven (x64) | Warm starts 29,646 ms (2 shares) and 31,651 ms (12 shares): 2.0 s apart, limit 5 s. One sample each. |
 
 **808:AC-012 on final C-2 (API-11k, real Linux, 2026-12-13).** 001 Proven: two listed folders, one in the test HOME under `/home` and one Read folder outside it, both on the second disk (8:17, OS 8:34), both sentinels read by name. 003 Proven. 004 Proven: exactly four exports, guest root cannot write the Read folder before or after `remount,rw`, the written file belongs to the user. 005 Proven: the next start after removing `projects` has exactly three exports, private and removed paths unreadable, the guest's mount table rewritten, nothing at the removed path. 010 Proven: 92 ms and 106 ms. The `/opt`, `/tmp`, `/mnt` and `/media` cases stay unproven (lines below). API-11l repeated all five on W 5a6f59de00.
@@ -468,6 +468,55 @@ Medium / High reviewed route unchanged. W 5a6f59de00 (product = 1e919e0bee; SKL-
 **Reused (API-02, IMP-07 W08).** The server refusal and list unit tests ran on this Linux x64 host (10 + 10 passed, [log](evidence/IR-002/IMP-07-workspace.txt)); `git diff 257da7a922 HEAD -- autobyteus-server-ts/src autobyteus-server-ts/tests/unit` is empty, so they still hold.
 
 **Durable coverage.** `computer-engine-linux-folders-live.e2e.test.ts` committed at 5a6f59de00 with SKL-L4 (`Add Durable Coverage`, [plan](api-e2e-coverage-investigation.md)); for proportional test-code review with this round's result. The pending SKL-11 edit of the kept suite is still uncommitted and not run.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-033 · API-08 · 2026-12-13 UTC (programme item 2)
+
+**CEL-02…13 passed on real Linux. QR-001 failed: 34.3 s from a stopped engine, limit 30 s.** Three runs: two were stopped by faults in my harness, the third ran to its end. [Plan and stop rules](api-e2e-coverage-investigation.md) · [results](evidence/API-linux/API-08c-results.txt) · [test output](evidence/API-linux/API-08c-vitest.txt) · [preflight and launch](evidence/API-linux/API-08c-preflight.txt) · [protector streams, survivor check, disposal](evidence/API-linux/API-08c-controllers.txt).
+
+Medium / High reviewed route unchanged. W 2967f25906 (test and helper sources as cfe6024d96; product = 1e919e0bee); E d633531330; fresh candidate per run; real KVM; test-signed catalog; one serial job, one VM.
+
+| Case | Surface | Result | Receipt and what to look for (results `CEL-*.json`) |
+| --- | --- | --- | --- |
+| API-16 (preflight) | Observer, monitor, guard and fault preflight inert tests; stop rules replayed on synthetic and recorded input | Pass | preflight: `PASS inert`, 109 replay checks, including the previous guard text refusing API-08b's input. |
+| CEL-09 | Node SIGTERM, then SIGKILL, during Install's machine creation | Pass (API-08a) | [API-08a-vitest.txt](evidence/API-linux/API-08a-vitest.txt) and stop record: node halted 9.0 s after SIGTERM; after SIGKILL a `limactl start` remained and the next start cleared it; both ended notInstalled with no folders. |
+| CEL-02 | Signed Install | Pass | `installMs` 86657, progress lines, `"state": "installed"`, `hostDockerCalls` []. |
+| CEL-03 | Plain computer: folders, limited command, Chromium, screen View and Control | Pass | ready 5,613 ms second time (347,766 ms first, image pull included); `"timedOut": true` at 2,407 ms; `Chrome/156.0.8078.129`; 1920×1080, `viewTyped` false, `controlTyped` true; added folder `readOnly` true; `ownedByNodeUser` true. |
+| CEL-04 | Last computer destroyed stops the machine; the next starts it | Pass | `"limaStatus": "Stopped"`, `stopMs` 6193; forced stop of the stopped VM rc 0; next ready 34,254 ms (judged under QR-001). |
+| CEL-05 | Node stops with a computer | Pass | SIGTERM exit 0 in 3,690 ms; `recordsAfterStart` 0; old container gone; folder kept; next ready 25,845 ms. |
+| CEL-06 | Off, then On | Pass | create refused `COMPUTER_ENGINE_UNAVAILABLE` "turned off"; next ready 25,039 ms. |
+| CEL-07 | Update with the same pins | Pass | 1.0.1, log `the virtual machine is kept`; next ready 24,641 ms. |
+| CEL-12 | Update right after the last computer | Pass | 1.0.2 while the machine was stopping; no `failureMessage`. |
+| CEL-13 | Update while the machine boots for a computer | Pass | create refused `COMPUTER_REMOVED_WHILE_STARTING` in 402 ms; 1.0.3; next ready 24,832 ms. |
+| CEL-08 | Remove with a computer | Pass | `left`: extension false, machine false, no processes; no Lima folder in the node home. |
+| CEL-11 | Off while a computer starts, its image downloading | Pass | `offMs` 3619 at 1 of 103 MB; no record left, none `removing`; no cleanup failure. |
+| CEL-10 | Remove while the machine boots | Pass | `removeMs` 309; refused removed-while-starting; no process, folder or VM. |
+| QR-001 | Timed creates of CEL-03, 04 and 13 | **Fail** | `CEL-QR-001.json`: 5,613 (running), 34,254 and 24,832 ms (stopped), limit 30,000. |
+
+**Start times (s).** VM start is create call to Lima reporting running; computer start from then to ready.
+
+| Case | Engine | Ready | VM start | Computer start |
+| --- | --- | ---: | ---: | ---: |
+| CEL-03 | running | 5.6 | — | 5.6 |
+| CEL-04 | stopped | 34.3 | 25.9 | 8.4 |
+| CEL-13 | stopped | 24.8 | 20.3 | 4.6 |
+| CEL-04, API-08b | stopped | 31.9 | ≈24.5 | 7.3 |
+
+**The two stopped runs.** Both were faults in my supervision harness, reproduced without the product, fixed, proven inertly, and the affected case rerun once (SR-033 20:30).
+- API-08a ([record](evidence/API-linux/API-08a-stop.txt)): the monitor's 300 s Install timer was re-armed by core's own line `installed and turned on`, and expired during CEL-03's image pull. The timer now arms only on the Install's start line.
+- API-08b ([record](evidence/API-linux/API-08b-stop.txt)): the in-scope protector read an exiting `qemu-system-x86_64 --version` probe 2.2 ms after the outer one had verified it, got an empty command line and refused it. An exiting process reads so before its pidfd signals (1500 of 1500 trials without the product). **This changes a safety rule:** an empty command line now takes the same bounded path as a vanished `/proc` entry; still empty after 200 ms, or any different non-empty command line, is refused as before. API-08c did not meet that race (0 transient reads), so the fix is proven inertly only.
+
+**Also seen.** Three machine stops logged `not stopped in time (timed out after 3000 ms); stopping it by force` (at the times of CEL-05, 06 and 07), which is the designed fallback; the stops completed. The Install boot printed cloud-init's `rename … busy` warnings, as before; the Install completed. CEL-04 passed its own assertions.
+
+**Cleanup.** Vitest 11 passed, 1 failed (QR-001), 2 skipped (CEL-01, CEL-09). Monitor and both protectors exit 0; none of 501 recorded PIDs present, no port, socket, mount or unit. `api` and `w` removed and rechecked; `downloads` unchanged (963,760,128 B); scripts kept in `ab27/harness`.
+
+**Durable coverage.** Committed at cfe6024d96 (`Needs Update`, [plan](api-e2e-coverage-investigation.md)): `computer-engine-live.e2e.test.ts` (window markers, View and Control in CEL-03, QR-001 judged by a last case), new `helpers/rfb-viewer.ts`, and `computer-desktop-live.e2e.test.ts` importing it (DSK itself runs in item 5). For proportional test-code review with this round's result.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.

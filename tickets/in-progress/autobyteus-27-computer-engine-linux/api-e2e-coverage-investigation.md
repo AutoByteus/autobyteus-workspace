@@ -216,3 +216,4 @@ SKL-L4 was written and type-checked (no new error in the file), and committed (5
 - Outer protector and in-scope protector: a new node server process is bound only after the bound one is gone (CEL-09, CEL-05 restart it); a new machine directory only after the bound one is removed or replaced and no guest process lives (CEL-09, CEL-08 → 11). Everything else as API-11.
 - No guest observers in this run: CEL reads the guest itself (CEL-03 mount table against the QEMU exports). No removed-folder line is expected, so none is allowed.
 - Each rule is proven on synthetic input before the live run (`API-08a-preflight.txt`).
+- Corrected after two harness stops: the 300 s Install timer arms only on the Install's start line (`API-08a-stop.txt`); both protectors treat an empty command line as the process exit race, refused if still empty after 200 ms (`API-08b-stop.txt`). Both proven inertly before API-08c.
