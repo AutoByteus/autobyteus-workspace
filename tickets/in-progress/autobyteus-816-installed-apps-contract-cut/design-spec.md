@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-008` (DEC-013: three messages, two buttons; `availableVersion` and the card's Details withdrawn). Earlier: `SR-007f` (refused card subtitle follows the working card's rule). Earlier: `SR-007e` (labels say what is wrong, footers what to do; Details only on Broken). Earlier: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Current solution revision ID: `SR-008a` (file and folder installs always Reinstall through their existing actions). Earlier: `SR-008` (DEC-013: three messages, two buttons; `availableVersion` and the card's Details withdrawn). Earlier: `SR-007f` (refused card subtitle follows the working card's rule). Earlier: `SR-007e` (labels say what is wrong, footers what to do; Details only on Broken). Earlier: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-007c, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -113,16 +113,23 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 
 **SR-008 (DEC-013, the founder: "Just keep it short. Keep it simple … you either reinstall, you either update the application … Then you either update the software itself"): three messages, two buttons, nothing else.**
 
-| The app needs | Line (desktop and phone, amber) | Button (desktop, owner, only when AutoByteus can do it now) |
-| --- | --- | --- |
-| A newer version of the app (MADE_FOR_OLDER, any source) | **Needs an update** | **Update {version}** when the listing offers a version this node runs |
-| To be installed again (INVALID, any source except built-in) | **Needs reinstall** | **Reinstall** when the listing offers the installed version; **Update {version}** when it offers a newer one |
-| A newer AutoByteus (NEEDS_NEWER; and any refused built-in app) | **Needs newer AutoByteus** | — |
+| Installed from | Refusal | Line (desktop and phone, amber) | Button (desktop, owner) | What the button does |
+| --- | --- | --- | --- | --- |
+| The app list | made for an older AutoByteus, a newer version listed | **Needs an update** | **Update {version}** | The existing listing update (keeps data) |
+| The app list | made for an older AutoByteus, nothing newer listed (or the list unreachable) | **Needs an update** | — | — |
+| The app list | broken, the same version listed | **Needs reinstall** | **Reinstall** | `reinstallListedApplication` (in place, keeps data) |
+| The app list | broken, a newer version listed | **Needs an update** | **Update {version}** | The existing listing update |
+| The app list | broken, not listed (or the list unreachable) | **Needs reinstall** | — | — |
+| A file | made for an older AutoByteus, or broken | **Needs reinstall** | **Reinstall** | Opens the existing "Install from file" dialog on its file choice. The user picks the (newer) file, and the existing Replace confirmation installs it in place under the same package id (keeps data, E-19) |
+| A folder | made for an older AutoByteus, or broken | **Needs reinstall** | **Reinstall** | The existing package reload (`applicationsPageStore.reload(packageId)`), which re-reads the folder after its owner rebuilt or fixed it. Same package id, keeps data |
+| Any source, or built-in | made for a newer AutoByteus; any refused built-in app | **Needs newer AutoByteus** | — | — |
+
+SR-008a (the founder: "if it's … installed from a folder then just always reinstall … When user clicks reinstall it's just a corresponding logic and … trigger corresponding UI"): file and folder installs always offer Reinstall, and the button runs that source's own existing action. **The line always matches the button:** "Needs an update" goes with "Update {version}", "Needs reinstall" with "Reinstall". A line without a button means nothing can be done from here yet.
 
 Rules:
 1. A refused card has exactly one line: what the app needs. There is no second line, no Details, no source-specific instruction (no "folder", "file", "no new version yet", "can't check", "owner can fix this").
-2. The button appears only when AutoByteus can do the action now. Without a button, the line alone says it: the app needs an update that is not offered yet, or a reinstall from its own file or folder.
-3. While the button's action runs, it becomes the busy line "Updating…" / "Reinstalling…". A failure shows the red box with the node's message, then the button again.
+2. The button appears only when AutoByteus can do the action now (table above).
+3. While the button's action runs, it becomes the busy line "Updating…" / "Reinstalling…" (a folder reload or file replace shows "Reinstalling…" too). A failure shows the red box with the node's message, then the button again.
 4. In a non-owner window the card shows the line only: no button and no ⋯.
 5. The subtitle follows the working card's rule (SR-007f): the version for a listing app, "From a folder", "From a file", or nothing for a non-owner.
 6. The phone row shows the name and the same one line. It does not open.

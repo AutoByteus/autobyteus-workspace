@@ -140,3 +140,10 @@
 - Withdrawn: Contract B `availableVersion` (nothing shows it), the NEEDS_NEWER version texts, and the card's Details. REQ-014 and AC-015 are withdrawn; REQ-013 and AC-014 are reworded.
 - Kept: the Reinstall mutation and button (ARCH-REV-005), the greyed card (the Product Team's styling), and the subtitle rule (SR-007f).
 - Classification of the delta: Small / Low. It is a reduction: one field fewer and fewer texts, with no new behavior, so it goes to `/implementation_engineer` once the founder clears his pause. The Product Team updates the reference.
+
+### SR-008a: File and folder installs always Reinstall (DEC-014, 2026-12-13)
+
+- Trigger: the founder: "installed from a folder then just always reinstall … trigger corresponding UI".
+- Design: a file install's Reinstall opens the existing Install-from-file dialog, and its Replace confirmation keeps the package id and the data. A folder install's Reinstall runs the existing `reload(packageId)`. Both show "Reinstalling…". Their line is "Needs reinstall" for any refusal except a newer AutoByteus. No server change.
+- Proof needed (API/E2E): a refused folder app fixed on disk, then Reinstall (reload), opens with its data and keys; a refused file app with a newer file, then Reinstall and Replace, does the same.
+- Delta: Small / Low (UI wiring to existing actions).
