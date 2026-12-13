@@ -106,3 +106,33 @@ None (CRR-001 and CRR-002 had no findings).
   - Real-package data continuity, the real Reinstall journeys (listing, folder, file Replace) and the Update AutoByteus routes in real windows are left to API/E2E.
   - The listing checker and signer accepting `minimumAutoByteus` are checked at the listing PR (delivery).
   - Web docs sync (`autobyteus-web/docs/applications.md`) is left to delivery.
+
+### CRR-004 — Failure-origin review of API-REV-001 (broad-suite failures F-01..F-04)
+
+- Canonical review report updated: `code-review-report.md`, new top section "Failure-Origin Round (CRR-004)" and the latest result. The CRR-003 implementation review and its scorecard are kept unchanged.
+- Review entry point and round: API/E2E Failure-Origin Review
+- Review scope: the four failures only. There is no source re-audit, because no production source changed after CRR-003 (`40c363cd75..1946b92890` changes only tests and docs).
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` API-REV-001 (`cf10c3ea37`), F-01..F-04 (API-02 server e2e, API-03 phone probe)
+- Relevant solution revision IDs: SR-009a
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-003)
+- Current authoritative result: failure origin is **pre-existing, unrelated to this change**. CRR-003 still stands for the implementation.
+- What changed in the review result and why:
+  - F-01 (`TEST_SERVER_STOP_TIMEOUT` stretch): cause not found. It is outside the change: 816 touches no shutdown or harness path, and the same built server stopped cleanly in about 30 other files and in 13 rerun closes. → FU-006.
+  - F-02 (API-21/22): Measured. The fake-clock advance fires the 30 s `agy models` bound inside a 28.4 s real file. It is a recurring test race. → FU-007.
+  - F-03 (MSP-16/11/17): Read. The file viewer loads Monaco from jsDelivr, and the loader caches the rejected load for the tab. → FU-008, a product defect.
+  - F-04 (MSP-83-1): Read. The probe samples once after a fixed 1 s, but the reset time is read asynchronously. → FU-009.
+  - Green reruns are not used as causes.
+- Supported product scenario / material-premise basis changes: none. No failing case represents a ticket-816 behavior, and AC-012 is not blocked.
+
+#### Prior Finding Resolution
+
+None (no findings in CRR-001..003).
+
+- New or remaining finding IDs: none. Follow-ups FU-006..FU-009 were added, all urgent under TESTING.md rule 9.
+- Material score or classification changes: none. Still Medium / High.
+- Recommended recipient: `/api_e2e_engineer`, to record F-01..F-04 as out of scope under FU-006..FU-009; urgent rows to `/solution_designer`.
+- Remaining risks or uncertainty: F-01's cause is open. FU-006 asks for stop diagnostics in the helper so that the next occurrence names it.

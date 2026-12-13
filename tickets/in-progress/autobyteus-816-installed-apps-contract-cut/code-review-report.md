@@ -1,5 +1,59 @@
 # Code Review Report — autobyteus-816
 
+> The latest round, CRR-004, is the **API/E2E failure-origin review** below. It has no scorecard. The implementation review it rests on is CRR-003 (Pass, 10.0/10), kept unchanged from "Review Round Meta" onward.
+
+## Failure-Origin Round (CRR-004)
+
+### Failure Context
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Triggering report: `api-e2e-execution-coverage-report.md` API-REV-001, result `Fail`, preliminary classification `Unclear`. Commits:
+  - tested build: `1946b92890`;
+  - report: `cf10c3ea37`;
+  - evidence: `e3522fb659`;
+  - Proofline: `bc136f4`.
+- Source last reviewed: CRR-003 at `40c363cd75`. Between that and `1946b92890` there is no production source change. The last source commit is `f3252b7a22`. `git diff --name-only 40c363cd75 1946b92890` lists only two server e2e tests, two phone probe files and ticket docs.
+- Task size / risk: `Medium` / `High`, unchanged.
+- Testing rules read: `TESTING.md`, rule 9 (line 727; same text in `origin/personal de78c96233`). Rule 9 requires the cause of every failure, and says a green rerun is not a cause.
+- Failing cases, commands and evidence (all in `evidence/api-e2e/logs/`):
+
+| ID | Command | Expected | Observed | Evidence |
+| --- | --- | --- | --- | --- |
+| F-01 | `env -i PATH HOME TMPDIR pnpm test:e2e` (server, serial forks) | Each built test server exits after SIGTERM | 7 × `TEST_SERVER_STOP_TIMEOUT` (15 s bound), in three consecutive server-using files: `test-vault-editing` TVE-01..04/06, `mcp-http-auth-remote-server` restart, `removed-remote-provider-leftover-startup` | `API-02-server.log` 395–455; diagnostic rerun `API-02-diagnostic.log`, 12/12 pass, 13 closes in 38–52 ms |
+| F-02 | same run | API-21: Antigravity notified; API-22 follows from it | API-21 "not met within 20000 ms" (`:172`); API-22 TypeError reading `api21.codexRunId` (`:206`) | `API-02-server.log`: `RUNTIME_PROBE_TIMED_OUT … agy models, boundMs: 30000` before the file; file 28368 ms |
+| F-03 | `pnpm -C autobyteus-web test:e2e:mobile-shell` | MSP-16 shows the file text | Blank file after `ERR_NAME_NOT_RESOLVED` on `cdn.jsdelivr.net/…/monaco-editor@0.55.1/min/vs/loader.js`. In the same tab, MSP-11 (Artifacts timeout) and MSP-17 (outside-file text) also failed: 6 unexpected browser errors | `API-03-default.log`; rerun `API-03-rerun.log` 4/4 |
+| F-04 | same run | MSP-83-1: the card reads "Resets at …" in Europe/Berlin | reset was null | `API-03-default.log`; rerun 4/4 |
+
+- Load: the run started at 07:52, load 13.73/10.46/19.57, 41 minutes after boot; it ended at 08:25, load 6.73/9.97/13.10. I ran nothing heavy; all of my checks are reading, `git diff`, and the logs.
+
+### Scenario Check
+
+None of the failing tests represents a ticket-816 behavior. AC-012 (other apps keep working) is not blocked: every runnable-app path in the same runs passed. That includes about 30 built-server files with clean stops, among them the application files that run this ticket's code, and all 816/781/789 phone cases. No in-scope acceptance criterion depends on F-01..F-04.
+
+### Origin Per Failure
+
+| ID | Cause | How established | Did 816 cause it? | Origin | Follow-up |
+| --- | --- | --- | --- | --- | --- |
+| F-01 | **Not found.** The built server missed the 15 s SIGTERM bound in a stretch of three consecutive server-using files, then stopped cleanly again. The helper records nothing about what the server was doing at the timeout, so no source can be named. | Read (`test-runtime-bootstrap.mjs` ~340-370, the log order of the 65 server-using files), Measured (durations from the log) | No. `git diff fea66302fa 1946b92890` touches no shutdown, signal, timer, vault, MCP or harness path, and the server source adds no timer, listener or `process.on`. The same built server, with 816's code, stopped cleanly in about 30 files before and after the stretch, including the application ones, and in all 13 rerun closes. | Pre-existing, outside the change (the server e2e harness or the environment under load). The cause stays open in the follow-up, with the stop diagnostics needed to find it. | FU-006 (urgent) |
+| F-02 | The test's faked `setTimeout` also drives the server's 30 s vendor-command bound. `nextTick` advances 60 s while the real scripted `agy models` is still running, so the bound fires, the Antigravity record is never written, and API-21 fails; API-22 reads API-21's result. | Measured: the 30 s bound fired inside a file that ran 28.4 s of real time, which only the fake-clock advance can do. Read: the test's own comment names the hazard. The same failure was hit by other tickets on 2026-10-23, 2026-10-24 and 2026-11-06. | No: no change under update notifications or runtime management. | Pre-existing test-design race | FU-007 (urgent) |
+| F-03 | The file viewer loads Monaco from public jsDelivr (`MonacoEditor.vue:9`, `@monaco-editor/loader` default paths). The loader keeps one shared promise and rejects it on `loaderScript.onerror`, so one DNS failure blanks every file in that tab. That explains MSP-16, then MSP-11 and MSP-17 in the same tab. | Read (`@monaco-editor/loader@1.7.0` `lib/es/loader/index.js` `init`) | No: the file viewer and Monaco are untouched by 816. | Pre-existing product defect (it also affects offline users), surfaced by a DNS failure in the environment | FU-008 (urgent) |
+| F-04 | The probe waits a fixed `sleep(1_000)` and then reads the card once (`mobile-turn-failure-cases.mjs` ~270-279). The component fills `resetAt` only after an async `readNodeRuntimes()` in `onMounted` (`TurnFailureSegment.vue:111-115`), so under load the reset was still null. | Read | No: neither file is changed by 816. | Pre-existing probe timing race | FU-009 (urgent) |
+
+The green reruns are recorded only as narrowing the search, not as causes (rule 9).
+
+### Review Gap
+
+None. No failure involves code that 816 changed, so source review had nothing to catch. The CRR-003 findings, scores and classification are unaffected.
+
+### Follow-ups
+
+- FU-006, FU-007, FU-008 and FU-009 were added to `follow-ups.md`. All four are urgent under rule 9, because the whole server e2e suite and the whole phone probe failed without a cause in any ticket of ours. Until those items are fixed, every later report that runs these suites names them.
+
+### Classification And Routing
+
+- Classification: **pre-existing problems unrelated to this change**. There is no implementation defect, review gap, design impact or requirement gap.
+- Route: back to `/api_e2e_engineer`, which records F-01..F-04 as out of scope under FU-006..FU-009 and finishes API-REV-001 on that basis. The urgent rows also go to `/solution_designer`.
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
@@ -301,6 +355,10 @@ N/A (Pass).
 
 ## Latest Authoritative Result
 
+- **Latest round: CRR-004, API/E2E failure-origin review of API-REV-001.**
+  - Origin: pre-existing problems unrelated to this change (F-01..F-04 → FU-006..FU-009, all urgent). F-01's cause is not yet found; it is tracked in FU-006.
+  - No implementation defect and no review gap. Returned to `/api_e2e_engineer`.
+- Implementation review result, unchanged since CRR-003:
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
