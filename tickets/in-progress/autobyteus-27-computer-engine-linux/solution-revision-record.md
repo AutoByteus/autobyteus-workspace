@@ -23,6 +23,7 @@
 | SR-017 | Evidence Decision | API/E2E API-13/14/15 prerequisites | L26, DEC-016…018 | Reviewed IR-003, live in progress | Renderer and synthetic boundary specified, node image hold | UC-001/002/003/005/007…009, AC-002/011/012/013 | No shell or node waiver |
 | SR-018 | Evidence Decision | API-11 first Install stop; founder direction and 808 owner | L27, DEC-018/019 | Stopped, teardown complete | One diagnostic retry by API/E2E; node step still gated | UC-001/003/004/005/007…009, Linux AC-001/002/003/007/011/012 and 808:AC-012 | Unchanged intent and safety boundaries |
 | SR-019 | Design | API-11b, DEC-019 exhausted; Mac -792 A2 coordination | DI-27-boot, L28, DEC-020 | SR-013 design needs revision at VM description | x64 requirements Approved unchanged, revised design Ready | UC-001/003/004/007/009; AC-001/003/007/010/012, QR-003, 808:AC-012 | Medium / High; renewed review. No E edit before verified A2 rebase, no stale run. |
+| SR-020 | Landing evidence | Mac -792 Part A2; ARCH-REV-006 Pass | L29, DI-27-boot / DEC-020 | Implementation held for exact landing | Rebased; existing implementation assignment cleared | UC-001/003/004/007/009, AC-001/003/007/010/012, 808:AC-012 | Design unchanged. Source review and real Linux evidence outstanding. |
 
 ## Revision Entries
 
@@ -226,3 +227,7 @@ First SKL-L1 stopped before Install returned, no causal finding or accepted runt
 [API-11b paused](api-e2e-execution-coverage-report.md) W ebd7337685; second observed guest wait-online failure, not a second attempted code correction. L28 traces the omitted Ubuntu template parameter through real pinned Lima and records [P-19](evidence/P-19-lima-validation.md), not a boot result. [Design](design-spec.md) adds the setting to the three Linux VM description paths via the single writer inherited from Mac -792 Part A2. Mac owns main; verify its exact merge and reconcile, no parallel edits. Earlier ARCH-REV-005, IR-003 and CRR-003 do not cover the change.
 
 REQ-001/003/004/005/008/009, QR-003. DEC-020: same proof and safety boundaries, no unchanged retry. No change to approved SR-012, 808 flow, user-facing behavior, v4 or retained state; no renewed approval required. DESIGN case 21 updated. [Review handoff](handoff-architecture-sr019.md) and [execution gate](handoff-execution-gate.md) supersede earlier run instructions. No waiver or release. FU-27-02 stays with Mac -822.
+
+### SR-020 — 2026-12-13 · Landing receipt only
+
+[ARCH-REV-006](architecture-review-revision-record.md) passed SR-019; Linux SD [verified and rebased](evidence/P-20-792-A2-rebase.md) E on PTM-relayed A2 c279b6aa56 → Linux 612257306e. L29: same shared stanza for x64 with no second edit. REQ-001/003/004/005/008/009, QR-003; no acceptance or scope change to SR-012, no revision of the reviewed design or duplicate route. [Execution gate](handoff-execution-gate.md) and [A2 notice](handoff-implementation-a2-clearance.md) lift only the waiting condition. Fresh checks and independent source review before API/E2E. No claim of Mac or Linux runtime proof or release authority.

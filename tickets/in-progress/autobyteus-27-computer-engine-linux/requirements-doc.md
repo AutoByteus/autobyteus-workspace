@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for linux-x64 (SR-012); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-019 (design recovery only; unchanged x64 intent SR-012)
+- Current solution revision ID: SR-020 (landing evidence only; unchanged x64 intent SR-012 and design SR-019)
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder
