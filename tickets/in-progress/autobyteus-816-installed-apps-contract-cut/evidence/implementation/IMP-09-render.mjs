@@ -1,11 +1,6 @@
 #!/usr/bin/env node
-// IMP-25 (extends IMP-22 from df9ae5cf58) | AutoByteus tree 4edba7721d | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-web: node <this file> --output-dir=<new folder>
-// autobyteus-816 IR-004 implementation render check (not API/E2E sign-off). An isolated node of this worktree's build,
-// started under an allowlisted environment with a probe-owned HOME and data folder, holding four applications:
-//   Lead Radar   LISTING record (acme/lead-radar 1.1.0), its manifest on frontend contract "6"  -> MADE_FOR_OLDER
-//   Drafts Probe FILE record (drafts-probe-0.9.0.tar.gz), manifestVersion "6"                     -> NEEDS_NEWER
-//   broken-probe a root from AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS, application.json not JSON      -> INVALID (no record)
-//   Folder Probe in the same folder as broken-probe, runnable                                    -> normal card
+// IMP-29 | autobyteus-816 IR-005 | SR-009a | 2026-12-13 | macOS arm64, Node 22 | see IMP-29-render.log for commit and load.
+// Isolated Nuxt preview, not API/E2E sign-off. A disposable node has a mixed folder, file and listed installs.
 // A loopback HTTPS publisher signs a test list offering acme/lead-radar 1.2.0 (a runnable package). The page is opened in
 // headless Chrome through a Nuxt dev server with the launch owner credential; then a window without it reads the node.
 // Run from autobyteus-web: node <this file> --output-dir=<folder>
@@ -48,7 +43,7 @@ const inspectContrast = async (target, phone = false) => target.evaluate((root, 
     });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
-  const textContrast = selector => {
+  const textContrast = (selector, minimum = 4.5) => {
     const element = root.querySelector(selector);
     const ink = getComputedStyle(element).color;
     let ground;
@@ -59,20 +54,21 @@ const inspectContrast = async (target, phone = false) => target.evaluate((root, 
     }
     const [dark, light] = [ink, ground].map(luminance).sort((a, b) => a - b);
     const ratio = (light + 0.05) / (dark + 0.05);
-    if (!(ratio >= 4.5)) throw new Error(selector + ' contrast ' + ratio);
+    if (!(ratio >= minimum)) throw new Error(selector + ' contrast ' + ratio);
     return { ink, ground, ratio: ratio.toFixed(3) };
   };
+  const dots = () => textContrast('[data-testid="application-card-menu-button"]', 3);
+  if (root.dataset.testid === 'application-card') return { menu: dots() };
   const tile = getComputedStyle(root.querySelector('span[aria-hidden="true"]'));
-  if (tile.opacity !== '0.6' || tile.filter !== 'grayscale(1)') throw new Error('Icon not greyed');
-  const icon = { filter: tile.filter, opacity: tile.opacity };
+  if (phone ? tile.opacity !== '0.6' || tile.filter !== 'grayscale(1)' : tile.opacity !== '1' || tile.backgroundColor !== 'rgb(226, 232, 240)') throw new Error('Icon not greyed');
+  const icon = { filter: tile.filter, opacity: tile.opacity, background: tile.backgroundColor };
   if (phone) return {
     icon, name: textContrast('.truncate'), reason: textContrast('[data-testid="mobile-unavailable-application-reason"]'),
-    remedy: textContrast('[data-testid="mobile-unavailable-application-remedy"]'),
   };
   return {
     icon, name: textContrast('h3'), version: textContrast('[data-testid="application-unavailable-version"]'),
-    reason: textContrast('[data-testid="application-unavailable-reason"]'), update: textContrast('[data-testid="application-unavailable-update"]'),
-    details: textContrast('summary'), shadow: getComputedStyle(root).boxShadow,
+    info: textContrast('[data-testid="application-unavailable-why"]', 3), update: textContrast('[data-testid="application-unavailable-update"]'),
+    menu: dots(), shadow: getComputedStyle(root).boxShadow,
   };
 }, phone);
 
@@ -130,14 +126,24 @@ try {
 
   // Installs.
   const lead = await buildPackage(ownedRoot, 'lead-110', { id: 'lead-radar', name: 'Lead Radar', change: m => ({ ...m, ui: { ...m.ui, frontendSdkContractVersion: '6' } }) });
-  const drafts = await buildPackage(ownedRoot, 'drafts', { id: 'drafts-probe', name: 'Drafts Probe', change: m => ({ ...m, manifestVersion: '6' }) });
+  const drafts = await buildPackage(ownedRoot, 'drafts', { id: 'drafts-probe', name: 'Drafts Probe', change: m => ({ ...m, manifestVersion: '4' }) });
   const broken = await buildPackage(ownedRoot, 'broken', { id: 'broken-probe', name: 'Broken Probe' });
   await fs.writeFile(broken.manifestPath, '{ not json');
   const folder = await buildPackage(ownedRoot, 'folder', { id: 'folder-probe', name: 'Folder Probe' });
   await fs.cp(path.join(folder.packageRoot, 'applications'), path.join(broken.packageRoot, 'applications'), { recursive: true });
+  const repair = await buildPackage(ownedRoot, 'inbox', { id: 'inbox', name: 'Inbox Sorter' });
+  const clean = path.join(ownedRoot, 'inbox.tar.gz');
+  await create({ gzip: true, file: clean, cwd: repair.packageRoot, portable: true }, ['applications']);
+  const cleanBytes = await fs.readFile(clean);
+  await fs.writeFile(repair.manifestPath, '{ broken');
+  const future = await buildPackage(ownedRoot, 'future', { id: 'pulse', name: 'Pulse Board', change: m => ({ ...m, manifestVersion: '6' }) });
+  const old = await buildPackage(ownedRoot, 'old', { id: 'ledger', name: 'Draft Ledger', change: m => ({ ...m, manifestVersion: '4' }) });
   const now = new Date().toISOString();
   await fs.writeFile(path.join(dataRoot, 'application-packages', 'registry.json'), JSON.stringify([
     { packageId: 'application-listing:acme/lead-radar', rootPath: lead.packageRoot, sourceKind: 'LISTING', listingId: 'acme/lead-radar', name: 'Lead Radar', version: '1.1.0', createdAt: now, updatedAt: now },
+    ...[[repair, 'inbox', 'Inbox Sorter'], [old, 'ledger', 'Draft Ledger'], [future, 'pulse', 'Pulse Board']].map(([pkg, id, name]) =>
+      ({ packageId: 'application-listing:acme/' + id, rootPath: pkg.packageRoot, sourceKind: 'LISTING', listingId: 'acme/' + id,
+        name, version: '1.0.0', createdAt: now, updatedAt: now })),
     { packageId: 'application-file:drafts-probe', rootPath: drafts.packageRoot, sourceKind: 'FILE', fileName: 'drafts-probe-0.9.0.tar.gz', createdAt: now, updatedAt: now },
   ], null, 2));
 
@@ -152,18 +158,30 @@ try {
     '-keyout', path.join(tls, 'key.pem'), '-out', path.join(tls, 'cert.pem'), '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1'], { stdio: 'ignore' });
   const keys = generateKeyPairSync('ed25519');
   const files = new Map();
-  publisher = https.createServer({ key: readFileSync(path.join(tls, 'key.pem')), cert: readFileSync(path.join(tls, 'cert.pem')) }, (request, response) => {
+  publisher = https.createServer({ key: readFileSync(path.join(tls, 'key.pem')), cert: readFileSync(path.join(tls, 'cert.pem')) }, async (request, response) => {
     const body = files.get(request.url);
+    if (request.url.endsWith('.tar.gz')) await sleep(900);
     if (!body) { response.writeHead(404).end(); return; }
     response.writeHead(200, { 'content-length': body.length }).end(body);
   });
   await new Promise(resolve => publisher.listen(0, '127.0.0.1', resolve));
   const publisherUrl = `https://127.0.0.1:${publisher.address().port}`;
   files.set('/lead-radar-1.2.0.tar.gz', archiveBytes);
-  const list = Buffer.from(JSON.stringify({ applications: [{
-    id: 'acme/lead-radar', name: 'Lead Radar', description: 'Finds leads.', publisher: 'Acme Labs', version: '1.2.0', icon: ICON, requires: {},
-    packageUrl: `${publisherUrl}/lead-radar-1.2.0.tar.gz`, sha256: createHash('sha256').update(archiveBytes).digest('hex'),
-  }] }));
+  files.set('/inbox.tar.gz', cleanBytes);
+  const entry = (id, name, requires = {}, minimumAutoByteus = null) => ({
+    id: 'acme/' + id, name, description: name + ' preview.', publisher: 'Acme Labs', version: '1.0.0', icon: ICON,
+    requires, minimumAutoByteus, packageUrl: publisherUrl + '/' + id + '.tar.gz', sha256: 'a'.repeat(64),
+  });
+  const list = Buffer.from(JSON.stringify({ applications: [
+    { ...entry('lead-radar', 'Lead Radar'), version: '1.2.0',
+      packageUrl: publisherUrl + '/lead-radar-1.2.0.tar.gz', sha256: createHash('sha256').update(archiveBytes).digest('hex') },
+    { ...entry('inbox', 'Inbox Sorter'), sha256: createHash('sha256').update(cleanBytes).digest('hex') },
+    entry('ledger', 'Draft Ledger', { manifestVersion: '4' }, '1.5.16-beta.9'),
+    entry('pulse', 'Pulse Board', { manifestVersion: '6' }, '1.5.17'),
+    entry('quill', 'Quill Ledger', { manifestVersion: '6' }, '9.9.9'),
+    entry('notes', 'Field Notes', { frontendSdkContractVersion: '6' }, '1.5.16-beta.9'),
+    entry('extra', 'Tide Planner', { newKey: '1' }, 'bad'),
+  ] }));
   files.set('/applications-listing.json', list);
   files.set('/applications-listing.json.sig', Buffer.from(sign(null, list, keys.privateKey).toString('base64')));
 
@@ -190,9 +208,13 @@ try {
     assert(!body.errors, 'no errors', body.errors);
     const rows = body.data.listUnavailableApplications.map(({ detail, ...row }) => ({ ...row, detail: detail ? 'present' : null }));
     assert(JSON.stringify(rows.map(row => [row.name, row.sourceKind, row.refusal, row.removable])) === JSON.stringify([
-      ['broken-probe', 'LOCAL_PATH', 'INVALID', true], ['Drafts Probe', 'FILE', 'NEEDS_NEWER_AUTOBYTEUS', true], ['Lead Radar', 'LISTING', 'MADE_FOR_OLDER_AUTOBYTEUS', true],
-    ]), 'three refused installs by name', rows);
-    const listing = (await graphql('{ applicationListing(refresh: true) { status items { listingId version installedPackageId installedVersion updateAvailable needsNewerAutoByteus busy } } }')).data?.applicationListing;
+      ['broken-probe', 'LOCAL_PATH', 'INVALID', true], ['Draft Ledger', 'LISTING', 'MADE_FOR_OLDER_AUTOBYTEUS', true],
+      ['Drafts Probe', 'FILE', 'MADE_FOR_OLDER_AUTOBYTEUS', true], ['Inbox Sorter', 'LISTING', 'INVALID', true],
+      ['Lead Radar', 'LISTING', 'MADE_FOR_OLDER_AUTOBYTEUS', true], ['Pulse Board', 'LISTING', 'NEEDS_NEWER_AUTOBYTEUS', true],
+    ]), 'six refused installs by name', rows);
+    const listing = (await graphql('{ applicationListing(refresh: true) { status items { listingId version installedVersion updateAvailable needsNewerAutoByteus madeForOlderAutoByteus minimumAutoByteus } } }')).data?.applicationListing;
+    const field = listing.items.find(i => i.listingId === 'acme/notes');
+    assert(field.madeForOlderAutoByteus && !field.needsNewerAutoByteus && field.minimumAutoByteus === null, 'older listing direction');
     return { unavailable: rows, runnable: body.data.listApplications.map(app => app.name), listing };
   });
 
@@ -211,7 +233,7 @@ try {
     const body = await graphql(UNAVAILABLE, { 'content-type': 'application/json', authorization: `Bearer ${phoneCredential}` });
     assert(!body.errors, 'no errors', body.errors?.map(e => e.extensions?.code ?? e.message));
     const rows = body.data.listUnavailableApplications;
-    assert(rows.length === 3 && rows.every(row => row.detail === null), 'three rows, detail null', rows.map(row => [row.name, row.detail]));
+    assert(rows.length === 6 && rows.every(row => row.detail === null), 'six rows, detail null', rows.map(row => [row.name, row.detail]));
     assert(rows.every((row, i) => row.applicationId === ownerRows[i].applicationId && row.packageId === ownerRows[i].packageId),
       'SR-004: canonical IDs identical for phone and owner');
     assert(ownerRows.every(row => row.detail), 'owner has diagnostic text');
@@ -263,27 +285,61 @@ const opened = ref('')
     const listNow = await text(page.locator(t('applications-available'))).catch(() => '(no Available section)');
     assert(await card('Lead Radar').locator(t('application-unavailable-update')).count() === 1, 'Lead Radar offers Update', { leadNow, listNow });
     const names = await page.locator(`${t('applications-installed')} h3`).allInnerTexts();
-    const lead = { reason: await text(card('Lead Radar').locator(t('application-unavailable-reason'))), version: await text(card('Lead Radar').locator(t('application-unavailable-version'))), button: await text(card('Lead Radar').locator(t('application-unavailable-update'))) };
-    const drafts = { reason: await text(card('Drafts Probe').locator(t('application-unavailable-reason'))), remedy: await text(card('Drafts Probe').locator(t('application-unavailable-remedy'))) };
-    const broken = { reason: await text(card('broken-probe').locator(t('application-unavailable-reason'))), detail: await text(card('broken-probe').locator(t('application-unavailable-detail'))) };
-    assert(JSON.stringify(names) === JSON.stringify(['broken-probe', 'Drafts Probe', 'Folder Probe', 'Lead Radar']), 'Installed by name, runnable and refused together', names);
-    assert(lead.reason === 'Needs an update. This version was made for an older AutoByteus.' && lead.version === 'Version 1.1.0' && lead.button === 'Update to 1.2.0', 'Lead Radar', lead);
-    assert(drafts.reason === 'Needs a newer AutoByteus.' && drafts.remedy === 'Update AutoByteus.', 'Drafts Probe', drafts);
-    assert(broken.reason === 'Its files have a problem.' && /not valid JSON/.test(broken.detail), 'broken-probe', broken);
-    assert(await card('broken-probe').locator('details').evaluate(el => el.open), 'owner detail open by default');
-    assert(await page.locator(t('application-unavailable-card')).locator('img').count() === 0, 'neutral tiles');
-    // The env-root folder (no record) is removable: its ⋯ has Remove… (L-3).
-    await card('broken-probe').locator(t('application-card-menu-button')).click();
-    const menu = await text(page.locator(t('application-card-menu')));
+    const screenshot = name => page.screenshot({ path: path.join(outputDir, name + '.png'), fullPage: true });
+    const check = async (name, action, words) => {
+      const current = card(name);
+      const buttons = current.locator('.border-t button');
+      assert(await buttons.count() === (action ? 1 : 0), 'exactly the actionable footer ' + name);
+      if (action) assert((await text(buttons)).replaceAll(' ', '') === action.replaceAll(' ', ''), 'action ' + name, await text(buttons));
+      const info = current.locator(t('application-unavailable-why'));
+      await info.hover();
+      const tooltip = page.getByRole('tooltip');
+      await tooltip.waitFor();
+      await info.click();
+      await page.mouse.move(2, 2);
+      await sleep(230);
+      const message = (await tooltip.locator('p').allInnerTexts()).slice(0, -1);
+      assert(JSON.stringify(message) === JSON.stringify(words), 'reason ' + name, message);
+      assert(await tooltip.locator('[lang=en]').count() === 1, 'owner diagnostic');
+      await screenshot('R03-' + name.replaceAll(' ', '-'));
+      await page.keyboard.press('Escape');
+      await tooltip.waitFor({ state: 'hidden' });
+      return { name, action, message };
+    };
+    assert(names.length === 7 && names.join() === [...names].sort((a,b) => a.localeCompare(b)).join(), 'mixed installed order', names);
+    const lead = card('Lead Radar');
+    assert(await text(lead.locator(t('application-unavailable-version'))) === '1.1.0', 'bare version');
+    const available = await text(page.locator(t('applications-available')));
+    for (const phrase of ['Needs AutoByteus 9.9.9+', 'Made for an older AutoByteus', 'Needs a newer AutoByteus']) assert(available.includes(phrase), phrase, available);
+    assert(await page.locator(t('application-available-install')).count() === 0, 'no incompatible install');
+    assert(await page.locator(t('application-unavailable-card')).locator('img, details').count() === 0, 'neutral tiles, no details');
+    const contrast = await inspectContrast(lead);
+    const working = await inspectContrast(page.locator(t('application-card')).first());
+    const menuButton = lead.locator(t('application-card-menu-button'));
+    await menuButton.hover();
+    await sleep(300);
+    const hover = await menuButton.evaluate(el => getComputedStyle(el).backgroundColor);
+    assert(hover === 'rgb(226, 232, 240)', 'slate-200 hover', hover);
+    await screenshot('R03-desktop-owner');
+    const popovers = [];
+    popovers.push(await check('Lead Radar', 'Update 1.2.0', ['Made for an older AutoByteus.']));
+    popovers.push(await check('Draft Ledger', '', ['Made for an older AutoByteus.', 'No new version yet.']));
+    popovers.push(await check('Inbox Sorter', 'Reinstall', ['Its files are damaged.']));
+    popovers.push(await check('Pulse Board', 'Update AutoByteus 1.5.17+', ['Needs AutoByteus 1.5.17+.']));
+    await card('Drafts Probe').locator(t('application-unavailable-reinstall')).click();
+    await page.locator(t('application-file-choose')).waitFor();
+    assert(await page.locator(t('application-file-choose')).evaluate(el => el === document.activeElement), 'file choice focus');
+    await screenshot('R03-file');
     await page.keyboard.press('Escape');
-    assert(/Remove…/.test(menu), 'Remove in the env-root folder\'s ⋯', menu);
-    await page.screenshot({ path: path.join(outputDir, 'R03-desktop-owner.png'), fullPage: true });
-    return { attempts, names, lead, drafts, broken, menu, contrast: await inspectContrast(card('Lead Radar')) };
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await screenshot('R03-narrow');
+    await page.setViewportSize({ width: 1280, height: 1100 });
+    return { attempts, names, popovers, available, contrast, working, hover };
   });
 
-  for (const [id, locale, reason, remedy] of [
-    ['R07', 'en-US', 'Its files have a problem.', 'See why in AutoByteus on your computer.'],
-    ['R09', 'zh-CN', '它的文件有问题。', '请在电脑上的 AutoByteus 中查看原因。'],
+  for (const [id, locale, reason] of [
+    ['R07', 'en-US', 'Its files are damaged.'],
+    ['R09', 'zh-CN', '文件已损坏。'],
   ]) await kase(id, `MobileApplicationsScreen at 390x844, paired phone (${locale}); tap refused apps`, async () => {
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale,
       extraHTTPHeaders: { authorization: `Bearer ${phoneCredential}` } });
@@ -297,11 +353,11 @@ const opened = ref('')
       const row = list.locator('li').filter({ hasText: 'Lead Radar' });
       await row.waitFor({ timeout: 35000 });
       const rows = await list.locator('li').allInnerTexts();
-      assert(rows.length === 4 && rows[0].includes('Folder Probe'), 'runnable then refused', rows);
-      if (locale === 'en-US') assert((await text(row)).includes('Update it in AutoByteus on your computer.'), 'computer remedy', rows);
+      assert(rows.length === 7 && rows[0].includes('Folder Probe'), 'runnable then refused', rows);
+      if (locale === 'en-US') assert((await text(row)).includes('Made for an older AutoByteus.'), 'phone reason', rows);
       const damaged = list.locator('li').filter({ hasText: 'broken-probe' });
       assert(await text(damaged.locator(t('mobile-unavailable-application-reason'))) === reason, 'invalid files reason', rows);
-      assert(await text(damaged.locator(t('mobile-unavailable-application-remedy'))) === remedy, 'invalid files remedy', rows);
+      assert(!rows.join().includes('computer') && !rows.join().includes('电脑'), 'no desktop instructions');
       await damaged.tap();
       assert(await row.locator('button').count() === 0, 'not a button');
       await row.tap();
@@ -336,16 +392,17 @@ const opened = ref('')
     const all = await text(zhPage.locator(t('applications-installed')));
     assert(!/applicationsPage\./.test(all), 'no raw keys', all);
     const draftsText = await text(drafts);
-    assert(/需要更新的 AutoByteus/.test(draftsText) && /请更新 AutoByteus/.test(draftsText), 'Drafts Probe in Chinese', draftsText);
+    assert(/重新安装/.test(draftsText) && /文件/.test(draftsText), 'Drafts Probe in Chinese', draftsText);
     const damaged = zhPage.locator(t('application-unavailable-card')).filter({ hasText: 'broken-probe' });
-    const reason = await text(damaged.locator(t('application-unavailable-reason')));
-    assert(reason === '它的文件有问题。' && await damaged.locator('details').evaluate(el => el.open), 'zh-CN owner details', reason);
+    await damaged.locator(t('application-unavailable-why')).click();
+    const reason = await text(zhPage.getByRole('tooltip').locator('p'));
+    assert(reason === '文件已损坏。', 'zh-CN owner popover', reason);
     await zhPage.screenshot({ path: path.join(outputDir, 'R05-zh.png'), fullPage: true });
     await zhContext.close();
     return { drafts: draftsText, invalid: reason };
   });
 
-  await kase('R06', 'A window with a phone\'s credential (not the owner): the label and "The node\'s owner can update it."; no ⋯, no Details', async () => {
+  await kase('R06', 'A non-owner sees only the reason and why there is no action', async () => {
     assert(phoneCredential, 'R02 paired a phone');
     const phoneContext = await browser.newContext({ viewport: { width: 1280, height: 1100 }, locale: 'en-US', timezoneId: 'UTC' });
     await phoneContext.setExtraHTTPHeaders({ authorization: `Bearer ${phoneCredential}` });
@@ -359,15 +416,28 @@ const opened = ref('')
     await phonePage.locator(t('applications-owner-note')).waitFor({ timeout: timeoutMs });
     await cards.first().waitFor({ timeout: timeoutMs });
     const texts = (await cards.allInnerTexts()).map(value => value.replace(/\s+/g, ' ').trim());
-    assert(texts.length === 2 && texts.every(value => /The node's owner can update it\./.test(value)), 'two refused cards with the non-owner words', texts);
-    assert(await cards.locator(t('application-card-menu-button')).count() === 0, 'no ⋯');
-    assert(await cards.locator(t('application-unavailable-details')).count() === 0, 'no Details');
-    assert(await cards.locator(t('application-unavailable-update')).count() === 0, 'no Update');
+    assert(texts.length === 5 && await cards.locator('button').count() === 5, 'only info buttons', texts);
+    await cards.first().locator(t('application-unavailable-why')).click();
+    const why = await text(phonePage.getByRole('tooltip'));
+    assert(why.includes("Only the node's owner can fix it.") && await phonePage.locator('[role=tooltip] [lang=en]').count() === 0, 'no detail', why);
+    assert(await cards.locator(t('application-unavailable-version')).count() === 0, 'no subtitle');
     await phonePage.screenshot({ path: path.join(outputDir, 'R06-not-owner.png'), fullPage: true });
     await phoneContext.close();
     // The owner reads the phone does not make (the page's own) are refused as expected; anything else is a finding.
     assert(!phoneErrors.length, 'no non-owner browser errors', phoneErrors);
     return { texts, browserErrorsOfThisWindow: phoneErrors };
+  });
+  await kase('R10', 'Same-version listing repair in place', async () => {
+    const target = card('Inbox Sorter');
+    await target.locator(t('application-unavailable-reinstall')).click();
+    const busy = await text(target.locator(t('application-unavailable-busy')));
+    await page.screenshot({ path: path.join(outputDir, 'R10-busy.png') });
+    assert(busy === 'Reinstalling…', 'busy', busy);
+    await page.locator(t('application-card')).filter({ hasText: 'Inbox Sorter' }).waitFor({ timeout: 20000 });
+    const app = (await graphql(UNAVAILABLE)).data.listApplications.find(row => row.name === 'Inbox Sorter');
+    assert(app?.packageId === 'application-listing:acme/inbox', 'same package');
+    await page.screenshot({ path: path.join(outputDir, 'R10-repaired.png') });
+    return { busy, app };
   });
   await kase('R08', 'The owner removes the mixed folder from its refused card', async () => {
     const folderId = ownerRows.find(row => row.name === 'broken-probe').packageId;
@@ -383,6 +453,14 @@ const opened = ref('')
     assert(!all.some(app => app.packageId === folderId) && all.some(app => app.name === 'Lead Radar'), 'only the target install removed');
     assert(existsSync(broken.manifestPath), 'folder stays on disk');
     return { dialog, remaining: all.map(app => app.name), folderPreserved: true };
+  });
+  await kase('R11', 'Update AutoByteus opens the host recovery route', async () => {
+    await card('Pulse Board').locator(t('application-unavailable-updateAutoByteus')).click();
+    await page.waitForURL(/(settings[?]section=updates|nodes)$/, { timeout: 25000 });
+    const route = new URL(page.url());
+    await sleep(700);
+    await page.screenshot({ path: path.join(outputDir, 'R11-route.png') });
+    return { route: route.pathname + route.search };
   });
 } catch (error) {
   results.push({ id: 'setup', status: 'fail', error: error.stack ?? String(error) });
