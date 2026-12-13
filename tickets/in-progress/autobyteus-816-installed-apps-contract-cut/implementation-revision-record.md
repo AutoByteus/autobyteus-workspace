@@ -8,6 +8,7 @@
 | IR-002 | Solution Designer SR-004, Architecture reviewer design-review-report.md round 3 Pass | IR-001 DI-001; L-3 resolved | Design Impact resolved; local corrections | SR-004 / ARCH-REV-003; CRR, API-REV, DR N/A | Implementation complete → Code Review |
 | IR-003 | Solution Designer SR-005, design-spec.md Visual State Of A Refused App | DEC-008; no defect finding | Local Fix — styling only | SR-005 / ARCH-REV-003 / CRR-001; API-REV-001 active, DR N/A | Complete → focused Code Review |
 | IR-004 | Solution Designer SR-006, Words / INVALID | DEC-010, superseded by DEC-011 | Local Fix — words only | SR-006 / ARCH-REV-003 / CRR-002; API-REV-001 active, DR N/A | Superseded before handoff → await SR-007 architecture decision |
+| IR-005 | Solution Designer SR-007 through consolidated SR-009a; Architecture reviewer round 7 Pass | DEC-011 and approved UI; AR-005, L-5 resolved | Design revision, Medium / High | SR-009a / ARCH-REV-005–007 / CRR-002; API-REV-001 active, DR N/A | Complete → Code Review |
 
 ### IR-001 — Keep refused installs visible; prepare Proofline contract 7
 
@@ -36,3 +37,9 @@
 - UC-005 / AC-006: 4edba7721d updated the two INVALID values per language in en and zh-CN applicationsPage.ts and the card/phone row expectations. No control, data or logic changes.
 - IMP-24–26: 32 component tests, 9 isolated preview cases (desktop and touch in both languages), both type baselines, guards, cycles and repo gates passed on that basis. Images and preview evidence at f31785e02b.
 - Current result: **Superseded by SR-007 / DEC-011** (84070ec84b, 5c1e0f9ede) before source handoff. No separate review requested for obsolete words. Next implementation starts only on the newly reviewed design and replaces those expectations, not a continuation under DEC-010.
+
+### IR-005 — Actionable recovery, listing direction and in-place repair
+
+- Trigger: Solution Designer's revised scope and UI after DEC-011, approved via `ui-consistency-checklist.md`. `solution-revision-record.md` SR-007–008i consolidated by SR-009 + SR-009a in `design-spec.md` at 287144fa76. `design-review-report.md` and `architecture-review-revision-record.md`: ARCH-REV-005 accepted D after AR-004, ARCH-REV-006 AR-005/L-5 answered, ARCH-REV-007 Pass 95ba38c263. Prior: IR-004 superseded without handoff, IR-003 CRR-002 Pass (1ec804085f, `code-review-report.md` / `code-review-revision-record.md`). No triggering reviewer defect. API-REV-001 in progress, DR N/A. Current: **implementation complete, Medium / High confirmed → Code Review**.
+- UC-001–006/012–014; REQ-001–006/013/015–019. Server 64580edf06 and b30fa4b989: owner-only listing repair through existing replacement, one version policy, minimum metadata only when newer, older-entry refusal. Web 47f37ffb6d and f3252b7a22: generated operations, stores, page routing, one decision table, info popover, file dialog/folder reload, Available and menu contrast, phone reason, en/zh-CN, demo inventory and tests. No B availableVersion, no interim remedies. UC-009/010: Proofline bc136f4 release PR draft only; no runtime change.
+- IMP-27–30, 4706f5cbe3 and d1f07b7b1a: 109 server tests after exact count fix including in-place repair with saved data, setting and vault entry; 200 web tests, type baselines, 11 isolated browser cases, contrast, demo, guards, codegen, ticket cycles and both repo checks passed. See `implementation-handoff.md` for load, reuse and limits. Isolated real-package journeys, independent phone and desktop and integrated release checks remain downstream. No publication.
