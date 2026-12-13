@@ -1,0 +1,70 @@
+# B-NET-008-probe | 2026-12-13 | c1d87651fd, records de28581e84 | Darwin arm64 | cwd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine
+# Temporary spec: copy autobyteus-web/electron/server/__tests__/WindowsServerManagerShutdown.spec.ts up to but excluding its first it( test; append:
+vi.mock('../backendPortAvailability', async original => ({
+  ...await original<typeof import('../backendPortAvailability')>(),
+  assertBackendPortAvailable: vi.fn().mockResolvedValue(undefined),
+}))
+
+it.each(['never-started', 'healthy', 'exit-before-health'])('B-NET error-close differential: %s', async state => {
+  const { manager, host, bridge, calls, exit } = fixture()
+  if (state === 'healthy') await bridge.initializeServer()
+  if (state === 'exit-before-health') {
+    get.mockRejectedValue(new Error('not ready'))
+    const rejected = expect(bridge.initializeServer()).rejects.toThrow('exited before health')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(host.hold).toHaveBeenCalledTimes(1)
+    exit(1)
+    await rejected
+    expect(bridge.getStatus().status).toBe('error')
+  }
+  await manager.stopServer()
+  console.log({state, calls, gone:manager.isServerProcessGone()})
+  const cleanup = calls.filter(x => x === 'stop' || x === '--terminate')
+  if (state === 'never-started') expect(cleanup).toHaveLength(0)
+  else expect(cleanup.length).toBeGreaterThan(0)
+})
+# env -i PATH=... HOME=TMPDIR=<scratch> COREPACK_HOME=/Users/normy/.cache/node/corepack ELECTRON_OVERRIDE_DIST_PATH=<existing Electron.app/Contents/MacOS> pnpm -C autobyteus-web test:electron --run --maxWorkers=1 Api792Exityn_sstyp.spec.ts
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 Api792Exityn_sstyp.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+stdout | server/__tests__/Api792Exityn_sstyp.spec.ts > B-NET error-close differential: never-started
+{ state: 'never-started', calls: [], gone: true }
+
+stdout | server/__tests__/Api792Exityn_sstyp.spec.ts > B-NET error-close differential: healthy
+{ state: 'healthy', calls: [ 'port', 'hold', 'stop' ], gone: true }
+
+stdout | server/__tests__/Api792Exityn_sstyp.spec.ts > B-NET error-close differential: exit-before-health
+{ state: 'exit-before-health', calls: [ 'port', 'hold' ], gone: true }
+
+ ❯ server/__tests__/Api792Exityn_sstyp.spec.ts (3 tests | 1 failed) 15ms
+   ✓ B-NET error-close differential: never-started 3ms
+   ✓ B-NET error-close differential: healthy 3ms
+   × B-NET error-close differential: exit-before-health 8ms
+     → expected 0 to be greater than 0
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/Api792Exityn_sstyp.spec.ts > B-NET error-close differential: exit-before-health
+AssertionError: expected 0 to be greater than 0
+ ❯ server/__tests__/Api792Exityn_sstyp.spec.ts:80:31
+     78|   const cleanup = calls.filter(x => x === 'stop' || x === '--terminate…
+     79|   if (state === 'never-started') expect(cleanup).toHaveLength(0)
+     80|   else expect(cleanup.length).toBeGreaterThan(0)
+       |                               ^
+     81| })
+     82|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  18:59:28
+   Duration  350ms (transform 100ms, setup 0ms, collect 129ms, tests 15ms, environment 0ms, prepare 63ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+rc= 1 probe and scratch gone

@@ -1,0 +1,37 @@
+# B-PC-008-link | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | DS-B2 link repair: place as vncuser only when unmounted, verify same-start mount and alias preservation, add independent folder.
+Sun Dec 13 17:36:49 UTC 2026
+0:755 underlying /home/vncuser/AutoByteus-Shared
+vncuser fixture ready; target test-only; no windows mount
+Sun Dec 13 17:36:54 UTC 2026
+UTC=2026-12-13T17:36:56.9567706Z before-launch Cfree=19778088960 Dfree=117064290304
+SUCCESS: Attempted to run the scheduled task "ab-api792r8".
+2026-12-13T17:36:57.591Z 159 integrity=medium profile=e2e distribution=AutoByteus-E2E-7c09fc1c38999e6a8ef3 contract=2 Cfree=19778060288
+2026-12-13T17:36:57.630Z 197 app PID 1564
+2026-12-13T17:36:58.205Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19778060288
+2026-12-13T17:36:58.646Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19778060288
+2026-12-13T17:37:05.370Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19777904640
+Sun Dec 13 17:37:04 UTC 2026
+Windows test source present=True
+[2026-12-13T17:36:58.969Z] [INFO] [electron.embedded-server.stdout] {"share":"D:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared","movedAside":"AutoByteus-Shared.moved-20261213T173658Z"}
+Sun Dec 13 17:37:06 UTC 2026
+"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen"
+Sun Dec 13 17:37:08 UTC 2026
+{"status":200,"sharedRoot":{"path":"/home/vncuser/AutoByteus-Shared","missing":false,"writable":false,"canBeWritable":true},"added":[],"maxAdded":10}
+Sun Dec 13 17:37:09 UTC 2026
+{"text":"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen","hint":true,"access":true,"open":true}
+Sun Dec 13 17:37:13 UTC 2026
+{"clicked":"[data-testid=\"shared-folders-add\"]","label":"Add folder"}
+Sun Dec 13 17:37:15 UTC 2026
+2026-12-13T17:36:57.630Z 197 app PID 1564
+2026-12-13T17:37:17.845Z 20412 dialog chosen readonly
+Sun Dec 13 17:37:18 UTC 2026
+"\nInstall\nYour VPN\n1.0.0\nNot installed\n\nUse the VPN this computer is already on, such as WireGuard or OpenVPN. Your VPN app keeps the connection; AutoByteus only uses it and is never opened to the internet. Nothing to download.\n\nInstall"
+Sun Dec 13 17:37:21 UTC 2026
+{"status":200,"sharedRoot":{"path":"/home/vncuser/AutoByteus-Shared","missing":false,"writable":false,"canBeWritable":true},"added":[{"name":"readonly","path":"/mnt/d/autobyteus-test/api792r8/readonly","writable":false,"canBeWritable":true,"missing":false,"waiting":null}],"maxAdded":10}
+Sun Dec 13 17:37:22 UTC 2026
+{"text":"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen","hint":true,"access":true,"open":true,"added":"readonly\n\nD:\\autobyteus-test\\api792r8\\readonly\n\nRead\nOpen"}
+Sun Dec 13 17:37:24 UTC 2026
+2026-12-13T17:37:25.962Z 28529 dialog preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T173658Z -> /home/vncuser/r8-link-test, target intact
+/home/vncuser/AutoByteus-Shared D:\x5cautobyteus-test\x5capi792r8\x5cprofile\x5cAutoByteus-Shared 9p
+test markers intact; implicit mount and read grant present
+exit=0

@@ -1,0 +1,33 @@
+# B-NET-008-cold | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Later mirrored open from Stopped, verify performance, listener ownership, retained data and Mac client.
+Sun Dec 13 17:54:46 UTC 2026
+2026-12-13T17:54:47.6201962Z
+State=TimeWait test-port-local=True count=6 owner=0 who=other/exited
+check complete
+Sun Dec 13 17:54:47 UTC 2026
+UTC=2026-12-13T17:54:50.1391878Z before-launch Cfree=19753963520 Dfree=117001588736
+SUCCESS: Attempted to run the scheduled task "ab-api792r8".
+2026-12-13T17:54:50.705Z 127 integrity=medium profile=e2e distribution=AutoByteus-E2E-7c09fc1c38999e6a8ef3 contract=2 Cfree=19754102784
+2026-12-13T17:54:50.731Z 152 app PID 12268
+2026-12-13T17:54:51.288Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19754102784
+2026-12-13T17:54:51.679Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19754102784
+2026-12-13T17:54:59.005Z {"step":"start","status":"failed","failure":"START_FAILED","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19753578496
+Sun Dec 13 17:54:58 UTC 2026
+{"info":{"drive":"D","diskBytes":6180306944,"version":"","wslNetworkingRequested":"mirrored","wslConfigNewerThanVm":false},"status":"error","health":""}
+Sun Dec 13 17:55:02 UTC 2026
+2026-12-13T17:55:03.8322968Z
+State=TimeWait test-port-local=True count=6 owner=0 who=other/exited
+check complete
+[2026-12-13T17:54:51.563Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+[2026-12-13T17:54:53.602Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:54:53.598Z","starter":"server-started","pid":78,"version":"1.5.16","source":"builtIn"}
+[2026-12-13T17:54:58.860Z] [ERROR] [electron.embedded-server.stderr] [2026-12-13T17:54:58.862Z] [ERROR] [server.runtime] Failed to initialize HTTP server: Error: listen EADDRINUSE: address already in use 0.0.0.0:42817
+[2026-12-13T17:54:58.905Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:54:58.907Z","starter":"server-exited","pid":78,"version":"1.5.16","code":1,"signal":null}
+[2026-12-13T17:54:58.920Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+[2026-12-13T17:54:58.924Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+Sun Dec 13 17:55:03 UTC 2026
+"AutoByteus isn’t responding\n\nRestarting it usually helps. Your work is kept.\n\nShow details\nRestart AutoByteus"
+Sun Dec 13 17:55:05 UTC 2026
+    0     5     1 S    Relay(6)             15
+    0    41     5 Ss   supervisord          14
+    0   162   161 S    Relay(163)            0
+mirrored
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*

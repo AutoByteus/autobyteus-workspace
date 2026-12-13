@@ -1,0 +1,24 @@
+# B-PC-008-stage | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | DEC-023 isolation preflight repeat, private D: root only, scp and SHA checks.
+Sun Dec 13 17:31:38 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T17:31:39.6974988Z"}
+[{"Name":"C","Free":19828301824},{"Name":"D","Free":126679678976}]
+{"newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeVersion":"v24.13.0","busyPorts":0,"nodePath":"C:\\Program Files\\nodejs\\node.exe"}
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+Owner=c1d87651fd12ab0d5826464181d64daae11ed908 Created=D:\autobyteus-test\api792r8
+Sun Dec 13 17:32:48 UTC 2026
+copy.tgz SHA256=2eabcccae1f975b6d38e6aedec769a4441539f079ab01c4556f7807e8dcfe4e5 verified
+launch.cjs SHA256=fa2738734be0e7e9f9fe033e45ef6355470fb76a149c59fce112c775a1cdddc4 verified
+choose.txt SHA256=6c5a2a6aa6ec66e2750e9df8bd9fb9993e457c2399d9b60771c64f05672ac328 verified
+view.mjs SHA256=07527b6deeaff9faa3e8bf660502df0d17fef2e7b69f257064e773b4e31a3dde verified
+wsl-x64/autobyteus-wsl-1.5.16-x64.json SHA256=04857f44951cf3ab3eab5da181ffafeae3cd08145eea610a186f362f9e2e4bec verified
+wsl-x64\autobyteus-wsl-1.5.16-x64.tar.gz.001 1900000000 SHA256=ee552c6358fc91535dd5834161ec28799cad6ce5f8ecb9d08cbf186cfb781044 verified
+wsl-x64\autobyteus-wsl-1.5.16-x64.tar.gz.002 533233641 SHA256=86ddcd242260fb8e315a23c374ba57896f1d9a9179623ad5223d01a17746624b verified
+contract 2, clean profile, version=1.5.16, Cfree=19828129792 Dfree=123193225216
