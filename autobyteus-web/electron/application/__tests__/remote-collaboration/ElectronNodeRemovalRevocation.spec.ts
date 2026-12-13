@@ -18,32 +18,32 @@ vi.mock('electron', () => ({
   app: mocks.app,
   BrowserWindow: { getAllWindows: () => [] }, dialog: {}, ipcMain: mocks.ipcMain, shell: {},
 }))
-vi.mock('../../updater/linuxManagedInstall', () => ({ detectLinuxManagedInstall: mocks.detectManaged }))
+vi.mock('../../../updater/linuxManagedInstall', () => ({ detectLinuxManagedInstall: mocks.detectManaged }))
 vi.mock('electron-is-dev', () => ({ default: true }))
-vi.mock('../../logger', () => { mocks.logger.child.mockReturnValue(mocks.logger); return { logger: mocks.logger } })
-vi.mock('../../server/serverManagerFactory', () => ({ ServerManagerFactory: { createServerManager: () => mocks.serverManager } }))
-vi.mock('../../server/serverStatusManager', () => ({ ServerStatusManager: class { on() {} } }))
-vi.mock('../../updater/appUpdater', () => ({
+vi.mock('../../../logger', () => { mocks.logger.child.mockReturnValue(mocks.logger); return { logger: mocks.logger } })
+vi.mock('../../../server/serverManagerFactory', () => ({ ServerManagerFactory: { createServerManager: () => mocks.serverManager } }))
+vi.mock('../../../server/serverStatusManager', () => ({ ServerStatusManager: class { on() {} } }))
+vi.mock('../../../updater/appUpdater', () => ({
   AppUpdater: class { constructor(options: (typeof mocks.updaterOptions)[number]) { mocks.updaterOptions.push(options) } },
 }))
-vi.mock('../../updater/disabledAppUpdater', () => ({ DisabledAppUpdater: class {} }))
-vi.mock('../../browser/browser-runtime', () => ({ BrowserRuntime: class {}, startBrowserRuntime: vi.fn() }))
-vi.mock('../../browser/register-browser-shell-ipc-handlers', () => ({ registerBrowserShellIpcHandlers: vi.fn() }))
-vi.mock('../../browser/browser-bridge-auth-registry', () => ({ BrowserBridgeAuthRegistry: class {} }))
-vi.mock('../../shell/workspace-shell-window', () => ({ WorkspaceShellWindow: class {} }))
-vi.mock('../../shell/workspace-shell-window-registry', () => ({ WorkspaceShellWindowRegistry: class { broadcast() {} closeNodeWindow() {} } }))
-vi.mock('../../local-file-protocol/local-file-protocol', () => ({ installLocalFileProtocol: vi.fn() }))
-vi.mock('../../../client-data-migrations/electron-file-runner', () => ({ runElectronFileMigrations: vi.fn() }))
-vi.mock('../../rendererConsoleDiagnostics', () => ({ attachRendererConsoleDiagnostics: vi.fn(), attachRendererLoadFailureDiagnostics: vi.fn() }))
+vi.mock('../../../updater/disabledAppUpdater', () => ({ DisabledAppUpdater: class {} }))
+vi.mock('../../../browser/browser-runtime', () => ({ BrowserRuntime: class {}, startBrowserRuntime: vi.fn() }))
+vi.mock('../../../browser/register-browser-shell-ipc-handlers', () => ({ registerBrowserShellIpcHandlers: vi.fn() }))
+vi.mock('../../../browser/browser-bridge-auth-registry', () => ({ BrowserBridgeAuthRegistry: class {} }))
+vi.mock('../../../shell/workspace-shell-window', () => ({ WorkspaceShellWindow: class {} }))
+vi.mock('../../../shell/workspace-shell-window-registry', () => ({ WorkspaceShellWindowRegistry: class { broadcast() {} closeNodeWindow() {} } }))
+vi.mock('../../../local-file-protocol/local-file-protocol', () => ({ installLocalFileProtocol: vi.fn() }))
+vi.mock('../../../../client-data-migrations/electron-file-runner', () => ({ runElectronFileMigrations: vi.fn() }))
+vi.mock('../../../rendererConsoleDiagnostics', () => ({ attachRendererConsoleDiagnostics: vi.fn(), attachRendererLoadFailureDiagnostics: vi.fn() }))
 
-vi.mock('../../nodeRegistryStore', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../nodeRegistryStore')>()),
+vi.mock('../../../nodeRegistryStore', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../nodeRegistryStore')>()),
   saveNodeRegistrySnapshot: vi.fn(),
 }))
 
-import { ElectronApplication } from '../electronApplication'
-import type { NodeCredentialRevocation, NodeEntry, NodeRegistryChangeResult, NodeRegistrySnapshot } from '../../nodeRegistryTypes'
-import { saveNodeRegistrySnapshot } from '../../nodeRegistryStore'
+import { ElectronApplication } from '../../electronApplication'
+import type { NodeCredentialRevocation, NodeEntry, NodeRegistryChangeResult, NodeRegistrySnapshot } from '../../../nodeRegistryTypes'
+import { saveNodeRegistrySnapshot } from '../../../nodeRegistryStore'
 
 type ApplicationInternals = {
   nodeRegistrySnapshot: NodeRegistrySnapshot

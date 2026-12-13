@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveProviderApiKeyResolver } from '../../src/secrets/provider-api-key-resolver.js';
+import { resolveProviderApiKeyResolver } from '../../../src/secrets/provider-api-key-resolver.js';
 
 // tests/setup.ts: default runs are credential-free (REQ-011, AC-009), whatever the shell exports.
 describe('default test setup', () => {

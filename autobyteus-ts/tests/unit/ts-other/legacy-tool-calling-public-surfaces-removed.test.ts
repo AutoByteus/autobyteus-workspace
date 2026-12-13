@@ -1,16 +1,16 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import * as publicApi from '../../src/index.js';
-import { LlmStreamingResponseHandler } from '../../src/agent/streaming/handlers/llm-streaming-response-handler.js';
-import { ToolContinuationInputBuilder } from '../../src/agent/loop/tool-continuation-input-builder.js';
-import { SegmentEvent } from '../../src/agent/streaming/segments/segment-events.js';
-import { BaseToolExecutionResultProcessor } from '../../src/agent/tool-execution-result-processor/base-processor.js';
-import { ToolExecutionResultProcessorRegistry } from '../../src/agent/tool-execution-result-processor/processor-registry.js';
-import { ToolSchemaProvider } from '../../src/tools/usage/providers/tool-schema-provider.js';
+import * as publicApi from '../../../src/index.js';
+import { LlmStreamingResponseHandler } from '../../../src/agent/streaming/handlers/llm-streaming-response-handler.js';
+import { ToolContinuationInputBuilder } from '../../../src/agent/loop/tool-continuation-input-builder.js';
+import { SegmentEvent } from '../../../src/agent/streaming/segments/segment-events.js';
+import { BaseToolExecutionResultProcessor } from '../../../src/agent/tool-execution-result-processor/base-processor.js';
+import { ToolExecutionResultProcessorRegistry } from '../../../src/agent/tool-execution-result-processor/processor-registry.js';
+import { ToolSchemaProvider } from '../../../src/tools/usage/providers/tool-schema-provider.js';
 
 const sourcePath = (relativePath: string): string =>
-  fileURLToPath(new URL(`../../src/${relativePath}`, import.meta.url));
+  fileURLToPath(new URL(`../../../src/${relativePath}`, import.meta.url));
 
 describe('simplified native tool-loop public surface', () => {
   it('keeps the supported native loop and custom processor contracts importable', () => {

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // AC-014 / REQ-013: provider-specific history rules live with the provider adapter in
 // `src/llm/api/`; agent and memory code only use the neutral `src/llm/provider-native/`
 // contract, and each provider renders its own requests.
-const SRC = fileURLToPath(new URL('../../src/', import.meta.url));
+const SRC = fileURLToPath(new URL('../../../src/', import.meta.url));
 
 const sourceFiles = (relativeDir: string): string[] => {
   const root = path.join(SRC, relativeDir);

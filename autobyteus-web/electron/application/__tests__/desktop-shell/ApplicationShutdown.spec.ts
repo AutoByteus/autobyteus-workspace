@@ -1,5 +1,5 @@
 import { it, expect, vi } from 'vitest'
-import { ApplicationShutdown } from '../applicationShutdown'
+import { ApplicationShutdown } from '../../applicationShutdown'
 it('prevents repeated quit until one cached preparation completes, then resumes once', async () => {
   let done!: () => void; const cleanup = vi.fn(() => new Promise<void>(r => done = r))
   const flush = vi.fn(), notify = vi.fn(), resume = vi.fn(), fail = vi.fn(), event = { preventDefault: vi.fn() }

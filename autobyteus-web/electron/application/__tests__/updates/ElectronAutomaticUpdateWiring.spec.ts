@@ -19,26 +19,26 @@ vi.mock('electron', () => ({
   app: mocks.app,
   BrowserWindow: { getAllWindows: () => [] }, dialog: {}, ipcMain: { handle: vi.fn(), on: vi.fn() }, shell: {},
 }))
-vi.mock('../../updater/linuxManagedInstall', () => ({ detectLinuxManagedInstall: mocks.detectManaged }))
+vi.mock('../../../updater/linuxManagedInstall', () => ({ detectLinuxManagedInstall: mocks.detectManaged }))
 vi.mock('electron-is-dev', () => ({ default: true }))
-vi.mock('../../logger', () => { mocks.logger.child.mockReturnValue(mocks.logger); return { logger: mocks.logger } })
-vi.mock('../../server/serverManagerFactory', () => ({ ServerManagerFactory: { createServerManager: () => mocks.serverManager } }))
-vi.mock('../../server/serverStatusManager', () => ({ ServerStatusManager: class { on() {} } }))
-vi.mock('../../updater/appUpdater', () => ({
+vi.mock('../../../logger', () => { mocks.logger.child.mockReturnValue(mocks.logger); return { logger: mocks.logger } })
+vi.mock('../../../server/serverManagerFactory', () => ({ ServerManagerFactory: { createServerManager: () => mocks.serverManager } }))
+vi.mock('../../../server/serverStatusManager', () => ({ ServerStatusManager: class { on() {} } }))
+vi.mock('../../../updater/appUpdater', () => ({
   AppUpdater: class { constructor(options: (typeof mocks.updaterOptions)[number]) { mocks.updaterOptions.push(options) } },
 }))
-vi.mock('../../updater/disabledAppUpdater', () => ({ DisabledAppUpdater: class {} }))
-vi.mock('../../browser/browser-runtime', () => ({ BrowserRuntime: class {}, startBrowserRuntime: vi.fn() }))
-vi.mock('../../browser/register-browser-shell-ipc-handlers', () => ({ registerBrowserShellIpcHandlers: vi.fn() }))
-vi.mock('../../browser/browser-bridge-auth-registry', () => ({ BrowserBridgeAuthRegistry: class {} }))
-vi.mock('../../shell/workspace-shell-window', () => ({ WorkspaceShellWindow: class {} }))
-vi.mock('../../shell/workspace-shell-window-registry', () => ({ WorkspaceShellWindowRegistry: class { broadcast() {} } }))
-vi.mock('../../local-file-protocol/local-file-protocol', () => ({ installLocalFileProtocol: vi.fn() }))
-vi.mock('../../../client-data-migrations/electron-file-runner', () => ({ runElectronFileMigrations: vi.fn() }))
-vi.mock('../../rendererConsoleDiagnostics', () => ({ attachRendererConsoleDiagnostics: vi.fn(), attachRendererLoadFailureDiagnostics: vi.fn() }))
+vi.mock('../../../updater/disabledAppUpdater', () => ({ DisabledAppUpdater: class {} }))
+vi.mock('../../../browser/browser-runtime', () => ({ BrowserRuntime: class {}, startBrowserRuntime: vi.fn() }))
+vi.mock('../../../browser/register-browser-shell-ipc-handlers', () => ({ registerBrowserShellIpcHandlers: vi.fn() }))
+vi.mock('../../../browser/browser-bridge-auth-registry', () => ({ BrowserBridgeAuthRegistry: class {} }))
+vi.mock('../../../shell/workspace-shell-window', () => ({ WorkspaceShellWindow: class {} }))
+vi.mock('../../../shell/workspace-shell-window-registry', () => ({ WorkspaceShellWindowRegistry: class { broadcast() {} } }))
+vi.mock('../../../local-file-protocol/local-file-protocol', () => ({ installLocalFileProtocol: vi.fn() }))
+vi.mock('../../../../client-data-migrations/electron-file-runner', () => ({ runElectronFileMigrations: vi.fn() }))
+vi.mock('../../../rendererConsoleDiagnostics', () => ({ attachRendererConsoleDiagnostics: vi.fn(), attachRendererLoadFailureDiagnostics: vi.fn() }))
 
-import { ElectronApplication } from '../electronApplication'
-import type { NodeEntry, NodeRegistryChange, NodeRegistrySnapshot } from '../../nodeRegistryTypes'
+import { ElectronApplication } from '../../electronApplication'
+import type { NodeEntry, NodeRegistryChange, NodeRegistrySnapshot } from '../../../nodeRegistryTypes'
 
 type ApplicationInternals = {
   nodeRegistrySnapshot: NodeRegistrySnapshot
@@ -135,7 +135,7 @@ describe('the node switch registry change (set-auto-update)', () => {
 })
 
 it('wires early Quit to the verified managed session, not its own passing quit', async () => {
-  const { ManagedUpdateSession } = await import('../managedUpdateSession')
+  const { ManagedUpdateSession } = await import('../../managedUpdateSession')
   const notify = vi.spyOn(ManagedUpdateSession.prototype,'quitRequested')
   const passing = vi.spyOn(ManagedUpdateSession.prototype,'passingQuit','get')
   try {

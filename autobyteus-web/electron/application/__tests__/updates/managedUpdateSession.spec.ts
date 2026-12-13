@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
-import { ManagedUpdateSession } from '../managedUpdateSession'
-import { ApplicationShutdown } from '../applicationShutdown'
-import { ManagedStageGone, type ManagedStage } from '../../updater/linuxManagedInstall'
+import { ManagedUpdateSession } from '../../managedUpdateSession'
+import { ApplicationShutdown } from '../../applicationShutdown'
+import { ManagedStageGone, type ManagedStage } from '../../../updater/linuxManagedInstall'
 
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(r => { resolve = r }); return { promise, resolve } }
 const candidate: ManagedStage = { id: 'stage', baseline: 'old', identity: { version: '1.5.14', sha256: 'new' }, channel: 'stable' }
