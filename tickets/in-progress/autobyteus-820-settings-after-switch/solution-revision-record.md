@@ -45,3 +45,4 @@
 - **Classification:** Medium / High (unchanged).
 - **Next:** ARCH-REV-002.
 - **Review result (2026-12-13):** ARCH-REV-002 passed SR-003 at 9.95/10. One Low finding, AR-005, was handed to implementation to fix in passing: `followRowChanges` runs on the held tree's rows after the re-read, not on the revision watch. Under the founder's standing rule this Pass is his design approval. The reviewer sent the package to `/implementation_engineer`; there is no Solution Designer handoff.
+- **Evidence decision DEC-009 (2026-12-13):** asked by API/E2E. The heavy runs happen on this host once no other work is left, even above load 20: serially, capped, with the load recorded. Basis: the founder's word on 808, applied as on 778. Nothing is waived. Requirements and design are unchanged.
