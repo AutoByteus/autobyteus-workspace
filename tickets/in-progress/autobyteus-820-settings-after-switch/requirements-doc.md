@@ -1,7 +1,7 @@
 # Requirements — Settings shows the current model after a switch; the switch form offers what Settings offers (autobyteus-820)
 
 ## Document status
-- Status: **Approved** · SR-001 · 2026-12-13
+- Status: **Approved** · SR-002 · 2026-12-13
 - Package: `autobyteus-820-settings-after-switch` · Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, Task autobyteus-820
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
 - Requirements owner: Solution Designer
@@ -13,7 +13,8 @@
     - "of course, no need to ask project task manager, you are solution designer lets go with your reasonable solution design";
     - "this tickets needs new release thanks. if you think requirement is clear. then lets go".
   - The rest was decided by the Solution Designer within that direction, with the founder informed.
-- Approved baseline: this document at SR-001. Behavior-defining supplements: none.
+- Approved baseline: this document at SR-002.
+- Behavior-defining supplement: the Product-owned UI/UX specification `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/switch-model-settings-820/ui-ux-spec.md` (Approved; approval reference: the Solution Designer's round-2 approval in the founder's name under DEC-007). Its final visual references are in `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/switch-model-settings-820/visual-references/` (VIS-001..016). Design repo `autobyteus-web-design`, ticket switch-model-settings-820, approved revision 262c1cb8, integrated at bb5492ab. Every visible detail in those references is normative except what the spec's mock boundaries name as fixture values.
 - Workspace:
   - worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-820-settings-after-switch`;
   - branch `codex/autobyteus-820-settings-after-switch`;

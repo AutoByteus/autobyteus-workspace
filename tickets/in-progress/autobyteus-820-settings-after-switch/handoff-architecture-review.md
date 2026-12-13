@@ -1,4 +1,21 @@
-# Handoff — autobyteus-820 to architecture review (SR-001)
+# Handoff — autobyteus-820 to architecture review (SR-002)
+
+## SR-002 update
+- The SR-001 review was held while the Product Team designed the UI, at the founder's request.
+- The approved Product spec is now the behavior-defining supplement: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/switch-model-settings-820/ui-ux-spec.md`, references VIS-001..016 in `visual-references/` next to it. Design revision 262c1cb8, integrated at bb5492ab.
+  - Round 1 was the founder's feedback; round 2 was approved in his name under DEC-007.
+- design-spec.md's section "SR-002: the approved UI" revises DS-002 and DS-003:
+  - the desktop `RunSettingsCard` rows and the phone `MobileRuntimeModelRows`;
+  - the 512 px card, with Cancel then "Switch and continue";
+  - the "This run now uses …" note with Save disabled, on desktop and on a new phone row;
+  - the "Suggested" group;
+  - the removed explanation line;
+  - the "View decision" rule (REQ-010, DEC-006).
+- The server design (DS-001, `switch_to.llm_config`) is unchanged.
+- Also new since SR-001: DEC-006 and DEC-007, REQ-010, and E12 (the sources a switch records).
+
+---
+
 
 - **Result:** `Architecture Design Complete`. task_size **Medium**, architectural_risk **High**.
 - **Package:** `autobyteus-820-settings-after-switch`. Task autobyteus-820 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, requested by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for the founder.

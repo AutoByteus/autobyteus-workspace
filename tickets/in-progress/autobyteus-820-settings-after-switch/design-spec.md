@@ -1,7 +1,7 @@
 # Design Spec — Settings follows a switch; the switch form is Settings' model area (autobyteus-820)
 
 ## Solution and approval basis
-- **Revision:** SR-001.
+- **Revision:** SR-002: the UI parts revised to the approved Product UI/UX spec (see "SR-002: the approved UI" at the end). SR-001 was put on hold before review.
 - **Requirements:** [requirements-doc.md](requirements-doc.md), Approved at SR-001: the Task's direction plus the founder's words in this conversation (2026-12-13).
 - **Design approval:** the founder's standing rule is that an architecture-review Pass counts as his design approval. He asked for "your reasonable solution design".
 - **Investigation:** [investigation-notes.md](investigation-notes.md), E1–E11. Every finding is `Read`; the reproduction is Sequence step 0.
@@ -130,3 +130,34 @@
 ## Risks
 - `RUN_TREE_CHANGED` triggers a re-read of Settings for any tree change of the run, not only a launch change. That is cheap (one query) and only while Settings is shown.
 - An Org unit's container path (escalation trigger).
+
+## SR-002: the approved UI (Product spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/switch-model-settings-820/ui-ux-spec.md`)
+The UI must match the approved spec and its references VIS-001..016. These points revise DS-002 and DS-003; the server design (DS-001, `switch_to.llm_config`) is unchanged.
+
+- **DS-003, the switch form (UXJ-001, UXJ-004):**
+  - **Desktop:** the form is `RunSettingsCard` with the model and thinking rows.
+    - The thinking row shows each of the model's settings rows, for example Fast mode, as Settings does.
+    - `RunSettingsCard` takes the node reading's `catalog` and `suggested`, and shows the "Suggested" chip while the suggestion is chosen; the chip wraps under the menu on a narrow row.
+    - `ChatModelMenu` shows a "Suggested" group above the runtimes.
+    - The card is at most 32rem (512 px) wide. Cancel and then "Switch and continue" sit right under the rows, at the card's right. In the empty case, Cancel is alone at the right.
+  - **Phone:** the form is the phone Settings' rows, `components/mobile/newRun/MobileRuntimeModelRows.vue`, as `MobileRunSettings.vue` uses them, with their bottom sheets.
+    - "Suggested" is the Model row's help line.
+    - Cancel keeps its size on the left; "Switch and continue" fills the rest of the row.
+    - The picker chooses the desktop or phone rows by the same layout signal the conversation already uses for the phone shell; the implementation names it.
+  - The line "Switches this run to the model you pick, then continues the failed turn." is removed (`turnFailure.picker.explain`).
+  - Kept: "Switch and continue", "Cancel", the loading and empty texts, and every outcome text.
+- **DS-002, Settings follows a switch (UXJ-002, UXJ-003):**
+  - No edits: the values update in place (`reloadCanonical`). A running run's rows stay locked. A delegated copy keeps its lock line.
+  - With unsaved edits: the edits stay and Save is disabled. A note with Refresh says "This run now uses {{model}} ({{runtime}})." (zh-CN "此运行现在使用 {{model}}（{{runtime}}）。").
+    - On desktop it is the existing amber note line in `ExistingRunSettings`.
+    - On the phone it is a new amber row with the same sentence and Refresh, above the rows of `MobileRunSettings.vue`.
+    - The store keeps the newly read launch's model and runtime for the note: `followRunChange()` reads the run before it decides whether to apply.
+  - Refresh replaces the edits with the run's current values.
+- **Source line (UXJ-003, DEC-006, REQ-010):** a person's switch shows none. A Model Router switch shows its reason at the top of the card and "Model Router · runtime switch" under the rows, never "View decision". The web hides "View decision" for a source whose `taskKind` is the automatic switch's ("runtime switch"); the delegation's decision locator stays for every other source.
+- **File mapping additions:**
+  - `components/chat/ChatModelMenu.vue` (the "Suggested" group);
+  - `components/mobile/newRun/MobileRuntimeModelRows.vue` (if the form needs a prop for the catalog and suggestion);
+  - `components/mobile/views/MobileRunSettings.vue` (the note row);
+  - `components/run-settings/RunSubjectCard.vue`, `RunMemberRow.vue` (View decision rule);
+  - `localization/messages/{en,zh-CN}/{runSettings,turnFailure}.ts`.
+- **Tests:** the browser probe (REQ-008) compares against VIS-001..016 on desktop (1440×900) and phone (412×915) widths.
