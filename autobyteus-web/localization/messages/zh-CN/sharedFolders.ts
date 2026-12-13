@@ -10,7 +10,7 @@ const sharedFoldersMessages: TranslationCatalog = {
   'sharedFolders.addFolder': '添加文件夹',
   'sharedFolders.alwaysShared': '始终共享',
   'sharedFolders.rootNotShared': '当前未共享',
-  'sharedFolders.rootNotSharedHelp': '你的 AutoByteus 启动时未能共享此文件夹。请在它的 ⋯ 菜单中重启你的 AutoByteus 再试一次。'
+  'sharedFolders.rootNotSharedHelp': '你的 AutoByteus 启动时未能共享此文件夹。请在它的 ⋯ 菜单中重启你的 AutoByteus 再试一次。',
   'sharedFolders.hint': '把文件或文件夹放在这里，然后告诉智能体：“使用我的文件夹……”。',
   'sharedFolders.addedHeading': '其他文件夹',
   'sharedFolders.addedCount': '{{count}} / {{max}}',
