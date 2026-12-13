@@ -159,3 +159,9 @@
 - Trigger: the founder: "AutoByteus version+ … it's typical".
 - Design: an optional listing field `minimumAutoByteus` (additive; old nodes ignore it), read into `ApplicationListingItem` and GraphQL. The Available card and refused listing installs say "Needs AutoByteus {minimum}+"; everything else says "Needs a newer AutoByteus". The listing repository's entries and `check-listing.mjs` are part of the Proofline listing PR. REQ-016, AC-017. FU-004 is resolved for listing apps.
 - Classification of the delta: Small / Low. One optional field read leniently, no data at stake, an additive external format → `/implementation_engineer` when the founder clears the pause.
+
+### SR-008d: One button on every refused card (DEC-017, 2026-12-13)
+
+- Trigger: the founder, on the preview: "needs an update … should be changed to update version … since it needs reinstall, just put the reinstall button there".
+- Design: the DEC-017 table. Each refused card has exactly one button in the working card's Update style, and no text line. "Update" with nothing newer refreshes the listing in the web, then shows a short neutral note. Not-listed Reinstall shows "No longer listed". Update AutoByteus [{minimum}+] opens Settings → Updates (embedded) or Nodes (remote). Non-owner windows show the button disabled. The phone shows the button's words plus "on your computer". REQ-017, AC-018.
+- Delta: Small / Low (web only, no server change beyond SR-007 and SR-008c).

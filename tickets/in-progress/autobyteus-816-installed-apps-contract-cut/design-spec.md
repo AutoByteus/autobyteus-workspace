@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-008c` ("Needs AutoByteus {minimum}+" from an optional listing field). Earlier: `SR-008b` (same card, greyed; the working card's own Update button; a line only when there is no button). Earlier: `SR-008a` (file and folder installs always Reinstall through their existing actions). Earlier: `SR-008` (DEC-013: three messages, two buttons; `availableVersion` and the card's Details withdrawn). Earlier: `SR-007f` (refused card subtitle follows the working card's rule). Earlier: `SR-007e` (labels say what is wrong, footers what to do; Details only on Broken). Earlier: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Current solution revision ID: `SR-008d` (one button on every refused card, no text lines). Earlier: `SR-008c` ("Needs AutoByteus {minimum}+" from an optional listing field). Earlier: `SR-008b` (same card, greyed; the working card's own Update button; a line only when there is no button). Earlier: `SR-008a` (file and folder installs always Reinstall through their existing actions). Earlier: `SR-008` (DEC-013: three messages, two buttons; `availableVersion` and the card's Details withdrawn). Earlier: `SR-007f` (refused card subtitle follows the working card's rule). Earlier: `SR-007e` (labels say what is wrong, footers what to do; Details only on Broken). Earlier: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-007c, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -132,6 +132,24 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 - The phone row shows the name and the same one line (the phone has no buttons).
 - "Needs a newer AutoByteus" is the page's existing wording (`applicationsPage.card.needsNewer` on the Available card); the refused card reuses that string and its zh-CN.
 - Superseded: the filled blue `bg-blue-600` buttons (SR-005, SR-007d) and the amber label with its icon on cards that have a button.
+
+**SR-008d (DEC-017, the founder: "The needs update should be changed to update version … since it needs reinstall, just put the reinstall button there"): every refused card has exactly one button and no text line. This rule supersedes the lines of SR-008 to SR-008c.**
+
+| The app | Button (the working card's Update button style, outlined white) | Click |
+| --- | --- | --- |
+| From the list, a newer version this node runs is listed (old or broken) | **Update {version}** | The existing listing update |
+| From the list, old, no newer version known (or the list unreachable) | **Update** | Fetches the list again (`view(true)`). If a newer runnable version is there now, it updates. Otherwise a short neutral note replaces the button for 4 s: "No new version yet" (zh-CN 暂无新版本), or "Can't reach the app list" (无法连接应用列表) when unreachable. Then the button comes back. No red box: nothing failed |
+| From the list, broken, the same version listed | **Reinstall** | `reinstallListedApplication` |
+| From the list, broken, not listed | **Reinstall** | The same short note: "No longer listed" (已不在列表中) |
+| From a file (old or broken) | **Reinstall** | Opens the existing Install-from-file dialog (Replace keeps data) |
+| From a folder (old or broken) | **Reinstall** | The existing folder reload |
+| Needs a newer AutoByteus (any source), or a refused built-in app | **Update AutoByteus {minimum}+** when the listing names the minimum (SR-008c), else **Update AutoByteus** | Opens where AutoByteus updates itself: in the window of its own embedded node, Settings → Updates (`/settings`, section `updates`); in a remote-node window, the Nodes page |
+
+- **Non-owner window:** the same button, disabled and greyed like the card (`disabled:opacity-60`, the working button's own disabled style), with the title "Only the node's owner can do this" (仅节点所有者可操作). No ⋯.
+- **Busy and failure:** the working card's own states: "Updating…" / "Reinstalling…" with the spinner; a real failure shows the red box with the node's message, then the button again.
+- **Phone (no buttons):** the row shows the name and one line made of the button's own words plus "on your computer": "Update on your computer" (在电脑上更新), "Reinstall on your computer" (在电脑上重新安装), "Update AutoByteus on your computer" (在电脑上更新 AutoByteus). The phone does not open the app.
+- **Dropped:** the card lines "Needs an update", "Needs reinstall", "Needs a newer AutoByteus" and "Needs AutoByteus {minimum}+". The minimum now sits on the button. The Available card's needs-newer line is unchanged by this ticket, except that it reads "Needs AutoByteus {minimum}+" where known (SR-008c).
+- **Server:** no change beyond SR-007 and SR-008c. "Update" with nothing newer is decided in the web from the refreshed listing view (`updateAvailable`), so the node's "already up to date" or "needs a newer AutoByteus" refusals are never shown for a refused card.
 
 **SR-008c (DEC-016, the founder: "why don't you write needs … AutoByteus version+ … it's typical"): "Needs AutoByteus {minimum}+".**
 - **Listing format (additive).** An entry may carry an optional `minimumAutoByteus`, an AutoByteus release such as `"1.5.16-beta.9"`, matching `^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`.
