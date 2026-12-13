@@ -31,6 +31,9 @@ import {
   saveNodeRegistrySnapshot,
   setNodeAutoUpdate,
 } from '../nodeRegistryStore'
+import { WindowsIpc, registerComputerAddresses, registerFolderDialogs } from '../windows/windowsIpc'
+import type { NativeServerManager } from '../server/nativeServerManager'
+import type { WindowsServerManager } from '../server/windowsServerManager'
 import { ServerManagerFactory } from '../server/serverManagerFactory'
 import type { BaseServerManager } from '../server/baseServerManager'
 import { ServerStatusManager } from '../server/serverStatusManager'
@@ -69,8 +72,9 @@ export class ElectronApplication {
   private readonly appUpdateController: AppUpdateController
   private readonly managedUpdates: ManagedUpdateSession | null
   private readonly shellWindowRegistry = new WorkspaceShellWindowRegistry()
+  private readonly windows = process.platform === 'win32' ? new WindowsIpc(this.shellWindowRegistry) : undefined
   private browserRuntime: BrowserRuntime | null = null
-  private readonly shutdown = new ApplicationShutdown(() => this.stopResources(), () => logger.close(), 30000,
+  private readonly shutdown = new ApplicationShutdown(() => this.stopResources(), () => logger.close(), this.windows ? 210000 : 30000,
     error => logger.error('Application shutdown incomplete', error))
   private nodeRegistrySnapshot: NodeRegistrySnapshot = { version: 0, nodes: [] }
   private nodeAutoUpdater: NodeAutoUpdater | null = null
@@ -86,7 +90,7 @@ export class ElectronApplication {
       environmentPolicy: profile.name === 'e2e' ? 'isolated-baseline' : 'inherit-caller',
       developmentRendererOrigin: isDev ? new URL(this.getStartUrl()).origin : null,
       releaseVersion: app.getVersion(),
-    })
+    }, this.windows)
     this.serverStatusManager = new ServerStatusManager(this.serverManager)
     this.managedUpdates = composeManagedUpdates({ shutdown: this.shutdown, serverGone: () => this.serverManager.isServerProcessGone(),
       notifyQuit: () => this.shellWindowRegistry.broadcast('app-quitting', undefined), report: error => logger.error('Managed update failed', error) })
@@ -169,6 +173,7 @@ export class ElectronApplication {
   private getWindowContextByWebContentsId(webContentsId: number): WindowNodeContext {
     return {
       windowId: webContentsId,
+      nodeSharesThisComputer: !this.windows,
       entryId: this.shellWindowRegistry.getEntryIdForShell(webContentsId) || EMBEDDED_ENTRY_ID,
     }
   }
@@ -313,15 +318,21 @@ export class ElectronApplication {
     ipcMain.handle('get-node-registry-snapshot', async () => this.nodeRegistrySnapshot)
     registerBrowserShellIpcHandlers(ipcMain, () => this.browserRuntime)
     ipcMain.handle('get-server-status', () => this.serverStatusManager.getStatus())
-    ipcMain.handle('restart-server', async () => this.serverStatusManager.restartServer())
+    registerComputerAddresses(this.shellWindowRegistry)
+    this.windows?.install(this.serverManager as WindowsServerManager, this.serverStatusManager)
+    ipcMain.handle('restart-server', async () => {
+      if (this.windows && !(this.serverManager as WindowsServerManager).canRestart()) return this.serverStatusManager.getStatus()
+      return this.serverStatusManager.restartServer()
+    })
     ipcMain.handle('check-server-health', async () => this.serverStatusManager.checkServerHealth())
     ipcMain.handle('get-log-file-path', () => logger.getLogPath())
     ipcMain.handle('get-platform', () => process.platform)
     ipcMain.handle('get-app-locale', () => app.getLocale())
     ipcMain.handle('reset-server-data', async () => {
+      if (this.windows) return { success: false, error: 'NOT_ON_WINDOWS' }
       try {
         await this.serverManager.stopServer()
-        await this.serverManager.resetAppDataDir()
+        await (this.serverManager as NativeServerManager).resetAppDataDir()
         return { success: true }
       } catch (error) {
         logger.error('Failed to reset server data:', error)
@@ -361,29 +372,7 @@ export class ElectronApplication {
         return { success: false, errorCode: 'unavailable' }
       }
     })
-    // autobyteus-808 (Shared folders' Open): a folder opens in Finder / Files; anything but an existing folder is refused.
-    ipcMain.handle('open-folder', async (_event, folderPath: unknown) => {
-      try {
-        if (typeof folderPath !== 'string' || !path.isAbsolute(folderPath) || !(await fs.stat(folderPath)).isDirectory()) {
-          return { success: false, error: 'Not a folder' }
-        }
-        const failure = await shell.openPath(folderPath)
-        return failure ? { success: false, error: failure } : { success: true }
-      } catch (error) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) }
-      }
-    })
-    ipcMain.handle('show-folder-dialog', async () => {
-      try {
-        // autobyteus-808 DEC-028: the picker's own New Folder makes a folder where it is and selects it.
-        const result = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
-        return result.canceled || result.filePaths.length === 0
-          ? { canceled: true, path: null }
-          : { canceled: false, path: result.filePaths[0] }
-      } catch (error) {
-        return { canceled: true, path: null, error: error instanceof Error ? error.message : String(error) }
-      }
-    })
+    registerFolderDialogs(this.shellWindowRegistry, this.windows)
   }
 
   private installLifecycleHandlers(): void {
@@ -445,7 +434,7 @@ export class ElectronApplication {
       isOwnedMainFrame: this.shellWindowRegistry.isOwnedMainFrame.bind(this.shellWindowRegistry),
     })
 
-    if (this.profile.name === 'e2e') {
+    if (this.profile.name === 'e2e' && !this.windows) {
       await this.serverStatusManager.initializeServer()
       this.openNodeWindow(EMBEDDED_ENTRY_ID)
       // Only with an explicit test update feed; the disabled updater schedules nothing.
@@ -455,7 +444,8 @@ export class ElectronApplication {
 
     this.openNodeWindow(EMBEDDED_ENTRY_ID)
     this.appUpdateController.startAutoCheck()
-    void this.serverStatusManager.initializeServer().catch((error) => {
+    const startup = this.windows ? this.windows.start(this.serverStatusManager) : this.serverStatusManager.initializeServer()
+    void startup.catch((error) => {
       logger.error('Server initialization failed in background:', error)
     })
   }

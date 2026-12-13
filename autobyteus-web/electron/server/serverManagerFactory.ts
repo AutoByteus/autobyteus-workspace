@@ -1,5 +1,5 @@
 import { LinuxServerManager } from './linuxServerManager'
-import { WindowsServerManager } from './windowsServerManager'
+import { WindowsServerManager, type WindowsServices } from './windowsServerManager'
 import { MacOSServerManager } from './macOSServerManager'
 import { BaseServerManager } from './baseServerManager'
 import { logger } from '../logger'
@@ -12,7 +12,7 @@ export class ServerManagerFactory {
   /**
    * Create a server manager instance appropriate for the current platform
    */
-  static createServerManager(config: EmbeddedServerLaunchConfig): BaseServerManager {
+  static createServerManager(config: EmbeddedServerLaunchConfig, services?: WindowsServices): BaseServerManager {
     const platform = process.platform
     
     logger.info(`Creating server manager for platform: ${platform}`)
@@ -21,7 +21,8 @@ export class ServerManagerFactory {
       case 'linux':
         return new LinuxServerManager(config)
       case 'win32':
-        return new WindowsServerManager(config)
+        if (!services) throw new Error('Missing Windows services')
+        return new WindowsServerManager(config, services)
       case 'darwin':
         return new MacOSServerManager(config)
       default:

@@ -1,0 +1,64 @@
+import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
+import { win32 as path } from 'node:path'
+import { promisify } from 'node:util'
+
+const runFile = promisify(execFile)
+const rootArgs = ['-d', 'AutoByteus', '-u', 'root', '--exec', '/usr/local/bin/autobyteus-wsl-start']
+const wsl = 'wsl.exe'
+const encodingPrefix = '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ErrorActionPreference = "Stop"; '
+
+export type WslLaunch = { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1'; AUTOBYTEUS_SERVER_HOST: string; AUTOBYTEUS_SERVER_PORT: string }
+
+function environment(launch?: WslLaunch): NodeJS.ProcessEnv {
+  const { SystemRoot, USERPROFILE, LOCALAPPDATA, APPDATA, TEMP, TMP, SystemDrive, WINDIR } = process.env
+  return {
+    SystemRoot, USERPROFILE, LOCALAPPDATA, APPDATA, TEMP, TMP, SystemDrive, WINDIR,
+    PATH: path.join(SystemRoot || 'C:\\Windows', 'System32'),
+    WSL_UTF8: '1', WSLENV: Object.keys(launch ?? {}).join(':'), ...launch,
+  }
+}
+
+/** Process mechanism only: no shell or interpolation of a user path. */
+export class WslHost {
+  private executable(file: string) {
+    return path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', file)
+  }
+
+  async run(file: string, args: string[], timeout = 30_000): Promise<string> {
+    const { stdout } = await runFile(this.executable(file), args, {
+      windowsHide: true, env: environment(), timeout, encoding: 'utf8',
+    })
+    return stdout.trim()
+  }
+
+  powershell(script: string, timeout?: number) {
+    return this.run('WindowsPowerShell\\v1.0\\powershell.exe',
+      ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(encodingPrefix + script, 'utf16le').toString('base64')], timeout)
+  }
+
+  command(args: string[], timeout?: number) { return this.run(wsl, args, timeout) }
+  asRoot(args: string[], timeout?: number) { return this.command([...rootArgs, ...args], timeout) }
+  hold(args: string[], launch: WslLaunch): ChildProcessWithoutNullStreams {
+    return spawn(this.executable(wsl), [...rootArgs, ...args], { windowsHide: true, env: environment(launch) })
+  }
+
+  async distribution(): Promise<{ drive: string; diskBytes: number } | null> {
+    const raw = await this.powershell(String.raw`
+      $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss'
+      if (Test-Path $key) {
+        Get-ChildItem $key | Get-ItemProperty | Where-Object DistributionName -eq 'AutoByteus' | ForEach-Object {
+          $disk = Get-Item -LiteralPath (Join-Path $_.BasePath 'ext4.vhdx')
+          @{ base = $_.BasePath; diskBytes = $disk.Length } | ConvertTo-Json -Compress
+        }
+      }`)
+    if (!raw) return null
+    const { base, diskBytes } = JSON.parse(raw)
+    const match = /^(?:\\\\\?\\)?([a-z]):\\AutoByteus\\Linux\\?$/i.exec(base)
+    if (!match || !Number.isSafeInteger(diskBytes)) throw new Error('AutoByteus is registered outside its setup folder.')
+    return { drive: match[1].toUpperCase(), diskBytes }
+  }
+
+  import(dir: string, archive: string) {
+    return this.command(['--import', 'AutoByteus', dir, archive, '--version', '2'], 15 * 60_000)
+  }
+}
