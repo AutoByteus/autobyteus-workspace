@@ -386,3 +386,35 @@ None.
 - Material score or classification changes: CRR-010's category 1 is reopened (no scorecard this round)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: CR-15's OS mechanism is a correlation, not isolated. Hold items (a) to (d) are in the report.
+
+### CRR-012 — IR-011 fixes verified: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 12
+- Review scope: `Full Re-Audit` of the IR-011 delta (`5f383d77fd..5f2444b299`, 15 files). Why: it changes the desktop → node transport spine and shared interfaces, and reaches files beyond the two findings.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` at `6dd1905e16` (IR-011); CR-15, CR-16
+- Relevant solution revision IDs: SR-026, SR-027
+- Relevant architecture-review revision IDs: ARCH-REV-009
+- Relevant implementation revision IDs: IR-011
+- Relevant API/E2E revision IDs: API-REV-008
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-011, failure-origin)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: both findings are fixed as DS-B12 and DS-B5 now specify, on P-36's measured premises. The structural checks rerun for the delta raise no new finding.
+- Supported product scenario / material-premise basis changes: P-36 replaces CR-14's unmeasured meaning of a timeout.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-15 | Open (High, Design Impact) | Resolved | SR-026, SR-027, IR-011, `27ec7fa98d`, `74d61e8c97`, `5f2444b299` | Bind probe of the exact host and port, `EADDRINUSE`-only retry, 150 s on WSL (`server-process.mjs:78-86`, `server-supervisor.mjs:103-127`, `starter-paths.mjs:28-29`). One owned agent plus both sessions drained before and after `--stop` on every path (`windowsServerManager.ts:40-65, 186-216`). IMP-132, IMP-134 and IMP-138 red; IMP-133 41/41 and IMP-139 63/63 green |
+| CR-16 | Open (High) | Resolved | IR-011, `74d61e8c97` | `holdNeedsStop` (`:94`), the `stopServer` override (`:170-175`), the deduplicated `distributionStop` (`:177-182`). Never launched, exit before and after health, repeated calls and the forced path are all tested (IMP-139) |
+| CR-14 | Superseded by CR-15 | Closed | IR-011 | The connect probe is removed |
+| CR-1…CR-13 | Resolved | Resolved | — | Unchanged |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 returns to 10; overall 10 (Pass)
+- Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - PC proof pending (NAT → mirrored, the retry, a quick or clean reopen, Restart while polling, quit after a failed start).
+  - `electronApplication.ts` is at 500 non-empty lines.

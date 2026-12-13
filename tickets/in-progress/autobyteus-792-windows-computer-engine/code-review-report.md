@@ -2,6 +2,22 @@
 
 ## Review Round Meta
 
+### Round 12 — Implementation Review (CRR-012)
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-012`. Current Review Round: 12.
+- Review Scope: `Full Re-Audit` of the IR-011 delta; areas unchanged since CRR-010 carry. Why: the fix changes the HTTP transport on the desktop → node spine, shared interfaces, and files beyond the two findings:
+  - the transport is used by C1, the health checks and private-network polling;
+  - the shared interfaces are the `BaseServerManager` constructor, `HealthChecker.request` and `EmbeddedNetworkNode`;
+  - the files beyond the findings are `privateNetwork/*`, `serverStatusManager.ts` and `electronApplication.ts`.
+- Review Scope Evidence:
+  - IR-011 source diff `5f383d77fd..5f2444b299`: 15 files, +412/−74, of which 10 are source and 5 are tests.
+  - Evidence `94fe6ddc35`; handoff and record `6dd1905e16`.
+  - Design basis: SR-026 / ARCH-REV-009 Pass, and SR-027 up to `8aad66ac71`. These cover DS-B12 "The node's port across a stop", DS-B5's "A hold already ended", P-36 and AR-023.
+  - No merge into the branch. The target `cc354be40b` (autobyteus-98) does not touch these files; the integrated base is `959831e764`.
+- Trigger: IR-011, after CRR-011
+- Prior Review Round Reviewed: 11 (CRR-011, failure-origin, Fail)
+- Relevant revision IDs: implementation IR-011; solution SR-026 and SR-027; architecture review ARCH-REV-009.
+
 ### Round 11 — API/E2E Failure-Origin Review (CRR-011)
 
 - Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round. Review Scope: `N/A`. Current Code Review Revision ID: `CRR-011`.
@@ -323,7 +339,7 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved; CR-6, CR-7 resolved in CRR-004; CR-8 resolved in CRR-006; CR-12, CR-14 resolved in CRR-010) |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved; CR-6, CR-7 resolved in CRR-004; CR-8 resolved in CRR-006; CR-12, CR-14 resolved in CRR-010; CR-15, CR-16 resolved in CRR-012) |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -335,9 +351,73 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 | 10 | `Cleanup Completeness` | 10 | — (CR-2 resolved) |
 | 11 | `Tests And API/E2E Readiness` | 10 | — (CR-11 resolved in CRR-008) |
 
-- Overall: **10 / 10** (CRR-010, Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
+- Overall: **10 / 10** (CRR-012, Full Re-Audit of the IR-011 delta). CR-15 and CR-16 (category 1) are resolved. The transport-ownership, dependency, interface, size and test-readiness checks were rerun for the delta, with no new finding. Earlier: CRR-010 scored 10 / 10 (a Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-012 status: **CR-15 and CR-16 are resolved and verified at `5f2444b299`.** Every finding (CR-1…CR-16) is resolved in the code. The PC proof is next.
+
+### Round 12 resolution (CRR-012)
+
+**CR-15 resolved** (`27ec7fa98d`, `74d61e8c97`, `5f2444b299`), against DS-B12 "The node's port across a stop", parts 1 and 2. The design premise is now measured (P-36, Hold items (a) to (d)).
+
+- **Part 2, the starter** (`server-process.mjs:78-86`, `server-supervisor.mjs:103-127`, `starter-paths.mjs:28-29`):
+  - **The check:** `probeServerBind` does `listen` and then `close` on the server's own host and port. That host is `AUTOBYTEUS_BIND_HOST`, as `node-starter.mjs:130` passes it. Node gives the probe the same bind options as the server, so the probe and the real bind have the same outcome.
+  - **Retries:** only `EADDRINUSE` retries, every 250 s, with a `server-port-busy` log every 5 s. Any other error ends the wait, and the server then reports that error itself.
+  - **No timeout counts as "free".** CR-14's connect probe is gone.
+  - **The bound:** 150 s when `AUTOBYTEUS_WSL_NETWORKING` is set, which the start script exports before `exec`. It covers P-36's 110 to 124 s of `TIME_WAIT`. Docker keeps 30 s.
+  - **When the bound runs out:** it logs `server-port-still-in-use` and starts the real server.
+  - **During a stop:** the wait ends, and `start` refuses to launch, because the `#closed` check now comes after the wait.
+- **Part 1, the desktop** (`windowsServerManager.ts:40-65, 186-216`):
+  - **One owner:** `WindowsServerManager` owns a single keep-alive `http.Agent`.
+  - **Every main-process client goes through that agent:**
+    - the health checks (`BaseServerManager` → `HealthChecker.request`);
+    - the preflight (`prepareStart`);
+    - the status diagnostics (`serverStatusManager.ts`);
+    - C1 (`fetchEmbedded`, with `proxy: false` and no redirects);
+    - the private-network proxy's polling of the embedded node, on Windows only (`electronApplication.ts:503-507` → `privateNetworkProxy.ts:112-119`).
+  - **Mac and Linux:** they pass no agent and keep global `fetch`.
+  - **Releasing the connections:** `releaseConnections` destroys the agent's sockets and calls `closeAllConnections()` on both Chromium sessions (the default one and `NODE_REQUEST_PARTITION`). It does this before `--stop` and again in a `finally`. This applies on every path: Quit, Restart, `restart-wsl`, and stopping a previous healthy instance.
+  - **The close comes from the desktop's side.** There is no `Connection: close`, as P-36 requires.
+  - **A session that fails to drain** is logged and does not block the stop.
+- **Tests:**
+  - starter (IMP-133, 41/41): a real held port that frees, one held until the deadline, shutdown during the wait, a non-`EADDRINUSE` error, the exact address with close-before-resolve, and the WSL bound;
+  - Electron `WindowsServerConnections.spec.ts`: on real loopback HTTP, preflight, health, C1 and private-network polling share one socket, with no global `fetch`; the sockets are drained before `--stop` and again after a poll made during it;
+  - Electron `WindowsServerManagerShutdown.spec.ts`: drain order on all four paths.
+  - Red before the fix: IMP-132, IMP-134 and IMP-138. Green: IMP-139, 63/63 in the 8 affected suites.
+
+**CR-16 resolved** (`74d61e8c97`), against DS-B5 "A hold already ended":
+- **Tracking:** `holdNeedsStop` is set when a hold is launched (`windowsServerManager.ts:94`).
+- **Stopping without a process:** when there is no `serverProcess` but a hold still needs its stop, the `stopServer` override (`:170-175`) cancels a pending startup and runs `stopDistribution(null)`. That sends `--stop` and does not wait for the child that has already exited.
+- **Deduplication:** `distributionStop ??=` (`:177-182`) shares one stop between concurrent calls, and its `finally` clears both fields.
+- **Never launched:** if nothing was launched, the base path makes no call.
+- **Forcing:** only a failed `--stop` leads to `terminate`.
+- **Tests:**
+  - never launched: no calls and no drain;
+  - an exit before health, and an exit after health: one stop exactly, with three concurrent or repeated calls;
+  - a failed residual stop: force once.
+  - IMP-134 is red, IMP-139 green.
+
+**Re-audit notes** (structural checks rerun for this delta):
+- **Data and transport ownership:** one owner of the node transport on Windows (the manager's agent), reached through `requestHealth` and `fetchEmbedded`; no second pool. The starter alone owns the bound (`STARTER_LIMITS`, per SR-027).
+- **Dependencies:** the new edge `server/windowsServerManager → privateNetwork/nodeRequestFetch` (`NODE_REQUEST_PARTITION`) is the one DS-B12 names. IMP-142 finds no new reciprocal pair, and the four earlier group dispositions stand.
+- **Interfaces:**
+  - `EmbeddedNetworkNode.fetch` is optional and Windows-only.
+  - `HealthChecker.request` keeps the old axios behaviour when no agent is given.
+  - A non-JSON body from `fetchEmbedded` still reaches the callers' existing `null` paths: `privateNetworkProxy.ts:136-137` and `nodeUpdateClient.ts:57, 72`.
+  - The `as WindowsServerManager` narrowing at `electronApplication.ts:506` follows the existing guarded pattern at `:326`.
+- **Sizes** (non-empty lines):
+  - `electronApplication.ts` is at 500. It was 496 at `5f383d77fd`, and 497 on the target. That is at the limit but not over it (Residual Risks).
+  - `windowsServerManager.ts` is 218 lines.
+  - `baseServerManager.ts` is 420 non-empty lines.
+- **Checks rerun by impact:**
+  - The starter has not changed since IMP-133 ran at `27ec7fa98d`.
+  - IMP-139 covers each Electron file changed after IMP-135.
+  - Type gates: IMP-140 (web, 0 production errors, test baseline unchanged) and IMP-143 (server, 0 production errors).
+- **Test Plan And Placement:** `N/A — no test catalog`.
+- **Candidates rejected:**
+  - `closeAllConnections()` on the default session also drops connections to other nodes. DS-B12 approves this explicitly: other requests fail once and retry.
+  - The env-derived `portFreeMs` is read at module load, as SR-027 names `starter-paths.mjs` its owner.
 
 CRR-011 status: **two new findings from API-REV-008.**
 - **CR-15 (High, category 1):** `Design Impact`, together with an earlier review gap: CR-14's own prescription.
@@ -854,6 +934,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-012 added no follow-ups.
 - CRR-011 added no follow-ups: CR-15 and CR-16 are AC-B15/B5 and AC-B6 in this ticket.
 - CRR-009 added no follow-ups: CR-12 and CR-13 are AC-B6 and AC-B3/B8 in this ticket. CR-14 appears only in this ticket's mirrored-WSL path.
 - CRR-007 added no follow-ups: the failure blocks AC-B14's gate in this ticket.
@@ -863,6 +944,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- CRR-012: Pass, so no classification applies.
 - **CRR-011 (failure-origin):**
   - **CR-15 (F-792-B15-bind):** `Design Impact`, owned by the Solution Designer. The design premise that the guest port is free once the old server exits is false in mirrored mode. There is also an earlier review gap in CR-14's prescription.
   - **CR-16 (F-792-B6-error):** an implementation `Local Fix`, plus an earlier review gap. It does not depend on CR-15's decision, so the Solution Designer may release it at once.
@@ -893,6 +975,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-012: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-011: `/solution_designer` (Design Impact), with CR-16 for the next implementation handoff.
 - CRR-010: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-009: `/solution_designer` (Design Impact), with CR-12 and CR-14 for the next implementation handoff.
@@ -906,6 +989,15 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-012:
+  - **Nothing has run on the PC yet.** With a fresh matched build_only pair, API/E2E needs to check:
+    1. NAT → mirrored binds at once, with no `server-port-busy` log expected after the drain;
+    2. the retry;
+    3. a quick reopen and a reopen from clean;
+    4. Restart while Phone access is polling;
+    5. quit from the failed-start screen reaches `Stopped`.
+  - **A keep-alive close started by the node** can still leave the relay's `TIME_WAIT`. The 150 s wait covers it, behind the existing slow-start notice.
+  - **`electronApplication.ts` is at 500 non-empty lines.** The next addition there should go into a properly owned module.
 - CRR-011:
   - CR-15's OS mechanism is a correlation measured three times, not isolated. Its Hold items (a) to (d) decide the mechanism.
   - CR-16 is proven on the PC and in the fixture.
@@ -935,13 +1027,15 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail: `Design Impact` (CR-15), with an implementation `Local Fix` (CR-16)** (CRR-011, round 11, API/E2E Failure-Origin Review)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass`. Both failures come from real triggers: Phone Setup's Restart WSL and AutoByteus, and closing the window from the error screen.
-- Material-Premise Gate: `Fail` for DS-B12/DS-B2's premise that the guest port is free once the old server has exited (mirrored mode, CR-15).
-- Score: no scorecard for a failure-origin round. CRR-010's 10/10 is reopened in category 1 by CR-15 and CR-16 (both High).
-- Recommended Recipient: `/solution_designer`
-- Next: the design decision on CR-15 after its Hold measurements, implementation of CR-15 and CR-16, a targeted implementation review, then API/E2E rechecks of the mirrored transition, the retry, a quick reopen, and closing from the error screen.
+- Review Decision: **Pass** (CRR-012, round 12, Full Re-Audit of the IR-011 delta)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`. P-36 measured CR-15's Hold items (a) to (d), and DS-B12 rests on them.
+- Score: overall 10 / 10, with every category at 10. CR-1…CR-16 are resolved, and no `Low` findings are open.
+- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Next: a fresh matched build_only pair. Then, on the PC first: NAT → mirrored, the retry, a quick reopen and a reopen from clean, Restart while Phone access is polling, and quit from the failed-start screen.
+
+Previous result (CRR-011, failure-origin): Fail, `Design Impact` (CR-15) with an implementation `Local Fix` (CR-16); sent to `/solution_designer`.
 
 Previous result (CRR-010): Pass, 10/10, a Full Re-Audit of the IR-010 delta; sent to `/api_e2e_engineer`.
 
