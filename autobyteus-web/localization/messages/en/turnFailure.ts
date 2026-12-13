@@ -35,7 +35,6 @@ const turnFailureMessages = {
   'turnFailure.picker.cancel': 'Cancel',
   'turnFailure.picker.submit': 'Switch and continue',
   'turnFailure.picker.submitting': 'Switching…',
-  'turnFailure.picker.explain': 'Switches this run to the model you pick, then continues the failed turn.',
   'turnFailure.picker.groupAria': 'Models by runtime',
 
   // The continue notice row (REQ-005, REQ-006): the product's notice row; label and text

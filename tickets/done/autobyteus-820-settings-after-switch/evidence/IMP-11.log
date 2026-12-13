@@ -1,0 +1,29 @@
+IMP-11 | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | 9aad078bc4
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+node "$d/probe/static.cjs" desktop
+9:43  up  2:31, 8 users, load averages: 38.52 31.46 22.61
+desktop.log
+desktop Model gpt-5.4 Codex App Server Suggested Thinking Medium Fast mode Fast Cancel Switch and continue
+dark Model gpt-5.4 Codex App Server Suggested Thinking Medium Fast mode Fast Cancel Switch and continue
+narrow Model gpt-5.4 Suggested Thinking Medium Fast mode Fast Cancel Switch and continue
+menu Model gpt-5.4 Codex App Server  Suggested  gpt-5.4 Codex App Server  Runtimes  Codex App Server 2 Claude Agent SDK 1 Suggested Thinking Medium Fast mode Fast Cancel Switch and continue
+sending Model gpt-5.4 Codex App Server Suggested Thinking High Fast mode Fast Cancel Switching…
+note W Writer Stopped In Editorial This agent Team settings  Writer now uses gpt-5.3 (Codex App Server). Researcher now uses gpt-5.4 (Codex App Server). Refresh  Model gpt-5.4 Thinking High Fast mode Fast  Unsaved c
+locked W Writer Running In Editorial This agent Team settings  Quota reached.  Model gpt-5.4 Codex App Server Thinking High Fast mode Off  Model Router · runtime switch  Stop this copy to change its model; its next me
+exit 0
+
+node "$d/probe/static.cjs" phone
+9:43  up  2:31, 8 users, load averages: 50.62 34.49 23.84
+phone.log
+phone Runtime Codex App Server Model gpt-5.4  Suggested  Thinking  Use the model settings below to control thinking.  Reasoning effort medium Fast mode Default Cancel Switch and continue
+phoneDark Runtime Codex App Server Model gpt-5.4  Suggested  Thinking  Use the model settings below to control thinking.  Reasoning effort medium Fast mode Default Cancel Switch and continue
+sheet Runtime Codex App Server Model gpt-5.4  Suggested  Thinking  Use the model settings below to control thinking.  Reasoning effort medium Fast mode Default Cancel Switch and continue Model  SUGGESTED  gpt-5.4  OP
+blank Runtime Choose Model Choose Cancel Switch and continue
+phonenote Settings Writer Stopped This run now uses gpt-5.3 (Codex App Server). Refresh Runtime Codex App Server Model gpt-5.4 Thinking  Use the model settings below to control thinking.  Reasoning effort medium Fast mod
+exit 0
+
+Setup: cd autobyteus-web; node "$d/probe/compile.cjs" (scratch Vue SFC + project Tailwind config and icons, in-memory catalog/editor doubles, no live data).
+One isolated static page at a time; no node, network requests fulfilled locally. Desktop and phone screenshots named for each state.
+Interactions asserted: desktop menu Escape, reasoning high and service_tier fast submitted, empty Cancel, note Refresh and decision absence.
+Phone: two options after exclusion, change/reset to null, Fast selection and submit, blank disabled, Refresh shows gpt-5.3. No horizontal overflow.

@@ -1,3 +1,4 @@
+import { followRunLaunches, metadataSelection, readRunLaunches, refreshMarkedLaunches, type SwitchedUnderEdit } from '~/stores/existingRunLaunchFollow'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import type { WorkspaceSelectionState } from '~/types/workspace/WorkspaceSelectionState'
@@ -19,7 +20,6 @@ import type {
   ExistingRunModelConfigSchemaState,
 } from '~/types/agent/ExistingRunModelConfigDraft'
 import {
-  cloneExistingRunModelConfig,
   cloneExistingRunJsonValue,
   cloneExistingAgentRunSelection,
   cloneExistingRunSelection,
@@ -46,12 +46,6 @@ import { existingRunConfigEditActions } from '~/stores/existingRunConfigEditActi
 import { existingRunModelOptionsActions } from '~/stores/existingRunModelOptionsActions'
 
 const loadingSchemaState = (): ExistingRunModelConfigSchemaState => ({ status: 'loading', message: null })
-
-const metadataSelection = (metadata: RunResumeConfigPayload['metadataConfig']): ExistingAgentRunSelection => ({
-  runtimeKind: metadata.runtimeKind ?? 'autobyteus',
-  llmModelIdentifier: metadata.llmModelIdentifier,
-  llmConfig: cloneExistingRunModelConfig(metadata.llmConfig),
-})
 
 type CanonicalLoadTarget =
   | Readonly<{ kind: 'agent'; runId: string }>
@@ -81,6 +75,8 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
     loadingCanonical: false,
     reconciling: false,
     reconciliationRequired: false,
+    switchedUnderEdit: {} as SwitchedUnderEdit,
+    followRequest: 0,
     canonicalLoadRequestId: 0,
     canonicalBindingRevision: -1,
     loadTarget: null as CanonicalLoadTarget | null,
@@ -106,7 +102,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
     canSave(state): boolean {
       const draft = state.draft
       if (!draft || state.saving || state.loadingCanonical || state.reconciling
-          || state.reconciliationRequired || draft.isActive || !draft.editability.editable) return false
+          || state.reconciliationRequired || Object.keys(state.switchedUnderEdit).length || draft.isActive || !draft.editability.editable) return false
       if (draft.kind === 'agent') {
         const original = metadataSelection(draft.metadata)
         return !existingAgentRunSelectionsEqual(original, draft.draftSelection)
@@ -128,6 +124,30 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
     },
   },
   actions: {
+    async followRunChange(): Promise<void> {
+      if (!this.draft || this.loadingCanonical || this.reconciling || this.reconciliationRequired || this.saving) return
+      const request = ++this.followRequest, load = this.canonicalLoadRequestId
+      const node = useWindowNodeContextStore(), binding = node.bindingRevision
+      const current = () => request === this.followRequest && load === this.canonicalLoadRequestId && binding === node.bindingRevision
+      try {
+        const saved = await readRunLaunches(this.draft)
+        if (!current() || !this.draft || this.saving || this.reconciling) return
+        const marks = { ...this.switchedUnderEdit }
+        const next = followRunLaunches(this.draft, saved, marks)
+        if (!next) return
+        this.draft = next
+        this.switchedUnderEdit = marks
+        void this.refreshModelOptions()
+      } catch (error) {
+        if (current()) this.feedback = { kind: 'error', message: error instanceof Error ? error.message : String(error) }
+      }
+    },
+    refreshSwitched(): void {
+      if (!this.draft || !Object.keys(this.switchedUnderEdit).length) return
+      this.draft = refreshMarkedLaunches(this.draft, this.switchedUnderEdit)
+      this.switchedUnderEdit = {}
+      this.deriveSchemaStates()
+    },
     clear(): void {
       this.optionsRequestId += 1
       this.modelOptionsByAddress = {}
@@ -137,6 +157,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.saving = false
       this.loadingCanonical = false
       this.reconciling = false
+      this.switchedUnderEdit = {}
       this.reconciliationRequired = false
       this.loadTarget = null
       this.cachedLifecycleLock = null
@@ -154,6 +175,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       this.saving = false
       this.loadingCanonical = true
       this.reconciling = false
+      this.switchedUnderEdit = {}
       this.reconciliationRequired = false
       this.loadTarget = target
       this.cachedLifecycleLock = null
@@ -241,6 +263,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
       }
       this.schemaStateByAddress = { '/': loadingSchemaState() }
       this.fieldErrors = []
+      this.switchedUnderEdit = {}
       this.reconciliationRequired = false
       this.applyCachedLifecycleLock({ kind: 'agent', runId: payload.runId })
       void this.refreshModelOptions()
@@ -260,6 +283,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
         Object.keys(this.draft.planner.scopesByAddress).map((address) => [address, loadingSchemaState()]),
       )
       this.fieldErrors = []
+      this.switchedUnderEdit = {}
       this.reconciliationRequired = false
       this.applyCachedLifecycleLock({ kind: 'team', teamRunId: payload.teamRunId })
       void this.refreshModelOptions()
@@ -276,6 +300,7 @@ export const useExistingRunConfigStore = defineStore('existingRunConfig', {
         Object.keys(this.draft.planner.scopesByAddress).map((address) => [address, loadingSchemaState()]),
       )
       this.fieldErrors = []
+      this.switchedUnderEdit = {}
       this.reconciliationRequired = false
       void this.refreshModelOptions()
       if (!sameSubject) this.feedback = null

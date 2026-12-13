@@ -80,6 +80,23 @@ describe('useRuntimeScopedModelSelection', () => {
     store.providerSnapshots.mockReturnValue([])
   })
 
+  it('limits both runtime and model choices to allowed pairs without falling back when blank', async () => {
+    const runtimeKind = ref('')
+    const allowed = ref([{ runtimeKind: 'codex_app_server', llmModelIdentifier: 'remaining' }])
+    store.providersWithModelsForSelection.mockReturnValue(rows(['failed', 'remaining']))
+    const selection = useRuntimeScopedModelSelection({ runtimeKind, allowed, allowBlankRuntime: true, useDefaultRuntimeFallback: false })
+    expect(selection.runtimeOptions.value).toEqual([])
+    expect(selection.effectiveRuntimeKind.value).toBeNull()
+    runtimeKind.value = 'codex_app_server'
+    await flush()
+    expect(selection.runtimeOptions.value.map(row => row.value)).toEqual(['codex_app_server'])
+    expect(selection.hasModelIdentifier('failed')).toBe(false)
+    expect(selection.hasModelIdentifier('remaining')).toBe(true)
+    runtimeKind.value = 'autobyteus'
+    await flush()
+    expect(selection.hasModelIdentifier('remaining')).toBe(false)
+  })
+
   it('publishes current rows immediately, then re-reads rows and source status after settlement', async () => {
     const dynamic = deferred()
     store.ensureMissingDynamicProviders.mockReturnValue(dynamic.promise)

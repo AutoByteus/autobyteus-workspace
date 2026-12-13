@@ -14,9 +14,19 @@ type RootActions = Readonly<{
   postNotice(agentRunId: string, notice: AgentInputUserMessage): Promise<NoticePostOutcome>;
 }>;
 
+export type LaunchChanged = (run: StandaloneAgentRunRoot["rootIdentity"]) => void;
+
+/** The commit stands even if posting the continuation failed. Refusals leave the held rows alone. */
+const switchReportingTo = (root: StandaloneAgentRunRoot | RootTeamRun, launchChanged: LaunchChanged): LiveAgentRoot["switchAgentRuntime"] =>
+  async (agentRunId, request) => {
+    const result = await root.switchAgentRuntime(agentRunId, request);
+    if (result.kind === "switched" || result.kind === "switched_not_posted") launchChanged(root.rootIdentity);
+    return result;
+  };
+
 /** A standalone agent root: switches its own agent in place and posts it a notice in the root's gate. */
-const agentRootActions = (root: StandaloneAgentRunRoot): RootActions => ({
-  switchAgentRuntime: (agentRunId, request) => root.switchAgentRuntime(agentRunId, request),
+const agentRootActions = (root: StandaloneAgentRunRoot, launchChanged: LaunchChanged): RootActions => ({
+  switchAgentRuntime: switchReportingTo(root, launchChanged),
   postNotice: async (_agentRunId, notice) => {
     const posted = await root.postAgentUserMessage({ message: notice, postOptions: presentAsNoticePostOptions(notice) });
     if (posted.kind === "posted") return posted.post.accepted ? { accepted: true } : { accepted: false, reason: posted.post.message ?? posted.post.code ?? "not accepted" };
@@ -25,8 +35,8 @@ const agentRootActions = (root: StandaloneAgentRunRoot): RootActions => ({
 });
 
 /** A Team root: the same two things for one of its members, as the root's own commands. */
-const teamRootActions = (root: RootTeamRun): RootActions => ({
-  switchAgentRuntime: (agentRunId, request) => root.switchAgentRuntime(agentRunId, request),
+const teamRootActions = (root: RootTeamRun, launchChanged: LaunchChanged): RootActions => ({
+  switchAgentRuntime: switchReportingTo(root, launchChanged),
   postNotice: async (agentRunId, notice) => {
     const result = await root.executeAgentCommand(agentRunId, { kind: "post_message", message: notice, postOptions: presentAsNoticePostOptions(notice) });
     return result.accepted ? { accepted: true } : { accepted: false, reason: result.message ?? result.code ?? "not accepted" };
@@ -40,10 +50,10 @@ const switching = (actions: RootActions): LiveAgentRoot => ({ switchAgentRuntime
  * the root `LiveAgentRoots` found for an event of a live run. An Org container claims no unit agent (its units are roots of
  * their own), so it is none.
  */
-export const liveAgentRootOf = (resolved: ResolvedRoot): LiveAgentRoot | null => {
+export const liveAgentRootOf = (resolved: ResolvedRoot, launchChanged: LaunchChanged): LiveAgentRoot | null => {
   switch (resolved.kind) {
-    case "agent": return switching(agentRootActions(resolved.root));
-    case "agent_team": return switching(teamRootActions(resolved.root));
+    case "agent": return switching(agentRootActions(resolved.root, launchChanged));
+    case "agent_team": return switching(teamRootActions(resolved.root, launchChanged));
     case "agent_org": return null;
   }
 };
@@ -63,12 +73,13 @@ export const agentInputTargetOf = async (
   resolved: Extract<ResolvedRoot, { kind: "agent" | "agent_team" }>,
   agentRunId: string,
   standaloneMemoryDir: StandaloneMemoryDirs,
+  launchChanged: LaunchChanged,
 ): Promise<AgentInputTarget | null> => {
   const id = agentRunId.trim();
   const memoryDir = resolved.kind === "agent_team" ? resolved.root.memberMemoryDirOf(id)
     : id === resolved.root.agentRunId ? await standaloneMemoryDir(id) : null;
   if (!memoryDir) return null;
-  const actions = resolved.kind === "agent_team" ? teamRootActions(resolved.root) : agentRootActions(resolved.root);
+  const actions = resolved.kind === "agent_team" ? teamRootActions(resolved.root, launchChanged) : agentRootActions(resolved.root, launchChanged);
   return { agentRunId: id, memoryDir,
     postNotice: (notice) => actions.postNotice(id, notice),
     switchAgentRuntime: (request) => actions.switchAgentRuntime(id, request) };

@@ -1,0 +1,31 @@
+API-09A Sun Dec 13 10:09:08 CET 2026 | worktree root 7c9fd105d8 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:09  up  2:57, 8 users, load averages: 33.35 33.39 34.01
+clean COREPACK_HOME=/Users/normy/.cache/node/corepack node autobyteus-web/tests/e2e/turn-failure-desktop-probe.mjs --settings=agent --output-dir=/tmp/api820.xzBNIx/ui09A
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 1
+SW-agent: Fail (locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="chat-thinking-option-primary-high"]')
+)
+turn-failure desktop probe: Fail
+{
+  "result": "Fail",
+  "outage": null,
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "browserErrors": [
+    "console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+    "console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:49455/_nuxt/pages/workspace.vue",
+    "console: [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:49455/_nuxt/pages/workspace.vue"
+  ],
+  "cases": {
+    "SW-agent": {
+      "result": "Fail",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"chat-thinking-option-primary-high\"]')\n",
+      "details": null
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,29 @@
+IMP-02 | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | 7fb8a10014
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+pnpm -C autobyteus-agent-presentation-contracts build && pnpm -C autobyteus-collaboration-stream-contracts build && pnpm -C autobyteus-team-stream-contracts build
+9:06  up  1:55, 8 users, load averages: 13.20 14.01 12.21
+dist.log
+> @autobyteus/agent-presentation-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-820-settings-after-switch/autobyteus-agent-presentation-contracts
+> tsc -p tsconfig.build.json
+> @autobyteus/collaboration-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-820-settings-after-switch/autobyteus-collaboration-stream-contracts
+> tsc -p tsconfig.build.json
+> @autobyteus/team-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-820-settings-after-switch/autobyteus-team-stream-contracts
+> tsc -p tsconfig.build.json
+exit 0
+
+pnpm -C autobyteus-server-ts test:integration:prepare
+9:07  up  1:55, 8 users, load averages: 10.68 13.28 12.04
+build2.log
+Integration test prerequisites are present.
+exit 0
+
+env -i PATH="$PATH" HOME="$d/home" TMPDIR="$TMPDIR" node "$t/evidence/IMP-01-held-row.mjs"
+9:07  up  1:56, 8 users, load averages: 22.26 15.76 13.01
+green.log
+HELD-820 {"outcome":"accepted","original":"codex_app_server","fresh":"autobyteus","settings":"autobyteus","source":"settings","teamNotice":true,"parentNotice":true}
+HELD-820 Org container notified: true
+ Test Files  1 passed (1)
+      Tests  2 passed | 28 skipped (30)
+   Duration  7.10s (transform 178ms, setup 113ms, import 162ms, tests 6.40s, environment 0ms)
+exit 0

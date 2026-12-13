@@ -8,7 +8,7 @@ const CAUSE = { kind: "usage_limit" as const, resetAt: null, chosenBy: "agent_hi
 const INPUT: InPlaceRuntimeSwitchInput = {
   agentRunId: "run-1",
   from: { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt-sol" },
-  launch: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" },
+  launch: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", llmConfig: null },
   cause: CAUSE,
 };
 const metadata = (extra: Partial<AgentRunMetadata> = {}): AgentRunMetadata => ({
@@ -31,6 +31,14 @@ const switchOf = (input: Partial<{ metadata: AgentRunMetadata | null; standing: 
 };
 
 describe("StandaloneInPlaceRuntimeSwitch", () => {
+  it("checks a person's requested settings before committing", async () => {
+    const s = switchOf({ valid: false });
+    const launch = { ...INPUT.launch, llmConfig: { effort: "invalid" } };
+    expect(await s.automatic.check({ ...INPUT, launch, cause: null })).toMatchObject({ kind: "refused" });
+    expect(s.validate).toHaveBeenCalledWith(expect.objectContaining({ selection: { llmModelIdentifier: "opus", llmConfig: launch.llmConfig } }));
+    expect(s.commitRunRuntimeSwitch).not.toHaveBeenCalled();
+  });
+
   it("commits the validated fresh selection with its continuation and cause through the commit primitive", async () => {
     const s = switchOf();
     await expect(s.automatic.check(INPUT)).resolves.toBeNull();

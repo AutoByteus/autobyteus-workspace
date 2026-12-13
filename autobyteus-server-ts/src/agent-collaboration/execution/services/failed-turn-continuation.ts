@@ -23,7 +23,7 @@ export type AgentInputTarget = Readonly<{
 }>;
 
 /** The model a user picked for "Switch and continue": the runtime and the model. */
-export type ContinueSwitchTo = Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
+export type ContinueSwitchTo = Readonly<{ runtimeKind: string; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null }>;
 
 /**
  * How one Continue ended (autobyteus-83 CONTINUE_TURN_RESULT's `outcome`, `reason`):
@@ -96,7 +96,7 @@ export class FailedTurnContinuation {
     if (!failure) return { outcome: "not_continuable" };
     const switched = await target.switchAgentRuntime({
       from: { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier },
-      launch: { runtimeKind: input.switchTo.runtimeKind as RuntimeKind, llmModelIdentifier: input.switchTo.llmModelIdentifier, llmConfig: null },
+      launch: { runtimeKind: input.switchTo.runtimeKind as RuntimeKind, llmModelIdentifier: input.switchTo.llmModelIdentifier, llmConfig: input.switchTo.llmConfig },
       cause: null,
       notice,
       postOptions,

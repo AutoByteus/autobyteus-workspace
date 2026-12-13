@@ -1,0 +1,12 @@
+IMP-04-final | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | 9aad078bc4
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+git diff --exit-code 7fb8a10014 -- autobyteus-{agent-presentation,collaboration-stream,team-stream}-contracts/{src,dist} && echo "Sources and tracked outputs match the IMP-02 builds." && git diff --check 631ac539d6 HEAD -- autobyteus-web autobyteus-server-ts docs && pnpm -C autobyteus-web icons:check && pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web guard:localization-boundary && pnpm -C autobyteus-web audit:localization-literals
+9:46  up  2:35, 8 users, load averages: 36.66 34.53 25.91
+static.log
+Sources and tracked outputs match the IMP-02 builds.
+[icons] the bundle is current.
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0

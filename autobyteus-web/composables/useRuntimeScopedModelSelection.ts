@@ -2,6 +2,7 @@ import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { computed, ref, watch, type Ref } from 'vue'
 import {
   DEFAULT_AGENT_RUNTIME_KIND,
+  type AgentRunConfig,
   type AgentRuntimeKind,
 } from '~/types/agent/AgentRunConfig'
 import {
@@ -70,6 +71,7 @@ export const loadRuntimeProviderGroupsForSelection = async (
 
 export const useRuntimeScopedModelSelection = (params: {
   runtimeKind: Ref<string | null | undefined>
+  allowed?: Readonly<Ref<readonly Pick<AgentRunConfig, 'runtimeKind' | 'llmModelIdentifier'>[] | null | undefined>>
   inheritedRuntimeKind?: Ref<string | null | undefined>
   allowBlankRuntime?: boolean
   useDefaultRuntimeFallback?: boolean
@@ -174,7 +176,8 @@ export const useRuntimeScopedModelSelection = (params: {
     }
 
     return Array.from(optionByKind.values()).filter(
-      (option) => option.enabled || selectedRuntimeKind === option.value,
+      (option) => (option.enabled || selectedRuntimeKind === option.value)
+        && (!params.allowed?.value || params.allowed.value.some(choice => choice.runtimeKind === option.value)),
     )
   })
 
@@ -188,11 +191,15 @@ export const useRuntimeScopedModelSelection = (params: {
     return runtimeAvailabilityStore.runtimeReason(kind) || 'Runtime is not available in current capabilities.'
   })
 
-  const availableProviderGroups = computed<ProviderWithModels[]>(() =>
-    selectedCatalog.value
-      ? cloneProviderRows(llmStore.providersWithModelsForSelection(selectedCatalog.value.runtimeKind))
-      : [],
-  )
+  const availableProviderGroups = computed<ProviderWithModels[]>(() => {
+    const kind = selectedCatalog.value?.runtimeKind
+    if (!kind) return []
+    const groups = cloneProviderRows(llmStore.providersWithModelsForSelection(kind))
+    if (!params.allowed?.value) return groups
+    const ids = new Set(params.allowed.value.filter(choice => choice.runtimeKind === kind).map(choice => choice.llmModelIdentifier))
+    return groups.map(group => ({ ...group, models: group.models.filter(model => ids.has(model.modelIdentifier)) }))
+      .filter(group => group.models.length)
+  })
 
   const providerSourceStatuses = computed<RuntimeProviderSourceStatus[]>(() =>
     selectedCatalog.value

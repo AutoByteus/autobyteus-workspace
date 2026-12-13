@@ -2,7 +2,23 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes';
 
+vi.mock('~/stores/runtimeAvailabilityStore', () => ({ useRuntimeAvailabilityStore: () => ({
+  availabilities: [], fetchRuntimeAvailabilities: async () => {}, fetchRuntimeAvailability: async () => {},
+  isRuntimeEnabled: () => true, isRuntimePending: () => false,
+}) }));
+vi.mock('~/stores/llmProviderConfig', () => ({ useLLMProviderConfigStore: () => ({
+  fetchProvidersWithModels: async () => {}, ensureMissingDynamicProviders: async () => {},
+  catalogSnapshot: (runtimeKind: string) => ({ runtimeKind, state: 'ready' }),
+  providersWithModelsForSelection: () => [],
+}) }));
 const runtimes = vi.hoisted(() => vi.fn());
+vi.mock('~/composables/chat/useChatModelCatalog', async original => ({
+  ...await original<typeof import('~/composables/chat/useChatModelCatalog')>(),
+  useChatModelCatalog: () => ({ ensureCatalog: vi.fn(), schemaFor: (_: string, id: string) => id !== 'sonnet' ? null : {
+    reasoning_effort: { type: 'string', enum: ['low', 'high'], default: 'low' },
+    service_tier: { type: 'string', enum: ['fast'], title: 'Fast mode' },
+  }, modelLabel: (_: string, id: string) => id }),
+}));
 const suggestion = vi.hoisted(() => vi.fn());
 vi.mock('~/services/runContinuation/nodeRuntimeReading', () => ({ readNodeRuntimes: runtimes }));
 vi.mock('~/services/runContinuation/fallbackSuggestionReading', () => ({ readFallbackSuggestion: suggestion }));
@@ -47,8 +63,25 @@ describe('TurnFailureSwitchPicker (autobyteus-83 REQ-009, REQ-010, UI spec UXJ-0
     // Claude Agent SDK models are named by their identifier (the product's label policy).
     expect(wrapper.get('[data-test="chat-model-trigger"]').text()).toContain('sonnet');
     expect(wrapper.get('[data-testid="turn-failure-suggested-chip"]').text()).toBe('Suggested');
-    expect(wrapper.get('[data-testid="turn-failure-picker-explain"]').text()).toBe('Switches this run to the model you pick, then continues the failed turn.');
+    expect(wrapper.find('[data-test="run-setting-thinking"]').exists()).toBe(true);
+    expect(wrapper.find('[data-test="run-setting-workspace"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="run-setting-approval"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="turn-failure-picker-submit"]').attributes('disabled')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('applies the selected model settings', async () => {
+    const wrapper = mountPicker();
+    await flushPromises();
+    await wrapper.get('[data-test="chat-thinking-trigger"]').trigger('click');
+    await flushPromises();
+    await wrapper.get('[data-test$="-high"]').trigger('click');
+    await wrapper.get('[data-test="chat-model-option-service_tier"]').trigger('click');
+    await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
+    expect(wrapper.emitted('submit')).toEqual([[{
+      runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet',
+      llmConfig: { reasoning_effort: 'high', service_tier: 'fast' },
+    }]]);
     wrapper.unmount();
   });
 
@@ -56,7 +89,7 @@ describe('TurnFailureSwitchPicker (autobyteus-83 REQ-009, REQ-010, UI spec UXJ-0
     const wrapper = mountPicker();
     await flushPromises();
     await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
-    expect(wrapper.emitted('submit')).toEqual([[{ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' }]]);
+    expect(wrapper.emitted('submit')).toEqual([[{ llmConfig: null, runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' }]]);
     await wrapper.get('[data-testid="turn-failure-picker-cancel"]').trigger('click');
     expect(wrapper.emitted('cancel')).toHaveLength(1);
     wrapper.unmount();
@@ -72,6 +105,31 @@ describe('TurnFailureSwitchPicker (autobyteus-83 REQ-009, REQ-010, UI spec UXJ-0
     wrapper.unmount();
   });
 
+  it('uses the phone rows on the mobile route and submits settings for an allowed model only', async () => {
+    const path = location.pathname;
+    history.replaceState(null, '', '/mobile');
+    const wrapper = mountPicker();
+    try {
+      await flushPromises();
+      expect(wrapper.find('[data-testid="mobile-run-runtime-model"]').exists()).toBe(true);
+      expect(wrapper.find('[data-test="run-settings-card"]').exists()).toBe(false);
+      expect(wrapper.text()).toContain('Suggested');
+      const rows = wrapper.getComponent({ name: 'MobileRuntimeModelRows' });
+      rows.vm.$emit('update:llmConfig', { reasoning_effort: 'high' });
+      await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
+      expect(wrapper.emitted('submit')).toEqual([[{
+        runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: { reasoning_effort: 'high' },
+      }]]);
+      rows.vm.$emit('update:runtimeKind', FAILED.runtimeKind);
+      rows.vm.$emit('update:llmModelIdentifier', FAILED.llmModelIdentifier);
+      await flushPromises();
+      expect(wrapper.get('[data-testid="turn-failure-picker-submit"]').attributes('disabled')).toBeDefined();
+    } finally {
+      wrapper.unmount();
+      history.replaceState(null, '', path);
+    }
+  });
+
   it('a suggestion that is not among the models that can run now is not preselected (never the failed or a blocked model)', async () => {
     suggestion.mockResolvedValue(FAILED);
     const wrapper = mountPicker();
@@ -84,6 +142,7 @@ describe('TurnFailureSwitchPicker (autobyteus-83 REQ-009, REQ-010, UI spec UXJ-0
   it('a pick from the menu is what Switch and continue sends; the pill shows only on the suggested model', async () => {
     const wrapper = mountPicker();
     await flushPromises();
+    await wrapper.get('[data-test="chat-model-option-service_tier"]').trigger('click');
     await wrapper.get('[data-test="chat-model-trigger"]').trigger('click');
     await flushPromises();
     await wrapper.get('[data-test="chat-runtime-codex_app_server"]').trigger('click');
@@ -94,18 +153,19 @@ describe('TurnFailureSwitchPicker (autobyteus-83 REQ-009, REQ-010, UI spec UXJ-0
     await flushPromises();
     expect(wrapper.find('[data-testid="turn-failure-suggested-chip"]').exists()).toBe(false);
     await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
-    expect(wrapper.emitted('submit')).toEqual([[{ runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.4' }]]);
+    expect(wrapper.emitted('submit')).toEqual([[{ llmConfig: null, runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.4' }]]);
     wrapper.unmount();
   });
 
-  it('nothing can run now: the empty text in place of the Model row, and Switch and continue is disabled', async () => {
+  it('nothing can run now: the empty text in place of the Model row, only Cancel remains', async () => {
     runtimes.mockResolvedValue({ checkedAt: 'x', agentRuntimes: [{ ...REPORT.agentRuntimes[0]!, models: [{ id: 'gpt-5.5', name: 'GPT 5.5' }] }] });
     suggestion.mockResolvedValue(null);
     const wrapper = mountPicker();
     await flushPromises();
     expect(wrapper.get('[data-testid="turn-failure-picker-empty"]').text()).toBe('No other model can run now; continue after the reset.');
     expect(wrapper.find('[data-testid="turn-failure-model-row"]').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="turn-failure-picker-submit"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('[data-testid="turn-failure-picker-submit"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="turn-failure-picker-cancel"]').exists()).toBe(true);
     wrapper.unmount();
   });
 

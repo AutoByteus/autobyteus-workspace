@@ -4,7 +4,7 @@
     <p v-if="node.routing?.reason" class="py-1 text-xs text-gray-500" data-test="run-member-routing-reason">
       {{ node.routing.reason }}
       <button
-        v-if="node.routing.decision"
+        v-if="hasRoutingDecision(node)"
         type="button"
         class="ml-1 whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:underline"
         data-test="run-member-view-decision"
@@ -45,7 +45,7 @@ import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
 import type { RunMemberSettingChange, RunSettingFlags } from '~/types/runSettings/RunSettings'
-import type { RunMemberNode } from '~/utils/runSettings/runMemberTree'
+import { hasRoutingDecision, type RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import RunSettingsCard from './RunSettingsCard.vue'
 import { useRunMemberFacts } from './useRunMemberFacts'
 

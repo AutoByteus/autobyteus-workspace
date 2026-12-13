@@ -88,14 +88,14 @@ describe("FailedTurnContinuation", () => {
   });
 
   describe("Switch and continue", () => {
-    const switchTo = { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5" };
+    const switchTo = { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5", llmConfig: { effort: "high" } };
 
     it("switches in place with the failure's launch as `from`, a person's switch (no cause) and the notice; accepted continues the failure", async () => {
       const target = targetOf();
       expect(await click(target, { switchTo })).toEqual({ outcome: "accepted" });
       expect(target.switchAgentRuntime).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
         from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" },
-        launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5", llmConfig: null },
+        launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5", llmConfig: { effort: "high" } },
         cause: null,
         notice: expect.objectContaining({ content: CONTINUE_TEXT }),
         postOptions: {},

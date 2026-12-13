@@ -322,10 +322,10 @@ describe('AgentStreamingService', () => {
         it('sends CONTINUE_TURN with the failed turn and, when a model was picked, the model to switch to first', () => {
             const { opened, wsClient } = openService('connected');
             opened.continueTurn('turn-9', null);
-            opened.continueTurn('turn-9', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5' });
+            opened.continueTurn('turn-9', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5', llmConfig: { effort: 'high' } });
             expect(wsClient.send.mock.calls.map(([frame]: [string]) => JSON.parse(frame))).toEqual([
                 { type: 'CONTINUE_TURN', payload: { turn_id: 'turn-9', switch_to: null } },
-                { type: 'CONTINUE_TURN', payload: { turn_id: 'turn-9', switch_to: { runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'sonnet-5' } } },
+                { type: 'CONTINUE_TURN', payload: { turn_id: 'turn-9', switch_to: { runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'sonnet-5', llm_config: { effort: 'high' } } } },
             ]);
         });
 

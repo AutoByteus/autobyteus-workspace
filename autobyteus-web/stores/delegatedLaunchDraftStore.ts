@@ -9,6 +9,7 @@ import {
   type DelegatedRoot,
   type DelegatedTargetKey,
 } from '~/services/runConfigEditing/delegatedLaunchSelectionClient'
+import type { RunMemberDelegatedFacts } from '~/utils/runSettings/runMemberTree'
 import type { DelegatedSaveTarget } from '~/utils/runSettings/delegatedLaunchRows'
 import { cloneExistingAgentRunSelection, existingAgentRunSelectionsEqual, selectionAllowed } from '~/services/runConfigEditing/existingAgentModelConfigDraft'
 import { mergeReloadedOptions } from '~/services/runConfigEditing/existingRunModelOptionsState'
@@ -38,6 +39,7 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
     bindingRevision: -1,
     saveRequestId: 0,
     /** This edit's choices and the model each target had when it was first edited. */
+    switchedUnderEdit: {} as Record<DelegatedTargetKey, ExistingAgentRunSelection>,
     edits: {} as Record<DelegatedTargetKey, ExistingAgentRunSelection>,
     originals: {} as Record<DelegatedTargetKey, ExistingAgentRunSelection>,
     optionsByKey: {} as Record<DelegatedTargetKey, ExistingRunModelOptionsState>,
@@ -62,7 +64,7 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
      * agent runtime is a fresh selection of it, which the server validates when it is saved.
      */
     changesAllowed(state): boolean {
-      return this.changes.every(({ key, selection }) => selectionAllowed(state.originals[key]!, selection, state.optionsByKey[key]))
+      return !Object.keys(state.switchedUnderEdit).length && this.changes.every(({ key, selection }) => selectionAllowed(state.originals[key]!, selection, state.optionsByKey[key]))
     },
   },
   actions: {
@@ -119,11 +121,32 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
     edit(key: DelegatedTargetKey, original: ExistingAgentRunSelection, selection: ExistingAgentRunSelection): void {
       if (this.saving) return
       if (!this.originals[key]) this.originals = { ...this.originals, [key]: cloneExistingAgentRunSelection(original) }
-      this.edits = { ...this.edits, [key]: cloneExistingAgentRunSelection(selection) }
+      if (existingAgentRunSelectionsEqual(this.originals[key]!, selection)) {
+        delete this.edits[key]
+        delete this.originals[key]
+        delete this.switchedUnderEdit[key]
+      } else this.edits = { ...this.edits, [key]: cloneExistingAgentRunSelection(selection) }
       this.feedback = null
       this.fieldErrors = []
     },
+    /** Compare the held tree's newly published launches, not the rows from before its read. */
+    followRowChanges(rows: readonly RunMemberDelegatedFacts[]): void {
+      for (const { target, original } of rows) {
+        const before = this.originals[target]
+        if (!before) continue
+        if (existingAgentRunSelectionsEqual(before, original)) delete this.switchedUnderEdit[target]
+        else this.switchedUnderEdit[target] = cloneExistingAgentRunSelection(original)
+      }
+    },
+    refreshSwitched(): void {
+      for (const key of Object.keys(this.switchedUnderEdit) as DelegatedTargetKey[]) {
+        delete this.edits[key]
+        delete this.originals[key]
+      }
+      this.switchedUnderEdit = {}
+    },
     discard(): void {
+      this.switchedUnderEdit = {}
       this.edits = {}
       this.originals = {}
       this.feedback = null
@@ -137,7 +160,7 @@ export const useDelegatedLaunchDraftStore = defineStore('delegatedLaunchDraft', 
     async save(rows: Readonly<{ running(key: DelegatedTargetKey): boolean; nameOf(key: DelegatedTargetKey): string }>,
       reconcile: () => Promise<boolean>): Promise<boolean> {
       const root = this.root
-      if (!root || this.saving || !this.dirty) return false
+      if (!root || this.saving || !this.dirty || Object.keys(this.switchedUnderEdit).length) return false
       const request = ++this.saveRequestId, binding = useWindowNodeContextStore().bindingRevision
       const current = () => request === this.saveRequestId && binding === useWindowNodeContextStore().bindingRevision && sameRoot(this.root, root)
       this.saving = true
