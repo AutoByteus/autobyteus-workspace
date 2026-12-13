@@ -286,7 +286,7 @@ describe("Work Journal on each live runtime", () => {
   }, STEP_TIMEOUT_MS * 2);
 
   it.runIf(gate("RUN_AGY_E2E", "agy"))("Antigravity: journal current after the turn", async () => {
-    // The shared live AGY model (`../helpers/agy-live-model.ts`, AGY_E2E_MODEL); not offered: the case fails.
+    // The shared live AGY model (`../../helpers/agy-live-model.ts`, AGY_E2E_MODEL); not offered: the case fails.
     const model = pickOfferedAgyModel(await models("antigravity_cli"));
     await runTask({ label: "antigravity", runtimeKind: "antigravity_cli", model });
   }, STEP_TIMEOUT_MS * 2);

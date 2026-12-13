@@ -2,7 +2,7 @@
  * Live AutoByteus (native runtime) output-limit E2E, run through the real studio server (HTTP GraphQL + agent
  * WebSocket) with real providers. It enters through the same commands the desktop app sends: create an agent run
  * (optionally with a configured `max_tokens` in its model config) and send a message. The shared harness
- * (`../helpers/native-runtime-live-harness.ts`) records every outgoing provider POST body exactly as production built it.
+ * (`../../helpers/native-runtime-live-harness.ts`) records every outgoing provider POST body exactly as production built it.
  *
  * Cases (each needs its provider key; a case whose key is missing is skipped, and a skip is not a pass):
  *   OLM-E2E-001  Anthropic, unconfigured: every streamed request carries the model's maximum output tokens

@@ -13,14 +13,14 @@ import {
 
 // Tool approval and Team copies in the delegated-copy lifecycle, live (autobyteus-702; the original task-delegation-resource-
 // lifecycle AC-006, AC-009, AC-010 under the Collaboration Model CM-5, CM-7). A standalone Claude delegator delegates to a
-// catalog worker (`../helpers/delegated-copy-live-gate.ts`).
+// catalog worker (`../../helpers/delegated-copy-live-gate.ts`).
 // - UC-002 (per runtime): the delegator runs with manual tool approval, so its copy does too (its launch base, ASM-001); the
 //   copy's send_message_to waits for approval past the grace period and the copy is not shut down; after approval the message
 //   reaches the delegator.
 // - UC-003 (Claude): a catalog Team copy (coordinator and a member, each with its own default launch) idles out as a whole one
 //   grace period after it is quiet; the delegator's message to its coordinator's run ID wakes it; its coordinator delegated a
 //   grandchild, and after the Team copy idled out again, the grandchild's message to the coordinator wakes it (CM-5: one Task).
-// Gates as in `../helpers/mixed-delegation-live.ts`: RUN_CLAUDE_E2E=1 (UC-002 claude, UC-003), RUN_CODEX_E2E=1 with CODEX_HOME a
+// Gates as in `../../helpers/mixed-delegation-live.ts`: RUN_CLAUDE_E2E=1 (UC-002 claude, UC-003), RUN_CODEX_E2E=1 with CODEX_HOME a
 // throwaway folder linking the login's auth.json (UC-002 codex), RUN_DEEPSEEK_E2E=1 (UC-002 autobyteus); always the Claude CLI and the
 // test vault (the delegator, api-key mode, throwaway CLAUDE_CONFIG_DIR). About 3 minutes per UC-002 runtime and 6 for UC-003.
 // Optional MIXED_DELEGATION_E2E_EVIDENCE_DIR (a JSON receipt per case). Run (one heavy run at a time,

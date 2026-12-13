@@ -139,7 +139,7 @@ describe.runIf(ENABLED)("LIVE switch back to Antigravity on a Team member", () =
       runtimeRoot,
       environment: { HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME },
     });
-    // The shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); not offered: fails.
+    // The shared live AGY model (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); not offered: fails.
     agyModel = pickOfferedAgyModel(await modelsOf(AGY));
     codexModel = await pickModel(CODEX, OTHER_IS_CODEX ? [process.env.CODEX_E2E_MODEL?.trim() || "gpt-5.6-luna", "mini"] : ["haiku"]);
   }, 300_000);

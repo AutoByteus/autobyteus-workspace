@@ -104,7 +104,7 @@ describe.runIf(ENABLED)("LIVE Antigravity native tool results recovered from the
     const models = (await gql<{ providerModelCatalogSnapshots: Array<{ llmModels: Array<{ modelIdentifier: string }> }> }>(
       "query($r: String) { providerModelCatalogSnapshots(runtimeKind: $r) { llmModels { modelIdentifier } } }", { r: AGY }))
       .providerModelCatalogSnapshots.flatMap((s) => s.llmModels.map((m) => m.modelIdentifier));
-    // The shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); not offered: fails.
+    // The shared live AGY model (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); not offered: fails.
     const model = pickOfferedAgyModel(models);
     const definition = (await gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", { input: {
       name: `atrc-live ${randomUUID().slice(0, 6)}`, role: "assistant", description: "live native tool result content", category: "runtime-e2e", toolNames: [],

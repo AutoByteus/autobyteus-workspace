@@ -119,7 +119,7 @@ describe.runIf(SCRIPTED)("the capsule allowlist against the CLI's registry (scri
 
 describe.runIf(LIVE)("the capsule the server writes starts the real agy with its tools (live)", () => {
   it("CR-04: no warning; the agent reads, writes, edits and runs a command", async () => {
-    const s = await session({ HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME }, "live", (ids) => pickOfferedAgyModel(ids)); // the shared live AGY model (`../helpers/agy-live-model.ts`, AGY_E2E_MODEL)
+    const s = await session({ HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME }, "live", (ids) => pickOfferedAgyModel(ids)); // the shared live AGY model (`../../helpers/agy-live-model.ts`, AGY_E2E_MODEL)
     try {
       await fs.writeFile(path.join(s.workspace, "a.txt"), "alpha\nbeta\n");
       const runId = await s.run();

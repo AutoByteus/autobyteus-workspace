@@ -16,7 +16,7 @@ import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel
 
 import { historyViewOfFrames, type HistoryFrame } from "../../../helpers/history-entries.js";
 // Real AGY background-task liveness through the real server (opt-in; about 10+ minutes; uses the local `agy` login).
-// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// Model: the shared live AGY model (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
 // fails before any run when the installed agy does not offer it, and each run must launch on it.
 // Run: RUN_AGY_BACKGROUND_E2E=1 [AGY_E2E_MODEL=<id>] [AGY_BACKGROUND_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/antigravity-runtime/agy-background-task-live.e2e.test.ts
 const live = process.env["RUN_AGY_BACKGROUND_E2E"] === "1" &&

@@ -3,7 +3,7 @@
  *
  * Purpose: what an application sees of its agents' computers, end to end through the routes its page and backend use,
  * with real computers created by real tool calls of the application's own agent and team runs, in the test engine
- * (autobyteus-770: a Computer Engine virtual machine, `../computers/helpers/test-engine.ts`, which the node reaches
+ * (autobyteus-770: a Computer Engine virtual machine, `../../computers/helpers/test-engine.ts`, which the node reaches
  * through a stand-in provider installed from a test-signed catalog; the node's PATH `docker` only records calls):
  * - CFA-01 (AC-001, AC-003, AC-004): the app's agent and its team member each create a computer; the page lists each
  *   (`starting` while it starts, then `ready`) with its run and binding; the backend's `computerReady` handler gets one
@@ -40,7 +40,7 @@
  * model, no account, no key; nothing value-bearing is printed or stored.
  *
  * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS with the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
- * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `../computers/helpers/test-engine-host.mjs` prints them; the pinned desktop image
+ * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `../../computers/helpers/test-engine-host.mjs` prints them; the pinned desktop image
  * is pulled into it at the first computer). Prerequisite: `pnpm -C autobyteus-server-ts build`.
  * Run (repository root; about 20 minutes):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_COMPUTER_LIVE_E2E=1 \

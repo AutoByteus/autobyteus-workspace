@@ -19,7 +19,7 @@ import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel
 // Real AGY: AutoByteus-initiated stops also stop AGY's background process groups, and Agent Org / Agent Team
 // roots recover from a member whose AGY runtime died (crash via kill -9, or user Stop). A standalone run and a
 // Team member interrupted mid-turn answer the next message at once (LIVE-STANDALONE-INT, LIVE-TEAM-INT).
-// Opt-in (about 4 minutes; uses the local `agy` login). Model: the shared live AGY model (`../helpers/agy-live-model.ts`:
+// Opt-in (about 4 minutes; uses the local `agy` login). Model: the shared live AGY model (`../../helpers/agy-live-model.ts`:
 // AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite fails before any run when the installed agy does not offer it,
 // and the standalone run and the Team members must launch on it.
 //   RUN_AGY_RECOVERY_E2E=1 [AGY_RECOVERY_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts

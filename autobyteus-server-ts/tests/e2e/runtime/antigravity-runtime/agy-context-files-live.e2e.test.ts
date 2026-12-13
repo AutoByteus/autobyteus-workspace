@@ -20,7 +20,7 @@ import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel
 // backend), the agent opens them with its native view_file and answers from their actual content. Solid-colour
 // PNGs make the colour unknowable without seeing the image. Standalone run and Team member.
 // Opt-in (about 1 minute; uses the local `agy` login; leave ANTIGRAVITY_CLI_COMMAND unset):
-// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// Model: the shared live AGY model (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
 // fails before any run when the installed agy does not offer it, and each run and member must launch on it.
 //   RUN_AGY_CONTEXT_FILES_E2E=1 [AGY_E2E_MODEL=<id>] [AGY_CONTEXT_FILES_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts
 const live = process.env["RUN_AGY_CONTEXT_FILES_E2E"] === "1" && !process.env["ANTIGRAVITY_CLI_COMMAND"] &&

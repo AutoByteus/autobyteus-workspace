@@ -16,7 +16,7 @@ import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel
 // Real AGY daemons shown as Background Tasks through the real server (AC-013; opt-in; about 5 minutes;
 // uses the local `agy` login). AGY reports a daemon's exit only in its conversation message files,
 // which the server polls, so these cases guard that undocumented format on AGY upgrades.
-// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// Model: the shared live AGY model (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
 // fails before any run when the installed agy does not offer it, and each run must launch on it.
 // Run: RUN_AGY_BACKGROUND_E2E=1 [AGY_BACKGROUND_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/antigravity-runtime/agy-background-task-updates-live.e2e.test.ts
 const live = process.env["RUN_AGY_BACKGROUND_E2E"] === "1" &&

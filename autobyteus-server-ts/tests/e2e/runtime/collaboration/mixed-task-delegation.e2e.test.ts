@@ -11,14 +11,14 @@ import {
 
 // The delegated-copy lifecycle per runtime, live (autobyteus-702; Collaboration Model CM-5, CM-7, CM-13; the original
 // task-delegation-resource-lifecycle AC-001, 004, 007, 012 and AC-013/014 as CM-7 replaced them). A standalone Claude delegator
-// delegates to a catalog worker whose default launch is the runtime under test (`../helpers/delegated-copy-live-gate.ts`); the
+// delegates to a catalog worker whose default launch is the runtime under test (`../../helpers/delegated-copy-live-gate.ts`); the
 // copy is read on its own stream and `/ws/run-status`, its replies on the delegator's own stream.
 // - UC-001 (per runtime): the copy replies; once quiet it is shut down one grace period (60 s) later; an unrelated standalone
 //   run's message by its run ID is refused "not running" (TARGET_AGENT_RUN_NOT_ACTIVE) and wakes nothing; the delegator's
 //   message by run ID wakes it and it replies with the recall code of its first message.
 // - UC-004 (per runtime): stopping the delegator changes nothing of the copy (CM-7); the copy idles out on its own; a message
 //   restores the delegator, whose message by run ID wakes the copy with its conversation.
-// Gates (each runtime on its own, `../helpers/mixed-delegation-live.ts`): RUN_CLAUDE_E2E=1, RUN_CODEX_E2E=1 (with CODEX_HOME a
+// Gates (each runtime on its own, `../../helpers/mixed-delegation-live.ts`): RUN_CLAUDE_E2E=1, RUN_CODEX_E2E=1 (with CODEX_HOME a
 // throwaway folder linking the login's auth.json), RUN_DEEPSEEK_E2E=1; always the Claude CLI and the test vault (the delegator,
 // api-key mode, throwaway CLAUDE_CONFIG_DIR). About 3 minutes and a few short turns per case and runtime.
 // Optional MIXED_DELEGATION_E2E_EVIDENCE_DIR (a JSON receipt per case). Run (one heavy run at a time,

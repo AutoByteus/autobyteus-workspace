@@ -19,7 +19,7 @@ import { startDelegatedCopy, type DelegatedCopy } from "../../helpers/delegated-
 // BEH-003, AC-002, AC-004; autobyteus-701 UC-001). A standalone Claude delegator delegates once to a catalog worker whose
 // default launch is AGY (a delegation to a member of one's own Team is refused since autobyteus-461), and the copy is read as
 // its own run: found in the delegator's run tree, its frames on its own stream, its statuses on `/ws/run-status`
-// (`../helpers/delegated-copy-live-gate.ts`). The grace period is set to 60 s. The daemon (`sleep 180; echo … >
+// (`../../helpers/delegated-copy-live-gate.ts`). The grace period is set to 60 s. The daemon (`sleep 180; echo … >
 // daemon-exit.txt`) outlives two grace periods. While it runs the copy is not idle-shut-down: it never goes `offline`,
 // keeps its AGY process, and a later message is answered by that same process. When the daemon exits on its own, AGY's exit
 // message finishes the background task and, with no following turn, the copy is shut down one grace period later. (A daemon
@@ -30,7 +30,7 @@ import { startDelegatedCopy, type DelegatedCopy } from "../../helpers/delegated-
 // CLAUDE_CONFIG_DIR (nothing of the user's ~/.claude is read or written). AGY runs on the host login with the real HOME: the
 // installed `agy` keeps no `antigravity-oauth-token` file to copy into a throwaway home, so each run adds its conversations to
 // the user's `agy` history.
-// The AGY model is the shared live one (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium): the
+// The AGY model is the shared live one (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium): the
 // suite fails before any run when the installed agy does not offer it. Optional CLAUDE_E2E_TOOL_MODEL (default haiku) and
 // DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR (keeps a JSON receipt).
 // Run (one heavy run at a time, TESTING.md; started at a 1-minute load of 40 or less: autobyteus-701 DEC-005's bound for

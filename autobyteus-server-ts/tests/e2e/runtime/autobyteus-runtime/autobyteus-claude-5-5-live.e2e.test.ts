@@ -1,7 +1,7 @@
 /**
  * Live AutoByteus (native runtime) E2E for Claude Sonnet 5.5 (`claude-sonnet-5-5`) and Claude Haiku 5.5
  * (`claude-haiku-5-5`), run through the real studio server (HTTP GraphQL + agent WebSocket) with the real Anthropic
- * API, on the shared harness `../helpers/native-runtime-live-harness.ts`. Runs are created with the llmConfig the
+ * API, on the shared harness `../../helpers/native-runtime-live-harness.ts`. Runs are created with the llmConfig the
  * desktop app writes: the model's schema defaults written explicitly, with the Thinking toggle Off or On.
  *
  * Cases:

@@ -76,7 +76,7 @@ const RUNTIMES: Record<RuntimeName, { kind: string; enabled: boolean; pins: stri
   grok: { kind: "grok_build", enabled: process.env.RUN_GROK_E2E === "1" && commandReady(process.env.GROK_BUILD_COMMAND?.trim() || "grok"),
     pins: ["grok-4.7"], override: process.env.GROK_E2E_MODEL?.trim() || undefined, llmConfig: { reasoning_effort: "low" }, autoExecute: true, toolNames: [] },
   agy: { kind: "antigravity_cli", enabled: process.env.RUN_AGY_E2E === "1" && !process.env.ANTIGRAVITY_CLI_COMMAND && commandReady("agy"),
-    // The shared live AGY model (`../helpers/agy-live-model.ts`, AGY_E2E_MODEL): picked in beforeAll, never another offered one.
+    // The shared live AGY model (`../../helpers/agy-live-model.ts`, AGY_E2E_MODEL): picked in beforeAll, never another offered one.
     pins: [], llmConfig: null, autoExecute: true, toolNames: [] },
   autobyteus: { kind: "autobyteus", enabled: process.env.RUN_AUTOBYTEUS_SEMANTIC_MEMORY_E2E === "1", pins: [],
     override: process.env.AUTOBYTEUS_E2E_MODEL?.trim() || undefined, llmConfig: { temperature: 0 }, autoExecute: true,

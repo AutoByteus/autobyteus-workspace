@@ -225,7 +225,7 @@ describeAgyRuntime(
       createdWorkspaceRoots.clear();
     });
 
-    // The shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium), offered by
+    // The shared live AGY model (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium), offered by
     // the installed agy (checked before any run).
     const liveAgyModel = (): Promise<string> => requireOfferedAgyModel(execGraphql);
 

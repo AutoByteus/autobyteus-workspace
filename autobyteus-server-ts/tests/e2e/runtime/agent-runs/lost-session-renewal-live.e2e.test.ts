@@ -37,7 +37,7 @@ import { agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../../h
 //         run's saved conversation ID with a never-used one in the test-owned data root (run_metadata.json), which agy answers
 //         exactly as a lost one (718 DEC-003; no public API loses a CLI conversation).
 // Paid inference, one short turn per step, the cheapest models (Claude haiku, Codex gpt-5.6-luna or CODEX_E2E_MODEL, AGY the
-// shared live AGY model of ../helpers/agy-live-model.ts: AGY_E2E_MODEL, default gemini-4-hydrogen-medium).
+// shared live AGY model of ../../helpers/agy-live-model.ts: AGY_E2E_MODEL, default gemini-4-hydrogen-medium).
 // Gates (run each runtime alone):
 //   Claude: RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault (the `claude` CLI on PATH)
 //   Codex:  RUN_CODEX_E2E=1 (the host's ~/.codex/auth.json; the `codex` CLI on PATH)

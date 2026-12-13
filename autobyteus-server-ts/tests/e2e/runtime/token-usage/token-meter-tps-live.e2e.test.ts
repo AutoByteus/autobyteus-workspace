@@ -23,7 +23,7 @@
  * - claude_agent_sdk: the host `claude` login. TPS_LIVE_CLAUDE_MODEL (default haiku, then sonnet).
  * - codex_app_server: CODEX_HOME=<throwaway home> with a symlinked auth.json.
  *   TPS_LIVE_CODEX_MODEL (default gpt-5.4-mini).
- * - antigravity_cli: the host `agy` login. Both AGY cases use the shared live AGY model (`../helpers/agy-live-model.ts`:
+ * - antigravity_cli: the host `agy` login. Both AGY cases use the shared live AGY model (`../../helpers/agy-live-model.ts`:
  *   AGY_E2E_MODEL, default gemini-4-hydrogen-medium, a model that thinks at medium effort); a case fails when the installed
  *   agy does not offer it.
  * - grok_build: the host `grok` login. TPS_LIVE_GROK_MODEL (default grok-4.7, low reasoning effort).

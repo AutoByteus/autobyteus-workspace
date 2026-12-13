@@ -18,7 +18,7 @@ import { startDelegatedCopy, type DelegatedCopy } from "../../helpers/delegated-
 // period, ends its turn, and is not shut down while the task runs. The CLI starts a turn with the completion, the copy reports
 // to its delegator, and once it is quiet again it is shut down one grace period later. A standalone Claude delegator
 // delegates once to a catalog worker whose default launch is Claude (a delegation to a member of one's own Team is refused
-// since autobyteus-461); the copy is read as its own run (`../helpers/delegated-copy-live-gate.ts`), and its report is the
+// since autobyteus-461); the copy is read as its own run (`../../helpers/delegated-copy-live-gate.ts`), and its report is the
 // inter-agent message it sends on the delegator's own stream.
 // Opt-in; about 5 minutes; a few short Claude turns. Credentials: both runs are Claude in `api-key` mode on the test vault's
 // `provider.anthropic.api-key`, with a throwaway CLAUDE_CONFIG_DIR (nothing of the user's ~/.claude is read or written).

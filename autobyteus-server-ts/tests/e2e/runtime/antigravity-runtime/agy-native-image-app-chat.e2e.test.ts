@@ -15,7 +15,7 @@ import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
 import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../../helpers/agy-live-model.js";
 
 import { historyViewOfFrames, type HistoryFrame } from "../../../helpers/history-entries.js";
-// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// Model: the shared live AGY model (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
 // fails before any run when the installed agy does not offer it, and each run must launch on it.
 const live = process.env["RUN_AGY_CAPABILITY_E2E"] === "1" &&
   spawnSync("agy", ["--version"], { stdio: "ignore" })["status"] === 0;

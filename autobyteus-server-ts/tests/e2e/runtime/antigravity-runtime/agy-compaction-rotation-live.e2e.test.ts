@@ -20,7 +20,7 @@ import { historyViewOfFrames, type HistoryFrame } from "../../../helpers/history
 // restores the run, and continues it on the restored AGY process. Opt-in: uses the local `agy` login and
 // quota (about 1–2 minutes). AGY_COMPACTION_E2E_CHECKPOINTS=2 keeps dumping until
 // a second checkpoint (SCN-A2; AGY compacted again on turn 9 in the investigation, A17).
-// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
+// Model: the shared live AGY model (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium); the suite
 // fails before any run when the installed agy does not offer it, and each run must launch on it.
 // Run: RUN_AGY_COMPACTION_E2E=1 pnpm exec vitest run tests/e2e/runtime/antigravity-runtime/agy-compaction-rotation-live.e2e.test.ts --no-watch
 const live = process.env["RUN_AGY_COMPACTION_E2E"] === "1" && !process.env["ANTIGRAVITY_CLI_COMMAND"] &&

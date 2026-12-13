@@ -52,7 +52,7 @@ import {
  * Gate: RUN_LONG_COMMAND_LIMITS_E2E=1; the signed-in `claude`, `codex`, `grok` and `agy` on the host (a missing CLI
  * skips its cases); the native case needs `provider.openai.api-key` in the test vault. Uses real credits (a few short
  * turns per case) and adds sessions to the CLIs' own histories (AGY on the host login; its model is the shared live AGY
- * model, `../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium, and an AGY case fails when the
+ * model, `../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium, and an AGY case fails when the
  * installed agy does not offer it). Signed-in CLIs need the real
  * HOME, USER and LOGNAME; give the rest a clean environment:
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" SHELL=/bin/bash \

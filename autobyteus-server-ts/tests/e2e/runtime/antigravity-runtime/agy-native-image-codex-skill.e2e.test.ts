@@ -18,7 +18,7 @@ import { AGY_LIVE_MODEL, requireOfferedAgyModel } from "../../helpers/agy-live-m
 const enabled = process.env["RUN_AGY_CAPABILITY_E2E"] === "1";
 const evidenceDir = path.resolve(process.env["AGY_CAPABILITY_EVIDENCE_DIR"] ?? path.join(os.tmpdir(), "agy-capability-e2e-evidence"));
 const packageRoot = process.env["AGY_CODEX_PACKAGE_ROOT"] ?? "";
-// Model: the shared live AGY model (`../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium), given to
+// Model: the shared live AGY model (`../../helpers/agy-live-model.ts`: AGY_E2E_MODEL, default gemini-4-hydrogen-medium), given to
 // the real agy directly; the file fails before any run when the installed agy does not offer it.
 const model = AGY_LIVE_MODEL;
 beforeAll(async () => { if (enabled) await requireOfferedAgyModel(); }, 60_000);

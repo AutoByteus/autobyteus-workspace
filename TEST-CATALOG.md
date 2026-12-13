@@ -610,7 +610,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `user-files`: User files and artifacts
 - Proves: File replies, user file routes, published artifacts, run file changes, media, file previews.
 - Needed when: Changes to files an agent produces or the user opens.
-- Code: `autobyteus-server-ts/src/media`; `autobyteus-server-ts/src/run-file-changes`; autobyteus-web/{components,services,composables,utils,stores}/ named download, eventmonitorfilepaths, pdf; `autobyteus-server-ts/src/services/{published-artifacts,run-file-changes,reference-files}`; `autobyteus-server-ts/src/multimedia-management`; autobyteus-server-ts/src/api/rest (user files)
+- Code: `autobyteus-server-ts/src/services/media-storage-service.ts`; autobyteus-web/{components,services,composables,utils,stores}/ named download, eventmonitorfilepaths, pdf; `autobyteus-server-ts/src/services/{published-artifacts,run-file-changes,reference-files}`; `autobyteus-server-ts/src/multimedia-management`; autobyteus-server-ts/src/api/rest (user files)
 - Folders:
   - `autobyteus-server-ts/tests/e2e/media/`
   - `autobyteus-server-ts/tests/e2e/projects/user-files/`
@@ -670,7 +670,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `terminal`: Terminal
 - Proves: The terminal: sessions, transport.
 - Needed when: Changes to the terminal.
-- Code: `autobyteus-server-ts/src/terminal`; `autobyteus-server-ts/src/services/terminal`
+- Code: `autobyteus-server-ts/src/services/terminal-streaming`; `autobyteus-server-ts/src/api/websocket/terminal.ts`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/terminal/`
   - `autobyteus-server-ts/tests/integration/terminal/`
@@ -714,7 +714,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `app-runtime`: Applications: engine and backend
 - Proves: The application engine, platform, backends, workers, storage, orchestration and application agents.
 - Needed when: Changes to how applications run on the server.
-- Code: `autobyteus-server-ts/src/application-agent-communication`; `autobyteus-server-ts/src/application-agent-streaming`; `autobyteus-server-ts/src/application-agent-tools`; `autobyteus-server-ts/src/application-backend`; `autobyteus-server-ts/src/application-backend-api-gateway`; `autobyteus-server-ts/src/application-engine`; `autobyteus-server-ts/src/application-orchestration`; `autobyteus-server-ts/src/application-platform`; `autobyteus-server-ts/src/application-storage`; `autobyteus-server-ts/src/standalone-application-host`
+- Code: `autobyteus-server-ts/src/application-agent-communication`; `autobyteus-server-ts/src/application-agent-streaming`; `autobyteus-server-ts/src/application-agent-tools`; `autobyteus-server-ts/src/application-backend-api-gateway`; `autobyteus-server-ts/src/application-engine`; `autobyteus-server-ts/src/application-orchestration`; `autobyteus-server-ts/src/application-platform`; `autobyteus-server-ts/src/application-storage`; `autobyteus-server-ts/src/standalone-application-host`
 - Folders:
   - `autobyteus-server-ts/tests/integration/application-backend/`
   - `autobyteus-server-ts/tests/integration/application-orchestration/`
@@ -735,7 +735,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `app-config`: Applications: configuration and launch
 - Proves: Application configuration, launch settings, setup without a default runtime.
 - Needed when: Changes to configuring or launching an application.
-- Code: `autobyteus-server-ts/src/application-configuration`
+- Code: `autobyteus-server-ts/src/application-platform/configuration`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/applications/app-config/`
   - `autobyteus-server-ts/tests/e2e/runtime/app-config/`
@@ -910,7 +910,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `settings`: Settings and profile
 - Proves: Server settings, personal settings, person profile, the Settings pages.
 - Needed when: Changes to settings.
-- Code: `autobyteus-server-ts/src/person-profile`; `autobyteus-server-ts/src/personal-settings`; `autobyteus-server-ts/src/server-settings`; autobyteus-web/{components,services,composables,utils,stores}/ named server, settings; `autobyteus-server-ts/src/services/server-settings*`
+- Code: `autobyteus-server-ts/src/person-profile`; `autobyteus-server-ts/src/personal-settings`; autobyteus-web/{components,services,composables,utils,stores}/ named server, settings; `autobyteus-server-ts/src/services/server-settings*`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/person-profile/`
   - `autobyteus-server-ts/tests/e2e/personal-settings/`
