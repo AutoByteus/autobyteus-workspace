@@ -20,7 +20,7 @@ vi.mock('~/stores/nodeStore', () => ({
 vi.mock('~/services/qr/qrCodeDataUrlService', () => ({ toQrCodeDataUrl: async () => 'data:image/svg+xml;charset=utf-8,qr' }));
 
 const network = (overrides: Partial<NodeNetwork> = {}): NodeNetwork => ({
-  computerName: 'Test Computer',
+  computerName: 'Test Computer', wslNetworking: null,
   runsInContainer: false,
   configuredBaseUrl: null,
   tailscale: { address: '100.101.102.103', dnsName: 'desktop.example-tailnet.ts.net' },

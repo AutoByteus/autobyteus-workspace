@@ -38,6 +38,7 @@
       <p v-if="store.loadError" class="mt-4 text-sm text-red-600" role="alert" data-testid="phones-load-error">{{ store.loadError }}</p>
 
       <p v-if="store.isLoading" class="mt-5 text-sm text-slate-500" role="status" data-testid="phones-loading">{{ t('settings.components.settings.phone.panel.loading') }}</p>
+      <WslNetworkSetupCard v-else-if="store.wslNetworking === 'nat'" :port="store.wslPort" @reload="store.load()" />
       <template v-else>
         <p v-if="blockedMessage" class="mt-4 flex max-w-2xl items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm leading-6 text-slate-700" role="status" data-testid="phones-blocked">
           <Icon icon="heroicons:exclamation-triangle-20-solid" class="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" aria-hidden="true" />
@@ -70,6 +71,7 @@
           </div>
         </div>
 
+        <p v-if="store.wslNetworking === 'mirrored' && store.selectedWay === 'local_network'" class="mt-4 text-sm text-slate-600">{{ t('wslNetwork.firewallHelp') }}</p>
         <PhoneWayTab :key="store.selectedWay" :way="store.selectedWay" />
       </template>
     </div>
@@ -79,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import WslNetworkSetupCard from './WslNetworkSetupCard.vue';
 import { Icon } from '@iconify/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted } from 'vue';
 import ConnectedPhones from '~/components/settings/phone/ConnectedPhones.vue';

@@ -1,7 +1,11 @@
 <template>
   <!-- private-network-661 (design, F-5; pairing-contract §4b): pairing over the local network needs this node to accept
        local-network connections: the other owner's Accept, and later the peer's requests, come back as new connections. -->
-  <div class="max-w-2xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900" role="alertdialog" :aria-label="t('nodes.localNetwork.allowTitle')" data-testid="local-allow-prompt">
+  <p v-if="network.wslNat" class="px-5 py-4 text-sm leading-6 text-slate-700" data-testid="wsl-local-not-ready">
+    {{ t('wslNetwork.unreachable') }}
+    <NuxtLink to="/nodes?nodeTab=phoneSetup" class="font-medium text-blue-700 underline">{{ t('wslNetwork.setup') }}</NuxtLink>
+  </p>
+  <div v-else class="max-w-2xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900" role="alertdialog" :aria-label="t('nodes.localNetwork.allowTitle')" data-testid="local-allow-prompt">
     <p class="font-medium">{{ t('nodes.localNetwork.allowTitle') }}</p>
     <p class="mt-0.5 leading-5">{{ t('nodes.localNetwork.allowPairBody') }}</p>
     <div class="mt-2 flex flex-wrap items-center gap-2">
