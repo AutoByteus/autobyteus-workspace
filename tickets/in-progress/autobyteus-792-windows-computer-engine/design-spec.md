@@ -93,6 +93,7 @@ Package `autobyteus-extensions/computer-engine/server/index.mjs` at `origin/main
   - SR-010: DEC-015, no server in the Windows app;
   - SR-011: this round, answering AR-001…AR-012, plus DEC-016 (a beta release in this ticket), DEC-017 (the window's same-computer features on Windows) and DEC-018 (the founder: Your AutoByteus has its own desktop, as a Docker node).
   - SR-012: ARCH-REV-002's AR-013 (phones and other computers) answered by DEC-019 (the founder: configuration first, WSL's mirrored networking), and AR-014.
+  - SR-013: ARCH-REV-003's AR-015…AR-017: the running mode from `wslinfo` (P-31), the panels' rules, the restart order, and Docker nodes on the same PC (DEC-020).
 - Requirements: Part B of `requirements-doc.md` at SR-011.
   - The founder approved UC-B1…UC-B9, REQ-B1…REQ-B11 and AC-B1…AC-B12 at SR-005, SR-008 and SR-010.
   - SR-011 adds UC-B10 (the window's features that touch this computer) and REQ-B12. I decided them within the approved direction and the founder's UI delegation (DEC-009). DEC-017 records why.
@@ -145,6 +146,7 @@ Package `autobyteus-extensions/computer-engine/server/index.mjs` at `origin/main
   - P-25: the export carries `/.dockerenv`.
   - P-26: a root step makes the starter's update path and socket work, and `wsl -u root` mounts are seen by the user's sessions.
   - P-27: SIGTERM through `wsl.exe` stops the node gracefully.
+  - P-31: inside the Linux, `wslinfo --networking-mode` answers the mode WSL runs in (`nat` on the PC; WSL 2.6.3).
   - P-30: with WSL's mirrored networking (`.wslconfig`) and a Hyper-V firewall rule for the port, the Linux sees the PC's Wi-Fi address and a device on the Wi-Fi reaches the node. Without them, only Windows `localhost` reaches it.
   - P-28: the image's own desktop (supervisord, TigerVNC on :99, Xfce) runs in this Linux with the server as the ordinary user `vncuser`, sudo removed. The runtime sign-in browser opens there, and supervisord stops cleanly on SIGTERM.
 - **The Docker node's desktop** (base image `/etc/supervisor/conf.d/base.conf`): dbus, TigerVNC (`start-vnc.sh`, display `:99`, RFB on `127.0.0.1:5900`) and Xfce, all as `vncuser` (uid 1000). In the base image, `vncuser` has passwordless sudo (`/etc/sudoers.d/vncuser`, group `sudo`). Runtime sign-ins open a page through `BROWSER=/usr/local/bin/open-vnc-browser-url.sh`, which runs `xdg-open` (Chromium) on `:99` as `vncuser` (`sign-in-browser-availability.ts`: without `BROWSER` or a display, a sign-in only waits). Core shows a node desktop when the starter runs the server (`node-desktop-availability.ts`), and the window's Computers panel shows it when the node says so (`useNodeDesktopAvailability`, `ComputersPanel.vue` l.36).
@@ -218,8 +220,8 @@ Nothing changes on the Mac or Linux, in the extension contract, in core's comput
   - `.github/workflows/release-desktop.yml`: a new job builds the WSL archive (B.6 C-W1) and uploads its parts and description as release assets. The Windows job (l.611-648) needs no change of its own;
   - the installer (electron-builder NSIS settings): the uninstall question (UC-B7);
   - `RELEASE.md`: the WSL archive assets and their check.
-- **Modify (core, additive; DEC-018, DEC-019):** `autobyteus-server-ts/src/node-desktop/node-desktop-availability.ts` (the socket branch), `src/desktop-streams/desktop-stream.ts` (`DesktopTarget` with `path`) and `src/remote-access/services/node-network-service.ts` (the `AUTOBYTEUS_WSL_NETWORKING=nat` branch), with their tests. Docker nodes and computers keep their TCP targets; other nodes keep their network facts.
-- **Modify (web, DEC-019):** the Phone access panel and the pairing panel: on a Windows node in NAT mode, the setup steps; in mirrored mode, the local-network way's readiness as in DS-B12.
+- **Modify (core, additive; DEC-018, DEC-019):** `autobyteus-server-ts/src/node-desktop/node-desktop-availability.ts` (the socket branch), `src/desktop-streams/desktop-stream.ts` (`DesktopTarget` with `path`) and `src/remote-access/services/node-network-service.ts` and its `NodeNetwork` type (the `wslNetworking` field; the `nat` branch reports no addresses), with their tests. Docker nodes and computers keep their TCP targets; other nodes keep their network facts.
+- **Modify (web, DEC-019, DEC-020):** `types/remoteAccess.ts` (`NodeNetwork.wslNetworking`); `utils/phoneAccess/phoneConnectionWays.ts` (readiness and `wifiAllowOffer` for `mirrored`); `stores/phoneAccessStore.ts` and `components/settings/phone/PhonesPanel.vue` (the setup card, a new `components/settings/phone/WslNetworkSetupCard.vue`); `stores/privateNetworkNodesStore.ts`, `components/settings/nodes/LocalNetworkVisibility.vue` and `LocalAllowPrompt.vue` (the NAT line, no Allow).
 - **Modify (devkit):** `autobyteus-application-devkit/src/engine/autobyteus-installation.ts` and its tests (B.11 rule), released as the devkit's next breaking version. Its npm publication is a separate decision.
 - **Modify (project rule):** `DESIGN.md` rule 9's third exception gets one sentence (DEC-015, the founder's yes).
 - **Left alone:**
@@ -323,7 +325,8 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
 | `windows-setup:get-state` / event `windows-setup:state` | — | `WindowsSetupState` (below) | `WindowsSetup` → `windowsSetupStore` | below |
 | `windows-setup:choose-drive` | `{ drive: 'D' }` | `WindowsSetupState` | renderer → `WindowsSetup` | — |
 | `windows-setup:act` | `{ action: 'turnOnWsl' \| 'tryAgain' \| 'checkAgain' \| 'later' }` | `WindowsSetupState` | renderer → `WindowsSetup` | `{ action: 'tryAgain' }` |
-| `your-autobyteus:get-info` | — | `{ version: string, drive: string, diskBytes: number }` | `WindowsServerManager` + `WslHost` → `ComputersManager.vue` | `{ version: '1.5.17', drive: 'D', diskBytes: 6012000000 }` |
+| `your-autobyteus:get-info` | — | `{ version: string, drive: string, diskBytes: number, wslNetworkingRequested: 'mirrored' \| 'nat' }` | `WindowsServerManager` + `WslHost` → `ComputersManager.vue` | `{ version: '1.5.17', drive: 'D', diskBytes: 6012000000 }` |
+| `your-autobyteus:restart-wsl` | — | `{ ok: true }` or `{ ok: false, code: 'STOP_FAILED' \| 'SHUTDOWN_FAILED' \| 'START_FAILED', detail }` | the setup card → `WindowsServerManager.restartWsl` (DS-B12) | `{ ok: true }` |
 | `get-server-status` / existing status events | — | existing `ServerStatus`, plus `'updating'` with `targetVersion` | `WindowsServerManager` → `serverStore` | `{ status: 'updating', targetVersion: '1.5.17' }` |
 | `restart-server` (existing) | — | existing | renderer → `WindowsServerManager.restart` | — |
 | `windows-shared-folders:pick` | `{ purpose: 'add' }` | `{ outcome: 'picked', windowsPath, linuxPath }`, `{ outcome: 'canceled' }` or `{ outcome: 'refused', code, windowsPath }` | `WindowsSharedFolders` → `windowsSharedFoldersStore` | `{ outcome: 'picked', windowsPath: 'D:\\Tax 2025', linuxPath: '/mnt/d/Tax 2025' }` |
@@ -420,8 +423,7 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
      - `AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL` (fresh at each start);
      - `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1`;
      - `AUTOBYTEUS_SERVER_HOST=http://localhost:<port>`, `AUTOBYTEUS_SERVER_PORT`;
-     - `AUTOBYTEUS_BIND_HOST`: `0.0.0.0` when WSL's mirrored networking is on, else `127.0.0.1` (DS-B12);
-     - `AUTOBYTEUS_WSL_NETWORKING=mirrored|nat` (DS-B12).
+     - (not from the desktop: `autobyteus-wsl-start` sets `AUTOBYTEUS_BIND_HOST` and `AUTOBYTEUS_WSL_NETWORKING` itself from the running mode, DS-B12; `server-wsl.conf` does not set them, so supervisord hands the script's values on).
 
      The browser bridge's overrides are not passed, so agents get no browser bridge, as on a Docker node (DEC-018). `ELECTRON_RUN_AS_NODE` is not passed. supervisord and the starter hand the environment on to the server (`server-supervisor.mjs` l.56), so NA-5 holds as today.
   4. Wait for `/rest/health` on `localhost` (the base manager's `waitForServerReady`). The held process's stdout and stderr go to the desktop's log, as today's native output does.
@@ -433,6 +435,7 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
   - bind-mounts `/home/autobyteus/server-packages` on itself unless it is already its own mount;
   - `chown vncuser:vncuser` on `/home/autobyteus`, `data` and `server-packages` (not recursive);
   - for each share: `mkdir -p "$linux"`, then `mount -t drvfs "$win" "$linux" -o <ro|rw>,uid=1000,gid=1000`. A share that fails is reported on stdout as one JSON line `{"share": ..., "error": ...}`, and the others continue. The desktop logs it, and the Shared folders list shows that folder as missing (808's state);
+  - reads the running network mode with `wslinfo --networking-mode` (P-31): `mirrored` exports `AUTOBYTEUS_WSL_NETWORKING=mirrored` and `AUTOBYTEUS_BIND_HOST=0.0.0.0`; any other answer, or none, exports `nat` and `127.0.0.1`;
   - writes `<data>/.env` when it is missing;
   - `exec /usr/local/bin/supervisord -n -c /etc/supervisor/wsl/supervisord.conf` (the image's path, P-28). supervisord then runs:
     - the image's desktop as `vncuser` (dbus, TigerVNC on `:99` with RFB on `/run/autobyteus/vnc.sock`, Xfce);
@@ -503,22 +506,37 @@ It runs once per `freshlySetUp`. If the app is closed before it runs, the user i
 - The window's Computers area shows Your AutoByteus's screen, because the node answers `GET /rest/node-desktop` with `available` (a starter-run server; `node-desktop-availability.ts`). Core's one rule gets one additive branch: a starter-run server whose environment has `AUTOBYTEUS_NODE_DESKTOP_SOCKET` has its node desktop at `{ path }`; otherwise at Docker's `127.0.0.1:5900`, as today. `DesktopTarget` becomes `{ host, port } | { path }`, and `DesktopStream` connects with `net.connect({ path })` for a path. The viewer's RFB bytes and View only filtering are unchanged. It is View only by default; the user switches to control to finish a sign-in.
 - Agents browse in computers (808), as on a Docker node.
 
-**DS-B12 (phones and other computers; DEC-019, AR-013):** configuration, not new networking code.
-- **The fact:** `WindowsServerManager` reads `%USERPROFILE%\.wslconfig` at each start. `networkingMode=mirrored` under `[wsl2]` means mirrored, and anything else NAT (WSL's default). It passes the mode and the bind host to the node (DS-B2). The desktop never writes `.wslconfig` or a firewall rule.
-- **Mirrored:**
-  - The node listens on `0.0.0.0`, as the Mac's embedded node does (`src/app.ts` l.24).
-  - Its interfaces are the PC's own (P-30: `eth1 192.168.2.137`), so `node-network-service` reports the real local network (and Tailscale when the PC runs it, which mirrored mode is documented to carry; checked in AC-B15). Phone access, pairing and today's "allow phones on this network" admission work unchanged.
-  - Connections from the Wi-Fi arrive with the device's own address: mirrored mode is not a proxy. So the node's admission and credentials apply as on the Mac (AC-B15 confirms it from the node's log).
-  - The Hyper-V firewall blocks inbound connections to WSL unless a rule allows them (Microsoft's networking page). The Phone access panel shows the command for the node's port, which is fixed: the embedded node's backend port is one default, and a conflict is an error, not another port (`backendPortAvailability.ts` `assertBackendPortAvailable`), so the rule stays valid.
-  - One limit (P-30): the PC itself cannot reach the node through its own Wi-Fi address. The panel's readiness check for the local-network way runs from the PC, so on Windows that way is "ready" when the node reports the address and listens on it, and the phone's own connection is the proof. Tailscale and the other ways are checked as today.
-- **NAT (the default):**
-  - The node listens on `127.0.0.1`. `AUTOBYTEUS_WSL_NETWORKING=nat` makes `node-network-service` report no local network, no Tailscale and no VPN addresses: its interfaces are WSL's internal network (`172.x`), which no device can reach. This is one additive branch in core, beside the container branch.
-  - Phone access shows the setup steps (B.12) instead of an address.
-- **The steps the app shows** (Phone access on Windows, and the pairing panel's "Your AutoByteus can't be reached from other devices yet" line):
+**DS-B12 (phones and other computers; DEC-019, DEC-020; AR-013, AR-015…AR-017):** configuration, not new networking code. Your AutoByteus uses no Docker; Docker nodes are for technical users (the founder, DEC-020).
+- **The fact, one owner (AR-015):** the mode WSL is **running** in, read inside the Linux by `autobyteus-wsl-start` with `wslinfo --networking-mode` at each start (P-31). The setting in `.wslconfig` is only what the user asked for: WSL applies it after its VM restarts, and falls back to NAT where mirrored mode is not supported. The node carries the running mode as `AUTOBYTEUS_WSL_NETWORKING` and reports it to the window (below).
+- **The requested setting:** `WindowsServerManager` reads `%USERPROFILE%\.wslconfig` (`networkingMode=mirrored` under `[wsl2]`) only to tell "saved, WSL restart needed" apart from "not set up". It answers `your-autobyteus:get-info` with `wslNetworkingRequested: 'mirrored' | 'nat'` (C-W5). The desktop never writes `.wslconfig` or a firewall rule (DEC-019: the user does).
+- **What the node reports (AR-016 item 1):** `GET /remote-access/network` gets one field, `wslNetworking: 'mirrored' | 'nat' | null` (`NodeNetwork`, `types/remoteAccess.ts`; server `node-network-service.ts` from `AUTOBYTEUS_WSL_NETWORKING`; `null` on every other node). With `nat`, the node also reports no local network, no Tailscale and no VPN addresses: its interfaces are WSL's internal `172.x` network, which no device can reach. With `mirrored`, the facts are the real interfaces (P-30), as on the Mac.
+- **Mirrored, running:**
+  - the node listens on `0.0.0.0`, as the Mac's embedded node does;
+  - Phone access, pairing and today's "allow phones on this network" admission work unchanged. Devices arrive with their own address (mirrored mode is not a proxy; AC-B15 confirms it in the node's log);
+  - the port is fixed (`backendPortAvailability.ts`), so the firewall rule stays valid.
+- **The Wi-Fi way's readiness and Allow (AR-016 item 2; owner `utils/phoneAccess/phoneConnectionWays.ts`):** the PC cannot reach the node through its own Wi-Fi address (P-30), so a probe from the PC proves nothing. For a node reporting `wslNetworking: 'mirrored'`:
+  - `local_network` is **ready** when the node reports a local-network address and that network is **allowed**; no probe from the PC is required.
+  - When it is reported but **not allowed**, `wifiAllowOffer` offers Allow directly (it does not wait for a `network_refused` probe answer). Allow calls today's `PUT /remote-access/network/local-networks/<id>`.
+  - The phone's own connection is the proof; the panel's "the phone could not connect" help adds "check the firewall step".
+  - The Tailscale, VPN and company-address ways are checked as today.
+- **NAT, running (the default):**
+  - the node listens on `127.0.0.1` and reports no addresses;
+  - **Phone access** (`stores/phoneAccessStore.ts`, `components/settings/phone/PhonesPanel.vue`): for `wslNetworking: 'nat'` it shows the setup card (below) instead of today's `no_network` state;
+  - **local-network visibility and Allow** (`stores/privateNetworkNodesStore.ts` l.162 and l.312, `components/settings/nodes/LocalNetworkVisibility.vue`, `LocalAllowPrompt.vue`): for `nat` they show "Other devices on your Wi-Fi can't reach Your AutoByteus yet" with a link to the same setup card, and offer no Allow;
+  - the private network (an extension) is not affected.
+- **Docker nodes on the same PC (AR-017, DEC-020):** Phone access composes a `local_container` node's ways from the embedded node's facts (`phoneAccessStore.ts` l.170-182). On Windows those facts are Your AutoByteus's: with `nat` the panel shows the same setup card for the Docker node; with `mirrored` it composes the PC's real addresses, as today. One setup serves every node on the PC.
+- **The setup card** (Phone access on Windows; the user runs the steps, DEC-019):
   1. "Add these two lines to `%USERPROFILE%\.wslconfig`: `[wsl2]` / `networkingMode=mirrored`" (Copy). Warning: "This changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines."
   2. "Allow AutoByteus in WSL's firewall: run this once in PowerShell as administrator: `New-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts <port>`" (Copy).
-  3. "Restart AutoByteus" (button): `WindowsServerManager.restart` after `wsl --shutdown`, with the warning that the user's other WSL Linux programs and Docker Desktop stop once.
-- **Residual (mirrored):** the node can reach programs on the PC's `localhost` (mirrored mode connects both ways), as the Mac's embedded node can today. Docker Desktop with mirrored mode is checked in AC-B15.
+  3. "Restart WSL and AutoByteus" (button). When `wslNetworkingRequested` is `mirrored` but the node reports `nat`, the card says "Saved. WSL needs a restart to use it" above this button. If it still reports `nat` after the restart: "Windows did not turn on mirrored networking on this PC" (an unsupported build falls back to NAT).
+- **The restart (AR-016 item 3):** C-W5 channel `your-autobyteus:restart-wsl` (writer: the setup card; reader: `windowsIpc` → `WindowsServerManager.restartWsl()`). Order:
+  1. a confirmation in the window: "Your other WSL Linux programs and Docker Desktop will stop once";
+  2. DS-B5's graceful stop (the node and its computers stop cleanly);
+  3. `wsl.exe --shutdown`;
+  4. DS-B2's start.
+
+  The answer is `{ ok: true }` or `{ ok: false, code: 'STOP_FAILED' | 'SHUTDOWN_FAILED' | 'START_FAILED', detail }`.
+- **Residual (mirrored):** the node can reach programs on the PC's `localhost` (mirrored mode connects both ways), as the Mac's embedded node can today.
 
 ## B.9 Ownership
 
@@ -569,7 +587,7 @@ It runs once per `freshlySetUp`. If the app is closed before it runs, the user i
 | 1 | the drive of the setup | WSL's record | One owner | read back, no copy (C-W4) |
 | 1 | the node's version | the node (starter) | One owner | the desktop compares; it never stores it |
 | 1 | refusal lists | 808 core (POSIX paths), desktop (Windows paths) | Separate | different path systems; core's still applies to `/mnt/…` after mounting |
-| 1 | "WSL's networking mode" | the user's `.wslconfig` | One owner | the desktop reads it at each start and passes it on; it never writes it |
+| 1 | "WSL's networking mode" | running: `wslinfo` in the Linux (`autobyteus-wsl-start`); requested: the user's `.wslconfig` | Separate | different facts: what runs decides the bind host and the panels; what is requested only says a restart is needed. Neither is written by AutoByteus |
 | 1 | "this node has a screen, and where" | core's node-desktop rule | One owner | true for a starter-run server, which this Linux is (DEC-018); where comes from `AUTOBYTEUS_NODE_DESKTOP_SOCKET` when set (DS-B11) |
 | 2 | — | — | nothing new | — |
 
@@ -657,7 +675,8 @@ Implementation follows the corrected spec.
   - DS-B3's order and every failure outcome, including a busy unmount;
   - DS-B5 (a clean exit, a timeout then terminate, the start rule);
   - DS-B10 (available, not available, failure);
-  - the start script's arguments and the WSLENV list (no bridge variables on Windows);
+  - the start script's arguments and the WSLENV list (no bridge variables on Windows); the start script's mode choice from a scripted `wslinfo` (`mirrored`, `nat`, no answer);
+  - DS-B12's panel rules: readiness and Allow for `mirrored`, the setup card for `nat` (own node and a `local_container` node), the restart line, `restartWsl`'s order and failures;
   - core: the node-desktop rule with and without `AUTOBYTEUS_NODE_DESKTOP_SOCKET`, and `DesktopStream` over a Unix socket;
   - each consumer of `sharesThisComputersFiles` on both values;
   - the devkit rule on `win32` and `darwin`.
@@ -670,7 +689,7 @@ Implementation follows the corrected spec.
   - AC-B7: his distributions untouched;
   - AC-B8: Shared folders;
   - AC-B10: uninstall;
-  - AC-B15: phones and pairing with mirrored networking off and on (DS-B12); the device's real address in the node's log; Docker Desktop and his Ubuntu start in mirrored mode; the setting removed afterwards;
+  - AC-B15: phones and pairing with mirrored networking off, saved-but-not-restarted (the card's restart line), and on (DS-B12); the device's real address in the node's log; a Docker node on the PC (the same card in NAT, real addresses in mirrored); Tailscale on the PC and mDNS through mirrored mode; Docker Desktop and his Ubuntu start in mirrored mode; the setting removed afterwards;
   - AC-B13: a file opened from the Files panel, a dropped file, and a workspace folder picked from a shared folder;
   - AC-B14: Your AutoByteus's screen in the Computers area; a runtime sign-in page opened there and finished by control; agents have no browser tools listed; `vncuser` cannot sudo or mount; the Linux's TCP listeners are only the server's port (`ss -ltn`), and Windows `localhost:5900` gives nothing; the memory used with the desktop, recorded.
 - **AC-B2 (WSL off):** not possible on his PC. An evidence decision is taken at that point.
@@ -725,3 +744,6 @@ Implementation follows the corrected spec.
 | AR-012 | one devkit rule (B.11) |
 | AR-013 (ARCH-REV-002) | DEC-019 (the founder): configuration, not code. DS-B12: the desktop reads the user's `.wslconfig`; mirrored → the node listens on the PC's network with today's rules (P-30); NAT → `localhost` only, no false addresses, and the panel shows the steps |
 | AR-014 (ARCH-REV-002) | DS-B2 uses `/usr/local/bin/supervisord`; B.5 names `stores/sharedFoldersStore.ts` and its branch to `windowsSharedFoldersStore`. The reviewer's notes 1–4 are in DS-B2, DS-B5, C-W1 and B.9 |
+| AR-015 (ARCH-REV-003) | the running mode from `wslinfo --networking-mode` inside the Linux (P-31) decides the bind host and the report; `.wslconfig` only drives the "restart needed" line (DS-B2, DS-B12, B.13, AC-B15) |
+| AR-016 (ARCH-REV-003) | `NodeNetwork.wslNetworking`; readiness and Allow for `mirrored` in `phoneConnectionWays.ts`; `your-autobyteus:restart-wsl` with DS-B5 → `wsl --shutdown` → DS-B2; the readers and components named (B.5, DS-B12) |
+| AR-017 (ARCH-REV-003) | DEC-020: Docker nodes on the PC use the same setup card; one setup serves every node (DS-B12, AC-B15) |

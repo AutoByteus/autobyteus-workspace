@@ -2,7 +2,7 @@
 
 Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
 
-**Latest: round 3, ARCH-REV-003, `Fail` (9.1).** See "Round 3" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
+**Latest: round 3, ARCH-REV-003, `Fail` (8.9).** See "Round 3" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -668,7 +668,7 @@ Round 3 (ARCH-REV-003):
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 8 | AR-016 (Medium: readiness and the first allow; the restart order) (AR-014 resolved) |
 
-Overall: 9.1 / 10. Below the bar in categories 1, 2, 3, 5, 7, 9 and 11. Round 2 scored 9.7; the drop comes from the new networking answer, not from a regression of earlier fixes.
+Overall: 8.9 / 10. Below the bar in categories 1, 2, 3, 5, 7, 9 and 11. Round 2 scored 9.7; the drop comes from the new networking answer, not from a regression of earlier fixes.
 
 Round 2 (ARCH-REV-002):
 
@@ -690,6 +690,8 @@ Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
+Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: the founder decides a Windows Docker node's phone access). None is recurring: AR-015…AR-017 are new in this round, in the design of DEC-019's answer.
+
 Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
@@ -702,9 +704,37 @@ Solution Designer.
 - AC-B2 (WSL off) needs an evidence decision. That is recorded in the design.
 - Lima's 9p over drvfs performance is FU-792-03.
 - UC-B6 is validated only with 800's `linux-x64` build.
+- Mirrored mode connects both ways: the node can reach programs on the PC's `localhost`, as the Mac's embedded node can. DS-B12 records it. Docker Desktop and the user's own Linux under mirrored mode are checked in AC-B15.
+- Whether mDNS (local-network visibility, `local-network-announcer.ts`) works through mirrored mode is untested. Add it to AC-B15 with AR-016 part 4.
+- Suggestion (not a finding): `readAdmissionFacts` (l.165) can take the same NAT branch as `getNodeNetwork`, so both answers come from one fact. In NAT, only loopback arrives, so this changes no outcome.
 - Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Fail` (ARCH-REV-003, SR-012 at `d6f885f37f`). AR-013 and AR-014 are resolved; implementation notes 1–4 are taken. AR-015, AR-016 and AR-017 are open.
+- Material-Premise Gate: `Pass`. MP-5 (below) is Reachable.
+- Score: overall 8.9 / 10.
+  - 1 = 8 (AR-017)
+  - 2 = 8 (AR-016)
+  - 3 = 8 (AR-015)
+  - 5 = 8 (AR-015)
+  - 7 = 8 (AR-016)
+  - 9 = 9.5 (AR-016 part 4)
+  - 11 = 8 (AR-016)
+  - 4, 6, 8, 10 = 10
+- Notes: DEC-019's direction is right and small. What remains is where the mode comes from (the running Linux, not the file), the panel rules that follow from the PC not reaching its own mirrored address, the restart order, and one decision for Windows Docker nodes. All are in DS-B12's area, and none needs new networking code.
+
+### MP-5: the requested mode and the running mode differ
+
+- Basis: Contract and Operational.
+  - WSL 2 runs all of a user's distributions in one VM. `.wslconfig` changes apply when that VM restarts (Microsoft's WSL config page; P-30 needed `wsl --shutdown`).
+  - On builds without the feature, WSL falls back to NAT and only warns (microsoft/WSL issues: "Mirrored networking mode is not supported").
+  - Inside the Linux, `wslinfo --networking-mode` prints the running mode (`nat` or `mirrored`).
+- Forward path: the user follows DS-B12 step 1 → reopens AutoByteus while his Ubuntu or Docker Desktop keeps WSL's VM up (or his build lacks the feature) → `WindowsServerManager` reads `mirrored` from the file → the node binds `0.0.0.0` with `AUTOBYTEUS_WSL_NETWORKING=mirrored` → `node-network-service` reports `eth0 172.x` as the local network → Phone access offers it.
+- Reachability: `Reachable`. The steps are the product's own, and the founder runs Docker Desktop and Ubuntu (P-30).
+- Response: AR-015.
+
+## Round 2 Result (ARCH-REV-002, superseded)
 
 - Review Decision: `Fail` (ARCH-REV-002, SR-011 at `2500a020fe`). AR-001…AR-012 are resolved.
 - Material-Premise Gate: `Pass`. MP-1 is confirmed by P-25; MP-4 (below) is Reachable.

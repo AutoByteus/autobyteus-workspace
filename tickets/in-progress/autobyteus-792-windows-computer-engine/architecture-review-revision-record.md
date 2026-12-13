@@ -71,3 +71,34 @@ N/A (first round).
 - Score change: 8.6 → 9.7. Category 1 = 7 (AR-013); category 11 = 9.5 (AR-014); every other category 10.
 - Recommended recipient: Solution Designer (for the founder's decision on AR-013)
 - Remaining risks or uncertainty: implementation notes 1–4 in the report (the stop timeout, where the start rule sits, the tar member name and the archive check, the picker's refusal shape).
+
+### ARCH-REV-003: Round 3, SR-012
+
+- Canonical design review report: `tickets/in-progress/autobyteus-792-windows-computer-engine/design-review-report.md` (section "Round 3: SR-012 Resolution Review")
+- Review round and trigger: round 3. SR-012 @ `d6f885f37f`, re-review after ARCH-REV-002. It adds DEC-019 (WSL's mirrored networking, configured by the user), UC-B12, REQ-B14, AC-B15, P-30, DS-B12 and an additive `node-network-service` branch.
+- Relevant solution revision IDs: SR-012
+- Prior authoritative decision: Fail (ARCH-REV-002, 9.7)
+- Current authoritative decision: Fail
+- What changed in the review result:
+  - AR-013 is resolved as a requirement (DEC-019), and AR-014 is resolved. Implementation notes 1–4 are in the design;
+  - DS-B12 checked against `node-network-service.ts`, `phoneAccessStore.ts`, `phoneConnectionWays.ts`, `privateNetworkNodesStore.ts`, the Windows Docker launcher and C-W5;
+  - three new Medium findings in the design of DEC-019's answer.
+
+#### Prior Finding Resolution
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| AR-013 | Resolved (requirement) | DEC-019, REQ-B14, AC-B15, P-30; its design has AR-015…AR-017 |
+| AR-014 | Resolved | DS-B2 `/usr/local/bin/supervisord`; B.5 `stores/sharedFoldersStore.ts` |
+
+- New finding IDs:
+  - AR-015 (Medium, Design Impact): the mode comes from `.wslconfig` (the requested setting), not the running WSL (`wslinfo --networking-mode`). A saved setting without a WSL restart, or a build without the feature, leads to `172.x` addresses offered (MP-5);
+  - AR-016 (Medium, Design Impact): the panels' rules are left open:
+    - no field carries the mode to the renderer;
+    - readiness and the first-time allow when the PC cannot probe its own mirrored address;
+    - "Restart AutoByteus": its channel, and the order DS-B5 stop → `wsl --shutdown` → DS-B2;
+    - the readers and components (`privateNetworkNodesStore`, local-network visibility) are not named;
+  - AR-017 (Medium, Requirement Gap): a Windows Docker node's phone access (`local_container`) takes this computer's facts from the embedded node, which in NAT reports nothing. Its working Tailscale way is lost, and nothing decides it.
+- Score change: 9.7 → 8.9. Categories 1, 2, 3, 5, 7 and 11 = 8; category 9 = 9.5; 4, 6, 8 and 10 = 10.
+- Recommended recipient: Solution Designer (AR-017 needs the founder's decision; AR-015 and AR-016 are design updates in DS-B12, DS-B2, C-W5, B.5, B.13 and B.14)
+- Remaining risks or uncertainty: mDNS through mirrored mode and Tailscale through mirrored mode are untested (AC-B15).
