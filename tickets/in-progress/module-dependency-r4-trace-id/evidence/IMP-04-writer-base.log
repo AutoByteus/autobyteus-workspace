@@ -1,0 +1,17 @@
+# IMP-04-writer-base | 91e2e713c2 (earlier ac4f48d3c7) | 2026-12-13T19:11:16Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-memory/external-runtime-memory-writer.test.ts --no-watch --reporter=verbose
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+# Base writer (tree of 91e2e713c2, formerly ac4f48d3c7) with the new writer test file still uncommitted in the working tree (committed later in 4cd43dd36b); writer file restored afterwards.
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > keeps every trace appended after a zero-filled end left by an unclean shutdown (AC-004) 7ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > keeps every trace appended after a torn last record left by an unclean shutdown (AC-004) 2ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > writes exact normalized raw fields without creating a WorkingContext snapshot 4ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > continues sequence numbers from active and complete archived traces after recreation 8ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > writes strict call/result rows and hydrates archived calls with active null results 10ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > writes a failed turn's record in one shape, in the order it is asked, with the event's time and no turn-less fallback (autobyteus-83 SR-009) 2ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > gives every record built in one millisecond its own ID, rt_<ms>_<uuid> with the clock's time and not the caller's (autobyteus-98 Round 4) 1ms
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > keeps the ID its caller supplies and writes nothing when it only builds a record (autobyteus-98 Round 4) 1ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  19:11:17
+   Duration  4.47s (transform 1.91s, setup 202ms, import 3.48s, tests 36ms, environment 0ms)
+# exit 0

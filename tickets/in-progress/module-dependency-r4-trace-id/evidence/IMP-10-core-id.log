@@ -1,0 +1,16 @@
+# IMP-10-core-id | 4cd43dd36b1fb86b9ea3ae548069b2ec9adf8149 | 2026-12-13T19:14:26Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-ts exec vitest run tests/unit/memory/raw-trace-id.test.ts --no-watch --reporter=verbose
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/module-dependency-r4-trace-id/autobyteus-ts
+
+ ✓ tests/unit/memory/raw-trace-id.test.ts > raw-trace ids written in the same millisecond > createRawTraceId keeps the time and adds a random part 2ms
+ ✓ tests/unit/memory/raw-trace-id.test.ts > raw-trace ids written in the same millisecond > two user inputs of one turn get different ids 3ms
+ ✓ tests/unit/memory/raw-trace-id.test.ts > raw-trace ids written in the same millisecond > two traces of one type in one turn, appended without an id, get different ids 1ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  19:14:27
+   Duration  636ms (transform 387ms, setup 89ms, import 400ms, tests 6ms, environment 0ms)
+
+# exit 0

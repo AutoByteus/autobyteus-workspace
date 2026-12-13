@@ -1,0 +1,18 @@
+# IMP-14-build | 4cd43dd36b1fb86b9ea3ae548069b2ec9adf8149 | 2026-12-13T19:17:36Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts test:integration:prepare
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+> node ./scripts/integration-test-prerequisites.mjs prepare
+[integration prerequisites] server build (with shared packages)
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build: Done
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 189ms
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+[integration prerequisites] application frontend SDK
+[integration prerequisites] application devkit
+[integration prerequisites] Brief Studio importable package
+Generated importable package at /home/autobyteus/workspace/.codex/worktrees/module-dependency-r4-trace-id/applications/brief-studio/dist/importable-package
+Generated application root at /home/autobyteus/workspace/.codex/worktrees/module-dependency-r4-trace-id/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+# exit 0

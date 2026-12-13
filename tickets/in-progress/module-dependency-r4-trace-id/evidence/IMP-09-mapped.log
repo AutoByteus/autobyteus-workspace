@@ -1,0 +1,34 @@
+# IMP-09-mapped | 4cd43dd36b1fb86b9ea3ae548069b2ec9adf8149 | 2026-12-13T19:13:36Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-memory/external-runtime-memory-writer.test.ts tests/unit/agent-memory/agent-run-memory-recorder.test.ts tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts tests/unit/agent-memory/runtime-switch-recorder.test.ts tests/unit/agent-memory/external-runtime-user-message-identity.test.ts tests/unit/agent-memory/message-sender-recording.test.ts tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts tests/unit/agent-execution/agent-run-event-time.test.ts tests/unit/agent-execution/input-shown-preface.test.ts tests/unit/agent-execution/runtime-switch-failed-attempts.test.ts tests/unit/agent-execution/backends/claude/session/claude-session.test.ts tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts tests/unit/agent-execution/backends/codex/events/codex-compaction-abandon.test.ts tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts tests/unit/agent-execution/backends/antigravity/agy-native-argument-persistence.test.ts tests/unit/run-history/projection/preface-notice-order.test.ts tests/unit/run-history/projection/runtime-switch-chat-history.test.ts tests/unit/run-history/projection/runtime-switch-marker-units.test.ts tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts tests/unit/restart-resume/restart-notice.test.ts tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts tests/unit/runtime-handover-notices/runtime-handover-notice-transition.test.ts tests/agent-work-journal/services/work-journal-run-updater.test.ts tests/app-data-migrations/remove-external-runtime-working-context-snapshots/remove-external-runtime-working-context-snapshots-migration.test.ts --no-watch --reporter=verbose
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+  ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts: 6 passed
+  ✓ tests/unit/agent-memory/agent-run-memory-recorder.test.ts: 10 passed
+  ✓ tests/unit/agent-execution/agent-run-event-time.test.ts: 5 passed
+  ✓ tests/unit/agent-execution/runtime-switch-failed-attempts.test.ts: 4 passed
+  ✓ tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts: 2 passed
+  ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts: 59 passed
+  ✓ tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts: 11 passed
+  ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts: 30 passed
+  ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts: 11 passed
+  ✓ tests/app-data-migrations/remove-external-runtime-working-context-snapshots/remove-external-runtime-working-context-snapshots-migration.test.ts: 4 passed
+  ✓ tests/unit/agent-execution/backends/codex/events/codex-compaction-abandon.test.ts: 12 passed
+  ✓ tests/unit/run-history/projection/runtime-switch-chat-history.test.ts: 5 passed
+  ✓ tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts: 9 passed
+  ✓ tests/unit/runtime-handover-notices/runtime-handover-notice-transition.test.ts: 3 passed
+  ✓ tests/unit/run-history/projection/preface-notice-order.test.ts: 11 passed
+  ✓ tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts: 12 passed
+  ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts: 8 passed
+  ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts: 11 passed
+  ✓ tests/unit/agent-execution/input-shown-preface.test.ts: 10 passed
+  ✓ tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts: 5 passed
+  ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts: 6 passed
+  ✓ tests/unit/agent-execution/backends/antigravity/agy-native-argument-persistence.test.ts: 2 passed
+  ✓ tests/unit/agent-memory/message-sender-recording.test.ts: 4 passed
+  ✓ tests/unit/run-history/projection/runtime-switch-marker-units.test.ts: 3 passed
+  ✓ tests/unit/agent-memory/external-runtime-user-message-identity.test.ts: 2 passed
+  ✓ tests/unit/restart-resume/restart-notice.test.ts: 7 passed
+ Test Files  26 passed (26)
+      Tests  252 passed (252)
+   Start at  19:13:37
+   Duration  40.69s (transform 6.10s, setup 1.36s, import 33.09s, tests 2.10s, environment 2ms)
+# exit 0
