@@ -188,3 +188,33 @@ None.
 - Remaining risks or uncertainty:
   - CR-9's DevTools exposure is inferred from the listeners and P-21, not tested by connecting.
   - The ten-minute idle quit, AC-B3's link and Restart case, and B-NET wait for a safe build.
+
+### CRR-006 — IR-008 fixes verified: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review`. IR-008 source through `7f7b6d3d8d`, all within CR-8…CR-10's files and the revised C-W1, wall and DS-B10. The merge `298d58fe27` brings only release notes and the app's version, so there is nothing to rerun where the two sides meet.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` at `589e3416db` (IR-008); CR-8, CR-9, CR-10
+- Relevant solution revision IDs: SR-021, SR-022
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-008
+- Relevant API/E2E revision IDs: API-REV-005
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-005, failure-origin)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: all three findings are fixed as the revised design says, and verified in the code and tests (below).
+- Supported product scenario / material-premise basis changes: P-34 (the real `base.conf`) and the no-entry catalog are now in the design.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-8 | Open (High) | Resolved | IR-008, `0360d85b63` | `autobyteus-wsl-start:15, 28`: `^[1-9][0-9]*$`. Tests with matching guards for PIDs 6 and 192 (TERM before the desktop), refusals of 0, 06 and 09, and identity mismatches. IMP-88 red, IMP-89 16/16 |
+| CR-9 | Open (High, Design Impact) | Resolved | SR-021, IR-008, `cf81e6fcb2` | `desktop-programs.mjs` keeps a six-program allowlist, used for both generate and check. `check-archive.sh` starts DS-B2 in a networkless container with no added capabilities, opens a real Chromium sign-in, and `check-listeners.mjs` checks owners (loopback only, starter's server or its descendants, no 5900, 6080, 9222 or 9223). `desktop.test.mjs` 25/25 (IMP-90, IMP-99) |
+| CR-10 | Open (High, Design Impact) | Resolved | SR-021, SR-022, IR-008, `8c27d35656`, `7f7b6d3d8d` | A presentation-only `windowsEngineCardFallback` in the Windows app's own window. `ComputerEnginePanels` goes in the `#windows-node` slot with Shared folders and the row whatever the engine's state, and other windows are unchanged. Spec covers 4 states × 2 window kinds (IMP-92 102/102). IMP-96 shows the rendered en and zh card |
+| CR-1…CR-7 | Resolved | Resolved | — | Unchanged; signing-code files unchanged since `2be8978256` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 returns to 10; overall 10 (Pass)
+- Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty: none of this has run on Windows, WSL or the real image; API/E2E must use fresh matched build_only artifacts.

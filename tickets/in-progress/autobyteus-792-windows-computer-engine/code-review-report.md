@@ -2,6 +2,21 @@
 
 ## Review Round Meta
 
+### Round 6 — Implementation Review, Targeted Delta (CRR-006)
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-006`. Current Review Round: 6.
+- Review Scope: `Targeted Delta Review`, of CR-8…CR-10 under the revised design (SR-021 `118ffd042b`, ARCH-REV-007 Pass `6dc9b2ada0`, SR-022 `0791e0270b`).
+- Review Scope Evidence: IR-008 source through `7f7b6d3d8d` (handoff, evidence and record at `589e3416db`).
+  - **CR-8** (`0360d85b63`): `autobyteus-wsl-start` and `start.test.mjs`.
+  - **CR-9** (`cf81e6fcb2`): `Dockerfile.wsl`, `check-archive.sh`, and the new `desktop-programs.mjs`, `check-listeners.mjs`, `check-sign-in.mjs` and `tests/desktop.test.mjs`.
+  - **CR-10** (`8c27d35656`, `7f7b6d3d8d`): `ExtensionsManager.vue`, `ExtensionCard.vue`, `ComputerEnginePanels.vue`, `YourAutoByteusRow.vue`, the two `extensions.ts` message files and `ExtensionsManager.spec.ts`.
+  - Every change is within CR-8…CR-10's files and the design's revised C-W1, DS-B2 wall and DS-B10 sections. No data contract, IPC shape or spine changed.
+  - **Merge** `298d58fe27` (origin/personal `6bcf695aef`, 1.5.16): it brings only `.github/release-notes/release-notes.md` and `autobyteus-web/package.json`'s version (`1.5.16-beta.11` → `1.5.16`). It touches none of the ticket's files, so there is nothing where the two sides meet to rerun.
+  - The signing-code files are unchanged since `2be8978256` (`git diff --quiet`), so CR-7's entry still holds.
+- Trigger: IR-008, after CRR-005 (Design Impact plus a Local Fix)
+- Prior Review Round Reviewed: 5 (CRR-005, failure-origin, Fail)
+- Relevant Implementation Revision IDs: IR-008. Relevant Solution Revision IDs: SR-021, SR-022. Relevant Architecture Review Revision IDs: ARCH-REV-007.
+
 ### Round 5 — API/E2E Failure-Origin Review (CRR-005)
 
 - Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round. Review Scope: `N/A`. Current Code Review Revision ID: `CRR-005`.
@@ -241,7 +256,7 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved; CR-6, CR-7 resolved in CRR-004) |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved; CR-6, CR-7 resolved in CRR-004; CR-8 resolved in CRR-006) |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -253,9 +268,40 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 | 10 | `Cleanup Completeness` | 10 | — (CR-2 resolved) |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-- Overall: **10 / 10** (CRR-004). CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
+- Overall: **10 / 10** (CRR-006). CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-006 status: **CR-8, CR-9 and CR-10 are resolved and verified at `7f7b6d3d8d`.** Every finding (CR-1…CR-10) is resolved.
+
+### Round 6 resolution (CRR-006)
+
+**CR-8 resolved** (`0360d85b63`):
+- **Fix:** `autobyteus-wsl-start:15` and `:28` now use `^[1-9][0-9]*$`.
+- **Tests** (`start.test.mjs`):
+  - a fixture with a fake `/proc/<pid>` (exe link, uid, cmdline) runs the real guard;
+  - starters 6 and 192 get `TERM` and then the liveness probe, before the desktop (9 and 23);
+  - `0`, `06` and `09` are refused;
+  - a single-digit PID whose uid, cmdline or exe does not match is skipped, while the desktop still stops.
+- **Evidence:** IMP-88 is red on the old regex and IMP-89 is green, 16/16.
+- **Still to prove:** a real quit and a quit after ten idle minutes are for API/E2E on a fresh build.
+
+**CR-9 resolved** (`cf81e6fcb2`), against the revised C-W1 and wall:
+- **Generated config:** `desktop-programs.mjs generate` keeps exactly `dbus`, `tigervnc`, `xfce`, `fcitx`, `disable_screensaver` and `copyq` from `base.conf`, and rewrites only TigerVNC's `command`. `check` refuses any other section, a missing or duplicate program, or another VNC command. `Dockerfile.wsl` and `check-archive.sh` both run the same list.
+- **Archive check:** `check-archive.sh` then starts the joined archive as DS-B2 does, in a networkless container with no added capabilities (packages on a tmpfs, so no mount is needed). It waits for the VNC socket, Xfce and health, and confirms `starter.pid` is the held process. As `vncuser`, `check-sign-in.mjs` then opens a local sign-in page through `open-vnc-browser-url.sh` and waits until Chromium has actually loaded it.
+- **Listener check:** it takes one `ss -ltnHp` snapshot. `check-listeners.mjs` requires every TCP listener to be IPv4 loopback, off 5900, 6080, 9222 and 9223, and owned by the starter's packaged server or a descendant of it. A listener with no owner is refused, which also catches any root listener; IPv6 is refused too.
+- **Size output:** only the size goes to stdout, which `build-wsl-archive.sh:23` reads.
+- **Tests:** `tests/desktop.test.mjs` covers the generator, the check and the owner rules. IMP-90, and the clean clone in IMP-99, pass 25/25; the witness test passes 33/33.
+- **Still to prove:** the real image check runs only on the build_only runner. API/E2E must use a fresh matched build, never the older image. Adding `iproute2` and `procps` to the image, for that check, is proportionate.
+
+**CR-10 resolved** (`8c27d35656`, `7f7b6d3d8d`), against the revised DS-B10:
+- **Fallback card:** in the Windows app's own window, `ExtensionsManager.vue` adds a presentation-only `windowsEngineCardFallback` when the loaded list (or an error) has no `computer-engine` item. Its state is the existing `notAvailableHere`, it offers no install, and its text uses the three new keys in en and zh-CN.
+- **Real list untouched:** the fallback is not in `extensionsStore`, so install, Remove and first start see the real list.
+- **Row and shares:** `ComputerEnginePanels` goes in the card's `#windows-node` slot, which is outside the page (`ExtensionCard.vue:156`). It shows Shared folders, plus Computers when the engine is on, or the Your AutoByteus row otherwise.
+- **Other windows unchanged:** `#before-page` with an installed engine.
+- **Tests:** `ExtensionsManager.spec.ts` covers the four engine states (missing, no Linux build, off, on) × Windows/Mac: card count, the row, Computers, refresh, scroll, add folder, an offline catalog and the page toggle. IMP-92 passes 102/102; IMP-98 passes 16/16.
+- **Rendered:** IMP-96 shows the no-entry card in en and zh, add folder, switching, and cancelling Restart.
+- **Also verified:** AR-018's Wi-Fi rule (`kind === 'embedded'`) was already in `phoneConnectionWays.ts:176`. The cycle check (IMP-102) finds no new reciprocal pair, and the four group dispositions recorded in earlier rounds stand.
 
 CRR-005 status: **three new findings from API-REV-005.**
 - CR-8: High, category 1, an implementation `Local Fix`.
@@ -512,6 +558,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- CRR-006: Pass, so no classification applies.
 - **CRR-005 (failure-origin):**
   - **CR-9 (F-792-B14) and CR-10 (F-792-DS10):** `Design Impact`, owned by the Solution Designer. Both are wrong design premises: the contents of `base.conf`, and the catalog's state before 800.
   - **CR-8 (F-792-B6):** an implementation `Local Fix`, a defect plus an earlier review gap.
@@ -527,6 +574,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-006: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-005: `/solution_designer` (Design Impact), with CR-8 for the next implementation handoff.
 - CRR-004: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-003: `/implementation_engineer`.
@@ -534,6 +582,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-006: nothing here has run on Windows, WSL or the real image. API/E2E must recheck CR-8…CR-10 first, on fresh matched build_only artifacts: the real quit and ten-minute idle quit; the archive check's owner inventory and sign-in; the row, Restart and share flows.
 - CRR-005:
   - The DevTools exposure (CR-9) is inferred from the listeners plus WSL forwarding (P-21), not tested by connecting.
   - AC-B3's redirected-link and Restart case, the ten-minute idle quit, and B-NET wait for a safe build.
@@ -547,19 +596,21 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail: `Design Impact`, with an implementation `Local Fix`** (CRR-005, round 5, API/E2E Failure-Origin Review)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass`. Quit, the wall and first start are approved behavior, reached through their real triggers.
-- Material-Premise Gate: `Fail` for two design premises:
-  - the `base.conf` program set (CR-9);
-  - "800 unpublished" meaning an entry without a `linux-x64` build (CR-10).
-- Score: no scorecard for a failure-origin round. The CRR-004 10/10 is reopened by CR-8 (High, category 1); CR-9 and CR-10 are design findings.
+- Review Decision: **Pass** (CRR-006, round 6, Targeted Delta Review)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`. P-34 replaces the `base.conf` premise, and DS-B10 now covers a catalog with no engine entry.
+- Score: overall 10 / 10; every category 10. CR-1…CR-10 are resolved, and there are no open `Low` findings.
+- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Next: API/E2E rechecks F-792-B6, F-792-B14 and F-792-DS10 first, with fresh matched build_only artifacts, never the older image.
+
+Previous result (CRR-005, failure-origin): Fail, `Design Impact` with an implementation `Local Fix`.
+- Material-Premise Gate (CRR-005): `Fail` for the `base.conf` program set (CR-9) and for "800 unpublished" (CR-10).
 - Failure Origin:
   - **F-792-B6:** an implementation defect (CR-8: the PID regex needs two digits; the starter is PID 6), plus an earlier review gap.
   - **F-792-B14:** a design premise error (CR-9), with a partial review gap (no build guard).
   - **F-792-DS10:** a design premise error (CR-10), not reasonably detectable in source review.
-- Recommended Recipient: `/solution_designer`
-- Next: after the design revision and implementation, implementation review (CR-8, CR-9, CR-10), then API/E2E rechecks F-792-B6, F-792-B14 and F-792-DS10 first.
+- Recommended Recipient (CRR-005): `/solution_designer`
 
 Previous result (CRR-004): Pass, 10/10, Targeted Delta Review; sent to `/api_e2e_engineer`.
 
