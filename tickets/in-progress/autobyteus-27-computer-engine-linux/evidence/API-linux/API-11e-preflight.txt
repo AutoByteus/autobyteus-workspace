@@ -1,0 +1,134 @@
+API-11e · DEC-025 · 2026-12-13 UTC · W 4ac6a8c7d5 after merge a1f39bf234 (personal de78c96233), pending Linux SKL instrumentation only, E 92ba78f9c1 on c279b6aa56 · one attempt.
+Preflight (original), commands and launch details in method. No VM or download.
+10pre exit 0
+4ac6a8c7d5713df5217f2c711df3777f0ae05a0f
+92ba78f9c1dff018d72c59878776ee9d3b5502fd
+TESTING.md
+a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488  autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+2026-12-13T09:44:01+00:00
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+/dev/sdb1 ext4   8:17
+/dev/sdc2 ext4   8:34
+1000 d /home/ryan-ai/hdd_drive/ab27
+1000 d /home/ryan-ai/hdd_drive/ab27/downloads
+1000 f /home/ryan-ai/hdd_drive/ab27/downloads/lima-2.3.1-Linux-x86_64.tar.gz
+1000 f /home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img
+1000 f /home/ryan-ai/hdd_drive/ab27/downloads/docker-29.10.2-linux-x86_64.tgz
+963764224	/home/ryan-ai/hdd_drive/ab27
+Filesystem        1B-blocks        Used    Available Use% Mounted on
+/dev/sdb1      491106508800 66846240768 399238152192  15% /home/ryan-ai/hdd_drive
+/usr/bin/qemu-system-x86_64
+/usr/bin/ssh
+ 10:44:01 up 4 days, 20:05,  1 user,  load average: 0.16, 0.27, 0.25
+8
+MemTotal: 32513863680 bytes
+MemAvailable: 23311998976 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 8584859648 bytes
+prior matching process names:
+
+KVM usable
+docker-29.10.2-linux-x86_64.tgz: OK
+lima-2.3.1-Linux-x86_64.tar.gz: OK
+ubuntu-26.04-server-cloudimg-amd64-20261129.img: OK
+2026-12-13T09:44:05+00:00
+
+10copy exit 0
+2026-12-13T09:44:14+00:00
+1000 2065 28704769 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 28704770 700 /home/ryan-ai/hdd_drive/ab27/w
+1085624320	/home/ryan-ai/hdd_drive/ab27
+3106349056	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:45:29+00:00
+
+10links exit 0
+2026-12-13T09:45:36+00:00
+/home/ryan-ai/hdd_drive/ab27/api owned, internal symlinks 0 scratch .bin shims relocated 0
+/home/ryan-ai/hdd_drive/ab27/w owned, internal symlinks 5119 scratch .bin shims relocated 497
+proposed bytes 69 107 98
+v22.23.2
+10.28.2
+3107209216	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:45:40+00:00
+a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+2026-12-13T09:45:40+00:00
+
+10built exit 0
+2026-12-13T09:45:40+00:00
+ 10:45:40 up 4 days, 20:07,  1 user,  load average: 1.87, 0.76, 0.42
+MemAvailable:   22134596 kB
+SwapFree:        8383652 kB
+(node:1013957) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+3156922368	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:46:14+00:00
+
+10packed exit 0
+2026-12-13T09:47:30+00:00
+/home/ryan-ai/hdd_drive/ab27/api/pack/computer-engine-1.0.0.tar.gz f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3 f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43085 0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+computer-engine 1.0.0 4 [ 'darwin-arm64', 'linux-x64' ]
+3156946944	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:47:30+00:00
+
+10inert exit 0
+2026-12-13T09:47:39+00:00
+324:    ['--import', '/home/ryan-ai/hdd_drive/ab27/api/observe.mjs', builtServerEntry, '--host', host, '--port', String(port), '--data-dir', materialized.runtimeRoot],
+PASS inert diagnostics_channel: 3 exclusion guards; inactive consumer; split non-200 over 300; streamed error/detail; end; bound; text; no early listener; delivery preserved; redaction. No socket or request.
+1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada  ../api/inert.mjs
+78226ecac9769c09c5668e7c97105db623f99aeb8e3b81ad36800089e7d8e048  ../api/observe.mjs
+2026-12-13T09:47:40+00:00
+
+10check exit 1
+2026-12-13T09:48:53+00:00
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+    compile(s,f,"exec")
+    ~~~~~~~^^^^^^^^^^^^
+  File "monitor.py", line 269
+    pull_check()
+                ^
+IndentationError: unindent does not match any outer indentation level
+
+No workload launch. Stopped immediately and alerted SD. No I/O error or timeout indicated.
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+DEC-025 SD 09:49 scratch correction. Reverified api/w inode/dev/ownership. Only dedent monitor.py 267–268 and 334 by one space each. No product change. Checks with synthetic values and actual loop AST; no worker, service or VM in preflight. Prelaunch and docs-only W head adjustment:
+2026-12-13T09:49:52+00:00
+syntax and two observers, image/unit/failure checks present, no PID-only or group signals
+PASS inert monitor AST: first and unchanged empty, changed and unchanged guest, restart, updated size each, tripwire, multiple guest, clean and nonzero exit
+decision precheck: peer/owner/stale/deadline/trigger independently cancel without ACK, intent, live injection or workload
+aa9a9d8bd90695cca970f8fcfcab45925814dd0e4331f841d8a25e22cb87e827  controls.py
+1966b1b16be3c3d43bce84e5408f047c1df1ee25a21934fb34f6b868e826c151  guard.py
+aaf384e1cdf4efee7f8f63a01a021b6159f2f78fc904d32b657cfbe918b76ed1  monitor.py
+1000 2065 28744688 600 4096 control
+ 10:49:52 up 4 days, 20:11,  1 user,  load average: 0.29, 0.64, 0.47
+MemAvailable:   22765336 kB
+SwapFree:        8383652 kB
+3157000192	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:49:53+00:00
+2026-12-13T09:50:39+00:00
+ 10:50:39 up 4 days, 20:12,  1 user,  load average: 0.16, 0.55, 0.45
+47e7f552b403f8fa6f5ab4c91a2557c508e35f18
+92ba78f9c1dff018d72c59878776ee9d3b5502fd
+MemAvailable:   22616196 kB
+SwapFree:        8383652 kB
+3157000192	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:50:39+00:00
+tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-evidence-sr025.md
+tickets/in-progress/autobyteus-27-computer-engine-linux/investigation-notes.md
+47e7f552b4 Bound preflight corrections to scratch monitor loop and sampling (DEC-025)

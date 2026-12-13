@@ -223,3 +223,13 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-025 · initial preflight stop · 09:48:53 UTC
+
+[Preflight](evidence/API-linux/API-11e-preflight.txt) · [method](evidence/API-linux/API-11e-method.txt). W 4ac6a8c7d5, E 92ba78f9c1. API-16 rechecked merge, verified HDD, input digests, pending suite identity, rebuilt isolated server, repacked exact reviewed E and validated pre-truncation redaction with inert events. **Blocked:** static compile of temporary supervision failed at monitor.py:269 (IndentationError) before creating the active control map or starting either command, any test, VM or transfer. SD immediately notified; awaiting evidence decision. No product failure inferred and no action authorized by these results. Controlled api and w preserved pending narrow correction or disposal.
+
+### DEC-025 · pre-release guard stop · 09:50:52 UTC
+
+[Preflight](evidence/API-linux/API-11e-preflight.txt) static checks passed after the SD-permitted two whitespace fixes. [Controller outputs and exact waits](evidence/API-linux/API-11e-supervision-stop.txt). API-16 actual dual supervisor started, both foreground controllers encountered a local set.pop argument error and latched STOP. Independent alerts and terminal records present. Monitor 1016792 reported **release closed** before test Popen; owner 1016791 reaped it (90) and exited 1. Guard 1016663 and primary 1016727 each exited 90. No work to signal. PIDs and exact scope, mounts, sockets and runtime trees absent 09:51:00 UTC. No test listener created. 3,157,012,480 B incl downloads, peak estimate 3,159,351,296 B, no swap growth. Owned api/w awaiting SD direction. No automatic retry.
+
+API-11e test **Not Tested**; no fresh signed Install, service, guest, mount check, pull, swap or pairing reached. No new product failure, readiness, change to confidence or waiver. The attempt stopped at the safety boundary; SD notified. No other checks authorized now.

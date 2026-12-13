@@ -1,0 +1,47 @@
+API-11e · DEC-025 · 2026-12-13 UTC · W 4ac6a8c7d5 after merge a1f39bf234 (personal de78c96233), pending Linux SKL instrumentation only, E 92ba78f9c1 on c279b6aa56 · one attempt.
+Guard stdout exit 90
+2026-12-13T09:50:52.288+00:00 guard 1016663 GUARD-READY 3157000192 23104057344 5070848 16106127360
+2026-12-13T09:50:52.821+00:00 guard 1016663 ARMED 1016727 1016663 1016791 /user.slice/user-1000.slice/user@1000.service/app.slice/ab27-4ac6a8c7-11e.scope 1853573 ticks [41833858, 41833810, 41833872]
+2026-12-13T09:50:52.848+00:00 guard 1016663 STOP [(2, 418338766902040, "TypeError('set.pop() takes no arguments (2 given)')")] TERM [] scratch 3159351296 swap 5070848 mem 23104688128 generations 0
+2026-12-13T09:50:52.900+00:00 guard 1016663 TERMINAL 418338807257064 0 [(1, 418338769252376, "TypeError('set.pop() takes no arguments (2 given)')"), (2, 418338766902040, "TypeError('set.pop() takes no arguments (2 given)')"), (3, 418338806923690, 'observer or test monitor exit 90'), (4, 418338796176352, 'release closed')] peak 3159351296 minRam 23103918080 maxSwap 5070848 gap_ns 26259015 generations 0 terms []
+
+Primary stdout exit 90
+2026-12-13T09:50:52.824+00:00 primary 1016727 ARMED 1016727 1016663 1016791 /user.slice/user-1000.slice/user@1000.service/app.slice/ab27-4ac6a8c7-11e.scope 1853573 ticks [41833858, 41833810, 41833872]
+2026-12-13T09:50:52.850+00:00 primary 1016727 STOP [(1, 418338769252376, "TypeError('set.pop() takes no arguments (2 given)')"), (2, 418338766902040, "TypeError('set.pop() takes no arguments (2 given)')")] TERM [] scratch 3159351296 swap 5070848 mem 23104688128 generations 0
+2026-12-13T09:50:52.889+00:00 primary 1016727 REAPER-WAIT 1016791 1
+2026-12-13T09:50:52.889+00:00 primary 1016727 TERMINAL 418338807257064 0 [(1, 418338769252376, "TypeError('set.pop() takes no arguments (2 given)')"), (2, 418338766902040, "TypeError('set.pop() takes no arguments (2 given)')"), (3, 418338806923690, 'observer or test monitor exit 90'), (4, 418338796176352, 'release closed')] peak 3159351296 minRam 23103918080 maxSwap 5070848 gap_ns 25907429 generations 0 terms []
+
+Reaper, observer startup, scoped teardown (prior to any disposal)
+2026-12-13T09:51:00+00:00
+2026-12-13T09:50:52.826+00:00 monitor 1016792 root 1016791
+2026-12-13T09:50:52.888+00:00 waitpid 1016792 90
+2026-12-13T09:50:52.888+00:00 reaped all 418338807257064 [(1, 418338769252376, "TypeError('set.pop() takes no arguments (2 given)')"), (2, 418338766902040, "TypeError('set.pop() takes no arguments (2 given)')"), (3, 418338806923690, 'observer or test monitor exit 90'), (4, 418338796176352, 'release closed')]
+2026-12-13T09:50:52.877+00:00 API-11e W/E test launch scratch_B 3157000192 MemAvailable_B 23104692224 swapUsed_B 5070848 stopAt_B 261070848 vm_B 16106127360 load 0.13525390625
+1000 2065 28704769 700 4096 .
+1000 2065 28704770 700 4096 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 28744695 600 0 logs/API-11e-vitest.txt
+1000 2065 28744694 600 176 logs/API-11e-watch.txt
+1000 2065 28744683 600 2140 logs/build.log
+1000 2065 28744690 600 0 logs/guard.txt
+1000 2065 28744693 600 176 logs/observer.txt
+1000 2065 28744691 600 0 logs/primary.txt
+1000 2065 28744692 600 418 logs/reaper.txt
+scope absent
+1016663 absent
+1016727 absent
+1016791 absent
+1016792 absent
+/home/ryan-ai/hdd_drive/ab27/fx absent
+/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp absent
+own mounts 0
+own Unix sockets 0
+3157012480	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:51:00+00:00
+
+The observer uses a startup heading before the authorization check. release closed exits before the sole sp.Popen call for the product runner; zero Vitest bytes, keyless monitor only. No server, listener, VM, fixture, transfer or real grant. No automatic retry.
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
