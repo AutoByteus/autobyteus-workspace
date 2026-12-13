@@ -1,0 +1,348 @@
+DR-001 · integrated local checks (portable excerpts, all exit codes in status)
+Linux aarch64 · Node 22.23.5 · root pnpm 10.28.2, web 10.28.1
+HEAD: 59bce494f61ca05bbf55c7f20438e80d7d22d7b8
+SR-004: ISO uses the wrapper and static browser fixture in API-05b-fixture.log,
+substituting a fresh per-delivery scratch directory ($D). No live gates.
+Monaco package SHA-256 matched API-05b; verified npm integrity. No GraphQL mocks in browser.
+
+# strict
+> autobyteus-workspace@ check:module-cycles .
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 441b6f8666f23acfccf567c8b7ab53580915dbbd
+base:      441b6f8666f23acfccf567c8b7ab53580915dbbd
+candidate: 59bce494f61ca05bbf55c7f20438e80d7d22d7b8 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4707 source files in 17 scopes (base), 4708 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 49; depth 1 12/29/2; depth 2 12/29/2; depth 3 12/29/2
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 19; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2348; depth 1 83/668/77; depth 2 304/1919/114; depth 3 395/2458/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 466; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1592 -> 1593; depth 1 21/73/12 -> 21/72/11; depth 2 165/948/73 -> 166/949/72; depth 3 207/1187/82 -> 208/1188/81
+  total pairs: depth 1 95 -> 94; depth 2 232 -> 231; depth 3 266 -> 265
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-web depth 1: plugins <-> utils
+  gone autobyteus-web depth 2: plugins <-> utils
+  gone autobyteus-web depth 3: plugins <-> utils
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+# reach
+59bce494f61ca05bbf55c7f20438e80d7d22d7b8 typescript 5.9.3, vue compiler-sfc 3.5.44 4708 {
+  files: 1593,
+  depths: {
+    '1': { modules: 21, edges: 72, pairs: 11 },
+    '2': { modules: 166, edges: 949, pairs: 72 },
+    '3': { modules: 208, edges: 1188, pairs: 81 }
+  }
+}
+readers 84
+file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 1 plugin false reader true
+file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 134 plugin true reader false
+value-file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 1 plugin false reader true
+value-file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 131 plugin true reader false
+
+# binding
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:7:import { BOUND_APOLLO_CLIENT_KEY } from '~/utils/apollo/clientBinding';
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:12:type ApolloBinding = Pick<NuxtApp, typeof BOUND_APOLLO_CLIENT_KEY>;
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:91:  nuxtApp[BOUND_APOLLO_CLIENT_KEY] = client;
+HEAD:autobyteus-web/utils/apollo/clientBinding.ts:3:export const BOUND_APOLLO_CLIENT_KEY = '__boundApolloClient'
+HEAD:autobyteus-web/utils/apollo/clientBinding.ts:7:    [BOUND_APOLLO_CLIENT_KEY]?: ApolloClient<NormalizedCacheObject>
+HEAD:autobyteus-web/utils/apolloClient.ts:3:import { BOUND_APOLLO_CLIENT_KEY } from '~/utils/apollo/clientBinding'
+HEAD:autobyteus-web/utils/apolloClient.ts:7:  const boundClient = useNuxtApp()[BOUND_APOLLO_CLIENT_KEY]
+
+# secret
+secret gate: scanning 18 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+# status
+contracts exit=0
+frontend exit=0
+backend exit=0
+stypes exit=0
+wtypes exit=0
+dist exit=0
+license exit=0
+hygiene exit=0
+focused exit=0
+sbuild exit=0
+wbuild exit=0
+settings exit=0
+browser exit=1
+recheck exit=0
+
+# contracts $D/iso pnpm -C autobyteus-application-sdk-contracts build
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+
+# frontend $D/iso pnpm -C autobyteus-application-frontend-sdk build
+netns net:[4026534578] -> net:[4026535690]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+
+# backend $D/iso pnpm -C autobyteus-application-backend-sdk build
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+
+# stypes $D/iso pnpm -C autobyteus-server-ts typecheck
+netns net:[4026534578] -> net:[4026535690]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+[typecheck] production errors: 0; test-file errors: 860 in 278 files (baseline 860 in 278 files)
+[typecheck] PASS
+
+# wtypes $D/iso pnpm -C autobyteus-web typecheck
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+# dist $D/iso pnpm check:contract-dist
+netns net:[4026534578] -> net:[4026535690]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+# license python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9734
+
+# hygiene python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 118247
+Path-length threshold: 200
+
+# focused $D/iso env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run plugins/__tests__/apollo.client.spec.ts components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts components/mobile/newRun/__tests__/MobileSettingRows.spec.ts --maxWorkers=2
+netns net:[4026534578] -> net:[4026535567]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (6 tests) 109ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts (9 tests) 92ms
+ ✓ plugins/__tests__/apollo.client.spec.ts (6 tests) 36ms
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+
+# sbuild $D/iso pnpm -C autobyteus-server-ts build
+netns net:[4026534578] -> net:[4026535691]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+# wbuild $D/iso pnpm -C autobyteus-web build:mobile-web
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+The /mobile build holds no demo code.
+
+# settings $D/iso env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run components/mobile/views/__tests__/MobileRunSettings.spec.ts components/mobile/newRun/__tests__/MobileNewRun.spec.ts components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts components/workspace/config/__tests__/ModelConfigSection.spec.ts --maxWorkers=2
+netns net:[4026534578] -> net:[4026535567]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+ ✓ components/mobile/views/__tests__/MobileRunSettings.spec.ts (13 tests) 72ms
+ ✓ components/workspace/config/__tests__/ModelConfigSection.spec.ts (23 tests) 117ms
+ ✓ components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts (3 tests) 55ms
+ ✓ components/mobile/newRun/__tests__/MobileNewRun.spec.ts (7 tests) 83ms
+ Test Files  4 passed (4)
+      Tests  46 passed (46)
+
+# browser $D/iso env NODE_OPTIONS=--require=$D/cdn.cjs pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=$D/probe --cases=MSP-01,MSP-15,MSP-07,MSP-38,MSP-73,MSP-74,MSP-61,MSP-62,MSP-63,MSP-64,MSP-65,MSP-67,MSP-68,MSP-69,MSP-70,MSP-71,MSP-72,MSP-83-5,MSP-781-1,MSP-781-2,MSP-781-3,MSP-781-4,MSP-789-1,MSP-789-2
+netns net:[4026534578] -> net:[4026535691]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[mobile-shell] MSP-01 Pass
+[mobile-shell] MSP-15 Pass
+[mobile-shell] MSP-07 Pass
+[mobile-shell] MSP-38 Pass
+[mobile-shell] MSP-73 Pass
+[mobile-shell] MSP-74 Pass
+[mobile-shell] MSP-61 Fail: locator.click: Timeout 30000ms exceeded.
+[mobile-shell] MSP-62 Pass
+[mobile-shell] MSP-63 Pass
+[mobile-shell] MSP-64 Pass
+[mobile-shell] MSP-65 Pass
+[mobile-shell] MSP-67 Pass
+[mobile-shell] MSP-68 Pass
+[mobile-shell] MSP-69 Pass
+[mobile-shell] MSP-70 Pass
+[mobile-shell] MSP-71 Pass
+[mobile-shell] MSP-72 Pass
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-781-2 Pass
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-781-4 Pass
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 Pass
+
+# recheck $D/iso pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=$D/recheck --cases=MSP-66,MSP-61
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+[mobile-shell] MSP-66 Pass
+[mobile-shell] MSP-61 Pass
+
+# Mobile summary and cleanup
+{
+  "startedAt": "2026-12-12T21:32:10.460Z",
+  "result": "Fail",
+  "summary": {
+    "cases": {
+      "MSP-01": "Pass",
+      "MSP-15": "Pass",
+      "MSP-07": "Pass",
+      "MSP-38": "Pass",
+      "MSP-73": "Pass",
+      "MSP-74": "Pass",
+      "MSP-61": "Fail",
+      "MSP-62": "Pass",
+      "MSP-63": "Pass",
+      "MSP-64": "Pass",
+      "MSP-65": "Pass",
+      "MSP-67": "Pass",
+      "MSP-68": "Pass",
+      "MSP-69": "Pass",
+      "MSP-70": "Pass",
+      "MSP-71": "Pass",
+      "MSP-72": "Pass",
+      "MSP-83-5": "Pass",
+      "MSP-781-1": "Pass",
+      "MSP-781-2": "Pass",
+      "MSP-781-3": "Pass",
+      "MSP-781-4": "Pass",
+      "MSP-789-1": "Pass",
+      "MSP-789-2": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}
+MSP-01 {
+  "result": "Pass",
+  "seconds": 16.8,
+  "desktopIds": [
+    "project_task_manager_5290105d56604d74954b601287944e17",
+    "approver_7283b7a90d7d4da0bbc556ce4cf7bf4a",
+    "delivery_team_ed09ad28b5024ad282d3fb970f67b7af",
+    "delivery_org_c57016048cb44145bf1121e14ba8de8c",
+    "review_org_781119bd75104bef9fd8773b1c2e2089",
+    "fact_checker_20709de8f20c4a98ac3cadd53ec26442",
+    "fact_checker_19461d040dff483a90b018c0a13231c6",
+    "fact_checker_70fcef63e9f44f07be8fb5719275681a"
+  ],
+  "phoneIds": [
+    "project_task_manager_5290105d56604d74954b601287944e17",
+    "approver_7283b7a90d7d4da0bbc556ce4cf7bf4a",
+    "delivery_team_ed09ad28b5024ad282d3fb970f67b7af",
+    "delivery_org_c57016048cb44145bf1121e14ba8de8c",
+    "review_org_781119bd75104bef9fd8773b1c2e2089",
+    "fact_checker_20709de8f20c4a98ac3cadd53ec26442",
+    "fact_checker_19461d040dff483a90b018c0a13231c6",
+    "fact_checker_70fcef63e9f44f07be8fb5719275681a"
+  ],
+  "foldBefore": "Show older (3)",
+  "foldOpen": "Show fewer",
+  "ages": [
+    "now",
+    "now",
+    "now",
+    "now",
+    "now",
+    "now",
+    "now",
+    "now"
+  ],
+  "desktopFold": "Show older (3)"
+}
+MSP-15 {
+  "result": "Pass",
+  "seconds": 28.9,
+  "inProjects": [
+    null,
+    null
+  ],
+  "whileSwitching": [
+    null,
+    null
+  ],
+  "switchSeconds": 12.352,
+  "maxPolls": 4,
+  "workspacesReads": [
+    {
+      "dt": 19,
+      "window": null
+    },
+    {
+      "dt": 80,
+      "window": 6
+    }
+  ]
+}
+MSP-61 first invocation (missing required stop via MSP-66):
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-run-runtime-select-toggle"]')
+    - locator resolved to <button disabled type="button" aria-expanded="false" aria-haspopup="dialog" data-testid="mobile-run-runtime-select-toggle" class="flex min-h-[3.5rem] w-full items-center gap-3 py-2 text-left active:bg-slate-50 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+Screenshot: Idle · in Delivery Team; stop control visible. Delivery selection error.
+Application cleanup: {'browserClosed': True, 'linkServerClosed': True, 'nodeStopped': True}
+
+# Corrected selection (stock, fresh isolated stack; no preload)
+{
+  "startedAt": "2026-12-12T21:38:21.485Z",
+  "result": "Pass",
+  "summary": {
+    "cases": {
+      "MSP-66": "Pass",
+      "MSP-61": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}
+MSP-61 opened: Stopped · in Delivery Team reopened: Grok Build continued: True

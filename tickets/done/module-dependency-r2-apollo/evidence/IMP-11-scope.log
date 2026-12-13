@@ -1,0 +1,42 @@
+# IMP-11-scope | f625bc712c4162992dbf3c90824811e4d3b1cd7e | 2026-12-12T19:01:23Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# git diff --name-status/--check against ef4ec629c4; git grep binding names; parseSource (scripts/module-cycles/imports.mjs) on three committed sources; grep Nuxt imports declarations after prepare
+M	autobyteus-web/plugins/30.apollo.client.ts
+M	autobyteus-web/plugins/__tests__/apollo.client.spec.ts
+A	autobyteus-web/utils/apollo/clientBinding.ts
+M	autobyteus-web/utils/apolloClient.ts
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:7:import { BOUND_APOLLO_CLIENT_KEY } from '~/utils/apollo/clientBinding';
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:12:type ApolloBinding = Pick<NuxtApp, typeof BOUND_APOLLO_CLIENT_KEY>;
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:14:export function buildBoundApolloClient(
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:87:export function registerBoundApolloClient(
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:91:  nuxtApp[BOUND_APOLLO_CLIENT_KEY] = client;
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:101:  const client = buildBoundApolloClient(() => {
+HEAD:autobyteus-web/plugins/30.apollo.client.ts:107:  registerBoundApolloClient(nuxtApp as ApolloBinding, client);
+HEAD:autobyteus-web/plugins/apolloErrorLink.client.ts:2:// Apollo error-link ownership moved into `plugins/30.apollo.client.ts`
+HEAD:autobyteus-web/utils/apollo/clientBinding.ts:3:export const BOUND_APOLLO_CLIENT_KEY = '__boundApolloClient'
+HEAD:autobyteus-web/utils/apollo/clientBinding.ts:7:    [BOUND_APOLLO_CLIENT_KEY]?: ApolloClient<NormalizedCacheObject>
+HEAD:autobyteus-web/utils/apolloClient.ts:3:import { BOUND_APOLLO_CLIENT_KEY } from '~/utils/apollo/clientBinding'
+HEAD:autobyteus-web/utils/apolloClient.ts:5:/** The Apollo client the Apollo plugin bound to the Nuxt app (plugins/30.apollo.client.ts). */
+HEAD:autobyteus-web/utils/apolloClient.ts:7:  const boundClient = useNuxtApp()[BOUND_APOLLO_CLIENT_KEY]
+utils/apollo/clientBinding.ts 7 nonblank lines; computed: 0
+T @apollo/client/core
+utils/apolloClient.ts 11 nonblank lines; computed: 0
+T @apollo/client/core
+V #app
+V ~/utils/apollo/clientBinding
+plugins/30.apollo.client.ts 98 nonblank lines; computed: 0
+V @apollo/client/core
+V @apollo/client/link/error
+T #app
+V ~/stores/nodeAccessStore
+V ~/stores/uiErrorStore
+V ~/stores/windowNodeContextStore
+V ~/utils/apollo/clientBinding
+V ~/utils/remoteAccess/authorizedTransport
+V ~/utils/remoteAccess/mobileSessionBootstrap
+V ~/utils/nodeCredentialRefusal
+Nuxt auto-import declarations:
+autobyteus-web/.nuxt/imports.d.ts:103:export { getApolloClient } from '../utils/apolloClient';
+autobyteus-web/.nuxt/types/imports.d.ts:270:  const getApolloClient: typeof import('../../utils/apolloClient').getApolloClient
+autobyteus-web/.nuxt/types/imports.d.ts:1507:    readonly getApolloClient: UnwrapRef<typeof import('../../utils/apolloClient')['getApolloClient']>
+No auto-import of the internal field key.
+# exit 0

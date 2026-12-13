@@ -1,0 +1,7 @@
+# IMP-07-hygiene | f625bc712c4162992dbf3c90824811e4d3b1cd7e | 2026-12-12T19:00:46Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 117822
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0

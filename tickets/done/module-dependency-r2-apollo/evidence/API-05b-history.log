@@ -1,0 +1,135 @@
+# API-05b | 2026-12-12T20:04:35Z | Linux aarch64 Node v22.23.5 | b4219262a37a5432e4961aac3948e3ae8c03905d
+# ISO env NODE_OPTIONS=--require=/tmp/api98r2/cdn.cjs pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/api98r2/API-05b
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+# Probe stdout, then selected mobile-shell-probe.json: case facts and generated fixture IDs
+[fixture] https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs/
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[mobile-shell] MSP-01 …
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] phone ListWorkspaceRunHistory 200
+[history] phone ListCollaborationRootHistory 200
+[mobile-shell] MSP-01 Pass
+[mobile-shell] MSP-15 …
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[history] desktop ListWorkspaceRunHistory 200
+[history] desktop ListCollaborationRootHistory 200
+[mobile-shell] MSP-15 Pass
+{
+  "MSP-01": {
+    "result": "Pass",
+    "seconds": 16.9,
+    "desktopIds": [
+      "project_task_manager_7beccf639d0b4926baefc9ffd0aa15e4",
+      "approver_271e7eeace8846d6b0f94fcb42a78e80",
+      "delivery_team_5eb13131a9b3489387d7c0353f705974",
+      "delivery_org_9acbe17512f64a8cac6a4ef8d64ad158",
+      "review_org_6f123fcf0fae4a57bca34b078ff4f290",
+      "fact_checker_8dbac86f31cc47aca0c4ace260d8ddf1",
+      "fact_checker_956f1e5bb71b4b9ea75b7d691b111ce7",
+      "fact_checker_1cfce7c71962452492dfa79a93cfb3c6"
+    ],
+    "phoneIds": [
+      "project_task_manager_7beccf639d0b4926baefc9ffd0aa15e4",
+      "approver_271e7eeace8846d6b0f94fcb42a78e80",
+      "delivery_team_5eb13131a9b3489387d7c0353f705974",
+      "delivery_org_9acbe17512f64a8cac6a4ef8d64ad158",
+      "review_org_6f123fcf0fae4a57bca34b078ff4f290",
+      "fact_checker_8dbac86f31cc47aca0c4ace260d8ddf1",
+      "fact_checker_956f1e5bb71b4b9ea75b7d691b111ce7",
+      "fact_checker_1cfce7c71962452492dfa79a93cfb3c6"
+    ],
+    "foldBefore": "Show older (3)",
+    "foldOpen": "Show fewer",
+    "ages": [
+      "now",
+      "now",
+      "now",
+      "now",
+      "now",
+      "now",
+      "now",
+      "now"
+    ],
+    "desktopFold": "Show older (3)"
+  },
+  "MSP-15": {
+    "result": "Pass",
+    "seconds": 29.1,
+    "inProjects": [
+      null,
+      null
+    ],
+    "whileSwitching": [
+      null,
+      null
+    ],
+    "switchSeconds": 12.401,
+    "maxPolls": 4,
+    "workspacesReads": [
+      {
+        "dt": 86,
+        "window": 6
+      },
+      {
+        "dt": 138,
+        "window": 6
+      }
+    ]
+  }
+}
+{
+  "ptm": "project_task_manager_7beccf639d0b4926baefc9ffd0aa15e4",
+  "org": "delivery_org_9acbe17512f64a8cac6a4ef8d64ad158",
+  "reviewOrg": "review_org_6f123fcf0fae4a57bca34b078ff4f290",
+  "delivery": "delivery_team_5eb13131a9b3489387d7c0353f705974",
+  "approver": "approver_271e7eeace8846d6b0f94fcb42a78e80"
+}
+{
+  "MSP-08 artifacts": {
+    "direct": 1,
+    "list": 0,
+    "title": "Artifacts",
+    "text": true
+  },
+  "MSP-16 opened": {
+    "viewer": 1,
+    "text": true,
+    "query": {
+      "row": "team:delivery_team_5eb13131a9b3489387d7c0353f705974",
+      "screen": "files",
+      "workspace": "agent_ws_2c8c49519314b4cfef51f083a041e5fc216bf9692732a9c41cb35df55406e382",
+      "file": "drafts/draft-v3.txt"
+    },
+    "status": 0
+  }
+}
+# First Monaco requests served by local package
+[local asset] loader.js
+[local asset] editor/editor.main.js
+[local asset] nls.messages-loader.js
+[local asset] monaco.contribution-DO3azKX8.js
+[local asset] monaco.contribution-qLAYrEOP.js
+[local asset] monaco.contribution-EcChJV6a.js
+[local asset] monaco.contribution-D2OdxNBt.js
+[local asset] basic-languages/monaco.contribution.js
+[local asset] editor.api-CalNCsUg.js
+[local asset] workers-DcJshg-q.js
+[local asset] editor/editor.main.css
+[local asset] assets/editor.worker-Be8ye1pW.js

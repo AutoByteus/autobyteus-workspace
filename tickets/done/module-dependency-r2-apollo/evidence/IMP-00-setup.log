@@ -1,0 +1,22 @@
+# IMP-00 | 02a38cff35 + working tree for prep | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | 2026-12-12 UTC
+# env -u NODE_ENV pnpm install --frozen-lockfile --offline, prep commands below. Excerpts.
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+Done in 1m 29.3s using pnpm v10.28.2
+# exit 0
+# prep | 02a38cff357c69e443f4f27a940731222a51d390 | 2026-12-12T18:59:00Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# clean pnpm -C autobyteus-server-ts prebuild
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build: Done
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 507ms
+# exit 0
+# nuxtprep | 02a38cff357c69e443f4f27a940731222a51d390 | 2026-12-12T18:59:27Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# clean pnpm -C autobyteus-web exec nuxt prepare
+◆  Types generated in .nuxt.
+# exit 0
