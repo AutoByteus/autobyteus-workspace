@@ -1,5 +1,7 @@
 # autobyteus-27-computer-engine-linux · SR-016 execution gate · 2026-12-13
 
+**SR-017 supplement:** [DEC-016…018](handoff-evidence-sr017.md) holds both node-image versions pending Mac ruling, equivalence and peak. Continue unaffected work only, never keep a VM waiting.
+
 **Evidence Decision · DEC-014/015 clarification, 2026-12-13.** Linux SD relays explicit Mac PTM decisions via Linux PTM. Temporary holds on incidental OS files and the three specified assertions lifted, subject to all conditions below. Applies to Linux x64 UC-001…009, especially AC-001/002/003/007/012 and 808:AC-012. No new behavior, weaker evidence, review bypass, pass or release authority. [Source review](code-review-report.md) CRR-003 passed IR-003 W af68dbbd48 / E 93885237a9. [FU-27-02](follow-ups.md) typecheck still failed/open, Mac -822. Unaffected checks only. At API preflight ~39 active minutes reported, no new scratch or VM; keep cumulative accounting.
 
 **Before launch:** API/E2E records available host RAM and swap used read-only. Check comfortable RAM headroom at the planned VM size, including host and test processes. Monitor read-only from before launch until stopped. Use consistent byte units (Linux /proc/meminfo: MemAvailable and SwapTotal − SwapFree, values in kB × 1024). Keep the pre-launch baseline through restarts of the same run. Do not start without headroom, monitoring and a reliable stop path.

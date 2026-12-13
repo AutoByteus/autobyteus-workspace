@@ -20,6 +20,7 @@
 | SR-014 | Landing evidence | Mac -792 A d46741823d | L19–20, A1/A2 | SR-013 ARCH-REV-005 Pass | Design unchanged, integration Blocked | UC-001/005/009, REQ-008/009, AC-005/012 | A1 incomplete; A2 selection confirmed; corrected landing required |
 | SR-015 | Landing evidence | Mac -792 A correction 331725ecd9 | L21, SR-014 rerun | A1 gap, port blocked | A1/A2 isolated findings cleared; PTM hold remains | UC-001/005/009 | 31/31; no Linux build or acceptance |
 | SR-016 | Execution gate | PTM after SR-015 | L22 / DEC-014 | Port held | Bounded port/build and keyless validation after review | UC-001…009, environment only | Strict ab27 scratch, DEC-014/015 |
+| SR-017 | Evidence Decision | API/E2E API-13/14/15 prerequisites | L26, DEC-016…018 | Reviewed IR-003, live in progress | Renderer and synthetic boundary specified, node image hold | UC-001/002/003/005/007…009, AC-002/011/012/013 | No shell or node waiver |
 
 ## Revision Entries
 
@@ -208,3 +209,8 @@ PTM space clarification in this round (L23): 25 GB = **25,000,000,000 bytes**, a
 Final gate DEC-015: founder YES via Mac and Linux PTMs on 2026-12-13 (L24), then explicit confirmation of both guest-only privilege and successive machines. The brief clarification hold is superseded. Only after team gates, under the exact execution handoff. No new design route, product approval, merger or release. Preserve immediate stop and separate milestone reporting.
 
 DEC-014/015 preflight clarification (L25, 2026-12-13, API/E2E request after CRR-003). Evidence Decision: Mac PTM via Linux PTM lifted the temporary holds for incidental /tmp tmpfs internals only and three exact AC-002 command-limit fixtures. Apply [execution gate](handoff-execution-gate.md) including monitored 256,000,000-byte host swap growth stop. No new UC, changed AC, accepted gap, reapproval or design review; preserve all evidence requirements and report genuine timeouts immediately. FU-27-02 still open. No live result.
+
+### SR-017 — Linux evidence limits, 2026-12-13
+
+- API/E2E W 83ff948238: [L26](investigation-notes.md), [DEC-016…018](requirements-doc.md), [decision and next steps](handoff-evidence-sr017.md). Linux SD within DEC-014/015, PTM confirms both affected node images held for Mac ruling, equivalence and peak. Only unaffected checks. Chrome renderer separate from full Electron; synthetic relay input in memory only, actual guest pairing still required. User informed of browser and image limits. No widening of approval or acceptance of unproven checks.
+- SR-012 x64 requirements, SR-013 design and ARCH-REV-005 unchanged. No revised requirements, code or new design review. Source pass CRR-003 on IR-003 does not waive FU-27-02 or replace live results. DEC-006 remains open. Decision returns to API/E2E.
