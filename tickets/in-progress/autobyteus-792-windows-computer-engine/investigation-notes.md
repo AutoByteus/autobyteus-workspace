@@ -25,3 +25,16 @@
 
 - The founder's Mac (M1 Max) cannot run WSL2 inside a Windows VM: no nested virtualization; a Windows VM also needs a licence (PM, 790 LIC-001).
 - GitHub's standard Windows runners: WSL 1 only by default; current WSL is a Store app that needs a logged-in user while runners run as a service (Ubuntu WSL docs, "Run your own WSL GitHub workflow for Ubuntu on Azure"); nested virtualization not enabled on standard Windows runners (runner-images discussion #7191); GitHub announced nested virtualization for larger runners (2023; current Windows support unconfirmed). So the WSL2 steps need a real Windows PC, a self-hosted Windows runner, or a cloud Windows VM with nested virtualization.
+
+## Part A: the setup record read (2026-12-13)
+
+- Source: `autobyteus-extensions` `origin/main` `43c5911aff`, `computer-engine/server/index.mjs`. `readStamp` l. 229-240 catches every error and returns null. `install` l. 499-515: no stamp → `clearUnfinished` → `deleteVm` (l. 360-365: `limactl stop --force`, `delete --force`, `rm instance`); with a stamp it downloads `PROGRAMS.map(pins)`, all three. `download` l. 384 skips a present file with the right SHA-256. `status` l. 622 and `start` l. 565 use `setUpStamp`.
+- Found by the Linux Solution Designer (static review, via the PMs, 2026-12-13); confirmed here by reading the code. Established by reading; the unit tests in Part A will reproduce it.
+- Size: about 490 effective lines now (non-blank, non-comment; bound 600, 808 SR-025).
+
+## The founder's Windows PC (DEC-003; read-only checks over SSH, 2026-12-13)
+
+- Host `autobyteus-windows` (192.168.2.137), user `desktop-2scelki\happy`. The founder ran the setup script: OpenSSH Server, only the agent's key, password login off, the firewall rule set to LocalSubnet.
+- Windows 11 Home 23H2, build 22631, 64-bit; Intel i5-9300H; 15.9 GB RAM; `HypervisorPresent` True (WSL 2 running, so `VirtualizationFirmwareEnabled` reads False).
+- WSL 2.6.3.0, kernel 6.6.87.2-1, WSLg 1.0.71. Distributions: `Ubuntu` (Running, 2, default) and `docker-desktop` (Stopped, 2), so Docker Desktop is installed. `wsl.exe` output over SSH is UTF-16; `$env:WSL_UTF8=1` makes it readable.
+- Disks: C: 95.9 GB used and 18.7 GB free; D: 29.7 GB used and 140.2 GB free. Docker Desktop's `docker_data.vhdx` is 12.5 GB on C:.

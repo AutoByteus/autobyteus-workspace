@@ -1,0 +1,5 @@
+# Solution Revision Record: autobyteus-792
+
+| SR | Date | Trigger | Prior → Current Status | Affected IDs | Sections Changed | Approval Basis And Impact | Design / Review / Routing Impact | Remaining Gaps |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SR-001 | 2026-12-13 | The founder: "the urgent fix also in windows ticket" (autobyteus-819 merged into 792, cancelled by the PM); the PM: land it first, as its own merge; the founder's DEC-003 answer (his PC, "use Drive:D as much as possible"); 792 resumed ("can we start to work on Windows ticket") | Draft → Part A Approved, Part B Draft | UC-A1…A3, REQ-A1, REQ-A2, AC-A1…AC-A4; DEC-003 | requirements-doc.md (Part A, DEC-003); investigation-notes.md (Part A, the PC); design-spec.md (new, Part A) | Part A approved by the Solution Designer within the founder's direction; founder informed. Part B unchanged (Draft; DEC-005 open) | Part A: Small / Low → `/implementation_engineer` (direct), then the normal checks; its own merge in `autobyteus-extensions` | Part B: the investigation on the founder's PC |

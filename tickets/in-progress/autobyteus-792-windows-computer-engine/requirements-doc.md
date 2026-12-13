@@ -3,13 +3,42 @@
 ## Document Status
 
 - Status: `Draft` (discussion with the founder first, as he asked; then investigation with one real Windows test)
-- Current solution revision ID: none yet (SR-001 at the first coherent baseline)
+- Current solution revision ID: `SR-001` (Part A approved; Part B draft)
 - Package identifier: autobyteus-792-windows-computer-engine
 - Request / ticket: Project Task autobyteus-792 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
 - Requirements owner: Solution Designer
 - Date: 2026-12-12
 - Approved by: not yet
+
+## Part A: the engine's setup record fix (from autobyteus-819, landed first)
+
+- Status: `Approved` (2026-12-13) by the Solution Designer within the founder's direction ("the urgent fix also in windows ticket", 2026-12-13); the founder is informed. Part A lands first, as its own merge with its own hash (the PM: the Linux build and 801 wait for it). Part B (Windows) stays `Draft`.
+- Found by: the Linux Solution Designer's static review of the merged package (extensions `43c5911aff`, `computer-engine/server/index.mjs`), confirmed by the Solution Designer on the Mac code (2026-12-13).
+- Problem:
+  - (1) `readStamp` returns "no stamp" for **any** failure: a read error (permission, I/O), an unparseable file, or an unknown shape. `install` then runs `clearUnfinished`, which deletes the virtual machine and with it every kept computer's files. It is rare, because stamp writes are atomic (808 SR-025), but the loss is total and silent. The user's own folders on the host are never touched.
+  - (2) With a stamp, `install` downloads all three programs, also the unchanged ones whose archive is not in `downloads/`.
+- Exposure: none. The engine package was never published; this gates any publication (autobyteus-801).
+
+| ID | Use case | Status |
+| --- | --- | --- |
+| UC-A1 | An Install or Update finds the engine's setup record unreadable (not missing) | New |
+| UC-A2 | An Update with some programs unchanged | Changed |
+| UC-A3 | A first install, an install cut short, or an unreleased 770 stamp without `image` | Preserved (808 C-D: set up again) |
+
+| ID | Requirement | Use case |
+| --- | --- | --- |
+| REQ-A1 | Only a **missing** setup record (or the unreleased 770 shape without `image`) means "not set up". Any other failure to read it (a read error other than "not found", unparseable content, an unknown shape) deletes nothing. Install and Update fail with "Its setup record cannot be read: <reason>. Nothing was deleted." The card's status is not ready with the same text, and a computer start is refused with it. The machine, its disk, the image and the kept computers stay. | UC-A1, UC-A3 |
+| REQ-A2 | An Update downloads only the programs it replaces (those whose pin differs from the setup record, `"replacing"` included). A first install downloads all, as today. | UC-A2, UC-A3 |
+
+| ID | Acceptance criterion | Verification |
+| --- | --- | --- |
+| AC-A1 | With `engine.json` unreadable (a directory in its place, or no read permission) and with unparseable content: `install` throws the REQ-A1 text, and no `limactl stop/delete` runs. The instance folder, `lima/`, `cli/` and `downloads/` remain. `status` gives `{ready:false}` with the same text, and `start` refuses with it. | package tests (scripted `limactl`) |
+| AC-A2 | A stamp without `image` (770) and a missing stamp: set up again, as before (existing tests stay green). | package tests |
+| AC-A3 | A valid stamp with only the engine changed, and the Lima and CLI archives absent from `downloads/`: only the engine is downloaded. With nothing changed, nothing is downloaded. | package tests |
+| AC-A4 | The package stays within its size bound (808 SR-019/SR-025: 600 effective lines; 490 now). No contract change (C-2, C-D shape). | code review |
+
+Scope Guardrail for Part A: only `computer-engine/server/index.mjs` and its tests in `autobyteus-extensions`. No core, web or contract change; no catalog change; no publication. The Linux build takes the fixed package; it does not edit the file in parallel.
 
 ## Problem And Desired Outcome
 
@@ -35,4 +64,4 @@ To be written after the discussion and the investigation.
 | DEC-002 | What is built: AutoByteus itself runs inside the Linux the Computer Engine brings on Windows; the Windows app is the window to it | Founder 2026-12-12 (correcting my first reading, which was "computers for agents only"): "they need to run our application inside … the computer itself … because our runtime doesn't work on Windows … a lot of them don't know how to use a wsl … why not run our application inside … the computer uses Linux … and pair with or just have access control to it so that user can open a separate window … some users don't even know how to install docker". So: Task point 2 ("Run AutoByteus in Linux") is the goal; no Docker or WSL knowledge asked of the user; the app connects by itself. | Founder | Decided |
 | DEC-004 | What a Windows user gets at first start | Founder 2026-12-12: "even when the user installs the windows … there's already a computer created. And that computer has our product internally installed … not the plain one … this computer engine extension will by default be in the configuration page. It will install it … We'll configure it … they can just go to the extension. And then they can see that the computer is there." So: on Windows the app installs and configures the Computer Engine by itself at first start, and the engine creates the user's computer with AutoByteus inside, which the app connects to. It is listed in the Computer Engine's Computers list (autobyteus-808) as "Your AutoByteus": Open shows its screen; no Delete, and no Stop while the app uses it (it holds the user's agents and data); it follows the app's release. More computers, of either kind, come from New computer. A permission prompt or restart Windows may need to turn WSL on is explained on the first-start screen (to be seen in the real Windows test). | Founder | Decided |
 | DEC-005 | Who manages the engine and further computers on Windows | The founder (2026-12-12) confirmed the first start: install → the engine installed by the app → Your AutoByteus downloaded and started → "also have access, also have control". On the Mac the node on the Mac runs the Computer Engine extension and pairs with computers With AutoByteus (autobyteus-808 DEC-031); on Windows no AutoByteus node runs on Windows itself, so Your AutoByteus needs control (the app keeps its access credential) but no pairing. Open: who installs/starts the engine and creates further computers: (a) the desktop app directly, or (b) Your AutoByteus from inside the engine (Docker in the same Linux). The UI is the same either way (808's flow 5.11). To design and test on the real Windows PC. | Solution Designer | Open |
-| DEC-003 | A real Windows PC (x64) for the WSL2 test | asked 2026-12-12; the founder's Mac cannot run WSL2 | Founder | Needs user |
+| DEC-003 | A real Windows PC (x64) for the WSL2 test | The founder's own PC (2026-12-13): Windows 11 Home 23H2, i5-9300H, 16 GB, WSL 2.6.3 working; reached over SSH on the home network with his setup and only the agent's key. His words: "if using driving D possibly, use Drive:D as much as possible": the engine's machine, images and test data go on D: (about 140 GB free; C: about 18 GB, never filled, stop below 5 GB). Nothing installed and no Windows setting changed without his word for that action | Founder | Decided |
