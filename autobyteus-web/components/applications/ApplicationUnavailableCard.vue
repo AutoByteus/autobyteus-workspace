@@ -136,8 +136,12 @@ const remedy = computed((): 'update' | 'ownerCanUpdate' | 'updateAutoByteus' | '
 
 const busyLabel = computed(() => {
   if (!props.owner) return ''
-  const action = props.packagePending ?? props.listingPending ?? (props.listingItem?.busy ? 'busy' : null)
-  switch (action) {
+  const pending = props.packagePending ?? props.listingPending
+  if (!pending && props.listingItem?.busy) {
+    // A verified update button becomes the same status on a poll as on a click (Words, UC-001).
+    return remedy.value === 'update' ? $t('applicationsPage.state.updating') : $t('applicationsPage.state.busy')
+  }
+  switch (pending) {
     case null: return ''
     case 'update': return $t('applicationsPage.state.updating')
     case 'remove': return $t('applicationsPage.state.removing')

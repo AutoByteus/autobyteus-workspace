@@ -117,7 +117,9 @@ describe('ApplicationUnavailableCard', () => {
 
   it.each([
     ['the page\'s update is running', { listingPending: 'update' }, 'Updating…'],
-    ['the node says the install is busy', { listingItem: listed({ busy: true }) }, 'Working…'],
+    ['the node reports the offered update busy', { listingItem: listed({ busy: true }) }, 'Updating…'],
+    ['the node is busy without an update offer', { listingItem: listed({ busy: true, updateAvailable: false }) }, 'Working…'],
+    ['the current window is removing a busy listing install', { listingItem: listed({ busy: true }), listingPending: 'remove' }, 'Removing…'],
     ['Remove is running', { packagePending: 'remove' }, 'Removing…'],
   ])('while %s: the busy state in place of the button, the ⋯ disabled', (_case, props, label) => {
     const wrapper = render({ listingItem: listed(), ...props })
