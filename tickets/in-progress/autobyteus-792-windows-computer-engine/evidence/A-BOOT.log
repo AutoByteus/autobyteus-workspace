@@ -1,0 +1,50 @@
+# A-BOOT 2026-12-13 Darwin arm64 DEC-010; env -i PATH=<system> HOME=<root> TMPDIR=<root> node T/evidence/A-BOOT.mjs boot
+ 7:25  up 14 mins, 8 users, load averages: 38.90 64.30 66.29
+# system counts: limactl=0 Virtualization.VirtualMachine=0
+# owned limactl, VM and client processes: 0
+# boot 2026-12-13T06:25:23.071Z /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-netplan 8b1482dc2be817ffb62d5efb911100964f44d036 v22.23.1 uid 501 root /private/tmp/np792a-jNCXegzD load1 38.9013671875
+packed contract 4, identical server SHA256 2f70509f8931a1f2c2b7632f52a1da3e6cc90729df7d412d4571b7b498b5cffc
+2026-12-13T06:25:23.092Z first Downloading Lima 2.3.1 (1 of 4)
+2026-12-13T06:25:23.092Z first install: downloading Lima 2.3.1 from /private/tmp/np792a-jNCXegzD/pins/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-13T06:25:23.161Z first Downloading Ubuntu 26.04 (2 of 4)
+2026-12-13T06:25:23.161Z first install: downloading Ubuntu 26.04 from /private/tmp/np792a-jNCXegzD/pins/ubuntu-26.04-server-cloudimg-arm64-20261129.img
+2026-12-13T06:25:24.033Z first Downloading Docker Engine 29.10.1 (3 of 4)
+2026-12-13T06:25:24.033Z first install: downloading Docker Engine 29.10.1 from /private/tmp/np792a-jNCXegzD/pins/docker-29.10.1-linux-aarch64.tgz
+2026-12-13T06:25:24.111Z first Downloading Docker CLI 29.10.2 (4 of 4)
+2026-12-13T06:25:24.111Z first install: downloading Docker CLI 29.10.2 from /private/tmp/np792a-jNCXegzD/pins/docker-29.10.2-darwin-aarch64.tgz
+2026-12-13T06:25:24.445Z first boot begin load1 38.9013671875
+2026-12-13T06:25:24.445Z first Creating the virtual machine
+2026-12-13T06:25:24.445Z first install: creating the virtual machine
+2026-12-13T06:25:39.028Z first boot end load1 40.64306640625
+2026-12-13T06:25:39.028Z first start bracket ms 14582.9 vs 180000 ms
+2026-12-13T06:25:39.028Z first Installing Docker in the virtual machine
+2026-12-13T06:25:39.028Z first install: installing Docker in the virtual machine
+2026-12-13T06:25:41.198Z first install: Docker 29.10.1 answers in the virtual machine
+2026-12-13T06:25:45.316Z first install: the virtual machine is set up and stopped
+2026-12-13T06:25:45.316Z first whole install hook ms (incl transfers, guest probe and stop) 22225.9
+first serial new bytes 617 failed wait-online 0 guest probe 0 boot hash 3ad7c0cb7974
+isolated limactl delete --force c exit 0
+package stop complete; instance absent
+node:fs:1746
+  const stats = binding.stat(
+                        ^
+
+Error: ENOENT: no such file or directory, stat '/private/tmp/np792a-jNCXegzD/vm/c8ce75/c/diffdisk'
+    at Object.statSync (node:fs:1746:25)
+    at run (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/A-BOOT.mjs:200:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/A-BOOT.mjs:63:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'stat',
+  path: '/private/tmp/np792a-jNCXegzD/vm/c8ce75/c/diffdisk'
+}
+
+Node.js v22.23.1
+# node exit 1
+ 7:25  up 14 mins, 8 users, load averages: 39.00 62.33 65.53
+# system counts: limactl=0 Virtualization.VirtualMachine=0
+# owned limactl, VM and client processes: 0
+# exit 1
+# Sun Dec 13 07:26:41 CET 2026 verified pins moved to fresh private root /private/tmp/np792a-nDlCQ2CJ; exact original root /private/tmp/np792a-jNCXegzD absent.
+# retained only 5 verified archives and verification marker, private fixture replaced with designer approval DEC-010

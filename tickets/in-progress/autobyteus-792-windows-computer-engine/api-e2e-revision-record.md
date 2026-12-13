@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | API-REV-001 | /implementation_engineer, Part A implementation-handoff.md, round 1 | SR-001 / IR-001, Small / Low, direct | N/A | Pass, 95% |
 | API-REV-002 | /implementation_engineer, Part A rework, Linux SR-014 A1 | SR-002 / IR-002, Small / Low, direct | API-REV-001, DR-001 superseded for the rebuild rule | Pass, 95% |
+| API-REV-003 | /implementation_engineer, Part A2, Ubuntu network wait | SR-003 / IR-003 / DEC-010, Small / Low, direct | API-REV-002 and DR-002 for Part A | Pass, 95% |
 
 ## API-REV-001 — preserve setup data on read errors (Part A only)
 
@@ -18,3 +19,10 @@
 - First checked IMP-05 vs IMP-08 #11–16. All six destructive cases now refuse without mutation. Reused IMP-06 except #14, IMP-07, IMP-02's unaffected 37 and IMP-09. Repeated A-REC because the reader changed: packed refusals, historical four-hash rebuild, access restoration and a real interruption marker before selective retry. A-ART passed. No additional durable edits.
 - See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md, API-REV-002 Cases and Acceptance-Criteria Proof. All four proven. 93.3% repository → 95% final. Broader validation Required, completed. Pass; Not Required — direct low-risk route for test review.
 - Delivery to extensions main separately, README sync and corrected remote hash needed by Linux and 801. No Windows, catalog or release; keep Part B open.
+
+## API-REV-003 — Ubuntu network wait (Part A2 only)
+
+- Trigger: SR-003 / IR-003 after the Linux team's two failed boots and DR-002's 331725ecd9 Part A landing. Independent reviews not selected; no base merge. Tested X 8b1482dc2be817ffb62d5efb911100964f44d036. No change to prior record policy. DEC-010 permitted running above load 20 with load recorded; no waiver.
+- Reused IMP-10–14 and unaffected IMP-02 subset. A-PINS verified 5 archives. First shell preflight corrected before Node. A-BOOT first install passed, then the probe assumed the scripted disk name; it failed before Update and removed the VM. With DEC-010 clarification, replaced only the fixture and corrected the observer per SKL-11. The fresh complete pair passed: 15.2278 s and 6.1062 s with distinct serial and guest receipts, same disk. A-ART passed. No product failure; no inference about the cause of SKL-11.
+- See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md, API-REV-003 Cases and Acceptance-Criteria Proof. AC-A5 proven, A1–A4 stand. Repository 72.5% → final 95%, broader validation Required, completed. Pass; test review Not Required — direct low-risk route.
+- Delivery: independent extensions main integration before Linux rebase / 801. No Windows, release, catalog, personal merge or ticket archive. Part B open.
