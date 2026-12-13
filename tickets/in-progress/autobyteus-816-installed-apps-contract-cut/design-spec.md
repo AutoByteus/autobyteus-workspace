@@ -122,14 +122,15 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 | The app list | broken, not listed (or the list unreachable) | **Needs reinstall** | — | — |
 | A file | made for an older AutoByteus, or broken | **Needs reinstall** | **Reinstall** | Opens the existing "Install from file" dialog on its file choice. The user picks the (newer) file, and the existing Replace confirmation installs it in place under the same package id (keeps data, E-19) |
 | A folder | made for an older AutoByteus, or broken | **Needs reinstall** | **Reinstall** | The existing package reload (`applicationsPageStore.reload(packageId)`), which re-reads the folder after its owner rebuilt or fixed it. Same package id, keeps data |
-| Any source, or built-in | made for a newer AutoByteus; any refused built-in app | **Needs newer AutoByteus** | — | — |
+| Any source, or built-in | made for a newer AutoByteus; any refused built-in app | **Needs a newer AutoByteus** | — | — |
 
 **SR-008b (DEC-015, the founder: "When that application needs updates, you just show update version. Still the same button, but the card is grey. But that update is not grey … You can click that … It's the same UI … and it's the same like a reinstall"):**
 - The refused card is the working card's layout, greyed: tile, name and subtitle (SR-007f), the footer divider, and the ⋯ menu (Remove when removable). It has no Open and no running state.
 - **When the card has a button, it shows no line.** The button is the working card's own Update button, identical: `ApplicationCard.vue`'s classes `relative z-10 inline-flex items-center rounded-md border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`, with the text "Update" and the version beside it. **Reinstall uses exactly the same button.** It is the only thing on the card that is not grey (white on the grey card).
-- **When there is no button, the footer shows the one line** from the table ("Needs an update" / "Needs reinstall" / "Needs newer AutoByteus") in the card's grey text. No amber and no warning icon, so it reads like the working card's own "needs newer" footer line.
+- **When there is no button, the footer shows the one line** from the table ("Needs an update" / "Needs reinstall" / "Needs a newer AutoByteus") in the card's grey text. No amber and no warning icon, so it reads like the working card's own "needs newer" footer line.
 - The busy and failure states are the working card's: "Updating…" / "Reinstalling…" with its spinner; the red box, then the button again.
 - The phone row shows the name and the same one line (the phone has no buttons).
+- "Needs a newer AutoByteus" is the page's existing wording (`applicationsPage.card.needsNewer` on the Available card); the refused card reuses that string and its zh-CN.
 - Superseded: the filled blue `bg-blue-600` buttons (SR-005, SR-007d) and the amber label with its icon on cards that have a button.
 
 SR-008a (the founder: "if it's … installed from a folder then just always reinstall … When user clicks reinstall it's just a corresponding logic and … trigger corresponding UI"): file and folder installs always offer Reinstall, and the button runs that source's own existing action. **The line always matches the button:** "Needs an update" goes with "Update {version}", "Needs reinstall" with "Reinstall". A line without a button means nothing can be done from here yet.
@@ -142,7 +143,7 @@ Rules:
 5. The subtitle follows the working card's rule (SR-007f): the version for a listing app, "From a folder", "From a file", or nothing for a non-owner.
 6. The phone row shows the name and the same one line. It does not open.
 
-zh-CN: 需要更新 / 需要重新安装 / 需要更新版 AutoByteus / 更新 {version} / 重新安装 / 正在更新… / 正在重新安装…
+zh-CN: 需要更新 / 需要重新安装 / 需要更新版本的 AutoByteus / 更新 {version} / 重新安装 / 正在更新… / 正在重新安装…
 
 Dropped by SR-008: the labels "Made for older/newer AutoByteus" and "Broken"; every second line and footer text; Details on the card (the node's message stays in the node log, and in the red box when an action fails); the phone's "{version} available" and "… on your computer"; and the NEEDS_NEWER version texts from `appUpdateStore`.
 
