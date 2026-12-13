@@ -118,3 +118,25 @@ Probes on the founder's PC (test distribution only):
 - P-15 `/dev/kvm` in the test distribution (after the founder woke the PC): `crw-rw---- root kvm /dev/kvm`; 16 vmx flags in `/proc/cpuinfo`; `/sys/module/kvm_intel/parameters/nested` = `Y`. **Nested virtualization is on in WSL on this Windows 11 PC** (no `.wslconfig`; WSL's default).
 - P-16 A real guest under KVM inside WSL: `apt install qemu-system-x86 linux-image-virtual` in the test distribution (69 s), then `qemu-system-x86_64 -machine accel=kvm -cpu max -m 512` booting Ubuntu's 7.0 kernel and initrd. The guest log says "Hypervisor detected: KVM", and it reached systemd in its initrd at 2.2 s guest time. It then waited for the root device that the test deliberately did not give it, until the 120 s limit. The TCG comparison panicked early ("deadlocked on memory", 512 MB), so it gives no timing. **KVM acceleration works for a guest inside WSL.** A full Lima/QEMU boot of the Linux engine's image was not measured.
 - Microsoft's WSL settings documentation: `nestedVirtualization` defaults to true, "Windows 11+ only". **Windows 10 has no nested virtualization in WSL 2**, so shape (B) gives Windows 10 no computers.
+
+## Design investigation, round 2: AutoByteus directly in its own WSL Linux (shape B prototype, 2026-12-13, founder's "please continue")
+
+All under `D:\autobyteus-test`. The test distributions are `autobyteus-test` and `autobyteus-proto`; the founder's `Ubuntu`, Docker Desktop and his running AutoByteus were untouched.
+
+| # | Probe | Result |
+| --- | --- | --- |
+| P-17 | `docker export` of a container of `autobyteus/autobyteus-server:1.5.16-beta.9` (the published image, 8.14 GB) to `D:\autobyteus-test\proto\rootfs.tar`, done in the test Linux | a 5.50 GB tar, written in about 6 min (the founder's interruption cut the SSH session, but the export finished: the container was removed afterwards, as the script does only on success) |
+| P-18 | `wsl --import autobyteus-proto D:\…\proto-disk rootfs.tar --version 2` | 26.7 s; `ext4.vhdx` 5.57 GB **on D:**; C: unchanged (18.9 GB free) |
+| P-19 | As root: an ordinary user `autobyteus` (uid 1001; uid 1000 is the base image's `vncuser`), `/home/autobyteus` given to it, `wsl.conf` with automount and interop off and that user as default | done; the image has Node 22.23.5 at `/usr/bin/node` and `/opt/autobyteus/{starter,server-package,system-level}` |
+| P-20 | As `autobyteus` (not root): `node /opt/autobyteus/starter/starter.mjs` with `AUTOBYTEUS_DATA_DIR=/home/autobyteus/data`, `AUTOBYTEUS_SERVER_PORT=18010`, `AUTOBYTEUS_BIND_HOST=127.0.0.1` and a `.env` written first (the image's `entrypoint.sh` writes it; without it the server stops with `APP_CONFIG_INITIALIZATION_FAILED`) | the starter runs the built-in server package; "Server listening on 127.0.0.1:18010"; its data folder is filled as the ordinary user. **AutoByteus runs as an ordinary user in its own Linux** |
+| P-21 | From Windows: `curl.exe http://localhost:18010/rest/health` | `{"status":"ok","message":"Server is running"}`, answered three times over a minute. `http://127.0.0.1:18010` gave no answer (WSL forwards this listener on `localhost`), and PowerShell's `Invoke-WebRequest localhost` timed out. **The app must use `localhost`**, as W-15 did |
+| P-22 | As `autobyteus`: `mount -t drvfs C: /tmp/m`; `cmd.exe /c ver`; `sudo -n true`; `ls /mnt/c` | "must be superuser to use mount"; "cmd.exe: not found"; "a password is required"; `/mnt/c` empty. **The ordinary user cannot reach a drive or a Windows program** |
+| P-23 | The Linux with no `wsl.exe` session left | Stopped within about 18 s (WSL's `instanceIdleTimeout`, 15 s by default). **The app keeps it running by holding the `wsl.exe` process that runs AutoByteus**; that process is AutoByteus's own life in the app |
+| P-24 | A second start while one runs | the second starter ends with exit 1 (the port is taken). The app starts AutoByteus once and knows when it already runs |
+
+Not shown: a long run (the SSH link dropped several times at Wi-Fi reconnects); the Linux engine's own virtual machine inside this Linux (the Linux build is not delivered yet; P-16 shows KVM works); a shared Windows folder mounted by root and seen by the ordinary user (W-07/W-08 show the drvfs mounts; to repeat with the user's view).
+
+Design consequences:
+- AutoByteus's Linux is made from the published node image, exported as a root filesystem, so the Linux build of AutoByteus is the same as the Docker node's. How it reaches the app (built at release time, or made on the PC) is a design decision.
+- The image's processes run as root under supervisord (`supervisor-autobyteus-server.conf`: `user=root`); on Windows the starter runs as the ordinary user, without supervisord.
+- The app talks to it on `localhost:<port>`.
