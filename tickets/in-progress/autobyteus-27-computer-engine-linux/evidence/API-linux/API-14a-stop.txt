@@ -1,0 +1,43 @@
+API-14a · stop record · 2026-12-13 23:39:41 UTC
+
+What happened
+- SKL-01…10 completed. SKL-11 (Update to the current pins) began: the engine downloaded Lima 2.3.1 and Docker 29.10.2, marked its setup record "replacing" and started the kept machine to replace Docker Engine.
+- That boot (boot 15) has no shared folders. My monitor required every start after the install to share the current or next planned folder set, so it stopped the run. Both protectors terminated the run's processes one by one (exit 90).
+
+Cause: my monitor rule, not the product
+- The engine is designed to boot without shared folders for this step (DS-015; computer-engine/server/index.mjs, updateInPlace writes vmYaml(..., [])). Its log says so before the boot (below), and the boot's lima.yaml has "mounts: []".
+- Reproduced without the product: replay-14.py's row "a later start with no folders" is STOP. I had asserted the wrong behavior there too.
+
+Also affected, found while reading the rules (not yet exercised)
+- The six folders of boot 14 are all removed at once on this boot. My rule allows one failed mount of a removed path per start (DEC-033, SR-033 20:05 and 20:30: a second line stops). Earlier removals here logged exactly one line per removed path (boots 4, 5, 10), so this boot would likely log up to six. Changing that rule needs the Solution Designer.
+
+State at the stop
+- Boot 15's console had not started logging; no guest observation was made for it.
+- Peak scratch 17,072,488,448 B (tripwire 22 GB); lowest MemAvailable 17,265,778,688 B; swap used up to 3,376,926,720 B (observed only). No storage, I/O or memory fault. Host Docker not used by the run.
+- Survivor check after the stop: no recorded PID, process, port, socket, mount or unit left (API-14a-controllers.txt).
+
+== engine extension log (last lines)
+2026-12-13T23:38:39.626Z stop: not stopped in time (timed out after 3000 ms); stopping it by force
+2026-12-13T23:39:38.737Z stop: not stopped in time (timed out after 3000 ms); stopping it by force
+2026-12-13T23:39:38.945Z install: downloading Lima 2.3.1 from <ab27>/downloads/lima-2.3.1-Linux-x86_64.tar.gz
+2026-12-13T23:39:39.275Z install: downloading Docker 29.10.2 from <ab27>/downloads/docker-29.10.2-linux-x86_64.tgz
+2026-12-13T23:39:39.967Z install: updating Lima 2.3.1, Docker 29.10.2, Docker 29.10.2; the virtual machine is kept
+== setup record (extensions/computer-engine/data/engine.json), pins
+{'lima': 'replacing', 'cli': 'replacing', 'engine': 'replacing'} image ubuntu-26.04-server-cloudimg-amd64-20261129.img
+== boot 15 lima.yaml
+mounts: []
+== monitor
+2026-12-13T23:39:41.559+00:00 configured-mounts boot 15 {"lima": {}, "seed": {}}
+== first launch of this run (23:14:58 UTC, no workload)
+2026-12-13T23:14:54.683+00:00 guard 1224450 GUARD-READY 5587881984 27299250176 3227648000 16106127360
+2026-12-13T23:14:58.681+00:00 guard 1224450 STOP [(1, 466584598546015, "controller RuntimeError('wrong command scope')"), (2, 466584599984782, "controller RuntimeError('initial membership')")] targets []
+
+[exited with code 91]
+2026-12-13T23:14:58.679+00:00 primary 1224457 STOP [(1, 466584598546015, "controller RuntimeError('wrong command scope')")] targets []
+
+[exited with code 91]
+PASS unit ab27-c59404b5-14.scope: membership as the protector requires
+REFUSED unit ab27-dfb928e6-14.scope: membership differs (0::/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-c59404b5-14.scope expected)
+== outer protector, stop and terminal lines
+2026-12-13T23:39:41.574+00:00 guard 1224683 STOP [(3, 468067492126958, 'observer or test monitor exit -15'), (4, 468067478477244, 'unexpected configuration at boot 15: [\'not the planned folders\'] {"lima": {}, "seed": {}}')] TERM [(1224688, 46663411), (1224689, 46663416), (1224701, 46663442), (1224714, 46663464), (1224936, 4666
+2026-12-13T23:39:41.791+00:00 guard 1224683 TERMINAL 468067708529895 0 [(3, 468067492126958, 'observer or test monitor exit -15'), (4, 468067478477244, 'unexpected configuration at boot 15: [\'not the planned folders\'] {"lima": {}, "seed": {}}')] peak 17072488448 minRam 17265778688 maxSwap 3376926720 gap_ns 63499960 generations

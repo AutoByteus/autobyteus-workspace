@@ -217,3 +217,41 @@ SKL-L4 was written and type-checked (no new error in the file), and committed (5
 - No guest observers in this run: CEL reads the guest itself (CEL-03 mount table against the QEMU exports). No removed-folder line is expected, so none is allowed.
 - Each rule is proven on synthetic input before the live run (`API-08a-preflight.txt`).
 - Corrected after two harness stops: the 300 s Install timer arms only on the Install's start line (`API-08a-stop.txt`); both protectors treat an empty command line as the process exit race, refused if still empty after 200 ms (`API-08b-stop.txt`). Both proven inertly before API-08c.
+
+### DEC-033 programme, item 3 · API-14 plan (SR-033 20:30 UTC)
+
+**Images (API-14p).** The beta.9 amd64 server digest plus a guest-only overlay of this build, saved as `ab27/images/node-images.tar` with two tags. Done; evidence `API-14p-*`.
+
+**Older pins.** Only Lima 2.3.0 and Docker 29.10.1, each checked against its upstream checksum, in `ab27/downloads`.
+
+**Run.** `computer-engine-shared-kept-live` SKL-01…12, whole file, `--bail=1`. SKL-02 installs the older pins; SKL-10 loads the images and pairs a node computer; SKL-11 performs the guest swap to the current pins and now also checks kept identity, data and installed pins (`dfb928e6ba`).
+
+**Stop rules, changes from item 2.**
+
+- Planned folder sets, in order: the base set, then "late" added "Read", "Read, write", "Read", then "alpha" "Read, write". A later start must match the current or the next set.
+- After a removal (an access change counts, SR-033), one failed mount of the removed guest path is allowed per start, and the guest's mounts and saved table are read and compared.
+- The engine's own "not stopped in time … stopping it by force" line is noted, not a stop. Any other "timed out" line stops.
+- A machine file may vanish while read only after SKL-11's record exists (the last case's Remove).
+- Start-size bound of my own preflight: 8 GB instead of 5 GB, because the run starts with the 2.3 GB image archive (measured start 5.59 GB; expected peak about 17 GB). The 22 GB tripwire, 25 GB envelope, memory floor and every other limit are unchanged.
+
+**Failure controls.** After the live run: map the update's failure and partial-failure paths to the implementation's tests and fill the remaining seams without causing real I/O faults.
+
+**Failure controls: map of the update's failure paths** (extensions `tests/computer-engine.test.mjs`, scripted `limactl`/`docker`, temporary folders only).
+
+| Path | Existing test (by subject) | Decision |
+| --- | --- | --- |
+| Image-only or no change | new Lima only and new image only; no unchanged transfers; changed programs only | Still Valid |
+| Transfer to the host | download fails; hash mismatch; shared archive corrupted | Still Valid |
+| Transfer into the machine (`limactl copy`) | none | Add: T1 |
+| Replace a program | second rename interrupted | Still Valid; Add: T2 (archive cannot be unpacked) |
+| Guest steps | stop, unpack, start fail; machine does not boot; shell fails | Still Valid |
+| Docker does not answer after the swap | only with a lifecycle stop | Add: T3 |
+| Machine does not stop | live machine or failed forced stop | Still Valid |
+| Publish the setup record | marker or final rename fails; torn temporary file | Still Valid |
+| Restore the shares | next start writes the mounts again | Still Valid |
+| Cleanup | partial downloads; unfinished setup; no leftovers after retry | Add: T4 (removing the replaced program fails) |
+| Stop, reload, retry | lifecycle and action stops; retry of one marked program; reloaded engine | Still Valid |
+
+T1–T4 are `Add Durable Coverage` on the linux-x64 build: each asserts the unfinished record, the kept disk, no machine delete, and that the next Update finishes. They run after the live run ends (one job at a time).
+
+**Correction after API-14a (23:39 UTC).** My rules missed the update's maintenance boot: the engine starts the kept machine with no shared folders to replace Docker Engine (DS-015). For the rerun the monitor accepts exactly one such boot, only after the engine's "updating … the virtual machine is kept" line and only after the last planned folder set, and then checks in the guest: no 9p mounts, no 9p entries in `/etc/fstab`, nothing at the six removed paths. That boot removes six folders at once; whether it may show one failed mount per removed path, instead of one per start, is the Solution Designer's decision (asked).
