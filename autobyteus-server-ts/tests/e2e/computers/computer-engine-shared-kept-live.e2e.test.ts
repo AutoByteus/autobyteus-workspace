@@ -63,7 +63,7 @@
  * test is left: Remove deletes the machine, the failsafe deletes it by its exact folder, the test disk is detached.
  */
 import { execFileSync, spawn } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -74,6 +74,9 @@ import { COMPUTER_ENGINE_ID, TestExtensionCatalog, extensionItem, extensionList,
 import { EngineTestNode, engineOf, enginePackage, evidenceWriter, until, wait, type Json, type ToolOutcome } from "./helpers/engine-test-node.js";
 import { ENGINE_TEST_PLATFORM } from "./helpers/engine-test-platform.js";
 
+import { olderFiles, olderPins } from "./helpers/engine-older-pins.js";
+import { linuxTestDisk } from "./helpers/engine-test-paths.js";
+
 const GATE = process.env.RUN_COMPUTER_ENGINE_LIVE_E2E === "1";
 const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE?.trim() ?? "";
 const DOWNLOADS = process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS?.trim() ?? "";
@@ -81,10 +84,10 @@ const NODE_IMAGES = process.env.COMPUTER_ENGINE_LIVE_E2E_NODE_IMAGES?.trim() ?? 
 const NODE_IMAGE_1 = process.env.COMPUTER_ENGINE_LIVE_E2E_NODE_IMAGE_1?.trim() ?? "";
 const NODE_IMAGE_2 = process.env.COMPUTER_ENGINE_LIVE_E2E_NODE_IMAGE_2?.trim() ?? "";
 const EVIDENCE_DIR = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
-const OLD = { lima: "lima-2.3.0-Darwin-arm64.tar.gz", sums: "lima-2.3.0-SHA256SUMS", engine: "docker-29.10.1-linux-aarch64.tgz", cli: "docker-29.10.1-darwin-aarch64.tgz" };
-const READY = GATE && ENGINE_TEST_PLATFORM?.id === "darwin-arm64" && path.isAbsolute(PACKAGE)
+const LINUX = ENGINE_TEST_PLATFORM?.id === "linux-x64";
+const READY = GATE && ENGINE_TEST_PLATFORM !== null && path.isAbsolute(PACKAGE)
   && fs.existsSync(path.join(PACKAGE, "extension.json")) && path.isAbsolute(DOWNLOADS)
-  && Object.values(OLD).every((file) => fs.existsSync(path.join(DOWNLOADS, file)))
+  && olderFiles.every((file) => fs.existsSync(path.join(DOWNLOADS, file)))
   && path.isAbsolute(NODE_IMAGES) && fs.existsSync(NODE_IMAGES) && Boolean(NODE_IMAGE_1) && Boolean(NODE_IMAGE_2);
 const VM_CASE = 1_800_000;
 const UNKNOWN_IMAGE = "autobyteus/autobyteus-server:0.0.0-autobyteus-808-no-such-release";
@@ -93,22 +96,6 @@ const IN = "/home/autobyteus/shared";
 /** The desktop image's user, whose home (`/home/vncuser`) is a kept computer's home volume (REQ-020); `docker exec` alone runs as root. */
 const DESKTOP_USER = "vncuser";
 const evidence = evidenceWriter(EVIDENCE_DIR);
-const sha256Of = (file: string) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-
-/** The package's server part with the older pins (Lima 2.3.0, Docker 29.10.1), the same image. */
-const olderPins = (source: string): string => {
-  const sums = fs.readFileSync(path.join(DOWNLOADS, OLD.sums), "utf8").split("\n").find((line) => line.endsWith(OLD.lima));
-  const limaSha = sums?.split(/\s+/)[0] ?? "";
-  if (!limaSha || limaSha !== sha256Of(path.join(DOWNLOADS, OLD.lima))) throw new Error("Lima 2.3.0 does not match its SHA256SUMS");
-  const pinned = (label: string) => new RegExp(`(label: '${label}[^}]*sha256: ')([0-9a-f]{64})'`);
-  let changed = source
-    .replace(pinned("Lima 2.3.1"), `$1${limaSha}'`)
-    .replace(pinned("Docker Engine 29.10.2"), `$1${sha256Of(path.join(DOWNLOADS, OLD.engine))}'`)
-    .replace(pinned("Docker CLI 29.10.2"), `$1${sha256Of(path.join(DOWNLOADS, OLD.cli))}'`);
-  changed = changed.replaceAll("2.3.1", "2.3.0").replaceAll("29.10.2", "29.10.1");
-  if (changed === source || changed.includes("2.3.1") || changed.includes("29.10.2")) throw new Error("the pins were not replaced");
-  return changed;
-};
 
 describe.skipIf(!READY)("shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12)", () => {
   const catalog = new TestExtensionCatalog();
@@ -134,7 +121,7 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
   /** The node's computers folder (made by the first computer; `dataRoot` is already a real path). */
   const computers = () => path.join(node.dataRoot, "computers");
   const shown = (value: string) => value.replace(computers(), "<data>/computers").replace(node.dataRoot, "<data>")
-    .replace(node.home, "<home>").replace(volume || "\u0000", "<disk>").replace(place.outside ? path.dirname(place.outside) : "\u0000", "<outside>");
+    .replace(volume || "\u0000", "<disk>").replace(node.home, "<home>").replace(place.outside ? path.dirname(place.outside) : "\u0000", "<outside>");
   const rest = (method: string, route: string, body?: Json) => node.rest(method, route, body);
   const list = async (): Promise<Json[]> => {
     const listed = await rest("GET", "/computers");
@@ -212,7 +199,7 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     return fs.realpathSync(folder);
   };
   const publish = async (version: string, older: boolean) => {
-    const { description, built } = await enginePackage(PACKAGE, version, older ? olderPins : undefined);
+    const { description, built } = await enginePackage(PACKAGE, version, older ? (source) => olderPins(DOWNLOADS, source) : undefined);
     catalog.publish([catalog.entry(description, built.bytes)]);
     expect((await extensionList(node.url, true)).catalog).toBe("verified");
   };
@@ -228,13 +215,19 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     node = new EngineTestNode("skl", catalog, { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS, AUTOBYTEUS_COMPUTER_NODE_IMAGE: NODE_IMAGE_1 },
       { evidenceDir: EVIDENCE_DIR, toolNames: TOOLS });
     await node.start();
-    expect((await extensionList(node.url)).platform).toBe("darwin-arm64");
-    // A test disk under /Volumes (AC-001 "on another disk").
-    const name = `skl${randomUUID().slice(0, 6)}`;
-    volumeImage = path.join(node.fixtures, `${name}.dmg`);
-    execFileSync("hdiutil", ["create", "-quiet", "-size", "16m", "-fs", "HFS+", "-volname", name, volumeImage]);
-    execFileSync("hdiutil", ["attach", "-quiet", "-nobrowse", volumeImage]);
-    volume = path.join("/Volumes", name);
+    expect((await extensionList(node.url)).platform).toBe(ENGINE_TEST_PLATFORM!.id);
+    if (LINUX) {
+      // The write fixture must be under the synthetic HOME, not a Linux path policy exception.
+      volume = mkdir(path.join(node.home, "test disk"));
+      evidence("SKL-disk", linuxTestDisk(volume));
+    } else {
+      // A test disk under /Volumes (AC-001 "on another disk").
+      const name = `skl${randomUUID().slice(0, 6)}`;
+      volumeImage = path.join(node.fixtures, `${name}.dmg`);
+      execFileSync("hdiutil", ["create", "-quiet", "-size", "16m", "-fs", "HFS+", "-volname", name, volumeImage]);
+      execFileSync("hdiutil", ["attach", "-quiet", "-nobrowse", volumeImage]);
+      volume = path.join("/Volumes", name);
+    }
     // The test site: /login sets a lasting cookie, /check records whether the browser sent it.
     site = http.createServer((request, response) => {
       if (request.url?.startsWith("/login")) {
@@ -264,7 +257,8 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
       await limactl("delete", "--force", "c");
     }
     site?.close();
-    if (volume && fs.existsSync(volume)) { try { execFileSync("hdiutil", ["detach", "-quiet", "-force", volume]); } catch { /* reported below */ } }
+    if (volumeImage && volume && fs.existsSync(volume)) { try { execFileSync("hdiutil", ["detach", "-quiet", "-force", volume]); } catch { /* reported below */ } }
+    if (LINUX && volume) fs.rmSync(volume, { recursive: true, force: true });
     if (node) evidence("SKL-cleanup", { machineProcesses: machineProcesses(), volumeLeft: Boolean(volume) && fs.existsSync(volume) });
     if (place.outsideRoot) fs.rmSync(place.outsideRoot, { recursive: true, force: true });
     await removeOwnedTestRuntime(node?.runtimeRoot).catch(() => undefined);
@@ -306,15 +300,17 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     await refused(".ssh on the test disk", mkdir(path.join(volume, "copy", ".ssh")), "credentials");
     await refused("20 levels deep", mkdir(path.join(home, ...Array(19).fill("level"), ".ssh")), "credentials");
     await refused("~/.ssh by its second name", path.join(secondName, ".ssh"), "credentials");
-    await refused("~/.ssh through /System/Volumes/Data", path.join("/System/Volumes/Data", home, ".ssh"), "credentials");
+    if (!LINUX) await refused("~/.ssh through /System/Volumes/Data", path.join("/System/Volumes/Data", home, ".ssh"), "credentials");
     await refused("in ~/Library", path.join(home, "Library", "Application Support", "x"), "library");
     await refused("the node's data", node.dataRoot, "appData");
     await refused("a folder containing the home", path.dirname(home), "containsHome");
     await refused("/", "/", "containsHome");
-    // REQ-004's macOS never-list: /System, /dev, /cores, /home, /net and hidden top-level folders (not /private/etc).
-    await refused("/System/Library", "/System/Library", "system");
-    await refused("/cores", "/cores", "system");
-    await refused("/dev", "/dev", "system");
+    if (!LINUX) {
+      // REQ-004's macOS never-list: /System, /dev, /cores, /home, /net and hidden top-level folders (not /private/etc).
+      await refused("/System/Library", "/System/Library", "system");
+      await refused("/cores", "/cores", "system");
+      await refused("/dev", "/dev", "system");
+    }
     await refused("in AutoByteus-Shared", path.join(sharedRoot(), "inside"), "insideShared");
     await refused("not there", path.join(home, "missing"), "notAFolder");
 
@@ -322,7 +318,7 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     place.alpha = mkdir(path.join(home, "Projects", "alpha"), ["input.txt", "alpha input\n"]);
     mkdir(path.join(place.alpha, "sub"), ["deep.txt", "deep\n"]);
     place.inputs = mkdir(path.join(volume, "inputs"), ["input.txt", "shared from a disk\n"]);
-    place.outsideRoot = fs.realpathSync(fs.mkdtempSync("/private/tmp/skl-outside-"));
+    place.outsideRoot = LINUX ? mkdir(path.join(node.fixtures, "outside-root")) : fs.realpathSync(fs.mkdtempSync("/private/tmp/skl-outside-"));
     place.outside = mkdir(path.join(place.outsideRoot, "outside"), ["input.txt", "outside input\n"]);
     const added: Json = {};
     for (const [name, folder] of [["alpha", place.alpha], ["inputs", place.inputs], ["outside", place.outside]] as const) {
@@ -448,7 +444,7 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     const written = await run({ computerId: first.computerId }, `cat ${IN}/alpha/input.txt; touch ${IN}/alpha/x; echo touch=$?; `
       + `echo from-computer > ${IN}/inputs/written.txt; echo write=$?; ls ${IN}`);
     const writtenFile = path.join(place.inputs, "written.txt");
-    const ownedByMacUser = fs.existsSync(writtenFile) && fs.statSync(writtenFile).uid === process.getuid!();
+    const ownedByNodeUser = fs.existsSync(writtenFile) && fs.statSync(writtenFile).uid === process.getuid!();
     const secondSees = await run({ computerId: second.computerId }, `cat ${IN}/outside/input.txt; ls ${IN}; touch ${IN}/autobyteus-shared/y; echo touch=$?`);
 
     // AC-010: a file added and one changed on the Mac, seen inside within 5 s.
@@ -469,13 +465,13 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
       sharedRootMadeAgain: sharedRootBack, vmMounts: vmMounts.map((m) => ({ ...m, target: shown(m.target) })),
       rootWrite: rootWrite.stdout.trim(), rootFileOnMac: fs.existsSync(path.join(place.alpha, "vm-root.txt")),
       visible: shown(visible.stdout.trim()), homeFileSeenInVm: homeFileSeen.stdout.trim(),
-      firstBinds: bindsShown(firstBinds), secondBinds: bindsShown(secondBinds), written: written.stdout, ownedByMacUser,
+      firstBinds: bindsShown(firstBinds), secondBinds: bindsShown(secondBinds), written: written.stdout, ownedByNodeUser,
       secondSees: secondSees.stdout, liveMs, hostDockerCalls: node.hostDockerCalls() };
     evidence("SKL-03", summary);
     expect(progress.length, "the list showed the image download's progress").toBeGreaterThan(0);
     expect(progress.some((p) => p.what === "desktop" && p.totalBytes > 0 && p.doneBytes > 0)).toBe(true);
     expect(sharedRootBack, "AutoByteus-Shared is made again at the engine's start").toBe(true);
-    expect(vmMounts).toEqual(expectedMounts);
+    expect(vmMounts).toEqual(LINUX ? expectedMounts.map((m) => ({ ...m, source: m.target.slice("/host/r".length) })) : expectedMounts);
     expect(rootWrite.stdout).toMatch(/touch=1/);
     expect(rootWrite.stdout).toMatch(/touch-after=1/);
     expect(summary.rootFileOnMac).toBe(false);
@@ -497,7 +493,7 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
       { source: `/host/w<data>/computers/${second.computerId}/workspace`, destination: "/home/autobyteus/workspace", readOnly: false },
     ]);
     expect(written.stdout).toMatch(/alpha input\ntouch=1\nwrite=0\nalpha\ninputs\n/);
-    expect(ownedByMacUser).toBe(true);
+    expect(ownedByNodeUser).toBe(true);
     expect(secondSees.stdout).toMatch(/outside input\nautobyteus-shared\noutside\ntouch=1/);
     expect(liveMs, "AC-010: visible within 5 s").not.toBeNull();
     expect(liveMs!).toBeLessThanOrEqual(5_000);
@@ -594,7 +590,7 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     createdIds.delete(fourth.computerId);
     const fifth = await create({ sharedFolders: [{ name: "late" }] });
     const writes = await run({ computerId: fifth.computerId }, `cd ${IN}/late && echo one > rw.txt && echo two >> rw.txt && cat rw.txt && rm rw.txt && echo deleted=$? && echo made > made.txt`);
-    steps.readWrite = { readyMs: fifth.readyMs, writes: writes.stdout, onMac: fs.readdirSync(place.late).sort() };
+    steps.readWrite = { readyMs: fifth.readyMs, writes: writes.stdout, onHost: fs.readdirSync(place.late).sort() };
     // Back to "Read", applied: the next computer cannot write.
     expect((await access("late", false)).status).toBe(200);
     expect((await rest("POST", "/computer-engine/restart")).status).toBe(204);
@@ -616,7 +612,7 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     expect(steps.restart).toMatchObject({ status: 204, records: 0 });
     expect(restartMs, "QR-003: Restart now within the engine's stop (≈ 12 s) plus 10 s").toBeLessThanOrEqual(22_000);
     expect(steps.readWrite.writes).toBe("one\ntwo\ndeleted=0\n");
-    expect(steps.readWrite.onMac).toEqual(["late.txt", "made.txt"]);
+    expect(steps.readWrite.onHost).toEqual(["late.txt", "made.txt"]);
     expect(steps.backToRead).toBe("touch=1\n");
     expect(fs.existsSync(path.join(place.late, "no.txt"))).toBe(false);
   }, VM_CASE);

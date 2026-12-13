@@ -17,9 +17,9 @@
  *   folder and its machine folder) and the item is not installed.
  * - CEL-02 (AC-001 on a test node, QR-005, SR-007): Install: progress, then On and Ready with the status "Stopped: …";
  *   the machine is in `<data>/vm/<6 hex>`; nothing in the node's `~/.lima` or `~/Library/Caches/lima`.
- * - CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer sharing a folder on a test disk image under
- *   `/Volumes` (autobyteus-808: added to the Shared folders list, "Read", and asked for by name) is ready; the machine runs;
- *   it mounts exactly that folder read-only and AutoByteus-Shared and the computers folder writable (at /host/r|w<path>); the container mounts only its own folders; the shared file is visible; a file it writes is the Mac user's;
+ * - CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer using a test disk (Mac image under
+ *   /Volumes or a Linux secondary disk), added as "Read" and asked for by name, is ready; the machine runs;
+ *   it mounts exactly that folder read-only and AutoByteus-Shared and the computers folder writable (at /host/r|w<path>); the container mounts only its own folders; the shared file is visible; a file it writes is the node user's;
  *   `run_in_computer` stops at its limit; Chromium answers; the screen port answers RFB; a second computer while the
  *   engine runs and its image is present is ready in ≤ 30 s.
  * - CEL-04 (AC-004, QR-004, QR-002; C-15): the last computer destroyed → the machine stops; `limactl stop --force` of
@@ -47,12 +47,12 @@
  *   refused "install it". It ends the engine removed through the product.
  *
  * Gate: RUN_COMPUTER_ENGINE_LIVE_E2E=1 and a built server (`pnpm -C autobyteus-server-ts build`). CEL-01 supports
- * Apple silicon Macs and Linux x86_64. CEL-02…13 use a Mac disk image and require an Apple silicon Mac,
+ * Apple silicon Macs and Linux x86_64. CEL-02…13 also require a test disk (Linux: private TMPDIR on another disk),
  * COMPUTER_ENGINE_LIVE_E2E_PACKAGE (the extensions repository's `computer-engine` folder; the test
  * packs it as 1.0.0 and, for the Updates, as 1.0.1, 1.0.2 and 1.0.3) and optionally COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS (a folder of the
  * pinned files, named as the package's PINS; without it, Install downloads about 1 GB from upstream). The machine uses
  * all CPUs, half the memory and up to 100 GB of disk while it runs; the plain computer image (1.1 GB) is pulled inside it
- * once. The data root must have a real path of at most 65 bytes (a clone under /private/tmp). Command (repository
+ * once. The real data root must fit 65 bytes on Mac or 69 on Linux. Command (repository
  * root; about 30 minutes):
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" RUN_COMPUTER_ENGINE_LIVE_E2E=1 \
  *     COMPUTER_ENGINE_LIVE_E2E_PACKAGE=<extensions>/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=<folder> \
@@ -83,12 +83,13 @@ import {
 } from "./helpers/test-engine.js";
 import { EngineTestNode, SHORT_HEX, engineOf, enginePackage as packedEngine, evidenceWriter, until, wait, type Json } from "./helpers/engine-test-node.js";
 import { ENGINE_TEST_PLATFORM } from "./helpers/engine-test-platform.js";
+import { linuxTestDisk } from "./helpers/engine-test-paths.js";
 
 const GATE = process.env.RUN_COMPUTER_ENGINE_LIVE_E2E === "1";
 const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE?.trim() ?? "";
 const DOWNLOADS = process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS?.trim() ?? "";
 const EVIDENCE_DIR = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
-const VM_READY = GATE && ENGINE_TEST_PLATFORM?.id === "darwin-arm64" && path.isAbsolute(PACKAGE)
+const VM_READY = GATE && ENGINE_TEST_PLATFORM !== null && path.isAbsolute(PACKAGE)
   && fs.existsSync(path.join(PACKAGE, "extension.json"));
 const VM_CASE = 1_800_000;
 const TEXT = {
@@ -129,6 +130,7 @@ describe.skipIf(!GATE || !ENGINE_TEST_PLATFORM)("the Computer Engine's refusals 
 
   it("CEL-01 (AC-006, AC-005 Off, AC-008; C-3): each state refuses with its code and text; the host's Docker is never called", async () => {
     const platform = (await extensionList(node.url)).platform;
+    expect(platform).toBe(ENGINE_TEST_PLATFORM!.id);
     const steps: Json[] = [];
     const refusal = async (step: string, expected: { code: string; message: string | RegExp }, refresh = true) => {
       if (refresh) await extensionList(node.url, true);
@@ -180,7 +182,7 @@ describe.skipIf(!GATE || !ENGINE_TEST_PLATFORM)("the Computer Engine's refusals 
   }, 600_000);
 });
 
-describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13)", () => {
+describe.skipIf(!VM_READY)("the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13)", () => {
   const catalog = new TestExtensionCatalog();
   let node: TestNode;
   let volume = "";
@@ -261,14 +263,19 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     });
     await node.start();
     platform = (await extensionList(node.url)).platform;
-    expect(platform).toBe("darwin-arm64");
+    expect(platform).toBe(ENGINE_TEST_PLATFORM!.id);
     await publishEngine(["1.0.0"]);
-    // R-F: a folder on a test disk image under /Volumes, shared into a computer.
-    const name = `cel${randomUUID().slice(0, 6)}`;
-    volumeImage = path.join(node.fixtures, `${name}.dmg`);
-    execFileSync("hdiutil", ["create", "-quiet", "-size", "16m", "-fs", "HFS+", "-volname", name, volumeImage]);
-    execFileSync("hdiutil", ["attach", "-quiet", "-nobrowse", volumeImage]);
-    volume = path.join("/Volumes", name);
+    if (platform === "darwin-arm64") {
+      const name = `cel${randomUUID().slice(0, 6)}`;
+      volumeImage = path.join(node.fixtures, `${name}.dmg`);
+      execFileSync("hdiutil", ["create", "-quiet", "-size", "16m", "-fs", "HFS+", "-volname", name, volumeImage]);
+      execFileSync("hdiutil", ["attach", "-quiet", "-nobrowse", volumeImage]);
+      volume = path.join("/Volumes", name);
+    } else {
+      volume = path.join(node.fixtures, "disk with spaces");
+      fs.mkdirSync(volume);
+      evidence("CEL-disk", linuxTestDisk(volume));
+    }
     sharedOnVolume = path.join(volume, "inputs");
     fs.mkdirSync(sharedOnVolume);
     fs.writeFileSync(path.join(sharedOnVolume, "input.txt"), "shared from a volume\n");
@@ -284,7 +291,8 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
       await limactl("stop", "--force", "c");
       await limactl("delete", "--force", "c");
     }
-    if (volume && fs.existsSync(volume)) { try { execFileSync("hdiutil", ["detach", "-quiet", "-force", volume]); } catch { /* reported below */ } }
+    if (volumeImage && volume && fs.existsSync(volume)) { try { execFileSync("hdiutil", ["detach", "-quiet", "-force", volume]); } catch { /* reported below */ } }
+    if (volume && !volumeImage) fs.rmSync(volume, { recursive: true, force: true });
     evidence("CEL-cleanup", { machineProcesses: machineProcesses(), volumeLeft: Boolean(volume) && fs.existsSync(volume) });
     await removeOwnedTestRuntime(node?.runtimeRoot).catch(() => undefined);
     node?.dispose();
@@ -348,13 +356,16 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     expect(item).toMatchObject({ state: "installed", enabled: true, ready: true, message: TEXT.stopped, installedVersion: "1.0.0" });
     expect(seen).toEqual(expect.arrayContaining(["Creating the virtual machine", "Installing Docker in the virtual machine"]));
     // The pinned files, each from the developer's folder (a local copy is faster than the page's poll, so the log is read).
-    for (const label of ["Lima 2.3.1", "Ubuntu 26.04", "Docker Engine 29.10.2", "Docker CLI 29.10.2"]) {
+    const linux = platform === "linux-x64";
+    const labels = ["Lima 2.3.1", "Ubuntu 26.04", ...(linux ? ["Docker 29.10.2"] : ["Docker Engine 29.10.2", "Docker CLI 29.10.2"])];
+    expect(log.filter((line) => line.includes("install: downloading "))).toHaveLength(labels.length);
+    for (const label of labels) {
       expect(log.some((line) => line.includes(`install: downloading ${label} from `)), label).toBe(true);
     }
     expect(installMs, "QR-005: Install to a ready engine in at most 5 minutes (downloads from a local folder)").toBeLessThanOrEqual(300_000);
-    expect(Buffer.byteLength(node.dataRoot)).toBeLessThanOrEqual(65);
+    expect(Buffer.byteLength(node.dataRoot)).toBeLessThanOrEqual(linux ? 69 : 65);
     expect(fs.existsSync(path.join(node.shortDir, "c", "lima.yaml"))).toBe(true);
-    expect(JSON.parse(listed.stdout.trim().split("\n")[0]!)).toMatchObject({ name: "c", status: "Stopped", vmType: "vz" });
+    expect(JSON.parse(listed.stdout.trim().split("\n")[0]!)).toMatchObject({ name: "c", status: "Stopped", vmType: linux ? "qemu" : "vz" });
     expect(summary.machineProcesses).toEqual([]);
     expect(summary.nodeHomeLima.map((e) => e.exists)).toEqual([false, false]);
     expect(node.hostDockerCalls()).toEqual([]);
@@ -402,7 +413,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
       machineProcesses: processes.length, virtualMachines: { before: vmsBefore, during: vmsDuring },
       vmMounts: vmMounts.map((m) => ({ ...m, target: m.target.replace(computers, "<data>/computers").replace(node.home, "<home>") })),
       containerMounts: containerMounts.map((m) => ({ ...m, source: m.source.replace(node.dataRoot, "<data>").replace(volume, "<volume>") })),
-      shared: shared.result?.stdout ?? shared.text, ownedByMacUser: ownedUid === process.getuid!(),
+      shared: shared.result?.stdout ?? shared.text, ownedByNodeUser: ownedUid === process.getuid!(),
       limit: { limitMs, timedOut: limited.result?.timedOut, exitCode: limited.result?.exitCode },
       chromium: chromium.ok ? String(JSON.parse(chromium.result!.stdout).Browser) : chromium.text, rfb: rfb.replace(/\n/g, "\\n"),
       hostDockerCalls: node.hostDockerCalls(),
@@ -411,19 +422,22 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     expect(processes.length, "the machine runs").toBeGreaterThan(0);
     // autobyteus-808 (AC-004, AC-005): exactly AutoByteus-Shared and the computers folder (writable) and the listed folder
     // with its access, each at /host/<r|w><its real path>; no /Users, /Volumes or /private root.
+    const grant = (source: string, readOnly: boolean) => ({
+      target: `/host/${readOnly ? "r" : "w"}${source}`, readOnly, ...(platform === "linux-x64" ? { source } : {}),
+    });
     expect(vmMounts).toEqual([
-      { target: `/host/w${path.join(node.home, "AutoByteus-Shared")}`, readOnly: false },
-      { target: `/host/r${sharedOnVolume}`, readOnly: true },
-      { target: `/host/w${computers}`, readOnly: false },
+      grant(path.join(node.home, "AutoByteus-Shared"), false),
+      grant(sharedOnVolume, true),
+      grant(computers, false),
     ].sort((a, b) => a.target.localeCompare(b.target)));
-    expect(containerMounts.filter((m) => m.type === "bind").map((m) => ({ destination: m.destination, readOnly: m.readOnly }))).toEqual([
-      { destination: "/home/autobyteus/shared/inputs", readOnly: true },
-      { destination: "/home/autobyteus/workspace", readOnly: false },
+    expect(containerMounts.filter((m) => m.type === "bind").map(({ source, destination, readOnly }) => ({ source, destination, readOnly }))).toEqual([
+      { source: `/host/r${sharedOnVolume}`, destination: "/home/autobyteus/shared/inputs", readOnly: true },
+      { source: `/host/w${first.workspaceFolder}`, destination: "/home/autobyteus/workspace", readOnly: false },
     ]);
     expect(String(shared.result?.stdout)).toMatch(/shared from a volume\ntouch=1\n/);
     expect(String(shared.result?.stdout)).not.toMatch(/ls=0[\s\S]*Users/);
     expect(fs.existsSync(path.join(sharedOnVolume, "x"))).toBe(false);
-    expect(summary.ownedByMacUser).toBe(true);
+    expect(summary.ownedByNodeUser).toBe(true);
     // The tool result leaves out empty fields: a command stopped at its limit has no exit code.
     expect(summary.limit).toEqual({ limitMs: expect.any(Number), timedOut: true, exitCode: undefined });
     expect(limitMs).toBeLessThan(20_000);

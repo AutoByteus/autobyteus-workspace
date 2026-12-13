@@ -13,7 +13,9 @@ import path from "node:path";
 import { promisify } from "node:util";
 import WebSocket from "ws";
 import { buildTestPackage, type TestDescription } from "../../../fixtures/extension-packages.js";
-import { startBuiltTestServer, testRuntimeRoot } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { startBuiltTestServer } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { allocateRuntime, checkMachinePaths, ownedDirectory } from "./engine-test-paths.js";
+import { qemuShares } from "./qemu-shares.js";
 import { COMPUTER_ENGINE_ID, dockerCallsOf, engineDocker, recordingDockerShim, type EngineEndpoint, type TestExtensionCatalog } from "./test-engine.js";
 import { ENGINE_TEST_PLATFORM } from "./engine-test-platform.js";
 
@@ -64,11 +66,16 @@ export class EngineTestNode {
     readonly name: string,
     readonly catalog: TestExtensionCatalog,
     readonly extra: Record<string, string> = {},
-    readonly options: Readonly<{ evidenceDir?: string; toolNames?: string[] }> = {},
+    readonly options: Readonly<{ evidenceDir?: string; toolNames?: string[]; fixtureParent?: string }> = {},
   ) {
     // A short data root: the machine's sockets live under it (ARCH-REV-003 note 5).
-    this.runtimeRoot = path.join(testRuntimeRoot, `${name}-${randomUUID().slice(0, 6)}`);
-    this.home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `${name}-home-`)));
+    this.runtimeRoot = allocateRuntime(name);
+    if (options.fixtureParent) {
+      this.home = path.join(ownedDirectory(options.fixtureParent), "home");
+      fs.mkdirSync(this.home, { mode: 0o700 });
+    } else {
+      this.home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `${name}-home-`)));
+    }
     this.fixtures = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `${name}-fixtures-`)));
     this.shim = recordingDockerShim(path.join(this.fixtures, "docker-bin"));
     this.toolLog = path.join(this.fixtures, "agy-tool-calls.jsonl");
@@ -81,6 +88,10 @@ export class EngineTestNode {
 
   /** Starts the node; `extra` adds to (or replaces) the environment given at construction for this start only. */
   async start(extra: Record<string, string> = {}): Promise<void> {
+    const paths = checkMachinePaths(this.runtimeRoot, this.shortDir);
+    ownedDirectory(this.home);
+    ownedDirectory(this.fixtures);
+    evidenceWriter(this.options.evidenceDir ?? "")(`${this.name}-paths`, paths);
     this.node = await startBuiltTestServer({
       runtimeRoot: this.runtimeRoot,
       environment: {
@@ -256,16 +267,23 @@ export const engineOf = (node: EngineTestNode, evidenceDir = "") => {
   };
   /** Raw findmnt escapes spaces and other unsafe bytes as \xNN. Split the columns before decoding. */
   const vmMounts = async () => {
-    const result = await limactl("shell", "--workdir", "/", "c", "findmnt", "-rn", "-t", platform.mountType, "-o", "TARGET,OPTIONS");
+    const result = await limactl("shell", "--workdir", "/", "c", "findmnt", "-rn", "-t", platform.mountType, "-o", "SOURCE,TARGET,OPTIONS");
     if (result.code !== 0) throw new Error(`Could not read the machine's ${platform.mountType} mounts (exit ${result.code})`);
-    return result.stdout.trim().split("\n").filter(Boolean).map((line) => {
-      const [encoded, options] = line.split(/\s+/);
+    const exports = platform.id === "linux-x64" ? qemuShares(node.shortDir, machineProcesses()) : null;
+    const mounts = result.stdout.trim().split("\n").filter(Boolean).map((line) => {
+      const [tag, encoded, options] = line.split(/\s+/);
       const modes = options?.split(",").filter((flag) => flag === "ro" || flag === "rw");
       if (!encoded || modes?.length !== 1) throw new Error("Missing target or ambiguous access in findmnt result");
       const target = encoded.replace(/(?:\\x[0-9a-fA-F]{2})+/g, (bytes) =>
         Buffer.from(bytes.replaceAll("\\x", ""), "hex").toString("utf8"));
-      return { target, readOnly: modes[0] === "ro" };
+      if (!exports) return { target, readOnly: modes[0] === "ro" };
+      const source = exports.get(tag!);
+      if (!source) throw new Error(`No unique QEMU export for ${tag}`);
+      exports.delete(tag!);
+      return { target, source, readOnly: modes[0] === "ro" };
     }).sort((a, b) => a.target.localeCompare(b.target));
+    if (exports?.size) throw new Error("QEMU exported additional folders");
+    return mounts;
   };
   return { endpoint, docker, limactl, machineProcesses, virtualMachineCount, keepMachineLogs, vmMounts };
 };
