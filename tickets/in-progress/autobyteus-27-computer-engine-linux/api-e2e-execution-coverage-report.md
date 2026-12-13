@@ -202,3 +202,24 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-024 · API-16 s24b · corrected inert controls, not live approval
+
+[Correction and SD continuation](handoff-evidence-sr024.md) · [independent receipts](evidence/API-linux/API-16-s24b-receipts.txt) · [method, timings and limitations](evidence/API-linux/API-16-s24b-method.txt). W ece2005c83 plus 09:40 continuation. The actual encoder precheck covered all six payloads. The tool-side path whitelist rejected @ after the first pair completed; stopped and reported, verified the literal scope and all nine IDs absent; resumed only the three unrun cases with SD clearance. No replay. Prior s24 printing failure preserved.
+
+| Case | Trigger in second generation | Result | Receipt |
+| --- | --- | --- | --- |
+| API-16 preg / greg | Primary / guard actual voluntary exit with dual pidfd enrollment but incomplete ACK | Pass, inert | 51/0 and 0/52. Gen 2 both action times zero. |
+| API-16 pactive / gactive | Same losses after both job and helper actions | Pass, inert | 51/0 and 0/52. Both ACKs before intent and none after. |
+| API-16 native live | Unannounced command loss, uncontrolled native forks and VM | Not Tested | SD decision required. Scope inherited at birth, not atomic per-process registration. |
+
+Each pair: distinct transient scope, two foreground commands, stable subreaper, new-session helper adoption, first-generation waits 0/0 before restart, second waits −15/−15, surviving alert and terminal records. Worst observed sample interval 2.710 ms rounded up; detection→last TERM stamp ≤0.391 ms, →last worker wait ≤0.743 ms. Four scopes and 36 recorded IDs absent. 36,864 B removed at 09:41:08, 963,764,224 pre-existing B retained. Correction peak 963,801,088 B; swap growth zero. Prior high 10,625,433,600 B. Carry **199/240** including reporting allowance through 09:43:09 UTC before any further use.
+
+**Broader validation blocked pending SD.** No proof before first pin, under simultaneous loss, or for emergency stops without intent. Never require intent before real cancellation. No other checks authorized. No new API revision or score: API-REV-001 Fail 47.1%, CRR-005 Blocked. No new AC-001/QR-003, AC-002/003/007 or 808:AC-012 proof. No VM, download, guest swap or release.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
