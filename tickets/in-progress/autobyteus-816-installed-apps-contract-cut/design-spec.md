@@ -136,6 +136,14 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 4. **Details exist only on Broken cards**, closed by default, owner only. There the node's message says what is broken. On "Made for older / newer AutoByteus" the label is the whole reason, so those cards have no Details. A non-owner card never has Details.
 5. **The phone never claims an update exists unless it knows the version.** Without a known version it says "Check on your computer".
 
+zh-CN for every string, as the translation guard requires:
+- Labels: 为旧版 AutoByteus 制作 / 为新版 AutoByteus 制作 / 已损坏
+- Buttons: 更新 {version} / 重新安装
+- Desktop footers: 暂无新版本 / 无法检查新版本 / 安装更新的文件 / 为此 AutoByteus 重新构建 / 更新 AutoByteus / 将 AutoByteus 更新到 {available} / 已不在列表中 / 重新安装其文件 / 修复其文件夹 / 仅所有者可处理 / 正在更新… / 正在重新安装…
+- Phone: {version} 可用 / 在电脑上更新 / 在电脑上查看 / 在电脑上重新安装 / 在电脑上更新 AutoByteus
+
+The texts of SR-007b in the SR-007b note above are history.
+
 The card shows the name, the installed version as "{installedVersion}" when known (no "Version" word, as on working cards; SR-007d), and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
 
 ## Removal / Decommission
