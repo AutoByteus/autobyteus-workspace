@@ -26,6 +26,7 @@
 | SR-020 | Landing evidence | Mac -792 Part A2; ARCH-REV-006 Pass | L29, DI-27-boot / DEC-020 | Implementation held for exact landing | Rebased; existing implementation assignment cleared | UC-001/003/004/007/009, AC-001/003/007/010/012, 808:AC-012 | Design unchanged. Source review and real Linux evidence outstanding. |
 | SR-021 | Evidence Decision | Mac 792 owner API-REV-003 clarification | L30, DEC-021 | SR-020 reconciled; DEC-020 pending real proof | Same gates, specify Linux guest evidence | UC-001/003/007/009, AC-001/010/012, QR-003 | Report optional NIC + condition skip, readiness and actual deltas, no bypass |
 | SR-022 | Evidence Decision | API/E2E STOP API-11c, W 30f3d643c5; founder reports unstable connection | L31, P-22, DEC-022, FU-27-03 | L1 installed, L2 failed; DEC-020 consumed | One focused safe reproduction; prior failure retained | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Better evidence, not a bypass or product change |
+| SR-023 | Evidence Decision | API-REV-001 Fail; CRR-005 failure-origin Blocked | L32, F27-IMAGE, F27-SUPERVISION, DEC-023 | DEC-022 spent, live STOP | STOP retained; inert supervision proof only | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Local validation recovery before any new live decision |
 
 ## Revision Entries
 
@@ -243,3 +244,7 @@ DEC-021, [L30](investigation-notes.md) and [observer handoff](handoff-evidence-s
 ### SR-022 — 2026-12-13 · Desktop pull evidence under STOP
 
 [DEC-022](requirements-doc.md), [L31](investigation-notes.md), [P-22](evidence/P-22-registry.md) and [API handoff](handoff-evidence-sr022.md). After the API-11c verified stop, arrange the same isolated environment once with pre-positioned failure observations; keep the real pull and exact paired proof. Failure remains distinct from untested rows. REQ-001/004/005; SR-012 x64 approval, SR-019 ARCH-REV-006 and IR-004 CRR-004 unchanged. No reapproval, design revision, bypass of failure-origin review or new permission. Core diagnostics follow-up only; root cause, working desktops, DEC-013, upgrade and -822 gate still open.
+
+### SR-023 — 2026-12-13 · Safe execution before desktop evidence
+
+[DEC-023](requirements-doc.md) and [L32](investigation-notes.md): [API/E2E local fix and inert proof](handoff-evidence-sr023.md) only. CRR-005 found separate loss of supervision, not a proven cause for API-11c. Require independent protection and exit evidence even on loss of the controlling process. Preserve the original unresolved failure, partial startup evidence, all DEC-013 and networking requirements and the open -822 gate. No new real run, waiver or speculative source change. SR-012 x64 REQ-001/004/005, SR-019 ARCH-REV-006, IR-004 CRR-004 unchanged. No reapproval or repeat design review.

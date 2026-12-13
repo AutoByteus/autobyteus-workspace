@@ -1,6 +1,8 @@
 # autobyteus-27-computer-engine-linux · SR-016 execution gate · 2026-12-13
 
-**Current · SR-022 [DEC-022](handoff-evidence-sr022.md).** API-11c consumed DEC-020 and stopped on image pull failure; [teardown verified](evidence/API-linux/API-11c-stop.txt). Only API/E2E may resume with the specified one instrumented reproduction under the same safety and review gates. 137/240 minutes carried incl SD allowance; never restart the budget. No other live retry or diagnosis. Keep earlier instructions below as constraints and history, not additive attempts.
+**Current · SR-023 [DEC-023](handoff-evidence-sr023.md) · LIVE STOP.** [API-11d disposal](evidence/API-linux/API-11d-stop.txt) complete. DEC-019/020/022 spent. After API-REV-001 and CRR-005 only API/E2E's isolated inert supervision recovery is cleared. No product runs, downloads, VM or host changes. Carry 171/240 incl SD reserve. A successful inert check is not clearance to launch. Keep routine technical reporting within engineering per founder.
+
+**Historical · SR-022 [DEC-022](handoff-evidence-sr022.md).** API-11c consumed DEC-020 and stopped on image pull failure; [teardown verified](evidence/API-linux/API-11c-stop.txt). Only API/E2E may resume with the specified one instrumented reproduction under the same safety and review gates. 137/240 minutes carried incl SD allowance; never restart the budget. No other live retry or diagnosis. Keep earlier instructions below as constraints and history, not additive attempts.
 
 **SR-021 addition · [DEC-021 first-boot evidence](handoff-evidence-sr021.md).** Expected condition skip, not a failed service. Capture first-boot guest optional flag, skip reason, boot elapsed, readiness and Install elapsed separately under all existing stops; no new run or authority. See IMP-14 and subsequent handoffs for updated time carry (at least 104/240), never reset to an earlier figure.
 
