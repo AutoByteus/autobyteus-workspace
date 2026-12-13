@@ -1,0 +1,5 @@
+API-01 pnpm test-vault status 1d1d02fef0 Sun Dec 13 05:45:32 CET 2026 Darwin arm64
+STATE READY
+SELECTED AUTOBYTEUS_TEST_VAULT is set
+Nebius, Token Factory, NCBI, Tavily IDs (among configured and missing):        0
+Proofline TESTING.md: no app-configuration secret ID; only owner-provided application secret can be used live.

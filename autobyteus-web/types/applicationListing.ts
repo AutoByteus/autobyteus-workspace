@@ -15,6 +15,8 @@ export interface ApplicationListingItem {
   version: string | null
   icon: string | null
   translations: ApplicationListingTranslations | null
+  minimumAutoByteus: string | null
+  madeForOlderAutoByteus: boolean
   needsNewerAutoByteus: boolean
   installedPackageId: string | null
   installedVersion: string | null

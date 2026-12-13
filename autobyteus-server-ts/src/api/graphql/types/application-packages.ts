@@ -23,7 +23,7 @@ import type {
   ApplicationPackageListItem as ApplicationPackageListItemModel,
 } from "../../../application-packages/types.js";
 
-enum ApplicationPackageSourceKindEnum {
+export enum ApplicationPackageSourceKindEnum {
   BUILT_IN = "BUILT_IN",
   LOCAL_PATH = "LOCAL_PATH",
   LISTING = "LISTING",

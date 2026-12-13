@@ -1,0 +1,31 @@
+# API-08 chat Sun Dec 13 10:05:20 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+10:05  up  2:53, 8 users, load averages: 28.00 34.94 34.68
+88.0 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+81.7 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+81.0 codex
+51.9 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus
+(node:75857) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Start 9 file
+beta.9 file install 200 Proofline
+Setup disabled until configured; key Set; model changed
+Target ask-open { x: 871.5, y: 876 } hovered false
+No mouse event observed on drawer button; tested keyboard activation
+Target ask-go { x: 1372.7109375, y: 849.8125 } hovered false
+No mouse event observed on Ask; tested keyboard submit
+Question sent with Ask, visible answer: [stand-in] S1 answers: This entirely imaginary record exists for a software display check…
+1
+
+✓
+
+[stand-in] UniProt TEST816 (Example entry): function
+
+“This entirely imaginary record exists for a software display check with nine”
+1
+UniProt
+Function
+Six sections, synthetic source, verified claims, chat answer; model request records [{"n":2,"at":"2026-12-13T09:05:34.498Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":2,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":["uniprot_lookup","opentargets_target","pubmed_search","trials_search"]},{"n":3,"at":"2026-12-13T09:05:34.503Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":7,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":[]},{"n":4,"at":"2026-12-13T09:05:34.506Z","path":"/v1/chat/completions","kind":"writer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":7,"invented":1,"sources":1},"toolCalls":[]},{"n":5,"at":"2026-12-13T09:05:35.017Z","path":"/v1/chat/completions","kind":"answer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":1,"invented":0,"sources":1,"fullTextPassages":0},"toolCalls":[]}]
+Vault: 1 encrypted entry. No plaintext in data root or server output.
+rc=0
+Sun Dec 13 10:05:44 CET 2026
+10:05  up  2:54, 8 users, load averages: 22.41 33.21 34.06

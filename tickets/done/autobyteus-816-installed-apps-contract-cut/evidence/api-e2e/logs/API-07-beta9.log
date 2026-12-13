@@ -1,0 +1,9 @@
+# API-07-beta9 | AB 1d1d02fef0 + DEC-007 docs only, Proofline 546bdc0 | 2026-12-13 macOS arm64 Node 22 | bash api-05-run.sh beta9
+(node:58867) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.2.0 0.2.2
+Start 9 beta9
+Owner POST /graphql {"query":"mutation RestoreLeadRadar($listingId: String!) { updateListedApplication(listingId: $listingId) { status items { listingId installedVersion updateAvailable } } }","variables":{"listingId":"autobyteus/lead-radar"}}
+Owner response {"status":"VERIFIED","items":[{"listingId":"autobyteus/lead-radar","installedVersion":"1.2.0","updateAvailable":false},{"listingId":"autobyteus/proofline","installedVersion":"0.2.2","updateAvailable":false}]}
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/proofline","0.2.2"],["autobyteus/lead-radar","1.2.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","detailsDigest":"067fa4fba12132428e94b084cfbee6d5ec1e1e1f14881f4ec02c608ee70e9e0e"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: false

@@ -1,0 +1,18 @@
+# API-03 single Sun Dec 13 08:35:34 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 8:35  up  1:24, 8 users, load averages: 8.36 9.59 11.38
+77.9 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+41.0 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus
+40.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+15.7 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds
+> autobyteus@1.5.16-beta.9 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-installed-apps-contract-cut/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --output-dir=/private/tmp/a816e/single --cases=MSP-816-1,MSP-816-2
+[mobile-shell] MSP-816-1 Pass
+[mobile-shell] MSP-816-2 Pass
+mobile-shell probe: Pass
+rc=0
+Sun Dec 13 08:36:40 CET 2026
+ 8:36  up  1:25, 8 users, load averages: 10.22 10.11 11.46
+MSP-816-1 {"result": "Pass", "seconds": 14.2, "rows": ["LR\nLead Radar\nMade for an older AutoByteus.", "PR\nProofline\nMade for an older AutoByteus."], "styles": [{"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}, {"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}], "forbidden": []}
+MSP-816-2 {"result": "Pass", "seconds": 6.9, "rows": ["LA\nLater\nMade for a newer AutoByteus.", "LR\nLead Radar\nMade for an older AutoByteus.", "PR\nproofline\nIts files are damaged."], "styles": [{"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}, {"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}, {"rowOpacity": "1", "iconOpacity": "0.6", "filter": "grayscale(1)", "name": "rgb(71, 85, 105)", "reason": "rgb(146, 64, 14)"}], "forbidden": []}
+Summary: {'cases': {'MSP-816-1': 'Pass', 'MSP-816-2': 'Pass'}, 'unknownBrowserErrors': 0}
+Cleanup: {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}

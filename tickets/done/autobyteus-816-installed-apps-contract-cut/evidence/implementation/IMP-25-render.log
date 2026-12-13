@@ -1,0 +1,298 @@
+# IMP-25 | 4edba7721d | 2026-12-13 macOS arm64 Node 22 | one-minute load 49.16
+From autobyteus-web: node ../tickets/in-progress/autobyteus-816-installed-apps-contract-cut/evidence/implementation/IMP-09-render.mjs --output-dir=<scratch>/ir4/render1
+SR-006: R03 and R05 check INVALID owner label and open Details in English and zh-CN. R07 and R09 check both messages on touch with a paired credential. R06 non-owner, R08 Remove.
+Isolated env -i temporary HOME and TMPDIR, capped threads, disposable node and publisher, Nuxt dev, headless Chrome 1280×1100 and phone/touch 390×844. Temporary route removed after the run.
+Sun Dec 13 06:17:28 CET 2026
+ 6:17  up 11 days, 12:41, 9 users, load averages: 49.16 44.07 45.12
+4edba7721d
+{
+  "results": [
+    "R01 pass",
+    "R02 pass",
+    "R03 pass",
+    "R07 pass",
+    "R09 pass",
+    "R04 pass",
+    "R05 pass",
+    "R06 pass",
+    "R08 pass"
+  ],
+  "browserErrors": 0
+}
+{
+  "results": [
+    {
+      "id": "R01",
+      "title": "The node lists the refused applications, joined with their registry entries (owner)",
+      "status": "pass",
+      "detail": {
+        "unavailable": [
+          {
+            "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246703831362e494b70447070253246697234253246686f6d652532466175746f6279746575732d3831362d72656e6465722d6a4b7230486d253246706b672d62726f6b656e__62726f6b656e2d70726f6265",
+            "packageId": "application-local:%2Fprivate%2Ftmp%2Fp816.IKpDpp%2Fir4%2Fhome%2Fautobyteus-816-render-jKr0Hm%2Fpkg-broken",
+            "name": "broken-probe",
+            "installedVersion": null,
+            "sourceKind": "LOCAL_PATH",
+            "removable": true,
+            "listingId": null,
+            "fileName": null,
+            "refusal": "INVALID",
+            "detail": "present"
+          },
+          {
+            "applicationId": "bundle-app__6170706c69636174696f6e2d66696c653a6472616674732d70726f6265__6472616674732d70726f6265",
+            "packageId": "application-file:drafts-probe",
+            "name": "Drafts Probe",
+            "installedVersion": null,
+            "sourceKind": "FILE",
+            "removable": true,
+            "listingId": null,
+            "fileName": "drafts-probe-0.9.0.tar.gz",
+            "refusal": "NEEDS_NEWER_AUTOBYTEUS",
+            "detail": "present"
+          },
+          {
+            "applicationId": "bundle-app__6170706c69636174696f6e2d6c697374696e673a61636d652f6c6561642d7261646172__6c6561642d7261646172",
+            "packageId": "application-listing:acme/lead-radar",
+            "name": "Lead Radar",
+            "installedVersion": "1.1.0",
+            "sourceKind": "LISTING",
+            "removable": true,
+            "listingId": "acme/lead-radar",
+            "fileName": null,
+            "refusal": "MADE_FOR_OLDER_AUTOBYTEUS",
+            "detail": "present"
+          }
+        ],
+        "runnable": [
+          "Folder Probe"
+        ],
+        "listing": {
+          "status": "VERIFIED",
+          "items": [
+            {
+              "listingId": "acme/lead-radar",
+              "version": "1.2.0",
+              "installedPackageId": "application-listing:acme/lead-radar",
+              "installedVersion": "1.1.0",
+              "updateAvailable": true,
+              "needsNewerAutoByteus": false,
+              "busy": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "R02",
+      "title": "A paired phone's credential reads the same list, with no node message",
+      "status": "pass",
+      "detail": {
+        "canonicalIdsEqual": true,
+        "rows": [
+          [
+            "broken-probe",
+            "INVALID",
+            "LOCAL_PATH",
+            null
+          ],
+          [
+            "Drafts Probe",
+            "NEEDS_NEWER_AUTOBYTEUS",
+            "FILE",
+            null
+          ],
+          [
+            "Lead Radar",
+            "MADE_FOR_OLDER_AUTOBYTEUS",
+            "LISTING",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "R03",
+      "title": "Desktop owner window: every card with its words; the listing install offers Update to 1.2.0",
+      "status": "pass",
+      "detail": {
+        "attempts": 1,
+        "names": [
+          "broken-probe",
+          "Drafts Probe",
+          "Folder Probe",
+          "Lead Radar"
+        ],
+        "lead": {
+          "reason": "Needs an update. This version was made for an older AutoByteus.",
+          "version": "Version 1.1.0",
+          "button": "Update to 1.2.0"
+        },
+        "drafts": {
+          "reason": "Needs a newer AutoByteus.",
+          "remedy": "Update AutoByteus."
+        },
+        "broken": {
+          "reason": "Its files have a problem.",
+          "detail": "Application manifest '/private/tmp/p816.IKpDpp/ir4/home/autobyteus-816-render-jKr0Hm/pkg-broken/applications/broken-probe/application.json' is not valid JSON."
+        },
+        "menu": "broken-probe and Folder Probe come from one folder. These act on all of them. Remove…",
+        "contrast": {
+          "icon": {
+            "filter": "grayscale(1)",
+            "opacity": "0.6"
+          },
+          "name": {
+            "ink": "rgb(100, 116, 139)",
+            "ground": "rgb(248, 250, 252)",
+            "ratio": "4.548"
+          },
+          "version": {
+            "ink": "rgb(100, 116, 139)",
+            "ground": "rgb(248, 250, 252)",
+            "ratio": "4.548"
+          },
+          "reason": {
+            "ink": "rgb(146, 64, 14)",
+            "ground": "rgb(248, 250, 252)",
+            "ratio": "6.776"
+          },
+          "update": {
+            "ink": "rgb(255, 255, 255)",
+            "ground": "rgb(37, 99, 235)",
+            "ratio": "5.169"
+          },
+          "details": {
+            "ink": "rgb(100, 116, 139)",
+            "ground": "rgb(248, 250, 252)",
+            "ratio": "4.548"
+          },
+          "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        }
+      }
+    },
+    {
+      "id": "R07",
+      "title": "MobileApplicationsScreen at 390x844, paired phone (en-US); tap refused apps",
+      "status": "pass",
+      "detail": {
+        "rows": [
+          "FP\nFolder Probe\nTest fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.",
+          "BR\nbroken-probe\nIts files have a problem.\nSee why in AutoByteus on your computer.",
+          "DP\nDrafts Probe\nNeeds a newer AutoByteus.\nUpdate AutoByteus on your computer.",
+          "LR\nLead Radar\nNeeds an update.\nUpdate it in AutoByteus on your computer."
+        ],
+        "opened": false,
+        "overflow": false,
+        "contrast": {
+          "icon": {
+            "filter": "grayscale(1)",
+            "opacity": "0.6"
+          },
+          "name": {
+            "ink": "rgb(100, 116, 139)",
+            "ground": "rgb(255, 255, 255)",
+            "ratio": "4.759"
+          },
+          "reason": {
+            "ink": "rgb(146, 64, 14)",
+            "ground": "rgb(255, 255, 255)",
+            "ratio": "7.090"
+          },
+          "remedy": {
+            "ink": "rgb(100, 116, 139)",
+            "ground": "rgb(255, 255, 255)",
+            "ratio": "4.759"
+          }
+        }
+      }
+    },
+    {
+      "id": "R09",
+      "title": "MobileApplicationsScreen at 390x844, paired phone (zh-CN); tap refused apps",
+      "status": "pass",
+      "detail": {
+        "rows": [
+          "FP\nFolder Probe\nTest fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.",
+          "BR\nbroken-probe\n它的文件有问题。\n请在电脑上的 AutoByteus 中查看原因。",
+          "DP\nDrafts Probe\n需要更新的 AutoByteus。\n请在电脑上更新 AutoByteus。",
+          "LR\nLead Radar\n需要更新。\n请在电脑上的 AutoByteus 中更新它。"
+        ],
+        "opened": false,
+        "overflow": false,
+        "contrast": {
+          "icon": {
+            "filter": "grayscale(1)",
+            "opacity": "0.6"
+          },
+          "name": {
+            "ink": "rgb(100, 116, 139)",
+            "ground": "rgb(255, 255, 255)",
+            "ratio": "4.759"
+          },
+          "reason": {
+            "ink": "rgb(146, 64, 14)",
+            "ground": "rgb(255, 255, 255)",
+            "ratio": "7.090"
+          },
+          "remedy": {
+            "ink": "rgb(100, 116, 139)",
+            "ground": "rgb(255, 255, 255)",
+            "ratio": "4.759"
+          }
+        }
+      }
+    },
+    {
+      "id": "R04",
+      "title": "Update to 1.2.0: Updating…, then Lead Radar is a normal card with the same package id",
+      "status": "pass",
+      "detail": {
+        "busy": "Updating…",
+        "leadApp": {
+          "name": "Lead Radar",
+          "packageId": "application-listing:acme/lead-radar"
+        },
+        "stillRefused": [
+          "broken-probe",
+          "Drafts Probe"
+        ]
+      }
+    },
+    {
+      "id": "R05",
+      "title": "zh-CN: the refused cards read in Chinese with no raw message keys",
+      "status": "pass",
+      "detail": {
+        "drafts": "DP Drafts Probe 需要更新的 AutoByteus。 详细信息 请更新 AutoByteus。",
+        "invalid": "它的文件有问题。"
+      }
+    },
+    {
+      "id": "R06",
+      "title": "A window with a phone's credential (not the owner): the label and \"The node's owner can update it.\"; no ⋯, no Details",
+      "status": "pass",
+      "detail": {
+        "texts": [
+          "BR broken-probe Its files have a problem. The node's owner can update it.",
+          "DP Drafts Probe Needs a newer AutoByteus. The node's owner can update it."
+        ],
+        "browserErrorsOfThisWindow": []
+      }
+    },
+    {
+      "id": "R08",
+      "title": "The owner removes the mixed folder from its refused card",
+      "status": "pass",
+      "detail": {
+        "dialog": "Remove pkg-broken? broken-probe and Folder Probe and their saved secrets leave this node. Their data is kept. Your folder is not changed. Cancel Remove",
+        "remaining": [
+          "Lead Radar",
+          "Drafts Probe"
+        ],
+        "folderPreserved": true
+      }
+    }
+  ],
+  "browserErrors": []
+}

@@ -1,0 +1,31 @@
+# IMP-19 | 4e2190f44a | 2026-12-13 macOS arm64, Node 22 | web one-worker components and stores; node scripts/typecheck.mjs; guards | 1 min load 33.00, 34.32, 49.29
+From autobyteus-web, isolated temporary HOME, env -i, GOMAXPROCS=2 RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=2, pnpm test:nuxt run --maxWorkers=1 (exact args below)
+ 5:32  up 11 days, 11:56, 9 users, load averages: 33.00 41.42 42.99
+> cross-env NUXT_TEST=true vitest run --maxWorkers=1 components/applications/__tests__/ApplicationCard.spec.ts components/applications/__tests__/ApplicationUnavailableCard.spec.ts components/applications/__tests__/ApplicationRemoveDialog.spec.ts components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts stores/__tests__/applicationStore.spec.ts stores/__tests__/applicationsPageStore.spec.ts stores/__tests__/applicationListingStore.spec.ts
+ ✓ stores/__tests__/applicationStore.spec.ts (8 tests) 118ms
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (23 tests) 79ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (10 tests) 69ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts (5 tests) 37ms
+ ✓ components/applications/__tests__/ApplicationRemoveDialog.spec.ts (4 tests) 26ms
+ ✓ stores/__tests__/applicationsPageStore.spec.ts (12 tests) 16ms
+ ✓ components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts (7 tests) 15ms
+ ✓ stores/__tests__/applicationListingStore.spec.ts (8 tests) 10ms
+ Test Files  8 passed (8)
+      Tests  77 passed (77)
+   Duration  21.47s (transform 4.80s, setup 17.73s, collect 287ms, tests 369ms, environment 1.23s, prepare 714ms)
+
+node scripts/typecheck.mjs
+Sun Dec 13 05:33:15 CET 2026
+ 5:33  up 11 days, 11:57, 9 users, load averages: 34.32 40.79 42.70
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 49.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 37.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+pnpm -C autobyteus-web guard:web-boundary, guard:localization-boundary, audit:localization-literals (excerpts)
+ 5:34  up 11 days, 11:58, 9 users, load averages: 49.29 44.03 43.73
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.

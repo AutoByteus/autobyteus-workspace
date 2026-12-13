@@ -1,0 +1,16 @@
+# API-08 chat Sun Dec 13 09:54:17 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:54  up  2:42, 8 users, load averages: 39.16 37.11 30.13
+93.8 node
+79.0 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+65.4 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+38.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+(node:94366) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Start 9 file
+beta.9 file install 200 Proofline
+Setup disabled until configured; key Set; model changed
+Six sections, synthetic source, verified claims, chat answer; model request records [{"n":2,"at":"2026-12-13T08:54:30.032Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":2,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":["uniprot_lookup","opentargets_target","pubmed_search","trials_search"]},{"n":3,"at":"2026-12-13T08:54:30.039Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":7,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":[]},{"n":4,"at":"2026-12-13T08:54:30.044Z","path":"/v1/chat/completions","kind":"writer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":7,"invented":1,"sources":1},"toolCalls":[]},{"n":5,"at":"2026-12-13T08:54:30.232Z","path":"/v1/chat/completions","kind":"answer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":1,"invented":0,"sources":1,"fullTextPassages":0},"toolCalls":[]}]
+Vault: 1 encrypted entry. No plaintext in data root or server output.
+rc=0
+Sun Dec 13 09:54:39 CET 2026
+ 9:54  up  2:43, 8 users, load averages: 30.54 35.26 29.66

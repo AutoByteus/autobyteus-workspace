@@ -1,0 +1,32 @@
+# API-06 button Sun Dec 13 09:46:11 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:46  up  2:34, 8 users, load averages: 46.12 35.99 26.20
+39.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+38.6 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+16.2 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared
+16.1 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared
+(node:12118) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.2.0 0.2.2
+Start ticket button
+Owner row Lead Radar LISTING 1.1.0 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Owner row Proofline LISTING 0.2.2 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Refused {"name":"Lead Radar","subtitle":"1.1.0","action":"Update 1.2.0","message":["Made for an older AutoByteus."],"detailPresent":true}
+Refused {"name":"Proofline","subtitle":"0.2.2","action":"","message":["Made for an older AutoByteus.","No new version yet."],"detailPresent":true}
+Computed styles {"surface":"rgb(241, 245, 249)","opacity":"1","name":"rgb(71, 85, 105)","tile":"rgb(226, 232, 240)"}
+Menu dots at rest {"ink":"rgb(100, 116, 139)","background":"rgb(241, 245, 249)","ratio":4.343923406321176}
+Refused hover slate-200; only Remove
+Menu dots at rest {"ink":"rgb(100, 116, 139)","background":"rgb(255, 255, 255)","ratio":4.758842787868666}
+One click restored Lead Radar 1.2.0
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/proofline","0.2.2"],["autobyteus/lead-radar","1.2.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","detailsDigest":"5d9c23848725ba0e27d0a9cea7054b72c0f939ed4a904ef5e867672eee231635"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: false
+Lead Radar frame opened with all three searches
+Test signed listing 1.2.0 0.3.0
+Refused {"name":"Proofline","subtitle":"0.2.2","action":"Update 0.3.0","message":["Made for an older AutoByteus."],"detailPresent":true}
+Menu dots at rest {"ink":"rgb(100, 116, 139)","background":"rgb(255, 255, 255)","ratio":4.758842787868666}
+One click restored Proofline 0.3.0
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.0"],["autobyteus/proofline","0.3.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"5d9c23848725ba0e27d0a9cea7054b72c0f939ed4a904ef5e867672eee231635"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: true
+Proofline opened without configuration changes
+rc=0
+Sun Dec 13 09:46:35 CET 2026
+ 9:46  up  2:35, 8 users, load averages: 34.20 34.06 25.79
