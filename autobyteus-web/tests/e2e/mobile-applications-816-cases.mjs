@@ -1,5 +1,5 @@
 // MSP-816-1 (AC-005). A list of only refused installs is not an empty list.
-// MSP-816-2 (AC-006, DEC-010). A damaged file has a different remedy from an old file.
+// MSP-816-2 (AC-006/018). Old, damaged and too-new files each get just the cause, never a remedy.
 // Run: pnpm test:e2e:mobile-shell --cases=MSP-816-1,MSP-816-2 after the server and mobile builds.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -11,16 +11,23 @@ const installs = [
   { id: 'proofline', name: 'Proofline', version: '0.2.2' },
 ];
 
+const future = { id: 'later', name: 'Later', version: '2.0.0' };
+const reasons = {
+  MADE_FOR_OLDER_AUTOBYTEUS: 'Made for an older AutoByteus.',
+  NEEDS_NEWER_AUTOBYTEUS: 'Made for a newer AutoByteus.',
+  INVALID: 'Its files are damaged.',
+};
+
 // Stand in for a node that accepted these packages before the contract cut.
 // No listing service: the phone must get the rows from the node, not the list.
-const seedRefusedInstalls = async (dataDir, sourceKind) => {
+const seedRefusedInstalls = async (dataDir, sourceKind, packages) => {
   const folder = path.join(dataDir, 'application-packages');
   const records = [];
-  for (const { id, name, version } of installs) {
+  for (const { id, name, version } of packages) {
     const pkg = buildConfigurationProbePackage({ destination: path.join(folder, id), applicationId: id, fields: [] });
     const manifest = JSON.parse(await fs.readFile(pkg.manifestPath, 'utf8'));
     manifest.name = name;
-    manifest.ui.frontendSdkContractVersion = '6';
+    manifest.ui.frontendSdkContractVersion = id === future.id ? '8' : '6';
     const damaged = sourceKind === 'FILE' && id === 'proofline';
     await fs.writeFile(pkg.manifestPath, damaged ? '{' : JSON.stringify(manifest));
     const listingId = `autobyteus/${id}`;
@@ -34,7 +41,7 @@ const seedRefusedInstalls = async (dataDir, sourceKind) => {
 };
 
 /** Also used against the two actual packages in the one-time release transition check. */
-export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executablePath, outputDir, sourceKind = 'LISTING' }) => {
+export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executablePath, outputDir, sourceKind = 'LISTING', packages = installs }) => {
   const host = '192.168.77.32';
   const base = `http://${host}:${node.port}`;
   const settings = await node.rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true });
@@ -58,30 +65,31 @@ export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executab
     const rows = list.locator('[data-testid^="mobile-unavailable-application-row-"]');
     await rows.first().waitFor({ timeout: 30_000 });
     assert.equal(await page.getByTestId('mobile-applications-empty').count(), 0);
-    assert.equal(await rows.count(), installs.length);
+    assert.equal(await rows.count(), packages.length);
     const styles = [];
-    for (const { id, name } of installs) {
+    for (const { id, name } of packages) {
       const damaged = sourceKind === 'FILE' && id === 'proofline';
       // A broken JSON manifest has no trusted display name. Look for its local ID instead.
       const row = rows.filter({ has: page.getByText(damaged ? id : name, { exact: true }) });
-      assert.equal(await row.getAttribute('data-refusal'), damaged ? 'INVALID' : 'MADE_FOR_OLDER_AUTOBYTEUS');
-      assert.equal(await row.getByTestId('mobile-unavailable-application-reason').innerText(),
-        damaged ? 'Its files have a problem.' : 'Needs an update.');
-      assert.equal(await row.getByTestId('mobile-unavailable-application-remedy').innerText(),
-        damaged ? 'See why in AutoByteus on your computer.' : 'Update it in AutoByteus on your computer.');
+      const refusal = damaged ? 'INVALID' : id === future.id ? 'NEEDS_NEWER_AUTOBYTEUS' : 'MADE_FOR_OLDER_AUTOBYTEUS';
+      assert.equal(await row.getAttribute('data-refusal'), refusal);
+      const reason = row.getByTestId('mobile-unavailable-application-reason');
+      assert.equal(await reason.innerText(), reasons[refusal]);
+      // The column next to the initials holds only the name and reason, even after an owner refresh.
+      const copy = await reason.evaluate(el => el.parentElement.innerText);
+      assert.equal(copy.replace(/\s+/g, ' ').trim(), `${damaged ? id : name} ${reasons[refusal]}`);
+      assert.equal(await row.getAttribute('role'), null);
       assert.equal(await row.locator('a,button,[role="button"]').count(), 0);
-      // DEC-008: mute the tile, not the reason or the row as a whole.
+      // Mute the tile, not the reason or the row as a whole.
       const style = await row.evaluate(element => {
-        const tile = getComputedStyle(element.querySelector('.grayscale'));
+        const tile = getComputedStyle(element.firstElementChild);
         const reason = element.querySelector('[data-testid="mobile-unavailable-application-reason"]');
         return { rowOpacity: getComputedStyle(element).opacity, iconOpacity: tile.opacity, filter: tile.filter,
-          name: getComputedStyle(reason.previousElementSibling).color, reason: getComputedStyle(reason).color,
-          remedy: getComputedStyle(reason.nextElementSibling).color };
+          name: getComputedStyle(reason.previousElementSibling).color, reason: getComputedStyle(reason).color };
       });
       assert.equal(style.rowOpacity, '1');
       assert.equal(style.iconOpacity, '0.6');
       assert.equal(style.filter, 'grayscale(1)');
-      assert.equal(style.name, style.remedy);
       assert.notEqual(style.name, style.reason);
       styles.push(style);
       await row.tap();
@@ -97,12 +105,13 @@ export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executab
 
 export const runMobileApplications816Cases = async ({ runCase, serverAt, freePort, chromium, executablePath, outputDir }) => {
   const check = async sourceKind => {
+    const packages = sourceKind === 'FILE' ? [...installs, future] : installs;
     const node = await serverAt(`apps816-${sourceKind}`, await freePort());
     try {
       await node.stop();
-      await seedRefusedInstalls(node.dataDir, sourceKind);
+      await seedRefusedInstalls(node.dataDir, sourceKind, packages);
       await node.start();
-      return await checkRefusedApplicationsOnPhone({ node, chromium, executablePath, outputDir, sourceKind });
+      return await checkRefusedApplicationsOnPhone({ node, chromium, executablePath, outputDir, sourceKind, packages });
     } finally { await node.stop(); }
   };
   await runCase('MSP-816-1', () => check('LISTING'));
