@@ -7,6 +7,7 @@
 | IR-001 | Solution Designer, implementation-handoff-request.md, Part A round 1 | N/A | Initial Baseline, Small / Low | SR-001 | Ready for direct API/E2E |
 | IR-002 | Solution Designer, SR-002 after DR-001 | Linux SR-014 A1 | Design Impact resolved, Small / Low | SR-002, prior API-REV-001 / DR-001 | Ready for direct API/E2E |
 | IR-003 | Solution Designer, Part A2 SR-003 | Ubuntu 26.04 NIC wait, no formal ID | Initial Part A2, Small / Low | SR-003, prior API-REV-002 / DR-002 | Ready for direct API/E2E |
+| IR-004 | Architecture Reviewer, Part B round 1; Solution Designer SR-014 | IR4-F1…F4 | Design Impact, Large / High | SR-013/014, ARCH-REV-004 | Blocked for design correction |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -28,3 +29,9 @@
 - REQ-A3 / AC-A5: extensions 8b1482dc2be817ffb62d5efb911100964f44d036, `computer-engine/server/index.mjs` vmYaml sets Lima's internal_netplanOptional string. Preserved containerd booleans in a flow mapping. `tests/computer-engine.test.mjs` checks both YAML paths with optional TEST_LIMACTL validation.
 - IMP-10 red on original, IMP-11 both valid with pinned Lima 2.3.1, IMP-12 51 engine checks passed, IMP-13 size and syntax, IMP-14 ticket hygiene. See implementation-handoff.md. No Linux-specific change.
 - Small / Low confirmed, ready for direct API/E2E. Real Mac first and update boot times and serial logs remain mandatory under DEC-040. No VM started at this stage, no merge or release.
+
+## IR-004 — Windows startup and folder authority (Part B)
+
+- Trigger: Architecture Reviewer ARCH-REV-004 Pass / SR-013 ec40df59a9, AR-018 fix in passing; Solution Designer SR-014 fd2d8482e5 UI corrections. No prior Part B implementation; CRR, API-REV and DR N/A for B. Part A2 IR-003 delivered (API-REV-003 / DR-003, c279b6aa56).
+- **Design Impact**, Large / High. IR4-F1 launch credential inheritance, F2 irreversible folder removal/downgrade before the Windows record and restart behavior, F3 no default With AutoByteus release image, F4 same-PC access-code Docker nodes misclassified under NAT. UC-B1/B3/B4/B5/B6/B11/B12. Decisions and source references in implementation-handoff.md.
+- Delta: only ticket evidence and implementation records. IMP-15 reproduced the four design mismatches against source with isolated synthetic inputs. IMP-16 ticket checks. No application edits or real-PC or rendered validation. Return to Solution Designer before dependent implementation.

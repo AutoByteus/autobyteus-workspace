@@ -1,3 +1,52 @@
+# Implementation handoff — autobyteus-792 Part B • IR-004 • Design Impact
+
+**Stopped before product edits.** A design correction is needed for startup, shared folders, the release image and Docker-node recognition. Large / High unchanged (B.3). No change to approved intended behavior requested. Do not start source review, Windows checks or delivery from this handoff.
+
+- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine`, branch `codex/autobyteus-792-windows-computer-engine`. Ticket: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine`.
+- Basis: `requirements-doc.md` Part B, `investigation-notes.md` P-22…31, `solution-revision-record.md` SR-013, `design-spec.md` B.1–B.15 at ec40df59a9, `design-review-report.md` and `architecture-review-revision-record.md` ARCH-REV-004 Pass (89a1f4fa1f). Includes AR-018 (only embedded skips the mirrored Wi-Fi probe; C-W5 get-info example and reader) and SR-014 B.12 item 5 at fd2d8482e5 (own-window UI scope, failed-update title, full paths and removal text). Neither has been implemented. Product references in the notes; corrected reference pending at handoff.
+- Parts A/A2 are **delivered**, independently, through extensions main c279b6aa56 (DR-003, API-REV-003). Their earlier implementation record follows for reuse only.
+
+## Findings and affected paths
+
+### IR4-F1 — The launch owner credential would reach the desktop programs (UC-B1/B3/B11, DS-B2, C-W1)
+
+`autobyteus-server-ts/docs/design/node_access_model.md` NA-5, NA-8 and **NA-15** require a private launch credential for the node alone. B.8 lines 422–428 put it into the inherited environment of the whole launch. C-W1 explicitly says supervisord passes that environment to its programs. Those include dbus, Xfce and TigerVNC, not just the starter. [Supervisor's subprocess rules](https://supervisord.org/subprocess.html#subprocess-environment) confirm that the per-program settings are additive; changing the user is not a clean environment. A sign-in browser launched in the desktop is not necessarily a child of the server.
+
+`docker/starter/server-supervisor.mjs:56` copies the starter environment to the server. `src/node-access/launch-credential-intake.ts:10–11` deletes the variable in the server **only**, not its parent or siblings. IMP-15 F1 shows this with a harmless sentinel and the actual intake, not a real credential or a Supervisor run.
+
+**Design needed:** specify a private launch handoff and its trusted boundary for first start, automatic starter restart, package switch and rollback. No global secret for every desktop program, no secret in arguments, disk or logs. B.3 excludes unilateral C4 changes. Require negative environment checks for desktop programs and server descendants plus a positive owner request across a restart/update.
+
+### IR4-F2 — Removing or narrowing a folder can leave a hidden write grant (UC-B4/B5, REQ-B3/B7, AC-B3/B8)
+
+- DS-B3:468 orders core Remove → C-W2 record → unmount. If the record write fails (`RECORD_FAILED`) or the app exits after core commits, the row is gone but C-W2 still authorizes a mount on every later start (DS-B2:421). Even a successful immediate unmount alone does not fix that. The user has no row to remove again. `src/computers/shared-folders.ts:149–169` notifies listeners; `src/compositions/computer-composition.ts:92` sends this to `computer-manager.ts:271` to forget kept computers' assignments. Re-adding is not a rollback.
+- DS-B3:465–467 read-only change: after the read-only mount and the core change, the same interruption restores write access to the Linux at next start while the row says Read. Add has a record-failure outcome; neither mutation above does. The SR-014 “until it restarts” line is valid only after durable revocation.
+- DS-B2:437 expects core to mark a failed mount missing. Its preceding mkdir leaves an ordinary directory. `SharedFolders.presentPath` (:304–308) checks the real directory, not a mount. IMP-15 F2 observes `missing = false` for exactly that directory. A rapid restart is also not a fresh namespace (P-23, P-26): mounting on top of existing mounts does not revoke a removed one.
+
+**Design needed:** define durable narrowing/removal before an irreversible core change or an equivalent recoverable order, outcomes for failed writes and interrupted changes, and restart reconciliation using only desktop grants. Specify how failed mounts leave no misleading directory, how existing mounts are detached on same-Linux restart, and what the user sees when the operations diverge. Test record refusal/interruption at each boundary, not just busy unmount. No changes made to core or the C-W2 format.
+
+### IR4-F3 — A computer “With AutoByteus” has no release image (UC-B5/B6, DS-B2/B4/B6)
+
+`autobyteus-web/electron/server/baseServerManager.ts:343–345` normally sets `AUTOBYTEUS_RELEASE_VERSION`. DS-B2's WSLENV list does not. The archive environment, `docker/entrypoint.sh` defaults and starter do not set it either. `autobyteus-server-ts/src/compositions/computer-composition.ts:52,82` calls `computers/computer-images.ts:30–35`: without a user override or the release value, the result is null. `computer-temporary.ts:75–81` and `computer-kept.ts:101,382` refuse with `COMPUTER_IMAGE_UNKNOWN`. Plain computers still resolve; a plain-only test misses this.
+
+**Design needed:** identify how the active **server** release reaches this reader at first boot, after an in-place switch and after failed update → Continue. Simply forwarding the app version is wrong when Continue uses the old node. C1 reads the starter version but does not put it into the server's environment. B.3/B.5 forbid quietly changing C4 or core's computer path. Test both image kinds without overrides; image selection can be checked before 800.
+
+### IR4-F4 — NAT loses local Docker nodes added by access code (UC-B12, DEC-020, AC-B15)
+
+The Windows launcher can put this PC's Tailscale or LAN IP into a Docker node's access code (`scripts/public/docker/autobyteus-docker.d/powershell/Commands.ps1:130–139`). This is explicitly supported by `autobyteus-web/utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts:48–63`. In `stores/phoneAccessStore.ts:170–185`, `recognizeNodeKind` needs either loopback or a match in `thisComputerAddressesOf(embeddedNetwork)`. DS-B12 requires that list to be empty under NAT. IMP-15 F4 shows both same-PC addresses then classify as remote. The local-container card does not apply; an actual remote container must still remain remote (AR-018).
+
+**Design needed:** identify a Windows-side fact and its reader for local-container recognition under NAT without advertising WSL's internal addresses or treating all remote containers as local. Keep loopback, LAN, Tailscale and genuinely remote controls in tests. No additional setting or firewall change proposed.
+
+## Checks run
+
+| ID | Command / commit / environment | Code and criteria | Result / evidence |
+| --- | --- | --- | --- |
+| IMP-15 | From the ticket, `env -i PATH="$PATH" HOME=<empty scratch> node --experimental-transform-types evidence/IMP-15-contracts.mjs`, fd2d8482e5, macOS 26.5.2 arm64 Node 22.23.1 | F1–F4 above. Production intake, SharedFolders, image resolution and phone classifier; modelled process inheritance, interruption before record, synthetic reports. Stub logger, memory core store, temporary folders only. | **Design premises fail**; reproduction assertions exit 0. `evidence/IMP-15-contracts.log`: “separate desktop child: true”, “core entries = 0”, “With AutoByteus image = null”, “F4 docker 192.168.1.20 nat: remote mirrored: local_container”. Node transform and module-type warnings only. |
+| IMP-16 | From worktree root on fd2d8482e5 + staged ticket paths, `git diff --cached --check`, `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py` | Ticket evidence only | Pass: `evidence/IMP-16-ticket.log`: “Licensing is consistent.” and “Repository artifact hygiene check passed.” Temporary Python cache and HOME removed. |
+
+No base merge. No product code, migration, compatibility path, design edit, PC access, real Docker, provider, WSL or VM work. B.7 unchanged. No frontend rendered or interacted with, no builds, unit suites, API/E2E or release checks: stopped at the design boundary. No Part B use case claimed implemented; the other paths remain pending. Resume on a corrected design, retaining B.13, AR-018, SR-014, DEC-003 and the 800 dependency.
+
+---
+
 # Implementation handoff — autobyteus-792 Parts A and A2: Computer Engine setup and boot
 
 ## Upstream artifact package
