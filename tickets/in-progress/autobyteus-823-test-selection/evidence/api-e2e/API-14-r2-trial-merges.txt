@@ -1,0 +1,76 @@
+Case: API-14 (round 2)
+Command: trial_merge.sh: git merge --no-commit of origin/personal fba99dbaf6 and four branches into 240a5b098d and into 0c5c22e231; check and specifier scan
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+======== origin/personal at fba99dbaf6
+
+######## fba99dbaf6  tip fba99dbaf6  merge-base with head 0c5c22e231
+incoming case modules (A added, M modified, R renamed):
+conflicts into the reorganized head: 0
+-- catalog check on the merged tree
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+staged code files checked: 2; specifiers that resolve on the incoming branch but not after the merge: 0
+conflicts into the base without this ticket: 0
+
+======== branch tips on this machine (the clone's `personal` below is the local branch, still 959831e764)
+
+######## personal  tip 959831e764  merge-base with head 0c5c22e231
+incoming case modules (A added, M modified, R renamed):
+conflicts into the reorganized head: 0
+-- catalog check on the merged tree
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+staged code files checked: 0; specifiers that resolve on the incoming branch but not after the merge: 0
+conflicts into the base without this ticket: 0
+
+######## codex/autobyteus-729-team-member-stop  tip e86400ef79  merge-base with head 0c5c22e231
+incoming case modules (A added, M modified, R renamed):
+conflicts into the reorganized head: 0
+-- catalog check on the merged tree
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+staged code files checked: 10; specifiers that resolve on the incoming branch but not after the merge: 0
+conflicts into the base without this ticket: 0
+
+######## codex/token-area-per-provider  tip bdc76d361f  merge-base with head b835c56f5c
+incoming case modules (A added, M modified, R renamed):
+conflicts into the reorganized head: 0
+-- catalog check on the merged tree
+check:test-catalog: 3575 test files in 65 groups, 715 folder lines; OK
+staged code files checked: 2; specifiers that resolve on the incoming branch but not after the merge: 0
+conflicts into the base without this ticket: 0
+
+######## codex/context-file-cases-708  tip 5b8195c93a  merge-base with head 76954a6776
+incoming case modules (A added, M modified, R renamed):
+conflicts into the reorganized head: 5
+   CONFLICT (content): Merge conflict in autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts
+   CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts
+   CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts
+   CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts
+   CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+-- catalog check on the merged tree
+check:test-catalog: 3575 test files in 65 groups, 715 folder lines; OK
+staged code files checked: 12; specifiers that resolve on the incoming branch but not after the merge: 1
+   autobyteus-server-ts/tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts  ../../fixtures/app-data-migrations/released-task-agent-layout-fixtures.js
+conflicts into the base without this ticket: 5
+
+######## codex/autobyteus-792-windows-computer-engine  tip 2508d93670  merge-base with head 0c5c22e231
+incoming case modules (A added, M modified, R renamed):
+conflicts into the reorganized head: 4
+   CONFLICT (content): Merge conflict in autobyteus-web/components/chat/__tests__/workspaces/ChatWorkspaceMenu.nativeFolder.spec.ts
+   CONFLICT (content): Merge conflict in autobyteus-web/components/settings/__tests__/extensions/ExtensionsManager.spec.ts
+   CONFLICT (rename/delete): autobyteus-web/scripts/__tests__/npm-before.spec.ts renamed to autobyteus-web/scripts/__tests__/build-release/npm-before.spec.ts in HEAD, but deleted in origin/codex/autobyte
+   CONFLICT (modify/delete): autobyteus-web/scripts/__tests__/build-release/npm-before.spec.ts deleted in origin/codex/autobyteus-792-windows-computer-engine and modified in HEAD.  Version HEAD of autoby
+   CONFLICT (content): Merge conflict in autobyteus-web/services/__tests__/node-access/api.credentialRefusal.spec.ts
+-- catalog check on the merged tree
+test file `autobyteus-web/components/folderPicker/__tests__/nativeFolderConsumers.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/components/windowsSetup/__tests__/WindowsSetup.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/application/__tests__/startWindowsNode.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/application/__tests__/windowsIpc.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/windows/__tests__/windowsSetup.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/windows/__tests__/windowsStorage.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/windows/__tests__/wslHost.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/stores/__tests__/windowsSharedFoldersStore.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+check:test-catalog: 8 problem(s)
+staged code files checked: 128; specifiers that resolve on the incoming branch but not after the merge: 0
+conflicts into the base without this ticket: 0

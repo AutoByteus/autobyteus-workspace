@@ -1,0 +1,23 @@
+Case: API-04 (round 2, comment paths only)
+Command: comment_paths.cjs <base> <rev>
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+moved code files: 1155; relative paths in their comments: 35; stale because of the move: 0; naming nothing before and after: 6
+   unresolved on both: autobyteus-web/tests/e2e/helpers/mobile-shell-case-ids.mjs: ./a-cases.mjs
+   unresolved on both: autobyteus-web/tests/e2e/helpers/mobile-shell-case-ids.mjs: ../orgs/b-cases.mjs
+   unresolved on both: autobyteus-web/tests/e2e/phone/mobile-heading-links-cases.mjs: ./x.md
+   unresolved on both: autobyteus-web/tests/e2e/phone/mobile-heading-links-cases.mjs: ../outside-609.md
+   unresolved on both: autobyteus-web/tests/e2e/phone/mobile-heading-links-cases.mjs: ../../out.md
+   unresolved on both: autobyteus-web/tests/e2e/phone/mobile-viewer-polish-cases.mjs: ../outside-647.md
+
+--- control, the same script on round 1's commit ebd6b9df3a (first 8 lines)
+moved code files: 1155; relative paths in their comments: 35; stale because of the move: 29; naming nothing before and after: 6
+   STALE autobyteus-server-ts/tests/e2e/applications/computers/application-computers-live.e2e.test.ts: ../computers/helpers/test-engine.ts
+   STALE autobyteus-server-ts/tests/e2e/applications/computers/application-computers-live.e2e.test.ts: ../computers/helpers/test-engine-host.mjs
+   STALE autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-live.e2e.test.ts: ../helpers/agy-live-model.ts
+   STALE autobyteus-server-ts/tests/e2e/runtime/agent-tools/long-command-time-limits-live.e2e.test.ts: ../helpers/agy-live-model.ts
+   STALE autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-background-task-live.e2e.test.ts: ../helpers/agy-live-model.ts
+   STALE autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-background-task-updates-live.e2e.test.ts: ../helpers/agy-live-model.ts
+   STALE autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-capsule-tool-registry.e2e.test.ts: ../helpers/agy-live-model.ts

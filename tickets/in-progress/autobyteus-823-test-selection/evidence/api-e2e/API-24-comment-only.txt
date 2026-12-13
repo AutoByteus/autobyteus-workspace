@@ -1,0 +1,8 @@
+Case: API-24
+Command: comment_only.cjs ebd6b9df3a 240a5b098d: non-trivia token streams of every edited test file
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+edited test files outside scripts/test-catalog: 38; tokens compared: 185024; files whose tokens differ: 0
+control (one added statement in application-computers-live.e2e.test.ts): differs = true

@@ -1,27 +1,27 @@
 # API/E2E Coverage Investigation: autobyteus-823 (test catalog and organized test library)
 
-Order of writing: the Independent Group Pick was recorded before I read the implementation handoff's plan
-(`evidence/api-e2e/API-00-independent-pick.txt`, 17:55:56 CET). This document was written after the cases had run,
-not before them as the process asks. No durable test was added, updated or removed, so no coverage edit came before it.
+Order of writing: in both rounds the Independent Group Pick was recorded before I read the implementation handoff's
+plan. The round 1 text was written after its cases had run, not before them as the process asks; the round 2 plan
+below was written before any round 2 case ran. No durable test was added, updated or removed by API/E2E.
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-009, Approved)
+- Requirements Doc: `requirements-doc.md` (SR-011, Approved)
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
-- Design Spec: `design-spec.md` (SR-009)
+- Design Spec: `design-spec.md` (SR-011)
 - Supplemental Task Artifacts: `catalog/`, `testing-md-proposal.md`, `test-selection-report.md`, `follow-ups.md`
 - Design Review Report: `design-review-report.md`
-- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-005 Pass)
-- Implementation Handoff: `implementation-handoff.md` (IR-002)
+- Architecture Review Revision Record: `architecture-review-revision-record.md` (ARCH-REV-007 Pass)
+- Implementation Handoff: `implementation-handoff.md` (IR-003)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (CRR-002 Pass)
+- Code Review Report: `code-review-report.md` (CRR-004 Pass)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record / IDs: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md`; current ID `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: code review CRR-002 passed
-- Prior Investigation Reviewed: none
+- Current Investigation Round: 2
+- Trigger: code review CRR-004 passed (IR-003: SR-010/SR-011 for F-1; CR-005, CR-006, CR-007)
+- Prior Investigation Reviewed: round 1 (this file) and `API-REV-001`
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -105,6 +105,48 @@ not before them as the process asks. No durable test was added, updated or remov
 
 `N/A` — approved decision `Not Affected`; only a comment changed in product source.
 
+## Round 2 Plan (IR-003)
+
+Written before any round 2 case ran. Validated commit: `240a5b098d` (code `292600ae1f`).
+
+- What changed since `ebd6b9df3a`: `scripts/test-catalog/` (`layerOf(path, runners)`, `runnersIn`, two new refusals,
+  `listTestFiles` skips deleted files), seven `Code:` paths in `TEST-CATALOG.md`, the layer-key rows of `TESTING.md`,
+  one `// test-catalog-run:` line in each of 13 case modules, comment paths in 25 server E2E files. No manifest,
+  lockfile, build configuration, workflow or product file.
+- AC-004 now says a key's command must run the file, and that the proof for a case module is a run (its case ids in
+  the probe's results) or a read gate. The 13 gates were read by implementation and review; nobody ran them. I run all
+  13 modules: a run is the direct proof.
+- The `web-phone-case` key is now derived from the probe's imports. I run every case of the 38 modules through the
+  key's command (my pick; the implementation's plan does not pick `phone`, because no phone module changed).
+- `origin/personal` is `fba99dbaf6`, not merged. Trial merge it, and the four branches again: the check's two new
+  refusals can change what a later merge needs.
+- Planned durable coverage from round 1 (pin each key to a command that runs the file): now covered by the
+  implementation's `runnersIn` and row cases in `catalog.test.mjs`, because the key is derived from the imports and
+  scripts themselves. A durable test over the real tree would restate the tool. No durable test planned.
+
+| Case ID | Use Case And Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-01 (rerun) | AC-001, 002, 004 | catalog and tools | Temporary Probe | own resolver and own import-graph reader against `test-catalog:files` for every group | the tool changed |
+| API-04 (part) | CR-007 | comment paths | Temporary Probe | every relative `.ts`/`.mjs` path in moved files' comments resolves | O-2 |
+| API-05 (rerun) | UC-006; REQ-005, AC-004 | every key against its command | Temporary Probe + Existing Test | `vitest list` per Vitest key; devkit `test`, `test:engine-config`, `verify-packed`; `migrations:record-released` in my clone | prior failure F-1 |
+| API-06 (rerun) | UC-006; REQ-005 | phone probe | Journey | `test:e2e:mobile-shell --cases=<every id of the 38 modules>` | prior failure F-1 |
+| API-07 (rerun) | UC-004–006; AC-002, 003 | real commands | Journey | plain `rm` (J6); orphaned, undeclared and twice-declared case modules; a disabled import | CR-006 and new refusals |
+| API-08 (rerun) | REQ-001 | catalog content | Temporary Probe | every `Code:` location exists | prior failure F-2 |
+| API-10 (part) | AC-003 | tool tests | Existing Test | `node --test scripts/test-catalog/*.test.mjs` | tool changed |
+| API-14 (rerun) | UC-008 | merges | Temporary Probe | `origin/personal` and four branches into head, then the check | new refusals |
+| API-15 (part) | AC-009 | TESTING.md | Temporary Probe | only the layer-key block changed; steps 1–4 still unchanged | document changed |
+| API-24 (new) | UC-007; AC-006 | edited test files | Temporary Probe | token streams of the 38 edited test files equal at `ebd6b9df3a` and head | proves comment-only, so suite results can be reused |
+| API-25 (new) | UC-006; AC-004 | desktop probes, live | Journey | the key's command for each of the 13 modules, exactly, from the repository root | nobody ran them |
+
+Reused unchanged: API-02 (no build input changed), API-03, API-09, API-11, API-12, API-13, API-16 to API-21.
+Not Tested as before: API-22, API-23.
+
+Changed while running:
+
+- API-06 ran one case id from each of the 38 modules (machine load 400 to 600; no phone module changed; AC-004 asks
+  for a run or a read gate per module), then reran only the unproven ids.
+- API-06 needs the four application SDK packages built (the 781 stack); the probe header does not say so (FU-016).
+
 ## Independent Group Pick
 
 Recorded before reading the Test Impact Plan (`evidence/api-e2e/API-00-independent-pick.txt`, with per-group counts).
@@ -120,6 +162,23 @@ Union, after reading the Test Impact Plan:
 | Group | In Which Pick | What API/E2E Does With It |
 | --- | --- | --- |
 | all 65 | `Both` (the implementation's IR-001 picked the then 63; IR-002 added `ios-app`, `android-app` and picked `others`, `build-release`, `app-sdks`, `app-pages`) | Checks every group's files through the catalog and key tools; reuses IMP-08 for suite results; no group is in only one pick |
+
+### Round 2 pick (IR-003)
+
+Recorded from `git diff b5733333c7..240a5b098d` before reading the revised Test Impact Plan.
+
+| Group | Reason | What It Needs |
+| --- | --- | --- |
+| `others` | the catalog tool and its tests changed | run the tool, its tests and the librarian journeys |
+| `collaboration`, `mcp-and-tool-lists`, `projects`, `run-history`, `run-settings`, `settings`, `skills`, `workspaces` | 13 desktop-probe case modules have a new key and command | run every module under its declared arguments |
+| `phone` | the `web-phone-case` key now covers only the phone probe's modules | run at least one case of each of the 38 modules |
+| `app-sdks` | `package-script` and `devkit-template` keys | run both commands |
+| `migrations` | `server-release-record` key | run its command in my own clone |
+| `user-files`, `terminal`, `app-runtime`, `app-config`, `settings` | `Code:` paths changed | every path exists |
+| `agent-runs`, `agent-tools`, `antigravity-runtime`, `autobyteus-runtime`, `claude-runtime`, `collaboration`, `computers`, `memory`, `runtime-management`, `runtime-switch`, `token-usage`, `work-journal` | comment-only edits in their tests | the diff is comments only and the files still load |
+
+Union with the implementation's IR-003 plan: the same groups, except `phone`, which only my pick has (finding
+resolved: no phone module changed; I run them because their key's derivation changed). No group is only in the plan.
 
 ## Existing Durable Coverage Inventory
 

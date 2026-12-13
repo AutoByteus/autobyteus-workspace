@@ -1,0 +1,64 @@
+Case: API-25 (base comparison of the two failing cases)
+Command: the same probe commands on head, and from the files' old paths on the base:
+  head: node autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=all
+  base: node autobyteus-web/tests/e2e/turn-failure-desktop-probe.mjs --settings=all
+  head: node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SSR-001,SSR-002,SSR-003,SSR-004
+  base: node autobyteus-web/tests/e2e/delegated-launch-defaults-probe.mjs --cases SSR-001,SSR-002,SSR-003,SSR-004
+Commit: head 240a5b098d; base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1; own --shared clones; env -i, temporary HOME; server dist and dist/public built in each
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+
+== head, turn-failure (after build:mobile-web)
+SW-agent: Pass
+SW-team: Pass
+SW-org: Pass
+SW-copy: Pass
+SW-dirty: Fail (locator.click: Timeout 30000ms exceeded.
+SW-draft: Pass
+SW-crew: Pass
+turn-failure desktop probe: Fail
+SW-dirty: Fail (locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByTestId('turn-failure-switch').last()
+)
+
+== base, turn-failure
+SW-agent: Pass
+SW-team: Pass
+SW-org: Pass
+SW-copy: Pass
+SW-dirty: Fail (locator.click: Timeout 30000ms exceeded.
+SW-draft: Pass
+SW-crew: Pass
+turn-failure desktop probe: Fail
+SW-dirty: Fail (locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByTestId('turn-failure-switch').last()
+)
+
+== head, delegated SSR, second attempt
+SSR-001 Pass AC-001/004/005/006 stopped parent -> gear -> Agent copy + a second Agent copy Save, repeat, cancel and reopen
+SSR-002 Fail AC-002/004/005/006 stopped parent Team followers, own member choice/default and neighboring instance — Own-default member changed
+SSR-003 Pass AC-003/005/006 write transport failure retains edits; committed read failure locks, read-only Refresh reconciles
+SSR-004 Pass AC-001/002/004/006 same-model settings-only Grok member thinking Save, repeated edit and reopen
+Summary: 3 Pass, 1 Fail
+
+== head, delegated SSR, first attempt
+SSR-001 Pass AC-001/004/005/006 stopped parent -> gear -> Agent copy + a second Agent copy Save, repeat, cancel and reopen
+SSR-002 Fail AC-002/004/005/006 stopped parent Team followers, own member choice/default and neighboring instance — Own-default member changed
+SSR-003 Pass AC-003/005/006 write transport failure retains edits; committed read failure locks, read-only Refresh reconciles
+SSR-004 Pass AC-001/002/004/006 same-model settings-only Grok member thinking Save, repeated edit and reopen
+Summary: 3 Pass, 1 Fail
+
+== base, delegated SSR
+SSR-001 Pass AC-001/004/005/006 stopped parent -> gear -> Agent copy + a second Agent copy Save, repeat, cancel and reopen
+SSR-002 Fail AC-002/004/005/006 stopped parent Team followers, own member choice/default and neighboring instance — Own-default member changed
+SSR-003 Pass AC-003/005/006 write transport failure retains edits; committed read failure locks, read-only Refresh reconciles
+SSR-004 Pass AC-001/002/004/006 same-model settings-only Grok member thinking Save, repeated edit and reopen
+Summary: 3 Pass, 1 Fail
+
+== SSR-002's failing check (settings-saved-model-refresh-cases.mjs:30 and the assertion)
+  const summary = async row => await row.locator(sel('run-member-summary')).count()   // read without waiting
+  assert(await summary(copyRow('engineer')) === engineerBefore, 'Own-default member changed')
+  stored launch after the team-level save, from the head record: engineer {model: grok-4.7}, unchanged

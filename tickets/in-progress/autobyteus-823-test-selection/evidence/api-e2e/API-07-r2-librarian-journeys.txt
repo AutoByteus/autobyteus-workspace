@@ -1,0 +1,90 @@
+Case: API-07 (round 2)
+Command: journeys.sh: the real commands on a throwaway clone
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+
+=== J0 unchanged tree
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+=> exit 0
+
+=== J6 (prior O-1) plain rm of a folder's only test, not staged
+removed: autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts
+TEST-CATALOG.md:80: `autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/` covers no test file
+check:test-catalog: 1 problem(s)
+=> exit 1
+
+=== J6b plain mv of a test to a folder no line covers, not staged
+test file `autobyteus-server-ts/tests/unit/zz-uncovered/native-application-tool-search.e2e.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+TEST-CATALOG.md:80: `autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/` covers no test file
+check:test-catalog: 2 problem(s)
+=> exit 1
+
+=== J8 a new case module that no probe imports
+case module `autobyteus-web/tests/e2e/phone/zz-orphan-cases.mjs` is imported by no probe; no command runs it
+check:test-catalog: 1 problem(s)
+=> exit 1
+
+=== J9a a new case module of a desktop probe, no run line
+case module `autobyteus-web/tests/e2e/collaboration/zz-new-cases.mjs` does not declare the arguments of `autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs` that run it; give it one line `// test-catalog-run: <arguments>` (`(none)` when `node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs` runs it)
+check:test-catalog: 1 problem(s)
+=> exit 1
+
+=== J9b the same with one run line
+check:test-catalog: 3574 test files in 65 groups, 715 folder lines; OK
+=> exit 0
+  key header: web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases ZZ-001 (1)
+  file line:   autobyteus-web/tests/e2e/collaboration/zz-new-cases.mjs
+
+=== J9c the same with two run lines
+case module `autobyteus-web/tests/e2e/collaboration/zz-new-cases.mjs` does not declare the arguments of `autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs` that run it; give it one line `// test-catalog-run: <arguments>` (`(none)` when `node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs` runs it)
+check:test-catalog: 1 problem(s)
+=> exit 1
+
+=== J10 a new case module of the phone probe needs no run line
+check:test-catalog: 3574 test files in 65 groups, 715 folder lines; OK
+=> exit 0
+  key header: web-phone-case (36)
+  file line:   autobyteus-web/tests/e2e/phone/zz-phone-cases.mjs
+
+=== J12 a desktop case module moved to another folder, its import updated
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+=> exit 0
+  key header: web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases RXM-001,RXM-002,RXM-003 (1)
+  file line:   autobyteus-web/tests/e2e/collaboration/run-expand-motion-live-cases.mjs
+
+=== J11a a module's only import commented out in its desktop probe (observation)
+107:// import { registerRunExpandMotionLiveCases } from '../run-history/run-expand-motion-live-cases.mjs'
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+=> exit 0
+  key header: web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases RXM-001,RXM-002,RXM-003 (1)
+  file line:   autobyteus-web/tests/e2e/run-history/run-expand-motion-live-cases.mjs
+
+=== J13a missing catalog
+check:test-catalog: cannot read its inputs: ENOENT: no such file or directory, open '/private/tmp/api823r2.ZBaUUM/journeys/TEST-CATALOG.md'
+=> exit 2
+test-catalog:files: cannot read its inputs: ENOENT: no such file or directory, open '/private/tmp/api823r2.ZBaUUM/journeys/TEST-CATALOG.md'
+=> exit 2
+
+=== J13b unknown group id, then no id
+test-catalog:files: unknown group id(s): no-such-group
+=> exit 1
+usage: pnpm test-catalog:files <group>... (the group ids of TEST-CATALOG.md)
+=> exit 1
+
+=== J14a a new devkit test registered in no package script (observation)
+check:test-catalog: 3574 test files in 65 groups, 715 folder lines; OK
+=> exit 0
+  key header: package:autobyteus-application-devkit (10)
+  file line:   autobyteus-application-devkit/tests/zz-unregistered.test.mjs
+  package.json scripts naming it: 0
+
+=== J14b a new devkit test named only by test:engine-config
+check:test-catalog: 3574 test files in 65 groups, 715 folder lines; OK
+=> exit 0
+  key header: package-script:autobyteus-application-devkit#test:engine-config (5)
+  file line:   autobyteus-application-devkit/tests/zz-engine.test.mjs
+
+=== end: tree restored
+  changed paths: 0
