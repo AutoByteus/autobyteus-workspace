@@ -79,7 +79,7 @@ Limits:
 
 Measured sizes (F-4 of the Product Team): download about 0.42 GB (Linux) + 2.3 GB (AutoByteus); disk about 10 GB in total (Linux 1.1 GB + Docker + AutoByteus 8.1 GB). The design's "about 8 GB" should read "about 10 GB", and "about 2.2 GB" should read "about 2.7 GB".
 
-Design consequences (for Part B):
+Design consequences (for Part B, SR-004; **superseded by DEC-014 at SR-008**: AutoByteus runs directly in its own Linux as an ordinary user, not in a container; see round 2):
 - AutoByteus must run in a container, never as root in the distribution (W-05, W-08).
 - The engine mounts listed folders in PID 1's namespace (W-07).
 - The app keeps the distribution alive while it runs (W-10).
@@ -141,3 +141,29 @@ Design consequences:
 - AutoByteus's Linux is made from the published node image, exported as a root filesystem, so the Linux build of AutoByteus is the same as the Docker node's. How it reaches the app (built at release time, or made on the PC) is a design decision.
 - The image's processes run as root under supervisord (`supervisor-autobyteus-server.conf`: `user=root`); on Windows the starter runs as the ordinary user, without supervisord.
 - The app talks to it on `localhost:<port>`.
+
+## Design investigation, round 3 (2026-12-13, ARCH-REV-001)
+
+Code read for the review's findings:
+- **The window's "same computer" features.** `windowNodeContextStore.isEmbeddedWindow` (`entryId === 'embedded-local'`) means "this window is its node's own window". Several consumers also read it as "the node sees this computer's files":
+  - `stores/fileExplorerContentActions.ts` l.48 and `composables/useEventMonitorFilePreview.ts` l.117 (an absolute path is read through the desktop);
+  - `components/agentInput/ContextFilePathInputArea.vue` l.229 and l.390, `composables/agentInput/useComposerFilePathDrop.ts` l.41 and l.50, and `components/conversation/UserMessage.vue` l.141 (a drop gives native paths; image previews by local path through `contextAttachmentPresentation.ts` l.50);
+  - `utils/mobileFeatureGates.ts` `canUseLocalFolderPicker`, with its callers `ApplicationInstallDialog.vue`, `ApplicationWorkspaceRootSelector.vue`, `IntegrationImportDialog.vue`, `SkillSourcesModal.vue` and `ChatWorkspaceMenu.vue` (the native folder picker gives a path of this computer);
+  - `components/server/ServerLoading.vue` l.145, which offers Reset server data; `electronApplication.ts` l.321-330 then deletes the desktop's native data folder.
+
+  Windows that are not the node's own already have a working way for each one: the `node-file` route, upload for drops, and a typed path.
+- **Agents' browser tools.** The node registers them only when `AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL` and `…_TOKEN` are in its environment (`register-browser-tools.ts` l.14-18, `browser-bridge-client.ts` l.66-75). The desktop gives them to its own node as runtime overrides (`browser-runtime.ts` l.40-41, `electronApplication.ts` l.420), with `http://127.0.0.1:<port>` (`browser-bridge-server.ts` l.76). The bridge is plain HTTP: a JSON request to a route, and a JSON answer (l.113-199). Docker and remote nodes get no bridge, so their agents have no browser tools.
+- **The base start sequence** (`baseServerManager.ts` `startAttempt` l.135-170) calls `getServerRoot`, `AppDataService.isFirstRun/initializeFirstRun` and `validateServerEnvironment` before `launchServerProcess`, for every platform.
+- **The server bundle's build.** `scripts/prepare-server-dispatch.mjs` l.27-31 runs `prepare-server.mjs` on a win32 build host; `prepare-server.mjs` alone imports `scripts/lib/npm-before.mjs`, which is tested by `scripts/__tests__/npm-before.spec.ts`; `package.json` l.44-53. The release workflow's Windows job (`release-desktop.yml` l.611-648) has no server or Prisma checks; l.579-600 belong to the Linux ARM64 job.
+- **The devkit's lookup** (`autobyteus-application-devkit/src/engine/autobyteus-installation.ts`): `installedApp` l.64-76 refuses an installation without `resources/server/dist/index.js` ("has no engine"); `serverFolder` l.78-86 accepts a built server folder; the standard locations for `win32` are l.160-163; with nothing found, l.205 says "No AutoByteus installation found".
+- **The starter in a WSL Linux** (`docker/starter/*`): updates need `/home/autobyteus/server-packages` to be its own mount (`update-service.mjs` l.31-38, `system-facts.mjs` `isOwnMount`); the socket is `/run/autobyteus/starter.sock` (`starter-paths.mjs` l.13; `starter-socket.mjs` l.68 makes the folder, mode 0700); SIGTERM and SIGINT stop the server and end with 0 (`starter.mjs` l.60, 96-104; `STARTER_LIMITS.stopMs` 120 s). The image's `ENV` (`Dockerfile.monorepo` l.146-151: `NODE_ENV`, `BROWSER`, `HOME=/root`, bind, port, data folder) is not in a `docker export`.
+- **The engine's availability** (`extension-availability.ts`): a node in a container gets `container`; a catalog entry without the node's platform gets `platform` ("… is not available on linux-x64"). The web's `extensionsStore.install(id)` sends `InstallExtension` as this window's node's owner.
+- **Releases**: GitHub limits each release asset to 2 GiB. The latest release is `v1.5.16-beta.9`, so no newer server package exists to update the prototype to.
+
+Probes on the founder's PC (the test distribution `autobyteus-proto` only; his `Ubuntu` and `docker-desktop` untouched):
+
+| # | Probe | Result |
+| --- | --- | --- |
+| P-25 | `ls -la /.dockerenv` in the imported Linux | present (`-rwxr-xr-x root 0 bytes`). **A `docker export` carries Docker's marker**, so core would read the node as "in a container" and refuse the Computer Engine (MP-1). The archive must remove it |
+| P-26 | As root (`wsl -u root`): make `/run/autobyteus` (autobyteus, 0700); bind-mount `/home/autobyteus/server-packages` on itself; then the starter started as `autobyteus` in a separate `wsl.exe` session | the root session, the user's session and PID 1 have the same mount namespace (`mnt:[4026532217]`), and the user's session sees the bind mount. The starter made `starter.sock` there (`srw------- autobyteus`), and its `GET /status` answered `{"version":"1.5.16-beta.9","state":"running",…,"update":{"state":"idle",…}}`. **A root step before each start gives the starter what its update path needs**, and no `nsenter` is needed for mounts made by `wsl -u root` (B.14's open item, for a Linux without systemd). A real update could not be run: no newer release exists |
+| P-27 | `pkill -TERM` of `node starter.mjs`, run as `autobyteus` through a second `wsl.exe` | the starter logged `"stopping","signal":"SIGTERM"`, and the server exited with code 0 within 66 ms. Afterwards no node process was left and the Linux was Stopped. **A signal sent through `wsl.exe` stops AutoByteus gracefully** (the founder interrupted the probe before the held process's exit code was printed) |

@@ -1,6 +1,6 @@
 # Design Spec — autobyteus-792
 
-Part A (the engine's setup record fix, ex-autobyteus-819; delivered) and Part A2 (delivered) first; Part B (Windows) from B.1 on.
+Part A (the engine's setup record fix, ex-autobyteus-819; delivered) and Part A2 (delivered) first; Part B (Windows) from B.1 on. Revisions: Part A SR-001/SR-002, Part A2 SR-003, Part B SR-009 (design round 1), SR-010 (DEC-015) and **SR-011 (design round 2, current)**.
 
 ## Solution And Approval Basis
 
@@ -83,282 +83,603 @@ Package `autobyteus-extensions/computer-engine/server/index.mjs` at `origin/main
 
 ---
 
-# Part B: AutoByteus for Windows users (SR-008 requirements; design round 1)
+# Part B: AutoByteus for Windows users (SR-011: design round 2, after ARCH-REV-001)
 
 ## B.1 Solution And Approval Basis
 
-- Requirements: Part B of `requirements-doc.md` at SR-008. UC-B1…UC-B9, REQ-B1…REQ-B10 and AC-B1…AC-B11 were approved by the founder: SR-005 "okayyy continue with your work solution"; SR-006/SR-008 Windows 11 only; SR-008 shape B (DEC-014).
-- UI: the Product design `windows-first-run-792`, integrated at design `personal` `4c1c4174` and approved under DEC-009. B.12 lists the two copy and row corrections shape B needs. I decide them myself under the founder's delegation, and they go to Product as a result correction.
-- Design approval: an architecture review Pass counts as the founder's design approval (global rule `founder-rule-architecture-pass-is-design-approval.md`). No build before it.
-- Evidence: `investigation-notes.md`:
+- Current solution revision ID: `SR-011`. The Part B rounds:
+  - SR-004…SR-008: requirements;
+  - SR-009: design round 1, which ARCH-REV-001 failed;
+  - SR-010: DEC-015, no server in the Windows app;
+  - SR-011: this round, answering AR-001…AR-012, plus DEC-016 (a beta release in this ticket) and DEC-017 (the window's same-computer features on Windows).
+- Requirements: Part B of `requirements-doc.md` at SR-011.
+  - The founder approved UC-B1…UC-B9, REQ-B1…REQ-B11 and AC-B1…AC-B12 at SR-005, SR-008 and SR-010.
+  - SR-011 adds UC-B10 (the window's features that touch this computer) and REQ-B12. I decided them within the approved direction and the founder's UI delegation (DEC-009). DEC-017 records why.
+- UI:
+  - the Product design `windows-first-run-792`, integrated at design `personal` `fe1f899f` and approved under DEC-009;
+  - B.12 gives the texts SR-011 adds, which go to Product as a result correction.
+- Design approval: an architecture review Pass counts as the founder's design approval (global rule `founder-rule-architecture-pass-is-design-approval.md`). Nothing is built before it.
+- Evidence in `investigation-notes.md`:
   - "The founder's Windows PC";
   - "The real WSL test" (W-01…W-17);
-  - "Design investigation, round 1" (P-12…P-16);
-  - "round 2" (P-17…P-24).
-- Authorities read (2026-12-13, this conversation): `.claude/skills/solution-designer/references/design-principles.md` (whole); the project's `DESIGN.md` (rule 9 and its exceptions, rule 12, rule 13); `autobyteus-server-ts/docs/modules/extensions.md` (contract parts 4, the role, Computer Engine); `computers.md` (Shared folders, Kept computers, The Computer Engine); `docs/design/node_access_model.md` NA-3, NA-5; the desktop's `electron/server/*` and `types/node.ts`; the image's `docker/Dockerfile.monorepo`, `entrypoint.sh`, `supervisor-autobyteus-server.conf`, `starter/starter.mjs` (env); Microsoft's WSL settings page (`nestedVirtualization`, `instanceIdleTimeout`, `swapFile`).
+  - "Design investigation, round 1" (P-12…P-16), "round 2" (P-17…P-24) and "round 3" (P-25…P-27, with the code read for ARCH-REV-001).
+- Authorities read (2026-12-13, this conversation):
+  - `.claude/skills/solution-designer/references/design-principles.md` (whole);
+  - the project's `DESIGN.md` (rule 9 and its exceptions, rule 12, rule 13);
+  - `autobyteus-server-ts/docs/modules/extensions.md` (contract parts 4, the role, the Computer Engine);
+  - `computers.md` (Shared folders, Kept computers, The Computer Engine);
+  - `docs/design/node_access_model.md` NA-3, NA-5;
+  - the desktop's `electron/server/*`, `electron/browser/*` and `electron/application/electronApplication.ts`;
+  - `types/node.ts`;
+  - the image's `docker/Dockerfile.monorepo`, `entrypoint.sh`, `supervisor-autobyteus-server.conf` and `starter/*`;
+  - Microsoft's WSL pages (settings, networking, `--exec`);
+  - GitHub's "About releases" (the 2 GiB asset limit);
+  - `RELEASE.md`.
+- Review basis: ARCH-REV-001 (`design-review-report.md`, Fail, AR-001…AR-012). Every finding is answered in B.15.
 
 ## B.2 Current-State Read
 
-- **The desktop on Windows** starts its own node natively: `ServerManagerFactory` (`electron/server/serverManagerFactory.ts` l. 15-30) → `WindowsServerManager.launchServerProcess` (`windowsServerManager.ts` l. 27-60). That runs `process.execPath dist/app.js --port --data-dir ~/.autobyteus/server-data` from `resources/server`, with `ELECTRON_RUN_AS_NODE=1` and `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1` (`serverRuntimeEnv.ts` l. 102-116). The window is bound to the entry `embedded-local` (`types/node.ts`), and the node trusts the desktop by a launch credential handed over at each start (NA-5).
-- **The node image** (`Dockerfile.monorepo` l. 74-155): the `chrome-vnc` base, the starter at `/opt/autobyteus/starter`, the built-in server package at `/opt/autobyteus/server-package`, and `system-level`. supervisord runs `node starter.mjs` as **root** (`supervisor-autobyteus-server.conf`), and `entrypoint.sh` writes `<data>/.env` first. The starter reads `AUTOBYTEUS_DATA_DIR`, `AUTOBYTEUS_SERVER_PORT`, `AUTOBYTEUS_BIND_HOST` and `AUTOBYTEUS_SERVER_PACKAGE_SOURCE` (`starter.mjs` l. 129-133), and installs newer signed server packages in place (DESIGN rule 9's node-update contracts C1–C4).
-- **Computers** need a node that is not in a container (`extension-availability.ts`, 770 C-1). Each kind of computer is a container in the engine's machine (`computer-docker.ts`). A Linux node gets them from the Linux build of the Computer Engine (autobyteus-800, QEMU/KVM, not delivered yet).
-- **Shared folders** (808): `SharedFolders` owns the list in `<data>/computer-lists/shared-folders.json`. A Linux folder may be "Read, write" in the home folder or under `/media/*` and `/mnt/*` (`canBeWritable`). AutoByteus-Shared is `~/AutoByteus-Shared`, made when missing (`computer-folders.ts` `sharedRootPath`).
+- **The desktop on Windows** starts its own node natively.
+  - `ServerManagerFactory` (`electron/server/serverManagerFactory.ts` l.15-30) calls `WindowsServerManager.launchServerProcess` (`windowsServerManager.ts` l.27-60).
+  - That runs `process.execPath dist/app.js --port --data-dir ~/.autobyteus/server-data` from `resources/server`, with `ELECTRON_RUN_AS_NODE=1` and `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1` (`serverRuntimeEnv.ts` l.102-116).
+  - Before that, the base start (`baseServerManager.ts` `startAttempt` l.135-170) resolves `getServerRoot`, runs the first-run data setup (`AppDataService`) and validates the bundle, on every platform.
+  - The graceful stop uses Node's IPC channel (`requestGracefulStop`, `ManagedBackendShutdownClient`, `stdio 'ipc'`).
+  - The window is bound to the entry `embedded-local` (`types/node.ts`). The node trusts the desktop through a launch credential handed over at each start (NA-5).
+- **The window's features that assume the node is on this computer** (round 3): local reads of absolute paths, native path drops, native folder pickers, image previews by local path and Reset server data. They all key on `isEmbeddedWindow`. The agents' browser tools reach the desktop's bridge on `127.0.0.1`.
+- **The node image** (`Dockerfile.monorepo` l.74-155):
+  - the `chrome-vnc` base;
+  - the starter at `/opt/autobyteus/starter`, the built-in server package at `/opt/autobyteus/server-package`, and `system-level`;
+  - supervisord runs the starter as root, after `entrypoint.sh` has written `<data>/.env`;
+  - the starter installs newer signed server packages in place (C1–C4), if `/home/autobyteus/server-packages` is its own mount, and serves C2 on `/run/autobyteus/starter.sock`;
+  - SIGTERM stops the server and ends the starter with 0.
+- **Computers** need a node that is not in a container (`extension-availability.ts`). Core decides "in a container" from `/.dockerenv` alone. A Linux node gets computers from the Linux build of the Computer Engine (autobyteus-800, QEMU/KVM, not delivered yet).
+- **Shared folders** (808):
+  - `SharedFolders` owns the list in `<data>/computer-lists/shared-folders.json`.
+  - A Linux folder may be "Read, write" in the home folder or under `/media/*` and `/mnt/*` (`canBeWritable`).
+  - AutoByteus-Shared is `~/AutoByteus-Shared`.
 - **Shown on the PC:**
-  - P-18…P-22: the published image, exported, imports as a WSL Linux on D:. Its starter runs the node as an ordinary user, Windows reaches it on `localhost`, and that user cannot mount a drive, start a Windows program or use sudo.
-  - P-23: WSL stops the Linux about 15 s after its last `wsl.exe` session ends.
+  - P-18…P-22: the image, exported, imports as a WSL Linux on D:. Its starter runs the node as an ordinary user, Windows reaches it on `localhost`, and that user cannot mount a drive, start a Windows program or use sudo.
+  - P-23: WSL stops the Linux about 15 s after its last `wsl.exe` session.
   - P-15/P-16: KVM works inside it.
-  - W-07/W-08: drvfs mounts made by root are what the Linux sees of Windows.
+  - P-25: the export carries `/.dockerenv`.
+  - P-26: a root step makes the starter's update path and socket work, and `wsl -u root` mounts are seen by the user's sessions.
+  - P-27: SIGTERM through `wsl.exe` stops the node gracefully.
 
 ## B.3 Task Size And Architectural Risk
 
-- `task_size`: **Large**. It spans the desktop's Windows start path (new owners), a new first-start sequence, the Windows-side shared-folder authority, the web's Computer Engine row, the release pipeline (a new published archive) and the installer.
-- `architectural_risk`: **High**. It has a new security boundary (DEC-011), a new published release artifact and the desktop's node lifecycle on Windows, and it depends on autobyteus-800's Linux engine for computers.
-- Route: architecture review first (handoff rules: Large/High).
-- Escalation trigger: a need to change the extension contract, core's computer path or the node-update contracts C1–C4. Shape B is chosen so that none of them changes; if one must, stop and return it as Design Impact.
+- `task_size`: **Large**. It spans:
+  - the desktop's Windows start and stop path;
+  - a first-start sequence;
+  - the Windows-side shared-folder authority;
+  - the window's same-computer features;
+  - a bridge relay;
+  - the web's Computer Engine row and first-start screens;
+  - the release pipeline (a new published archive in parts);
+  - the installer;
+  - the devkit.
+- `architectural_risk`: **High**:
+  - a new security boundary (REQ-B3);
+  - a new published release artifact;
+  - the desktop's node lifecycle on Windows;
+  - a dependence on autobyteus-800's Linux engine for computers.
+- Route: architecture review (handoff rules: Large/High).
+- Escalation trigger: a need to change the extension contract, core's computer path, the node-update contracts C1–C4 or the browser bridge's API. Shape B is chosen so that none of them changes; if one must, stop and return it as Design Impact.
 
 ## B.4 Intended Change (summary)
 
-On Windows 11 x64, the desktop app stops starting AutoByteus natively. Instead it keeps AutoByteus's own WSL Linux, made from the release's node image and imported on the drive the user chose, and runs the node's starter in it as the ordinary user `autobyteus`, through one `wsl.exe` process it holds. The window stays bound to `embedded-local`, whose address becomes `http://localhost:<port>` in that Linux.
+On Windows 11 x64, the desktop app no longer starts AutoByteus natively, and it carries no server (DEC-015).
+- It keeps AutoByteus's own WSL Linux, imported on the drive the user chose from the release's WSL archive (the node image exported, without `/.dockerenv`, plus a WSL layer).
+- It runs the starter there as the ordinary user `autobyteus`, through one `wsl.exe` process it holds. Before each start, a root step prepares the Linux and mounts only the folders in the desktop's own record.
+- The window stays bound to `embedded-local`, whose address becomes `http://localhost:<port>`.
+- The desktop tells the window that this node does not share this computer's files. The window's file features then work as for a node elsewhere: the `node-file` route, uploads, and folder pickers mapped to shared folders.
+- The agents' browser tools reach the app's browser through a relay over `wsl.exe`.
+- At the first start, the window installs the Computer Engine (`linux-x64`) in that node. Its computers are QEMU virtual machines under KVM inside WSL.
 
-The Windows folders the user shares are mounted into that Linux by root, from the Windows side, only from the desktop's own record. Agents and the node cannot change that record. Computers come from the Linux Computer Engine (`linux-x64`) installed in that node, as on any Linux node. Its QEMU runs under KVM inside WSL.
-
-Nothing changes on the Mac or Linux, in the extension contract, in core's computer path or in the node-update contracts.
+Nothing changes on the Mac or Linux, in the extension contract, in core's computer path, in the node-update contracts or in the browser bridge's API.
 
 ## B.5 Change Scope
 
-- **Modify:**
-  - `autobyteus-web/electron/server/windowsServerManager.ts`: it launches through `WslHost`;
-  - the Windows packaging: `autobyteus-web/package.json` (`build:electron:windows`), `build/scripts/build.ts` (`extraResources`), `.github/workflows/release-desktop.yml` (the Windows job), `autobyteus-web/scripts/prepare-server.mjs` (removed when unused);
-  - `autobyteus-application-devkit/src/engine/autobyteus-installation.ts` and its tests; `DESIGN.md` rule 9's third exception (one sentence);
-  - `serverManagerFactory.ts`: no change in shape;
-  - the desktop's start sequence (`electron/main.ts` area): Windows runs `WindowsSetup` before the server manager when AutoByteus's Linux is not set up;
-  - the web's `ComputersManager.vue`: Your AutoByteus row, Windows only;
-  - the Shared folders "Add folder" / access / remove actions on Windows (`components/settings/sharedFolders/*`): call the desktop first;
-  - the installer (electron-builder NSIS settings, `autobyteus-web` build config);
-  - the release workflow and `RELEASE.md` (the WSL archive).
-- **Add:**
-  - `autobyteus-web/electron/server/wsl/` with `wslHost.ts`, `windowsSetup.ts`, `windowsSharedFolders.ts`, `wslArchive.ts`, `windowsPaths.ts`, and tests;
-  - `autobyteus-server-ts/docker/wsl/` (the archive's WSL layer: `wsl.conf`, the user, `kvm` group, QEMU packages, `start-node.sh`);
-  - a release step `scripts/release/build-wsl-archive.*`.
+- **Add (desktop, `autobyteus-web/electron/windows/`, a folder that imports nothing from `electron/server/`):**
+  - `wslHost.ts`: calls `wsl.exe` with argument arrays (`--exec`);
+  - `windowsSetup.ts`: the first-start step machine;
+  - `wslArchive.ts`: the description, the parts and the checks;
+  - `windowsSharedFolders.ts`: C-W2, the refusals, and the "prepare the Linux" call;
+  - `windowsPaths.ts`: C-W3;
+  - `wslBridgeRelay.ts`: the Windows end of the relay;
+  - `windowsIpc.ts`: the IPC handlers of B.6 C-W5;
+  - tests with a scripted `wsl.exe`.
+- **Add (the archive's WSL layer, `autobyteus-server-ts/docker/wsl/`):**
+  - `Dockerfile.wsl`: `FROM` the release image; the user, `kvm` group, QEMU packages and `wsl.conf`;
+  - `autobyteus-wsl-start` (the start script);
+  - `autobyteus-wsl-prepare` (the root step);
+  - `bridge-relay.mjs` (the Linux end of the relay);
+  - `check-archive.sh`;
+  - the release step `scripts/release/build-wsl-archive.sh` (export, `.dockerenv` removed, gzip, split, the description).
+- **Modify (desktop):**
+  - `electron/server/windowsServerManager.ts`: start, stop and restart through `WslHost`; the bridge address through the relay; no `getServerRoot`, no IPC stop, no `taskkill`;
+  - `electron/server/baseServerManager.ts`: `startAttempt` calls a `prepareStart()` step that each manager defines. The native step (bundle root, first-run data, validation) moves to `NativeServerManager`, a new base of the Mac and Linux managers (`electron/server/nativeServerManager.ts`);
+  - `electron/server/macOSServerManager.ts` and `linuxServerManager.ts`: extend `NativeServerManager` (no behavior change);
+  - `electron/application/electronApplication.ts`: the Windows start order (B.8 DS-B1/DS-B2), the window context's new field, `reset-server-data` and `show-folder-dialog` on Windows, and the Windows IPC registration;
+  - `electron/preload.ts` and its typings (`types/electron.d.ts`, `electron/types.d.ts`): the Windows channels of C-W5;
+  - the window context type and `stores/windowNodeContextStore.ts`: `nodeSharesThisComputer` and `sharesThisComputersFiles`;
+  - the consumers listed in B.9 "The window's same-computer features";
+  - `components/settings/ComputersManager.vue`: the Your AutoByteus row, Windows only;
+  - `components/settings/sharedFolders/*`: Add folder, access and remove go through `windowsSharedFoldersStore` on Windows;
+  - a new `stores/windowsSharedFoldersStore.ts`;
+  - the first-start and later-opening screens (new `components/windowsSetup/*`, from the integrated design), and `components/server/ServerLoading.vue` (no Reset on Windows; "Updating AutoByteus to {v}…");
+  - `stores/extensionsStore.ts` (unchanged API) and a new `composables/useFirstStartEngineInstall.ts`.
+- **Modify (build and release):**
+  - `autobyteus-web/package.json`: `build:electron:windows` drops `pnpm prepare-server`, and `prepare-server:windows` is removed;
+  - `scripts/prepare-server-dispatch.mjs`: on a win32 build host it says "The Windows app carries no AutoByteus server (autobyteus-792); nothing to prepare." and exits 0;
+  - remove `scripts/prepare-server.mjs`, `scripts/lib/npm-before.mjs` and `scripts/__tests__/npm-before.spec.ts`;
+  - `build/scripts/build.ts`: `extraResources` `resources/server` (l.247-249, 456) for mac and linux only;
+  - `.github/workflows/release-desktop.yml`: a new job builds the WSL archive (B.6 C-W1) and uploads its parts and description as release assets. The Windows job (l.611-648) needs no change of its own;
+  - the installer (electron-builder NSIS settings): the uninstall question (UC-B7);
+  - `RELEASE.md`: the WSL archive assets and their check.
+- **Modify (devkit):** `autobyteus-application-devkit/src/engine/autobyteus-installation.ts` and its tests (B.11 rule), released as the devkit's next breaking version. Its npm publication is a separate decision.
+- **Modify (project rule):** `DESIGN.md` rule 9's third exception gets one sentence (DEC-015, the founder's yes).
 - **Left alone:**
-  - core's `computers/*` and `extensions/*`;
-  - the Computer Engine package (the Linux team owns its `linux-x64` build, autobyteus-800);
-  - the node-update contracts;
-  - `computer-folders.ts` (no edit; the Linux team's DEC-008 is untouched);
-  - the Mac and Linux desktop managers;
-  - (changed at SR-010, DEC-015) the `resources/server` bundle is **removed from the Windows app** (see B.11).
+  - core's `computers/*`, `extensions/*` and `agent-tools/browser/*`;
+  - the browser bridge's server and API;
+  - the starter's code (C1–C4);
+  - the Computer Engine package (the Linux team owns `linux-x64`, autobyteus-800);
+  - `computer-folders.ts` (the Linux team's DEC-008 untouched);
+  - the Mac and Linux start paths (only moved into `NativeServerManager`, the same code).
 - **Follow-ups:**
-  - FU-792-01: replacing AutoByteus's Linux base while keeping its data (when the image's system level moves);
-  - FU-792-02: an import of native-Windows 1.5.8 data, if users ask (DEC-013);
-  - FU-792-03: Lima's 9p over drvfs performance, to measure when 800 lands.
+  - FU-792-01: replacing AutoByteus's Linux base while keeping its data;
+  - FU-792-02: an import of native-Windows 1.5.8 data, if users ask;
+  - FU-792-03: Lima's 9p over drvfs performance, with 800;
+  - FU-792-04: a "Share this folder" action from the folder picker's refusal;
+  - FU-792-05: a reset of Your AutoByteus's data on Windows, if users ask (DEC-017).
 
 ## B.6 Data Contracts (DESIGN rule 13)
 
-No core record and no extension contract changes. Four Windows-side contracts are new.
+No core record, extension contract, node-update contract or browser-bridge API changes. Five Windows-side contracts are new.
 
-**C-W1: the WSL archive description**, a release asset of each release, next to the installers:
+### C-W1: the WSL archive and its description (release assets)
+
+The description is the asset `autobyteus-wsl-<version>-x64.json`:
 
 ```json
-{ "version": "1.6.0", "file": "autobyteus-wsl-1.6.0-x64.tar.gz", "sha256": "<64 hex>", "bytes": 2456789012, "unpackedBytes": 5904000000 }
+{
+  "version": "1.5.17",
+  "format": "tar.gz",
+  "sha256": "<64 hex, of the joined archive>",
+  "bytes": 2481000000,
+  "unpackedBytes": 5904000000,
+  "parts": [
+    { "file": "autobyteus-wsl-1.5.17-x64.tar.gz.001", "sha256": "<64 hex>", "bytes": 1900000000 },
+    { "file": "autobyteus-wsl-1.5.17-x64.tar.gz.002", "sha256": "<64 hex>", "bytes": 581000000 }
+  ]
+}
 ```
 
 | Field | Meaning | Written by | Read by |
 | --- | --- | --- | --- |
-| `version` | the node version inside; equals the app's | release step | `WslArchive`: refuses a mismatch with the app's version (one release, rule 9) |
-| `file` | the archive's asset name | release step | `WslArchive` (download URL = the release's asset base + `file`) |
-| `sha256` | SHA-256 of the archive | release step | `WslArchive`: checked before import |
-| `bytes` | download size | release step | the setup's progress and the space check |
-| `unpackedBytes` | the imported disk's size, measured at build | release step | the space check (REQ-B5: the drive needs `unpackedBytes` + 10 % + the download) |
+| `version` | the node version inside; equals the app's | release step | `WslArchive`: refuses a mismatch (one release, rule 9) |
+| `format` | always `tar.gz` (`wsl --import` takes a gzip'd tar, W-01) | release step | `WslArchive`: refuses another value |
+| `sha256`, `bytes` | the joined archive | release step | `WslArchive` checks it after joining, before import; the progress total |
+| `unpackedBytes` | the imported disk's size, measured at build | release step | the space rule (REQ-B5: `unpackedBytes` + 10 % + `bytes` on the drive) |
+| `parts[]` | the parts in order. Each is at most 1,900,000,000 bytes, under GitHub's 2 GiB limit per asset | release step | `WslArchive` downloads each, checks its `sha256`, and resumes from the first part that is missing or wrong |
 
-The trust is GitHub's HTTPS release assets, the same as electron-updater's `latest.yml`. The archive is the image exported (`docker export`) plus the WSL layer (`docker/wsl/`). That layer adds:
-- the user `autobyteus` (uid 1001), in group `kvm`;
-- `/etc/wsl.conf`: automount, fstab and interop off, `default=autobyteus`, no systemd;
-- QEMU and its firmware for the Linux engine (800's prerequisites, so the user is never asked to install them);
-- `/usr/local/bin/autobyteus-wsl-start`: writes `.env` when missing, as `entrypoint.sh` does, then `exec node /opt/autobyteus/starter/starter.mjs`.
+- **URLs:** `https://github.com/AutoByteus/autobyteus-workspace/releases/download/v<app version>/<name>`, for the description and each part. The app's version selects the release, so there is no "latest" lookup. The trust is GitHub's HTTPS release assets, as for electron-updater's `latest.yml`.
+- **The archive** (built by `build-wsl-archive.sh` in the release workflow):
+  1. `docker build -f docker/wsl/Dockerfile.wsl` from the release image. This layer:
+     - adds the user `autobyteus` (uid 1001, group `kvm`), owner of `/home/autobyteus` and its contents;
+     - installs `qemu-system-x86` and its firmware (800's prerequisites, so the user is never asked);
+     - writes `/etc/wsl.conf`: `[automount] enabled=false, mountFsTab=false`, `[interop] enabled=false, appendWindowsPath=false`, `[user] default=autobyteus`, `[boot] systemd=false`;
+     - installs `autobyteus-wsl-start`, `autobyteus-wsl-prepare` and `bridge-relay.mjs` in `/usr/local/bin` and `/opt/autobyteus/wsl`.
+  2. `docker create` a container from it, then `docker export` it, piped through `tar --delete ./.dockerenv` (P-25) and gzip. The result is split into parts.
+  3. `check-archive.sh`, before upload:
+     - `/.dockerenv` absent;
+     - `wsl.conf` as above;
+     - uid 1001 and group `kvm`;
+     - the unpacked size measured (`unpackedBytes`);
+     - in a container from the joined archive, with no `.dockerenv` and run as `autobyteus`, the server's `runsInContainer()` gives `false`, and its extension availability for a `computer-engine` entry with `linux-x64` gives no reason.
+- **The environment** (`docker export` drops the image's `ENV`, AR-007). `autobyteus-wsl-start` sets:
+  - `HOME=/home/autobyteus`, `NODE_ENV=production`, `AUTOBYTEUS_DATA_DIR=/home/autobyteus/data`;
+  - `PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`;
+  - `AUTOBYTEUS_SERVER_PORT` and `AUTOBYTEUS_BIND_HOST=127.0.0.1` from the desktop (WSLENV).
 
-**C-W2: the desktop's Windows shared folders**, `<userData>/windows-shared-folders.json` (Windows side, outside the Linux):
+  It deliberately leaves `BROWSER` unset: there is no VNC desktop in this Linux, and supervisord is not run. It then writes `<data>/.env` when it is missing, as `entrypoint.sh` does, records its PID in `/run/autobyteus/starter.pid`, and `exec`s `node /opt/autobyteus/starter/starter.mjs`.
+
+### C-W2: the desktop's Windows shared folders, `<userData>/windows-shared-folders.json`
 
 ```json
 { "folders": [{ "windowsPath": "D:\\Tax 2025", "writable": false }] }
 ```
 
-- This is the **only** source of what the Linux may see of Windows (REQ-B3, DEC-011).
-- Written by `WindowsSharedFolders`, only on an action from the window: Add folder (with the system picker), a change of access, Remove. Read by `WindowsSharedFolders.mountAll` at each Linux start.
-- AutoByteus-Shared is not in it: it is always mounted read, write.
-- A missing file means no added folders. An unreadable one mounts nothing added, logs it and is not rewritten until the user changes the list (as 808's list).
+- This is the **only** source of what the Linux may see of Windows (REQ-B3). It lives on the Windows side, outside the Linux. AutoByteus-Shared is not in it: it is always mounted read, write.
+- `WindowsSharedFolders` alone writes it, on a step of DS-B3. `WindowsSharedFolders.prepareLinux` reads it at each Linux start.
+- A missing file means no added folders. An unreadable one mounts nothing added, is logged, and is not rewritten until the user changes the list.
 
-**C-W3: where a Windows folder appears in the Linux**, one function (`windowsPaths.linuxPathOf`):
-- `D:\Tax 2025` → `/mnt/d/Tax 2025`: the drive letter in lower case, then the path with `/`;
-- AutoByteus-Shared (`%USERPROFILE%\AutoByteus-Shared`) → `/home/autobyteus/AutoByteus-Shared`, which is core's `sharedRootPath(home)`.
+### C-W3: where a Windows folder appears in the Linux (`windowsPaths`)
 
-The reverse (`windowsPathOf`) is for display and Open (F-5). `/mnt/<drive>/…` is WSL's own convention, and it is already a place where core's Linux rules allow "Read, write" (`canBeWritable`), so core needs no change.
+- `linuxPathOf('D:\\Tax 2025')` gives `/mnt/d/Tax 2025`: the drive letter in lower case, then the path with `/`.
+- AutoByteus-Shared (`%USERPROFILE%\AutoByteus-Shared`) gives `/home/autobyteus/AutoByteus-Shared`, which is core's `sharedRootPath(home)`.
+- `windowsPathOf` is the reverse, for display and Open. It gives `null` for a Linux path outside these.
+- `linuxPathFor(windowsPath, folders)` maps a picked folder: the Linux path when the folder is AutoByteus-Shared, a C-W2 folder, or inside one; otherwise `null`.
+- `/mnt/<drive>/…` is WSL's own convention, and it is already a place where core allows "Read, write" (`canBeWritable`), so core needs no change.
 
-**C-W4: the setup's place**:
-- the Linux is the WSL distribution **`AutoByteus`**, imported at `<drive>:\AutoByteus\Linux`;
-- downloads go to `<drive>:\AutoByteus\downloads` and are deleted after import;
-- the drive is read back from WSL's own record (`HKCU\…\Lxss\{guid}\BasePath`) for the row's "on D:". No copy of it is kept.
+### C-W4: the setup's place
 
-**Validation** (walks; the prototype is P-17…P-24):
+- The Linux is the WSL distribution **`AutoByteus`**, imported at `<drive>:\AutoByteus\Linux`.
+- The parts and the joined archive go to `<drive>:\AutoByteus\downloads` and are deleted after the import.
+- The drive is read back from WSL's own record (`HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss\{guid}\BasePath` for `DistributionName = AutoByteus`). No copy of it is kept.
+
+### C-W5: the messages between the desktop and the window (AR-005)
+
+The preload exposes each one on `window.electronAPI`. The renderer is the only reader, and the desktop the only writer of the answers.
+
+| Channel (`ipcRenderer.invoke` / event) | Request | Answer / payload | Writer → reader | Example |
+| --- | --- | --- | --- | --- |
+| `get-window-context` (existing, one field added) | — | `{ …, nodeSharesThisComputer: boolean }`: `true` on Mac and Linux, `false` on Windows, for the `embedded-local` window only | `electronApplication` → `windowNodeContextStore` | `{ entryId: 'embedded-local', nodeSharesThisComputer: false }` |
+| `windows-setup:get-state` / event `windows-setup:state` | — | `WindowsSetupState` (below) | `WindowsSetup` → `windowsSetupStore` | below |
+| `windows-setup:choose-drive` | `{ drive: 'D' }` | `WindowsSetupState` | renderer → `WindowsSetup` | — |
+| `windows-setup:act` | `{ action: 'turnOnWsl' \| 'tryAgain' \| 'checkAgain' \| 'later' }` | `WindowsSetupState` | renderer → `WindowsSetup` | `{ action: 'tryAgain' }` |
+| `your-autobyteus:get-info` | — | `{ version: string, drive: string, diskBytes: number }` | `WindowsServerManager` + `WslHost` → `ComputersManager.vue` | `{ version: '1.5.17', drive: 'D', diskBytes: 6012000000 }` |
+| `get-server-status` / existing status events | — | existing `ServerStatus`, plus `'updating'` with `targetVersion` | `WindowsServerManager` → `serverStore` | `{ status: 'updating', targetVersion: '1.5.17' }` |
+| `restart-server` (existing) | — | existing | renderer → `WindowsServerManager.restart` | — |
+| `windows-shared-folders:pick` | `{ purpose: 'add' }` | `{ outcome: 'picked', windowsPath, linuxPath }`, `{ outcome: 'canceled' }` or `{ outcome: 'refused', code, windowsPath }` | `WindowsSharedFolders` → `windowsSharedFoldersStore` | `{ outcome: 'picked', windowsPath: 'D:\\Tax 2025', linuxPath: '/mnt/d/Tax 2025' }` |
+| `windows-shared-folders:mount` | `{ windowsPath, writable }` | `{ ok: true }` or `{ ok: false, code: 'MOUNT_FAILED', detail }` | same | — |
+| `windows-shared-folders:unmount` | `{ windowsPath }` | `{ ok: true, lazy: boolean }` or `{ ok: false, code: 'UNMOUNT_FAILED', detail }` | same | `{ ok: true, lazy: true }` |
+| `windows-shared-folders:record` | `{ windowsPath, writable }` or `{ windowsPath, remove: true }` | `{ ok: true }` or `{ ok: false, code: 'RECORD_FAILED', detail }` | same | — |
+| `show-folder-dialog` (existing, Windows answer added) | — | `{ canceled: false, path: <Linux path> }`, `{ canceled: true, path: null }`, or on Windows `{ canceled: true, path: null, refused: 'NOT_SHARED', windowsPath }` | `electronApplication` (with `windowsPaths.linuxPathFor`) → `pickFolderPath` | `{ canceled: true, path: null, refused: 'NOT_SHARED', windowsPath: 'C:\\code\\app' }` |
+| `reset-server-data` (existing) | — | on Windows `{ success: false, error: 'NOT_ON_WINDOWS' }`; the button is not shown there | — | — |
+
+`WindowsSetupState`:
+
+```json
+{
+  "step": "download",
+  "status": "running",
+  "steps": { "wsl": "done", "download": "running", "setUp": "waiting", "start": "waiting" },
+  "progress": { "doneBytes": 812000000, "totalBytes": 2481000000 },
+  "drives": [
+    { "letter": "D", "freeBytes": 118000000000, "fits": true },
+    { "letter": "C", "freeBytes": 18900000000, "fits": false, "reason": "C_WOULD_KEEP_LESS_THAN_10_GB" }
+  ],
+  "drive": "D",
+  "failure": null,
+  "freshlySetUp": false
+}
+```
+
+- `step`: one of `check`, `wsl`, `download`, `setUp`, `start`, `ready`.
+- `status`: `running`, `needsUser`, `failed` or `done`.
+- `failure` codes (each with `detail` and a screen in the integrated design, UC-B8):
+  - `WINDOWS_TOO_OLD`, `NOT_X64`, `VIRTUALIZATION_OFF`, `WSL_PROMPT_REFUSED`, `RESTART_PENDING`, `NO_DRIVE_FITS`;
+  - `DOWNLOAD_FAILED`, `ARCHIVE_MISMATCH`, `IMPORT_FAILED`, `C_BELOW_5_GB`, `START_FAILED`.
+- `freshlySetUp` is `true` only in the app session that completed `setUp`. AR-002 uses it.
+
+**Refusal codes** of `windows-shared-folders:pick`, each with 808's kind of reason text (B.9):
+- `PROFILE_OR_ROOT`, `SYSTEM_FOLDER`, `APP_DATA`, `CREDENTIALS`;
+- `OURS`, `ALREADY_SHARED`, `OVERLAPS_SHARED`, `NOT_A_FOLDER`.
+
+**Validation (walks; the prototype is P-17…P-27):**
 
 | UC | Step | Reads | Writes | Served |
 | --- | --- | --- | --- | --- |
-| UC-B1 | space check | C-W1 `bytes`, `unpackedBytes`; free space per drive | — | Yes |
-| UC-B1 | download, check, import | C-W1 | `<drive>:\AutoByteus\Linux` (C-W4) | Yes (P-18: 27 s import) |
-| UC-B1 | first start | C-W2 (empty), AutoByteus-Shared | mounts | Yes (W-07) |
-| UC-B3 | later opening | WSL's record (installed?) | — | Yes |
-| UC-B3 | app updated | node version vs app version | node-update (C1) | Yes (existing path) |
-| UC-B4/B5 | Add folder | picker result | C-W2, mount, core's list (`/mnt/d/…`) | Yes |
+| UC-B1 | space check | C-W1 `bytes`, `unpackedBytes`; free space per drive | C-W5 state | Yes |
+| UC-B1 | download, check, join, import | C-W1 parts | `<drive>:\AutoByteus\Linux` (C-W4) | Yes (P-18: 27 s import; W-01: tar.gz import) |
+| UC-B1 | prepare, start | C-W2 (empty), AutoByteus-Shared | `/run/autobyteus`, bind mount, mounts | Yes (P-26) |
+| UC-B1 | engine install | `freshlySetUp`, the node's extension list | the node (core's install) | Yes (existing `InstallExtension`) |
+| UC-B3 | later opening | WSL's record | — | Yes |
+| UC-B3 | app updated | node version (C1 status) vs app version | node-update (C1) | Yes (P-26 preconditions; a real update in validation) |
+| UC-B4/B5 | Add folder | picker, C-W2 | mount, core's list, C-W2 | Yes |
 | UC-B4/B5 | an agent adds a folder through the node | core's list | — (no mount) | Yes: the folder shows missing; the wall holds |
+| UC-B10 | open a node file, drop a file, pick a workspace folder, browser tool | `nodeSharesThisComputer`, C-W3, the relay | — | Yes (existing routes of other windows; the relay is new) |
 | UC-B7 | uninstall Remove | WSL's record | unregister, delete the folder | Yes |
 
 ## B.7 Persisted Data Decision
 
 - Mac and Linux: `Not Affected`.
-- Windows, the native node's data (`~/.autobyteus/server-data` of 1.5.8 and before): `Not Affected`. It is left untouched and not read (DEC-013).
+- Windows, the native node's data (`~/.autobyteus/server-data` of 1.5.8 and before): `Not Affected`. It is left untouched and not read (DEC-013). The Windows app no longer creates it: `AppDataService`'s first-run setup moves to `NativeServerManager` (B.11), and `reset-server-data` refuses on Windows.
 - New: C-W2, with no earlier shape. No migration.
-- The Linux's own data (the node's `/home/autobyteus/data`) is the node's, read as any Docker node's (Data Migration Guideline unchanged).
+- The Linux's own data (`/home/autobyteus/data`) is the node's, read as any Docker node's (Data Migration Guideline unchanged).
 
 ## B.8 Spines
 
 | ID | Scope | UC | Start → End | Governing owner |
 | --- | --- | --- | --- | --- |
-| DS-B1 | Primary | UC-B1, UC-B2, UC-B8 | App opens, Linux not set up → window on Settings → Extensions → Computer Engine | `WindowsSetup` |
-| DS-B2 | Primary | UC-B3 | App opens, Linux set up → window shows Your AutoByteus | `WindowsServerManager` |
-| DS-B3 | Primary | UC-B4, UC-B5 | Add folder / access / Remove in the window → mounted and listed | `WindowsSharedFolders` (mount), `SharedFolders` (list) |
-| DS-B4 | Primary | UC-B3 | App updated → node at the app's version | `WindowsServerManager`, using the desktop's node-update client (`electron/nodeAutoUpdate/nodeUpdateClient.ts`, autobyteus-356) over C1 |
-| DS-B5 | Primary | UC-B5 | Your AutoByteus ⋯ → Restart → reconnected | `WindowsServerManager` |
+| DS-B1 | Primary | UC-B1, UC-B2, UC-B8 | App opens, Linux not set up → "set up" | `WindowsSetup`, driven by the composition |
+| DS-B2 | Primary | UC-B1, UC-B3 | Linux set up → window shows Your AutoByteus | the composition (`electronApplication`): `prepareLinux` → `WindowsServerManager.start` |
+| DS-B3 | Primary | UC-B4, UC-B5 | Add folder / access / Remove → mounted, listed, recorded | `windowsSharedFoldersStore` (renderer) |
+| DS-B4 | Primary | UC-B3 | Node answers, at another version than the app → at the app's version | `WindowsServerManager`, with `nodeUpdateClient` over C1 |
+| DS-B5 | Primary | UC-B3, UC-B5, REQ-B6 | Quit / Restart → node stopped (and started again) | `WindowsServerManager.stop` |
 | DS-B6 | Passing through | UC-B6 | Agent `create_computer` → computer runs | core `ComputerManager` + Linux engine (unchanged) |
 | DS-B7 | Primary | UC-B7 | Uninstall → Remove or Keep | installer script |
-| DS-B8 | Bounded local | DS-B1 | `WindowsSetup`'s step machine: `check → drive → wsl → download → import → mount → start → ready`, each step resumable after a restart | `WindowsSetup` |
-| DS-B9 | Bounded local | DS-B2, DS-B5 | the held `wsl.exe` process: start, ready on `/rest/health`, exit → stopped (the Linux idles out 15 s later) | `WslHost` |
+| DS-B8 | Bounded local | DS-B1 | `check → drive → wsl → download → setUp → ready`, each step resumable | `WindowsSetup` |
+| DS-B9 | Bounded local | DS-B2, DS-B5 | the held `wsl.exe` process: start, ready, exit | `WslHost` (mechanism), `WindowsServerManager` (policy) |
+| DS-B10 | Primary | UC-B1 | First start ready → the Computer Engine installed and turned on | `useFirstStartEngineInstall` (renderer) |
+| DS-B11 | Primary | UC-B10 | An agent's browser tool → the app's browser → answer | `WslBridgeRelay` + `bridge-relay.mjs` |
 
-**DS-B1:**
-- App start (`main.ts`) → `WindowsSetup.run` (DS-B8).
-- check: Windows 11 build ≥ 22000 and x64; virtualization (`HypervisorPresent` or the firmware flag), else the UC-B8 screen.
-- drive: the space rule, C-W1.
-- wsl: `wsl --status`. When off, `wsl --install --no-distribution` elevated (Windows' prompt), plus a `RunOnce` entry so the app opens after sign-in.
-- `WslArchive.fetch`: description, download, SHA-256.
-- `WslHost.import`.
-- `WindowsSharedFolders.mountAll`.
-- `WindowsServerManager.start`.
-- The window opens at the Computer Engine card.
+**DS-B1 (first start):**
+- `electronApplication` on win32 calls `windowsSetup.ensureSetUp()`. It returns when the `AutoByteus` distribution exists, at once on later openings.
+- The window shows the first-start screen (UIS-W1) from C-W5 state. The steps:
+  - **check**: Windows 11 (build ≥ 22000) and x64; virtualization (`HypervisorPresent` or the firmware flag); otherwise the UC-B8 screen.
+  - **drive**: the space rule with C-W1.
+  - **wsl**: `wsl --status`. When it is off, `wsl --install --no-distribution` runs elevated (Windows' prompt), plus a `RunOnce` entry so the app opens after sign-in (`RESTART_PENDING`).
+  - **download**: `WslArchive.fetch`, part by part with SHA-256, then joined and checked.
+  - **setUp**: C: checked again (≥ 5 GB free after the import); `WslHost.import`; the downloads deleted. `freshlySetUp = true`.
+- `ensureSetUp` then returns, and the composition continues with DS-B2. `WindowsSetup` does not start the node.
 
-**DS-B2:** App start → `WindowsSetup.isSetUp` (the `AutoByteus` distribution exists) → `WindowsSharedFolders.mountAll` → `WindowsServerManager.start`. That holds `wsl.exe -d AutoByteus -u autobyteus -- autobyteus-wsl-start` with the port, bind `127.0.0.1` and the launch credential passed through `WSLENV`, then waits for `http://localhost:<port>/rest/health`. Then the window loads. The environment the node needs from the desktop (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL` fresh at each start, `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1`, `AUTOBYTEUS_SERVER_HOST`, the port and bind settings) is passed through `WSLENV` by name, never on the command line. The starter gives its own environment to the server (`server-supervisor.mjs` l. 56: `{ ...process.env, AUTOBYTEUS_STARTER_SOCKET }`), so the launch credential reaches the node as it does today (`baseServerManager.ts` l. 27, 342; NA-5). `ELECTRON_RUN_AS_NODE` is not passed.
+**DS-B2 (each opening):**
+- `electronApplication` on win32: `windowsSharedFolders.prepareLinux()`, then `serverManager.startServer()` (`WindowsServerManager`), then the window loads.
+- `prepareLinux` is one root call: `wsl.exe -d AutoByteus -u root --exec /usr/local/bin/autobyteus-wsl-prepare <args>`. The arguments are the mounts as separate arguments: `--share rw <windowsPath> <linuxPath>` for AutoByteus-Shared and `--share ro|rw <windowsPath> <linuxPath>` for each C-W2 folder. The script, as root (P-26):
+  - `mkdir -p /run/autobyteus`, `chown autobyteus:autobyteus`, `chmod 0700`;
+  - bind-mounts `/home/autobyteus/server-packages` on itself unless it is already its own mount;
+  - `chown autobyteus:autobyteus` on `/home/autobyteus`, `data` and `server-packages` (not recursive);
+  - for each share: `mkdir -p "$linux"`, then `mount -t drvfs "$win" "$linux" -o <ro|rw>,uid=1001,gid=1001`, skipped when it is already mounted with the same options.
 
-**DS-B3 (Add folder, Windows):**
-- Renderer "Add folder" → desktop IPC `windowsSharedFolders.add`.
-- The system picker, then the Windows refusals (B.9) checked.
-- `WslHost.asRoot`: `mkdir -p` and `mount -t drvfs '<win>' '/mnt/d/…' -o <ro|rw>,uid=1001,gid=1001`.
-- C-W2 written; the IPC answers the Linux path.
-- The renderer calls core's existing add (`/mnt/d/…`, access).
+  A share that fails is reported on stdout as one JSON line `{"share": …, "error": …}`, and the others continue. The desktop logs it, and the Shared folders list shows that folder as missing (808's state).
+- `WindowsServerManager.start`:
+  1. **The start rule:** if `http://localhost:<port>/rest/health` answers, an earlier node still runs (P-24). Run DS-B5's stop on it first.
+  2. Start the relay (DS-B11). It gives the Linux port of the bridge.
+  3. Hold `wsl.exe -d AutoByteus -u autobyteus --exec /usr/local/bin/autobyteus-wsl-start`. The environment goes by name through `WSLENV`, never on the command line:
+     - `AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL` (fresh at each start);
+     - `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1`;
+     - `AUTOBYTEUS_SERVER_HOST=http://localhost:<port>`, `AUTOBYTEUS_SERVER_PORT`;
+     - `AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL=http://127.0.0.1:<relay port>` and `AUTOBYTEUS_BROWSER_BRIDGE_TOKEN`;
+     - every other runtime override the desktop sets.
 
-Access change: remount, then core's access change. Remove: core's remove, then unmount and C-W2. A failed core step after the mount unmounts again and leaves C-W2 unchanged, so the mount set never holds a folder the user did not finish adding.
+     `ELECTRON_RUN_AS_NODE` is not passed. The starter gives its environment to the server (`server-supervisor.mjs` l.56), so NA-5 holds as today.
+  4. Wait for `/rest/health` on `localhost` (the base manager's `waitForServerReady`). The held process's stdout and stderr go to the desktop's log, as today's native output does.
+  5. DS-B4.
 
-**DS-B4:** the window waits on the later-opening screen (UIS-W4) while `WindowsServerManager` runs C1's update to the app's version; a failure shows "AutoByteus isn't responding" with its details, and the older node keeps running.
+**DS-B3 (Shared folders on Windows; one owner, `windowsSharedFoldersStore`; AR-009):**
+- **Add:**
+  1. `pick`: the system picker and the refusals. A refusal shows its reason, and nothing changes.
+  2. `mount` (the folder with the chosen access).
+  3. Core's existing add (`/mnt/d/…`, access).
+  4. `record` (C-W2).
 
-**DS-B5:** ⋯ → Restart → `WindowsServerManager.restart`: the held process ends, the node stops, and it starts again as in DS-B2, with the reconnecting overlay (808 TR-011). Computers are the node's own and stop and start with it as on Linux (808 UC-017).
+  Failures:
+  - At 2: shown, nothing else changed.
+  - At 3: `unmount`, then core's refusal is shown. C-W2 is unchanged.
+  - At 4: core's remove, then `unmount`, then "Could not save the folder list: {detail}".
+  - The app ends between 2 and 4: C-W2 is the authority, and the next Linux start mounts only C-W2, so a stray mount lasts at most until then. It is a folder the user had just chosen.
+- **Access change:**
+  - To read-only: `mount` read-only first (the wall narrows first), then core, then `record`. If core fails, mount read-write again.
+  - To read-write: core first, then `mount` read-write, then `record`. If the mount fails, core goes back to read-only.
+  - Either way, 808's Restart now / Later applies to running computers, unchanged.
+- **Remove:** core's remove (808's Restart now / Later), then `record` (the folder leaves C-W2: the authority is updated first), then `unmount`.
+  - `autobyteus-wsl-prepare --unshare <linuxPath>` tries `umount`, then `umount -l` when it is busy, for example a running computer that still shares it after "Later".
+  - The lazy unmount detaches it at once for every new access, so the node's agents no longer see it. Open handles end with their process, as 808's "Later" promises.
+  - If both fail: "Removed. AutoByteus can still see this folder until it restarts." The next start does not mount it.
+- **Paths** are always separate `--exec` arguments (`WslHost.asRoot(argv)`), never in a shell string. Node's `spawn` quotes each for Windows.
 
-**DS-B7:** NSIS uninstall asks Remove or Keep. Remove runs `wsl --unregister AutoByteus` and deletes `<drive>:\AutoByteus` (the drive is read from WSL's record before unregistering) and C-W2.
+**DS-B4 (follow the app's release):** after the node answers health, `WindowsServerManager` reads its version (`nodeUpdateClient`, C1 status).
+- If it differs from the app's version: request C1's update to the app's version, and set the status to `updating` with `targetVersion`. The window shows "Updating AutoByteus to {v}…" (ServerLoading).
+- The starter does C2–C4 in place: data copy, self-check, switch, confirm (P-26 shows its preconditions in this Linux).
+- On success, the node answers at the new version and the window loads.
+- On failure, the window shows "AutoByteus isn't responding" with the starter's message, and the older node keeps running and is usable (Continue).
+- `NEEDS_NEW_IMAGE` (the archive's system level is too old) shows its message and is FU-792-01.
+
+**DS-B5 (stop; quit, Restart, the start rule; AR-003). `WindowsServerManager.stop()`:**
+1. `wsl.exe -d AutoByteus -u autobyteus --exec /usr/local/bin/autobyteus-wsl-start --stop`. The script sends SIGTERM to the PID in `/run/autobyteus/starter.pid` when that process is `node …/starter.mjs` (P-27).
+2. Wait for the held process to exit, up to 130 s: the starter's `stopMs` of 120 s plus a margin. Exit 0 is a clean stop. The node's shutdown stops its computers through the engine (808 UC-017, as on Linux).
+3. On timeout or another exit code: `wsl.exe --terminate AutoByteus`, logged as a forced stop.
+4. Stop the relay.
+
+- **Quit** runs `stop()` from the desktop's existing shutdown path (`ServerShutdown` screen). After the last `wsl.exe` ends, WSL stops the Linux about 15 s later (P-23); kept computers come back stopped.
+- **Restart** (Your AutoByteus ⋯ → Restart, or ServerMonitor) is `stop()`, then DS-B2 from `prepareLinux`, with the reconnecting overlay (808 TR-011).
+- **A start** that finds a node still answering runs steps 1–3 for it (DS-B2 step 1).
+- The Node IPC stop (`requestGracefulStop`), `forceStop`'s `taskkill` and `stdio 'ipc'` are removed from `WindowsServerManager`.
+
+**DS-B7 (uninstall):** NSIS uninstall asks Remove or Keep.
+- Remove reads the drive from WSL's record, runs `wsl --unregister AutoByteus`, and deletes `<drive>:\AutoByteus` and C-W2.
+- Keep leaves them for the next install.
+
+**DS-B10 (the engine at first start; AR-002):** when the window first loads with `freshlySetUp = true`, it opens Settings → Extensions → Computer Engine (UXJ-W1). `useFirstStartEngineInstall` then:
+1. Reads the node's extension list.
+2. If `computer-engine` is not installed and has no `notAvailableReason`, it calls `extensionsStore.install('computer-engine')`, the existing `InstallExtension`, as the window's owner. The card shows Installing…, then the engine's own setup (808's card states).
+3. If it is not available (no `linux-x64` build in the catalog yet, 800 unpublished), nothing is installed. The card shows its existing "not available" state, and the Your AutoByteus row is still shown.
+4. If the install fails, the card shows the existing failure with Try again.
+
+It runs once per `freshlySetUp`. If the app is closed before it runs, the user installs from the card. Nothing is persisted for it.
+
+**DS-B11 (agents' browser tools; AR-001 item 4):**
+- `WslBridgeRelay.start()` holds `wsl.exe -d AutoByteus -u autobyteus --exec node /opt/autobyteus/wsl/bridge-relay.mjs`.
+- The Linux end listens on the Linux's `127.0.0.1:0` and prints `{"port": n}` as its first stdout line.
+- For each HTTP request it writes one JSON line to stdout: `{id, method, path, headers, bodyBase64}`.
+- The Windows end sends that request to the desktop's bridge at `http://127.0.0.1:<bridge port>` and writes `{id, status, headers, bodyBase64}` to the relay's stdin. The relay answers the waiting request.
+- The bridge's token is checked by the bridge as today; the relay passes headers through.
+- The relay ends with the node (DS-B5 step 4). If it exits by itself, the desktop logs it and starts it again, up to three times per node start. A browser tool then answers `browser_bridge_unavailable` until the next start.
 
 ## B.9 Ownership
 
 | Owner (file) | Decides | Holds / writes | Starts | Does not own |
 | --- | --- | --- | --- | --- |
-| `WslHost` (`electron/server/wsl/wslHost.ts`, new) | how `wsl.exe` is called (UTF-8 output, `-d AutoByteus`, `-u root`/`autobyteus`) | nothing | the held node process, short root commands | what to mount, when to set up |
-| `WindowsSetup` (`windowsSetup.ts`, new) | the first-start steps, the drive rule (another drive first; C: only with 10 GB left; stop before C: < 5 GB), the UC-B8 screens | the `RunOnce` entry while a restart is pending | WSL enabling, download | the node's life after setup |
-| `WslArchive` (`wslArchive.ts`, new) | the archive is the app's version and its SHA-256 matches | the download (deleted after import) | — | where it goes (C-W4 from `WindowsSetup`) |
-| `WindowsSharedFolders` (`windowsSharedFolders.ts`, new) | the Windows refusals; what the Linux may see (C-W2) | C-W2; the mounts | — | names, which computers get a folder (core `SharedFolders`) |
-| `windowsPaths` (`windowsPaths.ts`, new) | C-W3 mapping | — | — | — |
-| `WindowsServerManager` (modified) | Now: native spawn. After: the held `wsl.exe` node, health on `localhost` | — | the node | setup |
+| `WslHost` (`electron/windows/wslHost.ts`) | how `wsl.exe` is called: UTF-8, `-d AutoByteus`, `-u root`/`autobyteus`, `--exec` with an argument array | nothing | held and short processes | what to run, when |
+| `WindowsSetup` (`windowsSetup.ts`) | the first-start steps and C-W5 state, the drive rule (another drive first; C: only with 10 GB left; stop before C: < 5 GB), the UC-B8 outcomes | the `RunOnce` entry while a restart is pending | WSL enabling, download, import | the node's start and life |
+| `WslArchive` (`wslArchive.ts`) | C-W1: the version, the parts' and whole SHA-256 | the downloads (deleted after import) | — | where they go (C-W4 from `WindowsSetup`) |
+| `WindowsSharedFolders` (`windowsSharedFolders.ts`) | the Windows refusals; what the Linux may see (C-W2); `prepareLinux`'s arguments | C-W2; the mounts (through `autobyteus-wsl-prepare`) | — | names, computers' access (core `SharedFolders`); the order of DS-B3 (the store) |
+| `windowsPaths` (`windowsPaths.ts`) | C-W3 | — | — | — |
+| `WslBridgeRelay` (`wslBridgeRelay.ts`) + `bridge-relay.mjs` | carrying bridge requests | — | the relay process | the bridge's routes and token |
+| `WindowsServerManager` (modified) | the held node's start rule, stop, restart, DS-B4 | — | the node | setup; mounts |
+| `NativeServerManager` (new base, Mac and Linux) | the bundle root, first-run data, validation | the native data folder | the native node | — |
+| `windowsSharedFoldersStore` (renderer, new) | DS-B3's order and failure outcomes | — | — | the refusals (desktop), the list (core) |
+| `windowNodeContextStore` (modified) | `sharesThisComputersFiles = isEmbeddedWindow && nodeSharesThisComputer` | — | — | the platform fact (the desktop's window context) |
+| `useFirstStartEngineInstall` (renderer, new) | DS-B10 | — | the install request | the install (core) |
+| `ComputersManager.vue` (modified) | shows the Your AutoByteus row when the window is the Windows app's own (`isEmbeddedWindow && !nodeSharesThisComputer`) | — | — | restart (the desktop) |
 | core `SharedFolders` (unchanged) | the list, names, computers' access | its JSON | — | what the Linux can see on Windows |
-| web `ComputersManager.vue` (modified) | shows the Your AutoByteus row when the window's node is the Windows app's own | — | — | restart (the desktop) |
 
-The Windows refusals (`WindowsSharedFolders`) refuse:
-- the user profile folder itself or a folder containing it, and `C:\`;
-- `C:\Windows`, `C:\Program Files*`, `C:\ProgramData`;
+**The two window facts (AR-001):**
+- **"This window is its node's own"** stays `isEmbeddedWindow`. It is used by the owner credential, Agent Runtimes, Notifications, Updates, ServerMonitor, Restart, extensions' "this computer", the private network and the browser-tool UI.
+- **"The node shares this computer's files and folders"** is new: `sharesThisComputersFiles`. The desktop is its one owner, per platform (`nodeSharesThisComputer` in the window context). It is `false` on Windows, so these consumers switch to it:
+
+| Consumer | On Mac/Linux | On Windows (DEC-017) |
+| --- | --- | --- |
+| `fileExplorerContentActions.ts` l.48, `useEventMonitorFilePreview.ts` l.117 | local read | the `node-file` route / workspace-relative mapping (as other windows) |
+| `ContextFilePathInputArea.vue` l.229/390, `useComposerFilePathDrop.ts` l.41/50, `UserMessage.vue` l.141 (with `contextAttachmentPresentation`) | native paths, previews by local path | upload of dropped files, previews through the node (as other windows) |
+| `pickFolderPath` (`useNativeFolderDialog.ts`) and its five callers | native path | the Windows picker, then `show-folder-dialog`'s mapping: a folder in AutoByteus-Shared or a shared folder gives its Linux path; another is refused with "AutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders." (B.12). Typing a path stays |
+| Shared folders' Open (`open-folder`) | the folder | `windowsPathOf(linuxPath)` opens it in Explorer; `null` → not offered |
+| `ServerLoading.vue` Reset server data | offered | not offered; `reset-server-data` refuses `NOT_ON_WINDOWS` |
+| `browserToolExecutionSucceededHandler.ts` | own window | unchanged (`isEmbeddedWindow`); the bridge works through DS-B11 |
+
+**The Windows refusals** (`WindowsSharedFolders`) refuse:
+- the user profile folder itself or a folder containing it, and a drive root;
+- `C:\Windows`, `C:\Program Files*` and `C:\ProgramData`;
 - `%APPDATA%` and `%LOCALAPPDATA%`;
-- `.ssh`, `.aws`, `.docker`, `.kube`, `.gnupg`, `.config`, `.claude`, `.codex`, `.autobyteus*` and what is in or around them (808's credential list, as Windows names);
+- `.ssh`, `.aws`, `.docker`, `.kube`, `.gnupg`, `.config`, `.claude`, `.codex`, `.autobyteus*`, and what is inside or around them (808's credential list, as Windows names);
 - `<drive>:\AutoByteus` (our own);
 - a folder already shared, or one inside or around a shared one.
-
-Each refusal gives its reason text, as 808 does.
 
 **Overlap check:**
 
 | Pass | Item | Owners | Verdict | Reason / change |
 | --- | --- | --- | --- | --- |
-| 1 | "a folder is shared, with access" | C-W2 (`WindowsSharedFolders`), core list | Separate | Different facts. C-W2 is what the Linux may see, the wall an agent must not move (DEC-011); core's list is what computers get, and their names. A requirement change to computers' access (808 REQ-014) touches only core; a change to the Windows refusals touches only the desktop. The access a computer gets can never exceed the mount (`ro`) |
+| 1 | "a folder is shared, with access" | C-W2 (`WindowsSharedFolders`), core list | Separate | different facts. C-W2 is what the Linux may see, the wall an agent must not move. Core's list is what computers get, and their names. A computer's access can never exceed the mount (`ro`) |
+| 1 | the order of a shared-folder change | `windowsSharedFoldersStore` | One owner | the desktop does single steps; core does single steps |
+| 1 | "the node is on this computer" | the desktop's window context | One owner | consumers read `sharesThisComputersFiles`, never the platform |
 | 1 | the drive of the setup | WSL's record | One owner | read back, no copy (C-W4) |
 | 1 | the node's version | the node (starter) | One owner | the desktop compares; it never stores it |
-| 1 | refusal lists | 808 core (POSIX paths), desktop (Windows paths) | Separate | different path systems and subjects; core's still applies to `/mnt/…` paths after mounting |
+| 1 | refusal lists | 808 core (POSIX paths), desktop (Windows paths) | Separate | different path systems; core's still applies to `/mnt/…` after mounting |
+| 1 | the bridge address the node uses | `WindowsServerManager` (relay port) vs the bridge (Windows port) | Separate | the node gets the relay's address; the bridge is unchanged |
 | 2 | — | — | nothing new | — |
 
-## B.10 Dependency Rules
+## B.10 Dependency Rules (AR-008)
 
-- `WindowsSetup` → `WslHost`, `WslArchive`, `WindowsSharedFolders`, `WindowsServerManager`.
-- `WindowsServerManager` → `WslHost`.
-- `WindowsSharedFolders` → `WslHost`, `windowsPaths`.
-- Renderer → desktop IPC (preload) → `WindowsSharedFolders`.
-- Forbidden:
-  - anything in the Linux (the node, the engine) reaching `WindowsSharedFolders` or C-W2;
-  - the renderer writing C-W2 except through the IPC;
-  - `WslHost` deciding policy.
+Edges (→ means "imports or calls"):
+- `electronApplication` (the composition) → `windows/windowsSetup`, `windows/windowsSharedFolders`, `windows/windowsIpc`, `server/serverManagerFactory`, `browser/browser-runtime`.
+- `server/serverManagerFactory` → `server/windowsServerManager`, `server/macOSServerManager`, `server/linuxServerManager`.
+- `server/windowsServerManager` → `server/baseServerManager`, `windows/wslHost`, `windows/wslBridgeRelay`, `nodeAutoUpdate/nodeUpdateClient`.
+- `server/macOSServerManager`, `server/linuxServerManager` → `server/nativeServerManager` → `server/baseServerManager`.
+- `windows/windowsSetup` → `windows/wslHost`, `windows/wslArchive`.
+- `windows/windowsSharedFolders` → `windows/wslHost`, `windows/windowsPaths`.
+- `windows/wslBridgeRelay` → `windows/wslHost`.
+- `windows/windowsIpc` → `windows/windowsSetup`, `windows/windowsSharedFolders`, `windows/windowsPaths`.
+- `preload.ts` → `ipcRenderer` only (the channels of C-W5).
+- Renderer stores and components → `window.electronAPI` (the preload) and the node's API.
 
-## B.11 Removal Plan
+Forbidden:
+- `electron/windows/*` importing `electron/server/*` (the `server → windows` direction alone);
+- `WindowsSetup` starting or stopping the node;
+- anything in the Linux (the node, the engine) reaching `WindowsSharedFolders` or C-W2;
+- the renderer writing C-W2 except through C-W5;
+- `WslHost` deciding policy;
+- a consumer reading `process.platform` or the OS instead of `sharesThisComputersFiles`.
 
-- On Windows, the native start path of `WindowsServerManager` (the spawn of `dist/app.js` with `ELECTRON_RUN_AS_NODE`) is replaced by the held `wsl.exe` process. The Windows-only code that served it is removed: `forceStop`'s `taskkill` of the native tree becomes the end of the held process.
-- **The Windows app's server bundle (DEC-015, SR-010).** The Windows build stops preparing and bundling it:
-  - `package.json` `build:electron:windows` drops `pnpm prepare-server`;
-  - `prepare-server:windows` and `scripts/prepare-server.mjs` are removed when nothing else uses them;
-  - `build/scripts/build.ts` `extraResources` `resources/server` (l. 247-249, 456) apply to mac and linux only;
-  - `.github/workflows/release-desktop.yml`'s Windows job drops its Prisma engine and server-root checks (l. 579-600);
-  - `WindowsServerManager.getServerRoot` goes.
+The repository's `pnpm check:module-cycles` stays at zero.
 
-  The implementation lists every reader of `resources/server` or `getServerRoot` on Windows with its disposition before removing, and the reviewer checks that list.
-- **The devkit (`autobyteus-application-devkit`).** `standardAutoByteusInstallLocations` returns none for `win32` (`autobyteus-installation.ts` l. 160-163). An installation without `resources/server` refuses: "This AutoByteus has no engine for the devkit: on Windows, AutoByteus runs in its own Linux. Use an AutoByteus on macOS or Linux (`--autobyteus <path>`)." It ships as the devkit's next breaking version; npm publication is a separate release decision.
-- **DESIGN.md rule 9, third exception:** one sentence added, that the Windows app carries no engine since autobyteus-792 (DEC-015), on the founder's word.
-- Nothing else becomes dead. Mac and Linux managers are unchanged.
+## B.11 Removal Plan (AR-011, AR-012)
 
-## B.12 UI (integrated design, two corrections under DEC-009's delegation)
+**On Windows, the native start path is removed:**
+- `WindowsServerManager.launchServerProcess`'s spawn of `dist/app.js` with `ELECTRON_RUN_AS_NODE`;
+- `getServerRoot`;
+- `requestGracefulStop` over IPC;
+- `forceStop`'s `taskkill`.
 
-1. **The first-start steps.** In shape B, the Linux and AutoByteus are one download (C-W1, about 2.3 GB, measured at the first release build). The four steps become:
-   1. Turn on WSL (unchanged);
-   2. Download AutoByteus · "{done} of 2.3 GB";
-   3. Set up on {drive}: · "about 30 seconds";
-   4. Start.
+All are replaced by DS-B2 and DS-B5.
 
-   Every other screen stays.
-2. **The Your AutoByteus row.** Its menu loses "Edit folders": AutoByteus sees the whole Shared folders list, and its note says so. It keeps Restart and the remove footnote.
+**The bundle's readers (inventory, DEC-015):**
 
-These go to the Product UI/UX Designer as a result correction. They are copy and one menu item, so implementation follows the corrected spec.
+| Reader | Today | After |
+| --- | --- | --- |
+| `BaseServerManager.startAttempt` l.135-155: `getServerRoot`, `AppDataService.isFirstRun/initializeFirstRun(serverDir)`, `validateServerEnvironment(serverDir)` | every platform | moved into `NativeServerManager.prepareStart()` (Mac, Linux). `WindowsServerManager.prepareStart()` does nothing (DS-B2 has prepared the Linux). The Windows app therefore creates no `~/.autobyteus/server-data` |
+| `WindowsServerManager.getServerRoot` | `resources/server` | removed |
+| `build/scripts/build.ts` `extraResources` `resources/server` (l.247-249, 456) | all platforms | mac and linux only |
+| `package.json` `build:electron:windows` → `pnpm prepare-server` | Windows build | dropped |
+| `package.json` `prepare-server:windows` | Windows build host | removed |
+| `scripts/prepare-server-dispatch.mjs` win32 branch (l.27-31) | runs `prepare-server.mjs` | prints "The Windows app carries no AutoByteus server (autobyteus-792); nothing to prepare." and exits 0 |
+| `scripts/prepare-server.mjs`, `scripts/lib/npm-before.mjs`, `scripts/__tests__/npm-before.spec.ts` | Windows build only | removed |
+| `.github/workflows/release-desktop.yml` Windows job (l.611-648) | builds with `build:electron:windows` | unchanged; it carries no server checks (round-1's citation of l.579-600 was the Linux ARM64 job, which keeps its checks) |
+| `reset-server-data` → `resetAppDataDir` | deletes the native data folder | refuses on Windows (`NOT_ON_WINDOWS`) |
+| the devkit's installed-app lookup | uses `resources/server` | below |
 
-## B.13 Verification Plan (maps to AC-B1…AC-B11)
+**The devkit (one rule, owner `autobyteus-installation.ts`):**
+- On `win32`, an installed Windows app (the standard location `%LOCALAPPDATA%\Programs\AutoByteus`, or one named by `--autobyteus` or `AUTOBYTEUS_INSTALLATION`) refuses with the REQ-B11 text. The default lookup that finds nothing on `win32` gives the same text. The text: "AutoByteus for Windows has no engine for the devkit: on Windows, AutoByteus runs in its own Linux. Use an AutoByteus on macOS or Linux, or `--autobyteus <a built autobyteus-server-ts folder>`."
+- On `win32`, `--autobyteus <a built autobyteus-server-ts folder>` works as today (`serverFolder`). A developer's own build is not the installed app that REQ-B11 refuses.
+- On other platforms, today's messages are unchanged (l.69-73 "has no engine", l.205 "No AutoByteus installation found").
+- It ships as the devkit's next breaking version. Its npm publication is a separate decision.
 
-- **Unit and component tests with scripted `wsl.exe`:** the drive rule, the Windows refusals, C-W3, the setup's step machine (resume after restart), C-W2 reads (missing or unreadable), the UC-B8 screens, the IPC order and rollback of DS-B3.
+**DESIGN.md rule 9, third exception:** one sentence, that the Windows app carries no engine since autobyteus-792 (DEC-015), on the founder's word.
+
+Nothing else becomes dead.
+
+## B.12 UI (integrated design, with corrections under DEC-009's delegation)
+
+1. **The first-start steps** (accepted at `fe1f899f`): Turn on WSL; "Download your AutoByteus" · "{done} of {total} GB"; "Set up on {drive}:" · "about 30 seconds"; "Start your AutoByteus".
+2. **The Your AutoByteus row:** no "Edit folders" (accepted at `fe1f899f`). Its version, drive and disk used come from `your-autobyteus:get-info`.
+3. **The engine card on Windows** ("How it works", "What it brought") describes the Linux engine inside Your AutoByteus (requested from Product 2026-12-13).
+4. **New in SR-011 (DEC-017), sent to Product as a result correction:**
+   - The folder picker's refusal on Windows (UC-B10): "AutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders." with a link to that list.
+   - The update state: "Updating AutoByteus to {v}…" on the later-opening screen.
+   - Remove when the unmount fails: "Removed. AutoByteus can still see this folder until it restarts."
+   - No Reset server data on Windows.
+
+Implementation follows the corrected spec.
+
+## B.13 Verification Plan (maps to AC-B1…AC-B13)
+
+- **Unit and component tests, with a scripted `wsl.exe`:**
+  - the drive rule and the Windows refusals;
+  - C-W3, including `linuxPathFor`;
+  - C-W1 parsing (parts, the version, a wrong SHA-256, resume);
+  - the setup's step machine (resume after a restart) and C-W2 reads (missing or unreadable);
+  - the UC-B8 outcomes;
+  - DS-B3's order and every failure outcome, including a busy unmount;
+  - DS-B5 (a clean exit, a timeout then terminate, the start rule);
+  - DS-B10 (available, not available, failure);
+  - the relay (round trip, token passed, relay exit);
+  - each consumer of `sharesThisComputersFiles` on both values;
+  - the devkit rule on `win32` and `darwin`.
+- **The archive check** (`check-archive.sh`) in the `build_only` release run: the parts' sizes recorded; `/.dockerenv` absent; `runsInContainer()` false; the engine offered for `linux-x64`.
 - **The real PC** (the founder's, DEC-003 rules; a test-owned install of a build of this branch):
-  - AC-B1: unelevated first start on D:, times and sizes;
-  - AC-B3: isolation as P-22, and a shared folder seen read-only and read, write by the user;
-  - AC-B5: later opening, an update, Restart;
-  - AC-B6: held 10 min idle;
+  - AC-B1: unelevated first start on D:, with times and sizes;
+  - AC-B3: isolation as P-22, and a shared folder seen read-only and read, write;
+  - AC-B5: later opening and Restart. A real update: from the archive of this branch's `build_only` run to the next published server package when one exists. Otherwise, at the latest, the delivery engineer runs it with this ticket's beta (DEC-016);
+  - AC-B6: held 10 min idle, then a quit with a clean stop (exit 0);
   - AC-B7: his distributions untouched;
   - AC-B8: Shared folders;
-  - AC-B10: uninstall.
-- **AC-B2 (WSL off):** not possible on his PC. An evidence decision at that point (a clean Windows 11 cloud VM with nested virtualization, or the accepted risk with Microsoft's documented flow).
+  - AC-B10: uninstall;
+  - AC-B13: a file opened from the Files panel, a dropped file, a workspace folder picked from a shared folder, and one browser tool call.
+- **AC-B2 (WSL off):** not possible on his PC. An evidence decision is taken at that point.
 - **Computers (UC-B6):** when 800's `linux-x64` build is delivered, one computer in a VM inside AutoByteus's Linux, with a shared folder.
-- **Release:** the archive build in a `build_only` release run (rule 12).
+- **Release:** a `build_only` run, then the beta release (DEC-016) under `RELEASE.md`.
 
 ## B.14 Design Walk (Principle 19)
 
-- **UC-B1:** DS-B1 → DS-B8 → DS-B2. Every step has its owner (B.9); a failed download or import leaves no distribution and shows Try again; WSL off → prompt and restart → `RunOnce` → resume at download.
-- **UC-B2:** the drive rule in `WindowsSetup`; C: never below 5 GB free (checked again before import).
-- **UC-B3:** DS-B2. App updated → DS-B4. Today "Update automatically" is never set on the embedded entry (`types/node.ts`, `NodeEntry.autoUpdate`), so it is not reused as a setting. On Windows, `WindowsServerManager`, after the node answers health, compares the node's version (`/rest/node-update` status, C1) with the app's. On a difference, it requests the update to the app's version through the same `nodeUpdateClient` and shows "Updating AutoByteus to {v}…" until the node answers with the new version. The starter keeps the data (C2–C4).
-- **UC-B4:** the node as the ordinary user; mounts only from C-W2 (DS-B3); P-22.
-- **UC-B5:** the 808 card on a Linux node; the row and Restart (DS-B5).
-- **UC-B6:** unchanged core path; the Linux engine (800) in the node; KVM in WSL (P-16); `kvm` group (C-W1).
+- **UC-B1:** DS-B1 (DS-B8) → DS-B2 → DS-B10. Every step has its owner (B.9).
+  - A failed download or import leaves no distribution and shows Try again.
+  - WSL off → the prompt and a restart → `RunOnce` → resume at download.
+  - The window opens at the Computer Engine card, which installs the engine, or shows "not available" until 800 publishes.
+- **UC-B2:** the drive rule in `WindowsSetup`. C: is never left below 5 GB free (checked again before the import).
+- **UC-B3:**
+  - DS-B2. An old node still running → DS-B5 first.
+  - App updated → DS-B4. "Update automatically" is never set on the embedded entry (`types/node.ts`), so it is not reused.
+  - The node not answering → "AutoByteus isn't responding" → Restart (DS-B5).
+- **UC-B4:** the node runs as the ordinary user, and mounts come only from C-W2 (DS-B2, DS-B3); P-22.
+- **UC-B5:** the 808 card on a Linux node, the row, Restart (DS-B5) and Shared folders (DS-B3).
+- **UC-B6:** core's path is unchanged; the Linux engine (800) runs in the node; KVM works in WSL (P-16); the `kvm` group comes from C-W1; no `/.dockerenv` (P-25, the check).
 - **UC-B7:** DS-B7.
-- **UC-B8:** the checks in DS-B8 (Windows 10 → "needs Windows 11"; ARM → not supported yet; virtualization off; managed PC: the prompt refused → Try again with the reason).
-- **UC-B9:** Mac and Linux files untouched (B.5); their server bundle and the devkit's Mac/Linux entry unchanged.
-- **REQ-B11 (DEC-015):** the Windows build without the server; the devkit's Windows refusal (B.11).
+- **UC-B8:** the check step of DS-B8 and C-W5 failure codes:
+  - Windows 10 → "needs Windows 11";
+  - ARM → not supported yet;
+  - virtualization off;
+  - a managed PC: the prompt refused → Try again with the reason.
+- **UC-B9:** the Mac and Linux files are only moved into `NativeServerManager`; their bundle and the devkit's Mac/Linux messages are unchanged.
+- **UC-B10:** B.9's consumer table; DS-B11 for browser tools.
+- **REQ-B6:** DS-B5 on quit; the Linux stops 15 s after; kept computers come back stopped.
+- **REQ-B11:** B.11's reader inventory and the devkit rule.
 - **Open:**
-  - the mount namespace for root's drvfs mounts without systemd (W-07 was with systemd; the implementation checks that a mount made by `wsl -u root` is visible to the held node process, else it uses `nsenter -t 1 -m`);
-  - the archive's measured size.
+  - the archive's measured parts and unpacked size (the `build_only` run);
+  - the real update (AC-B5).
+
+## B.15 ARCH-REV-001 Resolution
+
+| Finding | Resolution |
+| --- | --- |
+| AR-001 | UC-B10 and REQ-B12 added. The new fact `sharesThisComputersFiles` has one owner (B.9), and each consumer is decided (B.9 table, DEC-017). Browser tools work through DS-B11. Reset is not offered on Windows. The decisions keep Mac-level behavior or use the existing behavior of other windows. Visible texts go to Product (B.12). The founder is informed (DEC-009 delegation) |
+| AR-002 | DS-B10: owner, call, place (the card at first load) and outcomes. REQ-B1 unchanged |
+| AR-003 | DS-B5: signal by PID file through `wsl.exe` (P-27), exit 0 within 130 s, then `wsl --terminate`; the start rule; Restart = stop + DS-B2; the IPC stop removed |
+| AR-004 | `autobyteus-wsl-prepare` at each start (DS-B2), shown by P-26; a real update in AC-B5 |
+| AR-005 | C-W5 with fields, writers, readers and examples; preload, `electronApplication` and the components in B.5 |
+| AR-006 | C-W1 in parts ≤ 1.9 GB; the description's asset name and URL |
+| AR-007 | C-W1: `.dockerenv` removed at export (P-25), the environment set or deliberately dropped, `check-archive.sh` |
+| AR-008 | `electron/windows/` imports nothing from `electron/server/`; the composition drives setup → prepare → start; all edges in B.10 |
+| AR-009 | DS-B3: one owner (`windowsSharedFoldersStore`), orders that narrow the wall first, each failure's outcome, a lazy unmount, argument arrays |
+| AR-010 | the stale texts fixed (requirements meta, REQ-B2, UC-B5, UC-B8, Recommendation, DEC-011, the DEC-015 row; the notes' design consequences; this head; B.5) |
+| AR-011 | `NativeServerManager.prepareStart()`; no native data on Windows; the dispatch's win32 branch; `npm-before` removed; the workflow citation corrected; the inventory in B.11 |
+| AR-012 | one devkit rule (B.11) |
