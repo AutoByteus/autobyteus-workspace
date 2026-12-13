@@ -1,3 +1,4 @@
+import { OPERATION_BOUNDARY_TRACE_TYPE } from "autobyteus-ts/memory/operation-boundary-trace.js";
 import type { MemoryTraceEvent } from "../../agent-memory/domain/models.js";
 import type { RuntimeTranslation } from "./runtimes/runtime-translation.js";
 import { parseTeammateMessage } from "../../agent-collaboration/execution/communication/received-message-envelope.js";
@@ -64,7 +65,7 @@ export const nonToolRecordLine = (record: MemoryTraceEvent, translation: Runtime
       return record.senderId === TASK_DELEGATION_NOTICE_SENDER_ID
         ? { kind: "message", label: "New task", text: record.content ?? "", extraLines: [] }
         : { kind: "message", label: "Notice", text: record.content ?? "", extraLines: [] };
-    case "operation_boundary":
+    case OPERATION_BOUNDARY_TRACE_TYPE:
       return interruptionLine(record);
     case "system_instruction":
     case "provider_compaction_boundary":

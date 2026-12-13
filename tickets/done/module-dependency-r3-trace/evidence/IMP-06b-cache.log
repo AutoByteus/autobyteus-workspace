@@ -1,0 +1,20 @@
+# IMP-06b-cache | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:54:07Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r3-imp-RLnkvrOw/cache /tmp/98r3-imp-RLnkvrOw/home
+darwin-arm64/libquery-engine: OK
+darwin/libquery-engine: OK
+debian-openssl-1.1.x/libquery-engine: OK
+debian-openssl-3.0.x/libquery-engine: OK
+linux-arm64-openssl-3.0.x/libquery-engine: OK
+debian-openssl-1.1.x/schema-engine: OK
+debian-openssl-3.0.x/schema-engine: OK
+linux-arm64-openssl-3.0.x/schema-engine: OK
+# exit 0
+
+# Cache setup in scratch, no project edits
+set -eu
+rev=605197351a3c8bdd595af2d2a9bc3025bca48ea2
+to="$1/.cache/prisma/master"
+mkdir -p "$to"
+cp -R "/root/.cache/prisma/master/$rev" "$to/"
+cd "$to/$rev"
+for f in */libquery-engine */schema-engine; do echo "$(cat "$f.sha256")  $f" | sha256sum -c -; done

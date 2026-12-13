@@ -17,6 +17,7 @@ import { ToolResultPipeline } from '../pipelines/tool-result-pipeline.js';
 import { ToolContinuationInputBuilder } from './tool-continuation-input-builder.js';
 import { LlmPhase, type LlmPhaseOutcome } from './llm-phase.js';
 import { CompleteResponse } from '../../llm/utils/response-types.js';
+import { OPERATION_BOUNDARY_TRACE_TYPE } from '../../memory/operation-boundary-trace.js';
 import {
   MAX_OUTPUT_LIMIT_RECOVERIES,
   buildOutputLimitExhaustedMessage,
@@ -122,7 +123,7 @@ export class AgentTurnRunner {
           });
           memoryManager.appendRawTrace({
             turnId,
-            traceType: 'operation_boundary',
+            traceType: OPERATION_BOUNDARY_TRACE_TYPE,
             content: memoryManager.buildOperationBoundaryNote({ scope: interruptionScope, reason }),
             sourceEvent: 'AgentTurnInterruptedEvent'
           });

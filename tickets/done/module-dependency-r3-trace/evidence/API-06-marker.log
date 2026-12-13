@@ -1,0 +1,45 @@
+# API-06 · Packaged import probe · 219568725d · 2026-12-13 UTC · Linux ARM64 / Node 22.23.5 · F
+set -eu
+cd autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+pwd -P
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import {fileURLToPath} from 'node:url'
+const owner='autobyteus-ts/memory/operation-boundary-trace.js'
+const writer='autobyteus-ts/agent/loop/agent-turn-runner.js'
+const reader='./dist/agent-work-journal/rendering/non-tool-record-lines.js'
+for(const spec of [owner,writer,reader]){
+  const resolved=fs.realpathSync(fileURLToPath(import.meta.resolve(spec)))
+  assert.ok(resolved.startsWith(fs.realpathSync('.')+'/'))
+  const js=fs.readFileSync(resolved,'utf8')
+  if(spec===owner) assert.doesNotMatch(js,/^import /m)
+  else {
+    assert.match(js,/import \{ OPERATION_BOUNDARY_TRACE_TYPE \} from .*memory\/operation-boundary-trace\.js/)
+    assert.doesNotMatch(js,/operation_boundary/)
+  }
+  console.log('verified package-local',resolved)
+}
+const {OPERATION_BOUNDARY_TRACE_TYPE:type}=await import(owner)
+assert.equal(type,'operation_boundary')
+assert.equal(typeof (await import(writer)).AgentTurnRunner,'function')
+const {nonToolRecordLine}=await import(reader)
+for(const [content,text] of [['Reason: user_interrupt. PRIVATE','Turn interrupted by the user.'],['Reason: runtime_stop. PRIVATE','Turn interrupted (runtime_stop).'],['PRIVATE','Turn interrupted.']]){
+  assert.deepEqual(nonToolRecordLine({traceType:'operation_boundary',turnId:'other',sourceEvent:'other',content},{}),{kind:'line',text})
+  console.log('PASS',text)
+}
+console.log('PASS actual packaged exports: runner, memory and journal',type)
+JS
+# Output
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+219568725d44180104249be4733fa3086f2a5a38
+Sun Dec 13 13:50:27 UTC 2026
+/tmp/api98r3/desktop/clone/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+verified package-local /tmp/api98r3/desktop/clone/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/memory/operation-boundary-trace.js
+verified package-local /tmp/api98r3/desktop/clone/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/agent/loop/agent-turn-runner.js
+verified package-local /tmp/api98r3/desktop/clone/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server/dist/agent-work-journal/rendering/non-tool-record-lines.js
+PASS Turn interrupted by the user.
+PASS Turn interrupted (runtime_stop).
+PASS Turn interrupted.
+PASS actual packaged exports: runner, memory and journal operation_boundary

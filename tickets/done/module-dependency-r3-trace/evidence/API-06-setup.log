@@ -1,0 +1,156 @@
+# API-06 · Initial setup / clean 219568725d · 2026-12-13 UTC · F Linux ARM64 · build-only job
+Sun Dec 13 13:13:42 UTC 2026
+git -c pack.threads=1 clone -q --no-local --single-branch /tmp/api98r3/gate/clone /tmp/api98r3/desktop/clone
+219568725d44180104249be4733fa3086f2a5a38
+## HEAD (no branch)
+no node_modules
+pnpm install --frozen-lockfile
+install exit 0
+after install: no autobyteus-ts/dist
+after install: no autobyteus-server-ts/dist
+after install: no autobyteus-application-frontend-sdk/dist
+=== Prepare desktop public trust or disposable build-only identity cwd .
+=== Prepare desktop public trust or disposable build-only identity exit 0 2026-12-13 13:16:07.213828+00:00
+=== Check native and signed-record units cwd .
+=== Check native and signed-record units exit 0 2026-12-13 13:16:14.817935+00:00
+=== Build Electron Linux ARM64 cwd autobyteus-web
+[typecheck] PASS
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+Mobile web assets written to /tmp/api98r3/desktop/clone/autobyteus-web/dist-mobile/public
+During pnpm --filter autobyteus-server-ts deploy <resources/server> --legacy --prod:
+ WARN  GET https://registry.npmjs.org/node-pty error (EAI_AGAIN). Will retry in 10 seconds. 2 retries left.
+ WARN  GET https://registry.npmjs.org/node-pty error (EAI_AGAIN). Will retry in 1 minute. 1 retries left.
+ WARN  GET https://registry.npmjs.org/zod error (EAI_AGAIN). Will retry in 10 seconds. 2 retries left.
+Stopped owned pnpm deploy during offline retries:
+Terminated
+Command failed (143): bash /tmp/api98r3/desktop/clone/autobyteus-web/scripts/prepare-server.sh
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+=== Build Electron Linux ARM64 exit 1 2026-12-13 13:22:23.993669+00:00
+Copied public registry.npmjs.org metadata-v1.3 cache; isolated preflight only: npm_config_offline=true pnpm --filter autobyteus-server-ts deploy <temp>/probe --legacy --prod
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+219568725d44180104249be4733fa3086f2a5a38
+Sun Dec 13 13:22:27 UTC 2026
+ WARN  Shared workspace lockfile detected but configuration forces legacy deploy implementation.
+Packages are copied from the content-addressable store to the virtual store.
+  Content-addressable store is at: /tmp/api98r3/desktop/home/.local/share/pnpm/store/v10
+  Virtual store is at:             ../tmp/probe/node_modules/.pnpm
+Progress: resolved 1648, reused 0, downloaded 0, added 0, done
+.                                        | +346 ++++++++++++++++++++++++++++++++
+exit 0; not clean evidence. Repeat entire job in a new clone with fresh HOME and offline public metadata cache.
+
+# API-06 · second fresh clone with npm_config_offline=true and metadata · same SHA and isolation
+Sun Dec 13 13:22:46 UTC 2026
+git -c pack.threads=1 clone -q --no-local --single-branch /tmp/api98r3/gate/clone /tmp/api98r3/desktop/clone
+219568725d44180104249be4733fa3086f2a5a38
+## HEAD (no branch)
+no node_modules
+pnpm install --frozen-lockfile
+install exit 0
+after install: no autobyteus-ts/dist
+after install: no autobyteus-server-ts/dist
+after install: no autobyteus-application-frontend-sdk/dist
+=== Prepare desktop public trust or disposable build-only identity cwd .
+=== Prepare desktop public trust or disposable build-only identity exit 0 2026-12-13 13:24:58.578966+00:00
+=== Check native and signed-record units cwd .
+=== Check native and signed-record units exit 0 2026-12-13 13:25:06.531952+00:00
+=== Build Electron Linux ARM64 cwd autobyteus-web
+[typecheck] PASS
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+Mobile web assets written to /tmp/api98r3/desktop/clone/autobyteus-web/dist-mobile/public
+Progress: resolved 1852, reused 0, downloaded 0, added 0, done
+Embedding runtime validation passed
+Error: getaddrinfo EAI_AGAIN www.electronjs.org
+✖ Rebuild Failed
+node-gyp failed to rebuild '/tmp/api98r3/desktop/clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty'
+=== Build Electron Linux ARM64 exit 1 2026-12-13 13:28:55.946072+00:00
+# Restore cached 42.11.16 headers in disposable HOME/.electron-gyp. Diagnostic only: pnpm -C autobyteus-web exec electron-rebuild -v 42.11.16 -m <resources/server> -w node-pty
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+219568725d44180104249be4733fa3086f2a5a38
+Sun Dec 13 13:29:19 UTC 2026
+Searching dependency tree
+Building modules: node-pty, node-pty
+✔ Rebuild Complete
+exit 0; not clean evidence. Repeat in new clone and fresh HOME.
+
+# API-06 · third fresh clone with offline npm metadata and Electron headers · same SHA and isolation
+Sun Dec 13 13:29:32 UTC 2026
+git -c pack.threads=1 clone -q --no-local --single-branch /tmp/api98r3/spent/clone /tmp/api98r3/desktop/clone
+219568725d44180104249be4733fa3086f2a5a38
+## HEAD (no branch)
+no node_modules
+pnpm install --frozen-lockfile
+install exit 0
+after install: no autobyteus-ts/dist
+after install: no autobyteus-server-ts/dist
+after install: no autobyteus-application-frontend-sdk/dist
+=== Prepare desktop public trust or disposable build-only identity cwd .
+=== Prepare desktop public trust or disposable build-only identity exit 0 2026-12-13 13:31:47.789422+00:00
+=== Check native and signed-record units cwd .
+=== Check native and signed-record units exit 0 2026-12-13 13:31:54.057777+00:00
+=== Build Electron Linux ARM64 cwd autobyteus-web
+[typecheck] PASS
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+Mobile web assets written to /tmp/api98r3/desktop/clone/autobyteus-web/dist-mobile/public
+Progress: resolved 1852, reused 0, downloaded 0, added 0, done
+Embedding runtime validation passed
+✔ Rebuild Complete
+Starting electron-builder...
+Build process failed: TypeError: fetch failed
+    at downloadVerified (/tmp/api98r3/desktop/clone/autobyteus-web/build/dist/arm64AppImageRuntime.js:70:22)
+  [cause]: Error: getaddrinfo EAI_AGAIN github.com
+=== Build Electron Linux ARM64 exit 1 2026-12-13 13:36:47.990957+00:00
+# Pinned AppImage binaries: autobyteus-web/build/scripts/arm64AppImageRuntime.ts
+
+const LEGACY_TOOLSET = {
+  url: 'https://github.com/electron-userland/electron-builder-binaries/releases/download/appimage-12.0.1/appimage-12.0.1.7z',
+  sha256: 'd12ff7eb8f1d1ec4652ca5237a7fbdca33acc0c758045636feca62dc6ecb8ec4',
+}
+const STATIC_TOOLSET = {
+  url: 'https://github.com/electron-userland/electron-builder-binaries/releases/download/appimage%401.0.3/appimage-tools-runtime-20251108.tar.gz',
+  sha256: '84021a78ee214ae6fd33a2d62a92ba25542dd10bc86bf117a9b2d0bba44e7665',
+}
+const STATIC_RUNTIME_ARM64 = {
+  member: 'runtimes/runtime-arm64',
+  size: 936456,
+  sha256: '00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444',
+}
+
+// The value for ELECTRON_BUILDER_CACHE: reused across local builds, fresh on a release runner.
+const CACHE_ROOT = path.resolve(__dirname, '../../node_modules/.cache/autobyteus-arm64-appimage-toolset')
+const TOOLSET_DIR = path.join(CACHE_ROOT, 'appimage', 'appimage-12.0.1')
+Legacy archive from local Electron tool cache, static archive separately downloaded over HTTPS from pinned URL; archive and member verification:
+appimage-12.0.1.7z: OK
+appimage-tools-runtime.tar.gz: OK
+00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444  appimage/appimage-12.0.1/runtime-arm64
+Extract legacy using bsdtar and replace only runtime-arm64 with verified static member (mode 755). Copy this binary toolset to the cache above alongside Go setup, not project outputs.
+# Diagnostic only: cd autobyteus-web; node build/dist/build.js --linux --arm64 (same trust and flavor)
+  • application Linux category is set to default "Utility"  reason=linux.category is not set and cannot map from macOS docs=https://www.electron.build/linux
+Build completed: [
+  '/tmp/api98r3/desktop/clone/autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.16-beta.11.AppImage'
+]
+exit 0; not clean evidence. Repeat in new clone and fresh HOME.
+
+# API-06 · fourth fresh clone · cache setup problem; reject and repeat clean
+Sun Dec 13 13:38:18 UTC 2026
+git -c pack.threads=1 clone -q --no-local --single-branch /tmp/api98r3/spent/clone /tmp/api98r3/desktop/clone
+219568725d44180104249be4733fa3086f2a5a38
+## HEAD (no branch)
+no node_modules
+pnpm install --frozen-lockfile
+install exit 0
+after install: no autobyteus-ts/dist
+after install: no autobyteus-server-ts/dist
+after install: no autobyteus-application-frontend-sdk/dist
+=== Prepare desktop public trust or disposable build-only identity cwd .
+=== Prepare desktop public trust or disposable build-only identity exit 0 2026-12-13 13:41:44.159916+00:00
+=== Check native and signed-record units cwd .
+=== Check native and signed-record units exit 0 2026-12-13 13:41:51.888499+00:00
+=== Build Electron Linux ARM64 cwd autobyteus-web
+[error] EACCES: permission denied, mkdir '/tmp/api98r3/desktop/clone/autobyteus-web/node_modules/.cache/nuxt'
+=== Build Electron Linux ARM64 exit 1 2026-12-13 13:42:04.304654+00:00
+drwxr-xr-x 3 root   root    4096 Dec 13 13:41 /tmp/api98r3/desktop/clone/autobyteus-web/node_modules/.cache
+drwxr-xr-x 3 nobody nogroup 4096 Dec 13 13:41 /tmp/api98r3/desktop/clone/autobyteus-web/node_modules/.cache/autobyteus-arm64-appimage-toolset
+Toolset itself had correct owner but its new parent did not. Stage cache parent as uid 65534 in next new clone; no developer preparation.

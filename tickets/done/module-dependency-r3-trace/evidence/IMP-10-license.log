@@ -1,0 +1,6 @@
+# IMP-10-license | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:55:32Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso python3 scripts/check_licensing.py
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Licensing is consistent.
+Tracked files scanned: 9816
+# exit 0

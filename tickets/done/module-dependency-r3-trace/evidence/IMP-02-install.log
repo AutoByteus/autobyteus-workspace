@@ -1,0 +1,11 @@
+# IMP-02-install | 102b81f6625ef392f9711499a3fe846c23a068da | 2026-12-13T12:51:02Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm install --offline --frozen-lockfile
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1664, reused 1660, downloaded 0, added 1664, done
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+Done in 1m 51.1s using pnpm v10.28.2
+# exit 0
