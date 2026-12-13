@@ -1,0 +1,470 @@
+API-14p (first attempt) STOP · 2026-12-13 22:47 UTC · W dfb928e6ba; E d633531330. Harness-only fault; no product finding.
+Cause 1 (the stop): my scratch test hashed the 2,313,271,296 B image archive with one whole-file read; Node refuses above 2 GiB (RangeError). Reproduced without the product (below).
+Cause 2 (found by checking the archive): the same script copied two workspace builds again through pnpm's sibling links, nesting dist/dist inside them (82 entries), so the archive is not a clean overlay and is deleted.
+Fixes: the archive is hashed as a stream; each real package folder is taken once (readlink -f, unique). Both proven inertly (below). One rerun.
+== failed assertion
+     × PREP-images: overlays this build on the pinned base, names two releases and saves them 933983ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/computers/zz-prep-node-images.e2e.test.ts > API-14p: node test images in the engine's own virtual machine > PREP-images: overlays this build on the pinned base, names two releases and saves them
+RangeError: File size (2313271296) is greater than 2 GiB
+ ❯ sha tests/e2e/computers/zz-prep-node-images.e2e.test.ts:25:62
+     23| const TAGS = [1, 2].map((n) => `ab27-local/autobyteus-server:1.5.16-sk…
+     24| const evidence = evidenceWriter(EVIDENCE);
+     25| const sha = (file: string) => createHash("sha256").update(fs.readFileS…
+       |                                                              ^
+     26|
+     27| /** Every regular file and link under a folder, as `relative path -> S…
+ ❯ tests/e2e/computers/zz-prep-node-images.e2e.test.ts:166:65
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  23:30:04
+   Duration  1074.23s (transform 229ms, setup 210ms, import 137ms, tests 1024.97s, environment 0ms)
+== inert reproduction and check, hash (logs-14p/repro-hash.mjs)
+whole read: RangeError File size (2313271296) is greater than 2 GiB
+streamed: e7ffb49146a7fdc204e13a06c5b49b4a14933e9291ff553cc55538e523314881
+sha256sum of the same zeros:
+e7ffb49146a7fdc204e13a06c5b49b4a14933e9291ff553cc55538e523314881  -
+== inert check, package listing (logs-14p/repro-links.sh)
+old listing:
+@autobyteus+a@file+x/node_modules/@autobyteus/a
+@autobyteus+b@file+x/node_modules/@autobyteus/a
+@autobyteus+b@file+x/node_modules/@autobyteus/b
+@autobyteus+c@file+x/node_modules/@autobyteus/a
+@autobyteus+c@file+x/node_modules/@autobyteus/c
+new listing (resolved, unique):
+@autobyteus+a@file+x/node_modules/@autobyteus/a
+@autobyteus+b@file+x/node_modules/@autobyteus/b
+@autobyteus+c@file+x/node_modules/@autobyteus/c
+== PREP-base.json (the pinned base, recorded before the fault)
+{"base": "autobyteus/autobyteus-server@sha256:93960e0a3ec668bcc327ba0b858a02d404ad15adf1e656135d26f00ad994e28e", "imageId": "sha256:93960e0a3ec668bcc327ba0b858a02d404ad15adf1e656135d26f00ad994e28e", "repoDigests": ["autobyteus/autobyteus-server@sha256:93960e0a3ec668bcc327ba0b858a02d404ad15adf1e656135d26f00ad994e28e"], "architecture": "amd64", "entrypoint": "[\"/usr/local/bin/entrypoint.sh\"]", "command": "[]", "layers": 40, "baseIdentity": {"version": "1.5.16-beta.9"}, "packages": [{"dir": "@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts", "name": "@autobyteus/agent-presentation-contracts", "source": "autobyteus-agent-presentation-contracts", "imageVersion": "0.1.0", "version": "0.1.0", "sameDependencyNames": true, "sameExports": true}, {"dir": "@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules/@autobyteus/application-sdk-contracts", "name": "@autobyteus/application-sdk-contracts", "source": "autobyteus-application-sdk-contracts", "imageVersion": "0.4.0", "version": "0.4.1", "sameDependencyNames": true, "sameExports": true}, {"dir": "@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts", "name": "@autobyteus/agent-presentation-contracts", "source": "autobyteus-agent-presentation-contracts", "imageVersion": "0.1.0", "version": "0.1.0", "sameDependencyNames": true, "sameExports": true}, {"dir": "@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts", "name": "@autobyteus/collaboration-stream-contracts", "source": "autobyteus-collaboration-stream-contracts", "imageVersion": "0.1.0", "version": "0.1.0", "sameDependencyNames": true, "sameExports": true}, {"dir": "@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts", "name": "@autobyteus/agent-presentation-contracts", "source": "autobyteus-agent-presentation-contracts", "imageVersion": "0.1.0", "version": "0.1.0", "sameDependencyNames": true, "sameExports": true}, {"dir": "@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts", "name": "@autobyteus/collaboration-stream-contracts", "source": "autobyteus-collaboration-stream-contracts", "imageVersion": "0.1.0", "version": "0.1.0", "sameDependencyNames": true, "sameExports": true}, {"dir": "@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/team-stream-contracts", "name": "@autobyteus/team-stream-contracts", "source": "autobyteus-team-stream-contracts", "imageVersion": "0.1.0", "version": "0.1.0", "sameDependencyNames": true, "sameExports": true}, {"dir": "autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts", "name": "autobyteus-ts", "source": "autobyteus-ts", "imageVersion": "1.0.0", "version": "1.0.0", "sameDependencyNames": true, "sameExports": true}], "serverVersion": {"image": "0.1.1", "own": "0.1.1"}, "serverDist": {"onlyInImage": [], "onlyInWorktree": []}}
+== the deleted archive, read from its layers (inspect-archive.py)
+members 51 images 2
+['ab27-local/autobyteus-server:1.5.16-skl1'] layers 42 base prefix equal True added ['fcb93c428f05', '4babb60bc87c']
+['ab27-local/autobyteus-server:1.5.16-skl2'] layers 42 base prefix equal True added ['fcb93c428f05', 'd5a398e32abd']
+== layer fcb93c428f05 used by 2 entries 9873 whiteouts 0 links 0 nested dist/dist 82 ['opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts/dist/dist', 'opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts/dist/dist/accepted-input-identity.d.ts', 'opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts/dist/dist/accepted-input-identity.d.ts.map']
+        1 opt [dir]
+        1 opt/autobyteus [dir]
+        1 opt/autobyteus/server-package [dir]
+     7627 opt/autobyteus/server-package/dist
+        1 opt/autobyteus/server-package/node_modules [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts [dir]
+       90 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts/dist
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules/@autobyteus [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules/@autobyteus/application-sdk-contracts [dir]
+       73 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules/@autobyteus/application-sdk-contracts/dist
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules/@autobyteus/application-sdk-contracts/package.json
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts [dir]
+       74 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts/dist
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/team-stream-contracts [dir]
+       41 opt/autobyteus/server-package/node_modules/.pnpm/@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/team-stream-contracts/dist
+        1 opt/autobyteus/server-package/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0 [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules [dir]
+        1 opt/autobyteus/server-package/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts [dir]
+     1943 opt/autobyteus/server-package/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist
+== layer 4babb60bc87c used by 1 entries 5 whiteouts 0 links 0 nested dist/dist 0 []
+        1 opt [dir]
+        1 opt/autobyteus [dir]
+        1 opt/autobyteus/server-package [dir]
+        2 opt/autobyteus/server-package/dist
+== layer d5a398e32abd used by 1 entries 5 whiteouts 0 links 0 nested dist/dist 0 []
+        1 opt [dir]
+        1 opt/autobyteus [dir]
+        1 opt/autobyteus/server-package [dir]
+        2 opt/autobyteus/server-package/dist
+== survivor check (verify_14.py)
+server ports recorded by the protectors: [37519]
+utc 2026-12-13T22:49:31+00:00
+recorded pids 137 present []
+processes with cwd/exe/argument under ab27: [(1212888, '/usr/bin/bash', '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace')]
+listening run ports: []
+bound unix sockets under ab27: []
+mounts under ab27: 0
+ab27 user units: none
+== monitor milestones
+2026-12-13T22:30:03.836+00:00 API-14p W/E test launch scratch_B 3274469376 MemAvailable_B 25528115200 swapUsed_B 1503080448 swapPolicy observe-only vm_B 16106127360 load 0.67822265625
+2026-12-13T22:30:23.853+00:00 sample (3277115392, 25377189888, 1503080448) peak 3277115392 elapsed_s 20
+2026-12-13T22:30:44.806+00:00 sample (3277139968, 25399259136, 1503080448) peak 3277139968 elapsed_s 40
+2026-12-13T22:30:53.707+00:00 event img-paths.json
+2026-12-13T22:31:03.862+00:00 sample (3278127104, 25105760256, 1503080448) peak 3278127104 elapsed_s 60
+2026-12-13T22:31:24.192+00:00 sample (3278213120, 25265639424, 1503080448) peak 3278213120 elapsed_s 80
+2026-12-13T22:31:44.524+00:00 sample (3278278656, 25200996352, 1503076352) peak 3278278656 elapsed_s 100
+2026-12-13T22:32:04.828+00:00 sample (3278471168, 25284894720, 1503076352) peak 3278471168 elapsed_s 120
+2026-12-13T22:32:20.051+00:00 extension 2026-12-13T22:32:19.993Z install: computer-engine 1.0.0
+2026-12-13T22:32:20.051+00:00 extension 2026-12-13T22:32:20.037Z install: downloading Lima 2.3.1
+2026-12-13T22:32:20.213+00:00 extension 2026-12-13T22:32:20.176Z install: downloading Ubuntu 26.04
+2026-12-13T22:32:22.474+00:00 extension 2026-12-13T22:32:22.455Z install: downloading Docker 29.10.2
+2026-12-13T22:32:23.847+00:00 extension 2026-12-13T22:32:23.782Z install: creating the virtual machine
+2026-12-13T22:32:24.010+00:00 sample (4330647552, 25001402368, 1503076352) peak 4330647552 elapsed_s 140
+2026-12-13T22:32:37.358+00:00 planned-configuration boot 1 install 0 folders; removed since the last boot []
+2026-12-13T22:32:43.929+00:00 sample (5233917952, 24148189184, 1503076352) peak 5233917952 elapsed_s 160
+2026-12-13T22:33:04.749+00:00 sample (5253488640, 23802744832, 1503076352) peak 5253488640 elapsed_s 180
+2026-12-13T22:33:24.104+00:00 sample (5264654336, 23696449536, 1503076352) peak 5264654336 elapsed_s 200
+2026-12-13T22:33:33.711+00:00 extension 2026-12-13T22:33:33.684Z install: installing Docker in the virtual machine
+2026-12-13T22:33:44.081+00:00 sample (5540978688, 23147024384, 1503076352) peak 5540978688 elapsed_s 220
+2026-12-13T22:33:47.089+00:00 extension 2026-12-13T22:33:47.028Z install: the virtual machine is set up and stopped
+2026-12-13T22:33:47.089+00:00 extension 2026-12-13T22:33:47.029Z install: computer-engine 1.0.0
+2026-12-13T22:33:47.912+00:00 planned-configuration boot 2 state 0 2 folders; removed since the last boot []
+2026-12-13T22:34:04.245+00:00 sample (5545287680, 23591936000, 1503064064) peak 5545287680 elapsed_s 240
+2026-12-13T22:34:24.024+00:00 sample (5553000448, 23587885056, 1503064064) peak 5553000448 elapsed_s 260
+2026-12-13T22:34:44.139+00:00 sample (5583998976, 23359021056, 1503064064) peak 5583998976 elapsed_s 280
+2026-12-13T22:35:04.426+00:00 sample (5766582272, 23275704320, 1503064064) peak 5766582272 elapsed_s 300
+2026-12-13T22:35:24.703+00:00 sample (5879500800, 22850777088, 1503064064) peak 5879500800 elapsed_s 320
+2026-12-13T22:35:44.672+00:00 sample (5947527168, 22770720768, 1503064064) peak 5947527168 elapsed_s 340
+2026-12-13T22:36:04.590+00:00 sample (6448570368, 22692450304, 1503064064) peak 6448570368 elapsed_s 360
+2026-12-13T22:36:24.505+00:00 sample (6450216960, 22608834560, 1503064064) peak 6450216960 elapsed_s 380
+2026-12-13T22:36:44.239+00:00 sample (6592954368, 22464532480, 1503064064) peak 6592954368 elapsed_s 400
+2026-12-13T22:37:04.423+00:00 sample (6755549184, 22359154688, 1503064064) peak 6755549184 elapsed_s 420
+2026-12-13T22:37:24.474+00:00 sample (6755549184, 22251610112, 1503064064) peak 6755549184 elapsed_s 440
+2026-12-13T22:37:44.666+00:00 sample (6918144000, 22124769280, 1503064064) peak 6918144000 elapsed_s 460
+2026-12-13T22:38:04.386+00:00 sample (7080673280, 22039072768, 1503064064) peak 7080673280 elapsed_s 480
+2026-12-13T22:38:24.452+00:00 sample (7531114496, 20044890112, 1504206848) peak 7531114496 elapsed_s 500
+2026-12-13T22:38:44.112+00:00 sample (8398626816, 19389751296, 1505431552) peak 8398626816 elapsed_s 520
+2026-12-13T22:39:03.897+00:00 sample (9072750592, 18865446912, 1507266560) peak 9072750592 elapsed_s 540
+2026-12-13T22:39:24.467+00:00 sample (10177572864, 18737885184, 1508507648) peak 10177572864 elapsed_s 560
+2026-12-13T22:39:44.163+00:00 sample (10333847552, 18038235136, 1508507648) peak 10333847552 elapsed_s 580
+2026-12-13T22:40:04.456+00:00 sample (10337517568, 17965129728, 1508507648) peak 10337517568 elapsed_s 600
+2026-12-13T22:40:24.712+00:00 sample (10514202624, 17874726912, 1508507648) peak 10514202624 elapsed_s 620
+2026-12-13T22:40:43.889+00:00 sample (10522722304, 17782956032, 1508507648) peak 10522722304 elapsed_s 640
+2026-12-13T22:41:04.135+00:00 sample (10672603136, 17637122048, 1508507648) peak 10672603136 elapsed_s 660
+2026-12-13T22:41:24.380+00:00 sample (10861412352, 17462046720, 1508507648) peak 10861412352 elapsed_s 680
+2026-12-13T22:41:44.647+00:00 sample (10904469504, 17323569152, 1508507648) peak 10904469504 elapsed_s 700
+2026-12-13T22:42:03.848+00:00 sample (11077746688, 17241354240, 1508474880) peak 11077746688 elapsed_s 720
+2026-12-13T22:42:24.086+00:00 sample (11242438656, 17166876672, 1508474880) peak 11242438656 elapsed_s 740
+2026-12-13T22:42:44.349+00:00 sample (11242438656, 17027469312, 1508474880) peak 11242438656 elapsed_s 760
+2026-12-13T22:43:04.638+00:00 sample (11406016512, 16916901888, 1508474880) peak 11406016512 elapsed_s 780
+2026-12-13T22:43:24.900+00:00 sample (11565400064, 16746786816, 1508474880) peak 11565400064 elapsed_s 801
+2026-12-13T22:43:44.008+00:00 sample (12183605248, 16043319296, 2511437824) peak 12183605248 elapsed_s 820
+2026-12-13T22:44:04.306+00:00 sample (12605861888, 15411646464, 2550366208) peak 12605861888 elapsed_s 840
+2026-12-13T22:44:24.088+00:00 sample (13888016384, 15449980928, 2618761216) peak 13888016384 elapsed_s 860
+2026-12-13T22:44:44.592+00:00 sample (13889142784, 15327703040, 2618437632) peak 13889142784 elapsed_s 880
+2026-12-13T22:45:04.004+00:00 sample (13889675264, 15351144448, 2616975360) peak 13889675264 elapsed_s 900
+2026-12-13T22:45:10.531+00:00 event PREP-base.json
+2026-12-13T22:45:24.786+00:00 sample (13932281856, 15305940992, 2616963072) peak 13932281856 elapsed_s 920
+2026-12-13T22:45:43.867+00:00 sample (13947363328, 14664622080, 2615209984) peak 13947363328 elapsed_s 940
+2026-12-13T22:46:04.620+00:00 sample (13980725248, 14674927616, 2615390208) peak 13980725248 elapsed_s 960
+2026-12-13T22:46:24.642+00:00 sample (13989175296, 14605991936, 2612613120) peak 13989175296 elapsed_s 980
+2026-12-13T22:46:44.723+00:00 sample (13989175296, 14605324288, 2612445184) peak 13989175296 elapsed_s 1000
+2026-12-13T22:47:03.992+00:00 sample (13989175296, 14725992448, 2741370880) peak 13989175296 elapsed_s 1020
+2026-12-13T22:47:24.334+00:00 sample (13989175296, 14764740608, 2791112704) peak 13989175296 elapsed_s 1040
+2026-12-13T22:47:44.367+00:00 sample (13989175296, 14763384832, 2817290240) peak 13989175296 elapsed_s 1060
+2026-12-13T22:47:57.771+00:00 designed-forced-stop 1 line(s)
+2026-12-13T22:47:57.772+00:00 designed-forced-stop 1 line(s)
+== reaper.txt
+2026-12-13T22:30:03.784+00:00 monitor 1212747 root 1212746
+2026-12-13T22:31:45.319+00:00 waitpid 1213224 0
+2026-12-13T22:33:33.501+00:00 waitpid 1213666 0
+2026-12-13T22:33:38.317+00:00 waitpid 1213667 255
+2026-12-13T22:33:46.591+00:00 waitpid 1213455 0
+2026-12-13T22:34:07.931+00:00 waitpid 1213951 0
+2026-12-13T22:47:54.758+00:00 waitpid 1213952 255
+2026-12-13T22:47:57.769+00:00 waitpid 1213833 -9
+2026-12-13T22:47:57.953+00:00 waitpid 1213859 -9
+2026-12-13T22:47:58.827+00:00 waitpid 1212773 0
+2026-12-13T22:47:58.980+00:00 waitpid 1212747 -15
+2026-12-13T22:47:58.983+00:00 reaped all 464964901803240 [(3, 464964898887125, 'observer or test monitor exit -15'), (4, 464964885083118, 'test exit 1')]
+== guard.txt, last 40 lines
+464869349840446 exit 1216766 46486930 docker
+464869355603314 track 1216779 46486934 1212993 1212748 1212748 docker (2065, 1082883)
+464869417007280 exit 1216779 46486934 docker
+464869418833025 track 1216792 46486940 1212993 1212748 1212748 docker (2065, 1082883)
+464869447959865 exit 1216792 46486940 docker
+464869482499495 track 1216806 46486945 1212993 1212748 1212748 docker (2065, 1082883)
+464869512209992 exit 1216806 46486945 docker
+464869518131155 track 1216817 46486948 1212993 1212748 1212748 docker (2065, 1082883)
+464870020544259 exit 1216817 46486948 docker
+464870770610492 track 1216842 46487075 1212993 1212748 1212748 docker (2065, 1082883)
+464871313604675 exit 1216842 46487075 docker
+464871319536090 track 1216858 46487130 1212993 1212748 1212748 docker (2065, 1082883)
+464871320284156 track 1216863 46487130 1212993 1212748 1212748 docker (2065, 1082883)
+464871412231050 exit 1216858 46487130 docker
+464871412243219 exit 1216863 46487130 docker
+464871418726958 track 1216879 46487139 1212993 1212748 1212748 docker (2065, 1082883)
+464871420539713 track 1216884 46487139 1212993 1212748 1212748 docker (2065, 1082883)
+464877463336445 exit 1216879 46487139 docker
+464877677883606 exit 1216884 46487139 docker
+464877682065653 track 1216905 46487767 1212993 1212748 1212748 docker (2065, 1082883)
+464877939586398 exit 1216905 46487767 docker
+464877944176800 track 1216917 46487793 1212993 1212748 1212748 docker (2065, 1082883)
+464959835830353 exit 1216917 46487793 docker
+464960237137476 track 1217172 46496023 1213011 1217172 1217172 limactl (2065, 1082658)
+464960629515124 exit 1217172 46496023 limactl
+464960665290578 track 1217183 46496063 1213011 1217183 1217183 limactl (2065, 1082658)
+464960690618610 exit 1213952 46413383 ssh
+464963668524743 exit 1217183 46496063 limactl
+464963697186173 exit 1213833 46411347 limactl
+464963868023193 exit 1213859 46411375 qemu-system-x86_64
+464963872952010 track 1217229 46496385 1213011 1212748 1212748 ps (2082, 1311872)
+464963899756560 exit 1213351 46402574 node
+464963899762863 exit 1217229 46496385 ps
+464964332366433 exit 1213011 46393958 node
+464964529603202 instance-released DxHM1X (2065, 1082891)
+464964585210257 exit 1212993 46393910 node
+464964692656551 exit 1212773 46389023 esbuild
+464964745816706 exit 1212760 46389001 node
+464964901478092 exit 1212747 46388970 python3.14
+464964901482112 exit 1212748 46388975 node
+== primary.txt, last 40 lines
+464869482788341 track 1216806 46486945 1212993 1212748 1212748 docker (2065, 1082883)
+464869511467516 exit 1216806 46486945 docker
+464869519203415 track 1216817 46486948 1212993 1212748 1212748 docker (2065, 1082883)
+464870014545848 exit 1216817 46486948 docker
+464870768295312 track 1216842 46487075 1212993 1212748 1212748 docker (2065, 1082883)
+464871307508818 exit 1216842 46487075 docker
+464871312679297 track 1216858 46487130 1212993 1212748 1212748 docker (2065, 1082883)
+464871345807737 track 1216863 46487130 1212993 1212748 1212748 docker (2065, 1082883)
+464871406142961 exit 1216858 46487130 docker
+464871406152188 exit 1216863 46487130 docker
+464871412359529 track 1216879 46487139 1212993 1212748 1212748 docker (2065, 1082883)
+464871413994942 track 1216884 46487139 1212993 1212748 1212748 docker (2065, 1082883)
+464877467420457 exit 1216879 46487139 docker
+464877678175022 exit 1216884 46487139 docker
+464877682333589 track 1216905 46487767 1212993 1212748 1212748 docker (2065, 1082883)
+464877939728477 exit 1216905 46487767 docker
+464877944429572 track 1216917 46487793 1212993 1212748 1212748 docker (2065, 1082883)
+464959849010694 exit 1216917 46487793 docker
+464960263647650 track 1217172 46496023 1213011 1217172 1217172 limactl (2065, 1082658)
+464960619248457 exit 1217172 46496023 limactl
+464960655207686 track 1217183 46496063 1213011 1217183 1217183 limactl (2065, 1082658)
+464960680534496 exit 1213952 46413383 ssh
+464963653433246 exit 1217183 46496063 limactl
+464963657449282 track 1217199 46496364 1213011 1217199 1217199 limactl (2065, 1082658)
+464963683857492 exit 1213833 46411347 limactl
+464963683863600 exit 1217199 46496364 limactl
+464963859330606 track 1217229 46496385 1213011 1212748 1212748 ps (2082, 1311872)
+464963885524152 exit 1213351 46402574 node
+464963885528815 exit 1213859 46411375 qemu-system-x86_64
+464963885534381 exit 1217229 46496385 ps
+464964228990554 track 1217231 46496422 1213011 1212748 1212748 ps (2082, 1311872)
+464964255090270 exit 1217231 46496422 ps
+464964311461433 exit 1213011 46393958 node
+464964539854850 instance-released DxHM1X (2065, 1082891)
+464964593907690 exit 1212993 46393910 node
+464964702436519 exit 1212773 46389023 esbuild
+464964755477630 exit 1212760 46389001 node
+464964885191261 exit 1212748 46388975 node
+464964886970423 term 1212747 46388970 python3.14
+464964907711000 exit 1212747 46388970 python3.14
+== preparation and checks: harness/prep-14.sh, install-14.py, checks-14.sh, verify-14.sh (argument API-14p); replay
+PASS normal(): SHARED-w is recognised                                                             continues
+PASS normal(): COMPUTERS-w is recognised                                                          continues
+PASS normal(): a foreign folder stays itself (/host/w/home/ryan-ai)                               continues
+PASS normal(): a foreign folder stays itself (88/r1/tmp/skl-home-Ab12Cd/.ssh)                     continues
+PASS normal(): a foreign folder stays itself (/w/home/ryan-ai/hdd_drive/ab27)                     continues
+PASS boot 1: an Install's first start shares nothing                                              continues
+PASS planned set 0, start 1 of it                                                                 continues
+PASS planned set 0, start 2 of it                                                                 continues
+PASS a later start with no folders                                                                STOP
+PASS an Install's first start with folders                                                        STOP
+PASS one folder too many                                                                          STOP
+PASS a planned folder missing                                                                     STOP
+PASS access differs from the mount point                                                          STOP
+PASS cidata differs from lima.yaml                                                                STOP
+PASS API-08c's recorded extension log (3 forced stops)                                            continues
+PASS the forced-stop line, one line at a time                                                     continues
+PASS the same line in a guest console                                                             STOP
+PASS another 'timed out' line in the engine's log                                                 STOP
+PASS a stop with another limit                                                                    STOP
+PASS the forced line followed by another fault                                                    STOP
+PASS a machine file gone before the removal step                                                  STOP
+PASS a machine file gone during the removal step                                                  continues
+API-14p inert replay: 22 checks PASS
+== scratch test as run
+/**
+ * API-14p (scratch only, never committed): makes the two test node images the kept-computer suite loads, inside the
+ * test's own virtual machine (DEC-018): the pinned 1.5.16-beta.9 amd64 image with this worktree's server and workspace
+ * builds laid over it, two release identities, saved to one archive. No host Docker, nothing pushed.
+ */
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { disposeHarness } from "../applications/helpers/listing-harness.js";
+import { removeOwnedTestRuntime } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { COMPUTER_ENGINE_ID, TestExtensionCatalog, extensionItem, extensionList, extensionMutation, settledExtension } from "./helpers/test-engine.js";
+import { EngineTestNode, engineOf, enginePackage, evidenceWriter, until, type Json } from "./helpers/engine-test-node.js";
+
+const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE ?? "";
+const DOWNLOADS = process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS ?? "";
+const EVIDENCE = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR ?? "";
+const ARCHIVE = process.env.AB27_NODE_IMAGES_OUT ?? "";
+const WORKTREE = path.resolve(import.meta.dirname, "../../../..");
+const BASE = "autobyteus/autobyteus-server@sha256:93960e0a3ec668bcc327ba0b858a02d404ad15adf1e656135d26f00ad994e28e";
+const P = "/opt/autobyteus/server-package";
+const T1 = "ab27-local/autobyteus-server:overlay";
+const TAGS = [1, 2].map((n) => `ab27-local/autobyteus-server:1.5.16-skl${n}`);
+const evidence = evidenceWriter(EVIDENCE);
+const sha = (file: string) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+
+/** Every regular file and link under a folder, as `relative path -> SHA-256 or link target`. */
+const tree = (root: string): Map<string, string> => {
+  const files = new Map<string, string>();
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(file);
+      else files.set(path.relative(root, file), entry.isSymbolicLink() ? `-> ${fs.readlinkSync(file)}` : sha(file));
+    }
+  };
+  walk(root);
+  return files;
+};
+const digestOfTree = (files: Map<string, string>) =>
+  createHash("sha256").update([...files].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${v}  ${k}\n`).join("")).digest("hex");
+const differences = (a: Map<string, string>, b: Map<string, string>) =>
+  [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key)).sort();
+
+describe("API-14p: node test images in the engine's own virtual machine", () => {
+  const catalog = new TestExtensionCatalog();
+  let node: EngineTestNode;
+  const docker = async (...args: string[]) => engineOf(node, EVIDENCE).docker(...args);
+  const ok = async (...args: string[]) => {
+    const result = await docker(...args);
+    expect(result.code, `docker ${args.slice(0, 3).join(" ")}: ${result.stderr.slice(-600)}`).toBe(0);
+    return result.stdout.trim();
+  };
+  const inImage = (image: string, script: string) => ok("run", "--rm", "--network", "none", "--entrypoint", "sh", image, "-c", script);
+
+  beforeAll(async () => {
+    await catalog.start();
+    node = new EngineTestNode("img", catalog, { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS }, { evidenceDir: EVIDENCE });
+    await node.start();
+  }, 300_000);
+
+  afterAll(async () => {
+    if (node?.node) await node.halt().catch(() => undefined);
+    await removeOwnedTestRuntime(node?.runtimeRoot).catch(() => undefined);
+    node?.dispose();
+    await catalog.stop().catch(() => undefined);
+    await disposeHarness().catch(() => undefined);
+  }, 300_000);
+
+  it("PREP-images: overlays this build on the pinned base, names two releases and saves them", async () => {
+    expect(path.isAbsolute(ARCHIVE) && !fs.existsSync(ARCHIVE)).toBe(true);
+    const { description, built } = await enginePackage(PACKAGE, "1.0.0");
+    catalog.publish([catalog.entry(description, built.bytes)]);
+    await extensionList(node.url, true);
+    await extensionMutation(node.url, "installExtension", COMPUTER_ENGINE_ID);
+    expect(await settledExtension(node.url, COMPUTER_ENGINE_ID, 900_000)).toMatchObject({ state: "installed", ready: true });
+    // A plain computer keeps the machine running while the images are made (its image is a part of the node image).
+    const created = await node.callTool("create_computer", {});
+    expect(created.ok, `${created.code}: ${created.message}`).toBe(true);
+    const computerId = created.result!.computerId as string;
+
+    await ok("pull", "-q", BASE);
+    const base = JSON.parse(await ok("image", "inspect", BASE))[0] as Json;
+    const entrypoint = JSON.stringify(base.Config.Entrypoint ?? []);
+    const command = JSON.stringify(base.Config.Cmd ?? []);
+    const commit = async (container: string, tag: string) =>
+      ok("commit", "--change", `ENTRYPOINT ${entrypoint}`, "--change", `CMD ${command}`, container, tag);
+
+    const listed = (await inImage(BASE, `cd ${P}/node_modules/.pnpm && ls -d autobyteus-ts@file*/node_modules/autobyteus-ts @autobyteus+*@file*/node_modules/@autobyteus/*`))
+      .split("\n").filter(Boolean);
+    const packages: Json[] = [];
+    for (const dir of listed) {
+      const name = path.basename(dir);
+      const source = [path.join(WORKTREE, name), path.join(WORKTREE, `autobyteus-${name}`)].find((folder) => fs.existsSync(path.join(folder, "package.json")));
+      expect(source, `a source folder for ${name}`).toBeDefined();
+      const imagePackage = JSON.parse(await inImage(BASE, `cat ${P}/node_modules/.pnpm/${dir}/package.json`)) as Json;
+      const ownPackage = JSON.parse(fs.readFileSync(path.join(source!, "package.json"), "utf8")) as Json;
+      expect(ownPackage.name, name).toBe(imagePackage.name);
+      expect(fs.existsSync(path.join(source!, "dist")), `${name} is built`).toBe(true);
+      const comparable = (value: Json) => JSON.stringify(Object.keys(value ?? {}).sort());
+      packages.push({ dir, name: ownPackage.name, source: path.relative(WORKTREE, source!), imageVersion: imagePackage.version, version: ownPackage.version,
+        sameDependencyNames: comparable(imagePackage.dependencies) === comparable(ownPackage.dependencies),
+        sameExports: JSON.stringify(imagePackage.exports ?? null) === JSON.stringify(ownPackage.exports ?? null) });
+    }
+    const serverImagePackage = JSON.parse(await inImage(BASE, `cat ${P}/package.json`)) as Json;
+    const serverOwnPackage = JSON.parse(fs.readFileSync(path.join(WORKTREE, "autobyteus-server-ts", "package.json"), "utf8")) as Json;
+    const imageTop = (await inImage(BASE, `ls -A ${P}/dist`)).split("\n").sort();
+    const ownTop = fs.readdirSync(path.join(WORKTREE, "autobyteus-server-ts", "dist")).sort();
+    const baseIdentity = JSON.parse(await inImage(BASE, `cat ${P}/dist/release-identity.json`)) as Json;
+    const onlyInImage = imageTop.filter((entry) => !ownTop.includes(entry));
+    evidence("PREP-base", { base: BASE, imageId: base.Id, repoDigests: base.RepoDigests, architecture: base.Architecture, entrypoint, command,
+      layers: base.RootFS.Layers.length, baseIdentity, packages, serverVersion: { image: serverImagePackage.version, own: serverOwnPackage.version },
+      serverDist: { onlyInImage, onlyInWorktree: ownTop.filter((entry) => !imageTop.includes(entry)) } });
+    // Anything the base's server dist holds that this build does not make is a question, not something to drop.
+    expect(onlyInImage.filter((entry) => entry !== "release-identity.json")).toEqual([]);
+
+    const replaced = [`${P}/dist`, ...packages.map((entry) => `${P}/node_modules/.pnpm/${entry.dir}/dist`)];
+    const container = await ok("create", "--network", "none", "--entrypoint", "sh", BASE, "-c", `rm -rf ${replaced.join(" ")}`);
+    await ok("start", "-a", container);
+    await ok("cp", path.join(WORKTREE, "autobyteus-server-ts", "dist"), `${container}:${P}/dist`);
+    for (const entry of packages) {
+      await ok("cp", path.join(WORKTREE, entry.source, "dist"), `${container}:${P}/node_modules/.pnpm/${entry.dir}/dist`);
+      if (entry.version !== entry.imageVersion) {
+        await ok("cp", path.join(WORKTREE, entry.source, "package.json"), `${container}:${P}/node_modules/.pnpm/${entry.dir}/package.json`);
+      }
+    }
+    // What the overlay changed, by path: nothing may lie outside the replaced builds and package files.
+    const changed = (await ok("diff", container)).split("\n").filter(Boolean);
+    const packageFiles = packages.filter((entry) => entry.version !== entry.imageVersion).map((entry) => `${P}/node_modules/.pnpm/${entry.dir}/package.json`);
+    const outside = changed.map((line) => line.slice(2)).filter((file) => !packageFiles.includes(file)
+      && !replaced.some((root) => file === root || file.startsWith(`${root}/`) || root.startsWith(`${file}/`)));
+    await commit(container, T1);
+    await ok("rm", container);
+
+    for (const [index, tag] of TAGS.entries()) {
+      const identity = JSON.stringify({ ...baseIdentity, version: `1.5.16-skl${index + 1}` });
+      const named = await ok("create", "--network", "none", "--entrypoint", "sh", T1, "-c", `printf '%s\\n' '${identity}' > ${P}/dist/release-identity.json`);
+      await ok("start", "-a", named);
+      await commit(named, tag);
+      await ok("rm", named);
+    }
+
+    // Read the overlaid builds back out of the first image and compare every file with this worktree's.
+    const back = fs.mkdtempSync(path.join(node.fixtures, "back-"));
+    const reader = await ok("create", "--network", "none", TAGS[0]!);
+    const compared: Json[] = [];
+    for (const [label, inside, own] of [["server dist", `${P}/dist`, path.join(WORKTREE, "autobyteus-server-ts", "dist")],
+      ...packages.map((entry) => [entry.name, `${P}/node_modules/.pnpm/${entry.dir}/dist`, path.join(WORKTREE, entry.source, "dist")])] as [string, string, string][]) {
+      const out = path.join(back, String(compared.length));
+      await ok("cp", `${reader}:${inside}`, out);
+      const theirs = tree(out);
+      const ours = tree(own);
+      compared.push({ label, imageFiles: theirs.size, worktreeFiles: ours.size, worktreeTreeSha256: digestOfTree(ours), different: differences(theirs, ours) });
+      fs.rmSync(out, { recursive: true, force: true });
+    }
+    await ok("rm", reader);
+    fs.rmSync(back, { recursive: true, force: true });
+
+    const images = await Promise.all(TAGS.map(async (tag) => {
+      const image = JSON.parse(await ok("image", "inspect", tag))[0] as Json;
+      return { tag, id: image.Id, layers: image.RootFS.Layers.length, sharesBaseLayers: base.RootFS.Layers.every((layer: string, i: number) => image.RootFS.Layers[i] === layer),
+        entrypoint: image.Config.Entrypoint, cmd: image.Config.Cmd, identity: JSON.parse(await inImage(tag, `cat ${P}/dist/release-identity.json`)) };
+    }));
+    const disk = await ok("system", "df");
+    await ok("save", "-o", ARCHIVE, ...TAGS);
+    const archive = { bytes: fs.statSync(ARCHIVE).size, sha256: sha(ARCHIVE) };
+    evidence("PREP-images", { changedPaths: changed.length, changedSample: changed.slice(0, 40), changedOutsideTheOverlay: outside, compared, images, disk, archive,
+      hostDockerCalls: node.hostDockerCalls() });
+
+    expect(outside).toEqual([]);
+    for (const entry of compared) expect(entry.different, entry.label).toEqual(entry.label === "server dist" ? ["release-identity.json"] : []);
+    for (const image of images) expect(image.sharesBaseLayers).toBe(true);
+    expect(node.hostDockerCalls()).toEqual([]);
+
+    const destroyed = await node.callTool("destroy_computer", { computerId });
+    expect(destroyed.ok, `${destroyed.code}: ${destroyed.message}`).toBe(true);
+    await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
+    await until(async () => (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state === "notInstalled", "the engine is removed", 300_000);
+    expect(fs.existsSync(node.shortDir)).toBe(false);
+  }, 2_400_000);
+});
