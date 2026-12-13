@@ -1,0 +1,7 @@
+# IMP-08-repo | d56545353b | 2026-12-13 | macOS arm64, Node 22 | python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py
+Licensing is consistent.
+Tracked files scanned: 9758
+Repository artifact hygiene check passed.
+Tracked files scanned: 118448
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js

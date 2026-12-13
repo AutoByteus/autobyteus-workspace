@@ -1,0 +1,293 @@
+#!/usr/bin/env node
+// IMP-09 | AutoByteus tree 96a5d9b6b3 | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-web: node <this file> --output-dir=<new folder>
+// autobyteus-816 IR-001 implementation render check (not API/E2E sign-off). An isolated node of this worktree's build,
+// started under an allowlisted environment with a probe-owned HOME and data folder, holding four installs:
+//   Lead Radar   LISTING record (acme/lead-radar 1.1.0), its manifest on frontend contract "6"  -> MADE_FOR_OLDER
+//   Drafts Probe FILE record (drafts-probe-0.9.0.tar.gz), manifestVersion "6"                     -> NEEDS_NEWER
+//   broken-probe a root from AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS, application.json not JSON      -> INVALID (no record)
+//   Folder Probe a root from AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS, runnable                       -> normal card
+// A loopback HTTPS publisher signs a test list offering acme/lead-radar 1.2.0 (a runnable package). The page is opened in
+// headless Chrome through a Nuxt dev server with the launch owner credential; then a window without it reads the node.
+// Run from autobyteus-web: node <this file> --output-dir=<folder>
+import { createWriteStream, existsSync, readFileSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import https from 'node:https';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import process from 'node:process';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const webDir = process.cwd();
+const fixtures = path.join(webDir, 'tests/e2e/fixtures');
+const { waitForDevServerReady } = await import(pathToFileURL(path.join(fixtures, 'dev-server-ready.mjs')).href);
+const { attachToBrowserContext, attachToProbeProcess, ownerHeaders, withNodeCredential } = await import(pathToFileURL(path.join(fixtures, 'probe-node-access.mjs')).href);
+attachToProbeProcess();
+const require = createRequire(path.join(webDir, 'package.json'));
+const { chromium } = require('playwright-core');
+const serverDir = path.join(path.dirname(webDir), 'autobyteus-server-ts');
+const { buildConfigurationProbePackage } = await import(pathToFileURL(path.join(serverDir, 'tests/fixtures/application-configuration/build-package.mjs')).href);
+const { create } = createRequire(path.join(serverDir, 'package.json'))('tar');
+const outputDir = path.resolve(process.argv.find(arg => arg.startsWith('--output-dir='))?.slice(13) ?? 'render-check-output');
+await fs.mkdir(outputDir, { recursive: true });
+const executablePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const timeoutMs = 180000;
+const ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const results = [];
+const browserErrors = [];
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const assert = (condition, message, detail) => { if (!condition) throw new Error(`${message}${detail === undefined ? '' : `: ${JSON.stringify(detail)}`}`); };
+const waitFor = async (description, fn) => {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) { try { const value = await fn(); if (value) return value; } catch { /* retry */ } await sleep(250); }
+  throw new Error(`Timed out waiting for ${description}`);
+};
+const choosePort = () => new Promise((resolve, reject) => {
+  const socket = net.createServer(); socket.once('error', reject);
+  socket.listen(0, '127.0.0.1', () => { const { port } = socket.address(); socket.close(() => resolve(port)); });
+});
+const exited = child => child.exitCode !== null || child.signalCode !== null;
+const start = (command, args, cwd, env, logPath) => {
+  const log = createWriteStream(logPath, { flags: 'a' });
+  const child = spawn(command, args, { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.pipe(log); child.stderr.pipe(log); child.once('close', () => log.end());
+  return child;
+};
+const stop = async child => {
+  if (!child) return;
+  const signal = name => { try { process.kill(-child.pid, name); } catch { child.kill(name); } };
+  if (!exited(child)) { signal('SIGTERM'); await Promise.race([new Promise(resolve => child.once('close', resolve)), sleep(8000)]); }
+  if (!exited(child)) { signal('SIGKILL'); await Promise.race([new Promise(resolve => child.once('close', resolve)), sleep(5000)]); }
+};
+const childEnv = (home, extra) => ({
+  ...Object.fromEntries(['PATH', 'TMPDIR', 'LANG', 'USER', 'LOGNAME', 'SHELL'].filter(key => process.env[key]).map(key => [key, process.env[key]])),
+  HOME: home, ...extra,
+});
+const kase = async (id, title, fn) => {
+  try { results.push({ id, title, status: 'pass', detail: await fn() }); }
+  catch (error) { results.push({ id, title, status: 'fail', error: error.message }); }
+};
+const buildPackage = async (root, label, { id, name, change }) => {
+  const packageRoot = path.join(root, `pkg-${label}`);
+  const { manifestPath } = buildConfigurationProbePackage({ destination: packageRoot, applicationId: id, fields: [] });
+  const manifest = { ...JSON.parse(await fs.readFile(manifestPath, 'utf8')), name };
+  await fs.writeFile(manifestPath, `${JSON.stringify(change ? change(manifest) : manifest, null, 2)}\n`);
+  return { packageRoot, manifestPath };
+};
+
+let ownedRoot, backend, frontend, browser, publisher;
+try {
+  ownedRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-816-render-')));
+  const home = path.join(ownedRoot, 'home');
+  const dataRoot = path.join(ownedRoot, 'server-data');
+  await fs.mkdir(home);
+  for (const folder of ['logs', 'memory', 'temp_workspace', 'application-packages']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
+  const [backendPort, frontendPort] = await Promise.all([choosePort(), choosePort()]);
+  const backendUrl = `http://127.0.0.1:${backendPort}`;
+  const frontendUrl = `http://127.0.0.1:${frontendPort}`;
+
+  // Installs.
+  const lead = await buildPackage(ownedRoot, 'lead-110', { id: 'lead-radar', name: 'Lead Radar', change: m => ({ ...m, ui: { ...m.ui, frontendSdkContractVersion: '6' } }) });
+  const drafts = await buildPackage(ownedRoot, 'drafts', { id: 'drafts-probe', name: 'Drafts Probe', change: m => ({ ...m, manifestVersion: '6' }) });
+  const broken = await buildPackage(ownedRoot, 'broken', { id: 'broken-probe', name: 'Broken Probe' });
+  await fs.writeFile(broken.manifestPath, '{ not json');
+  const folder = await buildPackage(ownedRoot, 'folder', { id: 'folder-probe', name: 'Folder Probe' });
+  const now = new Date().toISOString();
+  await fs.writeFile(path.join(dataRoot, 'application-packages', 'registry.json'), JSON.stringify([
+    { packageId: 'application-listing:acme/lead-radar', rootPath: lead.packageRoot, sourceKind: 'LISTING', listingId: 'acme/lead-radar', name: 'Lead Radar', version: '1.1.0', createdAt: now, updatedAt: now },
+    { packageId: 'application-file:drafts-probe', rootPath: drafts.packageRoot, sourceKind: 'FILE', fileName: 'drafts-probe-0.9.0.tar.gz', createdAt: now, updatedAt: now },
+  ], null, 2));
+
+  // The publisher: Lead Radar 1.2.0, a runnable package.
+  const v12 = await buildPackage(ownedRoot, 'lead-120', { id: 'lead-radar', name: 'Lead Radar' });
+  const archive = path.join(ownedRoot, 'lead-radar-1.2.0.tar.gz');
+  await create({ gzip: true, file: archive, cwd: v12.packageRoot, portable: true }, ['applications']);
+  const archiveBytes = await fs.readFile(archive);
+  const tls = path.join(ownedRoot, 'tls');
+  await fs.mkdir(tls);
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2',
+    '-keyout', path.join(tls, 'key.pem'), '-out', path.join(tls, 'cert.pem'), '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1'], { stdio: 'ignore' });
+  const keys = generateKeyPairSync('ed25519');
+  const files = new Map();
+  publisher = https.createServer({ key: readFileSync(path.join(tls, 'key.pem')), cert: readFileSync(path.join(tls, 'cert.pem')) }, (request, response) => {
+    const body = files.get(request.url);
+    if (!body) { response.writeHead(404).end(); return; }
+    response.writeHead(200, { 'content-length': body.length }).end(body);
+  });
+  await new Promise(resolve => publisher.listen(0, '127.0.0.1', resolve));
+  const publisherUrl = `https://127.0.0.1:${publisher.address().port}`;
+  files.set('/lead-radar-1.2.0.tar.gz', archiveBytes);
+  const list = Buffer.from(JSON.stringify({ applications: [{
+    id: 'acme/lead-radar', name: 'Lead Radar', description: 'Finds leads.', publisher: 'Acme Labs', version: '1.2.0', icon: ICON, requires: {},
+    packageUrl: `${publisherUrl}/lead-radar-1.2.0.tar.gz`, sha256: createHash('sha256').update(archiveBytes).digest('hex'),
+  }] }));
+  files.set('/applications-listing.json', list);
+  files.set('/applications-listing.json.sig', Buffer.from(sign(null, list, keys.privateKey).toString('base64')));
+
+  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
+  const backendEnv = childEnv(home, {
+    APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
+    AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: [broken.packageRoot, folder.packageRoot].join(','),
+    AUTOBYTEUS_APPLICATIONS_LISTING_URL: `${publisherUrl}/applications-listing.json`,
+    AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY: keys.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+    NODE_EXTRA_CA_CERTS: path.join(tls, 'cert.pem'), OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: 'http://127.0.0.1:9',
+  });
+  backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
+    serverDir, withNodeCredential(backendEnv), path.join(outputDir, 'backend.log'));
+  await waitFor('backend', async () => { if (exited(backend)) throw new Error('backend exited'); return fetch(`${backendUrl}/rest/health`).then(r => r.ok).catch(() => false); });
+  const graphql = async (query, headers = ownerHeaders({ 'content-type': 'application/json' })) => {
+    const response = await fetch(`${backendUrl}/graphql`, { method: 'POST', headers, body: JSON.stringify({ query }) });
+    return response.json();
+  };
+  const UNAVAILABLE = '{ listUnavailableApplications { applicationId packageId name installedVersion sourceKind removable listingId fileName refusal detail } listApplications { name packageId } }';
+
+  await kase('R01', 'The node lists the refused applications, joined with their registry entries (owner)', async () => {
+    const body = await graphql(UNAVAILABLE);
+    assert(!body.errors, 'no errors', body.errors);
+    const rows = body.data.listUnavailableApplications.map(({ detail, ...row }) => ({ ...row, detail: detail ? 'present' : null }));
+    assert(JSON.stringify(rows.map(row => [row.name, row.sourceKind, row.refusal, row.removable])) === JSON.stringify([
+      ['broken-probe', 'LOCAL_PATH', 'INVALID', true], ['Drafts Probe', 'FILE', 'NEEDS_NEWER_AUTOBYTEUS', true], ['Lead Radar', 'LISTING', 'MADE_FOR_OLDER_AUTOBYTEUS', true],
+    ]), 'three refused installs by name', rows);
+    const listing = (await graphql('{ applicationListing(refresh: true) { status items { listingId version installedPackageId installedVersion updateAvailable needsNewerAutoByteus busy } } }')).data?.applicationListing;
+    return { unavailable: rows, runnable: body.data.listApplications.map(app => app.name), listing };
+  });
+
+  const rest = async (method, route, body) => {
+    const response = await fetch(`${backendUrl}/rest${route}`, { method, headers: ownerHeaders(body ? { 'content-type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  let phoneCredential;
+  await kase('R02', 'A paired phone\'s credential reads the same list, with no node message', async () => {
+    assert((await rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true })).status === 200, 'phone access on');
+    const pairing = await rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'tailscale', serverBaseUrl: 'https://desktop.tailnet.ts.net/mobile', serverName: 'Render Node' });
+    const exchange = await rest('POST', '/remote-access/pairing-exchanges', { pairingCode: pairing.body.payload.pairingCode, serverBaseUrl: String(pairing.body.mobileUrl).split('?', 1)[0], deviceName: 'Render Phone' });
+    assert(exchange.status === 201 || exchange.status === 200, 'pairing exchange', exchange.status);
+    phoneCredential = exchange.body.credential;
+    const body = await graphql(UNAVAILABLE, { 'content-type': 'application/json', authorization: `Bearer ${phoneCredential}` });
+    assert(!body.errors, 'no errors', body.errors?.map(e => e.extensions?.code ?? e.message));
+    const rows = body.data.listUnavailableApplications;
+    assert(rows.length === 3 && rows.every(row => row.detail === null), 'three rows, detail null', rows.map(row => [row.name, row.detail]));
+    return { rows: rows.map(row => [row.name, row.refusal, row.sourceKind, row.detail]) };
+  });
+
+  frontend = start(process.execPath, [path.join(webDir, 'node_modules/nuxt/bin/nuxt.mjs'), 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
+    childEnv(home, { NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl, NUXT_TELEMETRY_DISABLED: '1' }), path.join(outputDir, 'frontend.log'));
+  await waitFor('frontend', async () => { if (exited(frontend)) throw new Error('frontend exited'); return fetch(`${frontendUrl}/rest/health`).then(r => r.ok).catch(() => false); });
+  await waitForDevServerReady(frontendUrl, { timeoutMs });
+
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--disable-dev-shm-usage'] });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 1100 }, locale: 'en-US', timezoneId: 'UTC' });
+  await attachToBrowserContext(context);
+  await context.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
+  const page = await context.newPage();
+  page.on('pageerror', error => browserErrors.push(`pageerror: ${error.message}`));
+  page.on('console', message => { if (message.type() === 'error') browserErrors.push(`console: ${message.text()}`); });
+  const t = id => `[data-testid="${id}"]`;
+  const card = name => page.locator(t('application-unavailable-card')).filter({ has: page.locator('h3', { hasText: new RegExp(`^${name}$`) }) });
+  const text = async locator => (await locator.first().innerText()).replace(/\s+/g, ' ').trim();
+  const openPage = async () => {
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      await page.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+      if (await page.locator(t('applications-installed')).waitFor({ timeout: 45000 }).then(() => true).catch(() => false)) return attempt;
+    }
+    throw new Error('the page never opened');
+  };
+
+  await kase('R03', 'Desktop owner window: every card with its words; the listing install offers Update to 1.2.0', async () => {
+    const attempts = await openPage();
+    await card('Lead Radar').waitFor({ timeout: timeoutMs });
+    await page.locator(`${t('application-available-card')}, ${t('applications-listing-offline')}, ${t('applications-listing-unverified')}, ${t('applications-all-installed')}, ${t('applications-listing-empty')}, ${t('applications-listing-error')}`).first().waitFor({ timeout: timeoutMs });
+    await sleep(1500);
+    await page.screenshot({ path: path.join(outputDir, 'R03-desktop-owner-first.png'), fullPage: true });
+    const leadNow = await text(card('Lead Radar'));
+    const listNow = await text(page.locator(t('applications-available'))).catch(() => '(no Available section)');
+    assert(await card('Lead Radar').locator(t('application-unavailable-update')).count() === 1, 'Lead Radar offers Update', { leadNow, listNow });
+    const names = await page.locator(`${t('applications-installed')} h3`).allInnerTexts();
+    const lead = { reason: await text(card('Lead Radar').locator(t('application-unavailable-reason'))), version: await text(card('Lead Radar').locator(t('application-unavailable-version'))), button: await text(card('Lead Radar').locator(t('application-unavailable-update'))) };
+    const drafts = { reason: await text(card('Drafts Probe').locator(t('application-unavailable-reason'))), remedy: await text(card('Drafts Probe').locator(t('application-unavailable-remedy'))) };
+    const broken = { reason: await text(card('broken-probe').locator(t('application-unavailable-reason'))), detail: await text(card('broken-probe').locator(t('application-unavailable-detail'))) };
+    assert(JSON.stringify(names) === JSON.stringify(['broken-probe', 'Drafts Probe', 'Folder Probe', 'Lead Radar']), 'Installed by name, runnable and refused together', names);
+    assert(lead.reason === 'Needs an update. This version was made for an older AutoByteus.' && lead.version === 'Version 1.1.0' && lead.button === 'Update to 1.2.0', 'Lead Radar', lead);
+    assert(drafts.reason === 'Needs a newer AutoByteus.' && drafts.remedy === 'Update AutoByteus.', 'Drafts Probe', drafts);
+    assert(broken.reason === 'Can\'t be opened.' && /not valid JSON/.test(broken.detail), 'broken-probe', broken);
+    assert(await page.locator(t('application-unavailable-card')).locator('img').count() === 0, 'neutral tiles');
+    // The env-root folder (no record) is removable: its ⋯ has Remove… (L-3).
+    await card('broken-probe').locator(t('application-card-menu-button')).click();
+    const menu = await text(page.locator(t('application-card-menu')));
+    await page.keyboard.press('Escape');
+    assert(/Remove…/.test(menu), 'Remove in the env-root folder\'s ⋯', menu);
+    await page.screenshot({ path: path.join(outputDir, 'R03-desktop-owner.png'), fullPage: true });
+    return { attempts, names, lead, drafts, broken, menu };
+  });
+
+  await kase('R04', 'Update to 1.2.0: Updating…, then Lead Radar is a normal card with the same package id', async () => {
+    await card('Lead Radar').locator(t('application-unavailable-update')).click();
+    const busy = await card('Lead Radar').locator(t('application-unavailable-busy')).innerText({ timeout: 5000 }).catch(() => '(update finished before the busy state was read)');
+    await page.locator(t('application-card')).filter({ has: page.locator('h3', { hasText: /^Lead Radar$/ }) }).waitFor({ timeout: timeoutMs });
+    assert(await card('Lead Radar').count() === 0, 'no refused card left for Lead Radar');
+    const body = await graphql(UNAVAILABLE);
+    const leadApp = body.data.listApplications.find(app => app.name === 'Lead Radar');
+    assert(leadApp?.packageId === 'application-listing:acme/lead-radar', 'same package id', leadApp);
+    await page.screenshot({ path: path.join(outputDir, 'R04-after-update.png'), fullPage: true });
+    return { busy, leadApp, stillRefused: body.data.listUnavailableApplications.map(row => row.name) };
+  });
+
+  await kase('R05', 'zh-CN: the refused cards read in Chinese with no raw message keys', async () => {
+    const zhContext = await browser.newContext({ viewport: { width: 1280, height: 1100 }, locale: 'zh-CN', timezoneId: 'UTC' });
+    await attachToBrowserContext(zhContext);
+    await zhContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
+    const zhPage = await zhContext.newPage();
+    zhPage.on('pageerror', error => browserErrors.push(`pageerror(zh): ${error.message}`));
+    await zhPage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    const drafts = zhPage.locator(t('application-unavailable-card')).filter({ has: zhPage.locator('h3', { hasText: /^Drafts Probe$/ }) });
+    await drafts.waitFor({ timeout: timeoutMs });
+    const all = await text(zhPage.locator(t('applications-installed')));
+    assert(!/applicationsPage\./.test(all), 'no raw keys', all);
+    const draftsText = await text(drafts);
+    assert(/需要更新的 AutoByteus/.test(draftsText) && /请更新 AutoByteus/.test(draftsText), 'Drafts Probe in Chinese', draftsText);
+    await zhPage.screenshot({ path: path.join(outputDir, 'R05-zh.png'), fullPage: true });
+    await zhContext.close();
+    return { drafts: draftsText };
+  });
+
+  await kase('R06', 'A window with a phone\'s credential (not the owner): the label and "The node\'s owner can update it."; no ⋯, no Details', async () => {
+    assert(phoneCredential, 'R02 paired a phone');
+    const phoneContext = await browser.newContext({ viewport: { width: 1280, height: 1100 }, locale: 'en-US', timezoneId: 'UTC' });
+    await phoneContext.setExtraHTTPHeaders({ authorization: `Bearer ${phoneCredential}` });
+    await phoneContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
+    const phonePage = await phoneContext.newPage();
+    const phoneErrors = [];
+    phonePage.on('pageerror', error => phoneErrors.push(`pageerror: ${error.message}`));
+    phonePage.on('console', message => { if (message.type() === 'error') phoneErrors.push(`console: ${message.text()}`); });
+    await phonePage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    const cards = phonePage.locator(t('application-unavailable-card'));
+    await phonePage.locator(t('applications-owner-note')).waitFor({ timeout: timeoutMs });
+    await cards.first().waitFor({ timeout: timeoutMs });
+    const texts = (await cards.allInnerTexts()).map(value => value.replace(/\s+/g, ' ').trim());
+    assert(texts.length === 2 && texts.every(value => /The node's owner can update it\./.test(value)), 'two refused cards with the non-owner words', texts);
+    assert(await cards.locator(t('application-card-menu-button')).count() === 0, 'no ⋯');
+    assert(await cards.locator(t('application-unavailable-details')).count() === 0, 'no Details');
+    assert(await cards.locator(t('application-unavailable-update')).count() === 0, 'no Update');
+    await phonePage.screenshot({ path: path.join(outputDir, 'R06-not-owner.png'), fullPage: true });
+    await phoneContext.close();
+    // The owner reads the phone does not make (the page's own) are refused as expected; anything else is a finding.
+    return { texts, browserErrorsOfThisWindow: phoneErrors };
+  });
+} catch (error) {
+  results.push({ id: 'setup', status: 'fail', error: error.stack ?? String(error) });
+} finally {
+  await browser?.close().catch(() => undefined);
+  await stop(frontend);
+  await stop(backend);
+  await new Promise(resolve => (publisher ? publisher.close(resolve) : resolve()));
+  if (ownedRoot) await fs.rm(ownedRoot, { recursive: true, force: true });
+  const failed = results.filter(result => result.status !== 'pass');
+  await fs.writeFile(path.join(outputDir, 'render-check.json'), `${JSON.stringify({ results, browserErrors }, null, 2)}\n`);
+  console.log(JSON.stringify({ results: results.map(r => `${r.id} ${r.status}${r.error ? `: ${r.error.split('\n')[0]}` : ''}`), browserErrors: browserErrors.length }, null, 2));
+  process.exitCode = failed.length || browserErrors.length ? 1 : 0;
+}
