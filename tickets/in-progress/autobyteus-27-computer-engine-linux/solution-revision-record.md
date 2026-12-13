@@ -32,6 +32,7 @@
 | SR-026 | Evidence Decision | API-11e STOP, W a0c857988e | L35, DEC-026, F27-SUPERVISION | DEC-025 spent | Exact probe/guest role proof; conditional replacement | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | No more than one replacement within remaining limits |
 | SR-027 | Design Impact | API-11f W a2b10f29d1 | L36 DI-27-probe, DEC-027/028 | DEC-026 consumed, live STOP | Design ready for re-review; execution hold | UC-001/003/004/005/007/008/009, REQ-001/008/009, AC-001/002/003/007/012, QR-003, 808:AC-012 | Same x64 approval, independent Medium / High review; no blanket process allowance |
 | SR-028 | Execution authority | Founder directs correction after time-limit explanation | L37, DEC-028 | ARCH-REV-007 Pass held | Implementation hold lifted, live gate separate | SR-027 private readiness; timing only | 300 cumulative active minutes, all other limits unchanged |
+| SR-029 | Evidence Decision | IR-005, CRR-006 Pass | L38, DEC-029 | E5 live hold | Protected first E5 trial after preflight | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Actual signed guest and unchanged pinned desktop, same-machine grants, no waiver |
 
 ## Revision Entries
 
@@ -285,3 +286,7 @@ SR-025 pre-dispatch addendum: compile and controller setup failures recorded at 
 ### SR-028 — 2026-12-13 · Time extension on the existing review route
 
 Founder directly answered the bounded time question in this conversation (L37 / DEC-028); SD confirmed +60 active minutes, not a budget reset. [Gate](handoff-execution-gate.md), [notice](handoff-implementation-sr028.md). No change to SR-012 intent, SR-027 design, ACs, 808 supplements, Medium / High or ARCH-REV-007 Pass. AR27-008 editorial correction recorded. Proceed with scoped implementation and independent source review. No old-build retry, new acceptance, release or supersession of API-REV-001, CRR-005 or FU-27-02. Live evidence decision follows changed source review.
+
+### SR-029 — 2026-12-13 · Changed readiness check, real Linux proof
+
+[DEC-029](requirements-doc.md) by Linux SD within L27/L37 authority. [L38](investigation-notes.md): IR-005 E d633531330, CRR-006 source Pass and sufficient conditional budget. [Handoff](handoff-evidence-sr029.md) and [gate](handoff-execution-gate.md). No change to SR-012 intent, SR-027 design, ARCH-REV-007, 808 supplements or scope. No clearance for unrelated suites, old package or second trial. Preserve API-REV-001, CRR-005, F27-IMAGE, supervision evidence, FU-27-02 and pending test review. No DR or release authority.
