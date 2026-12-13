@@ -151,3 +151,17 @@
 | 2026-12-13 20:22:26 UTC | API-11 | Completed | Pass | API-11k SKL-L1→L2 exit 0 (the paired starts; the rest of API-11 is open). API-11k-results.txt. |
 | 2026-12-13 20:23:49 UTC | API-16 | Completed | Pass | API-11k teardown verified; scratch removed. |
 | 2026-12-13 20:29 UTC | API-03 | Completed | Pass | API-03d: server and web type checks at their recorded state (FU-27-02 the one production error). |
+| 2026-12-13 20:46 UTC | API-11 | Started |  | API-11l: SKL-L1, L2, L4, L3 on one machine under both protectors (evidence/API-linux/API-11l-preflight.txt). |
+| 2026-12-13 20:50 UTC | API-11 | Checkpoint |  | SKL-L1 passed: installed and ready in 87.7 s, no machine process left. |
+| 2026-12-13 20:55 UTC | API-11 | Checkpoint |  | Real image download in the guest completed (HTTP 200, end at 20:55:37). |
+| 2026-12-13 20:56 UTC | API-11 | Checkpoint |  | SKL-L2 paired start passed again; post-removal start as configured (one allowed stale line, boot3-guest.json). |
+| 2026-12-13 20:57 UTC | API-11 | Checkpoint |  | SKL-L4 refusals passed with the engine stopped; boot 4 left the refused folder out (3 planned shares). |
+| 2026-12-13 20:59 UTC | API-11 | Checkpoint |  | Boot 5 as configured; changed-and-changed-back, AutoByteus-Shared and Restart now steps passed up to boot 6 (folder now Read, write). |
+| 2026-12-13 20:59 UTC | API-11 | Checkpoint |  | Boot 6 as configured (one allowed stale line for the old Read path); second Restart now reached boot 7 (folder Read again). |
+| 2026-12-13 21:00 UTC | API-11 | Checkpoint |  | Boot 7 as configured (one allowed stale line for the old Read, write path); boot 8 started with the removed folder gone. |
+| 2026-12-13 21:00 UTC | API-11 | Checkpoint |  | Boot 8 as configured; every access-change and removal start of SKL-L4 passed its guest check. |
+| 2026-12-13 21:01 UTC | API-11 | Checkpoint |  | SKL-L4 passed (SKL-L4.json); SKL-L3 started. |
+| 2026-12-13 21:01 UTC | API-11 | Checkpoint |  | SKL-L3 two-folder start (boot 9) as planned, one allowed stale line for the removed ro folder. |
+| 2026-12-13 21:02 UTC | API-11 | Checkpoint |  | Twelve-share start (boot 10) as planned: all 12 mounted in the guest, names with spaces included. |
+| 2026-12-13 21:02 UTC | API-11 | Completed | Pass | API-11l: SKL-L1, L2, L4, L3 4/4 passed, ten starts as planned, monitor exit 0 (976.0 s). Evidence API-11l-*.txt. |
+| 2026-12-13 21:03 UTC | API-16 | Completed | Pass | API-11l teardown: no recorded PID, port, socket, mount or unit; api and w removed; downloads unchanged. |

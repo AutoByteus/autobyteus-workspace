@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-27 / Mac -800
 
-**Latest completed result: API-REV-001 Fail, 47.1% ([details](#preliminary-classification-and-latest-authoritative-result)). Round still open: the folder run [API-11k](#dec-033--api-11k--2026-12-13-utc-second-start-decision-2005) passed on real Linux on 2026-12-13; the other live cases wait for an SD evidence decision. Earlier checkpoints below are chronological.**
+**Latest completed result: API-REV-001 Fail, 47.1% ([details](#preliminary-classification-and-latest-authoritative-result)). Round still open under the DEC-033 programme (SR-033 20:30 UTC): item 1, the folder run [API-11l](#dec-033--api-11l--2026-12-13-utc-programme-item-1), passed on real Linux on 2026-12-13; items 2–5 (CEL-02…13, API-14, API-13, API-15/09/10/05/06) are not yet run. The acceptance-criteria table is current; the confidence scores are API-REV-001's and are rescored when the round completes. Earlier checkpoints below are chronological.**
 
 ## Round and routing classification
 
@@ -94,7 +94,7 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 | API-05/06 | 002,003,007,009 | prerequisite matrix; isolated missing-tool and access transitions | Not Tested live on A2. Reused IMP-12 scripted evidence only. No namespace or host changes. |
 | API-08 | 001,003,005,008,009 | CEL lifecycle, failure, race, command and recovery | Next Round: resume only after origin review and new clearance. CEL-01 separate. |
 | API-09/10 | 003,005,006 | PLC/DSK/RDC/SMG/CFA | Not Tested: real engine desktop unavailable. CEL-03, PLC-02, RDC-03 intentional cases not executed; no assertions credited. |
-| API-11 remaining | 004,007 | L3 capacity/Remove, aliases, unavailable/pending, access changes, warm timings | The paired starts passed (API-11k). The rest is Not Tested: outside DEC-033's one selection. |
+| API-11 remaining | 004,007 | L3 capacity/Remove, aliases, unavailable/pending, access changes, warm timings | Done: passed in [API-11l](#dec-033--api-11l--2026-12-13-utc-programme-item-1). |
 | API-13 | 003,008 | private node + relay, peer and import | Not Tested: network unresolved, no approved equivalent overlays prepared; DEC-017/018 constraints in force. |
 | API-14 | 005,008,009 | retained cases, older-program upgrade and actual daemon swap | Not Tested: no paired setup, no earlier pins fetched or validated, no overlap budget established. Only CPU x64 planned. |
 | API-15 | 001,002,005,007…009 | card, dialogs, bridge and page en/zh-CN | Not Tested: DEC-016 renderer method not executed before STOP. No full Electron proof. |
@@ -105,25 +105,25 @@ Critical for x64 unless stated. Cases and specific file markers are in the table
 
 | Criterion | Cases | Result | Direct observation and limit |
 | --- | --- | --- | --- |
-| AC-001 | API-01,07,11c/d L1, 11k SKL-L1 | Not Proven (partial) | API-11k: signed Install to installed, enabled, ready and stopped in 87.7 s with progress, no prompt, no host Docker call. Engine inputs from the verified local cache; a live or failed download not run. |
-| AC-002 | API-04,08–10,11k,13 | Not Proven (partial) | API-11k: plain computers ready after a real guest pull, with the selected folders. With AutoByteus, screen View/Control, Chromium use, timed command, pairing, relay and import not run. API-11c's create failure has not recurred in two real pulls; its origin stays unknown. |
-| AC-003 | API-02, 11k SKL-L2 | Not Proven (partial) | Exact exports, per-computer binds, host user owns written files, guest root cannot write the Read folder even after remount. A write into the computer's own workspace (bound read-write) not exercised. |
-| AC-004 | API-01,08,11k,14,16 | Not Proven (partial) | API-11k: destroying the last computer left no engine process, on both starts. Node stop within 5 s, interrupted start and kept state not run. |
-| AC-005 | API-01,02,08,14 | Not Proven | No real live Off/Update/Remove with retained and temporary computers. |
-| AC-006 | API-01,04–06 | Not Proven (partial) | CEL-01 seven refusals, no host calls; scripted checks do not replace isolated missing-tool and access-loss coverage. |
-| AC-007 | API-02, 11k SKL-L2 | Not Proven (partial) | All five 808 checks pass on real Linux (below). Refusal and capacity controls not run (SKL-L3). |
+| AC-001 | API-01,07,11c/d L1, 11k/11l SKL-L1 | Not Proven (partial) | API-11l: signed Install to installed, enabled, ready and stopped in 87.7 s with progress, no prompt, no host Docker call (same on 11j, 11k). Engine inputs from the verified local cache; a live or failed download not run. |
+| AC-002 | API-04,08–10,11k,11l,13 | Not Proven (partial) | Plain computers ready after a real guest pull, with the selected folders. With AutoByteus, screen View/Control, Chromium use, timed command, pairing, relay and import not run (items 2 and 4). API-11c's create failure has not recurred in three real pulls; its origin stays unknown. |
+| AC-003 | API-02, 11k/11l SKL-L2, 11l SKL-L4 | Not Proven (partial) | Exact exports, per-computer binds, host user owns written files (also in a Read, write folder and AutoByteus-Shared), guest root cannot write a Read folder even after remount. A write into the computer's own workspace (bound read-write) not exercised. |
+| AC-004 | API-01,08,11k,11l,14,16 | Not Proven (partial) | Closing the last computer and Restart now left no engine process at every start. Node stop within 5 s, interrupted start and kept state not run. |
+| AC-005 | API-01,02,08,11l SKL-L3,14 | Not Proven (partial) | API-11l: Remove with no computer running ended notInstalled, engine folders gone, host files kept. Off, Update and Remove with running or kept computers not run. |
+| AC-006 | API-01,04–06 | Not Proven (partial) | CEL-01 seven refusals, no host calls; scripted checks do not replace isolated missing-tool and access-loss coverage (item 5). |
+| AC-007 | API-02 (reused IMP-07 W08), 11k SKL-L2, 11l SKL-L2/L4/L3 | **Proven (x64)**, with the unproven places below | All five 808 checks on real QEMU (below). Refusals live: 25 refused adds by reason, 12 refused creates by code, no grant for an unlisted, missing, refused or waiting folder. Capacity: the 11th added folder refused, 12 shares start. Not made live: a bind-mounted second name and a `.ssh` copy on a different disk from the test HOME (unit suite on this host only, simulated device numbers). |
 | AC-008 | DEC-006 | Not Proven, outside x64 approval | Linux arm64 deferred separately; no inference. |
 | AC-009 | API-07a/b; IR-004 IMP-13 E08 | Proven (x64) | v4 listing, Linux x64 and Darwin platform array, licences and pins verified. See API-07b-pins.txt and API-11d-pack.txt. |
-| AC-010 | API-01,02,11k,15 | Not Proven (partial) | The first start after a removal has exactly the new access. Pending change on a running machine, Confirm/Later/Cancel and default folder contents not run. |
+| AC-010 | API-01,02,11k,11l SKL-L4,15 | Not Proven (partial) | Server and VM side proven (API-11l): add, remove, Read → Read, write and back; a waiting change is refused until the machine restarts; Later (last close) and Restart now apply it; change-and-change-back interrupts nothing; AutoByteus-Shared contents and access reach new computers on the same boot. Write → Read was made by remove and add again. The card's Confirm/Later/Cancel not run (API-15). |
 | AC-011 | API-02,09/10,13,14 | Not Proven | Both kept lifecycles, rebuilt identity, pairing and sweeps pending. |
 | AC-012 (Linux) | API-01,14 | Not Proven | No actual old→new transition, same-image retention, daemon swap, marker recovery or UI proof. |
 | AC-013 | API-02,07,15 | Not Proven | Static pack and unit fixtures, no isolated renderer, card control effects or frame fit. |
-| QR-001 | API-08,11 | Not Proven | No warm desktop timing. |
+| QR-001 | API-08, 11l SKL-L3 | Not Proven (partial) | First computer from a stopped engine, image present, through the scripted-agent chain on the HDD: **29.6 s with 2 shares, 31.7 s with 12** (one sample each; the figure is 30 s). Engine-running case not timed. Elapsed time is observed only under DEC-033; flagged to SD. |
 | QR-002 | API-07b, 11k | Proven (x64) | 963,742,513 B of engine inputs; no engine process and no VM after Install and after the last computer closed. |
 | QR-003 | API-11c/d, 11k SKL-L1 | Not Proven (partial) | 87.7 s ≤ 300 s with cached inputs; download time on a normal connection not included. |
-| QR-004 | API-11 L3 | Not Proven | No warm two vs twelve comparison. |
+| QR-004 | API-11l SKL-L3 | Proven (x64) | Warm starts 29,646 ms (2 shares) and 31,651 ms (12 shares): 2.0 s apart, limit 5 s. One sample each. |
 
-**808:AC-012 on final C-2 (API-11k, real Linux, 2026-12-13).** 001 Proven: two listed folders, one in the test HOME under `/home` and one Read folder outside it, both on the second disk (8:17, OS 8:34), both sentinels read by name. 003 Proven. 004 Proven: exactly four exports, guest root cannot write the Read folder before or after `remount,rw`, the written file belongs to the user. 005 Proven: the next start after removing `projects` has exactly three exports, private and removed paths unreadable, the guest's mount table rewritten, nothing at the removed path. 010 Proven: 92 ms and 106 ms. The `/opt`, `/tmp`, `/mnt` and `/media` cases stay unproven (lines below).
+**808:AC-012 on final C-2 (API-11k, real Linux, 2026-12-13).** 001 Proven: two listed folders, one in the test HOME under `/home` and one Read folder outside it, both on the second disk (8:17, OS 8:34), both sentinels read by name. 003 Proven. 004 Proven: exactly four exports, guest root cannot write the Read folder before or after `remount,rw`, the written file belongs to the user. 005 Proven: the next start after removing `projects` has exactly three exports, private and removed paths unreadable, the guest's mount table rewritten, nothing at the removed path. 010 Proven: 92 ms and 106 ms. The `/opt`, `/tmp`, `/mnt` and `/media` cases stay unproven (lines below). API-11l repeated all five on W 5a6f59de00.
 
 ## Final confidence and broader validation
 
@@ -441,3 +441,37 @@ Unproven on real Linux: final-source linux-x64 release-pipeline server package a
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 
+### DEC-033 · API-11l · 2026-12-13 UTC (programme item 1)
+
+**Passed: all four folder cases on real Linux, ten machine starts.** [SD decision](handoff-evidence-sr033.md) · [preflight and launch](evidence/API-linux/API-11l-preflight.txt) · [results](evidence/API-linux/API-11l-results.txt) · [test output](evidence/API-linux/API-11l-vitest.txt) · [protector streams, survivor check, disposal](evidence/API-linux/API-11l-controllers.txt).
+
+Medium / High reviewed route unchanged. W 5a6f59de00 (product = 1e919e0bee; SKL-L test `afbf0ff0…4d666`, now with SKL-L4); E d633531330; fresh candidate; real KVM; test-signed catalog. Protections as API-11k; the monitor's one-stale-line rule now applies per start, as SD decided.
+
+| Case | Surface | Result | Receipt and what to look for |
+| --- | --- | --- | --- |
+| API-16 (preflight) | Observer, monitor, guard and fault preflight inert tests; the per-start rule replayed on the 11j and 11k records | Pass | preflight: `PASS inert`, `PASS inert replay only`; two lines in one boot refused. |
+| API-11l SKL-L1 | Signed Install | Pass | results `SKL-L1.json`: `"state": "installed"`, `installMs` 87719, `hostDockerCalls` []. |
+| API-11l SKL-L2 | Real pull, two computers, next start after removing a folder | Pass | 200 at 20:50:29, `"stage":"end"` 20:55:37; `firstComputerMs` 354795; `SKL-L2-four.json`, `SKL-L2-three.json`, `boot3-guest.json`. |
+| API-11l SKL-L4 | Refusals and aliases, unlisted/missing/waiting, Later, Restart now, access changes | Pass | `SKL-L4.json`: 25 refused adds (home, containsHome, credentials, appData, system, notAFolder, insideShared, listed, insideAdded, containsAdded); 12 refused creates (NOT_LISTED, INVALID, PENDING, AMBIGUOUS); exact VM inventories before and after each change; `boot4`…`boot9-guest.json` `problems` []. |
+| API-11l SKL-L3 | Ten added folders, warm timings, Remove | Pass | `SKL-L3.json`: 2 and 12 shares, `deltaMs` 2004; `boot10-guest.json` 12 mounted, names with spaces included; the 11th folder refused `SHARED_FOLDER_LIMIT`; Remove ended notInstalled. |
+
+**Every start after the first two** was checked in the guest: mounts equal the configuration, nothing at a removed path, `/etc/fstab` rewritten (`boot3`…`boot10-guest.json`, `problems` []).
+
+**Allowed console lines: five, one each on starts 3, 6, 7, 8 and 9.** Each met SD's four conditions. An access change counts as such a removal: the guest path holds the access (`/host/r…` or `/host/w…`), so the old path is gone from the configuration (starts 6, 7, 8). No start had two, none had an extra mount.
+
+**Also seen.** One `EXTENSIONS_CATALOG_UNREACHABLE` 404 before the test catalog was published, and the expected `Shared folder docs is missing or refused now` warning at start 4.
+
+**Host and storage.** Elapsed 976.0 s. Swap observed only, +1.4 MB over the run. Lowest sampled MemAvailable 17.6 GB. Peak scratch 10.23 GB (tripwire 22 GB).
+
+**Cleanup.** Monitor and both protectors exit 0; the test removed its fixtures and runtime (`dataLeft` false, `fixtureLeft` false); none of 563 recorded PIDs present, no port, socket, mount or unit. `api` and `w` removed 21:03:04 and rechecked 21:03:06; `downloads` unchanged (963,760,128 B); scripts kept in `ab27/harness`.
+
+**Reused (API-02, IMP-07 W08).** The server refusal and list unit tests ran on this Linux x64 host (10 + 10 passed, [log](evidence/IR-002/IMP-07-workspace.txt)); `git diff 257da7a922 HEAD -- autobyteus-server-ts/src autobyteus-server-ts/tests/unit` is empty, so they still hold.
+
+**Durable coverage.** `computer-engine-linux-folders-live.e2e.test.ts` committed at 5a6f59de00 with SKL-L4 (`Add Durable Coverage`, [plan](api-e2e-coverage-investigation.md)); for proportional test-code review with this round's result. The pending SKL-11 edit of the kept suite is still uncommitted and not run.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.

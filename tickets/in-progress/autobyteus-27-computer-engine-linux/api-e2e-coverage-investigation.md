@@ -165,3 +165,25 @@ Same candidate, case selection and protections as API-11j; SKL-L test unchanged.
 ### After API-11k · remaining live cases · 2026-12-13
 
 API-11k passed, so the paired folder starts and the five 808 rows are proven on real Linux. DEC-033 clears SKL-L1→L2 only, so these wait for an SD decision: API-11 remainder (SKL-L3 is written: capacity, refusal, warm timings, Remove), API-08 (CEL, still to be reworked for Linux: screen View/Control, commands, lifecycle and recovery), API-09/10 (desktop suites), API-13 (node pairing, relay and import), API-14 (update from older programs), API-15 (card and dialogs in the app), API-05/06 (prerequisite matrix). The `tests/fixtures/agy-failure-cli.mjs` change and the SKL-L companion go to code review with the round's result.
+
+### DEC-033 programme, item 1 · API-11l plan (SR-033 20:30 UTC)
+
+SD cleared the rest of Linux validation as one serial programme. Item 1 is SKL-L1→L3 plus the rest of API-11.
+
+**Coverage decision.** The kept-computer suite (SKL-01…12) cannot supply the remaining API-11 behaviour on Linux now: its gate needs the older program pins (item 3) and the AutoByteus node images (item 4), and its cases build on one another from the older-pin Install. **Add Durable Coverage:** one case, SKL-L4, in the Linux companion, on the same machine between the paired starts and capacity/Remove. It enters through the owner's REST routes and the agent's `create_computer`, as real use does.
+
+| SKL-L4 step | What it proves | Expected |
+| --- | --- | --- |
+| Refused when added | REQ-004 never-list and aliases (link, `..`, second name), overlap, names, writable rules | each refusal with its code and reason |
+| Refused for a computer, engine stopped | ambiguous, unlisted, missing, and a listed folder replaced by a link to `.ssh` (checked again at use) | never bound; no machine starts |
+| Missing at start, restored while running | left out of the machine; then pending; Later = last close applies it | three exports, then available |
+| Changed and changed back; AutoByteus-Shared contents and access | no interruption (same boot); new computers get the new state | same boot ID |
+| Access change and removal with Restart now | Read → Read, write; write → Read; removal blocks new grants at once; next start matches the list | new boot, exact exports and binds |
+
+SKL-L3 (unchanged) then proves 2 against 12 exports, the refused eleventh folder and Remove. The refusals of `/proc`, `/sys`, `/dev`, `/run`, `/boot` and `/root` only ask the server to look these folders up; nothing is shared, mounted or read. Cancel on the Restart now confirmation is a card behaviour (API-15).
+
+**Monitor rule (inert replay before the run).** One `[FAILED] Failed to mount` line per boot, only on a boot that follows a removal, for the removed guest path, with its tag absent from this boot's `lima.yaml` and cidata and `no channels available` for that tag in the same boot. Two rules of this run are stricter than asked: every boot's configuration must equal the planned folders, and after every boot from the third the guest's 9p mounts and `fstab` must equal it with nothing at removed paths.
+
+**Interpretation to note.** A guest path carries its access (`/host/r…` or `/host/w…`), and Lima's tag is derived from the host and guest path together. So an access change also removes one guest path, and the guest's saved table tries the old one once. The run treats that as a removal under the same four conditions.
+
+SKL-L4 was written and type-checked (no new error in the file), and committed (5a6f59de00), before this entry; it had not run.
