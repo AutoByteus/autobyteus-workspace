@@ -1,0 +1,21 @@
+# B-CI-009-linux | 2026-12-13 | 110d5077873a03486ddc71da9f6c64a73399a9c6 | GitHub Actions Desktop build_only run 49147711947; gh api jobs/<id> and jobs/<id>/logs
+== Build Linux x64 job 151187696589 head 110d5077873a03486ddc71da9f6c64a73399a9c6 conclusion success
+  success	Check native and signed-record units
+  success	Build Electron Linux x64
+  success	Verify Linux x64 AppImage and updater metadata
+  success	Verify Linux x64 AppImage runs in a clean Ubuntu image
+  success	Verify Linux x64 Prisma engines
+  success	Verify Linux x64 packaged server startup
+2127:2026-12-13T18:40:47.2937544Z Embedding runtime validation passed
+2550:2026-12-13T18:42:06.9300727Z Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+2796:2026-12-13T18:42:09.0541346Z Packaged server startup validation passed for /home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-web/electron-dist/linux-unpacked/resources/server
+== Build Linux ARM64 job 151187696557 head 110d5077873a03486ddc71da9f6c64a73399a9c6 conclusion success
+  success	Check native and signed-record units
+  success	Build Electron Linux ARM64
+  success	Verify Linux ARM64 AppImage and updater metadata
+  success	Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+  success	Verify Linux ARM64 Prisma engines
+  success	Verify Linux ARM64 packaged server startup
+2119:2026-12-13T18:42:55.8627879Z Embedding runtime validation passed
+2540:2026-12-13T18:44:42.8712556Z Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+2783:2026-12-13T18:44:47.0924581Z Packaged server startup validation passed for /home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server

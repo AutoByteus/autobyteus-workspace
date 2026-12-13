@@ -10,6 +10,7 @@
 | API-REV-006 | /code_reviewer, IR-008 after Windows findings | CRR-005 → SR-021 / ARCH-REV-007 / SR-022 → IR-008 / CRR-006, Large / High | API-REV-005 Fail (67.4%) | Fail, 65.0%; new joined archive gate fails before PC rechecks |
 | API-REV-007 | /code_reviewer, IR-009 after hosted archive failure | CRR-007/008, Large / High, SR-023/024 evidence decisions | API-REV-006 Fail (65.0%) | Fail, 81.9%; residual guest sessions and false implicit share state |
 | API-REV-008 | /code_reviewer, IR-010 after PC findings | CRR-009/010, SR-025, ARCH-REV-008, Large / High | API-REV-007 Fail (81.9%) | Fail, 80.4%; mirrored bind and error-state quit |
+| API-REV-009 | /code_reviewer, IR-011 after the CR-15 / CR-16 findings | CRR-011/012, SR-026/027, ARCH-REV-009, DEC-026 (SR-028), Large / High | API-REV-008 Fail (80.4%) | Fail, 81.4%; both prior failures resolved; Restart Server fails after the mirrored switch |
 
 ## API-REV-001 — preserve setup data on read errors (Part A only)
 
@@ -63,3 +64,11 @@ CRR-007 → IR-009 7d064d3609 → CRR-008 Pass 05604f6fe0. No merge; Delivery re
 CRR-009 → SR-025 / ARCH-REV-008 → IR-010 f5e0ffba17 → CRR-010 c1d87651fd. Large / High, reviewed; merge d510c48fcd brought tickets only. B-REUSE-008 and fresh Desktop 49138647100 / Server Docker 49138649896, receipt de28581e84, SDK unchanged. Matched Windows 16686579720 + WSL 16686623106. Both prior defects resolved on the PC: healthy quits reach Stopped even after Restart, 605 s idle or active browser use; actual mount failure reports Missing and Restart restores the folder. Both links and original content preserved.
 
 77.6% repository → 80.4% final. Broader Required and executed. **Fail**: B-NET F-792-B15-bind (AC-B15/B5; Unclear): EADDRINUSE on confirmed restart into mirrored, offered retry and fresh launch. After Windows TCP entries cleared, same profile opened in 8.695 s. F-792-B6-error (AC-B6; preliminary implementation Local Fix): quit after child failure leaves the desktop running, reproduced twice on Windows and isolated as an omitted stop request by a temporary Electron differential. No changes to durable tests this round. See API-REV-008 Cases, Findings and Acceptance-Criteria Proof. Exact teardown and NAT restoration verified. Prior DEC-022…025 decisions, future gates and six test paths remain. Request focused failure-origin review; recheck both failures first after correction. No delivery.
+
+## API-REV-009 — Part B, mirrored transition and quit after failed start rechecked (2026-12-13)
+
+IR-011 5f2444b299 → CRR-012 110d5077873a03486ddc71da9f6c64a73399a9c6, Large / High, reviewed; no merge. Desktop 49147711947 and Server Docker 49147715603 (build_only) through Delivery, SDK unchanged. AC-B11 extended at the user's request (Mac build and launch, Linux startup checks, starter in the archive and Docker-mode boot; DEC-026 accepts `entrypoint.sh` in a container as Not Tested).
+
+Prior failures: F-792-B15-bind resolved (the switch reaches a healthy node), F-792-B6-error resolved (quit from the failed screen, also after a post-health server death, stops the Linux without force).
+
+80.6% repository → 81.4% final. **Fail**: F-792-B5-restart (AC-B5; preliminary Design Impact): after the NAT → mirrored switch, Restart Server ends on "Backend port 42817 is in use" 5 of 5, from the desktop's own Windows-side check; the refusal lasts while the WSL VM stays up, and a Linux listener is still reachable then. F-792-B15-ws (AC-B15, DS-B12; preliminary Design Impact): `closeAllConnections` leaves WebSockets open, so the switch takes about 2 minutes. No durable test changed. PC test resources removed; four original distributions Stopped, no setting or rule left. See the API-REV-009 Cases, Findings and Acceptance-Criteria Proof.

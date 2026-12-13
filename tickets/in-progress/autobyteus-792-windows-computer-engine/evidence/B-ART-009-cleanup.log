@@ -1,0 +1,13 @@
+# B-ART-009-cleanup | 2026-12-13T20:28:52Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | PC: verify identity, unregister the test Linux, delete the exact task and test folder; confirm no setting or rule is left and the other distributions are unchanged
+Sun Dec 13 20:28:52 UTC 2026
+UTC=2026-12-13T20:28:56.8332173Z before: Cfree=19540484096 Dfree=116946378752
+SUCCESS: The scheduled task "ab-api792r9" was successfully deleted.
+root exists=False task exists=False
+rule count=0 wslconfig=False
+NAME                STATE           VERSION
+* Ubuntu              Stopped         2
+  autobyteus-proto    Stopped         2
+  autobyteus-test     Stopped         2
+  docker-desktop      Stopped         2
+UTC=2026-12-13T20:29:00.6052987Z after: Cfree=19541405696 Dfree=126672322560
+exit=0

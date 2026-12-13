@@ -1,0 +1,99 @@
+# B-NET-009-restore | 2026-12-13T19:21:31Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | quit, remove the test firewall rule and exact .wslconfig, wsl --shutdown, reopen NAT
+Sun Dec 13 19:21:31 UTC 2026
+"window close requested 2026-12-13T19:21:32.853Z"
+UTC=2026-12-13T19:21:36.6141565Z app 11120 exited=True
+2026-12-13T19:21:36.525Z 47717 app exit 0 null Cfree=19660984320
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 19:21:37 UTC 2026
+after restoration: config=False; rule count=0
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 19:21:44 UTC 2026
+UTC=2026-12-13T19:21:46.6092096Z before-launch Cfree=19694080000 Dfree=117049344000 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+2026-12-13T19:21:47.205Z 121 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19694235648
+2026-12-13T19:21:47.231Z 146 app PID 13800
+2026-12-13T19:21:47.806Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19694235648
+2026-12-13T19:21:48.196Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19694235648
+2026-12-13T19:21:56.716Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19654905856
+exit=0
+Sun Dec 13 19:21:56 UTC 2026
+UTC=2026-12-13T19:21:57.5453453Z
+nat
+tcp42817:      20 ESTAB       1 LISTEN
+LISTEN 127.0.0.1:42817 users:(("node",pid=42,fd=35))
+    6     5  1000       7 node            /usr/bin/node /opt/autobyteus/starter/starter.mjs --launch-credential-from-env
+   32     5     0       7 supervisord     /opt/browser-tools/bin/python /usr/local/bin/supervisord -c /etc/supervisor/wsl/supervisord.conf
+   42     6  1000       7 node            /usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 127.0.0.1 --port 42817 --data-dir /home/autobyteus/data
+   50    32  1000       6 Xvnc            /usr/bin/Xvnc :99 -geometry 1920x1080 -depth 24 -rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600 -SecurityTypes=None -localhost no -AlwaysS
+exit=0
+Sun Dec 13 19:32:59 UTC 2026
+"clicked Back to Workspace"
+exit=0
+Sun Dec 13 19:33:00 UTC 2026
+"clicked Nodes"
+exit=0
+Sun Dec 13 19:33:00 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:33:01 UTC 2026
+{"clicked":"[data-testid=phone-wifi-switch]","label":""}
+exit=0
+Sun Dec 13 19:33:02 UTC 2026
+{"clicked":"[data-testid=phone-access-switch]","label":""}
+exit=0
+Sun Dec 13 19:33:04 UTC 2026
+{"state":"Off","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-way-status","phone-wifi-question","phone-show-qr","phone-how-it-works","phone-how-toggle","connected-phones","phones-revoke-all","phones-active-list","phones-active-row","phones-revoke","phones-active-row","phones-revoke","phones-active-row","phones-revoke","phones-active-row","phones-revoke"],"addr":[]}
+exit=0
+# second restore after the repeat and fresh runs (19:33:05)
+Sun Dec 13 19:33:05 UTC 2026
+"window close requested 2026-12-13T19:33:06.655Z"
+UTC=2026-12-13T19:33:09.7525021Z app 12736 exited=True
+2026-12-13T19:33:09.721Z 267413 app exit 0 null Cfree=19637534720
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 19:33:10 UTC 2026
+after restoration: config=False; rule count=0
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0

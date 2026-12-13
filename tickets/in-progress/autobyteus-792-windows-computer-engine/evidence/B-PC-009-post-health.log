@@ -1,0 +1,169 @@
+# B-PC-009-post-health | 2026-12-13T19:39:18Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | NAT | healthy app; SIGKILL the test node; failed screen; Restart AutoByteus; SIGKILL again; close from the failed screen
+Sun Dec 13 19:39:18 UTC 2026
+UTC=2026-12-13T19:39:20.7711777Z before-launch Cfree=19650949120 Dfree=117017722880 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+2026-12-13T19:39:21.348Z 121 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19651104768
+2026-12-13T19:39:21.374Z 146 app PID 13572
+2026-12-13T19:39:21.957Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19651104768
+2026-12-13T19:39:22.337Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19651104768
+2026-12-13T19:39:30.854Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19612827648
+exit=0
+Sun Dec 13 19:39:34 UTC 2026
+UTC=2026-12-13T19:39:35.2060961Z
+{"status":"running","health":"Healthy","message":"","screen":""}
+exit=0
+Sun Dec 13 19:39:35 UTC 2026
+UTC=2026-12-13T19:39:36.2242385Z watcher starting
+killed the test node pid 42 (child of starter 6) at 19:39:36.310Z
+UTC=2026-12-13T19:39:36.3239973Z watcher exit=0
+exit=0
+Sun Dec 13 19:39:36 UTC 2026
+{"failedScreen":true,"title":"AutoByteus isn’t responding"}
+exit=0
+Sun Dec 13 19:39:37 UTC 2026
+UTC=2026-12-13T19:39:38.6477522Z
+{"status":"error","health":"Healthy","message":"Server process exited with code 137","screen":"AutoByteus isn’t responding\n\nRestarting it usually helps. Your work is kept.\n\nShow details\nRestart AutoByteus"}
+exit=0
+Sun Dec 13 19:39:46 UTC 2026
+exit=1
+Sun Dec 13 19:39:49 UTC 2026
+UTC=2026-12-13T19:39:50.1125282Z
+{"status":"error","health":"Healthy","message":"Server process exited with code 137","screen":"AutoByteus isn’t responding\n\nRestarting it usually helps. Your work is kept.\n\nShow details\nRestart AutoByteus"}
+exit=0
+Sun Dec 13 19:39:56 UTC 2026
+{"clicked":"[data-testid=windows-restart]","label":"Restart AutoByteus"}
+exit=0
+Sun Dec 13 19:39:57 UTC 2026
+UTC=2026-12-13T19:39:58.4133358Z
+{"status":"restarting","health":"Healthy","message":"","screen":"Restarting AutoByteus…"}
+exit=0
+Sun Dec 13 19:39:58 UTC 2026
+UTC=2026-12-13T19:39:59.3310862Z
+{"status":"restarting","health":"Healthy","message":"","screen":"Restarting AutoByteus…"}
+exit=0
+Sun Dec 13 19:40:02 UTC 2026
+UTC=2026-12-13T19:40:03.1503921Z
+{"status":"restarting","health":"Healthy","message":"","screen":"Restarting AutoByteus…"}
+exit=0
+Sun Dec 13 19:40:03 UTC 2026
+UTC=2026-12-13T19:40:04.1080234Z watcher starting
+killed the test node pid 481 (child of starter 445) at 19:40:04.179Z
+UTC=2026-12-13T19:40:04.1941832Z watcher exit=0
+exit=0
+Sun Dec 13 19:40:04 UTC 2026
+UTC=2026-12-13T19:40:04.9602398Z
+{"status":"error","health":"Healthy","message":"Server process exited with code 137","screen":"AutoByteus isn’t responding\n\nRestarting it usually helps. Your work is kept.\n\nShow details\nRestart AutoByteus"}
+exit=0
+Sun Dec 13 19:40:11 UTC 2026
+{"clicked":"[data-testid=windows-restart]","label":"Restart AutoByteus"}
+exit=0
+Sun Dec 13 19:40:11 UTC 2026
+UTC=2026-12-13T19:40:12.8735617Z
+{"status":"restarting","health":"Healthy","message":"","screen":"Restarting AutoByteus…"}
+exit=0
+Sun Dec 13 19:40:12 UTC 2026
+UTC=2026-12-13T19:40:13.7892625Z
+{"status":"restarting","health":"Healthy","message":"","screen":"Restarting AutoByteus…"}
+exit=0
+Sun Dec 13 19:40:13 UTC 2026
+UTC=2026-12-13T19:40:14.7050473Z
+{"status":"restarting","health":"Healthy","message":"","screen":"Restarting AutoByteus…"}
+exit=0
+Sun Dec 13 19:40:14 UTC 2026
+UTC=2026-12-13T19:40:15.8718615Z
+{"status":"restarting","health":"Healthy","message":"","screen":"Restarting AutoByteus…"}
+exit=0
+Sun Dec 13 19:40:15 UTC 2026
+UTC=2026-12-13T19:40:16.9528266Z
+{"status":"restarting","health":"Healthy","message":"","screen":"Restarting AutoByteus…"}
+exit=0
+Sun Dec 13 19:40:16 UTC 2026
+UTC=2026-12-13T19:40:17.8989599Z
+{"status":"running","health":"Healthy","message":"","screen":""}
+exit=0
+Sun Dec 13 19:40:17 UTC 2026
+app.log lines=410 from=1
+[2026-12-13T19:39:30.360Z] [INFO] [electron.embedded-server.stdout] Scheduling Studio-only non-critical startup tasks...
+[2026-12-13T19:39:30.711Z] [INFO] [electron] ServerStatusManager: Server is ready
+[2026-12-13T19:39:36.354Z] [INFO] [electron.server.base-server-manager] Server process exited with code 137
+[2026-12-13T19:39:36.354Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited with code 137
+[2026-12-13T19:40:02.845Z] [INFO] [electron.embedded-server.stdout] Scheduling Studio-only non-critical startup tasks...
+[2026-12-13T19:40:03.941Z] [INFO] [electron] ServerStatusManager: Server is ready
+[2026-12-13T19:40:04.206Z] [INFO] [electron.server.base-server-manager] Server process exited with code 137
+[2026-12-13T19:40:04.206Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited with code 137
+[2026-12-13T19:40:17.743Z] [INFO] [electron.embedded-server.stdout] Scheduling Studio-only non-critical startup tasks...
+[2026-12-13T19:40:17.869Z] [INFO] [electron] ServerStatusManager: Server is ready
+exit=0
+Sun Dec 13 19:40:23 UTC 2026
+UTC=2026-12-13T19:40:24.7196605Z watcher starting
+killed the test node pid 889 (child of starter 853) at 19:40:24.786Z
+UTC=2026-12-13T19:40:24.8083631Z watcher exit=0
+exit=0
+Sun Dec 13 19:40:24 UTC 2026
+{"failedScreen":true,"title":"AutoByteus isn’t responding"}
+exit=0
+Sun Dec 13 19:40:27 UTC 2026
+"window close requested 2026-12-13T19:40:28.843Z"
+UTC=2026-12-13T19:40:31.3584624Z app 13572 exited=True
+2026-12-13T19:40:31.298Z 70070 app exit 0 null Cfree=19612569600
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 19:40:32 UTC 2026
+19:40:33.0Z running=[AutoByteus-E2E-5338212bb0dad3229e5b] vm=True
+19:40:47.5Z running=[] vm=True
+19:41:47.4Z running=[] vm=False
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 19:41:47 UTC 2026
+app.out lines=3915
+[2026-12-13T19:27:20.486Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:27:20.494Z","starter":"server-exited","pid":42,"version":"1.5.16","code":0,"sig
+[2026-12-13T19:27:20.505Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:27:23.272Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:31:30.530Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:31:30.533Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:31:30.598Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:31:30.601Z","starter":"server-exited","pid":42,"version":"1.5.16","code":0,"sig
+[2026-12-13T19:31:30.609Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:31:38.761Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:33:07.101Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:33:07.101Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:33:07.181Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:33:07.181Z","starter":"server-exited","pid":705,"version":"1.5.16","code":0,"si
+[2026-12-13T19:33:07.195Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:33:09.612Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:33:37.034Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:33:37.038Z","starter":"server-exited","pid":470,"version":"1.5.16","code":null,
+[2026-12-13T19:33:37.052Z] [INFO] [electron.server.base-server-manager] Server process exited with code 137
+[2026-12-13T19:33:58.083Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:34:16.115Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:34:16.117Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:34:16.185Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:34:16.187Z","starter":"server-exited","pid":826,"version":"1.5.16","code":0,"si
+[2026-12-13T19:34:16.202Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:34:18.770Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:35:50.427Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:35:50.440Z","starter":"server-exited","pid":470,"version":"1.5.16","code":null,
+[2026-12-13T19:35:50.447Z] [INFO] [electron.server.base-server-manager] Server process exited with code 137
+[2026-12-13T19:36:09.682Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:39:36.344Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:39:36.354Z","starter":"server-exited","pid":42,"version":"1.5.16","code":null,"
+[2026-12-13T19:39:36.354Z] [INFO] [electron.server.base-server-manager] Server process exited with code 137
+[2026-12-13T19:39:59.082Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:40:04.195Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:40:04.204Z","starter":"server-exited","pid":481,"version":"1.5.16","code":null,
+[2026-12-13T19:40:04.206Z] [INFO] [electron.server.base-server-manager] Server process exited with code 137
+[2026-12-13T19:40:13.480Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:40:24.829Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:40:24.830Z","starter":"server-exited","pid":889,"version":"1.5.16","code":null,
+[2026-12-13T19:40:24.840Z] [INFO] [electron.server.base-server-manager] Server process exited with code 137
+[2026-12-13T19:40:31.219Z] [INFO] [electron] Ending remaining vncuser processes:
+exit=0

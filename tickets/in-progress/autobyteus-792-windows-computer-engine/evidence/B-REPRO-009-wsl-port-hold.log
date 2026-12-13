@@ -1,0 +1,105 @@
+# B-REPRO-009-wsl-port-hold | 2026-12-13T20:19:19Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | mirrored mode, app down, test Linux only: does a guest listen that fails with EADDRINUSE leave the port refused on Windows? Control port 42831, test port 42832
+Sun Dec 13 20:19:24 UTC 2026
+UTC=2026-12-13T20:19:25.8618421Z guest probe: 42831 = listen and close; 42832 = listen, second listen that fails, close
+mirrored
+42831: listening then closed
+42832: first listening, second EADDRINUSE, then closed
+linux tcp: 0
+exit=0
+Sun Dec 13 20:19:26 UTC 2026
+2026-12-13T20:19:27.225Z Windows bind 42831 127.0.0.1 EADDRINUSE, 0.0.0.0 EADDRINUSE
+2026-12-13T20:19:27.227Z Windows bind 42832 127.0.0.1 EADDRINUSE, 0.0.0.0 EADDRINUSE
+exit=0
+Sun Dec 13 20:20:42 UTC 2026
+2026-12-13T20:20:43.355Z Windows bind 42831 127.0.0.1 free, 0.0.0.0 free
+2026-12-13T20:20:43.359Z Windows bind 42832 127.0.0.1 free, 0.0.0.0 free
+exit=0
+Sun Dec 13 20:21:00 UTC 2026
+2026-12-13T20:21:04.313Z guest 42833 (control) listened 3 s and closed, no retries
+exit=0
+Sun Dec 13 20:21:04 UTC 2026
+2026-12-13T20:21:05.250Z Windows holds 42834
+2026-12-13T20:21:23.254Z Windows released 42834
+exit=0
+Sun Dec 13 20:21:09 UTC 2026
+UTC=2026-12-13T20:21:10.2467634Z
+2026-12-13T20:21:23.317Z guest 42834 listening after 50 EADDRINUSE retries
+2026-12-13T20:21:26.323Z guest closed 42834
+exit=0
+Sun Dec 13 20:22:41 UTC 2026
+2026-12-13T20:22:42.599Z Windows bind 42833 127.0.0.1 free, 0.0.0.0 free
+2026-12-13T20:22:42.603Z Windows bind 42834 127.0.0.1 free, 0.0.0.0 free
+exit=0
+Sun Dec 13 20:24:13 UTC 2026
+2026-12-13T20:24:13.862Z Windows bind 42833 127.0.0.1 free, 0.0.0.0 free
+2026-12-13T20:24:13.866Z Windows bind 42834 127.0.0.1 free, 0.0.0.0 free
+exit=0
+Sun Dec 13 20:19:19 UTC 2026
+UTC=2026-12-13T20:19:20.7534489Z keep-alive: a root sleep in the test Linux only, so the WSL VM stays up
+UTC=2026-12-13T20:24:33.6397689Z keep-alive ended exit=15
+exit=0
+Sun Dec 13 20:24:30 UTC 2026
+pkill exit=0
+exit=0
+# SUMMARY: mirrored test Linux, app down. Probe 1: 42831 listen/close and 42832 listen + failed second listen: both refused on Windows at +2 s, both free at +78 s.
+# Probe 2: Windows listener held 42834 for 18 s, Linux retried 50 times (EADDRINUSE), listened 3 s, closed; 42833 control without retries: both free on Windows at +76 s and +167 s.
+# Neither reproduces the lasting refusal of B-NET-009-held. The cause of the lasting refusal is not established.
+
+--- probe source (probe-guest):
+"UTC=$([DateTime]::UtcNow.ToString('o')) guest probe: 42831 = listen and close; 42832 = listen, second listen that fails, close"
+& wsl.exe --distribution $distro --user vncuser --cd /tmp --exec /bin/true
+guest @'
+wslinfo --networking-mode
+node - <<'JS'
+const net=require('node:net')
+const listen=p=>new Promise(r=>{const s=net.createServer();s.once('error',e=>r([null,e.code]));s.listen(p,'0.0.0.0',()=>r([s,'listening']))})
+const close=s=>new Promise(r=>s.close(r))
+;(async()=>{
+ const [a,ra]=await listen(42831); await close(a); console.log('42831:',ra,'then closed')
+ const [b,rb]=await listen(42832); const [,rc]=await listen(42832); await close(b); console.log('42832: first',rb+', second',rc+', then closed')
+})()
+JS
+echo "linux tcp: $(ss -Htan | grep -cE ':4283[12] ')"
+'@ 'vncuser'
+
+--- probe source (probe-win):
+@'
+const net=require('node:net')
+const bind=(port,host)=>new Promise(res=>{const s=net.createServer();s.once('error',e=>res(e.code));s.once('listening',()=>s.close(()=>res('free')));s.listen({host,port,exclusive:true})})
+;(async()=>{for(const port of [42831,42832]){const out=[];for(const host of ['127.0.0.1','0.0.0.0'])out.push(host+' '+await bind(port,host));console.log(new Date().toISOString(),'Windows bind',port,out.join(', '))}})()
+'@ | Set-Content -Encoding ascii bindtwo.cjs
+& node.exe bindtwo.cjs
+
+--- probe source (probe2-control):
+guest @'
+node -e 'const net=require("node:net");const s=net.createServer();s.listen(42833,"0.0.0.0",()=>setTimeout(()=>s.close(()=>console.log(new Date().toISOString(),"guest 42833 (control) listened 3 s and closed, no retries")),3000))'
+'@ 'vncuser'
+
+--- probe source (probe2-hold):
+@'
+const net=require('node:net')
+const s=net.createServer();s.listen({host:'0.0.0.0',port:42834,exclusive:true},()=>{console.log(new Date().toISOString(),'Windows holds 42834');setTimeout(()=>{s.close(()=>console.log(new Date().toISOString(),'Windows released 42834'))},18000)})
+'@ | Set-Content -Encoding ascii hold.cjs
+& node.exe hold.cjs
+
+--- probe source (probe2-guest):
+"UTC=$([DateTime]::UtcNow.ToString('o'))"
+guest @'
+node - <<'JS'
+const net=require('node:net')
+const listen=()=>new Promise(r=>{const s=net.createServer();s.once('error',e=>r([null,e.code]));s.listen(42834,'0.0.0.0',()=>r([s,'listening']))})
+;(async()=>{
+ let fails=0,end=Date.now()+60000
+ for(;;){const [s,r]=await listen();if(s){console.log(new Date().toISOString(),'guest 42834 listening after',fails,'EADDRINUSE retries');await new Promise(x=>setTimeout(x,3000));await new Promise(x=>s.close(x));console.log(new Date().toISOString(),'guest closed 42834');break}
+  fails++;if(Date.now()>end){console.log('gave up after',fails);break}await new Promise(x=>setTimeout(x,250))}
+})()
+JS
+'@ 'vncuser'
+
+--- probe source (probe2-win):
+@'
+const net=require('node:net')
+const bind=(port,host)=>new Promise(res=>{const s=net.createServer();s.once('error',e=>res(e.code));s.once('listening',()=>s.close(()=>res('free')));s.listen({host,port,exclusive:true})})
+;(async()=>{for(const port of [42833,42834]){const out=[];for(const host of ['127.0.0.1','0.0.0.0'])out.push(host+' '+await bind(port,host));console.log(new Date().toISOString(),'Windows bind',port,out.join(', '))}})()
+'@ | Set-Content -Encoding ascii bindtwo.cjs
+& node.exe bindtwo.cjs

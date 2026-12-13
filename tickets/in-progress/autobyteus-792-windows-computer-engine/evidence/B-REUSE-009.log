@@ -1,0 +1,82 @@
+# B-REUSE-009 | 2026-12-13 | 110d507787 | Darwin arm64 | git diff by impact and IR-011 recorded cases
+git diff --stat c1d87651fd..110d507787 excluding ticket records
+ 15 files changed, 412 insertions(+), 74 deletions(-)
+Starter inputs unchanged from IMP-133
+No production or test changes after IMP-139
+Changes to desktop inputs since IMP-135:
+autobyteus-web/electron/application/electronApplication.ts
+autobyteus-web/electron/privateNetwork/desktopPrivateNetwork.ts
+autobyteus-web/electron/privateNetwork/privateNetworkProxy.ts
+autobyteus-web/electron/server/__tests__/WindowsServerConnections.spec.ts
+autobyteus-web/electron/server/services/__tests__/HealthChecker.spec.ts
+autobyteus-web/electron/server/windowsServerManager.ts
+=== IMP-132-bind-before-excerpt.log
+# tests 5
+# pass 0
+# fail 5
+# exit 1
+=== IMP-133-bind-excerpt.log
+ok 11 - a start waits for a successful bind without connecting to the current listener
+ok 12 - a held port at the deadline is logged, then the real bind reports the failure
+ok 13 - shutdown while waiting for the bind never launches a late server
+ok 14 - a non-EADDRINUSE bind error ends the wait without retrying
+ok 15 - bind probe listens on the exact address and resolves only after close
+ok 16 - port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+# tests 41
+# pass 41
+# fail 0
+# exit 0
+=== IMP-134-stop-before-excerpt.log
+      Tests  9 failed | 1 passed | 15 skipped (25)
+# exit 1
+=== IMP-135-lifecycle-excerpt.log
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 25ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 90ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 70ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 7ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 5ms
+ ✓ privateNetwork/__tests__/nodeRequestFetch.spec.ts (4 tests) 264ms
+ ✓ nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts (8 tests) 415ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (10 tests) 89ms
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1959ms
+ ✓ windows/__tests__/wslHost.spec.ts (3 tests) 5ms
+ ✓ application/__tests__/startWindowsNode.spec.ts (4 tests) 4ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts (3 tests) 4ms
+      Tests  1 failed | 94 passed (95)
+# exit 1
+=== IMP-137-web-types-excerpt.log
+[typecheck] more errors than the baseline: electron/server/services/__tests__/HealthChecker.spec.ts (10, baseline 9)
+[typecheck] production errors: 0; test-file errors: 86 in 35 files (baseline 85 in 35 files)
+# exit 1
+=== IMP-138-private-before-excerpt.log
+      Tests  2 failed (2)
+# exit 1
+=== IMP-140-web-types-excerpt.log
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+# exit 0
+=== IMP-141-scope-excerpt.log
+echo 'Protected paths unchanged; patch whitespace OK'
+Protected paths unchanged; patch whitespace OK
+# exit 0
+=== IMP-142-cycles-excerpt.log
+result: no new reciprocal folder pair (exit 0)
+# exit 0
+=== IMP-136-http.log
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 238ms
+      Tests  2 passed (2)
+# exit 0
+=== IMP-139-private.log
+ ✓ privateNetwork/__tests__/privateNetworkProxy.spec.ts (8 tests) 7ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 244ms
+ ✓ privateNetwork/__tests__/nodeRequestFetch.spec.ts (4 tests) 259ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (10 tests) 89ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 26ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 6ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts (3 tests) 4ms
+      Tests  63 passed (63)
+# exit 0
+=== IMP-143-server-gate.log
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+# exit 0

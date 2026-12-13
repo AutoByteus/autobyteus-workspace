@@ -1,0 +1,125 @@
+# B-NET-009-fresh | 2026-12-13T19:27:18Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | mirrored, fresh VM from app start (no network switch), Mac paired | Settings restart with bind watch
+Sun Dec 13 19:27:18 UTC 2026
+"window close requested 2026-12-13T19:27:19.970Z"
+UTC=2026-12-13T19:27:23.5356019Z app 13800 exited=True
+2026-12-13T19:27:23.373Z 336288 app exit 0 null Cfree=19644997632
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 19:27:24 UTC 2026
+19:27:25.1Z running=[AutoByteus-E2E-5338212bb0dad3229e5b] vm=True
+19:27:39.6Z running=[] vm=True
+19:28:39.6Z running=[] vm=False
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 19:28:39 UTC 2026
+UTC=2026-12-13T19:28:41.8141073Z before-launch Cfree=19678289920 Dfree=117036548096 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+2026-12-13T19:28:42.429Z 122 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19678289920
+2026-12-13T19:28:42.455Z 147 app PID 12736
+2026-12-13T19:28:43.028Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19678289920
+2026-12-13T19:28:43.411Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19678289920
+2026-12-13T19:28:51.903Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19638968320
+exit=0
+Sun Dec 13 19:28:56 UTC 2026
+UTC=2026-12-13T19:28:57.7499144Z
+mirrored
+tcp42817:      11 ESTAB       1 LISTEN
+LISTEN 0.0.0.0:42817 users:(("node",pid=42,fd=35))
+    6     5  1000      12 node            /usr/bin/node /opt/autobyteus/starter/starter.mjs --launch-credential-from-env
+   32     5     0      12 supervisord     /opt/browser-tools/bin/python /usr/local/bin/supervisord -c /etc/supervisor/wsl/supervisord.conf
+   42     6  1000      11 node            /usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 0.0.0.0 --port 42817 --data-dir /home/autobyteus/data
+   50    32  1000      11 Xvnc            /usr/bin/Xvnc :99 -geometry 1920x1080 -depth 24 -rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600 -SecurityTypes=None -localhost no -AlwaysS
+exit=0
+Sun Dec 13 19:28:57 UTC 2026
+"clicked Nodes"
+exit=0
+Sun Dec 13 19:28:58 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:28:59 UTC 2026
+{"state":"On","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-way-status","phone-wifi-allowed","phone-wifi-switch","phone-show-qr","phone-how-it-works","phone-how-toggle","connected-phones","phones-revoke-all","phones-active-list","phones-active-row","phones-revoke","phones-active-row","phones-revoke","phones-active-row","phones-revoke"],"addr":[]}
+exit=0
+Sun Dec 13 19:29:02 UTC 2026
+{"clicked":"[data-testid=phone-show-qr]","label":"Show QR code"}
+exit=0
+Sun Dec 13 19:29:09 UTC 2026
+"clicked Settings"
+exit=0
+Sun Dec 13 19:29:10 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Sun Dec 13 19:29:11 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Sun Dec 13 19:29:13 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Sun Dec 13 19:29:14 UTC 2026
+{"present":true,"disabled":false}
+exit=0
+Sun Dec 13 19:29:14 UTC 2026
+UTC=2026-12-13T19:29:18.0298666Z
+vncuser processes: bash x1, copyq x3, dbus-daemon x1, node x2, sh x1, sleep x1, xrdb x1, xset x1, Xvnc x1,
+exit=0
+Sun Dec 13 19:29:41 UTC 2026
+UTC=2026-12-13T19:29:43.2497497Z
+vncuser processes: bash x1, copyq x3, dbus-daemon x1, node x2, sh x1, sleep x1, xrdb x1, xset x1, Xvnc x1,
+exit=0
+Sun Dec 13 19:31:16 UTC 2026
+UTC=2026-12-13T19:31:17.6742800Z
+vncuser processes: at-spi2-registr x1, at-spi-bus-laun x1, copyq x3, dbus-daemon x2, dconf-service x1, gpg-agent x1, gvfs-afc-volume x1, gvfsd x1, gvfsd-metadata x1, gvfsd-trash x1, gvfs-goa-volume x1, gvfs-gphoto2-vo x1, gvfs-mtp-volume x1, gvfs-udisks2-vo x1, nm-applet x1, node x2, panel-10-notifi x1, panel-14-action x1, panel-6-systray x1, panel-8-pulseau x1, sleep x1, ssh-agent x1, Thunar x1, tumblerd x1, xfce4-notifyd x1, xfce4-panel x1, xfce4-session x1, xfconfd x1, xfdesktop x1, xfsettingsd x1, xfwm4 x1, xiccd x1, Xvnc x1,
+exit=0
+Sun Dec 13 19:31:23 UTC 2026
+{"present":true,"disabled":false}
+exit=0
+Sun Dec 13 19:31:23 UTC 2026
+app.log lines=155 from=0
+exit=0
+Sun Dec 13 19:31:28 UTC 2026
+UTC=2026-12-13T19:31:30.3372364Z before-click
+{"clicked":"server-monitor-restart-button","at":"2026-12-13T19:31:30.449Z"}
+UTC=2026-12-13T19:31:30.4669854Z after-click
+exit=0
+Sun Dec 13 19:31:24 UTC 2026
+2026-12-13T19:31:25.796Z watch start
+2026-12-13T19:31:25.809Z bind 127.0.0.1 EADDRINUSE
+2026-12-13T19:31:25.810Z bind 0.0.0.0 EADDRINUSE
+2026-12-13T19:31:31.259Z bind 127.0.0.1 free
+2026-12-13T19:31:31.260Z bind 0.0.0.0 free
+2026-12-13T19:31:39.259Z bind 127.0.0.1 EADDRINUSE
+2026-12-13T19:31:39.259Z bind 0.0.0.0 EADDRINUSE
+2026-12-13T19:32:40.914Z watch end
+exit=0
+Sun Dec 13 19:32:51 UTC 2026
+app.log lines=291 from=155
+[2026-12-13T19:31:30.598Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:31:30.601Z","starter":"server-exited","pid":42,"version":"1.5.16","code":0,"signal":null}
+[2026-12-13T19:31:38.761Z] [INFO] [electron] Ending remaining vncuser processes:
+296 at-spi-bus-laun
+302 dbus-daemon
+321 ssh-agent
+326 gpg-agent
+392 xiccd
+[2026-12-13T19:31:39.048Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:31:39.050Z","starter":"server-started","pid":705,"version":"1.5.16","source":"builtIn"}
+[2026-12-13T19:31:42.133Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T19:31:42.484Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+exit=0

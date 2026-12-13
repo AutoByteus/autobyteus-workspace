@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-792 — Parts A and B
 
-Current assessment: API-REV-008 (Part B) **Fail, 80.4%**. Healthy quit and the missing share are fixed. Restart into mirrored networking fails to bind, and closing from startup failure leaves the Linux desktop running. See the latest result below. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
+Current assessment: API-REV-009 (Part B) **Fail, 81.4%**. The mirrored switch and the quit after a failed start now work. After that switch, Restart Server fails on a port the desktop believes is in use. See the last section. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
 
 ## Round and routing — historical baseline
 
@@ -768,3 +768,120 @@ For origin review: compare Windows port preflight (electron/server/backendPortAv
 | Durable regressions | 87 | Redirected launcher, state, UI and timer tests discriminate. No protection yet against the real bind problem or the omitted stop on child exit. |
 
 **Fail — 563/7 = 80.4%. Broader Required and executed.** Only the above accepted and future gates are excluded. Request focused failure-origin review, not delivery or successful-test review. Next Round: recheck the two failures first, including startup with prior connections and closing after child exit; use the approved corrected matched pair and same isolated conditions. Then confirm healthy stop, cold opening, listener ownership, active LAN access and rollback, and rerun affected data/desktop paths by impact.
+
+## API-REV-009 • 2026-12-13 • Windows bind, release of desktop connections and stop after failed launch
+
+Large / High reviewed, CRR-011 → SR-026/027 / ARCH-REV-009 → IR-011 5f2444b299 → CRR-012 110d5077873a03486ddc71da9f6c64a73399a9c6. No merge. Branch codex/autobyteus-792-windows-computer-engine. Prior API-REV-008 Fail 80.4%. Paths relative to evidence/.
+
+### Cases — repository, API-REV-009
+
+| Case | Command / environment | Result | Evidence / interpretation |
+| --- | --- | --- | --- |
+| B-REUSE | git diff scope; IMP-132…143 headers and results | Pass | B-REUSE-009.log: IMP-132 red→133 41/41; 134 pre-health red, 135 unaffected 40 stand; 136 fixed ready observation, 138 global-fetch red→139 63/63 incl. loopback, stop and private discovery. IMP-137 baseline restored 140; 141/142 guards, 143 server pass. Not real OS or desktop proof. |
+| B-CI | Inspect .github/workflows/release-server-docker.yml and WSL check-archive.sh on 110d507787 | Not Tested | Normal Docker-node runtime startup: Docker image build + create/cp/rm is not a launch. The real WSL archive job invokes the starter inside Docker, but with WSL configuration. No access to host or founder Docker. AC-B11 evidence decision requested; continue fresh supported paths. |
+| B-ENGINE | 110d507787, cd autobyteus-server-ts/docker/starter; isolated HOME and TMPDIR; node --test --test-concurrency=1 tests/*.test.mjs | Pass | B-ENGINE-009-starter.log: 55/55, including exact bind, timeout, supervisor, update and rollback; real port and subprocess, fixture server packages, no Docker daemon. |
+
+### Post-repository confidence — API-REV-009
+
+Requirements 76%, directness 82%, integration 76%, environment 79%, lifecycle 73%, user surface 83%, durable coverage 95%. **564/7 = 80.6%; Broader Required.** Failed holds and closing client pools now have discriminating tests, but mocks and OS-local sockets do not prove NAT-to-mirrored reuse or post-failure guest lifetime. Fresh Mac/native, Linux, hosted package and Windows execution also needed. No ordinary Docker container boot implied.
+
+### Cases — broader validation, API-REV-009
+
+| Case | Command / environment | Result | Evidence / interpretation |
+| --- | --- | --- | --- |
+| B-SHELL | tsc -p electron/tsconfig.json --outDir <temporary webRoot>/dist | Pass | B-SHELL-009-prep.log: Current safety boundary compiled for Playwright harness with no worktree build mutation; no runtime claim. |
+| B-PC | ssh read-only PC preflight | Pass | B-PC-009-ready.log: Same logged-on user; C: 19717832704 D: 126674444288 free, no conflicting task, file or listener, prior four guests Stopped. Repeat at stage. |
+| B-CI | gh api jobs and logs, Desktop 49147711947 Linux x64/ARM64 on 110d507787 | Pass | B-CI-009-linux.log: Both jobs success: clean ubuntu:24.04 AppImage runtime check and "Packaged server startup validation passed" (x64 line 2796, ARM64 line 2783). Native Linux runners; no Docker node. |
+| B-CI | gh api run/jobs, Server Docker 49147715603 build_only on 110d507787 | Pass | B-CI-009-docker.log: Both architectures build; multi-arch index dry-run check passed; beta pointer and release upload skipped. Images pushed untagged by digest, as build_only does. Not a container start. |
+| B-CI-009-archive | Desktop build_only 49147711947 at 110d507787: jobs 151187696600 (WSL archive) and 151187696574 (Windows x64) | Pass | B-CI-009-archive.log: both success; archive job lines 1535 (six programs), 1543 (Chromium opened the sign-in page, fixture listener closed), 1544-1550 (server PID 43 owns loopback 29700/39113/46071). Runner check, not Windows PC or shutdown proof |
+| B-CI-009-download | gh api artifact zip download of windows-x64 (job 151187696574) and wsl-x64 (job 151187696600), run 49147711947; length and SHA-256 checks | Pass | B-CI-009-download.log: both ZIP digests match; manifest, part 1 e16b0165, part 2 e8eac474 and joined c8353ea5 (2433232558 bytes, unpackedBytes 5844115456) verified; same values as Delivery's receipt |
+| B-CI-009-copy | unpack NSIS payload with 7za, fixture.cjs replaces only the archive URL in app.asar with the loopback fixture | Pass | B-CI-009-copy.log: NSIS SHA-512 matches latest.yml, resources/server absent, WslArchive code identical to round 008 (SHA-256 5960f52e), only change is URL http://127.0.0.1:42819/; test copy only, not the installed product |
+| B-ART-009-starter-in-archive | tar listing and member extraction from the verified joined WSL archive (job 151187696600); SHA-256 against git show 110d507787 (DEC-026 first item) | Pass | B-ART-009-starter-in-archive.log: /opt/autobyteus/starter present with node-starter.mjs; 22 of 22 files (20 starter modules, autobyteus-wsl-start, supervisor-autobyteus-server.conf) identical to the source commit. This is the WSL archive made from the server image, not a Docker image pull |
+| B-PC-009-stage | DEC-023 preflight, private D: root, scp of hash-checked files, Get-FileHash on the PC, tar -xf | Pass | B-PC-009-stage.log: all SHA-256 values match (archive parts e16b0165/e8eac474, manifest 144c72c4); clean profile on D:, launch contract 2, no resources/server; C: free 19.7 GB, D: free 123 GB |
+| B-PC-009-start | LIMITED /it task, real packaged test app, first setup through the actual UI on D: (launch.ps1 and view.mjs watch) | Pass | B-PC-009-start.log: ready/done 129 s after app start (download to import 81 s of it, start 12.6 s); vhdx 6119489536 bytes on D:, C: used about 41 MB more; medium integrity, e2e profile |
+| B-CI-009-jobs | gh api run and job states, Desktop 49147711947 and Server Docker 49147715603 on 110d507787 | Pass | B-CI-009-jobs.log: all desktop build jobs (both macOS, both Linux, Windows x64, WSL archive) and Server Docker succeeded, first attempt; signing and Release publication skipped (build_only) |
+| B-MAC-009-build | gh api macos-arm64 artifact of run 49147711947 (fresh runner checkout, frozen lockfile, build:electron:mac --arm64), length/SHA-256 and latest-mac.yml SHA-512 checks, extracted only | Pass | B-MAC-009-fetch.log: job 151187696613 build and upload success on 110d507787; artifact 791275035 bytes sha256:edd8d39e verified; nested app zip SHA-512 matches; isolatedLaunchContract 2. Not installed |
+| B-SHELL-009-launch | isolated e2e launch of the run 49147711947 Mac ARM64 app (env -i, scratch HOME, own data root and port 54380), node mac-launch.mjs | Pass | B-SHELL-009-launch.log: healthy, server child of the desktop; Phone Setup Off, network 200 with wslNetworking null, no WSL card; restart running after 2.4 s, old server gone, new child on same port; clean close, not forced, exit 0, no listeners, data root removed. Phone access enable and private network on Mac not exercised (optional; that path is unchanged) |
+| B-NET-009-reopen | window close in mirrored mode with the paired Mac client polling, relaunch at once by the test task | Pass | B-NET-009-reopen.log: quit exit 0 in 4 s; app.out: stopping, server exit 0, desktop stopped, no forced stop; reopen ready 4.6 s after app start (11.4 s after close), no server-port-busy, client 200 again |
+| B-NET-009-clean | window close in mirrored mode, watch wsl list until Stopped and vmmem gone, relaunch | Pass | B-NET-009-clean.log: distribution Stopped within 20 s, VM gone at 80 s; reopen ready 9.4 s after app start, no server-port-busy, marker RETAIN-792-009 kept, paired client 200 again |
+| B-NET-009-restore | quit, restore-if-active.ps1 (exact rule and config, wsl --shutdown), reopen | Pass | B-NET-009-restore.log: rule count 0 and no .wslconfig; reopen ready 10 s after launch, wslinfo nat, node bound 127.0.0.1:42817 |
+| B-NET-009-mirrored | Phone Setup NAT to mirrored: save setting plus test Hyper-V rule, Restart WSL and AutoByteus; status sampler, TCP watch, Mac curl | Pass | B-NET-009-mirrored.log: F-792-B15-bind resolved: healthy after 125 s (server-port-busy every 5 s until 119.5 s), 0.0.0.0:42817, Mac unpaired 403. Not at once: 3 renderer connections closed by the node left TIME_WAIT (F-792-B15-ws) |
+| B-REPRO-009-electron-websocket | isolated Electron 42.11.16 probe: loopback server, renderer WebSocket, session.defaultSession.closeAllConnections() | Fail | B-REPRO-009-electron-websocket.log: idle HTTP socket closed by the client; open WebSocket stays open (readyState 1 after 4 s, server socket open). The design premise in DS-B12 part 1 is false for WebSockets |
+| B-NET-009-repeat | exact repeat: NAT to mirrored via Phone Setup (bind 119.7 s), Phone access on, Mac paired, Settings restart with Windows bind watch | Fail | B-NET-009-repeat.log: same PortConflictError 13 s after click (2 of 2 first stops of a switched VM with a paired client); Windows refused 127.0.0.1 and 0.0.0.0:42817 for >70 s with no listener, free only after the WSL VM shut down |
+| B-NET-009-fresh | fresh mirrored VM from app start (no switch), Mac paired and polling, settled session, Settings restart with bind watch | Pass | B-NET-009-fresh.log: port free 0.8 s after click, node bound again by 19:31:39, running; the failure does not occur on a fresh mirrored start |
+| B-PC-009-failed-start-retry | guarded root watcher kills the test node as it starts (NAT), app launched by the test task, then Restart AutoByteus on the failed screen | Pass | B-PC-009-failed-start.log: failed screen (server exit 137 before health) with the desktop still running; retry running 8.4 s after the click |
+| B-PC-009-failed-quit | CR-16 B: guarded watcher kills the test node before health; window closed from the failed screen; list-only checks | Pass | B-PC-009-failed-quit.log: failed screen (server exit 137 before health) with the desktop running; close: app exit 0 in 3 s, --stop sent ('Ending remaining vncuser processes' 19:36:09.682), no forced stop line, distro Stopped 16-18 s after exit, VM gone 77 s. F-792-B6-error resolved |
+| B-PC-009-post-health | healthy app; SIGKILL only the test node (3 times); failed screen; Restart AutoByteus twice; close from the failed screen | Pass | B-PC-009-post-health.log: each post-health kill: status error 'Server process exited with code 137' and failed screen; both retries running again; close: app exit 0 in 3 s, --stop sent 19:40:31.219, no forced stop line, distro Stopped about 16 s after exit, VM gone 76 s |
+| B-PC-009-idle | healthy NAT app left alone about 630 s (no input, no CDP); process ids compared; window closed | Pass | B-PC-009-idle.log: same starter 6, server 42, supervisord 32 and Xvnc 50 alive 630 s after ready, healthy; close: app exit 0 in 4 s, server exit 0, desktop stop without force, distro Stopped about 16 s after exit, VM gone 76 s |
+| B-ENGINE-009-docker-node | DEC-026 item 2: as vncuser in the test Linux, /bin/bash -lc 'exec node /opt/autobyteus/starter/starter.mjs' under env -i, throwaway data folder with the three-line .env entrypoint.sh writes, loopback 42820 | Pass | B-ENGINE-009-docker-node.log: Docker limit 30000 ms, no WSL variable, no flag; built-in 1.5.16 health 200 as child of the starter; SIGTERM: server and starter exit 0, port released, folder removed. Two first boots failed on the fixture only (no .env). Not a container: supervisor runs it as root there, and entrypoint.sh itself was not run |
+| B-NET-009-noclient | NAT to mirrored via Phone Setup, Phone access off, no other device; about 45 s after healthy: Settings restart with Windows bind watch, then Restart AutoByteus | Fail | B-NET-009-noclient.log: switch bound after about 2 min; restart: PortConflictError 13 s after the click, Windows refused 127.0.0.1 and 0.0.0.0:42817 for >70 s; retry 65 s after the failure ran. No connected device is needed (F-792-B5-restart, 3 of 3 first stops of a switched VM) |
+| B-PC-009-restart-nat | NAT, healthy app: Settings -> Server Status & Logs -> Restart Server; close | Pass | B-PC-009-restart-nat.log: restarting then running 7 s after the click, no server-port-busy, server exit 0; close: distro Stopped about 16 s after exit. A second click was not made (the Settings view had reset; no result) |
+| B-REPRO-009-wsl-port-hold | mirrored test Linux, app down: (1) listen + failed second listen; (2) 50 EADDRINUSE retries while a Windows listener held the port, then listen and close; Windows bind checks | Pass | B-REPRO-009-wsl-port-hold.log: diagnostic, not reproduced: ports were refused right after use but free by 78 s and at 167 s, with and without failed binds. Simple failed-bind leak ruled out under these conditions |
+| B-REPRO-009-guest-bind | reproduce F-792-B5-restart with the VM held, then: Windows bind and connect; a Linux listener on 0.0.0.0:42817; Windows connect to 127.0.0.1:42817 | Pass | B-REPRO-009-guest-bind.log: diagnostic: restart refused again (PortConflictError); Windows bind EADDRINUSE with nothing listening, yet the Linux listen succeeded and Windows got its reply on 127.0.0.1. The desktop pre-launch check alone stops the restart |
+| B-ART-009-cleanup | PC: identity, task and port checks, then wsl --unregister the test distribution, delete the exact task and test folder | Pass | B-ART-009-cleanup.log: folder, task, rule and config absent; Ubuntu, autobyteus-proto, autobyteus-test and docker-desktop Stopped; D: space returned |
+| B-ART-009-checks | git diff --cached --check; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py | Pass | B-ART-009-checks.log: all exit 0 |
+
+### Findings and reproduction — API-REV-009
+
+**F-792-B5-restart — AC-B5 ("Restart" restarts only it), UC-B3/B12, DS-B5/B12. Fail. Preliminary Design Impact; recommended owner Solution Designer.** New; the user sees it.
+
+1. Matched pair of 110d507787, started in NAT. Nodes → Phone Setup, save the mirrored setting and the port rule, "Restart WSL and AutoByteus". The node is healthy after about 2 minutes.
+2. Settings → Server Settings → Advanced → Server Status & Logs → Restart Server.
+3. Expected: the server restarts and answers. Observed: the old server exits 0, then 11–16 s after the click the window shows "AutoByteus isn’t responding" with "Backend port 42817 is in use". The starter is never launched. **5 of 5** first restarts after the switch (19:08, 19:25, 19:59, 20:09, 20:27). No other device is needed (B-NET-009-noclient).
+4. "Restart AutoByteus" pressed 64–95 s after the failure worked (3 of 3); in the repeat the WSL VM was seen shut down first.
+5. With the VM kept running (B-NET-009-held: a sleep in the test Linux), Windows refused 127.0.0.1 and 0.0.0.0:42817 for the whole 8 minutes observed, with no excluded port range and, at 20:12, 20:14 and 20:17, no TCP entry on either side; "Restart AutoByteus" failed again; the port was free once the VM had shut down. Inference, not run: Docker Desktop or any other running distribution keeps the same VM up, so on such a PC the node stays on this screen until WSL is shut down or Windows restarts. Reopening the app could not be exercised (the e2e profile refuses to launch on a busy port); a normal start runs the same check.
+6. In that state a Linux listener on 0.0.0.0:42817 started and Windows got its reply on 127.0.0.1 (B-REPRO-009-guest-bind, a probe listener, not the server). The desktop's own Windows-side bind check is what stops the restart.
+
+Not seen: Restart Server in NAT (B-PC-009-restart-nat, running after 7 s), later restarts in a VM booted afresh in mirrored mode, or after a fresh mirrored start (B-NET-009-fresh). The failing VMs share one thing: the switch, during which the starter retried a busy port for about 2 minutes. A failed bind, or 50 retries, on spare ports did not reproduce the lasting refusal (B-REPRO-009-wsl-port-hold), so the cause is **not established**.
+
+Code path: `BaseServerManager.startAttempt` → `waitForPortToBeFree` (5 s on win32) → `waitForBackendPort` (electron/server/backendPortAvailability.ts), which predates this ticket (f34ad8749f) and which `WindowsServerManager` does not override. DS-B12 releases the desktop's connections and puts the longer wait in the starter only. The CR-15 review note ("Electron's host-side preflight cannot see this… separate namespace in mirrored mode") does not hold on this PC. Question for the design: what, if anything, the desktop should check on Windows before starting this node.
+
+Evidence: B-NET-009-phone.log, -repeat.log, -noclient.log, -held.log (summary at end), -restart-failed.png, -fresh.log, B-REPRO-009-guest-bind.log.
+
+**F-792-B15-ws — AC-B15, DS-B12 part 1. Fail (design premise). Preliminary Design Impact; Solution Designer.** The switch still completes.
+Electron 42.11.16 `session.defaultSession.closeAllConnections()` closes idle HTTP sockets and leaves an open renderer WebSocket open (B-REPRO-009-electron-websocket). On the PC the node closed three renderer connections itself and their ports stayed in TIME_WAIT (seen in the repeat); every NAT → mirrored restart took about 2 minutes to bind (119–120 s, 5 of 5) instead of succeeding at once. The starter's 150 s wait covers it, with about 30 s to spare. The repository test mocks `closeAllConnections`.
+Also: DS-B12 says the window shows the starting screen "and its slow-start notice" during the wait. It showed only "Restarting WSL and AutoByteus…" for the whole wait (B-NET-009-mirrored.log, samples 19:02:09 → 19:04:14); `WindowsSetup.vue` does not render `serverStore.connectionMessage`.
+
+**Resolved from API-REV-008.** F-792-B15-bind: the switch now reaches a healthy node. F-792-B6-error: closing after a failed start, and after the server dies on a healthy app, stops the Linux without a forced stop (B-PC-009-failed-quit, -post-health).
+
+### Execution conditions, coverage and cleanup — API-REV-009
+
+- macOS arm64 and a Windows 11 Home x64 PC (10.0.22631.6199), WSL 2.6.3.0, kernel 6.6.87.2-1. Unpacked e2e test copy under D:\autobyteus-test\api792r9, limited task ab-api792r9 in the logged-on session, distribution AutoByteus-E2E-5338212bb0dad3229e5b. The release archive URL alone was replaced by a loopback fixture (DEC-022). No installer, keys, provider account, PC reboot, personal app, host or founder Docker.
+- Made by the test, not by real use: a guarded root watcher that kills the test node (CR-16 cases); a root sleep that keeps the VM up (held and guest-bind cases); the test launcher's port precheck switched off for one launch; the two probes.
+- The mirrored setting and rule ab-api792r9-42817 were added for the AC-B15 checks and removed after each series. Final state: no `.wslconfig`, no rule.
+- Cleanup (B-ART-009-cleanup): test distribution unregistered, task and test folder deleted; the four original distributions Stopped; C: 19.5 GB free. Mac: pairing client stopped, Mac test app data removed, scratch removed.
+- No durable test added, updated or removed. What the desktop should check on Windows is a design decision, and the failure needs real mirrored WSL. The six earlier API/E2E test changes still await proportional review after a Pass.
+
+### Acceptance-Criteria Proof — API-REV-009 (Part B)
+
+| AC | Status | Cases and evidence, limits |
+| --- | --- | --- |
+| B1 | Proven under DEC-022 | B-CI-009-download/copy, B-PC-009-stage/start: setup ready 129 s after app start on D:; disk 6,119,489,536 B; C: about 41 MB more used. Real release URL at beta. |
+| B2 | Accepted Unverified Risk | WSL already on; DEC-023(c), FU-792-11 before stable. |
+| B3 | Proven, reused | B-PC-008-link/missing/contents, B-PC-007-isolation/shares; IR-011 changes no mount code (B-REUSE-009). |
+| B4 | Proven, reused | IMP-69 / B-UI-failures; B-PC-009-start chose D:. |
+| B5 | **Fail** | Reopen 4.6 s and 9.4 s with the marker kept (B-NET-009-reopen, -clean); Restart Server in NAT 7 s (B-PC-009-restart-nat). **F-792-B5-restart** after the mirrored switch. Update to a new version at beta (DEC-022); other computers after 800. |
+| B6 | Proven | B-PC-009-idle (630 s, same processes, Stopped after quit), -failed-quit, -post-health, B-NET-009-clean. Nested part after 800. |
+| B7 | Proven | B-PC-009-ready, B-ART-009-cleanup: four original distributions Stopped before and after. |
+| B8 | Proven, reused | B-PC-008-link/missing/contents, B-PC-007-shares; unchanged. |
+| B9 | Proven, reused | IMP-69, B-UI-failures; the real failed screen and retry in B-PC-009-failed-start and -post-health. Retry does not recover F-792-B5-restart while the VM stays up. |
+| B10 | Accepted Unverified Risk | DEC-023(c), FU-792-11. |
+| B11 | Proven | B-REUSE-009, B-CI-009-linux/jobs/docker, B-MAC-009-build, B-SHELL-009-launch, B-ENGINE-009-starter, B-ART-009-starter-in-archive, B-ENGINE-009-docker-node. `entrypoint.sh` in a real container Not Tested, accepted by DEC-026. |
+| B12 | Proven | B-CI-009-copy: no resources/server, installer 144,277,719 B; devkit path unchanged, reused. |
+| B13 | Proven by DEC-025, reused | B-PC-007-files, B-MOBILE-cold, IMP-77, B-UI. |
+| B14 | Proven by DEC-022 | B-CI-009-archive; B-PC-008-screen reused. |
+| B15 | Proven, with a slow switch | Setting saved → restart → healthy (B-NET-009-mirrored, -noclient, -held); unpaired Mac 403 (-mirrored), paired client 200 (-reopen, -clean); back to NAT (B-NET-009-restore). F-792-B15-ws. Accepted: Docker publishing, Tailscale, automount-on distribution (DEC-024/025, FU-792-12). |
+
+### Final confidence and result — API-REV-009
+
+| Category | % | Basis and gap |
+| --- | ---: | --- |
+| Requirements and acceptance | 75 | Both earlier failures resolved; AC-B5 Restart fails after the mirrored switch. |
+| Boundary directness | 97 | Real matched build, real PC and WSL2. Release URL is a local fixture. |
+| Cross-boundary integration | 85 | Windows/Linux port behaviour observed directly; its cause is not established. A repository mock hid the WebSocket case. |
+| Environment and identity | 95 | Real user-level session, LAN and exact ownership. One PC and WSL version; the e2e profile adds a launch guard production lacks. |
+| Failure, lifecycle and recovery | 55 | Failed start, quit and post-health exit pass. Restart after the switch fails 5 of 5, and retry cannot recover while the VM stays up. |
+| User surface | 78 | Failed screen offers a button that does not work in that state; no slow-start notice. |
+| Durable regressions | 85 | Starter and desktop tests discriminate; none covers the Windows pre-launch check for this node or open WebSockets. |
+
+**Fail — 570/7 = 81.4%. Broader validation Required and executed.** Focused failure-origin review requested for F-792-B5-restart and F-792-B15-ws. Next round: recheck F-792-B5-restart first (switch, Restart Server with the VM kept up, immediate retry), then the switch time, then the affected paths.
