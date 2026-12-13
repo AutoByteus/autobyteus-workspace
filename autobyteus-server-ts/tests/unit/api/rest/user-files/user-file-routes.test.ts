@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // autobyteus-416 AC-007: the user-file routes F3 and F9–F15 answer HTML, SVG and XML files with
 // `Content-Security-Policy: sandbox allow-scripts` and `nosniff` (F1/F2: workspaces.test.ts;
-// F4–F8: tests/integration/api/rest/context-files.integration.test.ts).
+// F4–F8: tests/integration/api/rest/context-files/context-files.integration.test.ts).
 
 let mediaRoot = "";
 vi.mock("../../../../../src/services/media-storage-service.js", () => ({

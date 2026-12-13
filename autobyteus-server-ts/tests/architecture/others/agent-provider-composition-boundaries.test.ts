@@ -69,11 +69,11 @@ const governedConstructorOccurrences = (
 
 const AGENT_MANAGER_TESTS = [
   "autobyteus-server-ts/tests/e2e/memory/codex-live-memory-persistence.e2e.test.ts",
-  "autobyteus-server-ts/tests/integration/agent-execution/agent-run-manager.integration.test.ts",
-  "autobyteus-server-ts/tests/integration/agent-execution/agent-run-manager.memory-layout.real.integration.test.ts",
-  "autobyteus-server-ts/tests/integration/agent-execution/agent-run-prompt-fallback.integration.test.ts",
-  "autobyteus-server-ts/tests/integration/agent-execution/autobyteus-agent-run-backend-factory.lmstudio.integration.test.ts",
-  "autobyteus-server-ts/tests/integration/agent-execution/codex-agent-run-backend-factory.integration.test.ts",
+  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-manager.integration.test.ts",
+  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts",
+  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts",
+  "autobyteus-server-ts/tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.lmstudio.integration.test.ts",
+  "autobyteus-server-ts/tests/integration/agent-execution/codex-runtime/codex-agent-run-backend-factory.integration.test.ts",
   "autobyteus-server-ts/tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts",
   "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts",
   "autobyteus-server-ts/tests/unit/agent-team-execution/mixed-agent-member-handle-agent-tools-mcp-cleanup.test.ts",
@@ -111,9 +111,9 @@ const AGENT_TEAM_MANAGER_FIELDS = [
   "modelSelectionValidator",
 ] as const;
 const AGENT_RUN_SERVICE_TESTS = [
-  "autobyteus-server-ts/tests/integration/agent-execution/agent-run-manager.memory-layout.real.integration.test.ts",
-  "autobyteus-server-ts/tests/integration/agent-execution/agent-run-prompt-fallback.integration.test.ts",
-  "autobyteus-server-ts/tests/integration/agent-execution/agent-run-service.integration.test.ts",
+  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts",
+  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts",
+  "autobyteus-server-ts/tests/integration/agent-execution/agent-runs/agent-run-service.integration.test.ts",
   "autobyteus-server-ts/tests/integration/run-history/memory-layout-and-projection.integration.test.ts",
   "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-create-service.test.ts",
   "autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts",
