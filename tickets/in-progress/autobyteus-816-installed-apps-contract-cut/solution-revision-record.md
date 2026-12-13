@@ -165,3 +165,8 @@
 - Trigger: the founder, on the preview: "needs an update … should be changed to update version … since it needs reinstall, just put the reinstall button there".
 - Design: the DEC-017 table. Each refused card has exactly one button in the working card's Update style, and no text line. "Update" with nothing newer refreshes the listing in the web, then shows a short neutral note. Not-listed Reinstall shows "No longer listed". Update AutoByteus [{minimum}+] opens Settings → Updates (embedded) or Nodes (remote). Non-owner windows show the button disabled. The phone shows the button's words plus "on your computer". REQ-017, AC-018.
 - Delta: Small / Low (web only, no server change beyond SR-007 and SR-008c).
+
+### SR-008e: The reason in an info icon by the name (DEC-018, 2026-12-13)
+
+- Trigger: the founder: put the info "in three dots or … next to the app name … that's how people typically show info".
+- Design: an info icon after the name on refused cards. Its popover shows a plain sentence per refusal, plus the node's message for the owner. The ⋯ menu stays actions-only. Web only. Small / Low.
