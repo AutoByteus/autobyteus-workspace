@@ -105,6 +105,7 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
     ['not_continuable', null, 'This turn can no longer be continued.'],
     ['already_switched', null, 'The run was switched to another model in the meantime. Nothing changed.'],
     ['switch_refused', 'gpt-x is not available.', 'Couldn’t switch: gpt-x is not available. Nothing changed.'],
+    ['switched_not_continued', null, 'The run was switched, but it could not be continued. Use Continue.'],
     ['not_accepted', null, 'Couldn’t continue. Nothing changed; try again.'],
   ] as const)('a refusal (%s) is one line on the card, announced politely', (outcome, reason, text) => {
     const wrapper = mountCard(segment({ refusal: { outcome, reason } }));
