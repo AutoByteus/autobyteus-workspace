@@ -1,0 +1,52 @@
+Android APK Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49095631340 success
+Desktop Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49095631383 success
+Server Docker Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49095631404 success
+iOS App Store Connect Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49095631310 success
+https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.16-beta.11 published pre-release at 147b717d2adc850e9f62fb85b885d5b4480469fc
+2026-12-13T10:06:38Z AutoByteus_personal_android-1.5.16-beta.11-release.apk 4669384
+2026-12-13T10:06:38Z AutoByteus_personal_android-1.5.16-beta.11-release.apk.sha256 121
+2026-12-13T10:07:47Z autobyteus-server-1.5.16-beta.11-linux-arm64.tar.gz 150221404
+2026-12-13T10:07:52Z autobyteus-server-1.5.16-beta.11-linux-arm64.json 4070
+2026-12-13T10:07:53Z autobyteus-server-1.5.16-beta.11-linux-arm64.json.sig 88
+2026-12-13T10:08:05Z autobyteus-server-1.5.16-beta.11-linux-x64.tar.gz 151037419
+2026-12-13T10:08:11Z autobyteus-server-1.5.16-beta.11-linux-x64.json 4066
+2026-12-13T10:08:12Z autobyteus-server-1.5.16-beta.11-linux-x64.json.sig 88
+2026-12-13T10:29:04Z AutoByteus_personal_linux-arm64-1.5.16-beta.11.AppImage 352075120
+2026-12-13T10:29:04Z AutoByteus_personal_linux-arm64-1.5.16-beta.11.AppImage.release.json.sig 88
+2026-12-13T10:29:04Z AutoByteus_personal_linux-x64-1.5.16-beta.11.AppImage 361388562
+2026-12-13T10:29:04Z AutoByteus_personal_macos-arm64-1.5.16-beta.11.dmg 402464471
+2026-12-13T10:29:04Z AutoByteus_personal_macos-arm64-1.5.16-beta.11.zip 399658080
+2026-12-13T10:29:04Z AutoByteus_personal_macos-x64-1.5.16-beta.11.dmg 427003737
+2026-12-13T10:29:04Z AutoByteus_personal_macos-x64-1.5.16-beta.11.dmg.blockmap 446065
+2026-12-13T10:29:04Z AutoByteus_personal_macos-x64-1.5.16-beta.11.zip 423423872
+2026-12-13T10:29:04Z AutoByteus_personal_macos-x64-1.5.16-beta.11.zip.blockmap 431239
+2026-12-13T10:29:04Z AutoByteus_personal_windows-1.5.16-beta.11.exe 276222637
+2026-12-13T10:29:05Z AutoByteus_personal_linux-arm64-1.5.16-beta.11.AppImage.release.json 254
+2026-12-13T10:29:05Z AutoByteus_personal_linux-x64-1.5.16-beta.11.AppImage.release.json 252
+2026-12-13T10:29:05Z AutoByteus_personal_linux-x64-1.5.16-beta.11.AppImage.release.json.sig 88
+2026-12-13T10:29:05Z AutoByteus_personal_macos-arm64-1.5.16-beta.11.dmg.blockmap 418317
+2026-12-13T10:29:05Z AutoByteus_personal_macos-arm64-1.5.16-beta.11.zip.blockmap 408395
+2026-12-13T10:29:30Z latest-linux-arm64.yml 441
+2026-12-13T10:29:30Z latest-linux.yml 437
+2026-12-13T10:29:30Z latest-mac.yml 945
+2026-12-13T10:29:30Z latest.yml 378
+27 complete; all four updater manifests after all six server assets.
+Upload IPA to App Store Connect/TestFlight	success
+Resolve Release Metadata	success
+Build Server Image (linux/amd64)	success
+Build Server Image (linux/arm64)	success
+Publish Server Image	success
+Publish Server Package (linux/arm64)	success
+Publish Server Package (linux/amd64)	success
+autobyteus/autobyteus-server:1.5.16-beta.11 sha256:daf75c23232cba4fbb5ad8288e131298f95fe10f913619d9bc9b70ba2f059ba6 ['amd64', 'arm64'] 2026-12-13T10:06:21.234142Z
+autobyteus/autobyteus-server:beta sha256:daf75c23232cba4fbb5ad8288e131298f95fe10f913619d9bc9b70ba2f059ba6 ['amd64', 'arm64'] 2026-12-13T10:06:25.987961Z
+autobyteus/autobyteus-server:latest sha256:a5e0ed79228f998277a290d707b9fb33ce0fe6ce029dab701ff21d4abaf81ec9 ['amd64', 'arm64'] 2026-12-07T19:47:11.162765Z
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16-beta.11',
+  sha: '147b717d2adc850e9f62fb85b885d5b4480469fc',
+  runId: 49095631383,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}

@@ -416,11 +416,11 @@ note for safe future context.
 
 `Agent.interrupt(...)` delegates to `AgentRuntime.interrupt(...)`.
 
-When an active turn exists:
+When the request matches an active turn:
 
 1. the runtime publishes/derives interrupt-request state;
-2. `AgentRuntimeState.interruptActiveTurn(...)` interrupts the active
-   `AgentTurn`;
+2. `AgentRuntime.interrupt(...)` signals the active `AgentTurn` directly.
+   The request itself writes no interruption trace;
 3. `AgentTurn.interrupt(...)` aborts the `TurnExecutionScope` and closes the
    `TurnToolInputPort`;
 4. pending approvals and external-result waiters for the turn are cleared and
@@ -429,12 +429,11 @@ When an active turn exists:
    calls receive or observe the abort signal where supported;
 6. `LlmPhase` records already streamed assistant text/reasoning when present,
    using source event `LlmPhaseInterruptedPartial`;
-7. `AgentTurnRunner` catches the interruption, records completed tool facts
-   without appending them as a same-turn continuation, appends an
-   `operation_boundary` trace through `MemoryManager.appendRawTrace(...)`, calls
-   `MemoryManager.projectWorkingContextForNextLlm(...)`, publishes
-   `TURN_INTERRUPTED`, applies `AgentTurnInterruptedEvent`, and settles the turn
-   as `interrupted`;
+7. `AgentTurnRunner` catches the interruption. With memory available, it records
+   completed tool facts, settles pending calls, appends one `operation_boundary`
+   trace and projects the next context. It then notifies any
+   listener of `TURN_INTERRUPTED`, applies `AgentTurnInterruptedEvent` and returns
+   the `interrupted` outcome. If memory is absent, only the memory steps are skipped;
 8. the worker keeps running and can accept a later follow-up turn.
 
 When no active turn exists, `interrupt(...)` returns `no_active_turn` and does
@@ -462,12 +461,17 @@ context:
 3. completed non-denied tool results observed by `ToolPhase` are ingested as raw
    `tool_result` facts with `appendToWorkingContext: false`, so they are
    remembered without creating same-turn continuation input;
-4. `AgentTurnRunner` appends an `operation_boundary` raw trace noting that the
-   turn was interrupted before normal completion;
+4. after settling pending tool calls, `AgentTurnRunner` calls
+   `MemoryManager.appendRawTrace(...)` with the trace type
+   [`OPERATION_BOUNDARY_TRACE_TYPE`](../src/memory/operation-boundary-trace.ts).
+   Memory defines the stored value (`operation_boundary`); the runner decides
+   when to write it;
 5. `MemoryManager.projectWorkingContextForNextLlm({ mode: 'llm_safe', fenceIncompleteToolProtocolScope, includeCommittedFacts: true })`
    runs the memory-owned tool-protocol safety boundary, commits missing terminal
    raw results before replacing the repaired working-context snapshot, and
-   appends the interruption operation-boundary note for the next prompt.
+   uses the latest trace matching that type, the interrupted turn and
+   `AgentTurnInterruptedEvent`. It adds the note to the next prompt only if the
+   content is nonempty and not already present.
 
 Memory, not provider renderers, owns native tool-call protocol repair before the
 next LLM request. Complete assistant tool-call/result groups remain structured

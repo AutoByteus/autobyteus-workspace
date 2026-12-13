@@ -1,0 +1,80 @@
+# API-04-rebuild · 219568725d · Linux ARM64 / Node 22.23.5 / pnpm 10.28.2 · 2026-12-13 UTC · J
+Sun Dec 13 13:05:11 UTC 2026
+219568725d44180104249be4733fa3086f2a5a38
+env WORK_JOURNAL_E2E_EVIDENCE_DIR=<temp>/heads pnpm -C autobyteus-server-ts exec vitest run tests/e2e/memory/api98-r3-boundary.e2e.test.ts --no-watch --reporter=verbose
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/module-dependency-r3-trace/autobyteus-server-ts
+
+initial work_journal_000001.md [
+  'Turn interrupted by the user.',
+  'Turn interrupted (runtime_stop).',
+  'Turn interrupted.',
+  'Record (future_record_type): kept'
+] SHA256 raw 50198d5c190e69ab60111a1f1a468417504b83cb62c0ae6b7b835c8eee194133 render ac6a278aee4fab07386d10fd23570c7958a1347b9216a35a899498200f3b694c
+--
+rebuilt work_journal_000001.md [
+  'Turn interrupted by the user.',
+  'Turn interrupted (runtime_stop).',
+  'Turn interrupted.',
+  'Record (future_record_type): kept'
+] SHA256 raw 50198d5c190e69ab60111a1f1a468417504b83cb62c0ae6b7b835c8eee194133 render ac6a278aee4fab07386d10fd23570c7958a1347b9216a35a899498200f3b694c
+ordinary Index retained sentinel
+ ✓ tests/e2e/memory/api98-r3-boundary.e2e.test.ts > Work Journal neutral vocabulary through the real memory pipeline (autobyteus-331) > API-04 historical closed segment through Index and Rebuild 157ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:05:12
+   Duration  10.76s (transform 7.10s, setup 182ms, import 9.65s, tests 248ms, environment 0ms)
+
+exit 0
+Temporary sibling: take header and setup of API-03 up to (excluding) first it; append:
+  it("API-04 historical closed segment through Index and Rebuild", async () => {
+      const records = [
+        ["operation_boundary", "Reason: user_interrupt. PRIVATE user", "AgentTurnInterruptedEvent"],
+        ["operation_boundary", "Reason: runtime_stop. PRIVATE stop", "OtherEvent"],
+        ["operation_boundary", "PRIVATE plain", null],
+        ["future_record_type", "kept", "AgentTurnInterruptedEvent"],
+      ].map(([trace_type,content,source_event],n) => ({
+        id: "hist_"+n, seq: n+1, ts: BASE_TS-50+n, turn_id: "prior", trace_type, content, source_event,
+      }));
+      const rawPath = path.join(runDir("autobyteus"), "raw_traces_000001.jsonl");
+      writeJsonl(rawPath, records);
+      const rawHash = sha(rawPath);
+      const half = records.length;
+      fs.writeFileSync(path.join(runDir("autobyteus"), "raw_traces_manifest.json"), JSON.stringify({
+        schema_version: 1, next_segment_index: 2,
+        segments: [{ index: 1, file_name: "raw_traces_000001.jsonl", boundary_type: "provider_compaction_boundary", boundary_key: "boundary-1", boundary_trace_id: null, runtime_kind: null, source_event: null, archived_at: BASE_TS, first_trace_id: null, last_trace_id: null, first_ts: BASE_TS, last_ts: BASE_TS, record_count: half, status: "complete" }],
+      }), "utf-8");
+
+      await buildThroughGraphql();
+      const closedName = manifestOf("autobyteus").files.find((file) => file.state === "closed")!.journal_file;
+      const closedPath = path.join(journalDir("autobyteus"), closedName);
+      const fresh = fs.readFileSync(closedPath, "utf-8");
+      expect(manifestOf("autobyteus").renderer_revision).toBe(WORK_JOURNAL_RENDERER_REVISION);
+
+
+      const check = async (stage:string) => {
+        const { readWorkJournalView } = await import("../../../src/api/graphql/types/work-journal-view.js");
+        const view = await readWorkJournalView(runDir("autobyteus"), {journalFile:closedName,start:1,end:100000});
+        const heads = entries(view?.lines ?? []);
+        expect(heads).toEqual(["Turn interrupted by the user.", "Turn interrupted (runtime_stop).", "Turn interrupted.", "Record (future_record_type): kept"]);
+        expect(journalText("autobyteus",closedName)).not.toContain("PRIVATE");
+        expect(sha(rawPath)).toBe(rawHash);
+        console.log(stage,closedName,heads, "SHA256 raw",rawHash,"render",sha(closedPath));
+      };
+      await check("initial");
+      fs.writeFileSync(closedPath, `${fresh}[00:00:00] Tool: STALE_WORDING_MARKER → ok\n`, "utf-8");
+      expect((await exec<{ startMemoryIndexing: boolean }>("mutation { startMemoryIndexing }")).startMemoryIndexing).toBe(true);
+      await ready();
+      expect(fs.readFileSync(closedPath, "utf-8"), "Index now reuses the closed file of the current revision").toContain("STALE_WORDING_MARKER");
+
+      console.log("ordinary Index retained sentinel");
+      expect((await exec<{ rebuildMemoryIndex: boolean }>("mutation { rebuildMemoryIndex }")).rebuildMemoryIndex).toBe(true);
+      await until(() => !fs.readFileSync(closedPath, "utf-8").includes("STALE_WORDING_MARKER"));
+      await ready();
+      expect(fs.readFileSync(closedPath, "utf-8")).toBe(fresh);
+      expect(manifestOf("autobyteus").renderer_revision).toBe(WORK_JOURNAL_RENDERER_REVISION);
+      await check("rebuilt");
+  });
+});

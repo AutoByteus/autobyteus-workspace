@@ -1,0 +1,9 @@
+# IMP-13-localization | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:55:37Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web guard:localization-boundary
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+> autobyteus@1.5.16-beta.11 guard:localization-boundary /home/autobyteus/workspace/.codex/worktrees/module-dependency-r3-trace/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+# exit 0

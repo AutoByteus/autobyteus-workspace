@@ -158,12 +158,17 @@ Markdown. No clock and no filesystem; times come from the records.
   `Agent:`, `New task:` (a delegation's work packet — a `system_task_notification` whose
   `sender_id` is `TASK_DELEGATION_NOTICE_SENDER_ID`; it is the agent's request, like `User:`, not
   a notice: `runtime-switch-delegated-restore`, D-2), `Notice:` (every other `system_task_notification`),
-  and `Turn interrupted by the user.` (another reason:
-  `Turn interrupted (<reason>).`). The journal holds what was said to the agent, what it said
+  and interruptions. The journal holds what was said to the agent, what it said
   and what it did, so these are omitted on purpose: model reasoning, bookkeeping records, and
   runtime machinery (system instructions, compaction boundaries, model-request and output-limit
   recoveries; a compaction shows as the boundary between journal files). A record type the
   format does not name is shown as `Record (<type>)`, never dropped.
+- **Interruptions:** `nonToolRecordLine` matches the trace type
+  [`OPERATION_BOUNDARY_TRACE_TYPE`](../../../autobyteus-ts/src/memory/operation-boundary-trace.ts)
+  defined by core memory. Unlike the next prompt, the journal does not filter by turn or
+  source event. It shows `Turn interrupted by the user.` for `user_interrupt`,
+  `Turn interrupted (<reason>).` for another reason or `Turn interrupted.` if no
+  reason can be parsed. It never prints the internal cancellation note.
 - **Shortening (visible):** output longer than 40 lines keeps its first and last 20 lines around
   `…[N lines omitted; full output: [raw#<id>](…)]`; diffs keep 40 lines, written content 20,
   long arguments 40; a line longer than 400 characters is cut with `…[+n chars]`. Limits are

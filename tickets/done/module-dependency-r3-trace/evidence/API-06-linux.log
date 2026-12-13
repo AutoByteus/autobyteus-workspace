@@ -1,0 +1,162 @@
+# API-06 · Linux ARM64 clean build-only workflow · 219568725d · 2026-12-13 UTC · F
+Sun Dec 13 13:42:15 UTC 2026
+git -c pack.threads=1 clone -q --no-local --single-branch /tmp/api98r3/spent/clone /tmp/api98r3/desktop/clone
+219568725d44180104249be4733fa3086f2a5a38
+## HEAD (no branch)
+no node_modules
+no autobyteus-ts/dist
+no autobyteus-server-ts/dist
+no autobyteus-application-frontend-sdk/dist
+no autobyteus-web/.nuxt
+no autobyteus-web/electron-dist
+no .gitmodules
+Sun Dec 13 13:43:56 UTC 2026
+# git checkout --detach 219568725d. env -i, ephemeral HOME/TMPDIR, private network, uid 65534.
+# pnpm and tool binary caches only. Ubuntu libarchive-tools from signed apt into scratch.
+# npm_config_offline=true (pnpm metadata and Electron 42.11.16 headers cached) CI=true GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace GOTOOLCHAIN=local
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+Sun Dec 13 13:44:16 UTC 2026
+Metadata: no tag, no version enforcement
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+python3 scripts/check_licensing.py
+Licensing is consistent.
+v22.23.5
+10.28.2
+bsdtar 3.7.2 - libarchive 3.7.2 zlib/1.3 liblzma/5.4.5 bz2lib/1.0.8 liblz4/1.9.4 libzstd/1.5.5
+pnpm install --frozen-lockfile
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1664, reused 1660, downloaded 0, added 1664, done
+Done in 5.1s using pnpm v10.28.2
+install exit 0
+after install: no autobyteus-ts/dist
+after install: no autobyteus-server-ts/dist
+after install: no autobyteus-application-frontend-sdk/dist
+# Pinned external binaries staged in the builder cache (API-06-setup.log); no project outputs.
+drwxr-xr-x 3 nobody nogroup 4096 Dec 13 13:44 /tmp/api98r3/desktop/clone/autobyteus-web/node_modules/.cache
+00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444  /tmp/api98r3/desktop/clone/autobyteus-web/node_modules/.cache/autobyteus-arm64-appimage-toolset/appimage/appimage-12.0.1/runtime-arm64
+# Run job blocks below using python3 package.py all. No tag or actions upload.
+from pathlib import Path
+import yaml,os,subprocess as sp,sys,datetime
+f=Path('/tmp/api98r3/desktop')
+tr=f/'desktop-trust'
+steps=yaml.safe_load(Path('.github/workflows/release-desktop.yml').read_text())['jobs']['build-linux-arm64']['steps']
+env={**os.environ,'RUNNER_TEMP':str(f),'DESKTOP_TRUST_MODE':'build-only','AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE':str(tr/'desktop-public.pem'),'AUTOBYTEUS_DESKTOP_TEST_KEY_FILE':str(tr/'desktop-test-private.pem')}
+print('API-06',sp.check_output(['git','rev-parse','HEAD'],text=True),datetime.datetime.now(datetime.timezone.utc),'uid',os.getuid(),flush=True)
+for step in steps:
+ name=step['name']
+ if 'run' not in step or name in ('Install Linux build deps','Install workspace dependencies'):continue
+ if 'clean Ubuntu' in name:
+  print('Not Tested - needs Docker:',name,flush=True)
+  continue
+ cwd=step.get('working-directory','.')
+ if sys.argv[1] not in name and sys.argv[1]!='all' and not (sys.argv[1]=='after-units' and name.startswith(('Build Electron','Sign build','Verify Linux'))):continue
+ print('===',name,'cwd',cwd,'\n'+step['run'],flush=True)
+ extra={'AUTOBYTEUS_BUILD_FLAVOR':'personal'} if name=='Build Electron Linux ARM64' else {}
+ rc=sp.run(['bash','-eo','pipefail','-c',step['run']],cwd=cwd,env={**env,**extra}).returncode
+ print('===',name,'exit',rc,datetime.datetime.now(datetime.timezone.utc),flush=True)
+ if rc:sys.exit(rc)
+# Workflow output excerpts:
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+219568725d44180104249be4733fa3086f2a5a38
+Sun Dec 13 13:44:26 UTC 2026
+go version go1.27.4 linux/arm64
+API-06 219568725d44180104249be4733fa3086f2a5a38
+ 2026-12-13 13:44:26.786101+00:00 uid 65534
+=== Prepare desktop public trust or disposable build-only identity cwd .
+node scripts/desktop-package/prepare-build-trust.mjs "$DESKTOP_TRUST_MODE" "$RUNNER_TEMP/desktop-trust"
+=== Prepare desktop public trust or disposable build-only identity exit 0 2026-12-13 13:44:26.830596+00:00
+=== Check native and signed-record units cwd .
+node --test scripts/desktop-package/*.test.mjs
+cd autobyteus-web/linux-install
+go test ./...
+
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+Mobile web assets written to /tmp/api98r3/desktop/clone/autobyteus-web/dist-mobile/public
+Progress: resolved 1852, reused 0, downloaded 0, added 0, done
+Embedding runtime validation passed
+✔ Rebuild Complete
+# tests 84
+# pass 84
+# fail 0
+# skipped 0
+ok  	autobyteus.local/desktop/linux-install/cmd/provision	0.003s
+ok  	autobyteus.local/desktop/linux-install/cmd/writer	0.110s
+ok  	autobyteus.local/desktop/linux-install/internal/acquire	0.009s
+ok  	autobyteus.local/desktop/linux-install/internal/launch	0.160s
+ok  	autobyteus.local/desktop/linux-install/internal/release	0.005s
+ok  	autobyteus.local/desktop/linux-install/internal/sealed	0.004s
+ok  	autobyteus.local/desktop/linux-install/internal/store	0.021s
+=== Check native and signed-record units exit 0 2026-12-13 13:44:38.869316+00:00
+=== Build Electron Linux ARM64 cwd autobyteus-web
+pnpm build:electron:linux:arm64
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+autobyteus-ts build: [verify:runtime-deps] OK
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 80.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 54.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+autobyteus-ts build: [verify:runtime-deps] OK
+=== Build Electron Linux ARM64 exit 0 2026-12-13 13:50:21.892311+00:00
+Verified signed desktop release 1.5.16-beta.11 arm64
+Database migrations completed successfully.
+Packaged server startup validation passed for /tmp/api98r3/desktop/clone/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+=== Sign build-only final bytes with disposable trust cwd .
+set -euo pipefail
+VERSION="$(node -p "require('./autobyteus-web/package.json').version")"
+IMAGE="autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-$VERSION.AppImage"
+node scripts/desktop-package/sign-release.mjs "$IMAGE" "$VERSION" arm64 "$AUTOBYTEUS_DESKTOP_TEST_KEY_FILE" "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+node scripts/desktop-package/verify-release.mjs "$IMAGE" "$VERSION" arm64 "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+
+Verified signed desktop release 1.5.16-beta.11 arm64
+=== Sign build-only final bytes with disposable trust exit 0 2026-12-13 13:50:22.729065+00:00
+=== Verify Linux ARM64 AppImage and updater metadata cwd .
+APPIMAGE="$(find autobyteus-web/electron-dist -maxdepth 1 -type f -name '*linux-arm64*.AppImage' -print -quit)"
+test -n "$APPIMAGE"
+node scripts/desktop-package/verify-layout.mjs "$APPIMAGE" "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+file "$APPIMAGE"
+file "$APPIMAGE" | grep -Eq 'ARM aarch64|aarch64|ARM64'
+test -f autobyteus-web/electron-dist/latest-linux-arm64.yml
+python3 scripts/validate_linux_updater_metadata.py \
+  --metadata autobyteus-web/electron-dist/latest-linux-arm64.yml \
+  --arch-token linux-arm64 \
+  --image "$APPIMAGE"
+
+Verified native AppRun, unchanged Electron ELF, provisioner/client and sandbox-preserving desktop Exec
+autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.16-beta.11.AppImage: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), static-pie linked, BuildID[sha1]=2cb1b8138bf851234c2ae571903cf7f089fe5ee5, stripped
+Validated autobyteus-web/electron-dist/latest-linux-arm64.yml: linux-arm64 AppImage metadata includes embedded blockMapSize
+=== Verify Linux ARM64 AppImage and updater metadata exit 0 2026-12-13 13:50:24.284107+00:00
+Not Tested - needs Docker: Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+=== Verify Linux ARM64 Prisma engines cwd .
+ENGINES_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path '*/@prisma/engines' | head -n1)"
+test -n "$ENGINES_DIR"
+echo "Prisma engines dir: $ENGINES_DIR"
+test -f "$ENGINES_DIR/schema-engine-linux-arm64-openssl-3.0.x"
+test -f "$ENGINES_DIR/libquery_engine-linux-arm64-openssl-3.0.x.so.node"
+CLIENT_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path '*/node_modules/.prisma/client' | head -n1)"
+test -n "$CLIENT_DIR"
+echo "Prisma client dir: $CLIENT_DIR"
+test -f "$CLIENT_DIR/libquery_engine-linux-arm64-openssl-3.0.x.so.node"
+
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+=== Verify Linux ARM64 Prisma engines exit 0 2026-12-13 13:50:24.341893+00:00
+=== Verify Linux ARM64 packaged server startup cwd .
+APP_UNPACKED_DIR="autobyteus-web/electron-dist/linux-arm64-unpacked"
+APP_SERVER_ROOT="$(find "$APP_UNPACKED_DIR" -path '*/resources/server' -type d -print -quit)"
+test -n "$APP_SERVER_ROOT"
+APP_EXECUTABLE="$(node -e "const fs=require('fs'); const path=require('path'); const dir=process.argv[1]; const entry=fs.readdirSync(dir).find((name)=>name.toLowerCase()==='autobyteus' && fs.statSync(path.join(dir,name)).isFile() && (fs.statSync(path.join(dir,name)).mode & 0o111)); if (!entry) process.exit(1); console.log(path.join(dir, entry));" "$APP_UNPACKED_DIR")"
+test -x "$APP_EXECUTABLE"
+echo "Using Linux ARM64 runtime executable: $APP_EXECUTABLE"
+node autobyteus-web/scripts/verify-packaged-server-startup.mjs \
+  --server-root "$APP_SERVER_ROOT" \
+  --runtime-executable "$APP_EXECUTABLE"
+
+Using Linux ARM64 runtime executable: autobyteus-web/electron-dist/linux-arm64-unpacked/autobyteus
+=== Verify Linux ARM64 packaged server startup exit 0 2026-12-13 13:50:27.002466+00:00
