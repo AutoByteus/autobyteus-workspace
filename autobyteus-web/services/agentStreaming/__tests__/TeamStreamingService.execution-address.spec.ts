@@ -190,10 +190,10 @@ describe('TeamStreamingService exact AgentRun command selection', () => {
   it('serializes CONTINUE_TURN with the member, the failed turn and the model to switch to first', () => {
     const { service, wsClient } = createHarness();
     service.continueTurn({ agentRunId: 'reviewer-run' }, 'turn-9', null);
-    service.continueTurn({ agentRunId: 'worker-run' }, 'turn-9', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5' });
+    service.continueTurn({ agentRunId: 'worker-run' }, 'turn-9', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5', llmConfig: { effort: 'high' } });
     expect(sent(wsClient, 0)).toEqual({ type: 'CONTINUE_TURN', payload: { agent_run_id: 'reviewer-run', turn_id: 'turn-9', switch_to: null } });
     expect(sent(wsClient, 1)).toEqual({ type: 'CONTINUE_TURN', payload: {
-      agent_run_id: 'worker-run', turn_id: 'turn-9', switch_to: { runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'sonnet-5' } } });
+      agent_run_id: 'worker-run', turn_id: 'turn-9', switch_to: { runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'sonnet-5', llm_config: { effort: 'high' } } } });
   });
 
   it('refuses a Continue for a member outside the Team and while the stream is not ready, sending nothing', () => {

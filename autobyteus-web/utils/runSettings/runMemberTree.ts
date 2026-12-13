@@ -1,3 +1,4 @@
+import { AUTOMATIC_SWITCH_TASK_KIND } from '@autobyteus/collaboration-stream-contracts'
 import type { TeamRunExecutionTreeDto } from '@autobyteus/team-stream-contracts'
 import type { AgentOrgDefinition } from '~/stores/agentOrgDefinitionStore'
 import type { AgentTeamDefinition } from '~/stores/agentTeamDefinitionStore'
@@ -89,6 +90,10 @@ export type RunMemberRouting = Readonly<{
   taskKind: string | null
   reason: string | null
 }>
+
+// A runtime switch records the router's reason, but no delegation decision.
+export const hasRoutingDecision = (node: RunMemberNode): boolean => Boolean(node.routing?.decision)
+  && !(node.sourceKey === 'model_router' && node.routing?.taskKind === AUTOMATIC_SWITCH_TASK_KIND)
 
 /** A recorded configured layer a copy skipped, with the server's reason. */
 export type RunMemberLaunchFallback = Readonly<{

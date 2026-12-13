@@ -50,7 +50,7 @@
           <span v-if="node.routing?.reason" class="mt-0.5 block text-xs text-gray-500" data-test="run-member-routing-reason">
             {{ node.routing.reason }}
             <span
-              v-if="node.routing.decision"
+              v-if="hasRoutingDecision(node)"
               role="link"
               tabindex="0"
               class="ml-1 cursor-pointer whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:underline"
@@ -195,6 +195,7 @@ import {
   countCustomizedMembers,
   countRunMemberNotes,
   isRunMemberCustomized,
+  hasRoutingDecision,
   type RunMemberNode,
   type RunMemberDelegatedFacts,
 } from '~/utils/runSettings/runMemberTree'

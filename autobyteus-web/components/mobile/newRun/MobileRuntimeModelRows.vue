@@ -13,6 +13,8 @@
     <MobileChoiceSheet
       :model-value="llmModelIdentifier"
       label="Model"
+      :help="suggestedId && suggestedId === llmModelIdentifier ? t('turnFailure.picker.suggested') : ''"
+      :show-group-labels="!!suggestedId"
       :placeholder="isLoadingModels ? 'Loading…' : 'Choose'"
       :items="modelItems"
       :disabled="disabled || !modelItems.length"
@@ -32,11 +34,11 @@
     <!-- autobyteus-789 (DC-P06): the model's settings as the phone's rows, over the desktop's edit rules. -->
     <MobileModelSettingRows
       v-if="modelConfigSchema"
-      :key="llmModelIdentifier"
+      :key="runtimeKind + ':' + llmModelIdentifier"
       :schema="modelConfigSchema"
-      :model-config="llmConfig"
+      :model-config="displayedConfig"
       :disabled="disabled"
-      :apply-defaults="true"
+      :apply-defaults="!allowed"
       id-prefix="mobile-run"
       @update:config="(config: Record<string, unknown> | null) => $emit('update:llmConfig', config)"
     />
@@ -44,6 +46,9 @@
 </template>
 
 <script setup lang="ts">
+import { applyModelConfigSchemaDefaults } from '~/utils/llmConfigSchema';
+import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog';
+import { useLocalization } from '~/composables/useLocalization';
 import { computed, toRef, watch } from 'vue';
 import MobileChoiceSheet from '~/components/mobile/newRun/MobileChoiceSheet.vue';
 import ModelListRefreshControl from '~/components/common/ModelListRefreshControl.vue';
@@ -51,12 +56,15 @@ import MobileModelSettingRows from '~/components/mobile/newRun/MobileModelSettin
 import { useRuntimeCurrentModelDescriptor } from '~/composables/useRuntimeCurrentModelDescriptor';
 import { normalizeScopedRuntimeKind, resolveEffectiveScopedRuntimeKind, useRuntimeScopedModelSelection } from '~/composables/useRuntimeScopedModelSelection';
 
+const { t } = useLocalization();
 const props = defineProps<{
   runtimeKind: string;
   llmModelIdentifier: string;
   seedModelIdentifier?: string | null;
   llmConfig?: Record<string, unknown> | null;
   disabled?: boolean;
+  allowed?: readonly ChatModelOption[] | null;
+  suggested?: ChatModelOption | null;
 }>();
 const emit = defineEmits<{
   (event: 'update:runtimeKind', value: string): void;
@@ -68,13 +76,24 @@ const {
   effectiveRuntimeKind, ensureModelsForRuntime, groupedModelOptions, hasModelIdentifier, isLoadingModels,
   modelLoadError, modelListRefreshFailed, modelListRefreshing, modelConfigSchemaByIdentifier, normalizedStoredRuntimeKind,
   refreshModels, refreshModelsOnOpen, reloadModelsForRuntime, runtimeOptions,
-} = useRuntimeScopedModelSelection({ runtimeKind: toRef(props, 'runtimeKind') });
+} = useRuntimeScopedModelSelection({
+  runtimeKind: toRef(props, 'runtimeKind'),
+  allowed: toRef(props, 'allowed'),
+  allowBlankRuntime: props.allowed != null,
+  useDefaultRuntimeFallback: props.allowed == null,
+});
 const currentSeed = useRuntimeCurrentModelDescriptor(effectiveRuntimeKind, computed(() => props.seedModelIdentifier ?? null));
 
 const runtimeItems = computed(() => runtimeOptions.value.filter((option) => option.enabled).map((option) => ({ id: option.value, label: option.label })));
-const modelItems = computed(() => groupedModelOptions.value.flatMap((group) => group.items.map((item) => ({
-  id: item.id, label: item.name, detail: item.description || undefined, group: group.label,
-}))));
+const suggestedId = computed(() => props.suggested?.runtimeKind === props.runtimeKind ? props.suggested.llmModelIdentifier : null);
+const modelItems = computed(() => {
+  const items = groupedModelOptions.value.flatMap((group) => group.items.map((item) => ({
+    id: item.id, label: item.name, detail: item.description || undefined, group: group.label,
+  })));
+  const suggested = items.find(item => item.id === suggestedId.value);
+  if (!suggested) return items;
+  return [{ ...suggested, group: t('turnFailure.picker.suggested') }, ...items.filter(item => item !== suggested)];
+});
 const selectedModelLabel = computed(() => {
   if (!props.llmModelIdentifier) return '';
   const item = modelItems.value.find((entry) => entry.id === props.llmModelIdentifier);
@@ -85,9 +104,13 @@ const selectedModelLabel = computed(() => {
 });
 const modelConfigSchema = computed(() => (props.llmModelIdentifier ? modelConfigSchemaByIdentifier(props.llmModelIdentifier) : null));
 
+// The switch shows the defaults without writing a configuration until the first user edit.
+const displayedConfig = computed(() => props.allowed ? applyModelConfigSchemaDefaults(modelConfigSchema.value, props.llmConfig) : props.llmConfig);
+
 // A runtime's models load when it is chosen; a model the new runtime does not offer is cleared.
 watch(() => props.runtimeKind, async (runtimeKind, previous) => {
-  const normalized = normalizeScopedRuntimeKind(runtimeKind, false);
+  const normalized = normalizeScopedRuntimeKind(runtimeKind, props.allowed != null);
+  if (!normalized) return;
   if ((runtimeKind ?? '') !== normalized) { emit('update:runtimeKind', normalized); return; }
   try { await ensureModelsForRuntime(resolveEffectiveScopedRuntimeKind(effectiveRuntimeKind.value)); } catch { return; }
   if (typeof previous !== 'undefined' && props.llmModelIdentifier && !hasModelIdentifier(props.llmModelIdentifier)

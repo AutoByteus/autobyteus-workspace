@@ -11,6 +11,10 @@ const active = reactive({
 });
 vi.mock('~/stores/activeContextStore', () => ({ useActiveContextStore: () => active }));
 const reading = vi.hoisted(() => vi.fn());
+vi.mock('~/composables/chat/useChatModelCatalog', async original => ({
+  ...await original<typeof import('~/composables/chat/useChatModelCatalog')>(),
+  useChatModelCatalog: () => ({ ensureCatalog: vi.fn(), schemaFor: () => null, modelLabel: (_: string, id: string) => id }),
+}));
 const suggestion = vi.hoisted(() => vi.fn());
 vi.mock('~/services/runContinuation/fallbackSuggestionReading', () => ({ readFallbackSuggestion: suggestion }));
 vi.mock('~/services/runContinuation/nodeRuntimeReading', async (importOriginal) => ({
@@ -141,7 +145,7 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
     await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
     await flushPromises();
     await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
-    expect(active.continueFailedTurnOf).toHaveBeenCalledExactlyOnceWith(card, { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
+    expect(active.continueFailedTurnOf).toHaveBeenCalledExactlyOnceWith(card, { llmConfig: null, runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
   });
 
   it('while a switch is pending both buttons are disabled and the form says "Switching…"; a refusal is one line on the card and the form stays open (TR-008)', async () => {
