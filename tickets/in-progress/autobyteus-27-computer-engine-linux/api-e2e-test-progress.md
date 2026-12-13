@@ -165,3 +165,5 @@
 | 2026-12-13 21:02 UTC | API-11 | Checkpoint |  | Twelve-share start (boot 10) as planned: all 12 mounted in the guest, names with spaces included. |
 | 2026-12-13 21:02 UTC | API-11 | Completed | Pass | API-11l: SKL-L1, L2, L4, L3 4/4 passed, ten starts as planned, monitor exit 0 (976.0 s). Evidence API-11l-*.txt. |
 | 2026-12-13 21:03 UTC | API-16 | Completed | Pass | API-11l teardown: no recorded PID, port, socket, mount or unit; api and w removed; downloads unchanged. |
+| 2026-12-13 21:21 UTC | API-08 | Started |  | API-08a: CEL-02…13 and QR-001 on W cfe6024d96, inert rule proof passed; run under both protectors. |
+| 2026-12-13 21:36 UTC | API-08 | Checkpoint |  | API-08a stopped by the harness at 21:31:01 during CEL-03: the monitor's 300 s Install timer was re-armed by the Install's own "installed and turned on" line. CEL-09 and CEL-02 had passed. Harness-only; scratch disposed. Evidence API-08a-*. |
