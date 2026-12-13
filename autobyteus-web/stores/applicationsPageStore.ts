@@ -13,7 +13,7 @@ import type { ApplicationListingItem } from '~/types/applicationListing'
  * what only the page shows: Reload/Remove of a file or folder install in progress or failed, and the short "Installed",
  * "Replaced", "Reloaded" mark on a card after this window did it. The design's store shape does not prescribe the build.
  */
-export type PackageAction = 'reload' | 'remove'
+export type PackageAction = 'reload' | 'remove' | 'reinstall'
 export type CardMark = 'installed' | 'replaced' | 'reloaded'
 
 /** What Remove… acts on: a runnable application or one the node refused (autobyteus-816, AR-003); both carry these. */
@@ -106,6 +106,11 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
 
     async update(listingId: string): Promise<void> {
       await useApplicationListingStore().update(listingId)
+      await Promise.all([useApplicationStore().fetchApplications(true), useApplicationPackagesStore().fetchApplicationPackages().catch(() => undefined)])
+    },
+
+    async reinstall(listingId: string): Promise<void> {
+      await useApplicationListingStore().reinstall(listingId)
       await Promise.all([useApplicationStore().fetchApplications(true), useApplicationPackagesStore().fetchApplicationPackages().catch(() => undefined)])
     },
 

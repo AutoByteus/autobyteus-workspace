@@ -6,7 +6,7 @@ import type { ApplicationListingItem } from '~/types/applicationListing'
 const { listing, packages, catalog, access, windowNode } = vi.hoisted(() => ({
   listing: {
     notOwner: false, items: [] as ApplicationListingItem[], failures: {} as Record<string, string>,
-    open: vi.fn(), close: vi.fn(), read: vi.fn(), install: vi.fn(), update: vi.fn(), remove: vi.fn(),
+    open: vi.fn(), close: vi.fn(), read: vi.fn(), install: vi.fn(), update: vi.fn(), reinstall: vi.fn(), remove: vi.fn(),
   },
   packages: {
     notOwner: false, error: '', applicationPackages: [] as { packageId: string; displayName: string; sourceKind: string }[],
@@ -30,7 +30,7 @@ vi.mock('~/localization/runtime/localizationRuntime', () => ({ localizationRunti
 
 const listed = (fields: Partial<ApplicationListingItem> = {}): ApplicationListingItem => ({
   listingId: 'todo', name: 'Todo', description: null, publisher: null, version: '1.0.0', icon: null, translations: null,
-  needsNewerAutoByteus: false, installedPackageId: null, installedVersion: null, updateAvailable: false, busy: false, ...fields,
+  minimumAutoByteus: null, madeForOlderAutoByteus: false, needsNewerAutoByteus: false, installedPackageId: null, installedVersion: null, updateAvailable: false, busy: false, ...fields,
 })
 const app = (name: string, packageId = 'pkg') => ({ id: `bundle-app__${packageId}__${name}`, packageId, name })
 
@@ -46,8 +46,16 @@ describe('applicationsPageStore', () => {
     access.state = null
     access.stateOf.mockImplementation(() => access.state)
     windowNode.isEmbeddedWindow = false
-    for (const fn of [listing.open, listing.read, listing.install, listing.update, listing.remove, packages.fetchApplicationPackages,
+    for (const fn of [listing.open, listing.read, listing.install, listing.update, listing.reinstall, listing.remove, packages.fetchApplicationPackages,
       packages.reloadApplicationPackage, packages.removeApplicationPackage, catalog.fetchApplications, access.initialize]) fn.mockResolvedValue(undefined)
+  })
+
+  it('reinstalls a listing through the listing lifecycle and reads the refreshed catalogs', async () => {
+    await useApplicationsPageStore().reinstall('acme/probe')
+    expect(listing.reinstall).toHaveBeenCalledWith('acme/probe')
+    expect(listing.remove).not.toHaveBeenCalled()
+    expect(catalog.fetchApplications).toHaveBeenCalledWith(true)
+    expect(packages.fetchApplicationPackages).toHaveBeenCalledOnce()
   })
 
   describe('owner window', () => {

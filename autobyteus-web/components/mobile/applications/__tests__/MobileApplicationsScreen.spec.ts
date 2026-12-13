@@ -101,8 +101,8 @@ describe('MobileApplicationsScreen', () => {
     const lead = wrapper.get('[data-testid="mobile-unavailable-application-row-lead"]');
     expect(lead.element.tagName).toBe('DIV');
     expect(lead.find('button').exists()).toBe(false);
-    expect(lead.get('[data-testid="mobile-unavailable-application-reason"]').text()).toBe('applicationsPage.unavailable.needsUpdate');
-    expect(lead.get('[data-testid="mobile-unavailable-application-remedy"]').text()).toBe('applicationsPage.unavailable.phone.updateOnComputer');
+    expect(lead.get('[data-testid="mobile-unavailable-application-reason"]').text()).toBe('applicationsPage.unavailable.reason.older');
+    expect(lead.find('[data-testid="mobile-unavailable-application-remedy"]').exists()).toBe(false);
     await lead.trigger('click');
     expect(wrapper.emitted('open')).toBeUndefined();
     expect(mocks.read.mock.calls.map(([input]) => input.applicationId)).toEqual(['atlas']);

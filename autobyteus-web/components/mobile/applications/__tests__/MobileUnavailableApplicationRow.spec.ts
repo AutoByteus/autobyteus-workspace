@@ -18,33 +18,27 @@ const refused = (fields: Partial<UnavailableApplication> = {}): UnavailableAppli
   listingId: 'autobyteus/lead-radar', fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null, ...fields,
 });
 
-/** autobyteus-816 (UC-003, REQ-005): the phone's Words: the label and what to do on the computer. */
+/** autobyteus-816 (UC-003, REQ-005): the phone's Words: the desktop reason only. */
 describe('MobileUnavailableApplicationRow', () => {
-  it('mutes the icon and name but keeps the reason and remedy legible (DEC-008)', () => {
+  it('mutes the icon and name but keeps the reason legible (DEC-008)', () => {
     const wrapper = mount(MobileUnavailableApplicationRow, { props: { application: refused() } });
     const row = wrapper.get('[data-testid="mobile-unavailable-application-row-lead"]');
     expect(row.classes()).not.toContainEqual(expect.stringMatching(/^(opacity-|grayscale)/));
     expect(wrapper.getComponent(ApplicationIconTile).classes()).toEqual(expect.arrayContaining(['grayscale', 'opacity-60']));
     const name = wrapper.findAll('span').find((span) => span.text() === 'Lead Radar');
-    expect(name?.classes()).toContain('text-slate-500');
+    expect(name?.classes()).toContain('text-slate-600');
     expect(wrapper.get('[data-testid="mobile-unavailable-application-reason"]').classes()).toContain('text-amber-800');
-    expect(wrapper.get('[data-testid="mobile-unavailable-application-remedy"]').classes()).toContain('text-slate-500');
   });
 
   it.each([
-    ['MADE_FOR_OLDER from the list', {}, 'Needs an update.', 'Update it in AutoByteus on your computer.'],
-    ['MADE_FOR_OLDER from a file', { sourceKind: 'FILE' }, 'Needs an update.', 'Update it in AutoByteus on your computer.'],
-    ['MADE_FOR_OLDER from a folder', { sourceKind: 'LOCAL_PATH' }, 'Needs an update.', 'Update it in AutoByteus on your computer.'],
-    ['MADE_FOR_OLDER built in', { sourceKind: 'BUILT_IN', removable: false }, 'Needs an update.', 'Update AutoByteus on your computer.'],
-    ['NEEDS_NEWER', { refusal: 'NEEDS_NEWER_AUTOBYTEUS' }, 'Needs a newer AutoByteus.', 'Update AutoByteus on your computer.'],
-    ['INVALID', { refusal: 'INVALID' }, 'Its files have a problem.', 'See why in AutoByteus on your computer.'],
-    ['INVALID built in', { refusal: 'INVALID', sourceKind: 'BUILT_IN', removable: false }, 'Its files have a problem.', 'Update AutoByteus on your computer.'],
-  ])('%s', (_case, fields, reason, remedy) => {
-    const wrapper = mount(MobileUnavailableApplicationRow, { props: { application: refused(fields as Partial<UnavailableApplication>) } });
+    ['MADE_FOR_OLDER_AUTOBYTEUS', 'Made for an older AutoByteus.'],
+    ['NEEDS_NEWER_AUTOBYTEUS', 'Made for a newer AutoByteus.'],
+    ['INVALID', 'Its files are damaged.'],
+  ] as const)('shows only the reason for %s', (refusal, reason) => {
+    const wrapper = mount(MobileUnavailableApplicationRow, { props: { application: refused({ refusal, detail: 'private' }) } });
     expect(wrapper.text()).toContain('Lead Radar');
     expect(wrapper.get('[data-testid="mobile-unavailable-application-reason"]').text()).toBe(reason);
-    expect(wrapper.get('[data-testid="mobile-unavailable-application-remedy"]').text()).toBe(remedy);
-    expect(wrapper.find('button').exists()).toBe(false);
-    expect(wrapper.find('img').exists()).toBe(false);
+    expect(wrapper.text()).not.toMatch(/private|computer|1.1.0/);
+    expect(wrapper.find('button, a, img').exists()).toBe(false);
   });
 });

@@ -784,6 +784,8 @@ export type ApplicationListingItem = {
   installedPackageId?: Maybe<Scalars['String']['output']>;
   installedVersion?: Maybe<Scalars['String']['output']>;
   listingId: Scalars['String']['output'];
+  madeForOlderAutoByteus: Scalars['Boolean']['output'];
+  minimumAutoByteus?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   needsNewerAutoByteus: Scalars['Boolean']['output'];
   publisher?: Maybe<Scalars['String']['output']>;
@@ -1977,6 +1979,7 @@ export type Mutation = {
   rebuildMemoryIndex: Scalars['Boolean']['output'];
   rebuildProjectTaskIndex: Scalars['Boolean']['output'];
   regenerateMemoryHubSourceCredential: MemoryHubCredentialMutationResultGql;
+  reinstallListedApplication: ApplicationListing;
   rejectPairRequest: Scalars['Boolean']['output'];
   reloadAgentPackage: Array<AgentPackage>;
   reloadAgentPackageDefinitions: Scalars['Boolean']['output'];
@@ -2409,6 +2412,11 @@ export type MutationRebuildProjectTaskIndexArgs = {
 
 export type MutationRegenerateMemoryHubSourceCredentialArgs = {
   credentialId: Scalars['String']['input'];
+};
+
+
+export type MutationReinstallListedApplicationArgs = {
+  listingId: Scalars['String']['input'];
 };
 
 
@@ -4805,28 +4813,35 @@ export type UpdateAgentPackageMutationVariables = Exact<{
 
 export type UpdateAgentPackageMutation = { __typename?: 'Mutation', updateAgentPackage: Array<{ __typename?: 'AgentPackage', packageId: string, displayName: string, path: string, sourceKind: AgentPackageSourceKind, source: string, sharedAgentCount: number, teamLocalAgentCount: number, agentTeamCount: number, applicationCount: number, isDefault: boolean, isRemovable: boolean, updateInfo: { __typename?: 'AgentPackageUpdateInfo', status: AgentPackageUpdateStatus, canCheck: boolean, canUpdate: boolean, canReload: boolean, message: string, installedRevision?: string | null, latestRevision?: string | null, checkedAt?: string | null, lastError?: string | null }, autoRefresh?: { __typename?: 'AgentPackageAutoRefresh', state: AgentPackageAutoRefreshState, message?: string | null } | null }> };
 
-export type ApplicationListingFieldsFragment = { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> };
+export type ApplicationListingFieldsFragment = { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, minimumAutoByteus?: string | null, madeForOlderAutoByteus: boolean, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> };
 
 export type GetApplicationListingQueryVariables = Exact<{
   refresh: Scalars['Boolean']['input'];
 }>;
 
 
-export type GetApplicationListingQuery = { __typename?: 'Query', applicationListing: { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> } };
+export type GetApplicationListingQuery = { __typename?: 'Query', applicationListing: { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, minimumAutoByteus?: string | null, madeForOlderAutoByteus: boolean, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> } };
 
 export type InstallListedApplicationMutationVariables = Exact<{
   listingId: Scalars['String']['input'];
 }>;
 
 
-export type InstallListedApplicationMutation = { __typename?: 'Mutation', installListedApplication: { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> } };
+export type InstallListedApplicationMutation = { __typename?: 'Mutation', installListedApplication: { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, minimumAutoByteus?: string | null, madeForOlderAutoByteus: boolean, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> } };
 
 export type UpdateListedApplicationMutationVariables = Exact<{
   listingId: Scalars['String']['input'];
 }>;
 
 
-export type UpdateListedApplicationMutation = { __typename?: 'Mutation', updateListedApplication: { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> } };
+export type UpdateListedApplicationMutation = { __typename?: 'Mutation', updateListedApplication: { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, minimumAutoByteus?: string | null, madeForOlderAutoByteus: boolean, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> } };
+
+export type ReinstallListedApplicationMutationVariables = Exact<{
+  listingId: Scalars['String']['input'];
+}>;
+
+
+export type ReinstallListedApplicationMutation = { __typename?: 'Mutation', reinstallListedApplication: { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, minimumAutoByteus?: string | null, madeForOlderAutoByteus: boolean, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> } };
 
 export type ApplicationPackageListFieldsFragment = { __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, applicationCount: number, isPlatformOwned: boolean, isRemovable: boolean };
 
@@ -6729,6 +6744,8 @@ export const ApplicationListingFieldsFragmentDoc = gql`
     version
     icon
     translations
+    minimumAutoByteus
+    madeForOlderAutoByteus
     needsNewerAutoByteus
     installedPackageId
     installedVersion
@@ -7732,6 +7749,35 @@ export function useUpdateListedApplicationMutation(options: VueApolloComposable.
   return VueApolloComposable.useMutation<UpdateListedApplicationMutation, UpdateListedApplicationMutationVariables>(UpdateListedApplicationDocument, options);
 }
 export type UpdateListedApplicationMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UpdateListedApplicationMutation, UpdateListedApplicationMutationVariables>;
+export const ReinstallListedApplicationDocument = gql`
+    mutation ReinstallListedApplication($listingId: String!) {
+  reinstallListedApplication(listingId: $listingId) {
+    ...ApplicationListingFields
+  }
+}
+    ${ApplicationListingFieldsFragmentDoc}`;
+
+/**
+ * __useReinstallListedApplicationMutation__
+ *
+ * To run a mutation, you first call `useReinstallListedApplicationMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useReinstallListedApplicationMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useReinstallListedApplicationMutation({
+ *   variables: {
+ *     listingId: // value for 'listingId'
+ *   },
+ * });
+ */
+export function useReinstallListedApplicationMutation(options: VueApolloComposable.UseMutationOptions<ReinstallListedApplicationMutation, ReinstallListedApplicationMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<ReinstallListedApplicationMutation, ReinstallListedApplicationMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<ReinstallListedApplicationMutation, ReinstallListedApplicationMutationVariables>(ReinstallListedApplicationDocument, options);
+}
+export type ReinstallListedApplicationMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<ReinstallListedApplicationMutation, ReinstallListedApplicationMutationVariables>;
 export const GetApplicationPackagesDocument = gql`
     query GetApplicationPackages {
   applicationPackages {

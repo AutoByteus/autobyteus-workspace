@@ -1724,8 +1724,8 @@ describe("application framework architecture boundaries", () => {
     // ApplicationLinkConfirm, ApplicationLinksSection; − ApplicationFullModeBar, ApplicationFullScreenControl;
     // autobyteus-774: + ApplicationAvailableCard, ApplicationCardMenu, ApplicationInfoDialog, ApplicationInstallDialog,
     // ApplicationRemoveDialog (moved from Settings), ApplicationFolderRow; − ApplicationTeamMemberOverrideItem;
-    // autobyteus-816: + ApplicationUnavailableCard.
-    expect(result.vueFiles).toHaveLength(32);
+    // autobyteus-816: + ApplicationUnavailableCard, ApplicationRefusalInfo.
+    expect(result.vueFiles).toHaveLength(33);
     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
     // autobyteus-80: the application platform constructs none of the run machinery.
     expect([...result.constructionCounts.entries()]).toEqual([]);

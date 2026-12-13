@@ -23,7 +23,7 @@
             type="button"
             data-testid="applications-install-your-own"
             class="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
-            @click="installDialogOpen = true"
+            @click="installDialog = {}"
           >
             {{ $t('applicationsPage.installYourOwn') }}
           </button>
@@ -100,6 +100,8 @@
                 :package-pending="page.pending[entry.application.packageId] ?? null"
                 :failure="failureOf(entry.application)"
                 @update="update"
+                @reinstall="reinstall"
+                @update-autobyteus="updateAutoByteus"
                 @remove="askRemove"
               />
             </template>
@@ -146,7 +148,11 @@
       </div>
     </div>
 
-    <ApplicationInstallDialog v-if="installDialogOpen" @close="installDialogOpen = false" />
+    <ApplicationInstallDialog
+      v-if="owner && installDialog"
+      :reinstall-package-id="installDialog.reinstallPackageId"
+      @close="installDialog = null"
+    />
     <ApplicationRemoveDialog :target="page.removing" @cancel="page.removing = null" @confirm="page.confirmRemove" />
   </div>
 </template>
@@ -177,7 +183,7 @@ const page = useApplicationsPageStore()
 const nodeStore = useNodeStore()
 const windowNode = useWindowNodeContextStore()
 
-const installDialogOpen = ref(false)
+const installDialog = ref<{ reinstallPackageId?: string } | null>(null)
 const refreshing = ref(false)
 
 const owner = computed(() => page.isOwner)
@@ -223,6 +229,18 @@ const update = async (listingId: string): Promise<void> => {
   await page.update(listingId)
 }
 
+const reinstall = async (application: UnavailableApplication): Promise<void> => {
+  if (application.sourceKind === 'FILE') {
+    installDialog.value = { reinstallPackageId: application.packageId }
+  } else if (application.sourceKind === 'LOCAL_PATH') {
+    await page.reload(application.packageId)
+  } else if (application.listingId) {
+    await page.reinstall(application.listingId)
+  }
+}
+
+const updateAutoByteus = () => navigateTo(windowNode.isEmbeddedWindow ? '/settings?section=updates' : '/nodes')
+
 const refresh = async (): Promise<void> => {
   refreshing.value = true
   try { await page.refresh() } finally { refreshing.value = false }
@@ -243,6 +261,6 @@ watch(() => listing.items.map((item) => item.installedPackageId).filter(Boolean)
 
 onMounted(() => { void page.open(); void nodeStore.initializeRegistry().catch(() => undefined) })
 // Another node binding this window opens the page again for that node.
-watch(() => windowNode.bindingRevision, () => { void page.open() })
+watch(() => windowNode.bindingRevision, () => { installDialog.value = null; void page.open() })
 onBeforeUnmount(() => page.close())
 </script>
