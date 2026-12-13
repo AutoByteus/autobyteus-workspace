@@ -20,3 +20,41 @@
 | 2026-12-12 17:51 | — | Checkpoint | HOLD | PTM via Solution Designer: zero matching local ticket processes; no API/E2E reruns queued. Old-contract evidence preserved, not approval. No builds, tests or probes. Wait for 808 in both repos, both rebases and renewed Linux review. |
 | 2026-12-13 05:35 | — | Checkpoint | HOLD | DEC-014 replaces DEC-011, including the 08:22 entry: only `/home/ryan-ai/hdd_drive/ab27/w` if free for CEL/SKL. Updated directions only. Await approved code handoff and explicit relay lifting the hold on all live starts (guest elevation and successive machines). No validation started. |
 | 2026-12-13 05:36 | — | Checkpoint | Await source approval | DEC-015, W `50ebc200a0`: PTM lifted the clarification hold within [SR-016 limits](handoff-execution-gate.md). Review gates unchanged. Working directions only; no validation started. |
+| 2026-12-13 05:07:23 UTC | API-12 | Started |  | Review 808 delta / IR-002…003 evidence. Prior 36 min; API charge from 05:01:45 UTC incl. clarification. No new VM, build or job. |
+| 2026-12-13 05:07:48 UTC | API-12 | Completed | Pass | Inventory / supersession only. |
+| 2026-12-13 05:07:48 UTC | API-01 | Started |  | Reuse check via API-12 |
+| 2026-12-13 05:07:48 UTC | API-01 | Completed | Pass | 75 scripted, listing delta separate. |
+| 2026-12-13 05:07:48 UTC | API-02 | Started |  | Reuse check via API-12 |
+| 2026-12-13 05:07:48 UTC | API-02 | Completed | Pass | 163 server and 14 web units, no real VM or frame. |
+| 2026-12-13 05:07:48 UTC | API-03a | Started |  | Reuse check via API-12 |
+| 2026-12-13 05:07:49 UTC | API-03a | Completed | Pass | Unchanged build/guards; FU-27-02 remains failed separately. |
+| 2026-12-13 05:07:49 UTC | API-07a | Started |  | Reuse check via API-12 |
+| 2026-12-13 05:07:49 UTC | API-07a | Completed | Pass | Current listing and pack, not a render. |
+| 2026-12-13 05:07:49 UTC | API-16 | Started |  | Read-only host/scratch eligibility; no test VM. |
+| 2026-12-13 05:08:10 UTC | API-16 | Checkpoint |  | Preflight KVM, HDD sdb1 vs OS sdc2, 963,764,224 B API-16-preflight.txt. Tool selection: pnpm not in Node bin; existing offline Corepack 10.28.2 file available. |
+| 2026-12-13 05:08:10 UTC | API-07b | Started |  | Unmodified E and cache check, no extra downloads. |
+| 2026-12-13 05:08:26 UTC | API-07b | Completed | Pass | 3/3 SHA-256; 963742513 total; four licences. |
+| 2026-12-13 05:10:26 UTC | API-16 | Checkpoint |  | Lean tracked snapshot w plus private api; 3,107,180,544 B; path/ownership verified. |
+| 2026-12-13 05:10:26 UTC | API-03c | Started |  | Current isolated dist/app.js for CEL (not clean-install proof). |
+| 2026-12-13 05:11:08 UTC | API-03c | Completed | Pass | dist/app.js smoke, 3,156,893,696 B. |
+| 2026-12-13 05:11:14 UTC | API-07c | Started |  | Current role reader, packer and descriptor. |
+| 2026-12-13 05:11:19 UTC | API-07c | Completed | Pass | v4 role yes, v3 pack rejected and null role; v5 unsupported. |
+| 2026-12-13 05:12:15 UTC | API-04 | Started |  | CEL-01 only (no package, no VM); current W test helpers over 6d1915f83e. |
+| 2026-12-13 05:13:34 UTC | API-04 | Checkpoint |  | Global migrations applied. On6sc3 real runtime 69 bytes, socket paths 107 and 98; no VM. |
+| 2026-12-13 05:14:49 UTC | API-04 | Completed | Pass | CEL-01 1/1; 12 filtered, no VM. 7 refusals, 0 host calls, 0 records, paths 69/107/98. |
+| 2026-12-13 05:17:10 UTC | API-11 | Started |  | 83ff948238, E 93885237a9 Linux SKL companion, one guest, 3.16 GB scratch before, monitored. Stop on unexpected result. |
+| 2026-12-13 05:17:16 UTC | API-16 | Checkpoint |  | 05:17:11 UTC API-11 pre-launch: 23,441,641,472 available, VM size 16,106,127,360; swap 5,070,848 threshold 261,070,848; scratch 3,157,008,384 B. |
+| 2026-12-13 05:18:10 UTC | API-11 | Checkpoint |  | API-11-paths.txt: R8ChNz 69 bytes, 107/98. fx/ro and fx/home/projects sdb1 8:17 vs OS sdc2 8:34. No VM result yet. |
+| 2026-12-13 05:19:55 UTC | API-11 | Checkpoint |  | 05:19:44 UTC first owned QEMU PID 908134 observed and sent to SD, API-11-first-start.txt. Install not yet accepted. |
+| 2026-12-13 05:22:55 UTC | API-11 | Stopped | Blocked | DEC-015 05:22:06 UTC SKL-L1 guest boot service FAILED: Wait for Network to be Online. Stopped, alerted SD immediately. Supervisor exit 90; owned IDs absent, catalog 38385 and Unix sockets closed. No result for SKL-L2/L3; teardown only. |
+| 2026-12-13 05:23:56 UTC | API-16 | Checkpoint |  | 05:23:46 UTC DEC-015 required teardown complete. API-11-stop.txt (watch, serial failure, IDs, 4 ports, zero mounts/live sockets, exact cleanup). 963,764,224 pre-existing B only. ~59 min charged. STOP remains. |
+| 2026-12-13 06:05:20 UTC | API-16 | Checkpoint |  | SR-018 DEC-019 one fresh API-11 diagnostic attempt only. 64 min charged + from 06:04:55 UTC. Recheck all prerequisites. |
+| 2026-12-13 06:07:13 UTC | API-16 | Checkpoint |  | 06:07:09 UTC API-11b-preflight.txt. Exclusive api/w; pins SHA 3/3, KVM, disk, holds checked. Rebuild isolated server required after teardown. No other validation. |
+| 2026-12-13 06:08:12 UTC | API-11 | Started |  | DEC-019 single monitored retry API-11b SKL-L1 then L2 iff healthy. W 83ff948238 E 93885237a9; preflight and launch API-11b-{preflight,supervisor}.txt. |
+| 2026-12-13 06:08:20 UTC | API-16 | Checkpoint |  | 06:08:13 UTC retry: 3,156,926,464 B scratch, 23,389,335,552 B available, VM size 16,106,127,360 B, swap baseline 5,070,848 threshold 261,070,848 B. No parallel job. |
+| 2026-12-13 06:09:16 UTC | API-11 | Checkpoint |  | 06:09:11 UTC actual ZgIdLX sockets 107/98 root 69; second-disk test sdb1 vs OS sdc2, owned fixture fx 27821328. API-11b-paths.txt. |
+| 2026-12-13 06:10:51 UTC | API-11 | Checkpoint |  | Reported retry first QEMU start in API-11b-first-start.txt; not Install result. |
+| 2026-12-13 06:11:21 UTC | API-11 | Checkpoint |  | 06:11:00.790 UTC watch: cloud-init init-local warning busy enp0s4 → eth0, matching QEMU net0 MAC. 06:11:02.016 UTC systemd-networkd-wait-onl… starting. No Install completion observed. |
+| 2026-12-13 06:13:18 UTC | API-11 | Stopped | Blocked | DEC-019 06:13:02.175 UTC service failed again 120.159s after starting; immediate stop SIGTERM, exit 90 and SD alert. No Install return seen. API-11b-watch.txt. Paired checks not reached. |
+| 2026-12-13 06:13:49 UTC | API-16 | Checkpoint |  | 06:13:42 UTC DEC-019 teardown complete: API-11b-stop.txt. Known IDs gone; zero matching processes, mounts, live sockets/listeners. Only original 963,764,224 B. 74/240 min incl report. Blocked pending SD decision. |
+| 2026-12-13 06:15:36 UTC | API-11 | Checkpoint | Paused | Linux SD: Design Impact, missing Ubuntu template setting in custom YAML. No retry, tests or live work until revised design, implementation and reviewed source handoff. 75/240 min charged incl preservation. See report and API-11b-stop.txt. |

@@ -1,0 +1,31 @@
+API-07b | W 6d1915f83e / E 93885237a9 | Linux x64 | 2026-12-13T05:08:10+00:00
+sha256sum verified against current Linux descriptors, sizes; notices and contract inspection
+      <li>Lima 2.3.1, Apache License 2.0: github.com/lima-vm/lima</li>
+      <li>Ubuntu 26.04 cloud image (release 20261129), Canonical; its packages under their own licences: cloud-images.ubuntu.com</li>
+      <li>Docker Engine 29.10.2 (Moby), Apache License 2.0: github.com/moby/moby</li>
+      <li>Docker CLI 29.10.2, Apache License 2.0: github.com/docker/cli</li>
+/autobyteus-27-extensions/scripts/lib/extension-package.mjs:6:  'id', 'name', 'description', 'version', 'contractVersion', 'offeredOn', 'provides', 'networkKind', 'needsHostNetwork'
+/autobyteus-27-extensions/scripts/lib/extension-package.mjs:16:  if (!Number.isInteger(description?.contractVersion)) problems.push('contractVersion')
+/autobyteus-27-extensions/scripts/lib/extension-package.mjs:20:  if (description?.networkKind !== undefined && (description.networkKind !== 'routed' || description.provides !== 'pri
+/autobyteus-27-extensions/scripts/lib/extension-package.mjs:23:  if (description?.needsHostNetwork !== undefined && (typeof description.needsHostNetwork !== 'boolean' || description
+/autobyteus-27-extensions/scripts/lib/extension-package.mjs:26:  // A role a node fills (autobyteus-661); `computer-engine` needs contract version 4 (autobyteus-808: `start`'s folde
+/autobyteus-27-extensions/scripts/lib/extension-package.mjs:29:    || (description.provides === 'computer-engine' && description.contractVersion >= 4))) {
+ption.ts:13: * (autobyteus-770 C-1) is version 2 plus the role `computer-engine` as it shipped (`start`'s `hostFolders` the broad
+ption.ts:14: * roots, no `mountPoint`). Version 4 (autobyteus-808 C-2) is version 3 plus, for `computer-engine`, `start`'s
+ption.ts:25: * provide a role on a node; an unknown value reads as none (the contract grows by optional fields). `computer-engine`
+ption.ts:28:export type ExtensionRole = "private-network" | "computer-engine";
+ption.ts:29:const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine"];
+ption.ts:31:const ROLE_CONTRACT_VERSION: Readonly<Record<ExtensionRole, number>> = { "private-network": 1, "computer-engine": 4 };
+ption.ts:48:  contractVersion: number;
+ption.ts:90:  if (!Number.isInteger(value.contractVersion)) throw problem("contractVersion");
+ption.ts:96:  const provides = role && (value.contractVersion as number) >= ROLE_CONTRACT_VERSION[role] ? role : null;
+ption.ts:102:    contractVersion: value.contractVersion as number,
+ption.ts:127:    description.id, description.name, description.description, description.version, description.contractVersion,
+docker-29.10.2-linux-x86_64.tgz: OK
+lima-2.3.1-Linux-x86_64.tar.gz: OK
+ubuntu-26.04-server-cloudimg-amd64-20261129.img: OK
+ 78853339 docker-29.10.2-linux-x86_64.tgz
+ 39281750 lima-2.3.1-Linux-x86_64.tar.gz
+845607424 ubuntu-26.04-server-cloudimg-amd64-20261129.img
+963742513 total
+2026-12-13T05:08:15+00:00

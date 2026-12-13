@@ -1,0 +1,26 @@
+API-12 | W 6d1915f83e / E 93885237a9 | Linux x64 | 2026-12-13T05:07:32+00:00
+git diff --stat 257da7a922 HEAD -- ':!tickets' (W)
+ autobyteus-server-ts/docs/modules/extensions.md | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+git diff --stat 9b8450be79 93885237a9 (E)
+ computer-engine/extension.json | 4 ++--
+ tests/computer-engine.test.mjs | 5 ++++-
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+git diff --name-only 631ac539d6...HEAD -- ':!tickets' (W)
+autobyteus-server-ts/docs/modules/computers.md
+autobyteus-server-ts/docs/modules/extensions.md
+autobyteus-server-ts/tests/e2e/applications/application-computers-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/computers/helpers/engine-test-node.ts
+autobyteus-server-ts/tests/e2e/computers/helpers/engine-test-platform.ts
+autobyteus-server-ts/tests/e2e/computers/helpers/test-engine-host.mjs
+autobyteus-server-ts/tests/e2e/computers/helpers/test-engine.ts
+autobyteus-server-ts/tests/e2e/computers/plain-computer-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/computers/sandboxes-migration-live.e2e.test.ts
+autobyteus-server-ts/tests/unit/computers/computer-folder-refusals.test.ts
+autobyteus-server-ts/tests/unit/computers/shared-folders.test.ts
+docs/design-cases.md
