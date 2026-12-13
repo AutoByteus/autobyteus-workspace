@@ -1,0 +1,223 @@
+# Requirements Document: autobyteus-816
+
+## Document Status
+
+- Status: `Approved` (Solution Designer within the direction, founder informed); DEC-001 and DEC-006 are `Needs user` and block nothing in this round (see Decisions)
+- Current solution revision ID: `SR-001`
+- Package identifier: `autobyteus-816-installed-apps-contract-cut`
+- Request / ticket: Project Task autobyteus-816 (item A of autobyteus-812), project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
+- Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
+- Requirements owner: Solution Designer (run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`)
+- Date: 2026-12-13
+- Approved by and reference: Solution Designer within the direction, founder informed in this conversation (2026-12-13)
+- Exact approved requirements baseline / solution revision: this document at SR-001
+- Behavior-defining supplements: none (no Product Design request; the card and row follow the existing Applications page and phone screen)
+
+## Problem And Desired Outcome
+
+- **Problem.** Since AutoByteus 1.5.16-beta.7, the node accepts only frontend contract 7. An installed app that declares contract 6 is refused while the catalog is read. It becomes a catalog diagnostic with no record, and it disappears from every list without a word:
+  - On the desktop Applications page, "Installed" lists the catalog only. "Available" leaves out every listing app that has an install record. A refused listing app shows in neither, so there is no Update button anywhere.
+  - The phone says "No applications on <node>".
+  - The founder's Lead Radar 1.1.0 and Proofline 0.2.2, both installed from the listing, vanished this way (his screenshot and the operator's view of his desktop, 2026-12-13).
+  - Proofline has no contract-7 version at all.
+- **Affected actors:** the node owner, on desktop and phone; installed apps' users; app publishers.
+- **Desired outcome:**
+  1. An installed app the node cannot run stays visible on desktop and phone, marked "Needs an update", with what to do. On the desktop that is one Update click when the listing has a version this node runs, and the app's data, settings and secrets are kept.
+  2. Proofline has a contract-7 version, tested fresh and as an update from 0.2.2, ready to publish on the founder's word.
+  3. Lead Radar 1.1.0 → 1.2.0 over a refused install is proven on an isolated node with real 1.1.0 data, including the manual node-update path the PM may offer the founder.
+  4. The next beta's notes say what happens to installed apps at a contract cut.
+- **Observable definition of success:**
+  - On an isolated beta node holding a refused Lead Radar 1.1.0 (with data) and Proofline 0.2.2, both appear as "Needs an update" on desktop and phone.
+  - One Update click brings Lead Radar to 1.2.0 with its searches, leads, drafts, settings and key.
+  - Proofline 0.3.0 installs fresh and updates from 0.2.2 with its settings and keys.
+
+## Stakeholders, Actors, And Outcomes
+
+| Actor / Stakeholder | Goal Or Responsibility | Required Outcome | Important Constraint |
+| --- | --- | --- | --- |
+| Node owner (desktop) | Keep using his installed apps after an AutoByteus update | Sees each refused app, the reason in plain words, and Update when there is one | Installs and updates are owner actions (listing REQ-010) |
+| Node owner (phone) | See his apps on the phone | Refused apps are listed, not "No applications" | The phone installs nothing (781: those stay on the computer) |
+| App publisher (AutoByteus: Lead Radar, Proofline) | Ship versions the current node runs | Proofline 0.3.0 for contract 7 | Proofline's RELEASE.md; publication on the founder's word |
+| Founder | Decide releases and contract policy | Evidence first, then his word | No release, tag or publication before it |
+
+## Use Cases
+
+| UC ID | Kind | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status | Current Behavior (Evidence) | Desired Behavior | Validity And Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| UC-001 | User | Owner opens the desktop Applications page; an app installed from the listing is refused, and the listing has a newer version this node runs | The app shows in Installed as a "Needs an update" card: name, installed version, the reason in plain words ("made for an older AutoByteus"), and **Update to <version>** → one click updates it, and it opens as usual | Update refused (listing unreachable or unverified, busy, package refused): the card shows the refusal text, as an Update failure on a normal card does; the app stays installed as before | New | Card missing; no Update anywhere (`pages/applications/index.vue:80-81`; operator on the founder's desktop) | As stated | Supported Normal Scenario: the founder's Lead Radar 1.1.0 on beta.9 |
+| UC-002 | User | Same, but the listing has no version this node runs (Proofline today: only 0.2.2, contract 6) | The card says "Needs an update. A newer version is not out yet." with no Update button | — | New | Card missing | As stated | Supported Normal Scenario: the founder's Proofline 0.2.2 |
+| UC-003 | User | Owner opens the phone's Applications screen with refused apps installed | Each refused app shows as a row marked "Needs an update" with "Update it in AutoByteus on your computer". The row does not open the app. The screen no longer says "No applications" when refused apps exist | Node unreachable: the existing banner | New | "No applications on <node>" (`MobileApplicationsScreen.vue` empty state; the founder's screenshot) | As stated | Supported Normal Scenario |
+| UC-004 | User | An app installed from a file or a folder is refused | Desktop card and phone row show "Needs an update" with the reason. The desktop says "Install a newer version of its file" (no listing Update) | — | New | Missing from every list | As stated | Supported Explicit Edge Scenario: "Install from file" is a supported path; Lead Radar 1.1.0's file is public for contract-6 nodes |
+| UC-005 | User | An installed app is refused for another reason (damaged or invalid files, or made for a newer AutoByteus after a downgrade) | Desktop card and phone row show "Can't be opened" with the reason (plain words where known, else the node's message) | — | New | Missing from every list | As stated: never silent | Supported Explicit Edge Scenario: the catalog's diagnostics exist for this (`application-bundle-service.ts:147`) |
+| UC-006 | User | Owner removes a refused app from its card's ⋯ menu | The existing Remove dialog and behavior, as for any installed app | Remove refused: as today | New (entry point) | No card, so no Remove | As stated | Supported Normal Scenario: Remove exists for installed apps |
+| UC-007 | User | Owner updates refused Lead Radar 1.1.0 (with searches, leads, drafts, settings, Tavily key) to 1.2.0 through UC-001 | After the update, every search, lead and draft is there, and the settings and key are kept; the 1.2.0 migration ran once; no second package and no empty data folder | — | New (proof) | Never proven: 789 proved fresh installs only | As stated | Supported Normal Scenario: the founder's case |
+| UC-008 | Operational | Before the fix ships, the PM may offer the founder the node's update call (`updateListedApplication` for the Lead Radar listing id) | On an isolated node with the founder's state (refused 1.1.0 from the listing, with data), the call updates to 1.2.0 with the same outcome as UC-007 | The call refused: nothing changes | New (proof) | Not proven | Proven on an isolated node before any use on his node | Supported Explicit Edge Scenario: the PM's request (2026-12-13), an owner-only call the node already offers |
+| UC-009 | User | Owner installs Proofline 0.3.0 on a current beta node (from its file, and from the listing once listed) | Setup page, vault keys, one dossier and one chat question work (Proofline TESTING.md "Node") | — | New | No contract-7 Proofline exists | As stated | Supported Normal Scenario |
+| UC-010 | User | Owner updates a refused Proofline 0.2.2 (listing install, with its settings: model, Nebius key, NCBI key) to 0.3.0 through UC-001 | The settings and keys are kept, and Proofline opens and runs | — | New | — | As stated | Supported Normal Scenario: the founder's Proofline |
+| UC-011 | Operational | The next AutoByteus beta's release notes | Say that apps made for the previous contract are shown as "Needs an update" and updated from the Applications page, and which listed apps have versions | — | New | beta.7/8 notes said "neither needs a user action" | As stated | Supported Normal Scenario: Task item 4 |
+| UC-012 | User | Owner uses runnable installed apps and the listing | Cards, Open, Running, Update, Remove, Install, phone rows: unchanged | — | Passing through | Current behavior | Same as current | Supported Normal Scenario |
+
+### Rejected Or Unclear Scenarios
+
+| Scenario | Validity | Why It Is Not A Use Case | Evidence, Or What Would Settle It |
+| --- | --- | --- | --- |
+| Updating or installing from the phone | Technically Possible but Unsupported | 781 keeps installs and updates on the computer | 781 UIS-002 |
+| Opening a refused app anyway (running a contract-6 page on a contract-7 node) | Unclear | That is the compatibility-window question, the founder's decision (DEC-001) | DEC-001 |
+| Saved Proofline dossiers to keep across the update | Technically Possible but Unsupported | Proofline stores no dossiers or run log (Proofline DESIGN.md D-09, RELEASE.md "Nothing persists beyond the node's vault entries"). Its kept state is its settings and keys (UC-010) | Proofline source: no storage, no migrations |
+
+## Scope Guardrail (Mandatory)
+
+### In Scope
+
+UC-001..UC-011.
+- AutoByteus: the desktop Applications page, the phone Applications screen, the node read they need, and the next beta's notes.
+- Proofline: version 0.3.0 for contract 7 on SDK 0.4.1, and its release preparation.
+- Lead Radar: the proof only (no change to Lead Radar).
+
+### Out Of Scope
+
+- Running contract-6 pages on a contract-7 node (a compatibility window), and changing how contract numbers are bumped. Both are DEC-001: the founder decides, and a choice to build either is a later requirement change in this ticket.
+- Changes to Proofline's features, claims, samples or eval files.
+- Lead Radar code.
+- The listing service's install/update rules.
+- Removing apps automatically.
+
+### Non-Goals
+
+- An "Update all" action.
+- Automatic updates.
+- Notifications outside the Applications page and phone screen.
+
+### Preserved Behavior Boundary
+
+- UC-012.
+- Listing install and update keep the package id, data, settings and secrets (`application-package-command-service.ts:146-158`).
+- A refused app's secrets are kept: an invalid application is not gone (`application-catalog-transition-service.ts:156-159`).
+
+### Prerequisites
+
+None found. The update path already treats invalid applications of the package (`oldInvalidApplicationIds`); UC-007/UC-008 prove it.
+
+### Review Authority
+
+As in the template: every blocking finding cites a UC, REQ or AC. New policy or compatibility promises are a `Requirement Gap`.
+
+## Requirements
+
+| Requirement ID | Requirement | Use-Case IDs | Priority | Rationale | Feasibility Evidence | Source / Decision Reference |
+| --- | --- | --- | --- | --- | --- | --- |
+| REQ-001 | Every installed app the node refuses is listed on the desktop Applications page (Installed) and on the phone Applications screen. None is left out | UC-001..UC-005 | Must | Never vanish silently | The data exists: package records and catalog diagnostics | Task item 2 |
+| REQ-002 | A refused app made for an older frontend contract is marked "Needs an update" with its name, installed version and the reason in plain words | UC-001, UC-002, UC-003, UC-004 | Must | The owner knows what happened | The diagnostic message names the contract | Task item 2 |
+| REQ-003 | On the desktop (owner window), a refused listing app whose listing has a newer version this node runs offers one **Update to <version>** button, using the existing listing update, which keeps data, settings and secrets. Without such a version, it says "A newer version is not out yet" | UC-001, UC-002 | Must | One-click path; the only way for the founder | `updateListedPackage` keeps the package id | Task item 2, PM 2026-12-13 |
+| REQ-004 | A refused file or folder install says to install a newer version of its file or folder; refused for another reason, it says "Can't be opened" with the reason | UC-004, UC-005 | Must | Never silent | — | DEC-003 |
+| REQ-005 | On the phone, refused apps are rows marked as in REQ-002/REQ-004, with "Update it in AutoByteus on your computer" where an update is the remedy; they do not open; the empty state shows only when nothing is installed at all | UC-003 | Must | The founder's screen | — | DEC-004 |
+| REQ-006 | A refused app's card keeps Remove (owner, ⋯ menu) with today's Remove dialog | UC-006 | Should | An owner can clean up | — | DEC-003 |
+| REQ-007 | Updating refused Lead Radar 1.1.0 to 1.2.0 keeps every search, lead, draft, setting and the Tavily key, and leaves one package (the listing one) | UC-007, UC-008 | Must | The founder's data | To prove | Task item 3 |
+| REQ-008 | Proofline 0.3.0: manifest 5, frontend contract 7, backend definition 7, SDK packages 0.4.1; behavior, claims, samples and eval files unchanged; no secrets in the package | UC-009 | Must | Founder: "build a new version for proofline" | SDK compatibility table | Task item 1 |
+| REQ-009 | Updating Proofline 0.2.2 to 0.3.0 keeps its settings (model) and vault keys (Nebius, NCBI) | UC-010 | Must | The founder's setup | To prove | Task item 1 |
+| REQ-010 | Proofline's release is prepared as Lead Radar 1.2.0's was: tag build, GitHub release with `.tar.gz` and `.sha256`, listing PR (`version`, `packageUrl`, `sha256`, `requires` frontend 7), and the signed list. Published only on the founder's word | UC-009 | Must | Task item 1 | Proofline RELEASE.md | Task, DEC-005 |
+| REQ-011 | The next AutoByteus beta's release notes say what happens to installed apps of the previous contract, and what to do | UC-011 | Must | beta.7/8 notes were wrong | — | Task item 4 |
+
+## Acceptance Criteria
+
+| AC ID | REQ | UC | Preconditions / Trigger | Observable Expected Outcome | Alternate Or Failure Outcome | Verification Intent |
+| --- | --- | --- | --- | --- | --- | --- |
+| AC-001 | REQ-001, 002, 003 | UC-001 | Isolated current-beta node with a refused Lead Radar 1.1.0 listing install; listing offers 1.2.0 | Installed shows a Lead Radar card "Needs an update", version 1.1.0, the reason, and "Update to 1.2.0" | Listing unreachable: the card stays, Update is not offered, and the reason says the listing cannot be reached | Isolated node + browser probe; component tests |
+| AC-002 | REQ-003, 007 | UC-001, UC-007 | AC-001, with real 1.1.0 data (several searches with leads and drafts, settings, Tavily key in the vault) | One Update click: Lead Radar 1.2.0 opens with every search, lead and draft; settings and key unchanged; one package record; one data folder | — | Isolated node, before/after counts from the app's own reads |
+| AC-003 | REQ-007 | UC-008 | Same state as AC-002 on a fresh copy | `updateListedApplication(listingId)` over the node's GraphQL as owner gives the same result as AC-002 | — | Isolated node; the exact call recorded for the PM |
+| AC-004 | REQ-001, 002, 003 | UC-002 | Refused Proofline 0.2.2 listing install; listing has only 0.2.2 (contract 6) | Card "Needs an update. A newer version is not out yet.", no Update | — | Isolated node; component test |
+| AC-005 | REQ-005 | UC-003 | Same node, phone screen (mobile-shell probe) | Both apps as "Needs an update" rows with "Update it in AutoByteus on your computer"; not "No applications"; tapping does not open them | — | Phone probe; component test |
+| AC-006 | REQ-004 | UC-004, UC-005 | A refused file install; a damaged package | Card and row, with the file remedy, or "Can't be opened" with the reason | — | Component and server unit tests; one isolated check |
+| AC-007 | REQ-006 | UC-006 | Refused app card | ⋯ → Remove… opens today's dialog; removing works | — | Component test |
+| AC-008 | REQ-008 | UC-009 | Proofline 0.3.0 file on an isolated current-beta node | Installs; setup page, vault, one dossier and one chat question (Proofline TESTING.md "Node"); `validate` passes; `npm test` passes; secret scan clean | Model key from the test vault only | Proofline checks + isolated node |
+| AC-009 | REQ-009 | UC-010 | Refused Proofline 0.2.2 listing install with model setting and keys; a listing that offers 0.3.0 (test listing or the real PR's entry) | Update → 0.3.0 opens with the same model and keys | — | Isolated node |
+| AC-010 | REQ-010 | UC-009 | Release preparation | Evidence package for the PM: built `.tar.gz` and `.sha256` (members only `applications/proofline/…` and `README.md`, no AppleDouble entries), listing PR content ready; nothing published | Publication only on the founder's word | Delivery |
+| AC-011 | REQ-011 | UC-011 | Next beta notes | Notes state the behavior and the remedy | — | Delivery |
+| AC-012 | — | UC-012 | Runnable apps | Existing tests of the page, phone screen and listing pass unchanged | — | Existing suites |
+
+## UI, Interaction, And Experience Requirements
+
+- Applicable: Yes. No Product Design request; this follows the existing card and row styles.
+- Product ticket record, design repository revision, UI/UX confirmation reference, visual-reference baseline: N/A (not applicable).
+- Required states:
+  - Desktop card: "Needs an update" (with or without Update) or "Can't be opened". The card shows name, installed version, the reason and the remedy. It has no Open button. The ⋯ menu keeps Remove.
+  - Phone row: the same label, with "Update it in AutoByteus on your computer" or the file remedy. It is not tappable to open.
+- Words: plain, no contract numbers in the main line. The node's technical message is available in the card's details (the existing info pattern).
+- Product decisions that need the user: none beyond DEC-001.
+
+## Quality And Non-Functional Requirements
+
+| Quality ID | Related IDs | Area | Measurable Requirement Or Constraint | Conditions / Scope | Verification Intent |
+| --- | --- | --- | --- | --- | --- |
+| QR-001 | REQ-007, 009 | Compatibility | Zero loss of app data, settings or secrets across the update | Lead Radar, Proofline | AC-002, AC-003, AC-009 |
+| QR-002 | REQ-010 | Security | No secrets in the Proofline package or repository; keys only from the test vault | Proofline | Secret scan; TESTING.md |
+| QR-003 | All | Operability | Isolated nodes only; never the founder's node or installed apps; machine-load rule | Tests | TESTING.md |
+
+## Data Continuity And Acceptable Loss
+
+- Persisted or external data affected: Yes (read only by this change; written by the existing update path).
+- Must be preserved: Lead Radar's searches, leads and drafts, its settings and Tavily key; Proofline's settings and Nebius/NCBI keys; package identity (`application-listing:<id>`).
+- Acceptable loss: none.
+- Constraints: Lead Radar's 1.2.0 migration is one way; the data is never downgraded (789).
+- Unknowns: whether the update stages cleanly over a refused package. The code handles it (`oldInvalidApplicationIds`), and AC-002/AC-003 prove it.
+
+## External Contracts And Dependencies
+
+| Contract / Dependency | Required Behavior Or Constraint | Evidence / Authority | Uncertainty Or Risk |
+| --- | --- | --- | --- |
+| Signed listing (`AutoByteus/autobyteus-applications`) | Lead Radar 1.2.0 (frontend 7) is listed; Proofline 0.3.0 entry added by PR | 789 DR-004 | Merge and signing are the maintainers' after the founder's word |
+| SDK 0.4.1 on npm | Proofline builds on it | Compatibility table | — |
+| Proofline repo `AutoByteus/autobyteus-proofline` | RELEASE.md, TESTING.md | Clone at `c61d41b` | The Nebius key for the live dossier must come from the test vault |
+
+## Supplemental Artifacts
+
+None.
+
+## Assumptions
+
+| ID | Assumption | Why It Is Necessary | Validation Plan / Owner | Status |
+| --- | --- | --- | --- | --- |
+| ASM-001 | Proofline 0.2.2's code runs unchanged on SDK 0.4.1 apart from the contract field | Keeps item 1 small | Build, validate, tests (implementation) | Open |
+| ASM-002 | The test vault holds a Nebius key for Proofline's live check | AC-008 | `pnpm test-vault status` (API/E2E); otherwise an evidence decision | Open |
+
+## Decisions
+
+| Decision ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Decision Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| DEC-001 | Should the node keep running the previous frontend contract for a while, or should an additive change like the chat panel bump the contract at all? | Decides whether the next cut hides apps again | (a) A compatibility window: the node accepts 6 and 7. It would need the stream projected per contract: contract 7 changed turn ends (`ERROR` ends a failed turn), and 6-era pages reject the new tool events (the 6 SDK's validator does not skip unknown types). (b) Keep the clean cut, but make the frontend SDK skip unknown event types and fields, so additive features no longer need a bump; bump only for real breaks. (c) As today | Recommend **(b)**, with this ticket's "Needs an update" as the safety net. Both of the founder's apps get contract-7 versions now, so a window would serve no one today and costs a second event projection. A tolerant SDK keeps the next additive feature from forcing every app to rebuild | Founder | Needs user (does not block this round; choosing (a) or (b) adds requirements to this ticket) |
+| DEC-002 | Proofline's version number | Listing and tag | 0.3.0 (a contract change is a new minor in 0.x, as the SDK's own rule) | 0.3.0 | Solution Designer | Decided |
+| DEC-003 | Show apps refused for other reasons, and keep Remove on refused cards | Consistency | — | Yes: "never vanish silently" applies to every refusal, and Remove is the owner's cleanup | Solution Designer | Decided |
+| DEC-004 | Phone: show the state, update on the computer | 781 keeps installs on the computer | — | As stated | Solution Designer | Decided |
+| DEC-005 | Order of work | The founder can only update with the fix | The visible state is the only way the founder can update; the founder (2026-12-13): "the task here now is to fix both applications" | Implementation round 1 carries both, the AutoByteus fix first; the Lead Radar proof with it | Solution Designer (the founder: "you are the solution designer") | Decided |
+| DEC-006 | Publication: AutoByteus beta with the fix, Proofline 0.3.0 release, listing PR merge, signed list | Hard to undo | — | Evidence to the founder directly in this conversation (he asked that the PM not be in the loop for the solution); publish only on his word | Founder | Needs user (at delivery) |
+
+## Traceability
+
+| Requirement ID | Use-Case IDs | Acceptance-Criteria IDs |
+| --- | --- | --- |
+| REQ-001..003 | UC-001..003 | AC-001, AC-004, AC-005 |
+| REQ-004 | UC-004, UC-005 | AC-006 |
+| REQ-005 | UC-003 | AC-005 |
+| REQ-006 | UC-006 | AC-007 |
+| REQ-007 | UC-007, UC-008 | AC-002, AC-003 |
+| REQ-008 | UC-009 | AC-008 |
+| REQ-009 | UC-010 | AC-009 |
+| REQ-010 | UC-009 | AC-010 |
+| REQ-011 | UC-011 | AC-011 |
+
+## Architecture Phase Input
+
+- Approved use cases: UC-001..UC-012.
+- Constraints: owner-only listing; the phone installs nothing; no change to the install/update rules; isolated nodes only.
+- Deferred to design:
+  - where the refused-app read lives (server), and its fields;
+  - how the page and phone merge it with the catalog;
+  - the wording of reasons;
+  - how Proofline's build moves to SDK 0.4.1.
+- Facts to verify: the update over a refused package (AC-002/003); what the 0.2.2 → 0.4.1 SDK move changes for Proofline.
+- Risks: the update transition over an invalid application; the phone's data access (not owner-only).
+
+## Readiness Check
+
+- Content ready for approval: Yes. Use cases complete with side paths, scope clear, ACs traceable, rejected scenarios recorded, decisions reasoned.
+- Approval recorded: Yes (within the direction; founder informed). DEC-001 and DEC-006 remain the founder's and block nothing in this round.

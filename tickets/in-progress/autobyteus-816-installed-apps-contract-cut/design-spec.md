@@ -1,0 +1,181 @@
+# Design Spec: autobyteus-816
+
+## Solution And Approval Basis
+
+- Current solution revision ID: `SR-001`
+- Requirements: `requirements-doc.md` at SR-001, approved within the direction (founder informed). DEC-001 (contract policy) is the founder's and is not built in this round.
+- Authorities read:
+  - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
+  - AutoByteus DESIGN.md and `docs/design-cases.md` (Case 45: a port lives with its asker);
+  - TESTING.md (module cycles, machine load, isolated nodes);
+  - Proofline RELEASE.md, DESIGN.md, TESTING.md.
+- Evidence: `investigation-notes.md` E-1..E-15.
+- Workspaces:
+  - AutoByteus `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-installed-apps-contract-cut`, branch `codex/autobyteus-816-installed-apps-contract-cut`, base `origin/personal` `fea66302fa`.
+  - Proofline `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-proofline` (`main` `c61d41b`; the implementation creates `codex/autobyteus-816-contract-7`).
+
+## Task Size And Architectural Risk
+
+- `task_size`: **Medium**. Several files across the server (catalog diagnostics, one read), the web (Applications page card, phone row, store and query), and the Proofline repository (version and contract bump), all within existing owners.
+- `architectural_risk`: **High**.
+  - It adds a new GraphQL read contract and a new diagnostic field.
+  - The founder's data rides on the existing update path over a refused package (U-1, proven by AC-002/003).
+  - It ends in a release.
+- Escalation trigger: return to design if:
+  - the listing update over a refused package fails or loses data;
+  - Proofline needs code changes beyond the SDK, contract and version bump;
+  - the phone cannot read the new list.
+
+## Data Contract
+
+### A. The refusal kind on a catalog diagnostic (server, internal)
+
+`ApplicationCatalogDiagnostic` (`application-bundles/domain/application-catalog-snapshot.ts`) gains two fields:
+
+| Field | Type | Meaning | Set by |
+| --- | --- | --- | --- |
+| `refusal` | `"MADE_FOR_OLDER_AUTOBYTEUS" \| "NEEDS_NEWER_AUTOBYTEUS" \| "INVALID"` | Why the node refused the app | The manifest parser's typed error (below); any other failure is `INVALID` |
+| `name` | `string \| null` | The manifest's `name` when `application.json` parses as JSON and has a non-empty string `name`, else null | The provider, at the refusal |
+
+Refusal rule:
+- `ApplicationManifestParseError` gains an optional `refusal`.
+- The parser sets it only for a contract mismatch: `manifestVersion` and `ui.frontendSdkContractVersion` in `application-manifest.ts`, and the backend definition and bundle contract versions where `parseApplicationBackendManifest` checks them.
+- Numeric compare of declared vs host: lower → `MADE_FOR_OLDER_AUTOBYTEUS`, higher → `NEEDS_NEWER_AUTOBYTEUS`.
+- Anything else, or a non-numeric version, is `INVALID`.
+
+### B. `UnavailableApplication` (GraphQL, new; read by the desktop page and the phone)
+
+```graphql
+type UnavailableApplication {
+  applicationId: String!        # the canonical id the app would have
+  packageId: String!
+  name: String!                 # listing record name > manifest name > local application id
+  installedVersion: String      # listing record's version; null for file, folder and built-in installs
+  source: ApplicationPackageSource!   # LISTING | FILE | LOCAL_PATH | BUILT_IN (existing enum if present, else new)
+  listingId: String             # LISTING only
+  fileName: String              # FILE only
+  refusal: ApplicationRefusal!  # MADE_FOR_OLDER_AUTOBYTEUS | NEEDS_NEWER_AUTOBYTEUS | INVALID
+  detail: String                # the node's message; owner requests only, else null (it may name node paths)
+}
+extend type Query { listUnavailableApplications: [UnavailableApplication!]! }
+```
+
+- Same access as `listApplications` (not owner-only), so the phone can read it. `detail` is null without the owner credential, through a non-throwing owner check beside `requireOwner` in `api/graphql/owner-access.ts`.
+- Sorted by name.
+- One entry per refused application (the catalog's diagnostics), joined with its package record.
+- Validation against every flow:
+  - UC-001/002 need name, version, source=LISTING, listingId and refusal; the desktop joins the owner-only listing view by `packageId` for Update. ✓
+  - UC-003: the phone needs name, refusal and source. ✓
+  - UC-004 needs source=FILE, fileName or LOCAL_PATH. ✓
+  - UC-005 needs refusal=INVALID, plus detail for the owner. ✓
+  - UC-006 needs `packageId` for Remove. ✓
+- Persisted data: none changes. This is a read over the registry and the catalog scan.
+
+## Use Cases And Production Paths
+
+| UC | Path (target) |
+| --- | --- |
+| UC-001/002/004/005 | Page opens → `applicationStore.fetchApplications` (one query: `listApplications` + `listUnavailableApplications`) → Installed renders catalog cards and `ApplicationUnavailableCard`s together, by name. The card's remedy comes from `refusal`, `source` and the owner-only listing item with `installedPackageId === packageId` (already fetched by the page): `updateAvailable` → **Update to <version>** → the page's existing update action → `updateListedApplication` → `updateListedPackage` (same package id) → catalog refresh → the app is now a normal card |
+| UC-003 | Phone screen → same store fetch → runnable rows, then `MobileUnavailableApplicationRow`s (not buttons). The empty state shows only when both lists are empty |
+| UC-006 | Card ⋯ → Remove… → the page's existing `askRemove` with `{ id: applicationId, name, packageId }` and the listing item |
+| UC-007/008 | No code change: `updateListedPackage` over the refused package; the transition keeps the invalid app's secrets (E-9), and Lead Radar's own migration runs at its first start |
+| UC-009/010 | Proofline 0.3.0 package → install from file or listing → Update from the 0.2.2 listing record keeps the package id, so the configuration and vault secrets stay |
+| UC-011 | Release notes of the next beta (delivery) |
+
+Server spine for B: `ApplicationResolver.listUnavailableApplications` → `ApplicationBundleService.listUnavailableApplications()` → catalog snapshot diagnostics (existing cache) + `packageRegistryService.findPackageRecord(packageId)` per diagnostic (built-in roots have no record → `BUILT_IN`) → entries.
+
+## Ownership Map
+
+- **`application-manifest.ts` (parser).** Owns the refusal kind of a contract mismatch: it already decides the mismatch. `ApplicationManifestParseError` gets `refusal`. The backend-manifest parser does the same for its contract checks.
+- **`FileApplicationBundleProvider`.** Owns the diagnostic: it adds `refusal` (from the typed error, else `INVALID`) and `name`, with a lenient JSON read in a small helper beside `createDiagnostic`.
+- **`ApplicationBundleService.listUnavailableApplications()`.** Owns the join of diagnostics and package records. It already holds the catalog and the registry service. It decides `name`, `installedVersion` and `source`.
+- **`ApplicationResolver` (GraphQL).** Owns the mapping and the owner-only `detail`.
+- **Web `applicationStore`.** Holds `unavailableApplications` beside `applications`, from the same query.
+- **Desktop `ApplicationUnavailableCard.vue` (new).** Owns the card: label, reason, remedy, the Update button (emits `update` with the listing item) and the ⋯ Remove. The page keeps the update and remove actions (existing owners).
+- **Phone `MobileUnavailableApplicationRow.vue` (new).** Owns the row's label and remedy text.
+- **Proofline.** `package.json` (version 0.3.0; SDK and devkit `^0.4.1`), `application.json` (`"7"`), CI's `AUTOBYTEUS_RELEASE` (beta.9 engine), and any devkit config change 0.4.1 requires (escalate if code changes beyond that).
+
+## Dependency Rules
+
+| From | To | Rule |
+| --- | --- | --- |
+| `application-bundles` service | `application-packages` registry service | Existing direction (it already reads the registry snapshot); no reverse import added |
+| GraphQL `application.ts` | `owner-access.ts` | Allowed |
+| Web card and row | `applicationStore`, `applicationListingStore` types | Allowed; no GraphQL in components |
+| Lead Radar | — | No change |
+
+`pnpm check:module-cycles --ticket` must show no new pair.
+
+## Words (en; zh in the localization files, as the guard requires)
+
+| State | Main line | Remedy (desktop) | Remedy (phone) |
+| --- | --- | --- | --- |
+| MADE_FOR_OLDER, listing, update available | Needs an update. This version was made for an older AutoByteus. | Button **Update to {version}** | Update it in AutoByteus on your computer. |
+| MADE_FOR_OLDER, listing, no runnable version | (same) | A newer version is not out yet. | A newer version is not out yet. |
+| MADE_FOR_OLDER, listing, listing not verified or unreachable | (same) | Can't check for a newer version right now. | Update it in AutoByteus on your computer. |
+| MADE_FOR_OLDER, file / folder | (same) | Install a newer version of its file. / … of its folder. | Update it in AutoByteus on your computer. |
+| NEEDS_NEWER | Needs a newer AutoByteus. | Update AutoByteus. | Update AutoByteus on your computer. |
+| INVALID | Can't be opened. | The node's message (owner), in the card's details | Check it in AutoByteus on your computer. |
+
+The card shows the name, "Version {installedVersion}" when known, and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
+
+## Removal / Decommission
+
+Nothing is removed. The page watcher (`index.vue` ~206-211) that refetches when a listing item's package is not in the catalog counts unavailable packages as present, so it does not refetch needlessly.
+
+## Change / Refactor Sequence
+
+1. Server:
+   - refusal kind (parser, provider, diagnostic type);
+   - `listUnavailableApplications` (service);
+   - GraphQL type and query, and the non-throwing owner check;
+   - unit tests: each refusal kind, the name fallbacks, source mapping, `detail` for owner and non-owner.
+2. Web:
+   - query and codegen;
+   - store;
+   - desktop card in the Installed grid (counts toward "installed" for `showAvailable` and the empty states);
+   - phone row and empty-state rule;
+   - localization (en/zh);
+   - component tests for every row of the Words table and for Remove.
+3. Proofline (separate repository): bump, build, validate on the beta.9 engine, tests, secret scan, file-name checks. Prepare the release artifacts per RELEASE.md, but tag nothing.
+4. API/E2E on isolated nodes:
+   - Founder state: an isolated contract-6 node (beta.6 build) on a **test listing** (E-11) that lists Lead Radar 1.1.0 and Proofline 0.2.2 under their real listing ids. Install both from it, then create real 1.1.0 data (searches with leads and drafts by scripted providers, settings, a vault key from test data).
+   - Switch the same data root to this ticket's build with a test listing that offers Lead Radar 1.2.0 (the published file) and Proofline 0.3.0 (the new file). Then:
+     - AC-001/004/005/006 on desktop and phone;
+     - AC-002 through the button;
+     - AC-003 on a second copy of the same data root, through `updateListedApplication`;
+     - AC-009 for Proofline.
+   - Before and after: counts of searches, leads and drafts; settings; key present; one package record per app; one data folder.
+   - Also AC-002/003 against **beta.9 unchanged** (the build on the founder's Mac) for the manual path the founder may use before the fix ships.
+
+## Design Walk
+
+| Use case | Result | Note |
+| --- | --- | --- |
+| UC-001 founder's Lead Radar | Pass | Card from B, Update from the listing view, same package id, data kept (E-8, E-10) |
+| UC-002 Proofline before 0.3.0 is listed | Pass | `updateAvailable` false and `needsNewerAutoByteus` true on the 0.2.2 entry → "A newer version is not out yet" |
+| UC-003 phone | Pass | Non-owner read, `detail` null, rows shown |
+| UC-004 file install | Pass | source FILE → file remedy; no listing join |
+| UC-005 damaged package | Pass | INVALID; owner sees the message |
+| UC-006 remove | Pass | Existing remove with `packageId` |
+| UC-007/008 | Proof | API/E2E |
+| UC-012 runnable apps | Pass | Catalog cards untouched; Available filter unchanged |
+| Listing unreachable while a refused app is shown | Pass | Third Words row; no button |
+| A refused app whose package also has a runnable app | Pass | Diagnostics are per application, so both show |
+
+## Change Scope
+
+- **AutoByteus:**
+  - server: `application-bundles` (manifest parser, backend-manifest parser contract checks, provider, snapshot type, bundle service), `api/graphql/types/application.ts`, `api/graphql/owner-access.ts`;
+  - web: `graphql/queries/applicationQueries.ts` + generated, `stores/applicationStore.ts`, `pages/applications/index.vue`, new `components/applications/ApplicationUnavailableCard.vue`, `components/mobile/applications/MobileApplicationsScreen.vue`, new `components/mobile/applications/MobileUnavailableApplicationRow.vue`, localization files;
+  - tests for each.
+- **Proofline:** `package.json`, `package-lock.json`, `application.json`, `.github/workflows/ci.yml` (engine release), README's version lines if any, and its ticket folder.
+- **Left alone:** the listing service and the install/update rules; Lead Radar; the contract versions (DEC-001); other apps.
+- **Follow-ups:** none yet.
+
+## Guidance For Implementation
+
+- Keep the update path untouched; the card only calls the page's existing update.
+- Do not show contract numbers in the main line; `detail` carries them for the owner.
+- Proofline: no feature, claim, sample or eval change. Keys only from the test vault, nothing printed.
+- Run `pnpm check:module-cycles --ticket` on the clean commit. Run one heavy suite at a time.
