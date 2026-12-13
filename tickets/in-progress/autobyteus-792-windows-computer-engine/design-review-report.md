@@ -1,8 +1,8 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `118ffd042b`, SR-021 (cumulative SR-017…SR-021); round 6 was at `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `fcf137d2da`, SR-025 (cumulative SR-022…SR-025); round 7 was at `118ffd042b`, SR-021; round 6 was at `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
 
-**Latest: round 7, ARCH-REV-007, `Pass` (9.9), with two Lows (AR-018, AR-021).** See "Round 7" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
+**Latest: round 8, ARCH-REV-008, `Pass` (9.95), with one Low (AR-022).** See "Round 8" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -42,6 +42,31 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 8: SR-025 Resolution Review (ARCH-REV-008)
+
+- Trigger: SR-025 @ `fcf137d2da`, answering code review CRR-009's Design Impact finding CR-13 (a failed AutoByteus-Shared mount shown as "always shared"; the node's own `mkdir` making it permanent). It also corrects DS-B5's premise for CR-12. CR-12 and CR-14 are implementation Local Fixes.
+- Reviewed cumulatively from round 7 (`118ffd042b`). That includes:
+  - SR-022: the fallback card's copy; AR-018 and AR-021 fixed;
+  - SR-023 and SR-024: evidence decisions DEC-024 and DEC-025, within the founder's delegation.
+- The base is 1 commit ahead (`origin/personal`).
+- Evidence checked:
+  - `S/src/computers/shared-folders.ts`:
+    - `view()` l.93-111;
+    - `ensureSharedRoot()` l.310-313, which runs `mkdir` as the node's user;
+    - its five callers: l.96 `view`, l.185 `hostFolders`, l.204 the resolve path, l.228 a kept computer's start, l.331 `refuseNested` on Add;
+  - `computer-folders.ts` (`sharedRootPath`, not edited);
+  - web readers of `sharedRoot`: `sharedFoldersStore.ts`, `SharedFoldersPanel.vue`, `ComputerDialogs.vue`, `computersClient.ts`;
+  - CRR-009 CR-12/CR-13 and P-35.
+
+| ID | Resolution in SR-025 | Verified against | Status |
+| --- | --- | --- | --- |
+| CR-13 | **Who makes the mount point:** only `autobyteus-wsl-start`, as root 0755. **Making the name right** acts on the name, never through it: a root 0755 empty folder is kept; another owner's empty folder is removed with `rmdir`; anything else is moved aside with `mv -nT` (a rename, so a link stays a link), reported, nothing deleted; a race meets the existing pinned check. **Presence:** a new core field `sharedRoot.missing` (DS-B3a). On a node with `AUTOBYTEUS_SHARED_ROOT_FROM_HOST=1`, core never makes the folder, and the root is present only when it is a real folder that is exactly a mount point in `/proc/self/mountinfo`. A missing root is not offered to computers. Mac and Linux are unchanged. **Display and recovery:** the Missing pill, "not shared right now", and the Restart hint; Restart runs the script again. Tests for the planted link, `vncuser`'s empty folder, a folder with files, and a drvfs failure, in the script, core, the row and on the PC. | Root does not follow the name. The parent is `vncuser`'s, but `/home` is root's, so the parent cannot be swapped. A `vncuser`-made folder reads as `missing` (it is not a mount point), and the next start replaces it, so even a stray `mkdir` cannot make the failure permanent. The field is additive. | Resolved |
+| CR-12 (premise) | DS-B5 step 1: after supervisord, `--stop` sends SIGTERM to every uid-1000 process left, waits 5 s, then sends SIGKILL. `--start` does the same before supervisord. Quit no longer relies on P-23 alone (P-35). A clean stop never uses `wsl --terminate`. | P-35; by uid, so no path is followed (AR-019-safe). Kept computers are stopped by the node's shutdown first. | Resolved (the code is CR-12's Local Fix) |
+| AR-018 | Kind `embedded` only; C-W5 get-info's example and readers. | DS-B12, C-W5 | Resolved |
+| AR-021 | B.5 names `starter.mjs`. | B.5 l.223 | Resolved |
+
+- **AR-022 (Low, category 9).** DS-B3a edits core's `computers/` and the composition, but B.4, B.5 and the escalation trigger still say core's computer path is left alone. See Findings.
 
 ## Round 7: SR-021 Resolution Review (ARCH-REV-007)
 
@@ -534,7 +559,18 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Findings
 
-Round 7 (ARCH-REV-007): CR-9 and CR-10 are resolved (round-7 table). AR-018 and AR-021 (Low) are open and can be fixed in passing.
+Round 8 (ARCH-REV-008): CR-13 is resolved, as is CR-12's premise (round-8 table). AR-018 and AR-021 are resolved. AR-022 (Low) is open and can be fixed in passing.
+
+### AR-022 — Low — category 9 (Owner-To-File Mapping): the change scope still says core's computer path is left alone
+
+- DS-B3a changes core: `src/computers/shared-folders.ts` (`sharedRootFromHost`, `sharedRoot.missing`, no `mkdir` on a WSL node), the composition that reads the flag, and the `SharedFoldersView` type. It also changes the web: `sharedFoldersStore`, `SharedFolderRow.vue`, and two message keys.
+- But three places in the spec still say otherwise:
+  - B.4 (l.184) says "Nothing changes … in core's computer path";
+  - B.5's "Left alone" (l.229) lists "core's `computers/*`";
+  - the escalation trigger (l.172) names only DS-B11's additive branch.
+- The change is additive and gated on a variable only the WSL start sets, so REQ-B10 holds. Write it down as DS-B11 and DS-B12's core changes are: one line in B.4 and the trigger, and the files in B.5's core and web lists. `computer-folders.ts` stays unedited.
+
+Round 7 (ARCH-REV-007): CR-9 and CR-10 were resolved. AR-018 and AR-021 (Low) were open.
 
 ### AR-021 — Low — category 9 (Owner-To-File Mapping): a stale line in B.5
 
@@ -804,6 +840,24 @@ Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 were open. AR-013 and AR-014 a
 
 ## Review Scorecard
 
+Round 8 (ARCH-REV-008):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 10 | — (CR-13: the refused or failed root has a state and a recovery) |
+| 2 | Data Contract And Persisted Data | 10 | — (`sharedRoot.missing`, additive) |
+| 3 | Data-Flow Spines | 10 | — (DS-B5's stop by uid) |
+| 4 | Boundary Encapsulation | 10 | — (the name is made right without following it) |
+| 5 | Ownership Overlap And Reuse | 10 | — (the mount point has one maker; presence has one owner, the running Linux) |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | 10 | — |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 9.5 | AR-022 (Low) |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 10 | — (AR-018 resolved) |
+
+Overall: 9.95 / 10. Every category is at or above 9.5.
+
 Round 7 (ARCH-REV-007):
 
 | # | Category | Score | Open finding IDs |
@@ -914,6 +968,8 @@ Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
+Round 8: none (`Pass`).
+
 Round 7: none (`Pass`).
 
 Round 6: none (`Pass`).
@@ -927,6 +983,8 @@ Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: t
 Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
+
+Round 8: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
 Round 7: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
@@ -948,6 +1006,18 @@ Round 4: `/implementation_engineer` (Pass), then the informational notice to the
 - Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Pass` (ARCH-REV-008, SR-025 at `fcf137d2da`). CR-13 is resolved, as is CR-12's premise. AR-018 and AR-021 are resolved. AR-022 (Low) can be fixed in passing.
+- Material-Premise Gate: `Pass`. CR-13's premises are measured (B-PC-007-link) and read (`ensureSharedRoot`'s `mkdir`); CR-12's is P-35.
+- Score: overall 9.95 / 10. Category 9 = 9.5 (AR-022); every other category 10.
+- Implementation notes (not findings):
+  1. **One place for the flag.** Put `sharedRootFromHost` inside `ensureSharedRoot()`, so none of its five callers can `mkdir` on a WSL node: `view` l.96, `hostFolders` l.185, the resolve path l.204, a kept computer's start l.228, `refuseNested` l.331, the last reached by Add folder. Use the one mount-based presence check for the root wherever its presence decides something: `view`, `hostFolders`, a kept computer's start, and resolving `AutoByteus-Shared`. Then "not offered to a computer" holds on every path.
+  2. **`/proc/self/mountinfo`:** compare the unescaped mount-point field (octal escapes such as `\040`) exactly with the path.
+  3. **Other readers of `sharedRoot`:** `ComputerDialogs.vue` and `computersClient.ts` should not offer a missing root to a new or kept computer. Core refuses it anyway, so this matters only once 800's engine lands.
+  4. **CR-12:** run the uid sweep in `--stop` only after the starter and supervisord have ended, and in `--start` before supervisord starts. Log what it ended (names only), so API/E2E's cold quit (`Stopped` within about 20 s) can be read from the log.
+  5. **Base:** `origin/personal` is 1 commit ahead. Merge it before the next check run.
+
+## Round 7 Result (ARCH-REV-007, superseded)
 
 - Review Decision: `Pass` (ARCH-REV-007, SR-021 at `118ffd042b`). CR-9 and CR-10 are resolved. AR-018 and AR-021 (Low) can be fixed in passing.
 - Material-Premise Gate: `Pass`. CR-9's premise, `base.conf`'s real contents, is now evidence (P-34). CR-10's no-entry catalog is the live state (B-PC-005).

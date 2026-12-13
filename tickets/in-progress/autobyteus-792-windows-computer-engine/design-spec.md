@@ -169,7 +169,7 @@ Package `autobyteus-extensions/computer-engine/server/index.mjs` at `origin/main
   - the desktop's node lifecycle on Windows;
   - a dependence on autobyteus-800's Linux engine for computers.
 - Route: architecture review (handoff rules: Large/High).
-- Escalation trigger: a need to change the extension contract, core's computer path, the node-update contracts C1–C4 or the browser bridge's API. (Core's node-desktop target gets one additive branch, DS-B11; Docker nodes are unchanged.) Shape B is chosen so that none of them changes; if one must, stop and return it as Design Impact.
+- Escalation trigger: a need to change the extension contract, core's computer path, the node-update contracts C1–C4 or the browser bridge's API. (Core's node-desktop target gets one additive branch, DS-B11, and its Shared folders one gated field, DS-B3a, AR-022; Docker nodes are unchanged.) Shape B is chosen so that none of them changes; if one must, stop and return it as Design Impact.
 
 ## B.4 Intended Change (summary)
 
@@ -181,7 +181,7 @@ On Windows 11 x64, the desktop app no longer starts AutoByteus natively, and it 
 - Agents browse in computers, as on a Docker node. The desktop gives the node no browser bridge.
 - At the first start, the window installs the Computer Engine (`linux-x64`) in that node. Its computers are QEMU virtual machines under KVM inside WSL.
 
-Nothing changes on the Mac or Linux, in the extension contract, in core's computer path, in the node-update contracts or in the browser bridge's API.
+Nothing changes on the Mac or Linux, in the extension contract, in the node-update contracts or in the browser bridge's API. Core's computer path changes only additively and only behind `AUTOBYTEUS_SHARED_ROOT_FROM_HOST` (DS-B3a: `sharedRoot.missing`, no folder made on a WSL node; AR-022).
 
 ## B.5 Change Scope
 
@@ -222,11 +222,14 @@ Nothing changes on the Mac or Linux, in the extension contract, in core's comput
   - `RELEASE.md`: the WSL archive assets and their check.
 - **Modify (the image's starter, additive; IR4-F1, IR4-F3):** `autobyteus-server-ts/docker/starter/starter.mjs` (the `--launch-credential-from-env` flag: take the credential out of `process.env` at entry and hold it) and `server-supervisor.mjs` `start()` (the server's spawn environment gets `AUTOBYTEUS_RELEASE_VERSION=<serverPackage.version>` always, and the held credential when there is one), with their tests in `docker/starter/tests`. C1–C4 and the starter's other behavior are unchanged; Docker nodes pass no flag.
 - **Modify (core, additive; DEC-018, DEC-019):** `autobyteus-server-ts/src/node-desktop/node-desktop-availability.ts` (the socket branch), `src/desktop-streams/desktop-stream.ts` (`DesktopTarget` with `path`) and `src/remote-access/services/node-network-service.ts` and its `NodeNetwork` type (the `wslNetworking` field; the `nat` branch reports no addresses), with their tests. Docker nodes and computers keep their TCP targets; other nodes keep their network facts.
+- **Modify (core, additive and gated; DS-B3a, CR-13, AR-022):** `autobyteus-server-ts/src/computers/shared-folders.ts` (`sharedRootFromHost`: no `ensureSharedRoot`, `sharedRoot.missing` from `lstat` and `/proc/self/mountinfo`, a missing root not offered to computers) and its view type, and the composition that builds `SharedFolders` (reads `AUTOBYTEUS_SHARED_ROOT_FROM_HOST` once), with their tests. Without the flag (Mac, Linux, Docker nodes) nothing changes, and `missing` is `false`.
+- **Modify (web, DS-B3a):** `utils/computersClient.ts` (the `sharedRoot` type gains `missing`), `components/settings/sharedFolders/SharedFolderRow.vue` (the root's not-shared lines) and `localization/messages/{en,zh-CN}/sharedFolders.ts` (`rootNotShared`, `rootNotSharedHelp`), with their tests.
+- **Modify (the WSL layer, CR-12, CR-13):** `autobyteus-server-ts/docker/wsl/autobyteus-wsl-start` (the uid stop in `--stop` and `--start`; AutoByteus-Shared's name made right; the flag exported), with its tests.
 - **Modify (web, DEC-019, DEC-020, IR4-F4):** `types/remoteAccess.ts` (`NodeNetwork.wslNetworking`); `utils/phoneAccess/phoneConnectionWays.ts` (readiness and `wifiAllowOffer` for `mirrored`); `stores/phoneAccessStore.ts` (also `thisComputerAddresses` from `this-computer:addresses` on Windows) and `components/settings/phone/PhonesPanel.vue` (the setup card, a new `components/settings/phone/WslNetworkSetupCard.vue`); `stores/privateNetworkNodesStore.ts`, `components/settings/nodes/LocalNetworkVisibility.vue` and `LocalAllowPrompt.vue` (the NAT line, no Allow).
 - **Modify (devkit):** `autobyteus-application-devkit/src/engine/autobyteus-installation.ts` and its tests (B.11 rule), released as the devkit's next breaking version. Its npm publication is a separate decision.
 - **Modify (project rule):** `DESIGN.md` rule 9's third exception gets one sentence (DEC-015, the founder's yes).
 - **Left alone:**
-  - core's `computers/*`, `extensions/*`, `agent-tools/browser/*` and the sign-in browser rule;
+  - core's `computers/*` except DS-B3a's gated change to `shared-folders.ts`; `extensions/*`, `agent-tools/browser/*` and the sign-in browser rule;
   - the browser bridge's server and API;
   - the image's own desktop files for Docker nodes (`base.conf`, `start-vnc.sh`, `open-vnc-browser-url.sh`); the WSL layer adds its own variants;
   - the starter's contracts C1–C4, and its code except the two additive points above;

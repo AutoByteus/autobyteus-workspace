@@ -53,3 +53,4 @@
 - Evidence: P-35 added (the desktop's detached daemons keep WSL running; P-23 holds only with none left).
 - Design: DS-B2 AutoByteus-Shared mount point made only by the script, the name made right without following it (rmdir or rename aside, never delete), `AUTOBYTEUS_SHARED_ROOT_FROM_HOST=1`; new DS-B3a (core `sharedRoot.missing`, no mkdir on a WSL node, the row's not-shared state, Restart as recovery, tests); DS-B5 ends the remaining uid-1000 processes after supervisord and before a start; Quit text corrected; B.15 rows CR-12…CR-14.
 - Approval: no requirement change (REQ-B3/AC-B3/AC-B6 unchanged); UI copy under DEC-009. Classification unchanged: Large / High. Review: re-review by `/architecture_reviewer` (Design Impact).
+- Review result: ARCH-REV-008 `Pass` (9.95) at fcf137d2da; AR-022 (Low: B.4, B.5 and the escalation trigger named core's computer path unchanged) corrected in place. The reviewer sent the implementation handoff.

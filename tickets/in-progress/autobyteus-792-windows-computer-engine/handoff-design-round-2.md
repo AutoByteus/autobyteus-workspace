@@ -27,3 +27,4 @@
 - Trigger: CRR-009 at 3129fa5b26 (CR-12, CR-13, CR-14).
 - Changed: DS-B2 (AutoByteus-Shared's mount point and recovery; the host flag), DS-B3a (new), DS-B5 (uid stop; Quit text), B.15, investigation P-35; SR-025.
 - Classification: Large / High, unchanged. Route: `/architecture_reviewer` (Design Impact re-review). Implementation of CR-12 and CR-14 can proceed with CR-13 once the review passes.
+- Review result: ARCH-REV-008 `Pass` (9.95). AR-022 corrected (B.4, B.5 Modify/Left alone, escalation trigger). Implementation handoff sent by the reviewer; recorded here, not repeated.

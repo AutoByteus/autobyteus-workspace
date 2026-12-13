@@ -207,3 +207,30 @@ N/A (first round).
   - UC-B6 waits on 800;
   - FU-792-07 and FU-792-11;
   - the base is 2 commits ahead (release version 1.5.16).
+
+### ARCH-REV-008: Round 8, SR-025
+
+- Canonical design review report: `tickets/in-progress/autobyteus-792-windows-computer-engine/design-review-report.md` (section "Round 8: SR-025 Resolution Review")
+- Review round and trigger: round 8. SR-025 @ `fcf137d2da`, answering CRR-009's Design Impact finding CR-13, with DS-B5's premise for CR-12 corrected. Reviewed cumulatively from `118ffd042b` (SR-022…SR-025).
+- Relevant solution revision IDs: SR-022, SR-023, SR-024, SR-025
+- Prior authoritative decision: Pass (ARCH-REV-007, 9.9)
+- Current authoritative decision: Pass
+- What changed in the review result:
+  - CR-13 is resolved, checked against `shared-folders.ts` (`view`, `ensureSharedRoot` and its five callers) and the web readers of `sharedRoot`;
+  - CR-12's premise is resolved (P-35);
+  - AR-018 and AR-021 are resolved;
+  - one new Low.
+
+#### Prior Finding Resolution
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| CR-13 | Resolved | DS-B2 (the script alone makes the mount point; the name is made right without following it); DS-B3a (`sharedRoot.missing`; no `mkdir` on a WSL node; mount-based presence; Restart) |
+| CR-12 (premise) | Resolved | DS-B5 step 1 uid sweep; Quit text; P-35 |
+| AR-018 | Resolved | DS-B12 kind `embedded`; C-W5 get-info |
+| AR-021 | Resolved | B.5 `starter.mjs` |
+
+- New finding IDs: AR-022 (Low: B.4, B.5's "Left alone" and the escalation trigger do not record DS-B3a's additive core change, and B.5 lacks its files).
+- Score change: 9.9 → 9.95. Category 9 = 9.5 (AR-022); every other category 10.
+- Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
+- Remaining risks or uncertainty: implementation notes 1–4 (the flag inside `ensureSharedRoot`, mountinfo unescaping, the computer dialogs, the order of the uid sweep); FU-792-07, -11 and -12; UC-B6 waits on 800.
