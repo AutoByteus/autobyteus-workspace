@@ -2,14 +2,14 @@
 
 The current code and `implementation-handoff.md` remain authoritative. This record locates each implementation round.
 
-**2026-12-13: IR-001 is historical, not validation or routing authority for v4. IR-002 is open.** See the [current checkpoint](implementation-handoff.md) for the Mac -792 Part A hold. The original IR-001 handoff and IMP-01…06 table are preserved at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
+**2026-12-13: IR-001 is historical, not validation or routing authority for v4. IR-002 is ready for independent source review, not delivery.** See the [current handoff](implementation-handoff.md) for the corrected Mac -792 Part A landing, FU-27-02 and DEC-014/015. The original IR-001 handoff and IMP-01…06 table are preserved at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
 
 ## Revision Index
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, ARCH-REV-002 pass (then ARCH-REV-003 pass on SR-008) | N/A | `Initial Baseline` | SR-007, SR-008; ARCH-REV-002, ARCH-REV-003 | Steps 2–4 of the design's sequence built before 808's merge; ready for code review; rebase onto 808 and Phase 2 pending |
-| IR-002 (open) | Architecture reviewer, ARCH-REV-005 pass after 808 landing; SD static scope | AR27-004…006 in design; AR27-007 editorial | `Design Impact` recovery | SR-012/013; ARCH-REV-004/005; CRR/API-REV/DR N/A for this revision | W-only checkpoint; package, validation and review pending |
+| IR-002 | Architecture reviewer, ARCH-REV-005 Pass after 808 landing; SD/PTM clearance | AR27-004…006 in design; AR27-007 editorial; A1/A2 dependency | `Design Impact` recovery | SR-012…016; ARCH-REV-004/005; CRR/API-REV/DR N/A for this revision | Linux v4 port on corrected E main, W support and checks; independent review required; FU-27-02 FAILED/open |
 
 ## Revision Entries
 
@@ -44,15 +44,14 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
     - CEL-03's expectations take 808's layout.
   - Phase 2 live suites wait for the rebase.
 
-### IR-002 (open) — v4 workspace-only checkpoint, 2026-12-13
+### IR-002 — Linux x64 on the corrected 808 v4 contract, 2026-12-13
 
-- Trigger: 808 changed the original contract and continuity assumptions (SR-012). [Design recovery](solution-revision-record.md) SR-013, [architecture review](design-review-report.md) ARCH-REV-004 → ARCH-REV-005 Pass. AR27-004…006 resolved in design; SD corrected AR27-007 citations in `769bf454d7`. No new Design Impact identified by this checkpoint.
-- Prior: IR-001 and CRR-001 Pass were pre-808 only. Rebased W personal `631ac539d6` and E main `43c5911aff` per SD. Prior deltas preserved on backup refs, not current product code. New CRR, API-REV and DR: N/A.
-- Current partial result: W `71f7cdc9c0` updates Linux module docs, focused server units and mechanical gates/adapters only. No W production edits. E untouched, still Mac only. Medium / High unchanged.
-- Trace: UC-001…009, especially REQ-003…005 and AC-003/006/007/010. See [current handoff](implementation-handoff.md) for files and outstanding paths. No acceptance claim.
-- Delta: W server `docs/modules/{computers,extensions}.md`, `tests/unit/computers/{computer-folder-refusals,shared-folders}.test.ts`, test platform selection, endpoint gate, real-engine adapter and host instructions under `tests/e2e/computers/helpers/`, six existing gates plus CEL and SKL. No E2E scenario/assertion or fixture changes. API/E2E owns intertwined VM cases and evidence.
-- SD correction within IR-002: prerequisite is Mac -792 Part A, not -819. SD verified and rebased E to `d46741823de5342f2dc45d77b7072347654e91a3`. SD reports `computer-engine/server/index.mjs:233` classifies incomplete v4 without an image as disposable 770. PTM paused the port and shared edits pending Mac ownership and reconciliation. SD owns isolated investigation. No implementation-side E edits or runs. On authorized resume, adapt the literal `/tmp/ce-` scratch in E `tests/computer-engine.test.mjs:56` to dedicated Linux HDD storage before any run.
-- Validation: none authorized or run by Implementation. Wait for reconciliation and explicit PTM clearance through SD; no execution authority here. No downstream route now. Independent source review only after full implementation and implementation checks. DEC-013 real two-start and second-device proof, Linux and Mac checks and founder release gates remain open.
+- Trigger: 808 changed the original contract and continuity assumptions (SR-012). [Design recovery](solution-revision-record.md) SR-013, /architecture_reviewer [report](design-review-report.md) ARCH-REV-004 → ARCH-REV-005 Pass. AR27-004…006 addressed by design; SD corrected AR27-007 citations in `769bf454d7`. Classification: Design Impact recovery; no new design impact. CRR, API-REV and DR: N/A this round.
+- Prior: IR-001 and CRR-001 Pass were pre-808 only. SD rebased W on personal `631ac539d6`, E on `43c5911aff`, then Mac -792 A (not -819). SR-014 held `d46741823d` (incomplete v4 without image mistaken for 770). No E port while held. SR-015 verified corrected `331725ecd9`, A1/A2 31/31; SR-016 PTM clearance and [current execution gate](handoff-execution-gate.md) supersede earlier holds, scratch exceptions and caps.
+- Current: W `71f7cdc9c0` server module docs, folder-refusal and shared-folder units, mechanical platform gates and helpers for CEL/SKL, PLC/CMP/DSK/RDC/SMG/CFA. `a3709b7187` precise 770 record docs and evidence. No W production edits; API/E2E owns intertwined live fixtures and assertions. E `9b8450be79e47c868fa4099b100bf27521b61adb` modifies `computer-engine/server/index.mjs`, `computer-engine/extension.json`, `README.md`, `tests/computer-engine.test.mjs`. Build selection, host checks, exact 9p grants, deduplicated transfers and separate placements, stopped/boot guards and lifecycle cancellation on the shared C-D/CR-6 mechanism. 586 → 776 nonempty lines under approved 790 exception.
+- Trace: REQ-001…009, UC-001…009, AC-001…007/009…013; [handoff](implementation-handoff.md) for files and exact boundaries. No arm64 or acceptance claim. Linux test temp files use dedicated HDD through os.tmpdir().
+- Checks: IMP-07 W build, GraphQL, contracts, hygiene, cycles, web typecheck and guards, 163 server and 14 component units passed. IMP-08 E 75 passed, pack and bytes verified. **IMP-06 server typecheck FAILED** same TS2307 on W and base. [FU-27-02](follow-ups.md) Mac -822, SD allows unaffected review only; no clean-install proof, baseline edit or bypass. IMP-09 17m11s (charge 18 min), 10,625,433,600 bytes max observed aggregate. Removed exact ir002 scratch. No VM or live check.
+- Next: **Medium / High confirmed**, independent Code Review required, then API/E2E after gates. DEC-013 exact paired real starts and second-device proof, guest swap/retention, UI, Linux and Mac validation, shared gate repair, founder and release gates still open. DEC-014 supersedes DEC-011, ab27-only including clones, no overlaps. DEC-015 keyless, one heavy job/VM, 4 active hours total including retries and ≤25,000,000,000 aggregate bytes. Stop immediately and alert Linux SD on any new I/O error or timeout, no auto retry. No host changes/elevation, providers, merge or publication. See [execution gate](handoff-execution-gate.md) for mandatory separate reports and constraints.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.
