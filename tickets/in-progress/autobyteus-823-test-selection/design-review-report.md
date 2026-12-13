@@ -2,38 +2,34 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-009, Approved; DEC-015)
-- Upstream Investigation Notes: `investigation-notes.md` (R1–R18)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001–SR-009)
-- Reviewed Design Spec: `design-spec.md` (SR-009, `Ready`; "SR-008 delta" with Android added; `layerOf` 18 rows)
-- Supplemental Task Artifacts Reviewed: `testing-md-proposal.md` (SR-009); `handoff-sr-008.md` (SR-009 section); `code-review-report.md` (CRR-001); `TEST-CATALOG.md` on the branch
-- Relevant Solution Revision IDs: SR-005 to SR-009
+- Upstream Requirements Doc: `requirements-doc.md` (SR-011, Approved; AC-004's case proof is a run)
+- Upstream Investigation Notes: `investigation-notes.md` (R1–R19; R19 extended at SR-011 with the gates)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001–SR-011)
+- Reviewed Design Spec: `design-spec.md` (SR-011, `Ready`; "SR-010 delta" → "The run declaration")
+- Supplemental Task Artifacts Reviewed: `handoff-sr-010.md` (SR-011 section); `testing-md-proposal.md` (SR-011); `code-review-report.md` (CRR-003)
+- Relevant Solution Revision IDs: SR-005 to SR-011
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-005`
-- Current Review Round: 5
-- Trigger: SR-009 re-review after ARCH-REV-004 (Fail: AR-012, AR-013)
-- Prior Review Round Reviewed: ARCH-REV-004
-- Latest Authoritative Round: 5
+- Current Architecture Review Revision ID: `ARCH-REV-007`
+- Current Review Round: 7
+- Trigger: SR-011 re-review after ARCH-REV-006 (Fail: AR-014)
+- Prior Review Round Reviewed: ARCH-REV-006
+- Latest Authoritative Round: 7
 - Current-State Evidence Basis:
-  - The worktree is at `3598dd15a9`, and `origin/personal` is still ahead only by release notes and a version bump.
-  - Reviewer script over `git ls-files`, using the SR-009 definition, the branch's catalog lines and the 8 new lines:
-    - 3,573 test files, 0 uncovered;
-    - 0 nested pairs; none of the 8 lines already exists.
-  - The 2 Android lines hold every `*Test.kt` in `autobyteus-android`. `autobyteus-android` has no `package.json`. The helpers `TinyHttpServer.kt` and `RangeFileServer.kt` are outside the pattern.
+  - The worktree is at `843d3ec180`, and `origin/personal` has no test or catalog changes.
+  - I checked each declared argument against its probe's own parser:
+    - `turn-failure-desktop-probe.mjs:48-53` reads `--settings=<v>` (an `=` form), and `switch-settings-cases.mjs:286` accepts `all`;
+    - `projects-feature-probe.mjs:41` reads `--voice-input`;
+    - `delegated-launch-defaults-probe.mjs:135, 145` reads `--cases <ids>` with a space;
+    - `stopped-delegator-views-probe.mjs:58-68` and `project-manager-ux-probe.mjs:34-44` read `--cases` in both forms.
+  - The phone probe registers its 38 case modules without any gate, so `web-phone-case` needs no run line.
+  - `files.mjs:46` prints the key as a heading line, so a key that contains spaces does not break the output.
 
-## ARCH-REV-005 Round Summary
+## ARCH-REV-007 Round Summary
 
-- **AR-012 is resolved.** The Android kind is applied everywhere it is needed:
-  - REQ-002, AC-004 and DEC-015;
-  - the design's Terminology and SR-008 delta (`isTestFile` regex, `layerOf` rows 15–16 ahead of `ios` and `package:`);
-  - `catalog.test.mjs` cases for both source sets and both helpers;
-  - group `android-app` with two lines;
-  - AC-001 at 65 groups;
-  - the two keys in proposal section 2.
-
-  R18 adopted the framework-marker search, and its result agrees with mine: no other kind is missing.
-- **AR-013 is resolved.** DEC-015 now names `node-test`, the first `layerOf` row. The 18 keys are the same in `layerOf` and in the proposal, in the same order.
-- No new findings. Everything ARCH-REV-003 passed (SR-007) and ARCH-REV-004 verified (the iOS targets, the type-test compile, the 6 SR-008 lines) is unchanged.
+- **AR-014 is resolved.** Each non-phone case module declares `// test-catalog-run: <arguments>`, and `runnersIn` reads it. Row 9's key is `web-probe-case:<probe> <arguments>`, and its command is exactly `node <probe> <arguments>`. The `test:e2e:<name>` alternative is gone.
+- `check:test-catalog` refuses a non-phone case module with zero or two run lines. AC-004's case proof is now a run (the module's case ids appear as run), or a gate that has been read and that the declared arguments satisfy.
+- All 13 declared values are listed and agree with the gates I read in ARCH-REV-006. R19 records the gates with their lines, and the proposal and AC-004 match.
+- No new findings.
 
 ## Routing Classification Review
 
@@ -61,7 +57,7 @@
 | UC-003 | Changed | Pass | Pass | Pass | Confirmed | — |
 | UC-004 | New | Pass | Pass | Pass | Confirmed | — |
 | UC-005 | New | Pass (AR-012 resolved in SR-009) | Pass | Pass | Confirmed | — |
-| UC-006 | New | Pass | Pass | Pass (AR-010, AR-011 resolved in SR-007) | Confirmed | — |
+| UC-006 | New | Pass | Pass | Pass (AR-014 resolved in SR-011) | Confirmed | — |
 | UC-007 | Refactored | Pass | Pass | Pass (AR-009 resolved in SR-007) | Confirmed | — |
 | UC-008 | Changed | Pass | Pass | Pass (sequence steps 1 and 12) | Confirmed | — |
 | UC-009 | Removed upstream | Pass | Pass | N/A | Confirmed | — |
@@ -70,7 +66,7 @@
 
 | Artifact | Purpose | Linked | Complete | Consistent | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `testing-md-proposal.md` | Pass | Pass | Pass (both Android keys) | Pass (18 keys match `layerOf` in order, SR-009) | Pass | — |
+| `testing-md-proposal.md` | Pass | Pass | Pass (`web-probe-case:<probe> <arguments>`, SR-011) | Pass (20 keys match `layerOf` in order) | Pass | — |
 | `requirements-doc.md` DEC-015 | Pass | Pass | Pass (Android, SR-009) | Pass (`node-test`, row 1) | Pass | — |
 | `catalog/*.tsv` | Pass | Pass | Pass | Pass (reviewer script) | Pass | — |
 
@@ -84,7 +80,7 @@ Pass on all four rows: posture, root cause and the refactor decision match the s
 | --- | --- | --- | --- | --- | --- | --- |
 | `TEST-CATALOG.md` groups and lines (Contract 1) | Pass | Pass (lines never nest; the refusal is reachable for a test in a split or new folder) | Pass (`stores/__tests__/x.spec.ts` example) | Pass (reviewer script) | Pass | Pass |
 | Test-file definition (Contract 1 terminology, REQ-002; DEC-015) | Pass (Android kind, SR-009) | Pass | Pass | Pass (3,573 files, 0 uncovered; marker search) | Pass | Pass |
-| Layer key names (`layerOf`, DEC-015, proposal) | Pass | Pass | Pass | Pass (18 keys, same names and order) | Pass | Pass |
+| Layer key names (`layerOf`, DEC-015, DEC-016, proposal) | Pass | Pass | Pass | Pass (20 keys, same names and order) | Pass | Pass |
 | Test plan record (Contract 2) | Pass | Pass (written by, when, read by) | Pass | N/A | Pass (one shape; validity words reused) | Pass |
 
 ## Persisted-Data Transition Verdict
@@ -126,7 +122,7 @@ The planned graph is explicit: `Pass`. The new edge `tests/e2e/helpers/studio-ap
 
 | Interface | Verdict |
 | --- | --- |
-| `parseCatalog`, `isTestFile`, `listTestFiles`, `resolve`, `layerOf` | Pass |
+| `parseCatalog`, `isTestFile`, `listTestFiles`, `resolve`, `layerOf(path, runners)`, `runnersIn` (with the run line) | Pass. Every key's command runs its files (DEC-016; AR-014 resolved) |
 | CLI `check:test-catalog` (0/1/2, parse problems → 1) | Pass |
 | CLI `test-catalog:files` | Pass |
 
@@ -164,19 +160,17 @@ Pass.
 
 ## Design Walk Verdict
 
-`Pass`. The SR-007 walks passed at ARCH-REV-003, and the SR-008 walks (iOS, type test, node-test) at ARCH-REV-004. Both are unchanged. New walk:
+`Pass`. Every walk from earlier rounds still holds. The ARCH-REV-006 walks, repeated with SR-011:
 
-- **UC-005, an Android test.** `autobyteus-android/app/src/test/java/org/autobyteus/mobile/media/<X>Test.kt`:
-  - `isTestFile` accepts it, and the line `autobyteus-android/app/src/test/` resolves it to `android-app`;
-  - `layerOf` row 15 gives `android-unit`, which runs `./gradlew :app:testDebugUnitTest --tests <class>` in `autobyteus-android` (README:107);
-  - a new `*Test.kt` in a new `app/src/<set>/` source set is outside both lines and is refused;
-  - `TinyHttpServer.kt` is not a test.
-
-  The `androidTest` counterpart gets row 16, `android-device` (README:115). Pass.
+- **`settings/switch-settings-cases.mjs`.** It declares `--settings=all`, so the key is `web-probe-case:autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=all` and the command is `node <probe> --settings=all`. The probe's `arg` matches `--settings=` (`:49`), `settings` is `all`, the gate at `:242` is true, and the module loads at `:245`. Pass.
+- **`projects/projects-voice-cases.mjs`.** It declares `--voice-input`, so the command is `node <probe> --voice-input`. `voiceInput` is true (`:41`), so the code at `:816` runs. Pass.
+- **`settings/settings-saved-model-refresh-cases.mjs`.** It declares `--cases SSR-…`. `onlyCases` contains SSR ids, so the module registers (`:1720`). The other unconditional modules are filtered out by `onlyCases`, so each module runs alone. Pass.
+- **A new desktop case module without a run line.** `check:test-catalog` refuses it with exit 1. Pass.
+- **A run line that is wrong but present.** The check passes it. AC-004's run proof catches it in this ticket; later, it is the author's to keep (residual risk).
 
 ## Material Premise Validation
 
-`MP-001`, `MP-002` and `MP-003` are resolved. For MP-003, the claim that every test kind is in the definition now holds: R18 and my own framework-marker search agree, with 3,573 files and 0 uncovered.
+`MP-001` to `MP-004` are resolved. MP-004 (an import was taken as a run) is replaced by a declared run, enforced as present by the check, and proven by an actual run in AC-004.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -188,19 +182,19 @@ None.
 
 ## Findings
 
-None open. AR-001 to AR-013 are resolved; see `architecture-review-revision-record.md`.
+None open. AR-001 to AR-014 are resolved; see `architecture-review-revision-record.md`.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 10 | — (AR-012 resolved) |
-| 2 | Data Contract And Persisted Data | 10 | — (AR-013 resolved) |
+| 1 | Use Cases And Behavior Basis | 10 | — |
+| 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
 | 5 | Ownership Overlap And Reuse | 10 | — |
 | 6 | Dependency Graph | 10 | — |
-| 7 | Interface Boundaries | 10 | — |
+| 7 | Interface Boundaries | 10 | — (AR-014 resolved) |
 | 8 | Shared Structures | 10 | — |
 | 9 | Owner-To-File Mapping | 10 | — |
 | 10 | Removal And Legacy | 10 | — |
@@ -214,17 +208,18 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-Implementation engineer, for the SR-008/SR-009 delta plus CR-002 and CR-003. Then code review again, and the informational notification to the Solution Designer.
+Implementation engineer, for the SR-010/SR-011 delta plus CR-005 to CR-007. Then source review and API/E2E again, and the informational notification to the Solution Designer.
 
 ## Residual Risks
 
-- Nothing in CI runs the `node-test` files (FU-009), the iOS tests or the Android tests. Each key names a command that someone runs by hand. `android-device` runs the whole instrumented set, because the design does not filter it to one class. That is acceptable for 9 files.
-- `android-unit`'s `--tests <class>` needs a class name or pattern, not a path. The key's consumer derives the class from the file name.
-- The residual risks from ARCH-REV-003 still hold: the throwing fill for two former `studio-reads` users; the `tests/release` key; baseline and after-run differ in `CI`; open branches meet the moves.
+- **The run line's truth.** After this ticket, nothing checks that the declared arguments still run the module; the check enforces only that the line is present. A probe that renames a flag would silently drop the module's cases. The declaration states this as the author's responsibility, which is proportionate for 13 modules.
+- **FU-010.** The phone probe passes silently on an unknown case id. That is older than this ticket.
+- **Row 20.** It relies on exact path text in scripts; AC-004's per-key comparison is the check.
+- **Earlier residuals still hold.** No CI runs the node-test, iOS or Android tests; `android-device` runs the whole set; the throwing fill; open branches meet the moves.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (MP-001 to MP-003 resolved)
+- Material-Premise Gate: `Pass` (MP-001 to MP-004 resolved)
 - Score: overall 10.0/10; every category 10.
-- Notes: task_size `Large`, architectural_risk `High`, SR-009. Implementation applies the "SR-008 delta" (with Android) and CR-002/CR-003 on the existing branch, then returns to code review.
+- Notes: task_size `Large`, architectural_risk `High`, SR-011. Implementation applies the "SR-010 delta" (with the run declaration) and CR-005 to CR-007 on the branch at `843d3ec180`. The engineer reads each module's case ids from the probe and the module.

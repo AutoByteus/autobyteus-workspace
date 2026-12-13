@@ -2,17 +2,17 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision:** SR-009. It revises SR-008 after ARCH-REV-004 (Fail, AR-012: 28 Android tests still outside the definition; AR-013: DEC-015's key name). SR-008 revised SR-007 after code review CRR-001 (CR-001, a Requirement Gap: DEC-015 widens the test-file definition). SR-007 revised SR-006 after ARCH-REV-002 (Fail, AR-009 to AR-011), which revised SR-005 after ARCH-REV-001. ARCH-REV-003 passed SR-007; SR-008 changes only the definition, two `layerOf` rows, six folder lines and one group (see "SR-008 delta" below).
-- **Approved requirements:** [requirements-doc.md](requirements-doc.md) at SR-009.
+- **Current solution revision:** SR-011. It revises SR-010 after ARCH-REV-006 (Fail, AR-014: `web-probe-case`'s command did not run modules a probe gates behind a flag). SR-010 revised SR-009 after code review CRR-003 (CR-004, a Design Impact found by API/E2E: a key whose command does not run its files; DEC-016). SR-009 revised SR-008 after ARCH-REV-004 (Fail, AR-012: 28 Android tests still outside the definition; AR-013: DEC-015's key name). SR-008 revised SR-007 after code review CRR-001 (CR-001, a Requirement Gap: DEC-015 widens the test-file definition). SR-007 revised SR-006 after ARCH-REV-002 (Fail, AR-009 to AR-011), which revised SR-005 after ARCH-REV-001. ARCH-REV-003 passed SR-007; SR-008 changes only the definition, two `layerOf` rows, six folder lines and one group (see "SR-008 delta" below).
+- **Approved requirements:** [requirements-doc.md](requirements-doc.md) at SR-011.
   - Approved by the Solution Designer within the founder's direction: DEC-006 to DEC-008, DEC-011, and his words of 2026-12-13.
   - The founder is told in the conversation.
-- **Behavior-defining supplement:** [testing-md-proposal.md](testing-md-proposal.md), approved with SR-009. It is a set of additions to TESTING.md as it stands on `personal` since `de78c96233`.
+- **Behavior-defining supplement:** [testing-md-proposal.md](testing-md-proposal.md), approved with SR-011. It is a set of additions to TESTING.md as it stands on `personal` since `de78c96233`.
 - **User approval of the design:** `Not required`.
 - **Design status:** `Ready`.
 - **Base:**
   - The worktree branch was fast-forwarded to `origin/personal` at `2da2ce0824` on 2026-12-13.
   - The catalog, move list and folder lines are recomputed there (R14, SR-006).
-- **Investigation notes:** [investigation-notes.md](investigation-notes.md), findings R1 to R18.
+- **Investigation notes:** [investigation-notes.md](investigation-notes.md), findings R1 to R19.
 - **Authorities read (2026-12-13):**
   - `design-principles.md`, in full;
   - the worktree's `DESIGN.md`, in full (rule 12 applies, see Risks);
@@ -86,7 +86,7 @@ Nothing tells an engineer which tests prove which feature, and the record has no
 **In scope:** UC-001 to UC-008. UC-009 was already removed upstream and is kept as it is.
 - `autobyteus-web/tests/e2e/helpers/` (new): the 4 library modules (`catalog/helper-moves.tsv`) and their importers' specifiers.
 - `autobyteus-web/tests/e2e/helpers/mobile-shell-case-ids.mjs` `caseModulesOf`, its two callers (`mobile-shell-probe.mjs`, `tests/e2e/__tests__/mobile-shell-case-ids.spec.ts`), and a spec case for a case module in a sub-folder.
-- `TEST-CATALOG.md` and `scripts/test-catalog/` are new. SR-008 and SR-009 widen the definition to type tests, `node:test` files, iOS XCTest and Android JUnit files (DEC-015): two new groups, eight new folder lines, four new layer keys, no move.
+- `TEST-CATALOG.md` and `scripts/test-catalog/` are new. SR-008 and SR-009 widen the definition to type tests, `node:test` files, iOS XCTest and Android JUnit files (DEC-015): two new groups, eight new folder lines, four new layer keys, no move. SR-010 keys case modules and package files by their runner and adds the template and release-tool rows (DEC-016).
 - The root `package.json` gets two scripts.
 - The 1,151 moved files, the files that reference them, and the typecheck baselines change.
 - In the server tests: `tests/helpers/studio-services.ts` (replaces `studio-reads.ts`), the E2E services helper, and 8 test files.
@@ -124,7 +124,7 @@ Nothing tells an engineer which tests prove which feature, and the record has no
   - `*.node-test.mjs` (a `node:test` file, DEC-015);
   - `*Tests.swift` under `autobyteus-ios/` (an XCTest file, DEC-015);
   - `*Test.kt` under `autobyteus-android/app/src/test/` or `autobyteus-android/app/src/androidTest/` (a JUnit file, DEC-015, SR-009).
-- **Layer key:** the name of the command family that runs a test file. TESTING.md "Test layers" owns each key's command.
+- **Layer key:** the name of the command family that runs a test file; its command must run every file listed under it (DEC-016). TESTING.md "Test layers" owns each key's command.
 - **Test Impact Plan, Independent Group Pick, Test Plan And Placement:** the three template sections defined below.
 
 ## Use Cases And Production Paths (Mandatory)
@@ -282,8 +282,8 @@ When a project has no test catalog, each section says `N/A — no test catalog` 
 ## Primary Execution Spine(s)
 
 - **DS-001:** `Ticket docs -> TEST-CATALOG.md -> Picked groups + cross-cutting -> Search -> Coverage decisions (handoff Test Impact Plan) -> test-catalog:files -> layer commands`; then `API/E2E Independent Group Pick -> union -> its inventory and planned cases`; then `Code review: Test Plan And Placement`.
-- **DS-002:** `pnpm check:test-catalog -> check.mjs -> parseCatalog -> listTestFiles -> resolve -> problems -> exit 0/1/2`.
-- **DS-003:** `pnpm test-catalog:files <ids> -> files.mjs -> parseCatalog -> listTestFiles -> resolve -> layerOf each file -> print by group, then layer key, then path (unknown id -> exit 1)`.
+- **DS-002:** `pnpm check:test-catalog -> check.mjs -> parseCatalog -> listTestFiles -> resolve -> problems, plus a case module no probe imports (runnersIn, SR-010) -> exit 0/1/2`.
+- **DS-003:** `pnpm test-catalog:files <ids> -> files.mjs -> parseCatalog -> listTestFiles -> resolve -> runnersIn (SR-010) -> layerOf each file with the runners -> print by group, then layer key, then path (unknown id -> exit 1)`.
 - **DS-004:** `suite command -> unchanged config -> layer folder discovery -> moved file -> rewritten paths -> same assertions`.
 - **DS-005:**
   - Before the moves land: `merge personal -> build_catalog.py -> diff new test files -> librarian assigns (reviewed-overrides.tsv) -> move_list.py -> catalog_folder_lines.py -> reference search -> regenerate TEST-CATALOG.md`.
@@ -350,26 +350,38 @@ Role templates (existing, modified): the three sections of Contract 2.
 
 ### Layer-key rule (`layerOf`, first match wins)
 
+`layerOf(path, runners)` reads the path and, for rows 9 and 20, the runner that `runners` gives (SR-010, DEC-016):
+`runners.probeOf(caseModule)` (the probe that imports it, directly or through another case module, or null),
+`runners.runArgsOf(caseModule)` (the probe arguments its `// test-catalog-run:` line declares, or null; SR-011),
+`runners.scriptsOf(dir)` (the `scripts` of `<dir>/package.json`) and `runners.hasPackageJson(dir)`. `files.mjs` and
+`check.mjs` build `runners` once with `runnersIn(root, files)`, which reads the `.mjs` test files under
+`autobyteus-web/tests/e2e/` for `from '…-cases.mjs'` and `import('…-cases.mjs')` specifiers and resolves each against its
+importer's folder, and reads each case module's `// test-catalog-run: <arguments>` line.
+
 | # | Path rule | Key | Command, owned by TESTING.md "Test layers" |
 | --- | --- | --- | --- |
 | 1 | `**/*.node-test.mjs` (SR-008) | `node-test` | `node --test <file>` |
 | 2 | `autobyteus-server-ts/tests/real-release/` | `server-real-release` | `pnpm -C autobyteus-server-ts test:voice-input-real-release` (gated) |
-| 3 | `autobyteus-server-ts/docker/starter/tests/` | `server-starter` | `pnpm -C autobyteus-server-ts test:starter` |
-| 4 | `autobyteus-server-ts/tests/e2e/` | `server-e2e` | `vitest run <file>` under `env -i` |
-| 5 | `autobyteus-server-ts/tests/integration/`, or `autobyteus-server-ts/tests/**/*.integration.test.ts` | `server-integration` | `test:integration` (prerequisites check) |
-| 6 | other `autobyteus-server-ts/tests/` | `server-unit` | `test:unit`, or `vitest run <file>` |
-| 7 | `autobyteus-web/electron/` | `web-electron` | `test:electron` |
-| 8 | `autobyteus-web/tests/e2e/**/*-cases.mjs` | `web-phone-case` | `test:e2e:mobile-shell --cases=<ids>` |
-| 9 | `autobyteus-web/tests/e2e/**/*.mjs` | `web-probe` | `node <file>` |
-| 10 | `autobyteus-web/linux-install/` | `web-linux-install` | `go test ./...` in that folder |
-| 11 | other `autobyteus-web/` | `web-nuxt` | `test:nuxt <file> --run` |
-| 12 | `test-support/<name>/` | `harness:<name>` | `pnpm test:<name>` |
-| 13 | `scripts/tests/test_*.py` | `scripts-python` | `python3 -m unittest <file>` |
-| 14 | other `scripts/` | `scripts-node` | `node --test <file>` |
-| 15 | `autobyteus-android/app/src/test/` (SR-009) | `android-unit` | in `autobyteus-android`: `./gradlew :app:testDebugUnitTest --tests <class>` |
-| 16 | `autobyteus-android/app/src/androidTest/` (SR-009) | `android-device` | in `autobyteus-android`, emulator or device: `./gradlew :app:connectedDebugAndroidTest` |
-| 17 | `autobyteus-ios/` (SR-008) | `ios` | `xcodebuild … -only-testing:<target> test` (macOS + Xcode; `<target>` is the file's first folder under `autobyteus-ios/`) |
-| 18 | anything else | `package:<nearest folder with a package.json>` | `pnpm -C <dir> test` |
+| 3 | `autobyteus-server-ts/tests/release/` (SR-010) | `server-release-record` | Release only: `pnpm -C autobyteus-server-ts migrations:record-released` writes the released migration order (RELEASE.md); skipped in every other run, and a ticket does not run it |
+| 4 | `autobyteus-server-ts/docker/starter/tests/` | `server-starter` | `pnpm -C autobyteus-server-ts test:starter` |
+| 5 | `autobyteus-server-ts/tests/e2e/` | `server-e2e` | `vitest run <file>` under `env -i` |
+| 6 | `autobyteus-server-ts/tests/integration/`, or `autobyteus-server-ts/tests/**/*.integration.test.ts` | `server-integration` | `test:integration` (prerequisites check) |
+| 7 | other `autobyteus-server-ts/tests/` | `server-unit` | `test:unit`, or `vitest run <file>` |
+| 8 | `autobyteus-web/electron/` | `web-electron` | `test:electron` |
+| 9 | `autobyteus-web/tests/e2e/**/*-cases.mjs` (SR-010: by its importing probe) | `web-phone-case` when `probeOf` is `autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs`; otherwise `web-probe-case:<probe path> <arguments>`, the arguments from `runArgsOf` (SR-011) | `web-phone-case`: `test:e2e:mobile-shell --cases=<ids>`. `web-probe-case:<probe> <arguments>`: `node <probe> <arguments>`, exactly; no package script stands in for it |
+| 10 | `autobyteus-web/tests/e2e/**/*.mjs` | `web-probe` | `node <file>` |
+| 11 | `autobyteus-web/linux-install/` | `web-linux-install` | `go test ./...` in that folder |
+| 12 | other `autobyteus-web/` | `web-nuxt` | `test:nuxt <file> --run` |
+| 13 | `test-support/<name>/` | `harness:<name>` | `pnpm test:<name>` |
+| 14 | `scripts/tests/test_*.py` | `scripts-python` | `python3 -m unittest <file>` |
+| 15 | other `scripts/` | `scripts-node` | `node --test <file>` |
+| 16 | `autobyteus-android/app/src/test/` (SR-009) | `android-unit` | in `autobyteus-android`: `./gradlew :app:testDebugUnitTest --tests <class>` |
+| 17 | `autobyteus-android/app/src/androidTest/` (SR-009) | `android-device` | in `autobyteus-android`, emulator or device: `./gradlew :app:connectedDebugAndroidTest` |
+| 18 | `autobyteus-ios/` (SR-008) | `ios` | `xcodebuild … -only-testing:<target> test` (macOS + Xcode; `<target>` is the file's first folder under `autobyteus-ios/`) |
+| 19 | `autobyteus-application-devkit/templates/` (SR-010) | `devkit-template` | `pnpm application-sdk:verify-packed --installed-pnpm-only`: it creates a starter from the packed template and runs its `test` (the template has no install of its own) |
+| 20 | anything else: the nearest folder `<dir>` with a `package.json` (or `.`), and the file's path relative to it | `package:<dir>` when `scripts.test` names that relative path or no script names it; `package-script:<dir>#<script>` when a script other than `test` names it and `test` does not (the first such script by name) (SR-010) | `package:<dir>`: `pnpm -C <dir> test`. `package-script:<dir>#<script>`: `pnpm -C <dir> <script>` |
+
+A script "names" a path when the path occurs in its text bounded by a space, a quote or the text's start or end.
 
 ### SR-008 delta (code review CRR-001 CR-001, DEC-015; Android added at SR-009)
 
@@ -401,6 +413,46 @@ definition is checked against a search by test-framework marker, which finds no 
 - **Not in this ticket:** a package script or workflow that runs the 13 `node-test` files (FU-009; all 78 tests pass
   by hand, R17) and iOS or Android runs (Xcode and a simulator; Gradle with the Android SDK, and an emulator or device for
   `android-device`; the keys name the commands, the catalog only places the files).
+
+### SR-010 delta (code review CRR-003 CR-004, DEC-016)
+
+The SR-009 design stands; SR-010 changes how three kinds of file get their key, adds two path rows, and adds one check.
+
+- **Cause.** A key was decided by the path alone. That holds for most layers, whose command selects by folder. It
+  fails where the runner is not the folder: a case module runs only inside the probe that imports it, and a package
+  file named in a script runs only through that script. R19: 13 desktop case modules, 4 devkit files, the devkit
+  template's test and the server's release recording tool had keys whose command does not run them.
+- **`catalog.mjs`:** `layerOf(path, runners)` replaces `layerOf(path, hasPackageJson)` (rows 3, 9, 19 and 20 above).
+  A new `runnersIn(root, files)` builds `probeOf`, `scriptsOf` and `hasPackageJson`; `packageJsonIn` folds into it.
+  `probeOf` follows a case module imported by another case module up to its probe; a case module with several probes
+  takes the phone probe when it is one, else the first by path (R19: none has several today).
+- **`check.mjs`:** refuses, with exit 1, a `*-cases.mjs` test file that no probe imports ("case module `<path>` is
+  imported by no probe; no command runs it"), and (SR-011) a case module of a probe other than the phone probe that has
+  no `// test-catalog-run:` line or more than one ("case module `<path>` does not declare the arguments of
+  `<probe>` that run it"). R19: none orphaned today; the 13 desktop modules gain their line in this ticket.
+- **The run declaration (SR-011, AR-014).** A probe may run a case module only behind a flag, so an import is not a
+  run. Each non-phone case module carries one line `// test-catalog-run: <arguments>`: the arguments of its probe
+  that make every case of the module run (`(none)` when the plain `node <probe>` runs them all). The module's author
+  keeps it true; the check enforces only its presence, the AC-004 proof its effect. Values at `843d3ec180` (R19):
+  `settings/switch-settings-cases.mjs` `--settings=all`; `projects/projects-voice-cases.mjs` `--voice-input`; each of
+  the 9 modules of `collaboration/delegated-launch-defaults-probe.mjs` `--cases <its ids>` (required for SSR, RXM and
+  WVC, which register only when selected; used for all 9 so each module runs alone);
+  `collaboration/stopped-delegator-org-lookups-cases.mjs` `--cases SDV-08`;
+  `projects/project-manager-ux-task-locator-cases.mjs` `--cases <the ids it defines>`. The implementing engineer reads
+  each module's ids from the probe and the module, not from a name pattern.
+- **Tests.** `catalog.test.mjs`: one case per changed or new row (3, 9 with the phone probe, with a desktop probe, through
+  another case module and with none; 19; 20 with `test` naming the file, another script naming it, and no script
+  naming it), `runnersIn` on a temporary tree (static and dynamic imports, a relative `../` specifier). `commands.test.mjs`:
+  the check's refusals of an orphaned case module and of a non-phone case module with zero or two run lines; `runnersIn`
+  reading the run line (SR-011).
+- **TESTING.md** (proposal section 2): the keys `server-release-record`, `web-probe-case:<probe> <arguments>`, `devkit-template` and
+  `package-script:<dir>#<script>` with their commands, in `layerOf` order.
+- **Proof (AC-004).** After the change, repeat API-05's comparison over every key: each Vitest key's command selects
+  every file listed under it (`vitest list --filesOnly`), each `package:` and `package-script:` file is named or
+  selected by its script, each case module runs under its key's command (its case ids appear as run in the probe's results for that command, or the probe's gate is read and the declared arguments satisfy it; SR-011), and the keys for Go, Python,
+  Android, iOS and the template are read against their commands. Expected: 0 files whose command does not run them.
+- **Not in this ticket:** `test:e2e:mobile-shell --cases=<id>` passes silently for an id it does not know (older than
+  this ticket; FU-010).
 
 ## Thin Entry Facades / Public Wrappers
 
@@ -473,7 +525,8 @@ definition is checked against a search by test-framework marker, which finds no 
 | `isTestFile(path)` | Test-file definition |
 | `listTestFiles(root)` | Listing |
 | `resolve(lines, files, statPath) -> { lineOf, problems }` | Invariants; `statPath` is passed in so tests use fixtures |
-| `layerOf(path, hasPackageJson)` | Layer key; the folder check is passed in |
+| `layerOf(path, runners)` | Layer key; the runners (case module → probe and its declared run arguments, package scripts, package folders) are passed in (SR-010, SR-011) |
+| `runnersIn(root, files)` | Builds the runners once from the tree (SR-010) |
 | CLI `check:test-catalog` | Exit 0/1/2 |
 | CLI `test-catalog:files <id>…` | Exit 0/1/2 |
 
@@ -504,7 +557,7 @@ All interfaces are singular and explicit.
 | Path | Change | Responsibility / Note |
 | --- | --- | --- |
 | `TEST-CATALOG.md` | Add | The catalog. SR-008/009: the definition paragraph widened (DEC-015); a new group `android-app` after `ios-app` with lines `autobyteus-android/app/src/test/` and `autobyteus-android/app/src/androidTest/`; a new group `ios-app` after `phone` with lines `autobyteus-ios/AutoByteusMobileAppHostedTests/`, `autobyteus-ios/AutoByteusMobileCoreTests/`, `autobyteus-ios/AutoByteusMobileUITests/`; `build-release` gains `autobyteus-web/scripts/electron-e2e/__tests__/`, `autobyteus-web/scripts/electron-launch/__tests__/`, `autobyteus-web/scripts/isolated-app/__tests__/`. The SDK type tests are already under `app-sdks` lines |
-| `scripts/test-catalog/*` (5 files) | Add | The tool; folder line under `others`. SR-008: `isTestFile` and `layerOf` widened, with their test cases ("SR-008 delta") |
+| `scripts/test-catalog/*` (5 files) | Add | The tool; folder line under `others`. SR-008: `isTestFile` and `layerOf` widened, with their test cases ("SR-008 delta"). SR-010: `layerOf(path, runners)`, `runnersIn`, the orphaned-case-module refusal, with their test cases ("SR-010 delta") |
 | `package.json` (root) | Modify | `"check:test-catalog": "node scripts/test-catalog/check.mjs"`, `"test-catalog:files": "node scripts/test-catalog/files.mjs"` |
 | 1,151 files in `catalog/move-list.tsv` | Rename/Move | One level down into `<folder>/<group>/`; renamed when a name misleads (recorded in the move tool's log) |
 | Relative specifiers and file-relative path literals in moved files, and in files that import moved files | Modify | Same absolute targets |
@@ -638,8 +691,9 @@ All interfaces are singular and explicit.
 | UC-008 this ticket's base | Fixed (AR-003) | Step 1 and step 13 |
 | UC-007 snapshots and the phone case-ID guard | Fixed (AR-009) | Snapshot files move with their tests; the after-run writes none; `caseModulesOf` reads sub-paths; reviewed search (step 4) |
 | UC-006 library modules listed as probes | Fixed (AR-010) | Moved to `helpers/` (DEC-014) |
-| Layer keys in two lists | Fixed (AR-011) | The proposal uses `layerOf`'s keys in order (18 since SR-009) |
+| Layer keys in two lists | Fixed (AR-011) | The proposal uses `layerOf`'s keys in order (20 rows since SR-010) |
 | UC-001/005/006 across every test the repository has (SR-008, SR-009) | Fixed (CRR-001 CR-001, ARCH-REV-004 AR-012) | Definition widened to type tests, `node:test` files, iOS XCTest and Android JUnit files; each resolves to one line (R17, R18: 73 files, 8 new lines, none nested, no move) and gets a key with a real command. Walked again by framework marker, not file name: no other kind (R18) |
+| UC-006: each key's command against the files listed under it (SR-010) | Fixed (CRR-003 CR-004) | Walked by runner, not by path: case modules by their importing probe and the arguments that make it run them (SR-011, AR-014: three probes gate modules behind `--settings`, `--voice-input` or `--cases`), package files by the script that names them, the template and the release tool by what runs them (R19); AC-004 now measures it over every key |
 | REQ-007 construction sites | Fixed (AR-005) | One typed list and one fill; 8 tests plus the E2E helper |
 | Overlap check | Pass | Pass 2 found nothing new |
 | Dependencies | Pass | Each edge used by DS-002, DS-003 or REQ-007 |

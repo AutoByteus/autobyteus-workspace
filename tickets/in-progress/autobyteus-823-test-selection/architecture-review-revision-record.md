@@ -9,6 +9,8 @@
 | ARCH-REV-003 | Round 3, SR-007 re-review | SR-007 | Fail | Pass | 10.0; 10 | AR-009, AR-010, AR-011 resolved |
 | ARCH-REV-004 | Round 4, SR-008 after code review CRR-001 CR-001 | SR-008 | Pass | Fail | 9.7; 7 (category 1) | AR-012 (High), AR-013 (Low) new |
 | ARCH-REV-005 | Round 5, SR-009 re-review | SR-009 | Fail | Pass | 10.0; 10 | AR-012, AR-013 resolved |
+| ARCH-REV-006 | Round 6, SR-010 after CRR-003 CR-004 | SR-010 | Pass | Fail | 9.8; 8 (category 7) | AR-014 (Medium) new |
+| ARCH-REV-007 | Round 7, SR-011 re-review | SR-011 | Fail | Pass | 10.0; 10 | AR-014 resolved |
 
 ## Revision Entries
 
@@ -141,4 +143,49 @@ None.
 - Score change and the findings behind it: 9.7 → 10.0 (category 1 7→10 for AR-012; category 2 9.5→10 for AR-013).
 - Recommended recipient: implementation engineer (SR-008/SR-009 delta plus CR-002, CR-003); informational notification to the Solution Designer.
 - Remaining risks or uncertainty: no CI runs the node-test, iOS or Android tests (FU-009 covers node-test); `android-device` runs the whole instrumented set.
+
+### ARCH-REV-006 — SR-010: keys read the runner; gated case modules still not run by their key's command
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/design-review-report.md`
+- Review round and trigger: round 6; `handoff-sr-010.md` (CRR-003 CR-004, DEC-016).
+- Triggering role, report path, and finding IDs: Code reviewer (failure origin of API/E2E API-REV-001), `code-review-report.md`, CR-004 (CR-005 to CR-007 carried as local fixes).
+- Relevant solution revision IDs: SR-010 (DEC-016; R19).
+- Prior authoritative decision: Pass (ARCH-REV-005).
+- Current authoritative decision: Fail.
+- What changed: I verified R19's case-module map (51 modules, one probe each), row 20 by my own prototype (exactly the 4 devkit files change), and the commands for rows 3 and 19. Reading each desktop probe's use of its case modules found two modules behind flags that the row 9 command omits, and three behind `--cases`, which the stated script alternative omits (AR-014).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 to AR-013 | Resolved | Still resolved | SR-006 to SR-009 | SR-010 changes only `layerOf`'s inputs and rows, `runnersIn`, one check, and the key list |
+
+- New or remaining finding IDs: AR-014 (Medium, Design Impact, category 7).
+- Material classification changes: none; Large / High.
+- Score change and the findings behind it: 10.0 → 9.8 (category 7 10→8 for AR-014).
+- Recommended recipient: Solution Designer.
+- Remaining risks or uncertainty: FU-010; row 20 relies on exact path text; the ARCH-REV-005 residuals.
+- Reviewer note: an import shows a module can run, not that it does. For case and fixture modules, read the gate around the import or the call.
+
+### ARCH-REV-007 — SR-011: case modules declare the arguments that run them; Pass
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/design-review-report.md`
+- Review round and trigger: round 7; the SR-011 section of `handoff-sr-010.md`.
+- Relevant solution revision IDs: SR-011.
+- Prior authoritative decision: Fail (ARCH-REV-006).
+- Current authoritative decision: Pass.
+- What changed: I checked each of the 13 declared run arguments against its probe's own parser: `--settings=` uses the `=` form, `--voice-input` is a plain flag, and `--cases <ids>` takes its ids with a space. I confirmed that the phone probe has no gated modules and that a key containing spaces prints safely as a heading. I also confirmed that AC-004, R19 and the proposal match the design.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-014 | Open (Medium) | Resolved | Design "The run declaration", row 9; `check.mjs` refusal; AC-004; R19; proposal section 2 | Gates read at their lines; declared values satisfy each parser; the script alternative is removed; the proof is a run |
+| AR-001 to AR-013 | Resolved | Still resolved | — | Unchanged |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none; Large / High.
+- Score change and the findings behind it: 9.8 → 10.0 (category 7 8→10).
+- Recommended recipient: implementation engineer (SR-010/SR-011 delta plus CR-005 to CR-007); informational notification to the Solution Designer.
+- Remaining risks or uncertainty: after this ticket, the check enforces only that a run line is present, not that it is true; FU-010; row 20 relies on exact path text.
 

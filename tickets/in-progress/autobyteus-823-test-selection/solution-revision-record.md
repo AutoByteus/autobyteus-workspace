@@ -120,3 +120,25 @@
 - Classification: still Large / High for the ticket; the delta is small and local. Routing per the handoff rules → `/architecture_reviewer` for ARCH-REV-005 (`handoff-sr-008.md`, updated for SR-009).
 - Remaining gaps: FU-009; no iOS or Android run in this ticket.
 - Review result (2026-12-13): ARCH-REV-005 passed SR-009 at 10.0/10 with no open finding (3,573 test files, 0 uncovered, 0 nested; 18 keys equal across `layerOf`, DEC-015 and the proposal). The reviewer sent the SR-008/SR-009 delta with CR-002 and CR-003 to `/implementation_engineer`; no Solution Designer handoff is needed.
+
+### SR-010 — Revision after code review CRR-003 (CR-004 Design Impact)
+
+- Trigger: API/E2E API-REV-001 (Fail; reports in `b5733333c7`, validated at `ebd6b9df3a`) and the code reviewer's failure-origin review CRR-003 (`843d3ec180`): CR-004 (High, Design Impact) — 18 files get a layer key whose TESTING.md command does not run them; CR-005 to CR-007 are Local Fixes for the same implementation round; the code reviewer withdrew CRR-002's 10/10.
+- Prior status: requirements Approved and design Ready at SR-009 (ARCH-REV-005 Pass); implementation round 2 done; CRR-002 Pass.
+- Evidence: R19. 13 desktop case modules (each imported by exactly one desktop probe), 4 devkit `application-config-*` files (named only by `test:engine-config`), the devkit template's test (runs only in a starter made by `verify-packed`), plus a 19th the review did not list: the server's release recording tool (`tests/release/`, not selected by `test:unit`, run only by `migrations:record-released`). A prototype of the new script-naming rule changes no other package key.
+- Decision: DEC-016. A key's command must run each file listed under it; the rule reads the path first and the runner where the path does not decide it. Case modules → `web-phone-case` or `web-probe-case:<probe>` by their importing probe; a package file named only by a non-`test` script → `package-script:<dir>#<script>`; new rows `server-release-record` and `devkit-template`; the check refuses a case module no probe imports.
+- Affected: UC-006; REQ-005 and AC-004 sharpened to REQ-005's stated intent; DEC-016. Changed: `requirements-doc.md`, `investigation-notes.md` (R19), `design-spec.md` (basis, Terminology, DS-002/DS-003, `layerOf` table now 20 rows with the `runners` input, "SR-010 delta", interfaces, file mapping, Design Walk), `testing-md-proposal.md` section 2, `follow-ups.md` (FU-010: the phone probe's silent pass on an unknown case id).
+- Approval: by the Solution Designer within the founder's direction; no new scope, no `Needs user` decision. The founder is told in the conversation.
+- Classification: still Large / High for the ticket; the delta is local to `scripts/test-catalog/` and TESTING.md's key list. Routing per the handoff rules → `/architecture_reviewer` for ARCH-REV-006, then implementation (with CR-005 to CR-007), source review and API/E2E again.
+- Remaining gaps: FU-009, FU-010; no iOS or Android run in this ticket.
+- Review result (2026-12-13): ARCH-REV-006 failed SR-010 at 9.8/10, Design Impact: AR-014 (`web-probe-case`'s command does not run modules a probe gates behind `--settings`, `--voice-input` or `--cases`; AC-004 checked an import, not a run). Addressed in SR-011.
+
+### SR-011 — Revision after ARCH-REV-006
+
+- Trigger: ARCH-REV-006 (Fail, 9.8/10; category 7 at 8) in `design-review-report.md`: AR-014 (Medium, Design Impact).
+- Evidence: R19 extended: the three gates (`turn-failure-desktop-probe.mjs:52-53,242-245`, `projects-feature-probe.mjs:41,816-817`, `delegated-launch-defaults-probe.mjs:1720,1753,1756`), the two probes that run all cases by default, and case ids defined in forms no single pattern reads.
+- AR-014: each non-phone case module declares one `// test-catalog-run: <arguments>` line; `runnersIn` reads it; the key is `web-probe-case:<probe> <arguments>` with the command `node <probe> <arguments>` exactly (the "`test:e2e:<name>` runs the same" alternative is dropped); the check refuses a non-phone case module with zero or two lines; the design lists the 13 values known at `843d3ec180`; AC-004's case proof is a run (case ids in the probe's results) or a read gate the declared arguments satisfy.
+- Affected: REQ-005 (unchanged text), AC-004, DEC-016. Changed: `requirements-doc.md`, `investigation-notes.md` (R19), `design-spec.md` (row 9, runners, "SR-010 delta", interfaces, Design Walk), `testing-md-proposal.md` section 2.
+- Approval: by the Solution Designer within the founder's direction; no `Needs user` decision; the founder is told.
+- Classification: still Large / High; routing → `/architecture_reviewer` for ARCH-REV-007 (`handoff-sr-010.md`, updated for SR-011).
+- Review result (2026-12-13): ARCH-REV-007 passed SR-011 at 10.0/10 with no open finding (all 13 declared run arguments satisfy their probes' parsers; the phone probe has no gated modules). The reviewer sent the SR-010/SR-011 delta with CR-005 to CR-007 to `/implementation_engineer`; no Solution Designer handoff is needed.
