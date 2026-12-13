@@ -40,13 +40,15 @@
         </p>
 
         <ExtensionCard v-for="item in otherItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
-          <!-- autobyteus-808: the Computer Engine's Shared folders and Computers, above its own page. -->
-          <template #before-page>
-            <ComputerEnginePanels v-if="item.id === 'computer-engine' && item.state === 'installed'" :on="item.enabled === true" :node-name="nodeName" />
+          <template v-if="item === windowsEngineCardFallback" #unavailable>
+            {{ t('extensions.computerEngine.notAvailableYet') }}
           </template>
-          <!-- autobyteus-808 C-J: a failed Update of the Computer Engine shows the retry steps under its message line. -->
-          <template #windows-node v-if="windowNode.isWindowsOwnWindow && item.id === 'computer-engine' && (item.state !== 'installed' || !item.enabled || !store.openPages[item.id])">
-            <YourAutoByteusRow class="mx-5 mb-5 rounded-xl border border-slate-200" />
+          <!-- Windows owns its shares and node controls even when there is no extension page. -->
+          <template v-if="item.id === 'computer-engine' && windowNode.isWindowsOwnWindow" #windows-node>
+            <ComputerEnginePanels :on="item.state === 'installed' && item.enabled === true" :node-name="nodeName" />
+          </template>
+          <template v-else-if="item.id === 'computer-engine' && item.state === 'installed'" #before-page>
+            <ComputerEnginePanels :on="item.enabled === true" :node-name="nodeName" />
           </template>
           <template #notice>
             <EngineUpdateSteps
@@ -92,17 +94,16 @@ import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDial
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';
 import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
 import { useFirstStartEngineInstall } from '~/composables/useFirstStartEngineInstall';
-import YourAutoByteusRow from '~/components/settings/sharedFolders/YourAutoByteusRow.vue';
 import ComputerEnginePanels from '~/components/settings/sharedFolders/ComputerEnginePanels.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
-import { PRIVATE_NETWORK_ROLE } from '~/types/extensions';
+import { PRIVATE_NETWORK_ROLE, type ExtensionItem } from '~/types/extensions';
 import { useNodeAccessStore } from '~/stores/nodeAccessStore';
 import { useNodeStore } from '~/stores/nodeStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 
 /** Settings → Extensions: the extensions of this window's node (REQ-001, REQ-011), managed with its owner credential (REQ-005). */
-const { t } = useLocalization();
+const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const nodeStore = useNodeStore();
 const windowNode = useWindowNodeContextStore();
@@ -117,7 +118,22 @@ const nodeAddress = computed(() => (entry.value?.baseUrl ?? '').replace(/^https?
 const needsConnecting = computed(() => !windowNode.isEmbeddedWindow && access.stateOf(windowNode.entryId) === 'needs_connecting');
 const canManage = computed(() => !store.notOwner && !needsConnecting.value);
 const providerItems = computed(() => store.items.filter((item) => item.provides === PRIVATE_NETWORK_ROLE));
-const otherItems = computed(() => store.items.filter((item) => item.provides !== PRIVATE_NETWORK_ROLE));
+// Presentation only. Install, Remove and first start must always see the real list.
+const windowsEngineCardFallback = computed<ExtensionItem | null>(() => {
+  if (!windowNode.isWindowsOwnWindow || (!store.list && !store.error) || store.itemOf('computer-engine')) return null;
+  const text = { name: t('extensions.computerEngine.name'), description: t('extensions.computerEngine.summary') };
+  return {
+    id: 'computer-engine', provides: 'computer-engine', ...text, translations: { [resolvedLocale.value]: text },
+    state: 'notAvailableHere', platforms: [], notAvailableReason: null, networkKind: null,
+    catalogVersion: null, installedVersion: null, enabled: null, ready: null, starting: false,
+    progress: null, message: null, failureMessage: null, update: null, updateFailure: null,
+  };
+});
+const otherItems = computed(() => {
+  const items = store.items.filter((item) => item.provides !== PRIVATE_NETWORK_ROLE);
+  if (windowsEngineCardFallback.value) items.unshift(windowsEngineCardFallback.value);
+  return items;
+});
 
 onMounted(async () => {
   if (!isDesktop) return;
@@ -129,15 +145,23 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => store.close());
 
-/** autobyteus-808: `?extension=<id>` (the Computers tab's "Manage computers and shared folders") opens that card's settings
- *  once it is installed and scrolls to them. */
+/** Open an installed extension's settings. A Windows share link also works without the engine. */
 const route = useRoute();
 const wanted = typeof route.query.extension === 'string' ? route.query.extension : null;
 let opened = false;
-watch(() => store.items.find((item) => item.id === wanted)?.state, async (state) => {
-  if (!wanted || opened || state !== 'installed') return;
-  opened = true;
-  store.openPages[wanted] = true;
+const wantedState = computed(() => {
+  if (!wanted) return null;
+  const fallback = wanted === 'computer-engine' ? windowsEngineCardFallback.value : null;
+  return (store.itemOf(wanted) ?? fallback)?.state;
+});
+watch(wantedState, async (state) => {
+  if (!wanted || opened || !state) return;
+  if (state === 'installed') {
+    store.openPages[wanted] = true;
+    opened = true;
+  } else if (wanted !== 'computer-engine' || !windowNode.isWindowsOwnWindow) {
+    return;
+  }
   await nextTick();
   document.getElementById('shared-folders')?.scrollIntoView({ block: 'start' });
 }, { immediate: true });
