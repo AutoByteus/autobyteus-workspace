@@ -5,6 +5,7 @@
 | ID | Trigger | Trigger findings | Classification | Related revisions | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, design-review-report.md, round 2 Pass | N/A | Initial Baseline | SR-003 / ARCH-REV-002; CRR, API-REV, DR N/A | Design Impact DI-001 → Solution Designer |
+| IR-002 | Solution Designer SR-004, Architecture reviewer design-review-report.md round 3 Pass | IR-001 DI-001; L-3 resolved | Design Impact resolved; local corrections | SR-004 / ARCH-REV-003; CRR, API-REV, DR N/A | Implementation complete → Code Review |
 
 ### IR-001 — Keep refused installs visible; prepare Proofline contract 7
 
@@ -12,3 +13,11 @@
 - UC-001–006/012–013: AutoByteus 96a5d9b6b3 adds parser refusal and diagnostic name, registry/catalog join, resolver, store/query, card, mobile row, both locales, Remove over both lists and tests. d56545353b counts the new card in the architecture inventory. UC-009/010: Proofline 8336efa and 1106f5a bump SDK/contract/CI/version and update the version test. No change to Lead Radar, update or persistence (UC-007/008); notes and release are delivery (UC-011, REQ-012).
 - Checks and file references: implementation-handoff.md, IMP-01–11. Evidence AutoByteus f5d74fda5f, Proofline d4aeee0. Server unit count corrected and affected file passed, integration passed, interrupted web suite reconciled by file, desktop fixture update passed; Proofline 123 tests passed. No proof of real migration, actual phone layout, release or beta.9 package validation yet.
 - **New DI-001:** IMP-11 reproduces both canonical IDs carrying the folder root to the phone despite a null message. ARCH-REV-002 Data Contract Verdict B and SR-003 canonical IDs cannot both hold without a decision. Route to Solution Designer. Recheck both identities and owner operations after revision. Remaining pack/engine, mobile render and other checks in handoff.
+
+### IR-002 — Resume after the identity decision
+
+- Trigger: `solution-revision-record.md` SR-004 and `design-review-report.md` / `architecture-review-revision-record.md` ARCH-REV-003 Pass, round 3. DI-001 resolved; L-3 confirmed. CRR, API-REV, DR: N/A. Prior result: IR-001 Design Impact. Current result: **Implementation complete, ready for independent Code Review**. Medium / High unchanged.
+- UC-001–006/012/013: same canonical IDs for all, non-owner detail null, phone directs to the computer regardless of offer, registry controls Remove. No split identity. `9b0a67a1f8`: server bundle service skips an unnecessary registry read; resolver tests check both fields across two roots and credentials. Web applications page, store and unavailable card share the names for Remove, suppress stale offers on listing errors and hide owner-only operation states. `4e2190f44a`: card and specs align the busy update offer label on poll and click with the Words table.
+- UC-009/010: no more Proofline source changes. Listing draft `9c5656e`; local candidate and beta.9 validation recorded in `546bdc0`. No release made.
+- `implementation-handoff.md` IMP-12–20: 97 server and 77 final web tests, type baselines, build and 3 imported-package integration tests, 8 browser checks with touch, owner Update and mixed-folder removal, Proofline pack/engine and archive rehearsal, dependency and repo checks passed. AutoByteus evidence `bbd1440498`, `17eb08a032`, `2a1f91e44e`. Reuse IR-001 suites with the IMP-07 interruption caveat.
+- Limits: FU-003 escaped-path IDs are not opaque. Real data continuity, mobile shell, isolated app journeys and fresh-start desktop remain for API/E2E. Release and signed listing are delivery, not implementation evidence.
