@@ -28,6 +28,8 @@ export class ApplicationListingItem {
   @Field(() => String, { nullable: true }) icon!: string | null;
   /** `{ "<language>": { name?, description? } }`. */
   @Field(() => GraphQLJSON, { nullable: true }) translations!: Record<string, { name?: string; description?: string }> | null;
+  @Field(() => String, { nullable: true }) minimumAutoByteus!: string | null;
+  @Field(() => Boolean) madeForOlderAutoByteus!: boolean;
   @Field(() => Boolean) needsNewerAutoByteus!: boolean;
   @Field(() => String, { nullable: true }) installedPackageId!: string | null;
   @Field(() => String, { nullable: true }) installedVersion!: string | null;

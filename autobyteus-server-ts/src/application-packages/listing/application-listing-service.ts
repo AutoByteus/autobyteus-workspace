@@ -5,7 +5,7 @@ import type { ApplicationPackageCommandService } from "../services/application-p
 import type { ApplicationPackageRegistryService } from "../services/application-package-registry-service.js";
 import type { ListingPackageRecord } from "../types.js";
 import { buildListingApplicationPackageId } from "../utils/application-package-root-summary.js";
-import { isRunnableHere, type ApplicationListingEntry } from "./application-listing-entry.js";
+import { runnabilityHere, type ApplicationListingEntry } from "./application-listing-entry.js";
 
 /** One listed application of the Applications page: a listed entry, or an installed listing application the verified listing does not hold. */
 export type ApplicationListingItem = Readonly<{
@@ -19,6 +19,8 @@ export type ApplicationListingItem = Readonly<{
   icon: string | null;
   translations: ApplicationListingEntry["translations"];
   needsNewerAutoByteus: boolean;
+  madeForOlderAutoByteus: boolean;
+  minimumAutoByteus: string | null;
   installedPackageId: string | null;
   installedVersion: string | null;
   updateAvailable: boolean;
@@ -126,14 +128,18 @@ export class ApplicationListingService {
       }
       throw new ApplicationPackageError("APPLICATION_NOT_LISTED", `'${listingId}' is not in the application listing.`);
     }
-    if (!isRunnableHere(entry)) {
+    const status = runnabilityHere(entry);
+    if (status === "MADE_FOR_OLDER_AUTOBYTEUS") {
+      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} was made for an older AutoByteus.`, entry.name);
+    }
+    if (status === "NEEDS_NEWER_AUTOBYTEUS") {
       throw new ApplicationPackageError("APPLICATION_NEEDS_NEWER_AUTOBYTEUS", `${entry.name} needs a newer AutoByteus.`, entry.name);
     }
     return entry;
   }
 
   private itemOfEntry(entry: ApplicationListingEntry, record: ListingPackageRecord | null): ApplicationListingItem {
-    const runnable = isRunnableHere(entry);
+    const status = runnabilityHere(entry);
     return {
       listingId: entry.id,
       name: entry.name,
@@ -142,10 +148,12 @@ export class ApplicationListingService {
       version: entry.version,
       icon: entry.icon,
       translations: entry.translations,
-      needsNewerAutoByteus: !runnable,
+      needsNewerAutoByteus: status === "NEEDS_NEWER_AUTOBYTEUS",
+      madeForOlderAutoByteus: status === "MADE_FOR_OLDER_AUTOBYTEUS",
+      minimumAutoByteus: status === "NEEDS_NEWER_AUTOBYTEUS" ? entry.minimumAutoByteus : null,
       installedPackageId: record?.packageId ?? null,
       installedVersion: record?.version ?? null,
-      updateAvailable: runnable && record !== null && versionAction(entry, record) === "update",
+      updateAvailable: status === "RUNNABLE" && record !== null && versionAction(entry, record) === "update",
       busy: this.dependencies.commands.isBusy(buildListingApplicationPackageId(entry.id)),
     };
   }
@@ -160,6 +168,8 @@ export class ApplicationListingService {
       icon: null,
       translations: null,
       needsNewerAutoByteus: false,
+      madeForOlderAutoByteus: false,
+      minimumAutoByteus: null,
       installedPackageId: record.packageId,
       installedVersion: record.version,
       updateAvailable: false,
