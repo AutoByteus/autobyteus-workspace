@@ -57,19 +57,21 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | iOS wrapper (macOS + Xcode) | Release contract, core unit tests, simulator smoke | See [autobyteus-ios/README.md](autobyteus-ios/README.md) |
 
 **Layer keys.** `pnpm test-catalog:files` prints each test file with the key of its layer; run it
-with that layer's command. The keys, in the order `layerOf` in `scripts/test-catalog/catalog.mjs`
-decides them:
+with that layer's command. A key's command runs every file listed under it. The keys, in the order
+`layerOf` in `scripts/test-catalog/catalog.mjs` decides them:
 
 | Key | Command |
 | --- | --- |
 | `node-test` | Any `*.node-test.mjs`: `node --test <file>` |
 | `server-real-release` | Gated: `pnpm -C autobyteus-server-ts test:voice-input-real-release` |
+| `server-release-record` | Release only: `pnpm -C autobyteus-server-ts migrations:record-released` writes the released migration order ([RELEASE.md](RELEASE.md)); a ticket does not run it |
 | `server-starter` | `pnpm -C autobyteus-server-ts test:starter` |
 | `server-e2e` | `pnpm test:e2e`, or one file with `vitest run`; under `env -i` |
 | `server-integration` | `pnpm -C autobyteus-server-ts test:integration` (after `test:integration:prepare`) |
 | `server-unit` | `pnpm -C autobyteus-server-ts test:unit`, or one file with `vitest run` |
 | `web-electron` | `pnpm -C autobyteus-web test:electron` |
-| `web-phone-case` | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<ids> --output-dir=<fresh>` |
+| `web-phone-case` | A case module the phone probe imports: `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<ids> --output-dir=<fresh>` |
+| `web-probe-case:<probe> <arguments>` | A case module another probe imports: `node <probe> <arguments>` from the repository root, exactly; the arguments are the ones the module declares in its one `// test-catalog-run: <arguments>` line (`(none)`: no arguments), because a probe may run a module only behind a flag. Its author keeps the line true; `check:test-catalog` refuses a module without exactly one |
 | `web-probe` | `node <file>` |
 | `web-linux-install` | `go test ./...` in `autobyteus-web/linux-install`, on Linux (some packages build only there) |
 | `web-nuxt` | `pnpm -C autobyteus-web test:nuxt <file> --run --maxWorkers=2` |
@@ -79,7 +81,9 @@ decides them:
 | `android-unit` | In `autobyteus-android`, with `ANDROID_HOME` set: `./gradlew :app:testDebugUnitTest --tests <class>` |
 | `android-device` | In `autobyteus-android`, on a running emulator or a connected device: `./gradlew :app:connectedDebugAndroidTest` |
 | `ios` | macOS + Xcode, after the build steps in [autobyteus-ios/README.md](autobyteus-ios/README.md): `xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination '<simulator>' -only-testing:<target> test`, where `<target>` is the file's first folder under `autobyteus-ios/` |
+| `devkit-template` | `pnpm application-sdk:verify-packed --installed-pnpm-only`: it creates a starter from the packed template and runs its `test` (the template has no install of its own) |
 | `package:<dir>` | `pnpm -C <dir> test`, which also compiles the package's `*.type-test.ts` files |
+| `package-script:<dir>#<script>` | A file that a package script other than `test` names, and `test` does not: `pnpm -C <dir> <script>` |
 
 Web specs that exercise HTML sanitisation (DOMPurify) declare `// @vitest-environment jsdom`: the
 default happy-dom lets DOMPurify skip nodes, so injected markup survives there although a real DOM
