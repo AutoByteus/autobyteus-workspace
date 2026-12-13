@@ -1,6 +1,6 @@
 # autobyteus-27-computer-engine-linux / Mac -800 · SR-030 · 2026-12-13 UTC
 
-**DEC-030 · Evidence Decision · Linux SD → API/E2E: proceed now.** Founder directly answered the one-replacement question on 2026-12-13: “the ticket it should still continue … we should just starts yeah we should have work on this ticket” ([L39](investigation-notes.md)). Supersedes the hold in b55ab1deeb for this single protected replacement only. [DEC-029](handoff-evidence-sr029.md) spent. This plan is not a second use of its dispatch, an alternative acceptance or a request for technical approval by management.
+**Historical only: DEC-030 spent. [Safety STOP](handoff-blocked-sr031.md).** Founder directly answered the one-replacement question on 2026-12-13: “the ticket it should still continue … we should just starts yeah we should have work on this ticket” ([L39](investigation-notes.md)). Supersedes the hold in b55ab1deeb for this single protected replacement only. [DEC-029](handoff-evidence-sr029.md) spent. This plan is not a second use of its dispatch, an alternative acceptance or a request for technical approval by management.
 
 ## Basis
 

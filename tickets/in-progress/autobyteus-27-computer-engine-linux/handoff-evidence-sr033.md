@@ -1,0 +1,37 @@
+# autobyteus-27 / Mac -800 · SR-033 · 2026-12-13
+
+**DEC-033 Evidence Decision · Linux SD → API/E2E. Proceed now.** Founder directly: “Yeah then continue with the tickets you do it independently forget the swap limit okay we don't have any limits here” (L42). Supersedes the previous safety hold and exhausted dispatch/time budget for this work. No technical permission round trip. The prior 256 MB automatic swap trigger and 240/300-minute budgets do not apply. This is a fresh dispatch, not a reinterpretation of any prior test as passing.
+
+## Goal and scope
+
+Project project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda, Task autobyteus-27 from /project_task_manager run project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805 for founder. Both computer kinds on isolated Linux x64; ARM DEC-006 remains separate. Approved requirements SR-012 DEC-012, design SR-027 Medium / High, ARCH-REV-007, IR-005 CRR-006 source Pass. W /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux · design/autobyteus-27-computer-engine-linux on personal de78c96233; API records W 18cfa196df then SD documents only. E /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions · feat/autobyteus-27-computer-engine-linux on main c279b6aa56, reviewed d63353133069c0f6256da309d08c3618c7a91551. Preserve unrelated edits. No merge, tag, publication, catalog change or release. Founder/Mac gates including changed-byte parity still required.
+
+## Work now
+
+1. Read the updated [gate](handoff-execution-gate.md) and refresh API plan. Preserve API-11h stop and closure. Reapply [SR-030 steps 1–5](handoff-evidence-sr030.md) and [SR-029](handoff-evidence-sr029.md) with their earlier methods for exact roles, private build, signed hashes, passive observation, controls and teardown **only**. This notice overrides old run counts, swap stops, timers and holds. Fresh scratch/control map, signed v4 package, W clean build from existing dependencies, exact designated SKL-L a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488 and observer import only. E server a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4. No host diagnostics or fresh installs.
+2. Remove stale aggregate swap and elapsed-budget stops from **both** scratch controllers, observer and launch wrappers. Record swap and elapsed time as observations. Intercepted preflight: replay the recorded API-11h figures with healthy headroom and prove no abort solely for swap or the old clock. Verify real unsafe memory pressure, lost control, stale telemetry, unexpected role, genuine service failure, I/O or timeout still cause immediate safe cancellation. Preserve DEC-030 positive/negative parent classification including the exact built server’s direct QEMU --version, and the five verified Lima helpers. No name exemption. Keep dual independently armed protection, subreaper, private DEC-024 transient group, ownership and pidfd checks through quiescence. Do not remove ordinary command, product, suite or liveness timeouts.
+3. Proceed without further confirmation if healthy: fresh signed SKL-L1→L2. Real KVM Install, verify installed/ready/stopped within original product gate, normal plain create and real guest pull autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247. Distinguish guest API stream, completed download and usable desktop. No substitute, pre-pull or unrelated image. If healthy prove DEC-013 both folder starts on the same machine. Record Linux AC-001/002/003/007, QR-003 and all five 808:AC-012 rows (001/003/004/005/010) including actual positive and negative checks. Preserve 11c–h separately; no inference on the original failure. No separate guest upgrade, overlay or other workload in this dispatch.
+4. Only approved isolated synthetic paths under /home/ryan-ai/hdd_drive/ab27. Fresh ownership, device, headroom, socket-length and disk checks. Retain the 25 GB HDD storage envelope, 22 GB tripwire, serial job and one VM; no deliberate SSD scratch, host changes, credentials, provider, host Docker, founder services/data, or swap tuning. Guest-only noninteractive root solely offline Docker setup and Read-remount assertion. Maintain continuous monitoring. STOP on genuine faults, uncertainty or unexpected result, notify SD immediately, terminate verified test workers individually and clean only verified run-created resources. No automatic blind repeats. Return separate first start, pull outcome, paired proof and exact teardown reports directly to SD. No need to ask the user to test.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+## References
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-evidence-sr033.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-evidence-sr032.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-execution-gate.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/requirements-doc.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/investigation-notes.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/solution-revision-record.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/design-spec.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/api-e2e-execution-coverage-report.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-evidence-sr030.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-evidence-sr029.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/API-linux/API-11h-preflight.txt
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/API-linux/API-11h-stop.txt
+
+Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision).

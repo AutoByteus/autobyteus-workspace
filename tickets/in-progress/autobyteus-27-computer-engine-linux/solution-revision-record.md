@@ -34,6 +34,9 @@
 | SR-028 | Execution authority | Founder directs correction after time-limit explanation | L37, DEC-028 | ARCH-REV-007 Pass held | Implementation hold lifted, live gate separate | SR-027 private readiness; timing only | 300 cumulative active minutes, all other limits unchanged |
 | SR-029 | Evidence Decision | IR-005, CRR-006 Pass | L38, DEC-029 | E5 live hold | Protected first E5 trial after preflight | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Actual signed guest and unchanged pinned desktop, same-machine grants, no waiver |
 | SR-030 | Evidence environment | API-11g blocked W 24d45bd285 | L39, DEC-030 | DEC-029 spent | Direct Linux host check missing in monitor; user directed one protected replacement | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | No asserted parent attribution, no additional time or acceptance |
+| SR-031 | Blocked: safety prerequisite | API-11h W 18cfa196df | L40 DEC-031 | DEC-030 dispatched | Host swap stop, fully disposed | UC-001/003/004/007; AC-001/002/003/007, QR-003, 808:AC-012 | No attribution, no accepted gap or new execution |
+| SR-032 | Evidence policy | Founder direct / API-11h | L41 DEC-032 | Swap-growth stop and insufficient time | Linux withdraws automatic delta stop only; no launch | UC-001/003/004/007; AC-001/002/003/007, QR-003, 808:AC-012 | No behavior, risk acceptance or release change |
+| SR-033 | Evidence Decision | Founder direct follow-up to DEC-032 | L42 DEC-033 | API-11h disposed | Resume Linux validation; swap observational, cumulative time cutoff superseded | UC-001/003/004/007; AC-001/002/003/007, QR-003, 808:AC-012 | Keep actual fault stops, product checks and isolation |
 
 ## Revision Entries
 
@@ -295,3 +298,15 @@ Founder directly answered the bounded time question in this conversation (L37 / 
 ### SR-030 — 2026-12-13 · API-11g parent classification and remaining authority
 
 [Evidence L39](investigation-notes.md), [DEC-030](requirements-doc.md), [method](handoff-evidence-sr030.md), [gate](handoff-execution-gate.md). No change to SR-012 x64 intent, SR-027 design, ARCH-REV-007 or IR-005 CRR-006 source Pass. API-11g's guard covers Lima but not the package's own Node version call. The actual rejected parent was not recorded. No completed install assertion, desktop or paired proof. After the hold in b55ab1deeb, founder directly answered the scope question by directing continuation (L39). SD clears one replacement within existing time only after exact role and safety preflight. No automatic retry or added minutes. Prior API-REV-001, CRR-005 and FU-27-02 stand. No waiver or release.
+
+### SR-031 — 2026-12-13 · Linux host swap limit
+
+[DEC-031](requirements-doc.md) by Linux SD, [L40](investigation-notes.md), [blocked assessment](handoff-blocked-sr031.md) and [gate](handoff-execution-gate.md). DEC-030 consumed before any guest proof. No unchanged retry: no current safe execution authority or sufficient time. No change to SR-012 x64 intent, SR-027 design, ARCH-REV-007 or IR-005 CRR-006 source Pass. API-REV-001, CRR-005, FU-27-02 stand. No waiver or release. Return to caller for the external safety prerequisite.
+
+### SR-032 — 2026-12-13 · Linux monitor independence
+
+Founder directly instructed Linux SD to disregard the Mac-suggested swap threshold (L41); [DEC-032](requirements-doc.md) and [gate](handoff-execution-gate.md) now require monitoring only for this counter. [Notice](handoff-evidence-sr032.md). Keep other safeguards. No changes to SR-012 x64 intent, SR-027 design, ARCH-REV-007 or IR-005 CRR-006 source Pass. DEC-030 remains spent; prior API-11h, API-REV-001, CRR-005 and FU-27-02 stand. Time and run authority still separate.
+
+### SR-033 — 2026-12-13 · Linux validation resumes
+
+[DEC-033](requirements-doc.md) by Linux SD on founder's direct instruction L42, [current notice](handoff-evidence-sr033.md), [gate](handoff-execution-gate.md). Replaces SR-031/032 execution hold only. No new behavior or design, SR-012 x64 and SR-027 Medium / High ARCH-REV-007, IR-005 CRR-006 source Pass stand. API-REV-001, CRR-005, FU-27-02 and F27-IMAGE unresolved. No automatic retry after genuine failures, acceptance or release authority.
