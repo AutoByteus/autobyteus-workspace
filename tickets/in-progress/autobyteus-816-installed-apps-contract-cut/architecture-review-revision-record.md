@@ -53,3 +53,19 @@ Canonical report: `design-review-report.md` (this folder).
   - version-first parsing is left to DEC-001;
   - FU-001 is accepted;
   - the module-cycle check is to run in implementation.
+
+## ARCH-REV-003
+
+- Date: 2026-12-13
+- Round: 3
+- Trigger: implementation DI-001 (IR-001: folder paths in `packageId` / `applicationId` reach the phone), answered as SR-004 (`157bc2c813`, `ed0e7c4140`; handoff `d2a7848866`).
+- Prior decision: Pass (ARCH-REV-002, with L-3).
+- Decision: **`Pass`**.
+- Score: overall 10; all categories 10.
+- Prior-finding resolution: L-3 resolved (Remove follows `removable`).
+- DI-001 assessment:
+  - ARCH-REV-002's claim "no folder path reaches a non-owner" was my error: I checked only the `source` fields, not the id format (`buildLocalApplicationPackageId`).
+  - The SR-004 decision holds. The ids are the same ones `listApplications` already gives every caller; one identity per app is kept. Opaque ids for non-owners would be a new security posture, recorded as FU-003.
+  - `detail` stays owner-only, for the right reason.
+- Phone "no runnable version" cell: matches AC-005. Pass.
+- New findings: none.
