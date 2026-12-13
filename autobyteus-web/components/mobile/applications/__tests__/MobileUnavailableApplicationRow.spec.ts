@@ -22,7 +22,8 @@ const refused = (fields: Partial<UnavailableApplication> = {}): UnavailableAppli
 describe('MobileUnavailableApplicationRow', () => {
   it('mutes the icon and name but keeps the reason and remedy legible (DEC-008)', () => {
     const wrapper = mount(MobileUnavailableApplicationRow, { props: { application: refused() } });
-    expect(wrapper.classes()).not.toContainEqual(expect.stringMatching(/^(opacity-|grayscale)/));
+    const row = wrapper.get('[data-testid="mobile-unavailable-application-row-lead"]');
+    expect(row.classes()).not.toContainEqual(expect.stringMatching(/^(opacity-|grayscale)/));
     expect(wrapper.getComponent(ApplicationIconTile).classes()).toEqual(expect.arrayContaining(['grayscale', 'opacity-60']));
     const name = wrapper.findAll('span').find((span) => span.text() === 'Lead Radar');
     expect(name?.classes()).toContain('text-slate-500');

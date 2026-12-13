@@ -38,8 +38,9 @@ const NEEDS_UPDATE = 'Needs an update. This version was made for an older AutoBy
 describe('ApplicationUnavailableCard', () => {
   it('mutes the card and icon without dimming the reason or Update (DEC-008)', () => {
     const wrapper = render({ listingItem: listed() })
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['bg-slate-50', 'shadow-none']))
-    expect(wrapper.classes()).not.toContainEqual(expect.stringMatching(/^(opacity-|grayscale)/))
+    const surface = find(wrapper, 'application-unavailable-card')
+    expect(surface.classes()).toEqual(expect.arrayContaining(['bg-slate-50', 'shadow-none']))
+    expect(surface.classes()).not.toContainEqual(expect.stringMatching(/^(opacity-|grayscale)/))
     expect(wrapper.getComponent(ApplicationIconTile).classes()).toEqual(expect.arrayContaining(['grayscale', 'opacity-60']))
     expect(wrapper.get('h3').classes()).toContain('text-slate-500')
     expect(find(wrapper, 'application-unavailable-version').classes()).toContain('text-slate-500')
