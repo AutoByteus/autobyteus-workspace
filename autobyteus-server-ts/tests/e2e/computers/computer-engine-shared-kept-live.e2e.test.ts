@@ -209,6 +209,16 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     const client = await docker("version", "--format", "{{.Client.Version}}");
     return { lima: lima.stdout.trim(), dockerServer: server.stdout.trim(), dockerClient: client.stdout.trim() };
   };
+  const keptIdentity = async (id: string) => {
+    const image = await docker("inspect", `autobyteus-${id}`, "--format", "{{.Image}}");
+    expect(image.code).toBe(0);
+    const volumes = (await binds(id)).filter((m) => m.type === "volume").map((m) => m.name).sort();
+    const record = node.records().find((r) => r.computerId === id);
+    expect(image.stdout.trim()).toMatch(/^sha256:[a-f0-9]{64}$/);
+    expect(volumes).toContain(`autobyteus-${id}-home`);
+    return { image: image.stdout.trim(), volumes, nodeId: record?.node?.nodeId ?? null };
+  };
+  const installedStamp = () => JSON.parse(fs.readFileSync(path.join(node.extensionFolder, "data", "engine.json"), "utf8")) as Json;
 
   beforeAll(async () => {
     await catalog.start();
@@ -849,7 +859,10 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     await rest("POST", `/computers/${research}/start`);
     await keptReady(research, "Research runs before the Update");
     const before = { versions: await versions(), disk: machineFiles[0], diskInode: fs.statSync(disk).ino, diskBirth: fs.statSync(disk).birthtimeMs,
+      plain: await keptIdentity(research), paired: await keptIdentity(lab), stamp: installedStamp(),
       researchBefore: await stateOf(research) };
+    expect(before.versions).toMatchObject({ dockerClient: "29.10.1", dockerServer: "29.10.1" });
+    expect(before.paired.nodeId).toMatch(/^srv_/);
     await publish("1.0.1", false);
     const offered = await extensionItem(node.url, COMPUTER_ENGINE_ID);
     const seen: string[] = [];
@@ -860,8 +873,12 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     const states = { research: await stateOf(research), lab: await stateOf(lab) };
     await rest("POST", `/computers/${research}/start`);
     await keptReady(research, "Research starts after the Update");
-    const after = { versions: await versions(), diskInode: fs.statSync(disk).ino, diskBirth: fs.statSync(disk).birthtimeMs };
+    await rest("POST", `/computers/${lab}/start`);
+    await keptReady(lab, "Lab starts after the Update");
+    const after = { versions: await versions(), diskInode: fs.statSync(disk).ino, diskBirth: fs.statSync(disk).birthtimeMs,
+      plain: await keptIdentity(research), paired: await keptIdentity(lab), stamp: installedStamp() };
     const back = {
+      lab: (await docker("exec", `autobyteus-${lab}`, "sh", "-c", 'cat "$HOME/lab.txt"')).stdout,
       files: (await docker("exec", "-u", DESKTOP_USER, `autobyteus-${research}`, "sh", "-c", "cat \"$HOME/notes.txt\" \"$HOME/just-written.txt\"")).stdout,
       loggedIn: await loggedIn(research),
     };
@@ -874,8 +891,15 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     expect(before.versions.dockerServer).toBe("29.10.1");
     expect(after.versions.lima).toMatch(/2\.3\.1/);
     expect(after.versions).toMatchObject({ dockerServer: "29.10.2", dockerClient: "29.10.2" });
+    expect(after.stamp.image).toEqual(before.stamp.image);
+    for (const role of ["lima", "cli", "engine"]) {
+      expect(after.stamp.pins[role]).toMatch(/^[a-f0-9]{64}$/);
+      expect(after.stamp.pins[role]).not.toBe(before.stamp.pins[role]);
+    }
+    expect(after.plain).toEqual(before.plain);
+    expect(after.paired).toEqual(before.paired);
     expect({ inode: after.diskInode, birth: after.diskBirth }).toEqual({ inode: before.diskInode, birth: before.diskBirth });
-    expect(back).toEqual({ files: "kept-file\njust-written\n", loggedIn: true });
+    expect(back).toEqual({ files: "kept-file\njust-written\n", lab: "lab-data\n", loggedIn: true });
   }, VM_CASE);
 
   it("SKL-12 (DS-011, DS-016b): Delete removes a kept computer and its volumes; Remove of the engine forgets the kept computers", async () => {
