@@ -132,3 +132,11 @@
 - I reviewed the SR-007e reference by reading every card as a user (label → footer), all states (VIS-002 and the live reference). Every label and footer pair is now consistent, and Details appear only on Broken.
 - One inconsistency remained. The working folder card (Signal Desk) says "From a folder", while the refused folder cards (Field Notes, Lab Console) showed a version, so "Rebuild for this AutoByteus" / "Fix its folder" had no context. The non-owner card showed a version where a working card shows nothing.
 - Change: the subtitle uses `ApplicationCard.sourceLabel`'s rule: the version for listing apps, "From a folder", "From a file", or nothing for non-owners. Small / Low.
+
+### SR-008: Three messages, two buttons (DEC-013, the founder, 2026-12-13)
+
+- Trigger: the founder: "simplify the message … so many different messages … Just keep it short. Keep it simple … you either reinstall, you either update the application … you either update the software itself … made for older? What's the point?"
+- The Words table is replaced by three lines ("Needs an update", "Needs reinstall", "Needs newer AutoByteus") and two buttons ("Update {version}", "Reinstall"), plus the busy and failure states. No second lines, no Details, no source-specific texts. The phone shows the same one line.
+- Withdrawn: Contract B `availableVersion` (nothing shows it), the NEEDS_NEWER version texts, and the card's Details. REQ-014 and AC-015 are withdrawn; REQ-013 and AC-014 are reworded.
+- Kept: the Reinstall mutation and button (ARCH-REV-005), the greyed card (the Product Team's styling), and the subtitle rule (SR-007f).
+- Classification of the delta: Small / Low. It is a reduction: one field fewer and fewer texts, with no new behavior, so it goes to `/implementation_engineer` once the founder clears his pause. The Product Team updates the reference.
