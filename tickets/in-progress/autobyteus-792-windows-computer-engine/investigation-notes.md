@@ -85,3 +85,19 @@ Design consequences (for Part B):
 - The distribution's disk goes on the drive with space (W-02).
 
 Product: the Product Team's DEC-006 correction is merged at design `personal` `18ba3737` (change `da2b8e8d`; VIS-037…039 retaken, VIS-065/066 new). Its note: the earlier line "Choose Yes in the Windows window" was replaced. Its parked ticket `windows-first-run-792` (rounds 1–2) awaits the founder.
+
+## Who runs the engine on Windows (DEC-005; code read 2026-12-13, branch at `ec356c376f` + docs)
+
+- `autobyteus-server-ts/src/extensions/domain/extension-availability.ts`: the `computer-engine` role is unavailable on a node in a container ("works for AutoByteus running directly on a computer, not in a container"). So Your AutoByteus, which runs in a container, cannot host the engine as the code stands.
+- `computers/computer-engine-role.ts` `endpointOf`: the engine's `start` must answer `dockerHost` as `unix://<absolute path>`. `computers/computer-docker.ts` l. 192 opens that socket with Node's `request({socketPath})`, and l. 265 runs `dockerCommand` with `DOCKER_HOST`. A socket inside WSL cannot be opened from a Windows process (Node uses named pipes on Windows, and WSL2 has no AF_UNIX interop with Windows). So a Windows engine needs another endpoint kind: an additive contract change for the design.
+- `thisPlatform()` = `${process.platform}-${process.arch}`, which is `win32-x64` on the founder's PC. The engine's catalog entry needs a `win32-x64` build.
+- The app's own node starts on Windows again since the 790 fix (personal `52c5b43c49`).
+- Conclusion: the app's own Windows node runs the engine, as the Mac's node does. Giving Your AutoByteus Docker would give its agents root in the Linux, and root there can mount every drive (W-05).
+
+## Open for the design (Part B)
+
+- The Windows Docker endpoint (above).
+- Keeping the Linux alive while the app is open (W-10): a `wsl.exe` process held by the engine, or another way that does not touch the user's `.wslconfig`.
+- Shared folders: Windows paths to drvfs mounts in PID 1's namespace (W-07); the Windows refusal list (REQ-B7); `computer-folders.ts` is coordinated with the PM (Linux DEC-008).
+- Turning WSL on (`wsl --install --no-distribution`, administrator prompt, restart, continue after sign-in): not testable on the founder's PC (AC-B2).
+- An unelevated run (AC-B1): not yet shown, because the SSH session is elevated.
