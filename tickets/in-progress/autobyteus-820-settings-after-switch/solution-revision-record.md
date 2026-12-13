@@ -15,3 +15,8 @@
   - Settings follows its run's change notice.
   - The switch form uses `RunSettingsCard`'s model and settings rows, and the switch carries the chosen settings (`switch_to.llm_config`).
 - **Classification:** task_size Medium, architectural_risk High (a shared strict wire schema and the switch path of every root kind).
+
+## Product Design Requested (2026-12-13)
+- **Trigger:** the founder: "could you send to product design to work on the design first".
+- **Sent to:** `/product_team` with [product-design-request.md](product-design-request.md). It covers the switch form's model and settings, Settings after a switch, and the lock line.
+- **Impact:** the UI parts of design-spec.md (DS-002's note behaviour, DS-003) are pending the approved Product result. The architecture review of SR-001 is put on hold until the design is revised to it. The server parts (DS-001, `switch_to.llm_config`) are unchanged.
