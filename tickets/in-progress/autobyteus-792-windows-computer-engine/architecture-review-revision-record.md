@@ -126,3 +126,32 @@ N/A (first round).
 - Score change: 8.9 → 9.95. Category 11 = 9.5 (AR-018); every other category 10.
 - Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
 - Remaining risks or uncertainty: AC-B15's real-PC checks (Tailscale and mDNS through mirrored mode, Docker Desktop under mirrored mode, the device's address in the node's log); UC-B6 waits on 800's `linux-x64` build; AC-B2 needs an evidence decision.
+
+### ARCH-REV-005: Round 5, SR-015
+
+- Canonical design review report: `tickets/in-progress/autobyteus-792-windows-computer-engine/design-review-report.md` (section "Round 5: SR-015 Resolution Review")
+- Review round and trigger: round 5. SR-015 @ `3b7664c186` (with SR-014), the Solution Designer's answer to implementation's IR-004 Design Impact (IR4-F1…F4) after ARCH-REV-004's Pass.
+- Relevant solution revision IDs: SR-014, SR-015
+- Prior authoritative decision: Pass (ARCH-REV-004, 9.95)
+- Current authoritative decision: Fail
+- What changed in the review result:
+  - IR4-F1…F4 are resolved, checked against the starter (`starter.mjs`, `server-supervisor.mjs`, `cli.mjs`), the release-version readers and `phoneAccessStore`. DS-B3's invariant was walked at every step boundary;
+  - one new Medium and one new Low, both in SR-015's start-script and starter text;
+  - the base is 1 commit ahead (`TESTING.md` only).
+
+#### Prior Finding Resolution
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| IR4-F1 | Resolved | DS-B2 3a, the start script, C-W1's two environments, DS-B5; `server-supervisor.start()`; P-32; FU-792-07 |
+| IR4-F2 | Resolved (scope of the detach step in AR-019) | DS-B3 narrow-first and widen-last, the load check, C-W5 `list`; `computer-composition.ts:92` |
+| IR4-F3 | Resolved | `server-supervisor.start()`; `computer-images.ts:30-35`; `node-update-routes.ts:11-40` |
+| IR4-F4 | Resolved | C-W5 `this-computer:addresses`; `phoneAccessStore.ts` l.169-185 |
+| AR-018 | Open (Low, carried) | left for implementation |
+
+- New finding IDs:
+  - AR-019 (Medium, Design Impact; MP-6): the root start script's detach sweep covers all of `/mnt`, including WSL's shared `/mnt/wsl` and `/mnt/wslg`. Root also writes `starter.pid` into `vncuser`'s `/run/autobyteus` (it can follow a symlink there) and signals the pid the file holds;
+  - AR-020 (Low): the flag's file is `starter.mjs`, not `cli.mjs`, and needs ESM-safe removal; the starter has no "crash restart".
+- Score change: 9.95 → 9.5. Categories 4 and 5 = 8 (AR-019); 9 = 9.5 (AR-020); 11 = 9.5 (AR-018); every other category 10.
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: FU-792-07 (same-user `/proc` reads and the control socket); AC-B15's real-PC checks; UC-B6 waits on 800.

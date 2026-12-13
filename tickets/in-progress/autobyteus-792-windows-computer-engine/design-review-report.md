@@ -1,8 +1,8 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
 
-**Latest: round 4, ARCH-REV-004, `Pass` (9.95), with one Low (AR-018).** See "Round 4" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
+**Latest: round 5, ARCH-REV-005, `Fail` (9.5), one Medium (AR-019) and two Lows (AR-018, AR-020).** See "Round 5" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -42,6 +42,40 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 5: SR-015 Resolution Review (ARCH-REV-005)
+
+- Trigger: SR-015 @ `3b7664c186`, the Solution Designer's answer to implementation's IR-004 Design Impact (IR4-F1…F4, `implementation-handoff.md`, IMP-15 at `e9df46a136`). SR-014 (B.12 item 5, the UI walk) is included. The requirements are unchanged.
+- Base: `origin/personal` is now 1 commit ahead (`de78c96233`, `TESTING.md` only: "require complete impact analysis before selecting tests"). No code the design cites changed. The implementation should merge it and follow the new TESTING.md.
+- Evidence checked:
+  - `S/docker/starter/starter.mjs` l.1-30 (the entry and boot order; "a server exit … ends the starter with the server's exit code (supervisord starts it again)");
+  - `S/docker/starter/cli.mjs` (the host command, a socket client, not the entry);
+  - `S/docker/starter/server-supervisor.mjs` in full (`start()` spawns with `{ ...process.env, AUTOBYTEUS_STARTER_SOCKET }`; supervising mode has no server restart);
+  - `AUTOBYTEUS_RELEASE_VERSION` readers: `computers/computer-images.ts:33` and `node-update/node-update-routes.ts:11-12, 40` (`embeddedVersion`, used only without a starter). `Dockerfile.monorepo` does not set it;
+  - `W/stores/phoneAccessStore.ts` l.169-185 (`recognizeNodeKind` input);
+  - DS-B2's prepare list: `/run/autobyteus` is "owned by `vncuser`, mode 0700";
+  - WSL's `/mnt/wsl`: a shared space whose mounts are visible in every distribution (since build 19018). Docker Desktop bind-mounts through it, and `wsl --mount` attaches disks under it.
+
+### Prior and implementation findings
+
+| ID | Resolution in SR-015 | Verified against | Status |
+| --- | --- | --- | --- |
+| IR4-F1 | The credential goes on the held process's stdin (P-32), read by the shell's `read` into an unexported variable. supervisord gets an environment built from a fixed list and runs the desktop only. The script `exec`s the starter through `setpriv` as `vncuser`, with the credential in the starter's environment alone. With the new flag, the starter takes it out of `process.env` at entry and adds it only to the server's spawn environment, so `tar` and the self-check never get it. B.13 has negative and positive checks. The same-user `/proc` residual is FU-792-07, the same on every platform's embedded node. | `server-supervisor.mjs` `start()`; `self-check.mjs` l.54 and `package-store.mjs` l.92 (IR-004 code read); P-32 | Resolved. Two writing points are in AR-020. The pid file is in AR-019 |
+| IR4-F2 | C-W2 narrows first and widens last, so it is never wider than core's list. I walked every step boundary of Add, To read-only, To read-write and Remove, and the invariant holds at each one. The load check only narrows core. A failed share removes the folders it made. The start detaches an earlier session's mounts. | DS-B3; `computer-composition.ts:92` (core's remove cannot be undone, so it comes after the narrowing) | Resolved in order and outcomes. The detach step's scope is AR-019 |
+| IR4-F3 | `server-supervisor.start()` sets `AUTOBYTEUS_RELEASE_VERSION=<serverPackage.version>`. The starter is the one owner of which package runs, so the value is right after a switch, a rollback and Continue. On Docker nodes it has no reader: `computerNodeImage` is not reached in a container, and `embeddedVersion` is read only without a starter. | `computer-images.ts:30-35`; `node-update-routes.ts:11-40`; `server-supervisor.mjs` (`serverPackage` is known in `start()`) | Resolved |
+| IR4-F4 | On Windows, `this-computer:addresses` (C-W5; `electronApplication` → `phoneAccessStore`) gives `recognizeNodeKind` the PC's own addresses. The ways still come from Your AutoByteus's facts. Remote stays remote, and nothing is advertised. | `phoneAccessStore.ts` l.169-185; B.13 controls (loopback, LAN, Tailscale, a real remote) | Resolved |
+| AR-018 | Left for implementation, as set in round 4. | — | Open (Low) |
+| SR-014 | B.12 item 5: the own-window condition (`isEmbeddedWindow && !nodeSharesThisComputer`, which `ComputersManager.vue` already uses), "The update didn't finish", and full Windows paths. | B.12, DS-B4 | Consistent |
+
+### New in round 5
+
+- **AR-019 (Medium, categories 4 and 5).** The root start script acts on paths it does not own:
+  - the start's sweep covers all of `/mnt`, including WSL's shared `/mnt/wsl`;
+  - root writes the starter's pid file into `vncuser`'s own `/run/autobyteus`, and later trusts it.
+  
+  See Findings.
+- **AR-020 (Low, category 9).** The starter's entry is named "`cli.mjs` or `starter.mjs`", and "a crash restart" is listed among the starter's server starts. See Findings.
+- No new cross-folder import. `this-computer:addresses` is one C-W5 channel. The starter change is additive, behind a flag Docker nodes never pass.
 
 ## Round 4: SR-013 Resolution Review (ARCH-REV-004)
 
@@ -451,7 +485,32 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Findings
 
-Round 4 (ARCH-REV-004): AR-015…AR-017 are resolved (round-4 table). AR-018 (Low) is open and can be fixed in passing.
+Round 5 (ARCH-REV-005): IR4-F1…F4 are resolved (round-5 table). AR-019 (Medium) is open. AR-018 and AR-020 (Low) can be fixed in passing.
+
+### AR-019 — Medium — categories 4 (Boundary) and 5 (Ownership): the root start script acts on paths it does not own
+
+- Type: Design Impact. Protects REQ-B3 and REQ-B13 (the wall: the node's user gets nothing beyond itself; root runs only fixed files), AC-B7 (the user's distributions untouched) and UC-B4/UC-B5.
+- Problem:
+  1. **The sweep reaches outside Your AutoByteus.** DS-B2's new detach step unmounts "every `drvfs` mount under `/mnt`", then runs `find /mnt -mindepth 1 -depth -type d -empty -delete` as root. Under `/mnt` there are also:
+     - `/mnt/wslg`, WSLg's own mount;
+     - `/mnt/wsl`, WSL's space shared by every distribution, through which Docker Desktop bind-mounts, and under which `wsl --mount` attaches the user's disks.
+     
+     `find` without `-xdev` descends into them and deletes empty folders there, including on a disk the user attached. An unmount under `/mnt/wsl` is seen by the other distributions. Only `/mnt/<drive letter>/…` (C-W3's paths) and the AutoByteus-Shared mount point belong to this script. With automount off (C-W1's `wsl.conf`), nothing else creates those.
+  2. **Root writes and trusts a file in `vncuser`'s folder.** The script writes `/run/autobyteus/starter.pid` as root, but `/run/autobyteus` is owned by `vncuser` (mode 0700, DS-B2). On a restart without the Linux stopping (Restart; the start rule's stop then start; P-23 and P-26 keep the session), a program of the node's user, for example an agent's command, can leave `starter.pid` as a symlink. Root's write then follows it to any file. `protected_symlinks` covers only sticky, world-writable folders, not this one. `--stop` also sends SIGTERM, as root, to whatever pid the file holds.
+- Material premise: MP-6.
+- Required update:
+  - **The sweep:** the detach step unmounts only mounts whose mount point is under `/mnt/[a-z]/` (or is `/mnt/[a-z]`), plus the AutoByteus-Shared mount point. It removes empty folders only there, with `find /mnt/[a-z] -xdev …`. `/mnt/wsl` and `/mnt/wslg` are never touched.
+  - **The pid file:** it lives in a root-owned folder (for example `/run/autobyteus-root`, root 0700, made by the script). The script writes it without following a link, and `--stop` checks that the pid is still the starter (`/proc/<pid>/exe` or `cmdline`) before signalling.
+  - Add both to B.13's start-script checks: a symlink at the old path is not followed; mounts under `/mnt/wsl` stay put.
+
+### AR-020 — Low — category 9 (Owner-To-File Mapping): the starter's entry and its server starts are written imprecisely
+
+- B.5 names "`cli.mjs` or `starter.mjs`" for `--launch-credential-from-env`. `cli.mjs` is the host command (a socket client), so the flag belongs to the entry, `starter.mjs`. Its ES imports are evaluated before its body, so "out of `process.env` at entry, before it loads anything else" needs one of two shapes:
+  - a small entry that deletes the variable and then imports the starter dynamically;
+  - a deletion at the top of a module that the starter imports first.
+- DS-B2 lists "a crash restart" among the servers the starter starts, and B.13 has a positive check "after a starter-run server restart". The starter has no such restart: a server exit while supervising ends the starter (`starter.mjs` header; `server-supervisor.mjs` supervising mode). With supervisord no longer restarting it, the desktop's Restart starts a new one with a fresh credential, as DS-B2 says. The starter's own server starts are first start, switch and rollback, so the B.13 check covers those three.
+
+Round 4 (ARCH-REV-004): AR-015…AR-017 were resolved. AR-018 (Low) was left for implementation.
 
 ### AR-018 — Low — category 11 (Design Walk): two places written imprecisely
 
@@ -688,6 +747,24 @@ Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 were open. AR-013 and AR-014 a
 
 ## Review Scorecard
 
+Round 5 (ARCH-REV-005):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 10 | — |
+| 2 | Data Contract And Persisted Data | 10 | — (IR4-F2's C-W2 order and the `list` channel hold) |
+| 3 | Data-Flow Spines | 10 | — (IR4-F1, IR4-F3 spines hold) |
+| 4 | Boundary Encapsulation | 8 | AR-019 (Medium: the wall; root writes into `vncuser`'s folder) |
+| 5 | Ownership Overlap And Reuse | 8 | AR-019 (Medium: the sweep acts on `/mnt/wsl` and `/mnt/wslg`) |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | 10 | — (`windows-shared-folders:list`, `this-computer:addresses`) |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 9.5 | AR-020 (Low) |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 9.5 | AR-018 (Low, carried) |
+
+Overall: 9.5 / 10 (105 / 11 = 9.55). Below the bar in categories 4 and 5 (AR-019).
+
 Round 4 (ARCH-REV-004):
 
 | # | Category | Score | Open finding IDs |
@@ -744,6 +821,8 @@ Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
+Round 5: `Design Impact` (AR-019). Not recurring: it is new in SR-015's start script.
+
 Round 4: none (`Pass`).
 
 Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: the founder decides a Windows Docker node's phone access). None is recurring: AR-015…AR-017 are new in this round, in the design of DEC-019's answer.
@@ -751,6 +830,8 @@ Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: t
 Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
+
+Round 5: Solution Designer.
 
 Round 4: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer. Earlier rounds: Solution Designer.
 
@@ -766,6 +847,31 @@ Round 4: `/implementation_engineer` (Pass), then the informational notice to the
 - Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Fail` (ARCH-REV-005, SR-015 at `3b7664c186`). IR4-F1…F4 are resolved. AR-019 (Medium) is open. AR-018 and AR-020 (Low) are open and can be fixed in passing.
+- Material-Premise Gate: `Pass`. MP-6 (below) is Reachable.
+- Score: overall 9.5 / 10.
+  - 4 = 8 (AR-019)
+  - 5 = 8 (AR-019)
+  - 9 = 9.5 (AR-020)
+  - 11 = 9.5 (AR-018)
+  - every other category 10
+- Notes: The IR-004 answers are sound: the stdin handoff, the desktop-only supervisord, the starter as the one owner of the running package, and C-W2's narrow-first order. One bounded correction to the start script remains, its scope and its pid file. After that, the package is at a Pass.
+
+### MP-6: root's start script reaches paths it does not own
+
+- Basis: Contract and Operational.
+  - WSL makes `/mnt/wsl` a space shared by all distributions (since build 19018). Docker Desktop bind-mounts through it, and `wsl --mount` attaches disks under it.
+  - WSLg mounts `/mnt/wslg` in every Linux (P-28 already handled its `/tmp/.X11-unix`).
+  - DS-B2 makes `/run/autobyteus` `vncuser`'s, mode 0700, and has root write `starter.pid` there.
+  - DS-B2 says a restart without the Linux stopping keeps the session (P-23, P-26).
+- Forward paths:
+  1. Any start → the detach step → `find /mnt … -delete` descends into `/mnt/wsl` and `/mnt/wslg` → empty folders of other distributions, Docker Desktop or an attached disk are deleted.
+  2. An agent's command, as `vncuser`, replaces `/run/autobyteus/starter.pid` with a symlink → the user presses Restart (DS-B5 then DS-B2, same session) → root writes its pid through the link. `--stop` also signals whatever pid the file holds.
+- Reachability: `Reachable`. Both are ordinary starts. Agents run commands as `vncuser` by design (DEC-018). The founder runs Docker Desktop (P-30). Whether `/mnt/wsl` exists with automount off is worth one listing of `/proc/self/mounts` on the test Linux. The fix is the same either way.
+- Response: AR-019.
+
+## Round 4 Result (ARCH-REV-004, superseded)
 
 - Review Decision: `Pass` (ARCH-REV-004, SR-013 at `ec40df59a9`). AR-001…AR-017 are resolved. AR-018 (Low) is open and can be fixed in passing.
 - Material-Premise Gate: `Pass`. MP-5 is answered by AR-015's resolution (P-31).
