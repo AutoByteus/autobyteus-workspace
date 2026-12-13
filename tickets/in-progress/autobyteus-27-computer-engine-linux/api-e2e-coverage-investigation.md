@@ -146,3 +146,9 @@ Per [SR-033](handoff-evidence-sr033.md), supersede all old aggregate clock/budge
 ### API-11i stop: scripted client limit · 2026-12-13
 
 `tests/fixtures/agy-failure-cli.mjs` — **Needs Update**, updated. Its 60 s to `AGY_FAKE_TOOL_TIMEOUT_MS` override did not cover Node fetch's 300 s wait for response headers, so any scripted tool call longer than 300 s failed with "fetch failed". Added cases API-17 (loopback reproduction, old and fixed client) and API-18 (the other user of the setting, `teammate-delivery-task-closure-race`, 3 tests). Case selection and supervision for the live proof are unchanged: one fresh SKL-L1→L2 candidate, after SD confirms it is covered. Results: execution report, DEC-033 · API-11i.
+
+SD cleared one run (SR-033, 19:37 UTC): API-11j, a fresh candidate at W `1e919e0bee` with the same case selection and protections. Only the Install result carries over from API-11i. A genuine fault or unexplained result ends the run with no further attempt.
+
+### API-11j stop: second folder start · 2026-12-13
+
+The monitor's rule "any guest `[FAILED]` line ends the run" met a case it had never seen: at the next start after a folder is removed, the guest first tries its saved `/etc/fstab`, still holding the removed folder (`nofail`), before cloud-init rewrites it. Planned change, only with SD's yes: allow exactly that line (`Failed to mount` for the path just removed, on the third boot) and keep every other `[FAILED]`, `Failed to start` and `Dependency failed` as a stop. Open until then: DEC-013 second start, 808 AC-005 after removal, Linux AC-007. Results: execution report, DEC-033 · API-11j.

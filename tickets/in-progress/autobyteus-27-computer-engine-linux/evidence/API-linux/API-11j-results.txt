@@ -1,0 +1,156 @@
+API-11j | DEC-033 clarification (SR-033, 19:37 UTC) · 2026-12-13 UTC · W 4ee45c8fe9 (product and tests = 1e919e0bee) + pending SKL-L a94955ac…d59488; E d633531330 · isolated x86_64 Linux, real KVM, scratch /home/ryan-ai/hdd_drive/ab27
+Command: the launch in API-11j-preflight.txt (vitest run tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts -t 'SKL-L[12]:' --bail=1, RUN_COMPUTER_ENGINE_LIVE_E2E=1) under both protectors.
+Result: SKL-L1 passed. SKL-L2: first plain create with the real pull, second create and the first folder checks passed; the second start (after removing `projects`) was stopped by the monitor. SKL-L-cleanup and SKL-L2-three were not written.
+== SKL-L-device.json
+{"read": {"os": {"target": "/", "device": "/dev/sdc2", "fsType": "ext4", "majorMinor": "8:34", "parent": "sdc"}, "test": {"target": "/home/ryan-ai/hdd_drive/ab27/fx/ro", "device": "/dev/sdb1", "fsType": "ext4", "majorMinor": "8:17", "parent": "sdb"}}, "write": {"os": {"target": "/", "device": "/dev/sdc2", "fsType": "ext4", "majorMinor": "8:34", "parent": "sdc"}, "test": {"target": "/home/ryan-ai/hdd_drive/ab27/fx/home/projects", "device": "/dev/sdb1", "fsType": "ext4", "majorMinor": "8:17", "parent": "sdb"}}, "uid": 1000}
+== SKL-L-package.json
+{"id": "computer-engine", "version": "1.0.0", "contractVersion": 4, "signedInput": "05ff8da5a4b1c94f6a987e2502c80cbaa13aef84b6fc14fe15807a476cdf7f7d", "server": "a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4", "testManifest": "7a7735efca73292962b6512460e98c89379e3f0f737b1fceef332c15456374ae", "page": "ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59"}
+== SKL-L1.json (signed Install)
+{"state": "installed", "message": "Stopped: starts when a computer starts", "failureMessage": null, "ready": true, "progress": ["Downloading Computer Engine 1.0.0", "Downloading Ubuntu 26.04 (2 of 3)", "Downloading Docker 29.10.2 (3 of 3)", "Creating the virtual machine", "Installing Docker in the virtual machine"], "installMs": 87192.161849, "processes": 0, "hostDockerCalls": []}
+== SKL-L-versions.json (first computer ready)
+{"lima": "limactl version 2.3.1", "cliAndDaemon": "29.10.2 29.10.2", "firstComputerMs": 392646.7574349999}
+== response.ndjson (guest engine image create)
+{"time":"2026-12-13T19:44:04.677Z","stage":"armed","status":0,"length":0,"classes":[]}
+{"time":"2026-12-13T19:47:28.000Z","stage":"response","status":200,"length":0,"classes":[]}
+{"time":"2026-12-13T19:53:23.510Z","stage":"end","status":200,"length":0,"classes":[]}
+== SKL-L2-four.json (first start, two computers)
+{
+  "four": [
+    {
+      "target": "/host/r/home/ryan-ai/hdd_drive/ab27/fx/ro",
+      "source": "/home/ryan-ai/hdd_drive/ab27/fx/ro",
+      "readOnly": true
+    },
+    {
+      "target": "/host/w/home/ryan-ai/hdd_drive/ab27/fx/home/AutoByteus-Shared",
+      "source": "/home/ryan-ai/hdd_drive/ab27/fx/home/AutoByteus-Shared",
+      "readOnly": false
+    },
+    {
+      "target": "/host/w/home/ryan-ai/hdd_drive/ab27/fx/home/projects",
+      "source": "/home/ryan-ai/hdd_drive/ab27/fx/home/projects",
+      "readOnly": false
+    },
+    {
+      "target": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers",
+      "source": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers",
+      "readOnly": false
+    }
+  ],
+  "readBinds": [
+    {
+      "source": "/host/r/home/ryan-ai/hdd_drive/ab27/fx/ro",
+      "target": "/home/autobyteus/shared/ro",
+      "readOnly": true
+    },
+    {
+      "source": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers/cmp_1c9b99c245/workspace",
+      "target": "/home/autobyteus/workspace",
+      "readOnly": false
+    }
+  ],
+  "writeBinds": [
+    {
+      "source": "/host/w/home/ryan-ai/hdd_drive/ab27/fx/home/projects",
+      "target": "/home/autobyteus/shared/projects",
+      "readOnly": false
+    },
+    {
+      "source": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers/cmp_9f284058fd/workspace",
+      "target": "/home/autobyteus/workspace",
+      "readOnly": false
+    }
+  ],
+  "read": "ro-sentinel",
+  "write": "projects-sentinel",
+  "crossRead": false,
+  "uid": 1000,
+  "denied": "0\nbefore=1\nremount=0\nafter=1",
+  "hiddenFirst": {
+    "unreadable": [
+      "/host/r/home/ryan-ai/hdd_drive/ab27/fx/home/sibling",
+      "/host/w/home/ryan-ai/hdd_drive/ab27/fx/home/sibling",
+      "/host/r/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/db/test-hidden",
+      "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/db/test-hidden",
+      "/host/r/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/settings/test-hidden",
+      "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/settings/test-hidden",
+      "/host/r/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/logs/test-hidden",
+      "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/logs/test-hidden",
+      "/host/r/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/keys/test-hidden",
+      "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/keys/test-hidden"
+    ],
+    "unchanged": 5
+  },
+  "add": {
+    "seen": "new-content",
+    "ms": 98.00810700003058
+  },
+  "change": {
+    "seen": "updated-content",
+    "ms": 104.44758499995805
+  }
+}
+== tool calls and replies as the scripted agent got them
+create_computer {"sharedFolders": [{"name": "ro"}]} -> ok {"computerId": "cmp_1c9b99c245", "workspaceFolder": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers/cmp_1c9b99c245/workspace", "sharedFolders": [{"name": "ro", "pathInComputer": "/home/autobyteus/shared/ro", "access": "read"}]}
+create_computer {"sharedFolders": [{"name": "projects"}]} -> ok {"computerId": "cmp_9f284058fd", "workspaceFolder": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers/cmp_9f284058fd/workspace", "sharedFolders": [{"name": "projects", "pathInComputer": "/home/autobyteus/shared/projects", "access": "read, write"}]}
+destroy_computer {"computerId": "cmp_1c9b99c245"} -> ok {"removed": true, "foldersKept": true}
+destroy_computer {"computerId": "cmp_9f284058fd"} -> ok {"removed": true, "foldersKept": true}
+== monitor milestones and samples: (scratch bytes, MemAvailable bytes, swap used bytes) peak elapsed_s
+2026-12-13T19:43:11.532+00:00 API-11j W/E test launch scratch_B 3157258240 MemAvailable_B 24891805696 swapUsed_B 464973824 swapPolicy observe-only vm_B 16106127360 load 0.59326171875
+2026-12-13T19:43:32.442+00:00 sample (3159891968, 24709685248, 464973824) peak 3159891968 elapsed_s 20
+2026-12-13T19:43:52.473+00:00 sample (3159912448, 24718368768, 464973824) peak 3159912448 elapsed_s 40
+2026-12-13T19:44:04.674+00:00 event folders-paths.json
+2026-12-13T19:44:04.674+00:00 event SKL-L-device.json
+2026-12-13T19:44:04.755+00:00 engine-response 2026-12-13T19:44:04.677Z armed status 0 length 0 classes []
+2026-12-13T19:44:12.293+00:00 sample (3160895488, 24444846080, 464973824) peak 3160895488 elapsed_s 60
+2026-12-13T19:44:31.557+00:00 sample (3161010176, 24482938880, 464973824) peak 3161010176 elapsed_s 80
+2026-12-13T19:44:51.873+00:00 sample (3161034752, 24408571904, 464973824) peak 3161034752 elapsed_s 100
+2026-12-13T19:45:12.207+00:00 sample (3161214976, 24513064960, 464973824) peak 3161214976 elapsed_s 120
+2026-12-13T19:45:32.562+00:00 sample (3161456640, 24522207232, 464973824) peak 3161456640 elapsed_s 141
+2026-12-13T19:45:35.422+00:00 event SKL-L-package.json
+2026-12-13T19:45:52.516+00:00 sample (5093830656, 24411553792, 464973824) peak 5093830656 elapsed_s 160
+2026-12-13T19:45:55.835+00:00 boot 1 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/vm/c8ce75/c inode 30311980
+2026-12-13T19:45:56.732+00:00 qemu [1168638] swapUsed_B 464973824 available_B 24391299072
+2026-12-13T19:46:12.456+00:00 sample (5119479808, 23416197120, 464973824) peak 5119479808 elapsed_s 180
+2026-12-13T19:46:32.207+00:00 sample (5141192704, 23138529280, 464973824) peak 5141192704 elapsed_s 200
+2026-12-13T19:46:47.887+00:00 Lima running 1 observed seconds since QEMU command 52.052
+2026-12-13T19:46:52.243+00:00 sample (5151961088, 22562394112, 464973824) peak 5151961088 elapsed_s 220
+2026-12-13T19:47:02.517+00:00 qemu [] swapUsed_B 464973824 available_B 24489541632
+2026-12-13T19:47:02.597+00:00 event SKL-L1.json
+2026-12-13T19:47:02.598+00:00 install result installed 87192.161849 True 0
+2026-12-13T19:47:03.753+00:00 boot 2 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/vm/c8ce75/c inode 30311980
+2026-12-13T19:47:04.653+00:00 qemu [1169000] swapUsed_B 464973824 available_B 24242036736
+2026-12-13T19:47:12.130+00:00 sample (5424508928, 23277371392, 464973824) peak 5424508928 elapsed_s 240
+2026-12-13T19:47:25.873+00:00 Lima running 2 observed seconds since QEMU command 22.12
+2026-12-13T19:47:28.072+00:00 engine-response 2026-12-13T19:47:28.000Z response status 200 length 0 classes []
+2026-12-13T19:47:32.037+00:00 sample (5431222272, 22929551360, 464973824) peak 5431222272 elapsed_s 260
+2026-12-13T19:47:51.653+00:00 sample (5436661760, 22781153280, 464973824) peak 5436661760 elapsed_s 280
+2026-12-13T19:48:12.455+00:00 sample (5616041984, 22648053760, 464973824) peak 5616041984 elapsed_s 300
+2026-12-13T19:48:31.705+00:00 sample (5619580928, 22508478464, 464969728) peak 5619580928 elapsed_s 320
+2026-12-13T19:48:51.957+00:00 sample (5907156992, 22166310912, 464969728) peak 5907156992 elapsed_s 340
+2026-12-13T19:49:12.148+00:00 sample (5981540352, 22027079680, 464969728) peak 5981540352 elapsed_s 360
+2026-12-13T19:49:31.975+00:00 sample (6328094720, 21958017024, 464969728) peak 6328094720 elapsed_s 380
+2026-12-13T19:49:52.183+00:00 sample (6468669440, 21773197312, 464969728) peak 6468669440 elapsed_s 400
+2026-12-13T19:50:12.007+00:00 sample (6468734976, 21678190592, 464969728) peak 6468734976 elapsed_s 420
+2026-12-13T19:50:31.781+00:00 sample (6625103872, 21628006400, 464969728) peak 6625103872 elapsed_s 440
+2026-12-13T19:50:52.197+00:00 sample (6712135680, 21633359872, 464969728) peak 6712135680 elapsed_s 460
+2026-12-13T19:51:11.631+00:00 sample (6712135680, 21620412416, 464969728) peak 6712135680 elapsed_s 480
+2026-12-13T19:51:32.384+00:00 sample (6763581440, 21557452800, 464969728) peak 6763581440 elapsed_s 500
+2026-12-13T19:51:51.988+00:00 sample (6918770688, 21445513216, 464969728) peak 6918770688 elapsed_s 520
+2026-12-13T19:52:11.904+00:00 sample (6985617408, 20547792896, 464969728) peak 6985617408 elapsed_s 540
+2026-12-13T19:52:31.795+00:00 sample (7592300544, 18849693696, 464969728) peak 7592300544 elapsed_s 560
+2026-12-13T19:52:52.436+00:00 sample (8672870400, 18153566208, 464969728) peak 8672870400 elapsed_s 580
+2026-12-13T19:53:11.718+00:00 sample (9664446464, 17923493888, 464965632) peak 9664446464 elapsed_s 600
+2026-12-13T19:53:23.524+00:00 engine-response 2026-12-13T19:53:23.510Z end status 200 length 0 classes []
+2026-12-13T19:53:31.939+00:00 sample (10214371328, 17883197440, 464965632) peak 10214371328 elapsed_s 620
+2026-12-13T19:53:32.593+00:00 Lima running 2 observed seconds since QEMU command 388.84
+2026-12-13T19:53:35.648+00:00 event SKL-L-versions.json
+2026-12-13T19:53:44.332+00:00 Lima running 2 observed seconds since QEMU command 400.579
+2026-12-13T19:53:48.523+00:00 event SKL-L2-four.json
+2026-12-13T19:53:49.933+00:00 Lima running 2 observed seconds since QEMU command 406.18
+2026-12-13T19:53:51.858+00:00 sample (10226835456, 16802816000, 464965632) peak 10226835456 elapsed_s 640
+2026-12-13T19:53:55.117+00:00 Lima running 2 observed seconds since QEMU command 411.363
+2026-12-13T19:54:02.329+00:00 qemu [] swapUsed_B 464965632 available_B 24412217344
+2026-12-13T19:54:02.903+00:00 boot 3 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/vm/c8ce75/c inode 30311980
+2026-12-13T19:54:03.394+00:00 qemu [1170427] swapUsed_B 464965632 available_B 24304599040
+2026-12-13T19:54:11.964+00:00 sample (10226974720, 23461179392, 464965632) peak 10226974720 elapsed_s 660

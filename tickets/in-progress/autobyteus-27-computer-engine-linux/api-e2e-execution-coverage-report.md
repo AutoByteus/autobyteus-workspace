@@ -364,3 +364,49 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-033 · API-11j · 2026-12-13 UTC (the run cleared at 19:37)
+
+**Stopped by my monitor during the second folder start. Everything before it passed, including the real pull. Waiting for an SD evidence decision; no further run started.** [SD decision](handoff-evidence-sr033.md) · [preflight and launch](evidence/API-linux/API-11j-preflight.txt) · [results](evidence/API-linux/API-11j-results.txt) · [stop, guest console, mount table, disposal](evidence/API-linux/API-11j-stop.txt) · [protector streams, survivor check](evidence/API-linux/API-11j-controllers.txt).
+
+Medium / High reviewed route unchanged. W 4ee45c8fe9 (product and tests equal 1e919e0bee) with the pending SKL-L companion (a94955ac…d59488); E d633531330; fresh candidate; real KVM; test-signed catalog. Protections as API-11i, with only run name, scope name and file identities changed.
+
+| Case | Surface | Result | Receipt and what to look for |
+| --- | --- | --- | --- |
+| API-16 (preflight) | Observer and monitor inert tests, guard precheck, fault preflight for both roles | Pass | `API-11j-preflight.txt`: `PASS synthetic only`. |
+| API-11j SKL-L1 | Signed Install | Pass | `SKL-L1.json` in results: `"state": "installed"`, `"ready": true`, `installMs` 87192, `processes` 0, `hostDockerCalls` []. |
+| API-11j first create and pull | Real guest pull of the pinned image, then ready | Pass | `response.ndjson`: status 200 19:47:28.000, `"stage":"end"` 19:53:23.510 (355.5 s). `firstComputerMs` 392647; the scripted agent received the result. |
+| API-11j SKL-L2, first start | Two computers with different folders | Pass | `SKL-L2-four.json`: four VM exports, per-computer binds, `"crossRead": false`, `"uid": 1000`, `"denied": "0\nbefore=1\nremount=0\nafter=1"`, 10 private paths unreadable, `add` 98 ms, `change` 104 ms. |
+| API-11j SKL-L2, second start | Next start after removing `projects` | Not Tested | Third boot started 19:54:02 on the same disk instance; monitor stopped it at 19:54:13 with the create still `starting`. No `SKL-L2-three.json`, no cleanup receipt from the test. |
+
+**What stopped it.** The monitor ends a run on any `[FAILED]` line on the guest console. Third boot: `9pnet_virtio: no channels available for device lima-b12c87e341a4e50b`, then `[FAILED] Failed to mount …/fx/home/projects.` The other three folders mounted.
+
+**Cause (from the run's own disk and boot files).** The guest saved four mounts in `/etc/fstab` at 19:47:12 (second boot), `projects` (tag `lima-b12c87e341a4e50b`) among them, all `nofail`. The third boot's `lima.yaml` and `cidata.iso` list three mounts, without `projects`, so the product configured the boot correctly. The guest mounts its saved table early in the boot, before cloud-init rewrites it, so the removed folder is tried once and fails. It had not been rewritten when the run was stopped.
+
+**What this does and does not show.** It is not an observed product failure: `nofail` mounts do not block a boot, and the console shows the boot going on. Whether the second start then ends with exactly three mounts and a ready computer is **not proven**. The rule that stopped it is mine; a second start after a folder removal had never run under it. Follow-up FU-27-05 records the guest behaviour.
+
+| Criterion | Status from this run | Evidence or gap |
+| --- | --- | --- |
+| Image download completion | Proven | `response.ndjson` end, HTTP 200, no error entry. |
+| Usable desktop | Partly proven | Both computers passed the product's readiness check (Chromium's debugging port answers inside the computer), and the test ran commands inside them with `docker exec`. The screen was not connected or viewed. |
+| Linux AC-001 | Partly proven | Install to installed, ready and stopped with progress and no password prompt. Engine downloads came from a local SHA-checked cache; live download and the failed-download case not run. |
+| Linux AC-002 | Not Proven | Only the plain computer became ready. With AutoByteus, screen View/Control, time-limited command, pairing, relay and package import not run. |
+| Linux AC-003 | Partly proven | Distinct folders, exact exports and binds, user ownership, guest root cannot write the Read folder. Workspace is bound writable but was not written. |
+| Linux AC-007 | Not Proven | Second start not finished; refusal and capacity controls not in this selection. |
+| QR-003 | Partly proven | Install 87.2 s of 300 s, without engine download time (local cache). |
+| 808 AC-001 | Proven for `/home` on the second disk | `/opt`, `/tmp`, `/mnt`, `/media` unproven (lines below). |
+| 808 AC-003 | Proven (first start) | Each computer has only its workspace and its own shared folder. |
+| 808 AC-004 | Proven (first start) | Four exact exports; guest root cannot write the Read one after `remount,rw`; written file belongs to the user. |
+| 808 AC-005 | Not Proven | This row is the next-start check, which did not finish. On the first start the home sibling, database, settings, logs and keys were unreadable; that does not stand in for it. |
+| 808 AC-010 | Proven | New file 98 ms, changed file 104 ms (limit 5 s). |
+
+**Host and storage.** Swap observed only: 464,973,824 B at release, unchanged to within 10 kB. Lowest sampled MemAvailable 16,802,816,000 B. Highest sampled scratch 10,226,974,720 B (tripwire 22 GB). After the stop, a raw copy of the guest disk for reading `fstab` brought scratch to 17,395,511,296 B (no VM running); it was removed with the run.
+
+**Cleanup.** Before disposal: none of 129 recorded PIDs, port, socket, mount or unit of the run (the only matches under `ab27` were my own log watcher). Removed only `fx`, `api`, `w` (owner, device, inode verified) at 20:01:05; rechecked 20:01:11. Kept `downloads` (963,760,128 B, unchanged) and the scripts in `/home/ryan-ai/hdd_drive/ab27/harness`.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.

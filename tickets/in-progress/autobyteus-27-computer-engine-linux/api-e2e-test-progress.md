@@ -134,3 +134,10 @@
 | 2026-12-13 19:29:12 UTC | API-18 | Started |  | teammate-delivery-task-closure-race with the fixed client (recorded together with its result). |
 | 2026-12-13 19:31 UTC | API-18 | Completed | Pass | 3/3. API-18-race.txt. |
 | 2026-12-13 19:31:47 UTC | API-11 | Checkpoint |  | Removed run scratch fx, api, w; kept downloads and supervision scripts in ab27/harness. |
+| 2026-12-13 19:42:16 UTC | API-16 | Completed | Pass | API-11j preflight: observer and monitor inert tests, precheck, fault preflight for both roles. API-11j-preflight.txt. |
+| 2026-12-13 19:43 UTC | API-11 | Started |  | DEC-033 clarification: one fresh monitored SKL-L1→L2 with the fixed client (API-11j). |
+| 2026-12-13 19:47:02 UTC | API-11 | Checkpoint |  | API-11j SKL-L1 installed in 87.2 s, ready, stopped. |
+| 2026-12-13 19:53:35 UTC | API-11 | Checkpoint |  | Pull completed (19:47:28–19:53:23); first computer ready after 392.6 s. |
+| 2026-12-13 19:53:48 UTC | API-11 | Checkpoint |  | First folder start passed (SKL-L2-four.json). |
+| 2026-12-13 19:54:13 UTC | API-11 | Completed | Blocked | Monitor stopped the second start on a guest "[FAILED] Failed to mount" for the removed folder. API-11j-stop.txt. No further run; SD decision requested. |
+| 2026-12-13 20:01:11 UTC | API-11 | Checkpoint |  | Scratch fx, api, w removed; nothing of the run remains. |
