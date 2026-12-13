@@ -436,3 +436,7 @@ L36 test detail: E tests :134–138 `installed()` preserves its setup calls, unl
 
 - SD read API-11k results and teardown (fc43ef9f1f, db2850cf36). SKL-L1→L2 pass: 808:AC-012 rows 001/003/004/005/010 proven on real Linux. The removed-folder line occurred once, was allowed, and fstab was rewritten to the configuration. Still partial: Linux AC-001 (failed-download case, uncached downloads), AC-003 (own-workspace write), AC-007 (refusal and capacity), QR-003. AC-002 screen View/Control not run.
 - Under the founder's direction to continue independently (L42), SD cleared the remaining planned Linux cases as one serial programme ([section 20:30](handoff-evidence-sr033.md)). Harness-only faults with a reproduced cause may be fixed and rerun once by API/E2E; product or unexplained results return to SD. No change to requirements, design or isolation rules.
+
+### L46 · API-11l item 1 receipt · 2026-12-13 UTC
+
+- SKL-L1–L4 pass on real Linux (db58e199f3). SD accepts: the stale removed-path line also applies to Read/Write access changes (guest path moves). QR-001 is measured by CEL-03/04 as on the Mac; the SKL 29.6/31.7 s figures are context only, and a QR-001 miss would be recorded and decided at the end rather than stopping the programme. AC-007 alias and other-disk .ssh refusals are covered by host-side unit tests on this machine ([section 21:05](handoff-evidence-sr033.md)).

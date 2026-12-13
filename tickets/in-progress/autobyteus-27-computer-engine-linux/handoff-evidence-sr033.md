@@ -86,3 +86,13 @@ Basis: API-11k passed SKL-L1→L2 (fc43ef9f1f, db2850cf36). Signed Install, real
 - Report per item: case result, criteria proven, evidence path. Milestone messages are only needed for stops and item completion.
 
 Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision, remaining programme).
+
+### 21:05 UTC · Item 1 receipt and two clarifications (same DEC-033)
+
+API-11l (db58e199f3) passed SKL-L1/L2/L3/L4, 4/4 in 976 s, with every later start verified in the guest and verified cleanup. Proven: Linux AC-007 (x64), QR-004 (+2.0 s), 808:AC-012 again; AC-010 server and VM side, with the card's Confirm/Later/Cancel left for API-15.
+
+1. **Stale line on access changes: accepted.** Changing a folder between Read and Write moves its guest path (/host/r… ↔ /host/w…), so the old path is a removed path for that start. Allowing one line on starts 6–8 under the same four conditions, with mounts equal to the configuration and fstab rewritten, is within the 20:30 rule. This reading stands for the rest of the programme.
+2. **QR-001 is judged by CEL-03 and CEL-04, not by the SKL figures.** QR-001 (770 QR-001/002) is a plain computer ready ≤ 30 s with the engine running, and ≤ 30 s for the first computer from a stopped engine. The Mac measured both directly in CEL-03 and CEL-04 (2.0 s and 10.7 s). The SKL figures (29.6 s with 2 shares, 31.7 s with 12) go through the scripted-agent chain plus share setup, one sample each. Record them as context. The 12-vs-2 share cost is governed by QR-004, which passed. If CEL-03 or CEL-04 measure over 30 s on Linux, record QR-001 as Fail with the VM-start vs computer-start breakdown and **continue the programme**; a timing miss is not a safety stop. SD decides at the end.
+3. **AC-007 alias limit: accepted as covered.** The bind-mounted second name and the .ssh copy on another disk are refused by host-side path resolution before anything reaches the VM, and the server unit tests ran on this real host's filesystems. No live VM case is needed. Keep it listed as unit-level evidence in the report.
+
+Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision clarification).
