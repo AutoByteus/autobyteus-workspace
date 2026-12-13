@@ -101,3 +101,18 @@ Product: the Product Team's DEC-006 correction is merged at design `personal` `1
 - Shared folders: Windows paths to drvfs mounts in PID 1's namespace (W-07); the Windows refusal list (REQ-B7); `computer-folders.ts` is coordinated with the PM (Linux DEC-008).
 - Turning WSL on (`wsl --install --no-distribution`, administrator prompt, restart, continue after sign-in): not testable on the founder's PC (AC-B2).
 - An unelevated run (AC-B1): not yet shown, because the SSH session is elevated.
+
+## Design investigation, round 1 (2026-12-13, after SR-006)
+
+Read: design-principles.md, DESIGN.md (rules 9 and 13), extensions.md (contract parts 4 and the role), computers.md (Shared folders, Kept computers, The Computer Engine), the desktop's node registry (`types/node.ts`: a window is bound to one entry) and `windowsServerManager.ts` (the app starts its own node on Windows with `--data-dir ~/.autobyteus/server-data`).
+
+Probes on the founder's PC (test distribution only):
+- P-12 Docker from Windows through `wsl.exe -d <distro> -- docker system dial-stdio`, one process per connection, an HTTP `/_ping` written to it: `HTTP/1.0 200 OK`. The first call took 4.4 s, because it started the stopped Linux; the next two took 64 ms and 60 ms. **A named pipe on Windows relayed this way can serve core's Docker client** (`npipe://`, as Docker on Windows uses).
+- P-13 An unelevated run through `runas /trustlevel:0x20000` over SSH produced nothing: there is no desktop session for it. Not shown; another way is needed (the founder in a normal window, or a scheduled task with his word).
+- P-14 Keeping the Linux alive by holding a `wsl.exe` process: interrupted twice by the founder (it takes about 5 min); not measured.
+
+**Finding (UC-B6, agents' computers).** In the SR-004 design, Your AutoByteus runs in a container, and the engine runs on the app's own Windows node. Core's computer tools act through the `ComputerManager` of the node where the agent runs (`computers/computer-manager.ts`; 808 C-3). An agent of Your AutoByteus would therefore get `COMPUTER_PLATFORM_NOT_SUPPORTED` (a node in a container, `computer-engine-role.ts` TEXT.container). It could get computers only by:
+  - (A1) a new cross-node computer path to the Windows node: the tools, the screen stream, files and 752's application computers, all remote; or
+  - (A2) a filtering Docker proxy for Your AutoByteus. A Docker socket is root in the Linux, and root reaches every drive (W-05), so the proxy would carry the security wall.
+- (B) Another shape avoids both: AutoByteus runs **directly** in our Linux as an unprivileged user (not in a container, not root). It is a Linux node like 800's, and its agents' computers come from the **Linux build of the Computer Engine** (QEMU/KVM virtual machines) inside WSL. The wall for computers is then a virtual machine again, as on the Mac. The engine card is the node's own (808 on Linux). The listed Windows folders are mounted into the Linux by root at its start, from the Windows side (`wsl.exe -u root`); interop and automount stay off. This needs nested virtualization in WSL2 (`/dev/kvm`): on by default on Windows 11 (WSL `nestedVirtualization`), not available on Windows 10. To check on the founder's PC (P-15).
+- P-15 `/dev/kvm` in the test distribution: not run yet (the PC went to sleep; SSH timed out at 07:5x).
