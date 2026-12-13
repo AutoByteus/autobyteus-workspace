@@ -261,6 +261,12 @@ or because Gradle's cache already holds a dependency the runner must download.
   lines (no release job runs them; the typechecks still run). A `typecheck-baseline.json`
   that only shrinks needs only the typecheck gate on the fresh clone
   (`pnpm install --frozen-lockfile`, then both typechecks), not the packaging.
+- **Before desktop CI, on any host.** If the change touches `.github/workflows/release-desktop.yml`,
+  `scripts/desktop-package/` or `scripts/validate_linux_updater_metadata.py`, run
+  `node --test scripts/desktop-package/desktop-signing-witness.test.mjs` from the clean clone's
+  root before dispatch. The workflow itself is pinned, even when only a non-Linux job changes.
+  On drift, stop for the signing-code review in [RELEASE.md](RELEASE.md); do not refresh pins
+  automatically or skip the Linux job.
 - **How.** A fresh clone of the commit under test (`git clone --no-local <worktree> <new dir>`,
   checkout the commit), `pnpm install --frozen-lockfile` alone, then the job's build command in
   the job's order. Read the whole workflow, not only its build job: the checks a workflow runs in
