@@ -62,3 +62,9 @@
 - Design: DS-B12 'The node's port across a stop' (the desktop closes its own connections before and after DS-B5; the starter's free-port check is a bind probe of the server's host and port, 150 s on a WSL node, no timeout as free); DS-B5 runs for a launched hold whose stop was not requested (CR-16); B.5 and B.15 updated.
 - Approval: no requirement change; no new UI text. Classification unchanged: Large / High. Review: re-review by `/architecture_reviewer` (Design Impact).
 - Review result: ARCH-REV-009 `Pass` (9.95) at 9b5e510031; AR-023 (Low: the node-request session and the axios agent; Mac runs no starter) corrected in DS-B12. The reviewer sent the implementation handoff.
+
+### SR-027 (2026-12-13): IR-011, the desktop's transports to the node
+
+- Trigger: `/implementation_engineer` IR-011 (two more desktop transports; a plan to send `Connection: close`).
+- Change (design detail within SR-026, no behavior change): DS-B12 part 1 names the two sessions and one owned keep-alive agent for C1 and the `axios` probes, destroyed from the desktop's side; `Connection: close` ruled out (the node would close first and, under NAT, leave the relay's `TIME_WAIT` on the port, P-36); node-initiated closes remain covered by the starter's wait. `portFreeMs` owner: `starter-paths.mjs`.
+- Approval: none renewed. Review: none (detail of ARCH-REV-009's passed design).
