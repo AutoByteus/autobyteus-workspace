@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// IMP-15 (extends IMP-09 from f5d74fda5f) | AutoByteus tree 9b0a67a1f8 | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-web: node <this file> --output-dir=<new folder>
-// autobyteus-816 IR-002 implementation render check (not API/E2E sign-off). An isolated node of this worktree's build,
+// IMP-22 (extends IMP-15 from 17eb08a032) | AutoByteus tree 7a0ec4479d | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-web: node <this file> --output-dir=<new folder>
+// autobyteus-816 IR-003 implementation render check (not API/E2E sign-off). An isolated node of this worktree's build,
 // started under an allowlisted environment with a probe-owned HOME and data folder, holding four applications:
 //   Lead Radar   LISTING record (acme/lead-radar 1.1.0), its manifest on frontend contract "6"  -> MADE_FOR_OLDER
 //   Drafts Probe FILE record (drafts-probe-0.9.0.tar.gz), manifestVersion "6"                     -> NEEDS_NEWER
@@ -38,6 +38,43 @@ const timeoutMs = 180000;
 const ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const results = [];
 const browserErrors = [];
+
+// DEC-008: inspect the rendered colors, not just class names. All inspected text here has opaque RGB ink and ground.
+const inspectContrast = async (target, phone = false) => target.evaluate((root, phone) => {
+  const luminance = rgb => {
+    const [r, g, b] = rgb.match(/\d+/g).map(channel => {
+      const v = Number(channel) / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const textContrast = selector => {
+    const element = root.querySelector(selector);
+    const ink = getComputedStyle(element).color;
+    let ground;
+    for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
+      const style = getComputedStyle(ancestor);
+      if (style.opacity !== '1' || style.filter !== 'none') throw new Error('Dimming around ' + selector);
+      if (!ground && style.backgroundColor !== 'rgba(0, 0, 0, 0)') ground = style.backgroundColor;
+    }
+    const [dark, light] = [ink, ground].map(luminance).sort((a, b) => a - b);
+    const ratio = (light + 0.05) / (dark + 0.05);
+    if (!(ratio >= 4.5)) throw new Error(selector + ' contrast ' + ratio);
+    return { ink, ground, ratio: ratio.toFixed(3) };
+  };
+  const tile = getComputedStyle(root.querySelector('span[aria-hidden="true"]'));
+  if (tile.opacity !== '0.6' || tile.filter !== 'grayscale(1)') throw new Error('Icon not greyed');
+  const icon = { filter: tile.filter, opacity: tile.opacity };
+  if (phone) return {
+    icon, name: textContrast('.truncate'), reason: textContrast('[data-testid="mobile-unavailable-application-reason"]'),
+    remedy: textContrast('[data-testid="mobile-unavailable-application-remedy"]'),
+  };
+  return {
+    icon, name: textContrast('h3'), version: textContrast('[data-testid="application-unavailable-version"]'),
+    reason: textContrast('[data-testid="application-unavailable-reason"]'), update: textContrast('[data-testid="application-unavailable-update"]'),
+    details: textContrast('summary'), shadow: getComputedStyle(root).boxShadow,
+  };
+}, phone);
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const assert = (condition, message, detail) => { if (!condition) throw new Error(`${message}${detail === undefined ? '' : `: ${JSON.stringify(detail)}`}`); };
@@ -240,7 +277,7 @@ const opened = ref('')
     await page.keyboard.press('Escape');
     assert(/Remove…/.test(menu), 'Remove in the env-root folder\'s ⋯', menu);
     await page.screenshot({ path: path.join(outputDir, 'R03-desktop-owner.png'), fullPage: true });
-    return { attempts, names, lead, drafts, broken, menu };
+    return { attempts, names, lead, drafts, broken, menu, contrast: await inspectContrast(card('Lead Radar')) };
   });
 
   await kase('R07', 'MobileApplicationsScreen at 390x844, paired phone; tap a refused app', async () => {
@@ -262,7 +299,7 @@ const opened = ref('')
       assert(await screen.locator('[data-preview-opened]').getAttribute('data-preview-opened') === '', 'no open event');
       assert(await screen.locator(t('mobile-applications-scroll')).evaluate(el => el.scrollWidth <= el.clientWidth), 'no horizontal overflow');
       await screen.screenshot({ path: path.join(outputDir, 'R07-mobile.png') });
-      return { rows, opened: false, overflow: false };
+      return { rows, opened: false, overflow: false, contrast: await inspectContrast(row, true) };
     } finally { await mobile.close(); }
   });
 
