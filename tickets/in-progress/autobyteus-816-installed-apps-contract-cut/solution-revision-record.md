@@ -175,3 +175,8 @@
 
 - Trigger: the founder: "Why the updates don't have a version afterwards? … there's no version." Draft Ledger's "Update" had no version, because none exists yet.
 - Design: a button is enabled only when its click can act. Update without a version, and Reinstall of an app that is no longer listed, are disabled, with the reason in the info icon. When a version appears, the button reads "Update {version}". Small / Low.
+
+### SR-008g: A button only when it can act (2026-12-13)
+
+- Trigger: the founder: "when there's no version, then why there's still update button? What's the reason?"
+- Design: no disabled buttons. A card shows its button only when the click acts now for this viewer. Otherwise there is no button, and the info icon says why (no new version yet / no longer listed / only the node's owner can fix it). The phone row shows that sentence. Supersedes SR-008f. Small / Low.
