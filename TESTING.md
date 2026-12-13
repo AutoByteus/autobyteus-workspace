@@ -277,9 +277,11 @@ GraphQL operations or `autobyteus-web/generated/` changed on either side;
 `python3 scripts/check_licensing.py` and `python3 scripts/check_repository_artifact_hygiene.py`
 (seconds each); `pnpm check:test-catalog` (seconds), which fails when a test file is in no
 group's folder, or a catalog line is wrong (unknown group, a file instead of a folder, a missing
-or empty folder, a repeat, a line inside another line's folder). The desktop, server Docker, Android and iOS release workflows run them before any
-build, and nothing else runs them before a tag: a tracked `package.json` without its `license`
-field, or a path too long or a name Windows cannot check out, otherwise surfaces only at the release.
+or empty folder, a repeat, a line inside another line's folder). No release workflow runs the catalog
+check. The desktop, server Docker, Android and iOS release workflows run the licensing check before any
+build, and the desktop one the hygiene check too; nothing else runs either before a tag: a tracked
+`package.json` without its `license` field, or a path too long or a name Windows cannot check out,
+otherwise surfaces only at the release.
 
 On clean commits run `pnpm check:module-cycles --ticket` during implementation,
 review and API/E2E before integration (unique merge base with `origin/personal`;
