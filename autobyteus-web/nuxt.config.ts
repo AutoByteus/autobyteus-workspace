@@ -273,12 +273,14 @@ const baseConfig: NuxtConfig = {
 
   // Keep Nuxt's source scanning focused on app source folders, and the dev watcher out of the bundled server
   // dependencies (large trees that can exhaust Linux inotify limits).
-  // The layouts' tests are not app source: Nuxt would otherwise scan them, and the web type gate counted their errors
-  // twice (autobyteus-500 FU-023).
+  // Tests are not app source. Nuxt would otherwise scan them: the web type gate counted the layouts' tests' errors twice
+  // (autobyteus-500 FU-023), and under @nuxt/test-utils, which lifts Nuxt's own ignore of spec files, every spec in a
+  // components `__tests__` folder became a component, and one named after its group folder
+  // (`__tests__/compaction/CompactionCard.spec.ts`, autobyteus-823) broke the component name scan.
   ignore: [
     '**/electron-dist/**',
     '**/resources/**',
-    'layouts/__tests__/**'
+    '**/__tests__/**'
   ]
 }
 
