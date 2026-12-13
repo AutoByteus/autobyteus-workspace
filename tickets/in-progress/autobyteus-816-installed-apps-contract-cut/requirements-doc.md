@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (Solution Designer within the direction, founder informed; releases on the founder's word, DEC-006). DEC-001 is `Needs user` and blocks nothing in this round
-- Current solution revision ID: `SR-003` (SR-002: releases in scope, DEC-006; SR-003: ARCH-REV-001 answers, no behavior change except the non-owner card text, UC-013)
+- Current solution revision ID: `SR-004` (DI-001: wording only, no behavior change). Earlier: `SR-003` (SR-002: releases in scope, DEC-006; SR-003: ARCH-REV-001 answers, no behavior change except the non-owner card text, UC-013)
 - Package identifier: `autobyteus-816-installed-apps-contract-cut`
 - Request / ticket: Project Task autobyteus-816 (item A of autobyteus-812), project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder

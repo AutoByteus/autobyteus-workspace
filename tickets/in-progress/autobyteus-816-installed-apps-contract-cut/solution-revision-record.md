@@ -45,3 +45,13 @@
   - FU-001 is recorded.
 - Approval: UC-013 is a consistency detail within the direction (Solution Designer). The founder's intended behavior is unchanged.
 - Routing: architecture review, round 2.
+
+### SR-004: Implementation Design Impact DI-001 (IR-001)
+
+- Trigger: `/implementation_engineer` IR-001 DI-001, with evidence `evidence/implementation/IMP-11-identity.log`.
+- Changes:
+  - Data Contract B: the identifiers of refused apps are those `listApplications` already gives every caller, LOCAL_PATH paths included. There is no second ID scheme. The wrong "no folder path" wording is withdrawn, and FU-003 records the existing exposure.
+  - The phone's Words cell is corrected to match AC-005.
+- No behavior change. Classification unchanged (Medium / High).
+- Also: FU-002 is widened. The AutoByteus server itself pins `tar` 7.5.22, which has many high advisories below 8.0.0. The server uses it for package files and skill archives; it filters links, but the PAX and DoS advisories remain. Sent as urgent.
+- Routing: architecture review (round 3).

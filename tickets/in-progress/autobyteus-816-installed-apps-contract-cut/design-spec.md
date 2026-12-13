@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2)
+- Current solution revision ID: `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-003, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -56,12 +56,13 @@ type UnavailableApplication {
   listingId: String             # LISTING only: the registry entry's `source`
   fileName: String              # FILE only: the registry entry's `source`
   refusal: ApplicationRefusal!  # MADE_FOR_OLDER_AUTOBYTEUS | NEEDS_NEWER_AUTOBYTEUS | INVALID
-  detail: String                # the node's message; owner requests only, else null (it may name node paths)
+  detail: String                # the node's free-text message; owner requests only, else null
 }
 extend type Query { listUnavailableApplications: [UnavailableApplication!]! }
 ```
 
 - Same access as `listApplications` (not owner-only), so the phone can read it. `detail` is null without the owner credential, through a non-throwing owner check beside `requireOwner` in `api/graphql/owner-access.ts`.
+- **Identifiers and non-owners (SR-004, DI-001).** `applicationId` and `packageId` are exactly the identifiers `listApplications` already returns to every caller for runnable apps. For a `LOCAL_PATH` package, both embed the escaped folder path (`buildLocalApplicationPackageId`, `buildCanonicalApplicationId`), and today a non-owner receives them for every runnable folder app. This read gives refused apps the same identifiers, under the same access. It adds no new kind of exposure, and it introduces no second, display-only ID scheme: one identity per app, for the card, Remove, the listing join and the store (Principle 10). `detail` is owner-only because it is free text that can name more (file names, parse errors), not because the IDs are opaque. The earlier sentence that suggested no folder path reaches a non-owner was wrong and is withdrawn. Hiding package paths from non-owners for every app is a separate change to the existing identity contract: follow-up FU-003.
 - Sorted by name.
 - One entry per refused application (the catalog's diagnostics), joined with its package record.
 - Validation against every flow:
@@ -113,7 +114,7 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 | State | Main line | Remedy (desktop) | Remedy (phone) |
 | --- | --- | --- | --- |
 | MADE_FOR_OLDER, listing, update available | Needs an update. This version was made for an older AutoByteus. | Button **Update to {version}** | Update it in AutoByteus on your computer. |
-| MADE_FOR_OLDER, listing, no runnable version | (same) | A newer version is not out yet. | A newer version is not out yet. |
+| MADE_FOR_OLDER, listing, no runnable version | (same) | A newer version is not out yet. | Update it in AutoByteus on your computer. (SR-004: the phone has no listing view, so it never claims what the listing holds; the computer says whether a version is out) |
 | MADE_FOR_OLDER, listing, listing not verified or unreachable | (same) | Can't check for a newer version right now. | Update it in AutoByteus on your computer. |
 | MADE_FOR_OLDER, file / folder | (same) | Install a newer version of its file. / … of its folder. | Update it in AutoByteus on your computer. |
 | MADE_FOR_OLDER, folder without a record (`AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS`) | (same) | Install a newer version of its folder. (no Remove: not removable) | Update it in AutoByteus on your computer. |
@@ -200,6 +201,13 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 | L-1 | Status, REQ-010, AC-010 and the basis line now agree with DEC-006 / REQ-012 / AC-013 | requirements; design basis |
 | L-2 | The beta notes no longer claim Proofline 0.3.0; delivery adds the line after the listing step | Release Plan |
 | Suggestions | Update pending state taken (Words). A package that yields neither an app nor a diagnostic (no `applications/` folder) stays as today: follow-up FU-001. Reading version fields before shape checks belongs to DEC-001 | Words; follow-ups.md |
+
+## Design Impact Response (IR-001 DI-001)
+
+| Point | Answer |
+| --- | --- |
+| Non-owner refused folder rows carry the folder path in `packageId` and `applicationId` | Kept, by decision: the same identifiers as `listApplications` gives runnable apps today, under the same access. No second ID scheme. The earlier wording is withdrawn (Data Contract B, "Identifiers and non-owners"). The existing exposure is FU-003 |
+| Phone "no runnable version" cell vs AC-005 | The phone always says "Update it in AutoByteus on your computer." for MADE_FOR_OLDER, as AC-005 states and as implemented. The Words table is corrected |
 
 ## Guidance For Implementation
 
