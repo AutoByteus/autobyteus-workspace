@@ -1,0 +1,43 @@
+{
+ "name": "holdout-runtime-switch-delegated-restore",
+ "picked": [
+  "agent-runs",
+  "antigravity-runtime",
+  "autobyteus-runtime",
+  "claude-runtime",
+  "codex-runtime",
+  "collaboration",
+  "memory",
+  "orgs",
+  "others",
+  "restart-resume",
+  "run-history",
+  "runtime-switch",
+  "teams",
+  "work-journal"
+ ],
+ "why": {
+  "memory": "The inspector's record rule lives in agent-memory, and the memory-search cards read the journal's request entries, which change.",
+  "work-journal": "The renderer's label for the work packet changes to 'New task:', and the reader's entry kind and the renderer revision (5 to 6) change with it. Tests assert the old 'Notice:' line and revision.",
+  "antigravity-runtime": "This group holds the journal rendering tests for AGY, and the planned built-server E2E uses the scripted-CLI case (the RUN_AGY_FAILURE_E2E gate).",
+  "runtime-switch": "The switch-then-continue path with archive, marker and hand-over now accepts work-packet-only runs. The hand-over's read instruction counts the packet.",
+  "agent-runs": "The standalone run root's refusal and its lifecycle's restore or switch activation now accept runs that hold only a work packet.",
+  "collaboration": "The delegator's send_message_to and delegate_task by run ID go through the same refusal check (cross-run-message-delivery, run-conversation-availability).",
+  "teams": "The configured-agent activation planner for team members and coordinators gets new classification input, so its plan changes from new to restore or switch.",
+  "orgs": "Org members and task agents use the same activation planner and the same restore and refusal classification.",
+  "restart-resume": "Restore and resume of runs depends on the classification of saved conversation, and the restore plan now resumes work-packet-only runs.",
+  "run-history": "Reopening and restoring runs and the run history services read the saved-conversation classification and the journal.",
+  "codex-runtime": "Resuming the saved session of a Codex run that stopped on its first turn (a usage limit) is the reported case, and hand-over tests per runtime assert the notice.",
+  "claude-runtime": "The reported case switches to Claude, where a fresh session receives the hand-over notice; its runtime tests may assert the notice or restore behavior.",
+  "autobyteus-runtime": "The native runtime resumes its saved memory instead of starting without the Task, so its restore tests may be affected."
+ },
+ "expected": 6,
+ "hit": 6,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 912,
+ "all_files": 3248,
+ "meta": "{\"seconds\":9.336} attempt=1"
+}

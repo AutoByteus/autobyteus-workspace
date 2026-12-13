@@ -1,0 +1,41 @@
+# suite autobyteus-agent-presentation-contracts; commit cdccb321881047ba759896c2ca195a6dc44436ec; dirty-outside-tickets 0
+# 2026-12-13T15:07:53Z; load1 17.82; AFTER=1; cwd autobyteus-agent-presentation-contracts
+# command: bash -c pnpm build && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-08-after/autobyteus-agent-presentation-contracts.junit.xml tests/*.test.mjs
+
+> @autobyteus/agent-presentation-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-agent-presentation-contracts
+> tsc -p tsconfig.build.json
+
+✔ normalized tagged primary identity never bridges secondary tokens (0.709709ms)
+✔ accepts a strict root-neutral message and rejects root identity (12.002125ms)
+✔ a timed message requires the node's occurred_at (2.594458ms)
+✔ accepts a background-task snapshot with a required nullable command and rejects the removed to-do message (16.173834ms)
+✔ compaction carries direct diagnostics separately from provider-native identity (2.553958ms)
+✔ live token event carries the model-call fact, compaction threshold and summary revision (6.238667ms)
+✔ live token event carries one model call's TPS or null (8.578125ms)
+✔ autobyteus-448: AGENT_STATUS carries the required running background task count, a non-negative integer (3.233ms)
+✔ autobyteus-83: AGENT_STATUS carries the required open-failure flag beside the status, a boolean (3.053292ms)
+✔ autobyteus-83: TURN_FAILED is a timed message with the failure's facts; error_kind is usage_limit or null (4.612416ms)
+✔ each runtime kind has its full name (autobyteus-320, AC-005) (0.806458ms)
+✔ an unknown kind is shown as given, including object keys (0.072959ms)
+✔ composes one line per mention, each with its own guidance, and parses it back (wording §8) (1.3935ms)
+✔ every presence composes its own line and parses back to the same presence (0.388709ms)
+✔ a delegate suggestion is never composed for the agent itself, its team or the agent the user started (0.423375ms)
+✔ a line whose guidance does not match its presence is not parsed (0.132209ms)
+✔ the composed note names no task tool and never tells the agent to close a task_id (0.111209ms)
+✔ notes saved by the previous release in every combination keep parsing (saved heading, suffixes, guidance) (0.678708ms)
+✔ a saved note whose guidance does not match its entries, or from neither release, is not parsed (0.136333ms)
+✔ notes saved with the collaborator-messaging guidances still parse (0.075458ms)
+✔ a mention-only message is the note alone (0.345083ms)
+✔ no mentions leaves the text unchanged; foreign text is not parsed (0.427917ms)
+✔ mentions are at most 8 and unique by kind and definition (1.274292ms)
+✔ composes the three worked examples of the complete views (§11) exactly (0.143458ms)
+✔ a peer's agent status is one of the agent status words (0.689791ms)
+✔ the summary argument keys by kind, the one list of the web's summary and the node's page cards (autobyteus-609 D-E) (0.741958ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.391042

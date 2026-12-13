@@ -1,0 +1,2 @@
+run	file	line	why	text
+r07-electron-packages	autobyteus-ts/tests/unit/legacy-tool-calling-public-surfaces-removed.test.ts	13	URL template: static head rewritten, dynamic tail not read	fileURLToPath(new URL(`../../src/${relativePath}`, import.meta.url));

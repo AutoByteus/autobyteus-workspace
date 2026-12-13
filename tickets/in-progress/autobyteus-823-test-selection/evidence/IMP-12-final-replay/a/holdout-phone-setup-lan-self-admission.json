@@ -1,0 +1,29 @@
+{
+ "name": "holdout-phone-setup-lan-self-admission",
+ "picked": [
+  "mcp-and-tool-lists",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle"
+ ],
+ "why": {
+  "node-access": "The change is in network-admission.ts (node-access), and the NAS-06/07 admission tests plus the new client=local cases live here.",
+  "remote-access": "The Phone Setup readiness check calls /rest/remote-access/status, which this admission change now admits. The remote-access tests and the pairing flow must stay green.",
+  "phone": "The Phone Setup panel (PhoneWayTab, phoneAccessStore) is the user-visible flow that is fixed, and the phone shell tests cover it.",
+  "mcp-and-tool-lists": "McpGatewayAccess also calls network admission with the local address, so MCP gateway access tests may assert admission.",
+  "server-lifecycle": "Admission sits in the Fastify onRequest gate and API plumbing, and the gated-path and startup e2e tests exercise it.",
+  "remote-collaboration": "Peer and remote-node access go through network admission, and the remote-node variant is explicitly kept as a follow-up. These tests must confirm that behavior is unchanged."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 384,
+ "all_files": 3262,
+ "meta": "{\"seconds\":3.664} attempt=1"
+}

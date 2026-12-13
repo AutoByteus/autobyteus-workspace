@@ -1,0 +1,60 @@
+{
+ "name": "holdout-applications-catalog",
+ "picked": [
+  "app-catalog",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "run-history",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "app-catalog": "Application packages, listing, install, update and remove are the core of this ticket. The GitHub import is removed and the registry record kinds change.",
+  "app-runtime": "ApplicationCatalogTransitionService gains an `update` kind, and secrets removal, rollback and the command service sit in application orchestration and storage. Its tests assert the old transition behavior.",
+  "app-pages": "The Applications page and applicationsCapabilityStore depend on installed applications. Tests here may build or assert the application list and the Applications on/off state.",
+  "extensions": "The Extensions catalog code is refactored into the shared src/distribution/ code, and ExtensionCatalog is replaced. REQ-012 requires Extensions behavior to stay unchanged, so the existing extension tests must stay green.",
+  "node-access": "New owner-only actions, a new owner-only REST route in node-route-permissions, and a shared requireOwner helper. Phone credentials must be refused with NODE_ROUTE_NOT_PERMITTED.",
+  "remote-collaboration": "private-network and remote-collaboration-settings resolvers switch to the shared requireOwner helper, so their owner-gate tests are affected.",
+  "server-lifecycle": "Shared GraphQL and REST plumbing changes: owner-access.ts, a new REST upload route, schema registration and composition wiring.",
+  "settings": "pages/settings.vue gets a new Applications navigation item and section in place of Application Packages. Settings page tests assert the old navigation.",
+  "web-shell": "en and zh-CN localization strings change, and the Settings layout and navigation are touched.",
+  "migrations": "The registry.json record shape changes: new kinds, dropped fields, and GitHub rows no longer read. The tolerant reader needs evidence, and migration tests may be affected.",
+  "app-sdks": "The devkit Studio mode calls importApplicationPackage(LOCAL_PATH) and reloadApplicationPackage. The GraphQL enum change and the removal of the GitHub value must not break it, and the custom application guide and package file format are updated.",
+  "build-release": "The new src/distribution/ code (checked download, package archive, version compare) is covered by tests in the distribution folder, and the release and signing workflow docs change.",
+  "run-history": "Its autobyteus-web/graphql/ test folder covers the web GraphQL documents, and this ticket changes applicationPackages.ts and adds applicationListing.ts there."
+ },
+ "expected": 19,
+ "hit": 15,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts",
+   "agent-definitions"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts",
+   "teams"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts",
+   "user-files"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts",
+   "agent-packages"
+  ]
+ ],
+ "added": 21,
+ "added_hit": 21,
+ "added_missed": [],
+ "cost_files": 772,
+ "all_files": 3227,
+ "meta": "{\"seconds\":12.86} attempt=1"
+}

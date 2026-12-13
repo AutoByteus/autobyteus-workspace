@@ -1,0 +1,37 @@
+{
+ "name": "holdout-mixed-delegation-gate-702",
+ "picked": [
+  "agent-runs",
+  "antigravity-runtime",
+  "autobyteus-runtime",
+  "background-tasks",
+  "claude-runtime",
+  "codex-runtime",
+  "collaboration",
+  "deepseek-runtime",
+  "others",
+  "run-history",
+  "teams"
+ ],
+ "why": {
+  "collaboration": "The rewritten suite proves delegation, wake by run ID, the refusal of an unrelated sender, and grandchild-to-delegator messages. It most likely lives in the collaboration e2e folders and the extended delegated-copy helper sits next to it.",
+  "teams": "The delegated catalog Team copy must idle out as a whole and wake through its coordinator. The helper is extended to serve a Team worker.",
+  "agent-runs": "The suite checks idle shutdown, offline and running status, and the effect of stopping a delegator. These are run lifecycle and status behaviors.",
+  "codex-runtime": "Codex is one of the three runtimes the live cases run on. The cases need a throwaway CODEX_HOME and approval handling.",
+  "claude-runtime": "Claude is the primary runtime for the live cases and for all the temporary mutation runs.",
+  "autobyteus-runtime": "The native AutoByteus runtime's delegated-copy path is a target runtime of the suite, run on a vault provider.",
+  "deepseek-runtime": "The AutoByteus copy path runs on DeepSeek, following the delegated-run-outlives-delegator-live precedent, so those DeepSeek e2e tests may share the helper.",
+  "background-tasks": "701's gates and the existing delegated background e2e tests call the delegated-copy helper. Extending it may require call-site edits, so those tests must still typecheck and pass.",
+  "antigravity-runtime": "701's AGY background gate uses the same helper, so a helper extension may touch its call site. The AGY suites themselves are otherwise left alone.",
+  "run-history": "Copies are located through the delegator's run tree, and reopening or restoring the delegator is part of UC-004."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 726,
+ "all_files": 3218,
+ "meta": "{\"seconds\":8.814} attempt=1"
+}

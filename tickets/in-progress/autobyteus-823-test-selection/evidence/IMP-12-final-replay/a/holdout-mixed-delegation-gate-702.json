@@ -1,0 +1,37 @@
+{
+ "name": "holdout-mixed-delegation-gate-702",
+ "picked": [
+  "agent-runs",
+  "antigravity-runtime",
+  "autobyteus-runtime",
+  "background-tasks",
+  "claude-runtime",
+  "codex-runtime",
+  "collaboration",
+  "deepseek-runtime",
+  "others",
+  "run-history",
+  "teams"
+ ],
+ "why": {
+  "collaboration": "The suite and its shared helper cover delegation, the delegated-copy lifecycle, send_message_to by run ID and the CM-13 refusal; the suite likely sits under e2e/runtime/collaboration.",
+  "codex-runtime": "Codex is one of the named live runtimes (idle shutdown, wake, tool approval), and its tests may use the extended helper.",
+  "claude-runtime": "Claude is the main live runtime, the standalone delegator and the mutation-proof runtime. Its tests may use the helper.",
+  "autobyteus-runtime": "AutoByteus runtime copy path, run on DeepSeek from the test vault, is one of the three required runtime verdicts.",
+  "deepseek-runtime": "The AutoByteus case runs on DeepSeek, and the DeepSeek harness suites include collaboration cases that could share the helper.",
+  "agent-runs": "The tests assert idle shutdown, offline status, wake, stop and restore of runs, and the delegator's stop not affecting copies.",
+  "teams": "A delegated catalog Team copy idling out as a whole and waking through its coordinator is a core case.",
+  "background-tasks": "The helper comes from 701's background gates. Extending it can touch those two gates' call sites.",
+  "run-history": "Copies are found through the delegator's run tree, which the helper reads.",
+  "antigravity-runtime": "701's AGY gates use the shared helper that this ticket extends, so they must keep typechecking and behaving the same."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 726,
+ "all_files": 3218,
+ "meta": "{\"seconds\":8.329} attempt=1"
+}

@@ -1,0 +1,31 @@
+{
+ "name": "holdout-native-app-tool-search",
+ "picked": [
+  "agent-tools",
+  "antigravity-runtime",
+  "app-runtime",
+  "autobyteus-runtime",
+  "claude-runtime",
+  "codex-runtime",
+  "mcp-and-tool-lists",
+  "others",
+  "ts-agent",
+  "ts-tools"
+ ],
+ "why": {
+  "autobyteus-runtime": "The native runtime is the only runtime changed. The server's native ApplicationAgentTool gets its own definition and maps argument errors to the typed error. The native tool-search e2e and integration tests also run here.",
+  "ts-agent": "AgentToolSearch, LlmPhase (request tool set) and ToolPhase (schema line on an argument mismatch) change, and the tool-search tests live in the autobyteus-ts agent core.",
+  "ts-tools": "BaseTool now throws the new ToolArgumentsError, which is exported from tools/index. Existing tests assert the 'Invalid arguments for tool' text, and ToolSchemaProvider byte identity must be kept.",
+  "agent-tools": "The server's agent-tools doc and tests cover search_tools and call_tool behaviour, and the per-run platform tools that must still be found by search.",
+  "app-runtime": "Application tools and the shared application-tool gateway are involved. The gateway's validation and error text must stay unchanged (AC-007), so its tests must still pass."
+ },
+ "expected": 3,
+ "hit": 3,
+ "missed": [],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 430,
+ "all_files": 3256,
+ "meta": "{\"seconds\":10.343} attempt=1"
+}

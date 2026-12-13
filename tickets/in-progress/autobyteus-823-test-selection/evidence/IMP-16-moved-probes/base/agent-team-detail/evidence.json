@@ -1,0 +1,98 @@
+{
+  "startedAt": "2026-12-13T15:20:06.961Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "scenarios": {
+    "B01": {
+      "result": "Fail",
+      "description": "Long-content production detail order, roster and responsive geometry",
+      "failure": {
+        "message": "Browser errors\n+ actual - expected\n\n+ [\n+   {\n+     text: 'Failed to load resource: the server responded with a status of 404 (Not Found)',\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   },\n+   {\n+     text: 'Failed to load resource: the server responded with a status of 404 (Not Found)',\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   }\n+ ]\n- []\n",
+        "stack": "AssertionError [ERR_ASSERTION]: Browser errors\n+ actual - expected\n\n+ [\n+   {\n+     text: 'Failed to load resource: the server responded with a status of 404 (Not Found)',\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   },\n+   {\n+     text: 'Failed to load resource: the server responded with a status of 404 (Not Found)',\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   }\n+ ]\n- []\n\n    at noBoundaryErrors (file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/agent-team-detail-probe.mjs:82:10)\n    at scenario (file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/agent-team-detail-probe.mjs:89:5)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/agent-team-detail-probe.mjs:149:3"
+      }
+    }
+  },
+  "browserEvents": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "type": "error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404"
+    }
+  ],
+  "requests": [
+    {
+      "method": "OPTIONS",
+      "path": "/graphql"
+    },
+    {
+      "method": "POST",
+      "path": "/graphql"
+    },
+    {
+      "method": "GET",
+      "path": "/ws/update-notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/ws/update-notifications"
+    },
+    {
+      "method": "POST",
+      "path": "/graphql"
+    },
+    {
+      "method": "GET",
+      "path": "/ws/update-notifications"
+    }
+  ],
+  "iconRequests": [],
+  "cleanup": {
+    "browser": {
+      "closed": true
+    },
+    "nuxt": {
+      "pid": 30323,
+      "groupAbsent": true
+    },
+    "fixture": {
+      "removed": true
+    },
+    "boundary": {
+      "closed": true
+    },
+    "home": {
+      "removed": true
+    },
+    "ports": {
+      "rendererFree": true,
+      "backendFree": true
+    }
+  },
+  "ports": {
+    "renderer": 54945,
+    "backend": 54944
+  },
+  "nuxtPid": 30323,
+  "browserVersion": "158.0.8127.108",
+  "result": "Fail",
+  "failure": {
+    "message": "Browser errors\n+ actual - expected\n\n+ [\n+   {\n+     text: 'Failed to load resource: the server responded with a status of 404 (Not Found)',\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   },\n+   {\n+     text: 'Failed to load resource: the server responded with a status of 404 (Not Found)',\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   }\n+ ]\n- []\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Browser errors\n+ actual - expected\n\n+ [\n+   {\n+     text: 'Failed to load resource: the server responded with a status of 404 (Not Found)',\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   },\n+   {\n+     text: 'Failed to load resource: the server responded with a status of 404 (Not Found)',\n+     type: 'error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:54944/ws/update-notifications' failed: Error during WebSocket handshake: Unexpected response code: 404\",\n+     type: 'error'\n+   }\n+ ]\n- []\n\n    at noBoundaryErrors (file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/agent-team-detail-probe.mjs:82:10)\n    at scenario (file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/agent-team-detail-probe.mjs:89:5)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/agent-team-detail-probe.mjs:149:3"
+  },
+  "completedAt": "2026-12-13T15:20:18.627Z"
+}

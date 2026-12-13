@@ -1,0 +1,9 @@
+# mobile-shell --cases=MSP-685-1 at cdccb32188, 2026-12-13T15:42:00Z, load: 7.85 8.63 9.82 (phone bundle from the mobile-shell run above)
+
+> autobyteus@1.5.16-beta.11 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-685-1 --output-dir=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-16-moved-probes/phone-685/out
+
+[mobile-shell] MSP-685-1 …
+[mobile-shell] MSP-685-1 Pass
+mobile-shell probe: Pass
+exit 0

@@ -1,6 +1,6 @@
 """Blind historical test of the test catalog.
 
-usage: python3 -I catalog_replay.py <repo> <cases.tsv> <outdir> <model> [--docs req|req+design] [--only name,...]
+usage: python3 -I catalog_replay.py <repo> <cases.tsv> <outdir> <model> [--docs req|req+design] [--only name,...] [--catalog <file>]
 
 For each case a model sees only the test catalog and the ticket's own documents (lines that
 name a test file are removed, so the answers do not leak) and picks the catalog groups.
@@ -24,7 +24,9 @@ os.makedirs(outdir, exist_ok=True)
 TS_DIR = os.path.join(repo, "autobyteus-ts")
 TEST = re.compile(r"\.(test|spec)\.m?[jt]sx?$|/tests/e2e/[^/]*\.mjs$")
 LEAK = re.compile(r"\.test\.|\.spec\.|/tests/|tests/(unit|integration|e2e)|__tests__|test-support|-probe\b|-probe\.mjs|-cases\b|-cases\.mjs", re.I)
-CATALOG = open(os.path.join(HERE, "..", "catalog", "test-catalog.md")).read()
+# --catalog <path>: the catalog text the model reads (AC-011 reads the finished TEST-CATALOG.md)
+CATALOG = open(sys.argv[sys.argv.index("--catalog") + 1] if "--catalog" in sys.argv
+               else os.path.join(HERE, "..", "catalog", "test-catalog.md")).read()
 
 def git(*a):
     return subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True).stdout

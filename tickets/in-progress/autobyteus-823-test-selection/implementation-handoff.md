@@ -1,0 +1,230 @@
+# Implementation Handoff: autobyteus-823
+
+Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/` (paths below are relative to it unless they start at the repository root).
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Large / High → independent architecture review (ARCH-REV-003 Pass, 10/10) → implementation → code review.
+- Requirements doc: `requirements-doc.md` (REQ-001–010, AC-001–012, UC-001–009)
+- Investigation notes: `investigation-notes.md`
+- Solution revision record: `solution-revision-record.md` (SR-007)
+- Design spec (required on every route): `design-spec.md` (SR-007)
+- Supplemental task artifacts: `testing-md-proposal.md`; `catalog/` (`move-list.tsv`, `helper-moves.tsv`, `folder-lines.tsv`, `assignment.tsv`, generators); `probes/` (replay and comparison tools); `test-selection-report.md`
+- Design review report: `design-review-report.md` (ARCH-REV-003)
+- Architecture review revision record: `architecture-review-revision-record.md`
+- Triggering rework report, revision record, or evidence, when applicable: N/A (initial round)
+
+## Current Implementation Summary
+
+The repository now has `TEST-CATALOG.md` (63 groups, 707 folder lines) and two commands, `pnpm check:test-catalog` and `pnpm test-catalog:files <ids>`. The 1,155 test files (and one snapshot) that sat in mixed folders moved into their groups' folders in seven area commits, with every path rewritten by a one-time move tool that verified each rewrite. The Studio API services object is built through one owner, `tests/helpers/studio-services.ts`. TESTING.md has the catalog additions, and the three skills and their templates (autobyteus-agents) have the Test Impact Plan, the Independent Group Pick, and Test Plan And Placement.
+
+- Implementation cycle: `Initial`
+- Implementation revision record: `implementation-revision-record.md`
+- Current implementation revision ID: `IR-001`
+- Related solution revision IDs: SR-007
+- Related architecture-review revision IDs: ARCH-REV-003
+- Related code-review revision IDs: N/A
+- Related API/E2E revision IDs: N/A
+- Related delivery revision IDs: N/A
+- Triggering finding IDs: N/A
+
+Branches and commits:
+
+- Superrepo worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection`, branch `codex/autobyteus-823-test-selection`, base `0c5c22e231` (`origin/personal` after the step 1 refresh):
+  - `db1ef75bf8` the ticket package as received (committed unchanged before any change);
+  - `2d7718b48f` `TEST-CATALOG.md`, `scripts/test-catalog/`, root scripts;
+  - `90eb089d38` r01 server unit, architecture and journal; `459e4babbb` r02 server integration; `5a339b7669` r03 server E2E; `0378a4581a` r04 web stores, composables, utils, services, types; `cec271bf18` r05 web components, pages, demo; `8ecb7aee89` r06 web `tests/`, probes, phone cases, build-script tests and the 4 helper modules; `3f98840a1f` r07 Electron and autobyteus-ts;
+  - `25eb2dfc7b` two references the move tool could not read (a path built from segments, a relative header path);
+  - `90b66d0672` Nuxt ignores every `__tests__` folder (see Known Risks);
+  - `7e083a99f9` the phone probe's case-ID guard reads case modules in any folder;
+  - `f10556beeb` the services owner (REQ-007);
+  - `2779ee958b` TESTING.md additions (`docs(testing)`);
+  - `cdccb32188` TESTING.md: the Linux installer's layer key runs on Linux (`docs(testing)`);
+  - the last commit on the branch: this handoff, the revision record, follow-ups, probes and evidence (`docs(autobyteus-823): …`). No code changes after `cdccb32188`.
+- autobyteus-agents `/Users/normy/autobyteus_org/autobyteus-agents`, branch `se-test-catalog-plan` from `main` a94b134: `6a37f81`.
+
+## Routing Classification (Mandatory)
+
+- Task size (`Small`/`Medium`/`Large`): `Large`
+- Architecture risk (`Low`/`High`): `High`
+- Design classification section / evidence reference: `design-spec.md` "Task Size And Architectural Risk (Mandatory)" (lines 41–60)
+- Classification confirmed or changed: `Confirmed`
+- Evidence and rationale for confirmation or change: 1,155 moves across every test layer, 67 referring files, a web build config change, a server test helper used by 9 files, TESTING.md and three role skills. The blast radius is the whole test library, as the design said.
+- Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Code Review`
+- Lightweight implementation self-review completed for the direct route: `Not Applicable`
+- New design impact or escalation trigger: `None`. One implementation decision outside the listed files is recorded under Known Risks (the Nuxt ignore); it follows the design's intent (tests sit in group folders) and an existing rule in the same file.
+
+## Reviewed Behavior Implementation Trace
+
+| UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
+| --- | --- | --- | --- |
+| UC-001 | Implementation plans tests from the catalog; records the Test Impact Plan | `TESTING.md` "Using the test catalog"; autobyteus-agents implementation SKILL rule and `implementation-handoff-template.md` "Test Impact Plan" | Done; this handoff uses it |
+| UC-002 | API/E2E picks independently first, then works from the union | api-e2e SKILL rule; `api-e2e-coverage-investigation-template.md` "Independent Group Pick" before the inventory | Done |
+| UC-003 | Code review: Test Plan And Placement | code-reviewer SKILL (implementation and test-code review); `code-review-report-template.md` three category-11 rows | Done |
+| UC-004 | Librarian places tests and adds groups | `TESTING.md` "Keeping the catalog true"; SKILL rules; `TEST-CATALOG.md` "How to use" | Done |
+| UC-005 | `pnpm check:test-catalog`: exit 0 / 1 naming each problem / 2 | `scripts/test-catalog/check.mjs` over `catalog.mjs` | Exit 0 on the finished tree in 1.7 s (IMP-09); each refusal tested (IMP-09) |
+| UC-006 | `pnpm test-catalog:files <ids>` with layer keys | `scripts/test-catalog/files.mjs`; `layerOf` in `catalog.mjs`; TESTING.md layer-key table | IMP-10 |
+| UC-007 | Every suite, probe and gate runs as before after the moves | 7 move commits; references and baselines; `nuxt.config.ts`; case-ID guard | IMP-06, IMP-08, IMP-11, IMP-13, IMP-15, IMP-16 |
+| UC-008 | Base refresh before the moves; after them the check refuses misplaced incoming tests | Step 1 refresh (IMP-01); the check is a cheap gate | Done |
+| UC-009 | Removed upstream | — | Unchanged |
+
+- Changes stayed within the requirements doc's Scope Guardrail: `Yes`
+
+## Key Files Or Areas
+
+- `TEST-CATALOG.md`: generated by `catalog/generate_test_catalog_md.py` from `catalog/folder-lines.tsv` (63 groups, 707 lines including `scripts/test-catalog/` under `others`).
+- `scripts/test-catalog/catalog.mjs` (parse, resolve, `layerOf`, test-file definition), `check.mjs`, `files.mjs`, `catalog.test.mjs`, `commands.test.mjs`; root `package.json` scripts `check:test-catalog`, `test-catalog:files`.
+- Moves: `catalog/move-list.tsv` (1,151) and `catalog/helper-moves.tsv` (4 library modules into `autobyteus-web/tests/e2e/helpers/`), one snapshot (`collaboration-prompt-sections.test.ts.snap`). Logs, reports and review lists: `evidence/IMP-06-moves/<run>-{log,review}.tsv`, `<run>-report.txt`, `<run>-manual-log.tsv`.
+- Referring files changed by the tool and by hand: typecheck baselines (server and web, re-sorted), `autobyteus-web/package.json`, `nuxt.config.ts` excludes, `tsconfig.cross-package-tests.json`, `scripts/release_smoke.py` and its test, `scripts/check-declared-imports.mjs`, `scripts/check_repository_artifact_hygiene.py`, `test-support/live-e2e/run-live-e2e.mjs`, docs, file headers.
+- `autobyteus-web/nuxt.config.ts`: `ignore` now `**/__tests__/**` (was `layouts/__tests__/**`).
+- `autobyteus-web/tests/e2e/helpers/mobile-shell-case-ids.mjs` (`caseModulesOf` returns relative specifiers), `tests/e2e/phone/mobile-shell-probe.mjs` (resolves them), `tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts` (new case: a module in another folder; the guard lists every imported case module).
+- `autobyteus-server-ts/tests/helpers/studio-services.ts` (new; `studio-reads.ts` removed); `tests/e2e/helpers/studio-application-api-services.ts`; the 8 tests REQ-007 names.
+- `TESTING.md`: "Using the test catalog", "Keeping the catalog true", the layer-key table, the cheap gate.
+- autobyteus-agents: implementation-engineer `SKILL.md` and `implementation-handoff-template.md`; api-e2e-engineer `SKILL.md`, `api-e2e-coverage-investigation-template.md`, `testing-guideline-template.md`; code-reviewer `SKILL.md`, `code-review-report-template.md`; `shared/reusing-test-results.md`.
+- Ticket probes added: `probes/suite_runs.sh`, `apply_moves.mjs`, `move_areas.sh`, `manual_edit.py`, `manual_edits.sh`, `reference_sweep.py`, `compare_runs.py`, `pattern_use_search.sh`, `resolve_mjs_imports.mjs`, `script_paths.py`, `final_replay.sh`, `phone_guard_proof.sh`, `moved_probes.sh`, `fresh_clone_typecheck.sh`, `live_preflight.sh`; `catalog/generate_test_catalog_md.py`; `catalog_replay.py` gained `--catalog`.
+
+## Important Assumptions
+
+- The move list, helper moves and folder lines at 0c5c22e231 equal the reviewed ones (IMP-01), so the reviewed assignment holds without librarian picks for incoming tests.
+- The baseline's non-zero suites fail for reasons outside this ticket, and identically after the change (IMP-08 compares them): FU-001–003.
+
+## Known Risks
+
+- **Nuxt `ignore` widened to `**/__tests__/**` (90b66d0672).** Not in the design's file list, found by the first web test run after the moves: `@nuxt/test-utils` lifts Nuxt's default ignore of spec files, so under test every spec in a `components/**/__tests__/` folder was registered as a component (736 in `.nuxt/components.d.ts`). A spec named after its group folder (`components/progress/__tests__/compaction/CompactionActivityItem.spec.ts`; 7 such files) makes Nuxt's component name scan (`resolveComponentNameSegments`) leave holes in the name array, and the whole web suite failed at startup (`TypeError: Cannot read properties of undefined (reading 'toLowerCase')` in `scule` `kebabCase`). The same file already ignored `layouts/__tests__/**` because tests are not app source; the rule now covers every `__tests__` folder. Effects checked: web typecheck unchanged (85 test-file errors in 35 files, the baseline); production builds already ignore spec files, so the only production-visible change is that `components/settings/token-usage/analytics/__tests__/tokenUsageAnalyticsTestFixtures.ts` is no longer registered as a (never-used) component. The full web suite's equality is in IMP-08. The librarian rule (name a test after what it proves, in its group's folder) will keep producing such names, so a narrower fix (renaming 7 files) would not hold.
+- **Paths the move tool cannot read.** The tool rewrites relative specifiers and file-relative path literals; it does not follow a folder derived into another constant or a path built from separate segments. The reference sweep's file-name checks found two (25eb2dfc7b) and the case-ID spec; its list of bare file names in code is read by hand (IMP-06 sweep output: the rest are prose in docs). Any other such use would fail its own test in IMP-08.
+- **Former `studio-reads` users and the inert fills (design residual risk).** `team-run-token-usage-rollup` and `application-run-single-stop.integration` moved from an inert `{}` fill to the throwing fill, as did `run-file-changes-api.integration` (all `{}`) and the `{}` delegation services of the two definition GraphQL tests. Their results: IMP-08 (and the focused run before it, all 8 passed).
+- **`tests/release` gets layer key `server-unit`** (design residual risk): harmless, unchanged.
+- **Gates that fail on the base, identically on the branch** (each run on both, not fixed here): the live preflight (FU-008, urgent), the fresh-clone server typecheck (FU-007), three web browser probes (FU-006), and the base failures of the after-run (FU-001, FU-002). The live suites' moved files were therefore proven by resolution and skip counts, not by a live run.
+- **`origin/personal` moved during the round** to `f711865e43` (one commit, ticket documents of autobyteus-820 only: `git diff --stat HEAD...origin/personal` touches `tickets/` alone). Not merged; nothing to rerun for it. Design step 13 applies at the next merge: `check:test-catalog`.
+
+## Task Design Health Assessment Implementation Check
+
+- Reviewed change posture: `Refactor` (the library) plus `Behavior Change` (where test plans are recorded)
+- Reviewed root-cause classification: `File Placement Or Responsibility Drift` and `Duplicated Policy Or Coordination`
+- Reviewed refactor decision (`Refactor Needed Now`/`No Refactor Needed`/`Deferred`): `Refactor Needed Now`
+- Implementation matched the reviewed assessment (`Yes`/`No`): `Yes`
+- If challenged, routed as `Design Impact` (`Yes`/`No`/`N/A`): `N/A`
+- Evidence / notes: the folders now hold one group each (`check:test-catalog` OK); the services name list and fill have one owner (IMP-07).
+
+## Legacy / Compatibility Removal Check
+
+- Backward-compatibility mechanisms introduced: `None` (no old paths kept, no re-export shims for moved helpers).
+- Legacy old-behavior retained in scope: `No`
+- Dead code in the touched files and modules removed (Core Principle 17): `Yes` (`runViewChildren` and the per-test throwing Proxies at the 8 sites; `studio-reads.ts`; the E2E helper's own list and fill).
+- Dead code found elsewhere, added to `follow-ups.md`: FU-004 (`runViewChildren` in the container's own unit test), FU-005 (a web script naming a deleted probe). `follow-ups.md` also holds the base failures found by the checks: FU-001, FU-002 and FU-008 (urgent), FU-003, FU-006, FU-007.
+- Shared structures remain tight (no one-for-all base or overlapping parallel shapes introduced): `Yes`
+- Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
+- Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None`
+- Changed source implementation files stayed within proactive size-pressure guardrails: `Yes` (`catalog.mjs` 196 effective lines; `check.mjs`, `files.mjs` under 80; the other changes are tests, configs and docs).
+- Notes: the move tool and its helpers are one-time ticket probes, not repository code.
+
+## Persisted Data Transition Check (When Applicable)
+
+- Approved decision: `Not Affected`
+- Design-spec decision reference: "Persisted Data / State Transition Decision"
+- Implementation follows the approved decision without an unapproved migration or version-specific runtime fallback: `Yes`
+- Direct-use evidence or discard/rebuild result, when applicable: N/A
+- Migration implementation and focused checks, only when `Migration Required`: N/A
+- Deviation from the reviewed transition decision: `None`
+
+## Environment Or Dependency Notes
+
+- macOS (Darwin 25.5), node v22.23.1, pnpm 10.28.2, Python 3, Go. The machine was shared and loaded (load average 8–45 during the runs; each row records it); one heavy run at a time, web `--maxWorkers=2`.
+- Suites run under `env -i` with a temporary HOME (`probes/suite_runs.sh`), because the agent shell leaks `AUTOBYTEUS_*`, `DB_NAME`, `ENABLE_*` and `APP_ENV`. pnpm needs `COREPACK_HOME` passed through.
+- `autobyteus-message-gateway` has its own lockfile and was not installed in this worktree; `pnpm install --frozen-lockfile --offline` there (untracked `node_modules` only) before its baseline row.
+- The baseline's first `server-typecheck` row exited 1 for an environment reason: the frontend SDK `dist` was not built yet when it ran (`TS2307 Cannot find module '@autobyteus/application-frontend-sdk'` in `applications/brief-studio`); `test:integration:prepare` built it later in the same run. The base was re-run before any change (second row, exit 0, 848 in 275 = baseline). `compare_runs.py` reads the last row per suite.
+- The Linux installer's Go tests are Linux-only (`_linux.go`); on macOS `go test ./...` fails to build those packages, identically before and after (exit 1 both; the 29 tests that build pass both: IMP-08). TESTING.md's layer-key row now says to run it on Linux (cdccb32188).
+- The application restarted (an update) during the after-run, after the SDK contracts suite; the last three suites (scripts-node, scripts-python, web-linux-install) were run alone with `suite_runs.sh <suite…>` into the same folder. `IMP-08-after/runs.tsv` shows each suite once.
+- The base probe runs (IMP-16) and base gates (IMP-17, IMP-18) used a detached checkout of 0c5c22e231 at `/tmp/ab823-base-wt` (`pnpm install --frozen-lockfile`, `nuxi prepare`; the SDK contracts package built for the second diagram run) and fresh clones at `/tmp/ab823-fresh{,-base}`; all removed afterwards.
+
+## Test Impact Plan
+
+This ticket moves tests rather than changing product behavior, so its plan is the design's whole-library comparison, recorded here in the new section's shape.
+
+Picked groups: all 63. The moves touch every group's tests, and REQ-006 requires every suite to run the same tests with the same results.
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| all 63 (`others` included) | The change moves test files of every group and rewrites their paths | Test-library reorganization (TESTING.md "Expand only for a stated reason": the impact spans every suite) |
+
+Unaffected areas: none. Product source is unchanged except `nuxt.config.ts`'s ignore list.
+
+Search: names the change removes or renames, and owners it changes.
+
+| Name Or Owner | Command | Tests Found |
+| --- | --- | --- |
+| 1,155 old test paths | `probes/reference_sweep.py` (root and package forms; file names under a wrong folder; bare file names in code) | 0 remaining references (IMP-06) |
+| `studio-reads`, `runViewChildren`, `configureStudioApplicationApiServices` construction | `git grep -n "configureStudioApplicationApiServices\|studio-reads\|runViewChildren" -- autobyteus-server-ts/tests` | The E2E helper, 8 tests, the container's own unit test (kept direct; FU-004) |
+| `caseModulesOf` | `git grep -n caseModulesOf` | The probe and its spec |
+| Pattern-based test path uses (design step 4) | `probes/pattern_use_search.sh` | IMP-04: guards still match one level down; `caseModulesOf` and its spec need the change; one snapshot moves |
+
+Coverage decisions:
+
+| Test Path Or Case | Group | Decision (`Still Valid`/`Needs Update`/`Replace`/`Stale / Remove`/`Add`) | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| Every moved test | its group | `Still Valid` (moved, paths rewritten) | AC-006, AC-012 | Same tests, same results (IMP-08) |
+| `tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts` | `phone` | `Needs Update` + `Add` one case | AC-012 | The guard reads case modules in other folders |
+| The 8 REQ-007 tests and the E2E helper | their groups | `Needs Update` | AC-008 | Build the services object through the owner |
+| `scripts/test-catalog/catalog.test.mjs`, `commands.test.mjs` | `others` | `Add` | AC-003, AC-004 | The new commands |
+| `scripts/tests/test_release_smoke.py` | `build-release` | `Needs Update` (paths in a log fixture) | AC-007 | Names moved E2E suites |
+
+- Selected to run: IMP-03 (before), IMP-08 (after), IMP-07, IMP-09 … IMP-16.
+
+## Checks Run
+
+Evidence files are under `evidence/`. Each text file starts with a header (command, commit, date, load).
+
+| Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result (`Pass`/`Fail`) | Evidence Files | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-01 | Step 1 refresh: fast-forward to `origin/personal`; rerun `build_catalog.py`, `move_list.py`, `catalog_folder_lines.py` into a scratch folder; compare with `catalog/` | 0c5c22e231 | macOS | Catalog inputs | UC-008 | Pass | `IMP-01-refresh-equal.txt` | `assignment.tsv: EQUAL`, `move-list.tsv: EQUAL`, `folder-lines.tsv: EQUAL` |
+| IMP-03 | Baseline: `probes/suite_runs.sh . evidence/IMP-03-before` (20 suites under `env -i`, JSON / junit / `-v` / go JSON per suite); then `server-typecheck` and `message-gateway` rerun on the base | 0c5c22e231 | macOS, `env -i`, temp HOME | Every Vitest, node-test, Python and Go suite; both typechecks | AC-006 | Pass (recorded; base failures listed) | `IMP-03-before/runs.tsv`, `<suite>.log`, `<suite>.json` … | `runs.tsv`: last row per suite; base failures: server-e2e 1 (FU-002), web-electron 1 (FU-003), native-input-history load error (FU-001), web-linux-install Linux-only build |
+| IMP-04 | `probes/pattern_use_search.sh` (design step 4) | 0c5c22e231 | macOS | Guards, scripts, configs reading test paths by pattern | AC-007, AC-012 | Pass | `IMP-04-pattern-use-search.txt` | Sections 1–5; read in "Step 4 search result" below |
+| IMP-05 | `pnpm check:test-catalog` before the moves; `node --test scripts/test-catalog/*.test.mjs` | 2d7718b48f (staged) | macOS, node 22 | The check on the pre-move tree | AC-002, design step 2 | Pass | `IMP-05-pre-move-catalog-check.txt` | `uncovered test files: 1155`, `missing folders: 365`, `other problems: 0`, `refused files equal to move sources: YES` |
+| IMP-06 | `probes/move_areas.sh .` (7 runs: `apply_moves.mjs` + `manual_edits.sh` + commit); `manual_edit.py` for r08; `probes/reference_sweep.py .` | 90eb089d38 … 3f98840a1f, 25eb2dfc7b | macOS | Every moved file's rewrites, references, hand edits | AC-005, AC-006, AC-007, AC-012 | Pass | `IMP-06-moves/<run>-report.txt`, `-log.tsv`, `-review.tsv`, `-manual-log.tsv`; `IMP-06-reference-sweep.txt` | Each report: `failed checks 0; unresolved before the move 0`; sweep: `0 hit(s)`, `0 file name(s) under a wrong folder` |
+| IMP-07 | `pnpm exec tsc -p tsconfig.tests.json --noEmit` with the source type unchanged, then with a service removed, then with one added (each reverted) | f10556beeb (uncommitted step 6 at the time) | macOS, tsc 5.9.3 | `tests/helpers/studio-services.ts` name list | AC-008, REQ-007 | Pass | `IMP-07-services-name-list-typecheck.txt` | `studio-services.ts errors: 0`; `TS2353 … 'applicationAgentActivity' does not exist`; `TS2741 Property 'addedProbeService' is missing`; `reverted: source unchanged` |
+| IMP-08 | After-run: `AFTER=1 probes/suite_runs.sh . evidence/IMP-08-after` (`CI=true`), then `python3 -I probes/compare_runs.py . 0c5c22e231 HEAD evidence/IMP-03-before evidence/IMP-08-after evidence/IMP-06-moves --expected <the 8 REQ-007 tests, the case-ID spec, the phone probe> --added-junit scripts-node=evidence/IMP-08-added-scripts-node.junit.xml` | 2779ee958b (suites to the SDK contracts), cdccb32188 (last three; TESTING.md only between them) | macOS, `env -i`, temp HOME, `CI=true`, load 9–29 | Every suite; content of every test file against the base plus logged edits; snapshots | AC-006, AC-008, UC-007 | Pass | `IMP-08-after/runs.tsv`, `<suite>.log/.json/.junit.xml`; `IMP-08-compare.txt` | `test files after: 3500; content byte-equal 2441; equal after the logged edits 1047; new 2`; every suite `files N -> N; tests N -> N`, equal statuses (web-nuxt 7165 -> 7166: the case-ID spec's new case); `added 0 unchecked 0` on every Vitest suite; the moved snapshot `byte-equal`; the 2 differences read at the end: timestamped `it.each` names in an unchanged file, and FU-003's base flake passing |
+| IMP-09 | `time pnpm check:test-catalog`; `node --test --test-reporter=spec scripts/test-catalog/*.test.mjs` | 2779ee958b | macOS, node 22, load 27 | `scripts/test-catalog/` | AC-002, AC-003, UC-005 | Pass | `IMP-09-catalog-check-and-tests.txt` | `3500 test files in 63 groups, 707 folder lines; OK`, `real 1.70`; `pass 21`, `fail 0`; one test per refusal |
+| IMP-10 | `pnpm test-catalog:files build-release phone desktop-shell migrations`; an unknown id; no id | 2779ee958b | macOS | `files.mjs`, `layerOf` | AC-004, UC-006 | Pass | `IMP-10-test-catalog-files.txt` | keys server-unit, server-integration (`.integration.test.ts` migration tests), server-e2e, server-starter, web-nuxt, web-electron, web-probe, web-phone-case, scripts-python, scripts-node, web-linux-install; `unknown group id(s): no-such-group`, `exit 1` |
+| IMP-11 | `node --experimental-import-meta-resolve probes/resolve_mjs_imports.mjs .` | 2779ee958b | macOS, node 22.23.1 | Every moved `.mjs` (probes, cases, helpers) | AC-012 | Pass | `IMP-11-mjs-import-resolve.txt` | `159 moved .mjs files; 1317 … imports … 0 failure(s)`; 1 browser path listed |
+| IMP-12 | `probes/final_replay.sh . evidence/IMP-12-final-replay` (two picks by claude-sonnet-5-5 through the test vault on `TEST-CATALOG.md`; union; search) | 2d7718b48f (catalog) | macOS, test vault | `TEST-CATALOG.md` as the planning map | AC-011, REQ-010 | Pass | `IMP-12-final-replay/report.txt`, `a/`, `b/`, `union/` | `UNION changed/removed 186/197 = 94.4%`; search `finds 2 of the catalog's 11 misses` (188/197 = 95.4%); incidents `UNION … 12/12 = 100.0%` |
+| IMP-13 | `python3 -I probes/script_paths.py .` | 2779ee958b | macOS | File paths in the root, web, server and autobyteus-ts package scripts | AC-007 | Pass | `IMP-13-package-script-paths.txt` | `143 file paths … 4 missing`, each read: 3 probe false positives, 1 base-broken script (FU-005) |
+| IMP-14 | `python3 scripts/check_licensing.py`; `python3 scripts/check_repository_artifact_hygiene.py`; `pnpm check:module-cycles --ticket` | 2779ee958b | macOS | Cheap gates | AC-007 | Pass | `IMP-14-cheap-gates.txt` | `Licensing is consistent.`; `hygiene check passed`; `no new reciprocal folder pair (exit 0)` |
+| IMP-15 | `probes/phone_guard_proof.sh . evidence/IMP-15-phone-guard-proof.txt`: give `orgs/desktop-org-composer-cases.mjs` the probe's own ID `MSP-01`, run the phone probe, restore; then read the unchanged files | cdccb32188 | macOS, `env -i`, temp HOME | Phone probe case-ID guard over case modules in other folders | AC-012, design step 8 | Pass | `IMP-15-phone-guard-proof.txt` | `duplicate case IDs MSP-01 (mobile-shell-probe.mjs, desktop-org-composer-cases.mjs)`, `exit 1 after 1 s`, `output dir created: no`, `restored: module unchanged`, `39 files read; duplicates: []` |
+| IMP-16 | `probes/moved_probes.sh <worktree> <dir> notice-row-presentation agent-team-detail diagram-zoom-viewer` on the branch and on a base checkout; `CASES=MSP-01,MSP-102,MSP-103,MSP-684-1 … mobile-shell` (with `build:mobile-web`), then `--cases=MSP-685-1` | cdccb32188; base 0c5c22e231 | macOS, `env -i`, temp HOME, system Chrome | Moved probes of three groups (conversation-view, teams, user-files) and the phone probe with case modules in `phone/`, `agent-runs/`, `orgs/`, `conversation-view/` | AC-012, design step 8 | Pass (the same results as the base) | `IMP-16-moved-probes/summary.txt` and the folders it names | summary table: `Same? Yes` on each probe; `mobile-shell probe: Pass` with `MSP-01 Pass`, `MSP-102 Pass`, `MSP-103 Pass`, `MSP-684-1 Pass`; `phone-685/run.log`: `MSP-685-1 Pass` |
+| IMP-17 | `probes/fresh_clone_typecheck.sh . <commit> <clone> <file>` (clone `--no-local`, `pnpm install --frozen-lockfile` alone, web and server typecheck) on the branch and on the base | cdccb32188; base 0c5c22e231 | macOS, `env -i`, temp HOME | DESIGN.md rule 12: the changed `tsconfig`/`nuxt.config.ts`/baselines on a clean tree | design step 9 | Pass (web); server fails identically on the base (FU-007) | `IMP-17-fresh-clone-typecheck.txt` (+ `.install.log`, `.web-typecheck.log`, `.server-typecheck.log`), `IMP-17-fresh-clone-typecheck-base.txt` | web: `test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `[typecheck] PASS`; server both: `production errors: 1` (`TS2307 … '@autobyteus/application-frontend-sdk'`), `test-file errors: 848 in 275 files (baseline 848 in 275 files)` |
+| IMP-18 | `probes/live_preflight.sh <worktree> <file>`: `pnpm test-vault status`, `pnpm test:e2e:real:preflight`, with `AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault`, on the branch and on the base | cdccb32188; base 0c5c22e231 | macOS, `env -i`, temp HOME, test vault | The live harness on the moved `tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts` | design step 9 | Fail on both, identically (FU-008) | `IMP-18-live-preflight.txt(.full.log)`, `IMP-18-live-preflight-base.txt(.full.log)` | both: `Tests  16 failed (16)`, `Error: TEST_GRAPHQL_REQUEST_FAILED`; the branch run finds the test at its new path |
+
+- Base merged this round: `No` (the step 1 refresh was a fast-forward to 0c5c22e231 before any change; IMP-01).
+- Not run, and why:
+  - the gated live suites (`RUN_*`): the preflight fails on the base (FU-008);
+  - `pnpm release:test --ref <branch>`: delivery's, before the merge (design step 9);
+  - the phone probe's other cases and the other moved probes: their modules resolve (IMP-11) and the guard reads every case module (IMP-15); five cases across four folders ran (IMP-16);
+  - `codegen:check`: no GraphQL document or schema changes.
+- Evidence over 1 MB in `IMP-03-before/` and `IMP-08-after/` is gzipped (`<file>.gz`); `compare_runs.py` reads either form.
+
+### Step 4 search result (design step 4, IMP-04)
+
+- Specifier parsers in the architecture tests parse product source, not test paths.
+- `caseModulesOf` (`mobile-shell-case-ids.mjs`) and its spec read only `./x-cases.mjs` imports: changed (7e083a99f9).
+- One snapshot (`collaboration-prompt-sections.test.ts.snap`) belongs to a moved test and moved with it; the parity tests use inline snapshots.
+- `readdir` uses read runtime data or walk recursively.
+- Guards matching `__tests__`, `tests/` or the probe folder (`guard-localization-boundary.mjs:54`, `localizationLiteralAudit.mjs:13`, `mobile-build-checks.mjs:47`, `prepare-server.mjs:275`, web `typecheck.mjs:40-43`, `check-declared-imports.mjs:45`) still match one level down.
+- Text references in root files naming package-relative paths (`release_smoke.py`, its test, `check-declared-imports.mjs`, `run-live-e2e.mjs`, docs) were fixed by hand and logged (`IMP-06-moves/*-manual-log.tsv`).
+- Found later, not by the search (the move tool's limits; see Known Risks): Nuxt's component scan of spec files under test; a path built from segments; a relative header path.
+
+## Frontend Rendered-Result Check (When Applicable)
+
+`Not Applicable`: no rendered UI changes. The web change is test placement and Nuxt's source scan ignore list; the moved browser probes and the phone probe are run as checks (IMP-15, IMP-16), not as UI review.
+
+## Downstream Coverage Hints / Suggested Scenarios
+
+- Read `evidence/IMP-08-compare.txt` first: per suite, the same files, names and statuses, and the content check of every test file against the base plus logged edits.
+- Use the catalog on this ticket: the Independent Group Pick is "all groups" for the same reason as the Test Impact Plan.
+- The fresh-clone web typecheck passed (IMP-17); the build-only `release:test` is delivery's.
+- Before relying on the browser probes or the live preflight as signals, read FU-006 and FU-008: they fail on the base.
+- `release:test --ref <branch>` is left to delivery (design step 9).
+
+## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+- The gated live suites (`RUN_*`) were not run by the after-run's default configuration; their files moved and their paths resolve (IMP-06, IMP-08 skipped counts equal). The live preflight fails on the base (FU-008, urgent), so a live run waits for its repair.
+- The phone probe's full case set and the other moved probes beyond the three groups run here.
