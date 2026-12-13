@@ -1,0 +1,32 @@
+IMP-09-focused | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | 298247ef77 rows and ix; e3dc64c06c filter
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 ExistingRunConfigEditor.savedSnapshot.spec MobileRunSettings.spec MobileRuntimeModelRows.refresh.spec
+9:26  up  2:15, 8 users, load averages: 9.14 11.16 11.37
+rows.log
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts (15 tests) 204ms
+ ✓ components/mobile/views/__tests__/MobileRunSettings.spec.ts (14 tests) 62ms
+ ✓ components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts (4 tests) 41ms
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Duration  11.48s (transform 4.46s, setup 9.60s, collect 538ms, tests 307ms, environment 390ms, prepare 256ms)
+exit 0
+
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 buildIconBundle.spec modelOptions.spec
+9:35  up  2:23, 8 users, load averages: 31.50 20.02 14.48
+ix.log
+ ✓ utils/runSettings/__tests__/modelOptions.spec.ts (5 tests) 3ms
+ ✓ scripts/__tests__/buildIconBundle.spec.ts (3 tests) 285ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Duration  8.41s (transform 4.44s, setup 7.43s, collect 36ms, tests 288ms, environment 218ms, prepare 169ms)
+exit 0
+
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 useRuntimeScopedModelSelection.spec
+9:36  up  2:25, 8 users, load averages: 28.81 23.83 16.59
+filter.log
+ ✓ composables/__tests__/useRuntimeScopedModelSelection.spec.ts (8 tests) 7ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Duration  9.56s (transform 4.48s, setup 8.84s, collect 40ms, tests 7ms, environment 278ms, prepare 235ms)
+exit 0

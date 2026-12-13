@@ -1,0 +1,11 @@
+IMP-07 | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | e3dc64c06c
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+node --test --test-concurrency=1 autobyteus-{agent-presentation,collaboration-stream,team-stream}-contracts/tests/*.test.mjs
+9:36  up  2:25, 8 users, load averages: 38.38 25.16 16.88
+ct.log
+# tests 78
+# pass 78
+# fail 0
+# skipped 0
+exit 0

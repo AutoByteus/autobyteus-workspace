@@ -1,0 +1,13 @@
+IMP-09-order | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | e3dc64c06c
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+pnpm test:conversation-order --maxWorkers=1
+9:37  up  2:26, 8 users, load averages: 28.60 24.20 17.27
+order.log
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 218ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 136700ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 3235ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  155.76s (transform 7.04s, setup 8.38s, collect 6.17s, tests 140.15s, environment 388ms, prepare 263ms)
+exit 0
