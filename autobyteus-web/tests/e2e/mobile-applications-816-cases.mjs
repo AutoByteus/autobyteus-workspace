@@ -55,12 +55,27 @@ export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executab
     await rows.first().waitFor({ timeout: 30_000 });
     assert.equal(await page.getByTestId('mobile-applications-empty').count(), 0);
     assert.equal(await rows.count(), installs.length);
+    const styles = [];
     for (const { name } of installs) {
       const row = rows.filter({ has: page.getByText(name, { exact: true }) });
       assert.equal(await row.getAttribute('data-refusal'), 'MADE_FOR_OLDER_AUTOBYTEUS');
       assert.equal(await row.getByTestId('mobile-unavailable-application-reason').innerText(), 'Needs an update.');
       assert.equal(await row.getByTestId('mobile-unavailable-application-remedy').innerText(), 'Update it in AutoByteus on your computer.');
       assert.equal(await row.locator('a,button,[role="button"]').count(), 0);
+      // DEC-008: mute the tile, not the reason or the row as a whole.
+      const style = await row.evaluate(element => {
+        const tile = getComputedStyle(element.querySelector('.grayscale'));
+        const reason = element.querySelector('[data-testid="mobile-unavailable-application-reason"]');
+        return { rowOpacity: getComputedStyle(element).opacity, iconOpacity: tile.opacity, filter: tile.filter,
+          name: getComputedStyle(reason.previousElementSibling).color, reason: getComputedStyle(reason).color,
+          remedy: getComputedStyle(reason.nextElementSibling).color };
+      });
+      assert.equal(style.rowOpacity, '1');
+      assert.equal(style.iconOpacity, '0.6');
+      assert.equal(style.filter, 'grayscale(1)');
+      assert.equal(style.name, style.remedy);
+      assert.notEqual(style.name, style.reason);
+      styles.push(style);
       await row.tap();
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
       assert.equal(await page.getByTestId('mobile-application-screen').isVisible(), false);
@@ -68,7 +83,7 @@ export const checkRefusedApplicationsOnPhone = async ({ node, chromium, executab
     }
     await page.screenshot({ path: path.join(outputDir, 'MSP-816-1.png') });
     assert.deepEqual(forbidden, []);
-    return { rows: await rows.allInnerTexts(), forbidden };
+    return { rows: await rows.allInnerTexts(), styles, forbidden };
   } finally { await browser.close(); }
 };
 
