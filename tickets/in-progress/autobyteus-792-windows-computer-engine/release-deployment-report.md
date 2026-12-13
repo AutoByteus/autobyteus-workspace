@@ -1,5 +1,15 @@
 # Delivery report — autobyteus-792
 
+## Part B · DEC-023(a) corrected Desktop check · 2026-12-13
+
+**Build-only passed.** [Run 49116622140 and artifact receipt](evidence/DEL-B-CI-r2.md)
+at `ace5b3d1dd` (IR-007 / CRR-004) supersedes the earlier Linux CI
+failure. Both architectures passed 84/84, including the reviewed
+workflow check. All six build jobs succeeded. Sent the corrected
+Windows and WSL pair to API/E2E for API-REV-005. Retained the unchanged
+Server Docker and SDK results. No publication, tag, merge or delivery.
+The CI result does not establish Windows PC behavior.
+
 ## Part B · DEC-023(a) branch checks · 2026-12-13
 
 **Build-only, blocked before delivery.** [Detailed receipt, job links and
