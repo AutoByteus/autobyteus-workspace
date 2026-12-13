@@ -56,6 +56,27 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Isolated desktop instance | The real desktop app of a worktree build, driven like a user | `pnpm --silent isolated-app start --build`; see [Isolated AutoByteus Instances](docs/isolated-app-instances.md) |
 | iOS wrapper (macOS + Xcode) | Release contract, core unit tests, simulator smoke | See [autobyteus-ios/README.md](autobyteus-ios/README.md) |
 
+**Layer keys.** `pnpm test-catalog:files` prints each test file with the key of its layer; run it
+with that layer's command. The keys, in the order `layerOf` in `scripts/test-catalog/catalog.mjs`
+decides them:
+
+| Key | Command |
+| --- | --- |
+| `server-real-release` | Gated: `pnpm -C autobyteus-server-ts test:voice-input-real-release` |
+| `server-starter` | `pnpm -C autobyteus-server-ts test:starter` |
+| `server-e2e` | `pnpm test:e2e`, or one file with `vitest run`; under `env -i` |
+| `server-integration` | `pnpm -C autobyteus-server-ts test:integration` (after `test:integration:prepare`) |
+| `server-unit` | `pnpm -C autobyteus-server-ts test:unit`, or one file with `vitest run` |
+| `web-electron` | `pnpm -C autobyteus-web test:electron` |
+| `web-phone-case` | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<ids> --output-dir=<fresh>` |
+| `web-probe` | `node <file>` |
+| `web-linux-install` | `go test ./...` in `autobyteus-web/linux-install` |
+| `web-nuxt` | `pnpm -C autobyteus-web test:nuxt <file> --run --maxWorkers=2` |
+| `harness:<name>` | `pnpm test:<name>` |
+| `scripts-python` | `python3 -m unittest <file>` |
+| `scripts-node` | `node --test <file>` |
+| `package:<dir>` | `pnpm -C <dir> test` |
+
 Web specs that exercise HTML sanitisation (DOMPurify) declare `// @vitest-environment jsdom`: the
 default happy-dom lets DOMPurify skip nodes, so injected markup survives there although a real DOM
 removes it.
@@ -109,6 +130,52 @@ test plan.
 For example, a changed request field calls for checking its producers, validation,
 consumers and affected clients, including a caller that omits an optional field.
 It does not by itself require every unrelated server or browser journey.
+
+### Using the test catalog
+
+Every test belongs to one group of the [test catalog](TEST-CATALOG.md). A group is one product
+feature; its folders hold only its tests. `others` holds the checks that read the whole code base;
+it runs on every ticket. The catalog is the map for steps 2 and 3 above:
+
+- **Step 2, find the tests.** Read the ticket's requirements and design, then the catalog. Pick
+  every group whose feature the change touches, and every group that the catalog's "Changes that
+  reach other features" names for this kind of change. Then search all tests, gated files
+  included, for every name the change removes or renames (a setting key, GraphQL field, route,
+  error code, status, test ID, exported function or class, constructor option) and every changed
+  owner (a service added to or removed from a shared services object, a required input).
+  Every test the search finds is a candidate, whatever its group.
+- **Step 3, record the decisions.** The groups not picked are the unaffected areas, each with its
+  one-line reason. For the picked groups' tests and the search's hits, decide keep, update, add,
+  replace or remove as step 3 says; a new test goes into its group's folder.
+  `pnpm test-catalog:files <group>…` prints the picked groups' exact files with the layer key of
+  each (see [Test layers](#test-layers)); run the selected ones with that layer's command.
+- **Where the record goes.** The implementation engineer writes it in the implementation handoff's
+  "Test Impact Plan" before changing code. The API/E2E engineer picks the groups again on its own
+  and records them in its coverage investigation's "Independent Group Pick" before it reads the
+  handoff's plan, then works from the union. The code reviewer compares the picked groups with the
+  diff: a test the ticket changed outside them means the plan or the catalog was wrong; fix the
+  plan, and correct the catalog in the same ticket.
+
+**What this can miss.** The catalog and the search find the tests a change reaches through a
+feature or a name. They do not find a failure caused by the environment, a failure already on the
+base, or a link no name or feature shows (shared data, timing, configuration): step 4's gap check
+and "Expand only for a stated reason" stay for those. In a blind replay of 41 past tickets, two
+independent picks found about 94% of the tests those tickets had to change, and the search most of
+the rest (autobyteus-823).
+
+### Keeping the catalog true
+
+The implementation engineer and the API/E2E engineer are the librarians of every test they add,
+change or move; the code reviewer checks their work.
+
+- A new test goes into its group's folder, with a name that says what it proves. A test that
+  proves another group's feature moves to that group's folder.
+- A new feature gets a new group in the same ticket: a folder and a catalog entry (title, what it
+  proves, when it is needed, where its code lives, its folders).
+- A folder line covers a folder whose tests are all one group; lines never nest. A test file in a
+  folder no line covers is refused, so a librarian adds the test to a group's folder or adds a line.
+- When a group's description no longer matches what its tests prove, correct it in the ticket
+  that noticed.
 
 | The change affects… | Prove it with… |
 | --- | --- |
@@ -200,7 +267,9 @@ test, not its whole suite. A second full run of a suite proves nothing the first
 GraphQL operations or `autobyteus-web/generated/` changed on either side;
 `pnpm check:contract-dist` when a contract package changed on either side;
 `python3 scripts/check_licensing.py` and `python3 scripts/check_repository_artifact_hygiene.py`
-(seconds each). The desktop, server Docker, Android and iOS release workflows run them before any
+(seconds each); `pnpm check:test-catalog` (seconds), which fails when a test file is in no
+group's folder, or a catalog line is wrong (unknown group, a file instead of a folder, a missing
+or empty folder, a repeat, a line inside another line's folder). The desktop, server Docker, Android and iOS release workflows run them before any
 build, and nothing else runs them before a tag: a tracked `package.json` without its `license`
 field, or a path too long or a name Windows cannot check out, otherwise surfaces only at the release.
 
