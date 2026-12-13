@@ -1,0 +1,53 @@
+# IMP-05-graph | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:53:28Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso node --input-type=module
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+f711865e43377115160704e9e187d09e07a2f645 4756 17 server to core { T: 191, V: 417, D: 0 } []
+file:autobyteus-ts/src runner to leaf none leaf outbound [
+  [
+    'autobyteus-ts/src/memory/models/raw-trace-item.ts',
+    { T: 1, V: 0, D: 0 }
+  ]
+] cycles 0
+value-file:autobyteus-ts/src runner to leaf none leaf outbound [] cycles 0
+51a0015b283e1257d5059c5edd1c884ed92cc4fb 4756 17 server to core { T: 191, V: 418, D: 0 } [
+  {
+    file: 'autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts',
+    line: 1,
+    kind: 'V',
+    target: 'autobyteus-ts/memory/operation-boundary-trace.js'
+  }
+]
+file:autobyteus-ts/src runner to leaf { T: 0, V: 1, D: 0 } leaf outbound [
+  [
+    'autobyteus-ts/src/memory/models/raw-trace-item.ts',
+    { T: 1, V: 0, D: 0 }
+  ]
+] cycles 0
+value-file:autobyteus-ts/src runner to leaf { T: 0, V: 1, D: 0 } leaf outbound [] cycles 0
+# exit 0
+
+# Diagnostic via stdin in worktree root (NUL separators shown as colons in output)
+import {analyzeRevision} from './scripts/module-cycles/check.mjs'
+import {createImportReader,loadParsers} from './scripts/module-cycles/imports.mjs'
+import {openRepository,resolveCommit} from './scripts/module-cycles/git-snapshot.mjs'
+import {edgeKey,fileViewId,valueFileViewId} from './scripts/module-cycles/dependency-graph.mjs'
+import assert from 'node:assert/strict'
+const repo=openRepository('.'), reader=createImportReader(loadParsers(process.cwd()))
+const root='autobyteus-ts/src', c=root+'/agent/loop/agent-turn-runner.ts', s='autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts', leaf=root+'/memory/operation-boundary-trace.ts'
+for(const ref of ['f711865e43377115160704e9e187d09e07a2f645','HEAD']){
+ const rev=resolveCommit(repo,ref),{projection:p,inputs,roots}=analyzeRevision(repo,rev,ref,reader)
+ const pkg=p.views.get('package').edges.get(edgeKey('autobyteus-server-ts','autobyteus-ts'))
+ const hit=pkg.occurrences.filter(o=>o.file===s)
+ console.log(rev,inputs,roots,'server to core',pkg.kinds,hit)
+ assert.equal(hit.length,Number(ref==='HEAD'))
+ for(const id of [fileViewId(root),valueFileViewId(root)]){
+  const {edges,components}=p.views.get(id)
+  const kinds=edges.get(edgeKey(c,leaf))?.kinds
+  const outbound=[...edges.values()].filter(e=>e.from===leaf).map(e=>[e.to,e.kinds])
+  const cycles=components.filter(g=>g.includes(leaf))
+  console.log(id,'runner to leaf',kinds??'none','leaf outbound',outbound,'cycles',cycles.length)
+  assert.equal(kinds?.V??0,Number(ref==='HEAD'))
+  assert.equal(cycles.length,0)
+  if(id===valueFileViewId(root))assert.deepEqual(outbound,[])
+ }
+}

@@ -1,0 +1,36 @@
+# IMP-17-scope | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:56:01Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r3-imp-RLnkvrOw/scope.py f711865e43377115160704e9e187d09e07a2f645 51a0015b283e1257d5059c5edd1c884ed92cc4fb autobyteus-ts/src/agent/loop/agent-turn-runner.ts autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts autobyteus-ts/src/memory/operation-boundary-trace.ts
+Only changed paths outside tickets: ['autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts', 'autobyteus-ts/src/agent/loop/agent-turn-runner.ts']
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts exactly import + substitution, nonblank: 340
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts exactly import + substitution, nonblank: 75
+independent literals unchanged autobyteus-ts/tests/unit/agent/loop/agent-turn-runner.test.ts
+independent literals unchanged autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts
+independent literals unchanged autobyteus-ts/tests/unit/memory/memory-manager.test.ts
+independent literals unchanged autobyteus-server-ts/tests/agent-work-journal/rendering/work-journal-file-renderer.test.ts
+independent literals unchanged autobyteus-server-ts/tests/agent-work-journal/synthetic-run-traces.ts
+No other product, manifest, rule, test or golden changes.
+# exit 0
+
+# Exact diff and oracle verification
+import subprocess
+from pathlib import Path
+import sys
+base,head,runner,journal,leaf=sys.argv[1:]
+def git(*a):
+ return subprocess.check_output(['git',*a]).decode()
+delta=git('diff','--name-only',base,head,'--','.',':!tickets').splitlines()
+assert sorted(delta)==sorted([runner,journal])
+assert not git('diff','--name-only','HEAD','--','autobyteus-ts','autobyteus-server-ts')
+print('Only changed paths outside tickets:',delta)
+for p,package,q in ((runner,'../../',"'"),(journal,'autobyteus-ts/','"')):
+ old,new=[git('show',rev+':'+p) for rev in (base,head)]
+ newImport="import { OPERATION_BOUNDARY_TRACE_TYPE } from "+q+package+"memory/operation-boundary-trace.js"+q+";\n"
+ assert new.count(newImport)==1 and old.count(q+'operation_boundary'+q)==1
+ assert new.replace(newImport,'')==old.replace(q+'operation_boundary'+q,'OPERATION_BOUNDARY_TRACE_TYPE')
+ print(p,'exactly import + substitution, nonblank:',sum(bool(s.strip()) for s in new.splitlines()))
+assert git('show',head+':'+leaf).count("'operation_boundary'")==1
+for t in ('autobyteus-ts/tests/unit/agent/loop/agent-turn-runner.test.ts','autobyteus-ts/tests/integration/agent/runtime/agent-runtime.test.ts','autobyteus-ts/tests/unit/memory/memory-manager.test.ts','autobyteus-server-ts/tests/agent-work-journal/rendering/work-journal-file-renderer.test.ts','autobyteus-server-ts/tests/agent-work-journal/synthetic-run-traces.ts'):
+ text=git('show',head+':'+t)
+ assert 'operation_boundary' in text and 'OPERATION_BOUNDARY_TRACE_TYPE' not in text
+ print('independent literals unchanged',t)
+print('No other product, manifest, rule, test or golden changes.')
