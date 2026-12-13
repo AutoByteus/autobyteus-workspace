@@ -62,6 +62,7 @@ decides them:
 
 | Key | Command |
 | --- | --- |
+| `node-test` | Any `*.node-test.mjs`: `node --test <file>` |
 | `server-real-release` | Gated: `pnpm -C autobyteus-server-ts test:voice-input-real-release` |
 | `server-starter` | `pnpm -C autobyteus-server-ts test:starter` |
 | `server-e2e` | `pnpm test:e2e`, or one file with `vitest run`; under `env -i` |
@@ -75,7 +76,10 @@ decides them:
 | `harness:<name>` | `pnpm test:<name>` |
 | `scripts-python` | `python3 -m unittest <file>` |
 | `scripts-node` | `node --test <file>` |
-| `package:<dir>` | `pnpm -C <dir> test` |
+| `android-unit` | In `autobyteus-android`, with `ANDROID_HOME` set: `./gradlew :app:testDebugUnitTest --tests <class>` |
+| `android-device` | In `autobyteus-android`, on a running emulator or a connected device: `./gradlew :app:connectedDebugAndroidTest` |
+| `ios` | macOS + Xcode, after the build steps in [autobyteus-ios/README.md](autobyteus-ios/README.md): `xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination '<simulator>' -only-testing:<target> test`, where `<target>` is the file's first folder under `autobyteus-ios/` |
+| `package:<dir>` | `pnpm -C <dir> test`, which also compiles the package's `*.type-test.ts` files |
 
 Web specs that exercise HTML sanitisation (DOMPurify) declare `// @vitest-environment jsdom`: the
 default happy-dom lets DOMPurify skip nodes, so injected markup survives there although a real DOM
