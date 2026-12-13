@@ -153,3 +153,9 @@
 - Trigger: the founder: "you just show update version. Still the same button, but the card is grey … It's the same UI".
 - Design: the working card's layout, greyed. The button is the working card's Update button, identical (outlined white with blue text), and Reinstall is the same. No line when there is a button; one grey line when there is none. The filled blue button and the amber label are superseded.
 - Delta: Small / Low (styling and texts).
+
+### SR-008c: "Needs AutoByteus {minimum}+" (DEC-016, 2026-12-13)
+
+- Trigger: the founder: "AutoByteus version+ … it's typical".
+- Design: an optional listing field `minimumAutoByteus` (additive; old nodes ignore it), read into `ApplicationListingItem` and GraphQL. The Available card and refused listing installs say "Needs AutoByteus {minimum}+"; everything else says "Needs a newer AutoByteus". The listing repository's entries and `check-listing.mjs` are part of the Proofline listing PR. REQ-016, AC-017. FU-004 is resolved for listing apps.
+- Classification of the delta: Small / Low. One optional field read leniently, no data at stake, an additive external format → `/implementation_engineer` when the founder clears the pause.

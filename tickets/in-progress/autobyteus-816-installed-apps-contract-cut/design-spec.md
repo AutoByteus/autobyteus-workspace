@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-008b` (same card, greyed; the working card's own Update button; a line only when there is no button). Earlier: `SR-008a` (file and folder installs always Reinstall through their existing actions). Earlier: `SR-008` (DEC-013: three messages, two buttons; `availableVersion` and the card's Details withdrawn). Earlier: `SR-007f` (refused card subtitle follows the working card's rule). Earlier: `SR-007e` (labels say what is wrong, footers what to do; Details only on Broken). Earlier: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Current solution revision ID: `SR-008c` ("Needs AutoByteus {minimum}+" from an optional listing field). Earlier: `SR-008b` (same card, greyed; the working card's own Update button; a line only when there is no button). Earlier: `SR-008a` (file and folder installs always Reinstall through their existing actions). Earlier: `SR-008` (DEC-013: three messages, two buttons; `availableVersion` and the card's Details withdrawn). Earlier: `SR-007f` (refused card subtitle follows the working card's rule). Earlier: `SR-007e` (labels say what is wrong, footers what to do; Details only on Broken). Earlier: `SR-007d` (Product Team styling approved; button "Update {version}" and bare version, as on working cards). Earlier: `SR-007c` (ARCH-REV-004 AR-004: stale texts replaced by Words-table references). Earlier: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-007c, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -132,6 +132,17 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 - The phone row shows the name and the same one line (the phone has no buttons).
 - "Needs a newer AutoByteus" is the page's existing wording (`applicationsPage.card.needsNewer` on the Available card); the refused card reuses that string and its zh-CN.
 - Superseded: the filled blue `bg-blue-600` buttons (SR-005, SR-007d) and the amber label with its icon on cards that have a button.
+
+**SR-008c (DEC-016, the founder: "why don't you write needs … AutoByteus version+ … it's typical"): "Needs AutoByteus {minimum}+".**
+- **Listing format (additive).** An entry may carry an optional `minimumAutoByteus`, an AutoByteus release such as `"1.5.16-beta.9"`, matching `^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`.
+  - `readApplicationListingEntry` reads it and keeps it only when it matches, else null. Old nodes already ignore unknown fields (E-17), so nothing breaks.
+  - `ApplicationListingItem` and its GraphQL type gain `minimumAutoByteus: String` (nullable).
+  - The format is documented in `docs/modules/application_listing.md`.
+- **Words.** Where the minimum is known, the line is **"Needs AutoByteus {minimum}+"** (zh-CN "需要 AutoByteus {minimum}+"). Elsewhere it stays "Needs a newer AutoByteus" (`applicationsPage.card.needsNewer`).
+  - Known on the desktop owner window, from the listing item: on the Available card of an app this node cannot run, and on a refused listing install that needs a newer AutoByteus.
+  - Elsewhere (file and folder installs, built-in apps, the phone, non-owner windows): "Needs a newer AutoByteus".
+- **The listing repository** (`AutoByteus/autobyteus-applications`). Its entries get `minimumAutoByteus` from the SDK compatibility table: SDK 0.4.1 means `1.5.16-beta.9`, which covers Lead Radar 1.2.0 and Proofline 0.3.0. Its `scripts/check-listing.mjs` checks the field's format when present. This is part of the listing PR for Proofline 0.3.0 (REQ-010).
+- FU-004 is resolved for listing apps. File and folder installs keep the generic line, because an app's own files cannot carry the field without the same break.
 
 SR-008a (the founder: "if it's … installed from a folder then just always reinstall … When user clicks reinstall it's just a corresponding logic and … trigger corresponding UI"): file and folder installs always offer Reinstall, and the button runs that source's own existing action. **The line always matches the button:** "Needs an update" goes with "Update {version}", "Needs reinstall" with "Reinstall". A line without a button means nothing can be done from here yet.
 
