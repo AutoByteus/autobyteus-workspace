@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
 import { useApplicationPackagesStore, type ApplicationPackageListItem } from '~/stores/applicationPackagesStore'
-import { useApplicationStore, type ApplicationCatalogEntry } from '~/stores/applicationStore'
+import { useApplicationStore } from '~/stores/applicationStore'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import type { ApplicationListingItem } from '~/types/applicationListing'
@@ -15,6 +15,13 @@ import type { ApplicationListingItem } from '~/types/applicationListing'
  */
 export type PackageAction = 'reload' | 'remove'
 export type CardMark = 'installed' | 'replaced' | 'reloaded'
+
+/** What Remove… acts on: a runnable application or one the node refused (autobyteus-816, AR-003); both carry these. */
+export interface RemovableApplication {
+  id: string
+  name: string
+  packageId: string
+}
 
 export interface RemoveTarget {
   /** The name in the dialog's title: the application, or the folder that holds several. */
@@ -117,8 +124,11 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
       }
     },
 
-    askRemove(application: ApplicationCatalogEntry, pkg: ApplicationPackageListItem | null, listingItem: ApplicationListingItem | null): void {
-      const together = useApplicationStore().applications.filter((candidate) => candidate.packageId === application.packageId).map((candidate) => candidate.name)
+    askRemove(application: RemovableApplication, pkg: ApplicationPackageListItem | null, listingItem: ApplicationListingItem | null): void {
+      // Removing a package removes every application it holds, runnable or refused (autobyteus-816, AR-003).
+      const catalog = useApplicationStore()
+      const together = [...catalog.applications, ...catalog.unavailableApplications]
+        .filter((candidate) => candidate.packageId === application.packageId).map((candidate) => candidate.name)
       const kind: RemoveTarget['kind'] = pkg?.sourceKind === 'FILE' ? 'file'
         : pkg?.sourceKind === 'LOCAL_PATH' ? (together.length > 1 ? 'folderMany' : 'folder') : 'listing'
       this.removing = {

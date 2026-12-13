@@ -836,6 +836,12 @@ export enum ApplicationPackageSourceKind {
   LocalPath = 'LOCAL_PATH'
 }
 
+export enum ApplicationRefusal {
+  Invalid = 'INVALID',
+  MadeForOlderAutobyteus = 'MADE_FOR_OLDER_AUTOBYTEUS',
+  NeedsNewerAutobyteus = 'NEEDS_NEWER_AUTOBYTEUS'
+}
+
 export type ArchiveStoredAgentRunGroupMutationResult = {
   __typename?: 'ArchiveStoredAgentRunGroupMutationResult';
   /** Non-empty means the group had running runs and nothing was archived. */
@@ -3132,6 +3138,7 @@ export type Query = {
   listMemoryGroupMembers: Array<MemoryGroupMember>;
   listMemoryHubUrlCandidates: Array<ServerAddressCandidateGql>;
   listMemoryImports: Array<MemoryImportSummaryGql>;
+  listUnavailableApplications: Array<UnavailableApplication>;
   listWorkspaceRunHistory: Array<WorkspaceRunHistoryGroupObject>;
   mcpSecretMoveCandidates: Array<McpSecretMoveCandidate>;
   mcpSecretSuggestionRule: McpSecretSuggestionRule;
@@ -4419,6 +4426,20 @@ export enum ToolParameterTypeEnum {
   Object = 'OBJECT',
   String = 'STRING'
 }
+
+export type UnavailableApplication = {
+  __typename?: 'UnavailableApplication';
+  applicationId: Scalars['String']['output'];
+  detail?: Maybe<Scalars['String']['output']>;
+  fileName?: Maybe<Scalars['String']['output']>;
+  installedVersion?: Maybe<Scalars['String']['output']>;
+  listingId?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  packageId: Scalars['String']['output'];
+  refusal: ApplicationRefusal;
+  removable: Scalars['Boolean']['output'];
+  sourceKind: ApplicationPackageSourceKind;
+};
 
 export type UpdateAgentDefinitionInput = {
   avatarUrl?: InputMaybe<Scalars['String']['input']>;
@@ -5756,10 +5777,12 @@ export type ApplicationTechnicalDetailsFieldsFragment = { __typename: 'Applicati
 
 export type ApplicationDetailFieldsFragment = { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, iconAssetPath?: string | null, localApplicationId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> };
 
+export type UnavailableApplicationFieldsFragment = { __typename: 'UnavailableApplication', applicationId: string, packageId: string, name: string, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null };
+
 export type ListApplicationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListApplicationsQuery = { __typename?: 'Query', listApplications: Array<{ __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, iconAssetPath?: string | null }> };
+export type ListApplicationsQuery = { __typename?: 'Query', listApplications: Array<{ __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, iconAssetPath?: string | null }>, listUnavailableApplications: Array<{ __typename: 'UnavailableApplication', applicationId: string, packageId: string, name: string, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null }> };
 
 export type GetApplicationByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
@@ -6971,6 +6994,21 @@ export const ApplicationDetailFieldsFragmentDoc = gql`
 }
     ${ApplicationCatalogFieldsFragmentDoc}
 ${ApplicationTechnicalDetailsFieldsFragmentDoc}`;
+export const UnavailableApplicationFieldsFragmentDoc = gql`
+    fragment UnavailableApplicationFields on UnavailableApplication {
+  __typename
+  applicationId
+  packageId
+  name
+  installedVersion
+  sourceKind
+  removable
+  listingId
+  fileName
+  refusal
+  detail
+}
+    `;
 export const ExtensionItemFieldsFragmentDoc = gql`
     fragment ExtensionItemFields on ExtensionItemGql {
   id
@@ -12008,8 +12046,12 @@ export const ListApplicationsDocument = gql`
   listApplications {
     ...ApplicationCatalogFields
   }
+  listUnavailableApplications {
+    ...UnavailableApplicationFields
+  }
 }
-    ${ApplicationCatalogFieldsFragmentDoc}`;
+    ${ApplicationCatalogFieldsFragmentDoc}
+${UnavailableApplicationFieldsFragmentDoc}`;
 
 /**
  * __useListApplicationsQuery__

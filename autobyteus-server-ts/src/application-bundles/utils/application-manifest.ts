@@ -12,6 +12,8 @@ import {
   parseApplicationAgentToolDeclarations,
   parseApplicationConfigurationFields,
 } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationRefusal } from "../domain/application-catalog-snapshot.js";
+import { contractVersionRefusal } from "./application-contract-refusal.js";
 
 export const APPLICATION_MANIFEST_FILE_NAME = "application.json";
 
@@ -30,9 +32,13 @@ type ParsedManifest = {
 };
 
 export class ApplicationManifestParseError extends Error {
-  constructor(message: string) {
+  /** Set only for a contract version that is not this node's (autobyteus-816); any other parse error is INVALID. */
+  readonly refusal: ApplicationRefusal | undefined;
+
+  constructor(message: string, refusal?: ApplicationRefusal) {
     super(message);
     this.name = "ApplicationManifestParseError";
+    this.refusal = refusal;
   }
 }
 
@@ -215,6 +221,7 @@ export const parseApplicationManifest = (
   if (manifestVersion !== APPLICATION_MANIFEST_VERSION) {
     throw new ApplicationManifestParseError(
       `Unsupported application manifestVersion '${manifestVersion}'. Expected '${APPLICATION_MANIFEST_VERSION}'.`,
+      contractVersionRefusal(manifestVersion, APPLICATION_MANIFEST_VERSION),
     );
   }
 
@@ -225,6 +232,7 @@ export const parseApplicationManifest = (
   if (frontendSdkContractVersion !== APPLICATION_FRONTEND_SDK_CONTRACT_VERSION) {
     throw new ApplicationManifestParseError(
       `Unsupported ui.frontendSdkContractVersion '${frontendSdkContractVersion}'.`,
+      contractVersionRefusal(frontendSdkContractVersion, APPLICATION_FRONTEND_SDK_CONTRACT_VERSION),
     );
   }
 
@@ -258,3 +266,18 @@ export const parseApplicationManifest = (
 
 export const getApplicationManifestPath = (bundleRootPath: string): string =>
   path.join(bundleRootPath, APPLICATION_MANIFEST_FILE_NAME);
+
+/**
+ * The name a refused application gives itself (autobyteus-816): its `application.json`'s non-empty string `name` when
+ * the file reads as JSON, whatever else it holds; null otherwise. It never throws.
+ */
+export const readApplicationManifestName = (bundleRootPath: string): string | null => {
+  try {
+    const payload: unknown = JSON.parse(fs.readFileSync(getApplicationManifestPath(bundleRootPath), "utf-8"));
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+    const name = (payload as Record<string, unknown>).name;
+    return typeof name === "string" && name.trim() ? name.trim() : null;
+  } catch {
+    return null;
+  }
+};

@@ -5,7 +5,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 
 const mocks = vi.hoisted(() => ({
   read: vi.fn(),
-  store: null as unknown as { applications: unknown[]; hasFetched: boolean; fetchApplications: ReturnType<typeof vi.fn>; getCatalogEntryById: (id: string) => unknown },
+  store: null as unknown as { applications: unknown[]; unavailableApplications: unknown[]; hasFetched: boolean; fetchApplications: ReturnType<typeof vi.fn>; getCatalogEntryById: (id: string) => unknown },
 }));
 
 vi.mock('~/stores/windowNodeContextStore', () => ({
@@ -33,6 +33,7 @@ beforeEach(() => {
   setActivePinia(createPinia());
   mocks.store = reactive({
     applications: [] as unknown[],
+    unavailableApplications: [] as unknown[],
     hasFetched: false,
     fetchApplications: vi.fn(async () => { mocks.store.applications = APPS; mocks.store.hasFetched = true; return APPS; }),
     getCatalogEntryById: (id: string) => APPS.find((app) => app.id === id) ?? null,
@@ -83,5 +84,35 @@ describe('MobileApplicationsScreen', () => {
     await wrapper.get('[data-testid="mobile-applications-retry"]').trigger('click');
     await flushPromises();
     expect(wrapper.findAll('[data-testid^="mobile-application-row-"]')).toHaveLength(3);
+  });
+  // autobyteus-816 (UC-003, AC-005): an installed application the node refused is a row, never "No applications".
+  const REFUSED = [
+    { id: 'lead', packageId: 'lead', name: 'Lead Radar', installedVersion: '1.1.0', sourceKind: 'LISTING', removable: true, listingId: 'autobyteus/lead-radar', fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null },
+    { id: 'proof', packageId: 'proof', name: 'Proofline', installedVersion: '0.2.2', sourceKind: 'LISTING', removable: true, listingId: 'autobyteus/proofline', fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null },
+  ];
+
+  it('lists the refused applications after the runnable ones, as rows that open nothing; their readiness is not read', async () => {
+    mocks.store.fetchApplications = vi.fn(async () => { mocks.store.applications = APPS.slice(0, 1); mocks.store.unavailableApplications = REFUSED; mocks.store.hasFetched = true; return APPS.slice(0, 1); });
+    const wrapper = mountScreen();
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-applications-empty"]').exists()).toBe(false);
+    const rows = wrapper.findAll('li > [data-testid]');
+    expect(rows.map((row) => row.attributes('data-testid'))).toEqual(['mobile-application-row-atlas', 'mobile-unavailable-application-row-lead', 'mobile-unavailable-application-row-proof']);
+    const lead = wrapper.get('[data-testid="mobile-unavailable-application-row-lead"]');
+    expect(lead.element.tagName).toBe('DIV');
+    expect(lead.find('button').exists()).toBe(false);
+    expect(lead.get('[data-testid="mobile-unavailable-application-reason"]').text()).toBe('applicationsPage.unavailable.needsUpdate');
+    expect(lead.get('[data-testid="mobile-unavailable-application-remedy"]').text()).toBe('applicationsPage.unavailable.phone.updateOnComputer');
+    await lead.trigger('click');
+    expect(wrapper.emitted('open')).toBeUndefined();
+    expect(mocks.read.mock.calls.map(([input]) => input.applicationId)).toEqual(['atlas']);
+  });
+
+  it('shows only refused applications when none runs, and no empty state', async () => {
+    mocks.store.fetchApplications = vi.fn(async () => { mocks.store.unavailableApplications = REFUSED; mocks.store.hasFetched = true; return []; });
+    const wrapper = mountScreen();
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-applications-empty"]').exists()).toBe(false);
+    expect(wrapper.findAll('[data-testid^="mobile-unavailable-application-row-"]')).toHaveLength(2);
   });
 });

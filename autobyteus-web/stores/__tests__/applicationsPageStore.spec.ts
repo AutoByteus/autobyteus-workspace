@@ -12,7 +12,11 @@ const { listing, packages, catalog, access, windowNode } = vi.hoisted(() => ({
     notOwner: false, error: '', applicationPackages: [] as { packageId: string; displayName: string; sourceKind: string }[],
     fetchApplicationPackages: vi.fn(), reloadApplicationPackage: vi.fn(), removeApplicationPackage: vi.fn(),
   },
-  catalog: { applications: [] as { id: string; packageId: string; name: string }[], fetchApplications: vi.fn() },
+  catalog: {
+    applications: [] as { id: string; packageId: string; name: string }[],
+    unavailableApplications: [] as { id: string; packageId: string; name: string }[],
+    fetchApplications: vi.fn(),
+  },
   access: { state: null as string | null, initialize: vi.fn(), stateOf: vi.fn() },
   windowNode: { isEmbeddedWindow: false, entryId: 'node-1' },
 }))
@@ -38,6 +42,7 @@ describe('applicationsPageStore', () => {
     Object.assign(listing, { notOwner: false, items: [], failures: {} })
     Object.assign(packages, { notOwner: false, error: '', applicationPackages: [] })
     catalog.applications = []
+    catalog.unavailableApplications = []
     access.state = null
     access.stateOf.mockImplementation(() => access.state)
     windowNode.isEmbeddedWindow = false
@@ -94,6 +99,23 @@ describe('applicationsPageStore', () => {
       expect(store.removing?.kind).toBe('folder')
       store.askRemove(app('Brief Studio', 'briefs') as never, { sourceKind: 'LOCAL_PATH', displayName: 'briefs' } as never, null)
       expect(store.removing).toMatchObject({ name: 'briefs', kind: 'folderMany', applications: ['Brief Review', 'Brief Studio'] })
+    })
+
+    it('removes an application the node refused like any other, naming every application of its install (autobyteus-816, AR-003)', async () => {
+      const store = useApplicationsPageStore()
+      const refused = { ...app('Lead Radar', 'lead'), refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', removable: true }
+      catalog.applications = [app('Brief Studio', 'briefs')]
+      catalog.unavailableApplications = [refused, app('Brief Review', 'briefs')]
+
+      const item = listed({ listingId: 'autobyteus/lead-radar', installedPackageId: 'lead' })
+      store.askRemove(refused, null, item)
+      expect(store.removing).toEqual({ name: 'Lead Radar', kind: 'listing', applications: ['Lead Radar'], packageId: 'lead', listingItem: item })
+      await store.confirmRemove()
+      expect(listing.remove).toHaveBeenCalledWith(item)
+
+      // A folder holding a runnable and a refused application: Remove… names both, as a folder of several.
+      store.askRemove(app('Brief Review', 'briefs'), { sourceKind: 'LOCAL_PATH', displayName: 'briefs' } as never, null)
+      expect(store.removing).toMatchObject({ name: 'briefs', kind: 'folderMany', applications: ['Brief Review', 'Brief Studio'], packageId: 'briefs' })
     })
 
     it('removes a list application through the list, a folder install through the installs', async () => {

@@ -1,5 +1,8 @@
-import { Arg, Field, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
+import { Arg, Ctx, Field, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
+import type { GraphqlRequestContext } from "../graphql-request-context.js";
+import { isOwner } from "../owner-access.js";
 import { getStudioApplicationBundleService } from "../studio-application-api-services.js";
+import { ApplicationPackageSourceKindEnum } from "./application-packages.js";
 
 export enum ApplicationExecutionResourceKindGraph {
   AGENT = "AGENT",
@@ -49,6 +52,51 @@ export class Application {
   bundleResources!: ApplicationExecutionResource[];
 }
 
+export enum ApplicationRefusalGraph {
+  MADE_FOR_OLDER_AUTOBYTEUS = "MADE_FOR_OLDER_AUTOBYTEUS",
+  NEEDS_NEWER_AUTOBYTEUS = "NEEDS_NEWER_AUTOBYTEUS",
+  INVALID = "INVALID",
+}
+
+registerEnumType(ApplicationRefusalGraph, {
+  name: "ApplicationRefusal",
+});
+
+/** An installed application the node refused (autobyteus-816): read by the desktop page and the phone. */
+@ObjectType()
+export class UnavailableApplication {
+  @Field(() => String)
+  applicationId!: string;
+
+  @Field(() => String)
+  packageId!: string;
+
+  @Field(() => String)
+  name!: string;
+
+  @Field(() => String, { nullable: true })
+  installedVersion!: string | null;
+
+  @Field(() => ApplicationPackageSourceKindEnum)
+  sourceKind!: ApplicationPackageSourceKindEnum;
+
+  @Field(() => Boolean)
+  removable!: boolean;
+
+  @Field(() => String, { nullable: true })
+  listingId!: string | null;
+
+  @Field(() => String, { nullable: true })
+  fileName!: string | null;
+
+  @Field(() => ApplicationRefusalGraph)
+  refusal!: ApplicationRefusalGraph;
+
+  /** The node's message: for the owner only, since it may name node paths. */
+  @Field(() => String, { nullable: true })
+  detail!: string | null;
+}
+
 @Resolver()
 export class ApplicationResolver {
   private get service() {
@@ -73,6 +121,17 @@ export class ApplicationResolver {
         localId: resource.localId,
         definitionId: resource.definitionId,
       })),
+    }));
+  }
+
+  @Query(() => [UnavailableApplication])
+  async listUnavailableApplications(@Ctx() context: GraphqlRequestContext): Promise<UnavailableApplication[]> {
+    const owner = isOwner(context);
+    return (await this.service.listUnavailableApplications()).map((application) => ({
+      ...application,
+      sourceKind: application.sourceKind as ApplicationPackageSourceKindEnum,
+      refusal: application.refusal as ApplicationRefusalGraph,
+      detail: owner ? application.detail : null,
     }));
   }
 

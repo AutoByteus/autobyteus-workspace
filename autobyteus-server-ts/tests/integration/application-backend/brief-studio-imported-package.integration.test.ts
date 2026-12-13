@@ -486,6 +486,7 @@ describe("Brief Studio imported package integration", () => {
           diagnostics: [],
           refreshedAt: new Date().toISOString(),
         }),
+        findPackageRecord: async () => null,
       },
     });
     const [bundle] = await bundleService.listApplications();

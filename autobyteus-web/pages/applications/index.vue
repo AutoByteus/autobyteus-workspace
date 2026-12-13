@@ -2,7 +2,8 @@
   <!-- autobyteus-774 (REQ-001..REQ-007): one page for the node's applications. Settings → Applications and the Applications
        on/off switch are gone; everything they held is here.
        - Installed: the node's applications, shown at once (Open, or Running with Stop and Enter). An owner window also sees
-         Update to x, a ⋯ with Reload (folders) and Remove…, and every state of an install.
+         Update to x, a ⋯ with Reload (folders) and Remove…, and every state of an install. An application the node
+         refused stays here too, with why and what to do (autobyteus-816, ApplicationUnavailableCard).
        - Available to install: the signed list's applications this node has not installed (owner window; the list is
          fetched when the page opens), with Install. Its banners (cannot be reached / not verified, Try again), loading,
          empty and "every application is installed" lines live in this section.
@@ -49,7 +50,7 @@
         </p>
       </div>
 
-      <div v-if="loading && applications.length === 0" class="rounded-xl border border-slate-200 bg-white py-20 text-center shadow-sm">
+      <div v-if="loading && installed.length === 0" class="rounded-xl border border-slate-200 bg-white py-20 text-center shadow-sm">
         <div class="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-b-2 border-blue-600"></div>
         <p class="text-slate-600">{{ $t('applications.pages.applications.index.loadingApplications') }}</p>
       </div>
@@ -68,25 +69,40 @@
             <h3 class="text-lg font-semibold text-slate-900">{{ $t('applicationsPage.nothingInstalled') }}</h3>
           </div>
           <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <ApplicationCard
-              v-for="application in installed"
-              :key="application.id"
-              :application="application"
-              :owner="owner"
-              :pkg="packageOf(application)"
-              :listing-item="listingItemOf(application)"
-              :together="togetherOf(application)"
-              :listing-pending="listingPendingOf(application)"
-              :package-pending="page.pending[application.packageId] ?? null"
-              :failure="failureOf(application)"
-              :failed-update="failedUpdateOf(application)"
-              :mark="page.marks[application.packageId] ?? null"
-              :list-verified="listing.listing?.status === 'VERIFIED'"
-              @open="openApplication"
-              @update="update"
-              @reload="page.reload"
-              @remove="(app) => page.askRemove(app, packageOf(app), listingItemOf(app))"
-            />
+            <template v-for="entry in installed" :key="entry.key">
+              <ApplicationCard
+                v-if="entry.kind === 'runnable'"
+                :application="entry.application"
+                :owner="owner"
+                :pkg="packageOf(entry.application)"
+                :listing-item="listingItemOf(entry.application)"
+                :together="togetherOf(entry.application)"
+                :listing-pending="listingPendingOf(entry.application)"
+                :package-pending="page.pending[entry.application.packageId] ?? null"
+                :failure="failureOf(entry.application)"
+                :failed-update="failedUpdateOf(entry.application)"
+                :mark="page.marks[entry.application.packageId] ?? null"
+                :list-verified="listing.listing?.status === 'VERIFIED'"
+                @open="openApplication"
+                @update="update"
+                @reload="page.reload"
+                @remove="askRemove"
+              />
+              <!-- autobyteus-816: an installed application the node refused, with what to do -->
+              <ApplicationUnavailableCard
+                v-else
+                :application="entry.application"
+                :owner="owner"
+                :listing-item="owner ? listingItemOf(entry.application) : null"
+                :list-state="listState"
+                :together="togetherOf(entry.application)"
+                :listing-pending="listingPendingOf(entry.application)"
+                :package-pending="page.pending[entry.application.packageId] ?? null"
+                :failure="failureOf(entry.application)"
+                @update="update"
+                @remove="askRemove"
+              />
+            </template>
           </div>
         </section>
 
@@ -143,17 +159,18 @@ import ApplicationAvailableCard from '~/components/applications/ApplicationAvail
 import ApplicationCard from '~/components/applications/ApplicationCard.vue'
 import ApplicationInstallDialog from '~/components/applications/ApplicationInstallDialog.vue'
 import ApplicationRemoveDialog from '~/components/applications/ApplicationRemoveDialog.vue'
+import ApplicationUnavailableCard from '~/components/applications/ApplicationUnavailableCard.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
 import { useApplicationPackagesStore } from '~/stores/applicationPackagesStore'
-import { useApplicationStore, type ApplicationCatalogEntry } from '~/stores/applicationStore'
-import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
+import { useApplicationStore, type ApplicationCatalogEntry, type UnavailableApplication } from '~/stores/applicationStore'
+import { useApplicationsPageStore, type RemovableApplication } from '~/stores/applicationsPageStore'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 
 const { t: $t } = useLocalization()
 const applicationStore = useApplicationStore()
-const { applications: catalog, loading, error } = storeToRefs(applicationStore)
+const { applications: catalog, unavailableApplications: unavailable, loading, error } = storeToRefs(applicationStore)
 const listing = useApplicationListingStore()
 const packages = useApplicationPackagesStore()
 const page = useApplicationsPageStore()
@@ -165,22 +182,36 @@ const refreshing = ref(false)
 
 const owner = computed(() => page.isOwner)
 const nodeName = computed(() => nodeStore.getEntryById(windowNode.entryId)?.name ?? $t('applicationsPage.thisNode'))
-const applications = computed(() => catalog.value)
-const installed = computed(() => [...catalog.value].sort((a, b) => a.name.localeCompare(b.name)))
+/** Installed: the runnable applications and those the node refused (autobyteus-816), together by name. */
+type InstalledEntry =
+  | { kind: 'runnable'; key: string; application: ApplicationCatalogEntry }
+  | { kind: 'unavailable'; key: string; application: UnavailableApplication }
+const installed = computed((): InstalledEntry[] => [
+  ...catalog.value.map((application) => ({ kind: 'runnable' as const, key: application.id, application })),
+  ...unavailable.value.map((application) => ({ kind: 'unavailable' as const, key: `unavailable:${application.id}`, application })),
+].sort((a, b) => a.application.name.localeCompare(b.application.name)))
 const available = computed(() => listing.items.filter((item) => item.installedPackageId === null && item.version !== null))
 /** The Available section shows for an owner, with the list or with what the list could not do. */
 const showAvailable = computed(() => owner.value)
 
-const packageOf = (application: ApplicationCatalogEntry) => packages.applicationPackages.find((row) => row.packageId === application.packageId) ?? null
-const listingItemOf = (application: ApplicationCatalogEntry) => listing.items.find((item) => item.installedPackageId === application.packageId) ?? null
-const togetherOf = (application: ApplicationCatalogEntry) => catalog.value
+/** AutoByteus's list for a refused application's card: read and verified, read without a verified list, or not read yet. */
+const listState = computed(() => {
+  if (listing.listing?.status === 'VERIFIED') return 'verified' as const
+  return listing.listing || listing.error ? 'unavailable' as const : 'loading' as const
+})
+
+const packageOf = (application: RemovableApplication) => packages.applicationPackages.find((row) => row.packageId === application.packageId) ?? null
+const listingItemOf = (application: RemovableApplication) => listing.items.find((item) => item.installedPackageId === application.packageId) ?? null
+/** Every application of an install, runnable or refused: Remove… acts on all of them (autobyteus-816, AR-003). */
+const togetherOf = (application: RemovableApplication) => [...catalog.value, ...unavailable.value]
   .filter((candidate) => candidate.packageId === application.packageId).map((candidate) => candidate.name).sort((a, b) => a.localeCompare(b))
-const listingPendingOf = (application: ApplicationCatalogEntry) => {
+const askRemove = (application: RemovableApplication): void => page.askRemove(application, packageOf(application), listingItemOf(application))
+const listingPendingOf = (application: RemovableApplication) => {
   const item = listingItemOf(application)
   return item ? listing.pending[item.listingId] ?? null : null
 }
 const updateFailed = ref<Record<string, boolean>>({})
-const failureOf = (application: ApplicationCatalogEntry) => {
+const failureOf = (application: RemovableApplication) => {
   const item = listingItemOf(application)
   return (item ? listing.failures[item.listingId] : null) ?? page.failures[application.packageId] ?? null
 }
@@ -204,9 +235,11 @@ const openApplication = async (applicationId: string): Promise<void> => {
 }
 
 // An install the list reports (another window's, or one that finished while the page polled) that the installed
-// applications do not hold yet: read them again, so the card moves from Available to Installed.
+// applications do not hold yet: read them again, so the card moves from Available to Installed. A package the node
+// refused is installed too (autobyteus-816): its card is there already.
 watch(() => listing.items.map((item) => item.installedPackageId).filter(Boolean).join('|'), () => {
-  const missing = listing.items.some((item) => item.installedPackageId && !catalog.value.some((app) => app.packageId === item.installedPackageId))
+  const held = (packageId: string) => catalog.value.some((app) => app.packageId === packageId) || unavailable.value.some((app) => app.packageId === packageId)
+  const missing = listing.items.some((item) => item.installedPackageId && !held(item.installedPackageId))
   if (missing) void applicationStore.fetchApplications(true)
 })
 
