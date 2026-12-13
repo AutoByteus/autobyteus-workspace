@@ -81,8 +81,34 @@ nonzero exit is not proof of what a desktop user saw.
 
 ## Choosing the path
 
-Start with the smallest layer that directly proves the change, then add the layer that
-closes the remaining confidence gap.
+**Investigate the full impact. Run the tests that prove it.** This applies from the
+first round, not just to reruns. A package name or a count of changed files is not a
+test plan.
+
+1. Compare the ticket with its base. Include added, modified, renamed and deleted
+   files, configuration, schemas, fixtures and build inputs. Identify the behavior
+   that changed, what disappeared and what must still work.
+2. Trace each affected path from its entry point through shared code to callers,
+   consumers and stored or displayed results. Check other packages, run kinds and
+   clients where they use the same path. Search tests across layers, including gated
+   tests, for the old and new behavior, not just filenames or imports. Inspect what
+   each candidate drives and asserts. A changed-file filter is a starting point only.
+3. Record the decisions in the ticket's coverage investigation before running tests.
+   For each affected behavior and acceptance criterion, name the test file or case,
+   the boundary it proves and the reason to **keep**, **update**, **add**, **replace**
+   or **remove** coverage. Remove a test only when its guarantee is obsolete or
+   covered elsewhere. For a bug fix, show the test catches the original failure
+   where feasible. Where no test exists, add a regression test or explain how
+   the gap will be checked. Group unaffected areas by why they are out of scope.
+4. Check the map for gaps: include relevant refusals, recovery, persisted state and
+   unchanged callers. Run the smallest set that directly proves those guarantees.
+   Add a higher layer where the lower layer stops short of the real boundary.
+   Record the selected commands, results, reused evidence and remaining gaps. A test
+   not run is not a pass. Revisit the map if a failure reveals a dependency you missed.
+
+For example, a changed request field calls for checking its producers, validation,
+consumers and affected clients, including a caller that omits an optional field.
+It does not by itself require every unrelated server or browser journey.
 
 | The change affects… | Prove it with… |
 | --- | --- |
@@ -95,10 +121,10 @@ closes the remaining confidence gap.
 | GraphQL operations (`autobyteus-web/graphql/**`, or an operation defined elsewhere in the web source) or the iOS app's demo node (`autobyteus-web/demo/**`) | The demo's operation coverage on the source, in seconds and without a build: `NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts` (it names every operation the demo neither answers nor lists, and every stale list entry); then the demo build, whose own check is the authority: `autobyteus-ios/scripts/prepare-demo-web.sh --build` (it builds the workspace packages the web imports, then `build:mobile-web --demo`). Any change to an operation or a fragment (a field moved between fragments counts) also changes the committed generated types: compare them with the server schema with `pnpm -C autobyteus-web codegen:check`, whose routine runner is `pnpm -C autobyteus-server-ts exec vitest run tests/architecture/web-generated-graphql-current.test.ts --no-watch` (the schema is built from source, so a stale build cannot pass it); on a failure run `pnpm -C autobyteus-web codegen:local` and commit `autobyteus-web/generated/graphql.ts`. Neither the web typecheck nor the web suite runs this comparison. Where `pnpm` is not on `PATH` (a container with only `corepack`), the test fails to start it: put a shim that runs `corepack pnpm "$@"` first on `PATH`. |
 | The product logo (`autobyteus-web/public/autobyteus-icon.svg`), the iOS app icon set (`autobyteus-ios/AutoByteusMobile/Assets.xcassets/AppIcon.appiconset/`) or the iOS app's `Info.plist` | `pnpm --dir autobyteus-web ios-icon:check` (every slot at its size, RGB without alpha, matching the logo's render; after a logo change run `ios-icon:build` and commit the regenerated PNGs) and `autobyteus-ios/scripts/ios-release-contract-check.py` (the icon set's structure without node, `ITSAppUsesNonExemptEncryption = false`, the workflow's icon step, the four private ranges in ATS `NSExceptionDomains` and nothing else, and the wiring of the hosted ATS-decision test, which only `release-ios.yml` runs: `autobyteus-ios/README.md`, Private HTTP and ATS) |
 | Launch profile, isolation or packaged-launch mechanics | Packaged Electron harness |
-| The node's request gate, node credentials, the MCP gateway token, or the shared server test harness (`autobyteus-server-ts/tests/setup/`, `tests/e2e/helpers/`, `test-support/`) | The whole server E2E suite (`pnpm test:e2e`): each suite reaches its node its own way, so a subset proves only the ways it uses |
-| The tools a run gets: the shared exposure rule (`autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts`), the native default tools, the automatic collaboration tools, or the tool units a host registers at start | The whole server unit suite, the whole `test:integration` and the whole server E2E suite (`pnpm test:e2e`), plus a search of the gated suites for exact tool lists (`toolInstances`, `enabledTools`, `tools/list`, `requestedToolNames`): tests in every layer assert a run's exact tool list, so the unit suite and a chosen set of integration files miss the rest. On the native runtime the tools a run *has* and the tools a provider request *carries* differ (tool search, GLOSSARY "Listed tool"): a request holds the base tools plus `search_tools` and `call_tool`, so a test that asserts a native request's `tools` asserts that set, and a test that needs another tool reaches it through search and `call_tool`. A test that asserts a run's exact tool list and is not about the platform-given tools spreads `PLATFORM_GIVEN_TOOL_NAMES` instead of naming them, and registers the tool units a server start registers |
-| A required input of a server owner that tests construct directly: a manager, supervisor, root run, host or delivery class that now refuses or dereferences a missing collaborator or option | The whole server unit suite and the whole `test:integration` (the whole server E2E suite when E2E helpers build it too). Search for the owner's constructions (`new <Owner>(`, its factory, its `require…Input`) and give each test the no-op collaborator the source provides (for example `NO_PEER_CHANNEL`). The server typecheck does not catch these: test-file errors up to `typecheck-baseline.json` pass, so a stale construction type-checks and fails only when it runs (often as `TypeError: Cannot read properties of undefined`). An affected set of test files misses the constructions outside the changed module's folders |
-| A behavior removed or replaced: a limit, a refusal, a status or error code, a default, a route, the shape of a field a test pins | Find every test that asserts the old behavior in every layer (unit, `tests/integration`, `tests/e2e`, gated files included) by what it asserts, not only by the name, route or setting that was removed: a refusal listed among other invalid cases, a status code, a message, a fixture sized to the old limit. Rewrite each to the new behavior, or delete it (DESIGN.md rule 11). Then run the whole folders those files sit in: `test:unit` does not include `tests/integration` or `tests/e2e`, and a stale case fails only in the layer nobody ran |
+| The node's request gate, node credentials, the MCP gateway token, or the shared server test harness (`autobyteus-server-ts/tests/setup/`, `tests/e2e/helpers/`, `test-support/`) | Trace the affected entry paths and harness users. Exercise each distinct way they reach the node, including refusals. Run the full server E2E suite if the change affects all clients or you cannot bound the callers |
+| The tools a run gets: the shared exposure rule (`autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts`), the native default tools, the automatic collaboration tools, or the tool units a host registers at start | Search unit, integration and E2E tests, including gated files, for exact tool lists (`toolInstances`, `enabledTools`, `tools/list`, `requestedToolNames`): run the affected cases in each layer, including the host registrations and runtime variants that consume the changed list. On the native runtime the tools a run *has* and the tools a provider request *carries* differ (tool search, GLOSSARY "Listed tool"): a request holds the base tools plus `search_tools` and `call_tool`, so a test that asserts a native request's `tools` asserts that set, and a test that needs another tool reaches it through search and `call_tool`. A test that asserts a run's exact tool list and is not about the platform-given tools spreads `PLATFORM_GIVEN_TOOL_NAMES` instead of naming them, and registers the tool units a server start registers |
+| A required input of a server owner that tests construct directly: a manager, supervisor, root run, host or delivery class that now refuses or dereferences a missing collaborator or option | Search unit, integration and E2E files and shared helpers for the owner's constructions (`new <Owner>(`, its factory, its `require…Input`) and give each test the no-op collaborator the source provides (for example `NO_PEER_CHANNEL`). The server typecheck does not catch these: test-file errors up to `typecheck-baseline.json` pass, so a stale construction type-checks and fails only when it runs (often as `TypeError: Cannot read properties of undefined`). Run the cases that exercise those constructions, including callers outside the changed module |
+| A behavior removed or replaced: a limit, a refusal, a status or error code, a default, a route, the shape of a field a test pins | Find every test that asserts the old behavior in every layer (unit, `tests/integration`, `tests/e2e`, gated files included) by what it asserts, not only by the name, route or setting that was removed: a refusal listed among other invalid cases, a status code, a message, a fixture sized to the old limit. Rewrite each to the new behavior, or delete it (DESIGN.md rule 11). Run the updated cases and their affected callers in each layer: `test:unit` does not include `tests/integration` or `tests/e2e` |
 | Where data is stored, or which run or owner it belongs to (data moved into another run's log or folder, a view composed from several stores) | Every read path of that data, each through its real route and for every owner kind and form (standalone, Team, Org, a delegated agent, a delegated team): lists, attachments and reference files, counts, links, live updates. Assert the property over everything a view lists (every listed item opens), not one example. A case where the old location still holds a copy does not count, and "expected to work" in a coverage plan is a gap to close in the same ticket. Example: `autobyteus-server-ts/tests/e2e/projects/message-references-every-view.e2e.test.ts` |
 | A runtime's system prompt: the composer or a section in `autobyteus-server-ts/src/agent-execution/prompt/` | The prompt unit tests (`tests/unit/agent-execution/prompt`, the backends' bootstrapper and factory tests), plus every test in any layer, gated suites included, that reads a run's composed prompt (search `promptOf`, `processedSystemPrompt`, `carpenterSystemPrompt`, `systemPrompt`, `baseInstructions`, `_meta.rules`, `match(/^## `, prompt snapshots). Run each file found, not only those that list headings: a test that checks how a prompt ends, or cuts the prompt at a heading, goes stale too, and reading it does not show that |
 
@@ -122,8 +148,8 @@ new commit.
   because every test starts the whole server. Tests under
   `autobyteus-server-ts/tests/architecture/` read source text by path, so moving, renaming
   or splitting a source file marks them **Rerun**, even when no behavior changed. When the
-  ticket's own change alters how a layer runs (the list in step 5 below), that layer's
-  whole suite reruns.
+  ticket changes how a layer runs (step 5 below), reassess which results still hold
+  under the new setup.
 - **After a base refresh** (a merge or rebase of `origin/personal`, by any stage): the
   base's commits already passed their own tickets' checks, and the ticket's change passed
   its own, so plan from where the two changes meet, not from the whole diff. After a
@@ -135,13 +161,12 @@ new commit.
 
   Then:
   1. Run the cheap gates ([below](#cheap-gates-and-whole-suites)).
-  2. Rerun the tests of *both*, including the probe cases in a probe file both sides changed.
+  2. For *both*, rerun cases that exercise a changed path or conflict resolution, including shared probe setup.
   3. Rerun the ticket's own tests that exercise an incoming file (read what the incoming
-     change touched and what each test drives). The ticket's own unit spec files are cheap:
-     run them all.
+     change touched and what each test drives).
   4. Rerun the incoming tests that exercise one of the ticket's files.
-  5. When the incoming change alters how a layer runs, rerun all of the ticket's own tests
-     in that layer: `pnpm-lock.yaml` or a dependency version; the layer's setup or a shared
+  5. Rerun tests whose execution environment changed. Check for changes to
+     `pnpm-lock.yaml` or a dependency version; the layer's setup or a shared
      helper its tests import (`autobyteus-server-ts/tests/setup/`, `tests/e2e/helpers/`,
      `autobyteus-web/tests/e2e/fixtures/`); its `tsconfig`, `vitest` or Nuxt
      configuration; the Prisma schema or a migration (then also the migration tests and
@@ -187,24 +212,27 @@ integrated commit. Record mode, target, base, HEAD and warning dispositions.
 A nonzero exit blocks acceptance; `--base` is diagnostic only. Review tool changes
 independently.
 
-**Whole suites run once per ticket**, on the ticket's own change before it goes to
-delivery, by what the ticket changed, plus the whole suites a row of
-[Choosing the path](#choosing-the-path) requires. Run them one after another, in the
-background, under [Machine load](#environments-credentials-and-data). Later rounds and
-merges reuse their results by impact (above).
+**Project gates and behavioral coverage are separate.** Keep the web boundary and
+localization guards once per ticket (see [Test layers](#test-layers)), the checks above,
+and applicable [fresh-start build](#fresh-start-build) and release checks. Passing
+these gates does not replace testing the affected behavior.
 
-| The ticket changed… | Once per ticket |
-| --- | --- |
-| anything | `pnpm -C autobyteus-web guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` |
-| server source | the whole server unit suite and `test:integration` (implementation); the whole server E2E suite, `pnpm test:e2e` from the repository root under `env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR"` (API/E2E) |
-| `autobyteus-ts` source | `pnpm -C autobyteus-ts test` (implementation), and the server suites above |
-| a contract package's source | that package's `pnpm -C <package> test` and the suite of every contract package that depends on it (presentation → collaboration-stream → team-stream), and the server suites above |
-| web source | `test:nuxt`; `test:electron` when `autobyteus-web/electron/` changed; `pnpm test:conversation-order` when conversation, streaming, run-history or hydration code changed; the whole phone probe, `pnpm -C autobyteus-web test:e2e:mobile-shell`, when renderer code the phone bundle includes changed (API/E2E) |
+Use file paths, test names or probe case IDs to select the affected tests:
+- Server: after any required preparation, use `pnpm -C autobyteus-server-ts exec vitest run <path> --no-watch`.
+  Run E2E under the [clean environment](#environments-credentials-and-data).
+- Web: `pnpm -C autobyteus-web test:nuxt <path> --run --maxWorkers=2`; for the phone,
+  rebuild the production bundle and use `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<ids> --output-dir=<fresh>`.
+  Include the conversation-order check for ordering, streaming or hydration changes.
+- Shared code: cover affected importers as well as the owner. For example, trace
+  contract changes through presentation → collaboration-stream → team-stream to the
+  clients that send or read the changed message.
 
-A whole suite runs again only when a later change alters how its layer runs (step 5
-above); otherwise a later round reruns only the cases it reaches. A whole-suite failure the change did not cause
-follows Rule 9. Gated suites stay out unless the change needs real-provider proof
-([Gates](#environments-credentials-and-data)).
+**Expand only for a stated reason.** Run a whole suite when the impact spans that
+suite, when investigation cannot reliably bound it (for example a shared test
+bootstrap), or when a required gate explicitly calls for it. Record why a narrower
+selection is insufficient and which layer needs the wider run. A change to one
+layer does not automatically require every suite in another. Follow the machine
+load, isolation and live-provider rules below. Diagnose failures under Rule 9.
 
 ## Fresh-start build
 
