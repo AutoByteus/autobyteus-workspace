@@ -21,6 +21,7 @@
 | SR-015 | Landing evidence | Mac -792 A correction 331725ecd9 | L21, SR-014 rerun | A1 gap, port blocked | A1/A2 isolated findings cleared; PTM hold remains | UC-001/005/009 | 31/31; no Linux build or acceptance |
 | SR-016 | Execution gate | PTM after SR-015 | L22 / DEC-014 | Port held | Bounded port/build and keyless validation after review | UC-001…009, environment only | Strict ab27 scratch, DEC-014/015 |
 | SR-017 | Evidence Decision | API/E2E API-13/14/15 prerequisites | L26, DEC-016…018 | Reviewed IR-003, live in progress | Renderer and synthetic boundary specified, node image hold | UC-001/002/003/005/007…009, AC-002/011/012/013 | No shell or node waiver |
+| SR-018 | Evidence Decision | API-11 first Install stop; founder direction and 808 owner | L27, DEC-018/019 | Stopped, teardown complete | One diagnostic retry by API/E2E; node step still gated | UC-001/003/004/005/007…009, Linux AC-001/002/003/007/011/012 and 808:AC-012 | Unchanged intent and safety boundaries |
 
 ## Revision Entries
 
@@ -214,3 +215,7 @@ DEC-014/015 preflight clarification (L25, 2026-12-13, API/E2E request after CRR-
 
 - API/E2E W 83ff948238: [L26](investigation-notes.md), [DEC-016…018](requirements-doc.md), [decision and next steps](handoff-evidence-sr017.md). Linux SD within DEC-014/015, PTM confirms both affected node images held for Mac ruling, equivalence and peak. Only unaffected checks. Chrome renderer separate from full Electron; synthetic relay input in memory only, actual guest pairing still required. User informed of browser and image limits. No widening of approval or acceptance of unproven checks.
 - SR-012 x64 requirements, SR-013 design and ARCH-REV-005 unchanged. No revised requirements, code or new design review. Source pass CRR-003 on IR-003 does not waive FU-27-02 or replace live results. DEC-006 remains open. Decision returns to API/E2E.
+
+### SR-018 — 2026-12-13 · Linux guest startup
+
+First SKL-L1 stopped before Install returned, no causal finding or accepted runtime result ([L27](investigation-notes.md)). Founder directly assigned in-scope technical decisions to solution designer; PTMs closed duplicate question. Linux SD DEC-019: one monitored diagnostic retry after teardown, unchanged stop/report gates. DEC-018: 808 accepts method only with full hash comparison, network and budget gates outstanding. [Handoff](handoff-evidence-sr018.md) to API/E2E. No product, design, review or release change, no fresh approval needed. SR-012/013 and CRR-003 apply to unchanged reviewed source. Keep FU-27-02 open.
