@@ -7,6 +7,7 @@
 | API-REV-003 | /implementation_engineer, Part A2, Ubuntu network wait | SR-003 / IR-003 / DEC-010, Small / Low, direct | API-REV-002 and DR-002 for Part A | Pass, 95% |
 | API-REV-004 | /code_reviewer, first Windows Part B round | IR-006 / CRR-002, Large / High, DEC-022/023 | API-REV-003 Part A2 only, no previous B validation | Fail, 61.0% after DEC-023 (59.0% at earlier checkpoint) |
 | API-REV-005 | /code_reviewer, rerun both Windows Part B failures | IR-007 / CRR-003 → CRR-004, Large / High, DEC-022/023 | API-REV-004 Fail (61.0%) | Fail, 67.4%; two prior findings closed, three new |
+| API-REV-006 | /code_reviewer, IR-008 after Windows findings | CRR-005 → SR-021 / ARCH-REV-007 / SR-022 → IR-008 / CRR-006, Large / High | API-REV-005 Fail (67.4%) | Fail, 65.0%; new joined archive gate fails before PC rechecks |
 
 ## API-REV-001 — preserve setup data on read errors (Part A only)
 
@@ -40,3 +41,11 @@ DEC-023 continuation of the same round (SR-020 ae327b1f13, no new implementation
 CRR-003 failure-origin review, then IR-007 246ab8bf94 and 65dccd40ae, CRR-004 Pass at ace5b3d1dd. No merge; 0b3317931a is Delivery's CI receipt only. F-792-B1 and F-792-B11 resolved first: IMP-80–87, Desktop 49116622140 all six builds and both Linux suites, verified new Windows/WSL pair, real unelevated transfer, import and Running. Previous SDK, server and unchanged local work stand. No API/E2E durable changes this round; retain the six paths from API-REV-004 for review after Pass.
 
 67.6% repository → 67.4% final. Broader Required. Fail: F-792-B14 unexpected desktop services (Design Impact); F-792-B6 forced stop and server exit 1 (Unclear); F-792-DS10 absent engine state and own row (Design Impact). Preliminary classifications only. Closed the isolated window, verified the fallback stop and removed the exact test registration, disk, task and directory. No mirroring, sign-in or firewall change. See the investigation and execution report, API-REV-005 Cases and Acceptance-Criteria Proof, for evidence, remaining gates and rerun scope. Request focused failure-origin review; no delivery. Next Round: recheck the failures first on a corrected guest before continuing desktop and network work. DEC-022/023 unchanged.
+
+## API-REV-006 — Part B, new archive gate and Windows rechecks (2026-12-13)
+
+CRR-005 identified CR-8 Local Fix and CR-9/10 Design Impact. SR-021 / ARCH-REV-007 and SR-022, IR-008 through 7f7b6d3d8d, CRR-006 Pass at cee95ba020. Merge 298d58fe27 brought 1.5.16 metadata, no logic intersection. Rechecked affected evidence first (B-REUSE-006.log): PID guards discriminate, exact allowlist regression passes and absent-entry UI matrix covers both platforms. No live clearance of F-792-B6, F-792-B14 or F-792-DS10 inferred.
+
+65.6% repository → 65.0% final. Broader Required. Fail, F-792-B14-CI: Desktop 49124166445 job 151112487998 aborted while opening Chromium after desktop readiness. No post-open listener proof, no WSL artifact. Local fresh source attempt documented in B-CI-006-local.log: Linux launcher absent here; no local Docker use. Added the general archive-layer pre-merge requirement to TESTING.md in f7edbbcc89. No API/E2E executable test edit this round; retain prior six paths for proportional review only after Pass. Server Docker 49124169120 green; SDK reused. See execution report, API-REV-006 Cases and Acceptance-Criteria Proof. PC preflight only; no launch, task, transfer or network changes. Mac staging and clone removed. No release.
+
+Focused failure-origin review requested (preliminary implementation Local Fix). Need a successful new signed-off tree's real archive gate before any Windows run. Recheck all three prior findings on the resulting matched pair before remaining B-PC and B-NET. DEC-022/023 and FU-792-11 unchanged.

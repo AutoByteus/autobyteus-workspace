@@ -1,0 +1,15 @@
+# B-PC 006 Windows preflight via ssh: login match, Get-PSDrive, test paths and owned port availability, wsl --list --verbose
+Sun Dec 13 14:53:57 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T14:53:59.1833270Z"}
+[{"Name":"C","Free":20158476288},{"Name":"D","Free":126687023104}]
+{"rootAttributes":"Directory","newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeVersion":"v24.13.0","busyPorts":0}
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+No changes made.

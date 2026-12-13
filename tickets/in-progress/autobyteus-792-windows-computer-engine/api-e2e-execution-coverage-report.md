@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-792 — Parts A and B
 
-Current assessment: API-REV-005 (Part B) Fail, 67.4%. Windows setup and Linux gates now pass; desktop isolation, graceful quit and the pre-800 first-start UI fail. See the latest result below. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
+Current assessment: API-REV-006 (Part B) Fail, 65.0%. The hosted WSL archive gate failed launching Chromium before the sign-in and listener proof. No WSL artifact; Windows rechecks await a corrected pair. See the latest result below. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
 
 ## Round and routing — historical baseline
 
@@ -499,3 +499,78 @@ The API-REV-004 proofs stand for unchanged layers only. B-PC and B-CI refer to t
 | Durable regressions | 82 | Offset/rollback and witness checks now discriminate. Image/listener checks, held exit and absent catalog coverage are still too narrow. |
 
 **Fail — 472/7 = 67.4%. Broader Required, executed to the failure boundary.** This is a failure-origin review request, not a delivery or test-code review request. Resolve the three findings first. Recheck them on matched reviewed artifacts with an isolated Windows profile, then continue the Next Round rows only after verifying the desktop invariant. No further run on this failed guest; no installer, production catalog change, signing, tag, release or publication.
+
+## API-REV-006 • 2026-12-13 • IR-008, Windows guest and first-start card
+
+Large / High. CRR-005 → SR-021, ARCH-REV-007 Pass, SR-022 → IR-008 → CRR-006 Pass. Source 7f7b6d3d8d, records cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64, personal 6bcf695aef integrated via 298d58fe27. Same ticket and branch, DEC-022/023 conditions and prior controls. Recheck F-792-B6, F-792-B14 and F-792-DS10 first. Evidence paths relative to evidence/.
+
+### Cases — repository, API-REV-006
+
+| Case | Command / environment | Result | Evidence / interpretation |
+| --- | --- | --- | --- |
+| B-REUSE | Compare reviewed range to prior evidence and merge, inspect implementation receipts (Mac, Node 22.23.1) | Pass | B-REUSE-006.log: IMP-88 fails for PID 6 before fix, 89 passes 16/16, 90 + 99 25/25, witness 33/33. Card IMP-92 102/102, final 98 16/16 and IMP-96 renders including narrow controls. IMP-101 local sign-in plumbing only. IMP-103 production errors 0 and existing test baseline; IMP-104 gates. Prior transfer, SDK and unaffected API, peer and phone coverage stand. No actual Windows pass inferred. |
+
+### Post-repository confidence — API-REV-006
+
+Requirements 52% (scripted fixes and unchanged prior proofs, still need revised guest); directness 65% (actual scripts and UI, fake process table); integration 60% (helper works on Mac, not yet in export); environment 65% (clean source checks, not matched Windows and WSL artifacts); lifecycle 57% (identity guards pass, actual held shutdown missing); user surface 68% (real component renders, no final Windows window); durable 92% (three new regressions including absent catalog; retain live PC gate). **459/7 = 65.6%. Broader Required** for the release-runner archive, real first start, desktop, shutdown, shares and paired networking. The old guest is not a candidate.
+
+### Cases — broader validation, API-REV-006
+
+| Case | Command / environment | Result | Evidence / interpretation |
+| --- | --- | --- | --- |
+| B-PC | Read-only ssh autobyteus-windows console, disks, task, ports, paths, WSL inventory | Pass | B-PC-006-ready.log: Same logged-in desktop, C: >20 GB and D: >126 GB; no .wslconfig; four prior distributions stopped. No launch or changes. |
+| B-CI | 49124166445, job 151112487998, ubuntu-latest, bash scripts/release/build-wsl-archive.sh → check-archive.sh → check-sign-in.mjs | Fail | B-CI-006-archive.log: F-792-B14-CI. Allowlist correct, but Chromium reported No usable sandbox! (1586). Local page not rendered, 45 s deadline expired (1600–1607), exit 1. Listener check never ran. Upload skipped. No usable matching pair. |
+| B-PC | Import, own row and Shared folders, ordinary/idle quit, listener inventory and controlled sign-in, reopen and Restart, positive/refused grants, Files and agent drop | Next Round | B-CI-006-archive.log: the only approved new WSL image was not uploaded. No fresh guest or PC E2E run; never pair the new installer with an earlier archive. |
+| B-NET | AC-B15 physical NAT → mirrored → restored | Next Round | Same dependency; no guest, no listener clearance. No .wslconfig, firewall, WSL shutdown or network changes. |
+| B-CI-local-check | Recovery: fresh git clone --no-local --depth=1 of cee95ba020, Darwin arm64, Node 22.23.1. From autobyteus-server-ts/docker/wsl, env -i HOME=<scratch> TMPDIR=<scratch> PATH=… node check-sign-in.mjs 0 29700 (placeholder PID) | Not Tested | B-CI-006-local.log: Real local prerequisite attempt: ENOENT on the Linux-only helper before rendering, no /proc; not the hosted sandbox error. Linux x64 Docker required for the preceding two docker builds and the imported archive. No authorized independent Linux Docker engine here, and no authority to use host or Windows Docker. Job 151112487998 is the fresh real-image run. |
+| B-OFF / B-NSIS | AC-B2 WSL-off and AC-B10 production uninstall Keep/Remove | Not Tested | DEC-023(c), FU-792-11, both before stable. No installer here. |
+| B-PC | Published retrieval, version change, account sign-in, nested computer | Not Tested | Same DEC-022 limits: retrieval and update at beta, local controlled page instead of personal login, nested only after 800. |
+| B-ART | Verify private Mac staging and local recovery clone owner, identity, HEAD, contents and removal | Pass | B-ART-006.log: Scratch and clone gone. Windows preflight was read-only; no app, task, transfer, WSL start, network changes or credentials. |
+| B-CI | Independent job results and provenance only: gh api runs, jobs, Linux job logs and artifacts metadata; inspect failing archive trace in B-CI-006-archive.log | Pass | B-CI-006-jobs.log: Desktop 49124166445 overall Fail only on WSL; Linux x64 and arm64 84/84 each incl. drift and both packaged startup checks, Mac x64/arm64 and Windows x64 jobs passed. Windows 16680543797 has no matching WSL upload; no binary downloaded. Server Docker build_only 49124169120 passed. SDK 49112239201 reused. No release. |
+| B-ART | git diff --check cached and from cee95ba020, python3 scripts/check_licensing.py and python3 scripts/check_repository_artifact_hygiene.py | Pass | B-ART-006.log. Prior untracked dist folders left alone. |
+
+### Failure-origin review requested — API-REV-006
+
+**F-792-B14-CI — B-CI, AC-B14 / REQ-B13 / UC-B11, C-W1 and DS-B2/DS-B11. Fail.** Preliminary **Local Fix, implementation** (IR-008 release check and its browser-launch environment). This is an observed branch gate failure before publication, not evidence that the actual Windows guest fails or that the original extra listeners remain. No basis to classify this as a transient outage or to rerun this SHA.
+
+- On [Desktop run 49124166445, job 151112487998](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49124166445/job/151112487998), attempt 1, checkout cee95ba020, Ubuntu 26.04.1 x64, Node 22.23.5, the job ran `bash scripts/release/build-wsl-archive.sh`. The WSL overlay build completed. The joined archive yielded the expected program set. The second, network-isolated container reached the sign-in step after the socket, XFCE session, health and starter PID checks (autobyteus-server-ts/docker/wsl/check-archive.sh:50–70).
+- Expected: the real sandboxed Chromium renders the loopback test page as vncuser, the fixture closes, then each TCP owner is checked and the verified WSL parts are uploaded. Observed: B-CI-006-archive.log, original job lines 1585–1586: the six programs match, then Chromium reports **No usable sandbox!** at 15:02:42 UTC. No rendered-page signal. Lines 1591 and 1600–1601: AbortError / TimeoutError after 45 seconds. Line 1609: exit 1. Upload skipped. In check-sign-in.mjs:25–32, the timeout covers the page's opened event. The listener snapshot at :41 was never reached. **The timeout is a consequence of launch failure**, not evidence that the deadline is too short. The specific host restriction or image dependency is not established by this output.
+- Recovery: the Mac lacks the image's launcher and Linux process inventory (B-CI-006-local.log). IMP-101 uses a substitute opener and process tree; neither that pass nor an installed Docker CLI is a way to run the real gate on an authorized disposable x64 Linux target here. The first run of this new check on the real image was the hosted fresh checkout above. This is not a request for a waiver. The prior successful archive did not include this check. No same-SHA retry, old image, privileged workaround or signing-policy change.
+- TESTING.md update **f7edbbcc89**, separate commit: Fresh-start build now names the Windows Linux archive layer and the command and environment every future change to its inputs must use before merge. The gate already detects this class, so retain it. Preserve a sandboxed browser, no exposed desktop listeners, page-render signal, actual process ownership checks, WSL/Docker isolation and production helper behavior. Resolve the launch environment and prove the check on a corrected commit. If the required fix changes the approved boundary, return it for design review rather than weakening the assertions.
+- No new executable coverage edit by API/E2E this round. Keep the six earlier API/E2E paths listed under “Coverage changes and rerun boundary” for proportional review on a pass, including the subsequent IR-008 edits to ExtensionsManager.spec.ts. No new compatibility or persisted-data handling.
+
+### Acceptance-Criteria Proof — API-REV-006 (Part B)
+
+The new WSL layer and changed Windows presentation require new live proof. Prior evidence is retained for unaffected boundaries, not transferred to the changed guest.
+
+| AC | Status | Cases and evidence |
+| --- | --- | --- |
+| B1 | Not Proven | B-PC-005-start.log previously verified the writer and real import. No approved current WSL artifact to start with the revised first-window path. |
+| B2 | Accepted Unverified Risk | DEC-023(c), FU-792-11. WSL-off before stable. |
+| B3 | Not Proven | Previous positive CR-1 write in B-PC-005-isolation.log, current IMP-90/99 scripted guard coverage. Still need active grants, rights, Windows execution refusal and link/Restart where feasible. Nested part after 800. |
+| B4 | Proven | Unchanged ranking and no-fit cases IMP-69/B-UI-failures.log, D: fit and disk B-PC-005-start.log. |
+| B5 | Not Proven | IMP-96-engine-view.log opened/cancelled the corrected row's menu. Need timed retained reopen and actual Restart; update at beta per DEC-022. |
+| B6 | Not Proven | F-792-B6: IMP-88 red → IMP-89 and IMP-99 green, including PID 6. Need successful held exit 0 on both ordinary and 10-minute idle quit, not just Electron exit 0. Nested part after 800. |
+| B7 | Proven | Prior B-PC-005-ready/stage/cleanup.log on unchanged isolation mechanism. B-PC-006-ready.log preflight only this round. Repeat inventory with next live app. |
+| B8 | Not Proven | F-792-DS10: IMP-92, 96 and 98 prove the missing-entry fallback and folder controls at component level. Need Windows UI and mount tests including Restart now/later. Agent computer after 800. |
+| B9 | Proven | Scripted screens IMP-69 and B-UI-failures.log 18/18 stand. |
+| B10 | Accepted Unverified Risk | DEC-023(c), FU-792-11. Installer Keep/Remove before stable. |
+| B11 | Proven | Unchanged server, engine and API proof in API-REV-004/005; IR-008 IMP-92 and 98 Mac card checks; B-CI-006-jobs.log independent Linux checks 84/84 each and packaged startup. No breaking extension change. |
+| B12 | Not Proven | Windows job alone does not meet the working-app requirement. Prior B-CI-005-copy.log sizes, B-PC-stage.log devkit refusal and Mac B-ENGINE/B-SDK unchanged. Current B1 still required. |
+| B13 | Not Proven | Prior B-UI, B-API and B-MOBILE stand; corrected share access UI still needs real PC Files, agent drop and workspace acceptance/refusal. |
+| B14 | Not Proven | F-792-B14: program set corrected; F-792-B14-CI fails before the required post-sign-in TCP inventory. Screen control with a test sign-in (DEC-022), tool list, guest inventory, privileges, Windows loopback check and memory still required. |
+| B15 | Not Proven | B-NET Next Round, after a matched pair and verified isolation. No physical PC network tests or configuration changes. DEC-023(d) scope only. |
+
+### Final confidence and result — API-REV-006
+
+| Category | % | Evidence and gap |
+| --- | ---: | --- |
+| Requirements and acceptance | 49 | Prior supported layers and scripted checks stand; critical launch gate and PC paths unproven. |
+| Changed-boundary directness | 70 | Real joined export and browser-launch failure, no live PC shutdown or post-open inventory. |
+| Cross-boundary integration | 64 | Release runner crossed build, import, startup and desktop readiness; missing browser success, real interactive shell and network. |
+| Environment, identity and fixtures | 75 | Exact SHA, pinned image, isolated hosted job and PC preflight, but no current matched pair. |
+| Failure, lifecycle and recovery | 45 | Guard regressions now discriminate. Browser launch fails; real graceful shutdown and retained reopen still missing. |
+| User surface | 63 | Corrected component matrix and rendered views, but no first Windows window or sign-in control on this tree. |
+| Durable regressions | 89 | PID and card checks, new image gate caught the issue before merge. Require its successful end-to-end execution and real PC verification. |
+
+**Fail — 455/7 = 65.0%. Broader Required; executed through the release-runner failure.** Focused failure-origin review only. Next Round: rerun F-792-B14-CI first in the corrected release environment. Only with a fresh matched pair, recheck F-792-B14, F-792-B6 and F-792-DS10 first on the isolated PC, then resume the B-PC and B-NET cases. Do not equate server-only success with PC readiness. No release, tag or publication.
