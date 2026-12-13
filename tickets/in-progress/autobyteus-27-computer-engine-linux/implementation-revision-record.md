@@ -2,11 +2,14 @@
 
 The current code and `implementation-handoff.md` remain authoritative. This record locates each implementation round.
 
+**2026-12-13: IR-001 is historical, not validation or routing authority for v4. IR-002 is open.** See the [current checkpoint](implementation-handoff.md) for the Mac -819 hold. The original IR-001 handoff and IMP-01…06 table are preserved at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
+
 ## Revision Index
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, ARCH-REV-002 pass (then ARCH-REV-003 pass on SR-008) | N/A | `Initial Baseline` | SR-007, SR-008; ARCH-REV-002, ARCH-REV-003 | Steps 2–4 of the design's sequence built before 808's merge; ready for code review; rebase onto 808 and Phase 2 pending |
+| IR-002 (open) | Architecture reviewer, ARCH-REV-005 pass after 808 landing; SD static scope | AR27-004…006 in design; AR27-007 editorial | `Design Impact` recovery | SR-012/013; ARCH-REV-004/005; CRR/API-REV/DR N/A for this revision | W-only checkpoint; package, validation and review pending |
 
 ## Revision Entries
 
@@ -40,3 +43,16 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
     - `hostFoldersOf` takes 808's shape;
     - CEL-03's expectations take 808's layout.
   - Phase 2 live suites wait for the rebase.
+
+### IR-002 (open) — v4 workspace-only checkpoint, 2026-12-13
+
+- Trigger: 808 changed the original contract and continuity assumptions (SR-012). [Design recovery](solution-revision-record.md) SR-013, [architecture review](design-review-report.md) ARCH-REV-004 → ARCH-REV-005 Pass. AR27-004…006 resolved in design; SD corrected AR27-007 citations in `769bf454d7`. No new Design Impact identified by this checkpoint.
+- Prior: IR-001 and CRR-001 Pass were pre-808 only. Rebased W personal `631ac539d6` and E main `43c5911aff` per SD. Prior deltas preserved on backup refs, not current product code. New CRR, API-REV and DR: N/A.
+- Current partial result: W `71f7cdc9c0` updates Linux module docs, focused server units and mechanical gates/adapters only. No W production edits. E untouched, still Mac only. Medium / High unchanged.
+- Trace: UC-001…009, especially REQ-003…005 and AC-003/006/007/010. See [current handoff](implementation-handoff.md) for files and outstanding paths. No acceptance claim.
+- Delta: W server `docs/modules/{computers,extensions}.md`, `tests/unit/computers/{computer-folder-refusals,shared-folders}.test.ts`, test platform selection, endpoint gate, real-engine adapter and host instructions under `tests/e2e/computers/helpers/`, six existing gates plus CEL and SKL. No E2E scenario/assertion or fixture changes. API/E2E owns intertwined VM cases and evidence.
+- Validation: none authorized or run. Wait for explicit PTM clearance through SD, verified Mac -819 fixed extensions main SHA, safe refresh and reconciliation before E port; no execution authority here. No downstream route now. Independent source review only after full implementation and implementation checks. DEC-013 real two-start and second-device proof, Linux and Mac checks and founder release gates remain open.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
