@@ -111,20 +111,20 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 
 ## Words (en; zh in the localization files, as the guard requires)
 
-| State | Main line | Remedy (desktop) | Remedy (phone) |
+| State | Label | Desktop | Phone (line 1 / line 2) |
 | --- | --- | --- | --- |
-| MADE_FOR_OLDER, listing, update available | Needs an update. (SR-007a: short; the version is on the button, the reason in Details) | Button **Update to {version}** | Line 1 "{availableVersion} available"; line 2 "Update on your computer." (without a known `availableVersion`: "Needs an update.") |
-| MADE_FOR_OLDER, listing, no runnable version | Needs an update. | No newer version yet. | Needs an update. / Update on your computer. |
-| MADE_FOR_OLDER, listing, listing not verified or unreachable | Needs an update. | Can't check for updates now. | Needs an update. / Update on your computer. |
-| MADE_FOR_OLDER, file / folder | Needs an update. | Install its newer file. / Update its folder. | Needs an update. / Update on your computer. |
-| MADE_FOR_OLDER, folder without a record (`AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS`) | Needs an update. | Update its folder. (Remove… when `removable`; L-3) | Needs an update. / Update on your computer. |
-| MADE_FOR_OLDER or INVALID, BUILT_IN | (same label) | Update AutoByteus. (no Remove) | Update AutoByteus on your computer. |
-| Any refusal, window without the owner credential | (same label) | Only the node's owner can fix this. (no button, no Remove, no detail) | — |
+| MADE_FOR_OLDER, listing, update available | Update needed | Button **Update to {version}** | {availableVersion} available / Update on your computer (no known version: Update needed / Update on your computer) |
+| MADE_FOR_OLDER, listing, no runnable version | Update needed | No update yet | Update needed / Update on your computer |
+| MADE_FOR_OLDER, listing not verified or unreachable | Update needed | Can't check updates | Update needed / Update on your computer |
+| MADE_FOR_OLDER, file | Update needed | Install newer file | Update needed / Update on your computer |
+| MADE_FOR_OLDER, folder (with or without a record) | Update needed | Update its folder (Remove… when `removable`; L-3) | Update needed / Update on your computer |
+| MADE_FOR_OLDER or INVALID, BUILT_IN | (same label) | Update AutoByteus (no Remove) | (label) / Update AutoByteus on your computer |
+| Any refusal, window without the owner credential | (same label) | Owner can fix this (no button, no Remove, no detail) | — |
 | Update or Reinstall running | (same) | Updating… / Reinstalling… (button disabled) | — |
-| NEEDS_NEWER | Needs a newer AutoByteus. | Desktop window of its own embedded node (`appUpdateStore`): "You have {current}." plus a button-styled link or text "Update AutoByteus to {available}." when offered, else "Update AutoByteus."; other windows "Update AutoByteus." | Update AutoByteus on your computer. |
-| INVALID | This app is broken. | By source: listing, same version listed → button **Reinstall**; listing, newer version → **Update to {version}**; listing otherwise → "Can't check for updates now." / "No longer listed."; file → "Install its file again."; folder → "Fix its folder."; built-in → "Update AutoByteus." Always Details (owner, open) and Remove… when `removable` | Reinstall on your computer. |
+| NEEDS_NEWER | Needs newer AutoByteus | Desktop window of its own embedded node (`appUpdateStore`): "Update AutoByteus to {available}" when an update is offered, else "Update AutoByteus"; other windows "Update AutoByteus" | Needs newer AutoByteus / Update on your computer |
+| INVALID | Broken | Listing, same version listed → button **Reinstall**; listing, newer version → **Update to {version}**; listing otherwise → "Can't check updates" / "No longer listed"; file → "Reinstall its file"; folder → "Fix its folder"; built-in → "Update AutoByteus". Always Details (owner, open) and Remove… when `removable` | Broken / Reinstall on your computer |
 
-SR-007a (founder 2026-12-13: "text too long right? make it concise"): every line is short. The version sits on the button (desktop) or is the phone's line 1. The why ("made for an older AutoByteus") moves into Details for the owner. "in AutoByteus" is dropped from the phone lines (the phone is AutoByteus).
+SR-007b (founder 2026-12-13: "please make texts concise, only keep neccessary words"): labels and lines are short phrases without end periods. The version appears only on the button (desktop) or in the phone's line 1. The reason ("made for an older AutoByteus") is in Details, owner only. "You have {current}" is dropped. zh-CN follows the same brevity: 需要更新 / 更新到 {version} / {version} 可用 / 在电脑上更新 / 需要更新版 AutoByteus / 已损坏 / 重新安装 / 在电脑上重新安装 / 暂无更新 / 无法检查更新 / 已不在列表中 / 仅所有者可处理.
 
 The card shows the name, "Version {installedVersion}" when known, and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
 

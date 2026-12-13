@@ -95,3 +95,7 @@
 ### SR-007a: Concise words (2026-12-13)
 
 - The founder: "Needs an update to {version} text too long right? make it concise". The Words table was rewritten short: the version goes on the button or the phone's first line, the reason goes into Details, and the phone lines are "… on your computer.". Words only, in the same review round.
+
+### SR-007b: Only the necessary words (2026-12-13)
+
+- The founder: "please make texts concise, only keep neccessary words". Labels: "Update needed", "Needs newer AutoByteus", "Broken". Buttons: "Update to {version}", "Reinstall". Phone line 2: "Update / Reinstall on your computer". "You have {current}" is dropped, and the reason moves into Details. Words only. The design-spec Words table is the authority; earlier quoted texts in the requirements doc are superseded by it.
