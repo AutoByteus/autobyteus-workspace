@@ -52,8 +52,8 @@ const toListing = (view: ApplicationListingView): ApplicationListing => ({
 });
 
 /**
- * The application listing on the Applications page: the signed list with what is installed from it, and Install and
- * Update of a listed application. Every operation is an owner action (REQ-010): it installs code on the node. Removing
+ * The application listing on the Applications page: the signed list with what is installed from it, and Install,
+ * Update and Reinstall of a listed application. Every operation is an owner action (REQ-010): it installs code on the node. Removing
  * a listed application is `removeApplicationPackage`.
  */
 @Resolver()
@@ -83,5 +83,14 @@ export class ApplicationListingResolver {
   ): Promise<ApplicationListing> {
     requireOwner(context);
     return reportingRefusals(async () => toListing(await getStudioApplicationListing().update(listingId)));
+  }
+
+  @Mutation(() => ApplicationListing)
+  async reinstallListedApplication(
+    @Arg("listingId", () => String) listingId: string,
+    @Ctx() context: GraphqlRequestContext,
+  ): Promise<ApplicationListing> {
+    requireOwner(context);
+    return reportingRefusals(async () => toListing(await getStudioApplicationListing().reinstall(listingId)));
   }
 }

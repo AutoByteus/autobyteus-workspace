@@ -30,15 +30,24 @@ export type ApplicationListingView = Readonly<{
   items: readonly ApplicationListingItem[];
 }>;
 
+/** Only a newer release may update; only the installed release may repair in place. */
+const versionAction = (entry: ApplicationListingEntry, record: ListingPackageRecord) => {
+  const change = compareReleaseVersions(entry.version, record.version);
+  return change > 0 ? "update" : change === 0 ? "reinstall" : null;
+};
+
+const noLongerListed = (record: ListingPackageRecord) =>
+  new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${record.name} ${record.version} is no longer listed.`, record.name);
+
 const NOT_VERIFIED_REASON: Record<Exclude<SignedListStatus, "verified">, string> = {
   unreachable: "The application listing cannot be reached. Check the internet connection and try again.",
   unverified: "The application listing could not be verified, so nothing is installed from it.",
 };
 
 /**
- * The application listing's policy: what the owner sees, and the listing questions before an install or update (a
- * verified listing, an entry that exists, runs here, and for Update a higher version). Whether the application is
- * installed or busy is the command service's decision, under its lock; so is how a package is staged, checked and
+ * The application listing's policy: what the owner sees, and the listing questions before an install, update or reinstall (a
+ * verified listing, a runnable entry and the version rule above). The command service is the final authority on
+ * installed and busy state, under its lock; it decides how a package is staged, checked and
  * committed. This service reads records and `isBusy` to build the view, and never touches folders, the catalog
  * transition or install state.
  */
@@ -64,7 +73,7 @@ export class ApplicationListingService {
   }
 
   async install(listingId: string): Promise<ApplicationListingView> {
-    const entry = await this.requireRunnableEntry(listingId);
+    const entry = await this.requireRunnableEntry(listingId, "install");
     await this.dependencies.commands.installListedPackage(entry);
     return this.view(false);
   }
@@ -74,23 +83,47 @@ export class ApplicationListingService {
    * application is installed at all, and whether it is busy, is the command service's decision, under its lock.
    */
   async update(listingId: string): Promise<ApplicationListingView> {
-    const entry = await this.requireRunnableEntry(listingId);
-    const record = (await this.dependencies.registry.listListingPackageRecords()).find((installed) => installed.listingId === listingId);
-    if (record && compareReleaseVersions(entry.version, record.version) <= 0) {
+    const entry = await this.requireRunnableEntry(listingId, "update");
+    const record = await this.recordOf(listingId);
+    if (record && versionAction(entry, record) !== "update") {
       throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${record.version} is already up to date.`, entry.name);
     }
     await this.dependencies.commands.updateListedPackage(entry);
     return this.view(false);
   }
 
-  /** Install and Update fetch the listing now and refuse unless it verifies (REQ-002, REQ-008) and the entry runs here (REQ-009). */
-  private async requireRunnableEntry(listingId: string): Promise<ApplicationListingEntry> {
+  /** Repair in place. Removing even a damaged package would erase its secrets. */
+  async reinstall(listingId: string): Promise<ApplicationListingView> {
+    const entry = await this.requireRunnableEntry(listingId, "reinstall");
+    const record = await this.recordOf(listingId);
+    if (!record) {
+      throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`, entry.name);
+    }
+    const action = versionAction(entry, record);
+    if (action === "update") {
+      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} is available. Use Update.`, entry.name);
+    }
+    if (action !== "reinstall") throw noLongerListed(record);
+    await this.dependencies.commands.updateListedPackage(entry);
+    return this.view(false);
+  }
+
+  private async recordOf(listingId: string): Promise<ListingPackageRecord | undefined> {
+    return (await this.dependencies.registry.listListingPackageRecords()).find((record) => record.listingId === listingId);
+  }
+
+  /** Every write requires a fresh verified listing and a runnable entry. */
+  private async requireRunnableEntry(listingId: string, action: "install" | "update" | "reinstall"): Promise<ApplicationListingEntry> {
     const list = await this.dependencies.list.fetch();
     if (list.status !== "verified") {
       throw new ApplicationPackageError("APPLICATION_LISTING_NOT_VERIFIED", NOT_VERIFIED_REASON[list.status]);
     }
     const entry = list.entries.find((candidate) => candidate.id === listingId);
     if (!entry) {
+      if (action === "reinstall") {
+        const record = await this.recordOf(listingId);
+        if (record) throw noLongerListed(record);
+      }
       throw new ApplicationPackageError("APPLICATION_NOT_LISTED", `'${listingId}' is not in the application listing.`);
     }
     if (!isRunnableHere(entry)) {
@@ -112,7 +145,7 @@ export class ApplicationListingService {
       needsNewerAutoByteus: !runnable,
       installedPackageId: record?.packageId ?? null,
       installedVersion: record?.version ?? null,
-      updateAvailable: runnable && record !== null && compareReleaseVersions(entry.version, record.version) > 0,
+      updateAvailable: runnable && record !== null && versionAction(entry, record) === "update",
       busy: this.dependencies.commands.isBusy(buildListingApplicationPackageId(entry.id)),
     };
   }

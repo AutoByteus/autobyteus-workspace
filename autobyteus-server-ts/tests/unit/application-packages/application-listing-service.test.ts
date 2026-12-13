@@ -182,3 +182,45 @@ describe("install and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007
     expect(commands.updateListedPackage).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("Reinstall (AC-016)", () => {
+  const id = "acme/todo";
+  beforeEach(() => { installed = [record(id, "1.2.0", "Todo")]; });
+
+  it("replaces the same version in place and returns the view", async () => {
+    await publish({ id, version: "1.2.0" });
+    const { service, commands } = build();
+    const view = await service.reinstall(id);
+    expect(commands.updateListedPackage).toHaveBeenCalledWith(expect.objectContaining({ id, version: "1.2.0" }));
+    expect(commands.installListedPackage).not.toHaveBeenCalled();
+    expect(view.items[0]).toMatchObject({ installedVersion: "1.2.0", updateAvailable: false });
+  });
+
+  it.each([
+    ["1.10.0", "Use Update"],
+    ["1.1.0", "Todo 1.2.0 is no longer listed."],
+    [null, "Todo 1.2.0 is no longer listed."],
+  ] as const)("refuses a changed or missing version (%s)", async (version, reason) => {
+    if (version) await publish({ id, version });
+    else web.publishListing([]);
+    const { service, commands } = build();
+    await expect(service.reinstall(id)).rejects.toMatchObject({
+      code: "APPLICATION_PACKAGE_REFUSED", message: expect.stringContaining(reason),
+    });
+    expect(commands.updateListedPackage).not.toHaveBeenCalled();
+  });
+
+  it("requires a fresh verified listing, a runnable entry and an installed record", async () => {
+    const { service, commands } = build();
+    await publish({ id, version: "1.2.0" });
+    await service.view(true);
+    web.publishListing([], generateKeyPairSync("ed25519").privateKey);
+    await expect(service.reinstall(id)).rejects.toMatchObject({ code: "APPLICATION_LISTING_NOT_VERIFIED" });
+    await publish({ id, version: "1.2.0", requires: { manifestVersion: "6" } });
+    await expect(service.reinstall(id)).rejects.toMatchObject({ code: "APPLICATION_NEEDS_NEWER_AUTOBYTEUS" });
+    installed = [];
+    await publish({ id, version: "1.2.0" });
+    await expect(service.reinstall(id)).rejects.toMatchObject({ code: "APPLICATION_NOT_INSTALLED" });
+    expect(commands.updateListedPackage).not.toHaveBeenCalled();
+  });
+});

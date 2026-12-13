@@ -79,7 +79,7 @@ shared signed list, checked download, safe unpack and release versions), compose
 | Endpoint (owner credential only) | Does |
 | --- | --- |
 | GraphQL `applicationListing(refresh: Boolean!)` | `{ status: VERIFIED \| UNVERIFIED \| UNREACHABLE, items }`; item: `listingId, name, description, publisher, version` (null when the verified listing does not hold it), `icon, translations, needsNewerAutoByteus, installedPackageId, installedVersion, updateAvailable, busy`. Items: every verified entry, plus every installed `LISTING` application the verified listing does not hold (its name from the record; they stay installed and removable) |
-| GraphQL `installListedApplication(listingId)`, `updateListedApplication(listingId)` | fetch the listing now and refuse unless it verifies; return the new view |
+| GraphQL `installListedApplication(listingId)`, `updateListedApplication(listingId)`, `reinstallListedApplication(listingId)` | fetch the listing now and refuse unless it verifies; return the new view |
 | GraphQL `applicationPackages`, `applicationPackageDetails(packageId)`, `importApplicationPackage(input: { sourceKind: LOCAL_PATH, source })`, `reloadApplicationPackage(packageId)`, `removeApplicationPackage(packageId)` | the packages of this node (`sourceKind` `BUILT_IN`, `LOCAL_PATH`, `LISTING`, `FILE`; `fileName` for a file install), and the folder install, reload and remove. There is no install from a repository link any more |
 | `POST /rest/application-package-files?fileName=<name>&replace=<true\|false>` | Install from a file: the body is the package file (`application/octet-stream`, at most 100 MiB). `200 { packageId, applicationName, replaced }`; `409 APPLICATION_ALREADY_INSTALLED` (with `applicationName`) when a file install of that application exists and `replace` is not `true`; `409 APPLICATION_BUSY`; `400 APPLICATION_PACKAGE_REFUSED` with the reason; `413` too large |
 
@@ -94,8 +94,10 @@ applications in a file, a link, a version that is already installed).
 ### Who does what
 
 - `ApplicationListingService` asks the **listing questions**: a verified listing, an entry that exists, runs here
-  (`isRunnableHere`, the rule the entry file owns) and, for Update, a listed version higher than the installed one. It
-  reads the records and `isBusy` to build the view, and never decides install state, touches folders or calls the
+  (`isRunnableHere`, the rule the entry file owns) and, for Update, a listed version higher than the installed one.
+  Reinstall requires the same installed and listed version. It replaces the package through Update's in-place command,
+  never Remove, so even a damaged install keeps its secrets. The service builds the view from records and `isBusy`,
+  but never touches folders or calls the
   catalog transition.
 - `ApplicationPackageCommandService` decides **install state and how**: under the busy lock it answers
   `APPLICATION_BUSY`, `APPLICATION_ALREADY_INSTALLED` and `APPLICATION_NOT_INSTALLED` for a listing install and a file
@@ -125,7 +127,7 @@ is two installs, each with its own card or row.
 ### Behavior worth knowing
 
 - **Fetches** (each bounded at 10 s, shared while one runs): when the Applications page opens, and at the start of
-  Install and Update. Every other read uses the copy in memory. Installed applications work whatever the listing's state.
+  Install, Update and Reinstall. Every other read uses the copy in memory. Installed applications work whatever the listing's state.
   Nothing is fetched at start.
 - **Install from a file** has no signature: the node runs the package checks only (no checksum), after the owner's
   warning. A second file of the same application replaces the first after the owner's confirmation (`replace=true`),
