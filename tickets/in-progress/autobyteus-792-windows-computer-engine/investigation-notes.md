@@ -46,3 +46,34 @@
   - AutoByteus is installed at `%LOCALAPPDATA%\Programs\AutoByteus` and **running** (7 processes). It is the founder's and is never touched.
   - D: holds the founder's folders `D:\autobyteus` (an old source checkout) and `D:\autobyteus-org`. They are never touched; test data goes in a new folder of our own.
   - Not testable on this PC: turning WSL on for the first time, because it is already on. Microsoft documents that `wsl --install` needs an administrator and a restart; this is to be cited in the recommendation.
+
+## The real WSL test on the founder's PC (2026-12-13, his "yes", "continue"; all under `D:\autobyteus-test`)
+
+Method: SSH from the Mac. The session is elevated, so "no administrator needed" is not shown here (see the limits). Every probe runs inside a test distribution of our own; his `Ubuntu`, Docker Desktop and the running AutoByteus are untouched. Scripts are passed base64-encoded to `wsl.exe -d autobyteus-test -- sh -c`.
+
+| # | Probe | Result |
+| --- | --- | --- |
+| W-01 | Ubuntu WSL image `ubuntu-26.04.1-wsl-amd64.wsl` (418 MB) downloaded by `curl.exe` to D: | 35 s; SHA-256 `48d56724…4104` equals releases.ubuntu.com SHA256SUMS |
+| W-02 | `wsl --import autobyteus-test D:\autobyteus-test\disk <image> --version 2` | 11 s; `ext4.vhdx` 1.1 GB **on D:**; listed as its own distribution |
+| W-03 | Default isolation (before `wsl.conf`) | `/mnt/c` and `/mnt/d` mounted: the whole Windows disk visible |
+| W-04 | `wsl.conf`: `[automount] enabled=false, mountFsTab=false`, `[interop] enabled=false, appendWindowsPath=false`, `[boot] systemd=true`, `[user] default=root`; then terminate | `/mnt/c` empty (only empty folders); no drvfs mount except WSL's own read-only `drivers` share; `WSLInterop` gone (`cmd.exe: not found`); PATH without Windows paths |
+| W-05 | Root in the distribution: `mount -t drvfs C: /tmp/x` | **works: lists C:\.** The distribution's root is not a boundary, unlike the Mac's VM. Root can reach every Windows drive |
+| W-06 | Docker Engine in it (`apt install docker.io`, 29.1.3) | 21 s; disk 1.9 GB on D: |
+| W-07 | Listed folders: `mount -t drvfs 'D:\…\shared-ro' /host/r/… -o ro` and `…shared-rw` `/host/w/…` | done in the **session's** mount namespace, they are invisible to `dockerd` (PID 1's namespace differs): the container saw empty folders. Done with `nsenter -t 1 -m` (PID 1's namespace), they work |
+| W-08 | Container with those binds (`:ro` and rw) | reads both sentinels; `touch` in ro → "Read-only file system" (also for the distribution's root, drvfs `ro`); rw write lands on Windows (`D:\…\shared-rw\from-container.txt`); `mount` (9p, drvfs) → "permission denied": **a container cannot reach Windows drives**; sees only its binds |
+| W-09 | Windows → a server in the distribution: nginx container `-p 127.0.0.1:18080:80`, and `python3 -m http.server --bind 127.0.0.1 18081` | both answer `curl.exe http://localhost:1808x/` on Windows (WSL NAT localhost forwarding, no `.wslconfig`) |
+| W-10 | Idle | after the last `wsl.exe` session closed, the distribution was **Stopped** within about a minute (systemd and dockerd running do not keep it alive). A long-lived AutoByteus needs the app to hold a `wsl.exe` process, or a WSL idle setting (`.wslconfig` is the user's global file: not ours to change) |
+| W-11 | Start after terminate → Docker ready | 4.2 s |
+| W-12 | Resources inside | 8 CPUs, 7.8 GB RAM (WSL default: half of 16 GB); kernel 6.6.87.2-microsoft-standard-WSL2 |
+
+Limits:
+- Not run unelevated. Microsoft documents that `wsl --import` and running distributions need no administrator once WSL is on; turning WSL on needs an administrator and a restart.
+- First-time WSL enabling is not testable on this PC, because WSL is already on.
+
+Design consequences (for Part B):
+- AutoByteus must run in a container, never as root in the distribution (W-05, W-08).
+- The engine mounts listed folders in PID 1's namespace (W-07).
+- The app keeps the distribution alive while it runs (W-10).
+- The distribution's disk goes on the drive with space (W-02).
+
+Product: the Product Team's DEC-006 correction is merged at design `personal` `18ba3737` (change `da2b8e8d`; VIS-037…039 retaken, VIS-065/066 new). Its note: the earlier line "Choose Yes in the Windows window" was replaced. Its parked ticket `windows-first-run-792` (rounds 1–2) awaits the founder.
