@@ -17,7 +17,8 @@
         {{ t('turnFailure.picker.empty') }}
       </p>
 
-      <fieldset v-else class="min-w-0" :disabled="submitting">
+      <!-- Settings controls use a light surface, including inside the dark failure card. -->
+      <fieldset v-else class="min-w-0 dark:rounded-lg dark:bg-white dark:px-3 dark:text-gray-800" :disabled="submitting">
         <MobileRuntimeModelRows
           v-if="mobile"
           :runtime-kind="runtimeKind"
