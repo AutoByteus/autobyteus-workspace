@@ -18,6 +18,7 @@
 | SR-012 | Mixed | PTM 808 HOLD, IR-001 | C-C/D, CR-6, DS-015, DEC-041, SR-023 | SR-011; previous Linux design withdrawn | x64 requirements Approved, design Ready | UC-001…009, DEC-012 | Medium/High; renewed review only, no integration |
 | SR-013 | Design + evidence | Linux ARCH-REV-004 Fail; 808 merged, PTM resume | AR27-004,005,006 High; L10–18 | SR-012 x64 Approved, design Needs Revision | Approved unchanged, design Ready for review | UC-001…009, DEC-013 | Medium / High; independent review now; shared package on hold for Mac -819 |
 | SR-014 | Landing evidence | Mac -792 A d46741823d | L19–20, A1/A2 | SR-013 ARCH-REV-005 Pass | Design unchanged, integration Blocked | UC-001/005/009, REQ-008/009, AC-005/012 | A1 incomplete; A2 selection confirmed; corrected landing required |
+| SR-015 | Landing evidence | Mac -792 A correction 331725ecd9 | L21, SR-014 rerun | A1 gap, port blocked | A1/A2 isolated findings cleared; PTM hold remains | UC-001/005/009 | 31/31; no Linux build or acceptance |
 
 ## Revision Entries
 
@@ -191,3 +192,8 @@ Unproven on real Linux: folder under /tmp.
 
 - External landing check, not a Linux design revision. IR-002 open (W 361adc3aa0). [Investigation L19–20](investigation-notes.md) supersedes -819 attribution; Mac -792 A E d46741823d verified and rebased. [Reproduction and result](evidence/P-792A/finding.md). UC-001/005/009; REQ-008/009, AC-005/012. A1 unsafe for malformed no-image records (including incomplete v4), A2 changed-only selection supported. No real VM or acceptance claim.
 - Status update to [Prerequisites](requirements-doc.md) and [design header](design-spec.md) only. X64 SR-012 DEC-012 approval and SR-013 ARCH-REV-005 unchanged. No new data contract. **Blocked — external prerequisite**: PTM/Mac blocked Linux build and publication; wait for corrected Mac SHA and clearance before shared port. Verify/rebase safely, repeat both independent checks, reconcile SR-013; return material differences for review. DEC-013 and release conditions unchanged. No forward to implementation yet.
+
+### SR-015 — independent corrected-landing receipt (2026-12-13)
+
+- PTM requested scoped E rebase and SR-014 reproduction only. [Investigation L21](investigation-notes.md), [receipt](evidence/P-792A/corrected-landing.md) and [log](evidence/P-792A/331725ecd9.txt): corrected E 331725ecd9, 6/6 formerly destructive cases now refused, 2/2 expected clears, 7/7 previous refusals retained, 16/16 selections correct. No remaining exception within this reproduction. A1/A2 isolated findings cleared.
+- UC-001/005/009, REQ-008/009, AC-005/012. Prerequisite and design status notes only. X64 approval SR-012, design SR-013 ARCH-REV-005 unchanged. No approval of a Linux port or runtime result. One result to PTM; wait for explicit reconciliation and clearance, maintain DEC-013 and founder/Mac gates.

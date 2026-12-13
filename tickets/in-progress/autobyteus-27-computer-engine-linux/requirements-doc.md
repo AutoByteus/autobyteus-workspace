@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for linux-x64 (SR-012); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-014 (landing evidence only; design SR-013, unchanged x64 intent SR-012)
+- Current solution revision ID: SR-015 (landing evidence only; design SR-013, unchanged x64 intent SR-012)
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder
@@ -80,7 +80,7 @@ UC-006; preserve 770's tools, screen, refusal, workspace, limits and isolation e
 ### Prerequisites
 
 - PTM resume 2026-12-13. 808 landed, both bases verified and both branches rebased (investigation L10). 808 SR-025 supplies AR27-005/006 shared recovery. Fresh independent Linux architecture review is required **before** implementation, builds or checks, including keyless. Never run old jobs.
-- **Blocked on Mac autobyteus-792 Part A correction**, not -819. PTM supplied d46741823d; verified and rebased; independent check L19–20 found a remaining destructive mismatch in the 770 classifier. This base is **not** authorized for Linux build, acceptance or publication. No port, parallel E edits or Linux fork. Wait for corrected landing and PTM clearance, verify it, safely refresh, repeat checks and reconcile with SR-013 first. Re-review material differences. No new run or privilege authority.
+- **Pending PTM reconciliation and clearance.** Mac -792 Part A (not -819) corrected landing 331725ecd9 supersedes unsafe d46741823d. Independent SR-014 reproduction now matches all 31 cases on the unmodified corrected base (investigation L21, SR-015). Only the two findings cleared. No port, package edits, Linux build, real VM, acceptance or publication authorized by this receipt. Re-review material differences. No new run or privilege authority.
 - No merge, tag, publication, catalog change or release without explicit founder authorization through Mac PTM and Mac checks. Tell PTM before either merge. Order when separately approved: app reading v4 → one package 1.0.0 → catalog.
 
 ### Review Authority
@@ -226,4 +226,4 @@ Use one 808 mechanism including C-C/D, DS-015 and CR-6. Linux-specific decisions
 
 ## Readiness Check
 
-Use cases, guardrails, continuity, crosswalk, verification intent and decisions complete for x64. 808 landed. No Linux runtime result implied; package edits await the corrected Mac -792 landing and clearance. Approved SR-012 as above. AC-008/DEC-006 separate.
+Use cases, guardrails, continuity, crosswalk, verification intent and decisions complete for x64. 808 landed. No Linux runtime result implied; package edits await reconciliation and clearance. Approved SR-012 as above. AC-008/DEC-006 separate.
