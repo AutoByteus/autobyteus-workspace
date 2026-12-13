@@ -1,0 +1,62 @@
+# IMP-80-offset-red 2026-12-13T13:32:07Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 7e5824ad1e3003f55831ae33c2d9c97e8413e454; env -i PATH=... HOME=TMPDIR=<scratch>
+# Pre-fix experiment: new stale-tail case and r+/wx+ ONLY, old handle.writeFile call intact, no positional writes yet.
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm test:electron --run --maxWorkers=1 windowsStorage.spec.ts -t 'stale archive tail'
+
+> autobyteus@1.5.16-beta.11 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 windowsStorage.spec.ts -t 'stale archive tail'
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ❯ windows/__tests__/windowsStorage.spec.ts (25 tests | 1 failed | 24 skipped) 29ms
+   ↓ pins the version, part order, lengths, checksums and safe filenames of the C-W1 manifest
+   ↓ resumes verified parts only and independently checks the complete archive
+   × replaces a stale archive tail at the verified offset across multiple chunks 28ms
+     → Joined archive checksum mismatch
+   ↓ refuses C:\
+   ↓ refuses C:\Users\Owner
+   ↓ refuses C:\Users
+   ↓ refuses C:\Windows\System32
+   ↓ refuses c:\PROGRAM FILES (x86)
+   ↓ refuses C:\ProgramData
+   ↓ refuses C:\Users\Owner\AppData\Local
+   ↓ refuses C:\Users\Owner\AppData\Roaming\Code
+   ↓ refuses D:\AutoByteus\Linux
+   ↓ refuses C:\Users\Owner\AutoByteus-Shared
+   ↓ refuses C:\Users\Owner\AutoByteus-Shared\sub
+   ↓ refuses D:\.ssh\keys
+   ↓ refuses D:\Some\.AutoByteus-test
+   ↓ refuses D:\.aws
+   ↓ refuses D:\code\..\Windows
+   ↓ refuses \\other\c$
+   ↓ refuses D:\code
+   ↓ refuses d:\tax 2025 & 财务
+   ↓ refuses D:\Code
+   ↓ round trips drive paths and the fixed home share; the picker only returns granted descendants
+   ↓ missing and unreadable mean only AutoByteus-Shared; opening never rewrites an unreadable record
+   ↓ never mounts an unsolicited path, uses separate argv and only restores recorded access at the next start
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  windows/__tests__/windowsStorage.spec.ts > replaces a stale archive tail at the verified offset across multiple chunks
+Error: Joined archive checksum mismatch
+ ❯ WslArchive.fetch windows/wslArchive.ts:104:53
+    102|     const joined = createHash('sha256')
+    103|     for await (const chunk of createReadStream(file)) joined.update(ch…
+    104|     if (joined.digest('hex') !== item.sha256) throw new ArchiveMismatc…
+       |                                                     ^
+    105|     return file
+    106|   }
+ ❯ windows/__tests__/windowsStorage.spec.ts:57:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 24 skipped (25)
+   Start at  14:32:08
+   Duration  279ms (transform 47ms, setup 0ms, collect 55ms, tests 29ms, environment 0ms, prepare 49ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1
