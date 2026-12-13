@@ -231,3 +231,5 @@ REQ-001/003/004/005/008/009, QR-003. DEC-020: same proof and safety boundaries, 
 ### SR-020 — 2026-12-13 · Landing receipt only
 
 [ARCH-REV-006](architecture-review-revision-record.md) passed SR-019; Linux SD [verified and rebased](evidence/P-20-792-A2-rebase.md) E on PTM-relayed A2 c279b6aa56 → Linux 612257306e. L29: same shared stanza for x64 with no second edit. REQ-001/003/004/005/008/009, QR-003; no acceptance or scope change to SR-012, no revision of the reviewed design or duplicate route. [Execution gate](handoff-execution-gate.md) and [A2 notice](handoff-implementation-a2-clearance.md) lift only the waiting condition. Fresh checks and independent source review before API/E2E. No claim of Mac or Linux runtime proof or release authority.
+
+SR-020 supplement (L29): [Part A isolated checks repeated on A2](evidence/P-792A/part-a2-recheck.md), 31/31; separately Mac owner reports vz first/update success. No design, approval or routing change; Linux KVM checks remain required.
