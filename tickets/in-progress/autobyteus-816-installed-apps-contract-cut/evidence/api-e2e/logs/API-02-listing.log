@@ -1,3 +1,4 @@
+# API-02-listing | AB 1d1d02fef0 + DEC-007 docs only, Proofline 546bdc0 | 2026-12-13 macOS arm64 Node 22 | See command below; committed durable test aa646d9f56
 Sun Dec 13 06:03:49 CET 2026
 IMP-18 built server; API-02 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/application-listing --no-watch --reporter=verbose --maxWorkers=1
  ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts > application listing: owner gate, data, restart, busy, refusals, offline and limits on a real node > API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008) 3671ms

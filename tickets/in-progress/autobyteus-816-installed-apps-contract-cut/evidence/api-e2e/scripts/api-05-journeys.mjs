@@ -227,6 +227,11 @@ const desktop=async()=>{
   }
   await check('Lead Radar','1.1.0','Update to 1.2.0');
   await check('Proofline','0.2.2','A newer version is not out yet.');
+  if(mode==='visual'){
+    await screen('API-06-visual');
+    await browserKit.visual('Lead Radar');
+    return;
+  }
   await screen('API-06-before');
   await update('Lead Radar','1.2.0');
   await compare();
@@ -274,7 +279,7 @@ const prooflineFile=async()=>{
   const answer=frame.locator('#ask-out .answer-card');
   await answer.waitFor();
   assert((await answer.innerText()).includes('[stand-in]'));
-  await browserKit.screen('API-08-answer');
+  await answer.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await answer.screenshot({path:R+'/API-08-card.png'});await browserKit.screen('API-08-answer');
   const records=fs.readFileSync(browserKit.records,'utf8').trim().split('\n').map(l=>JSON.parse(l));
   const calls=records.filter(r=>r.path==='/v1/chat/completions');
   for(const kind of ['planner','writer','answer'])assert(calls.some(r=>r.kind===kind));
@@ -286,11 +291,43 @@ const prooflineFile=async()=>{
   assert.equal(leaks.length,0);
   console.log('Vault: 1 encrypted entry. No plaintext in data root or server output.');
 };
+const olderFile=async()=>{
+  // Separate root. No registry editing. A valid file installed on beta.6 can be refused in two ways on the new node.
+  if(fs.existsSync(dataDir))fs.renameSync(dataDir,R+'/retired-'+Date.now());
+  await boot(6);
+  for(const name of ['lead-radar-1.1.0.tar.gz','proofline-0.2.2.tar.gz']){
+    const response=await fetch(node.baseUrl+'/rest/application-package-files?fileName='+name+'&replace=false',{
+      method:'POST',headers:{authorization:'Bearer '+node.credential,'content-type':'application/octet-stream'},body:fs.readFileSync(R+'/files/'+name)});
+    assert.equal(response.status,200);
+  }
+  await node.stop();node=null;
+  const proof=read(dataDir+'/application-packages/registry.json').find(r=>r.packageId==='application-file:proofline');
+  const damaged=fs.realpathSync(proof.rootPath+'/applications/proofline/application.json');
+  assert(damaged.startsWith(dataDir+'/application-packages/'));
+  fs.writeFileSync(damaged,'{');
+  offer('1.2.0','0.3.0');
+  const {web}=await import('./api-06-web.mjs');
+  browserKit=await web(async extra=>{await boot('ticket',extra);return node;},mode);
+  const rows=(await gql('{listUnavailableApplications{sourceKind name refusal detail}}')).listUnavailableApplications;
+  assert.equal(rows.length,2);
+  assert(rows.every(r=>r.sourceKind==='FILE'&&r.detail));
+  const {page,to,screen}=browserKit;
+  await to();
+  for(const [code,words] of [['MADE_FOR_OLDER_AUTOBYTEUS','Install a newer version of its file.'],['INVALID',"Can't be opened."]]){
+    const card=page.locator('[data-testid="application-unavailable-card"][data-refusal="'+code+'"]');
+    await card.getByText(words,{exact:true}).waitFor();
+    assert.equal(await card.getByTestId('application-unavailable-update').count(),0);
+    if(code==='INVALID')assert((await card.locator('details[open] p').innerText()).length>0);
+    console.log('FILE',code,words,'no listing Update');
+  }
+  await screen('API-06-files');
+};
 try{
   if(mode==='seed')await seed();
   else if(mode==='beta9'||mode==='ticket')await manual(mode==='beta9'?9:'ticket');
-  else if(['offline','button','phone'].includes(mode))await desktop();
+  else if(['offline','button','phone','visual'].includes(mode))await desktop();
   else if(mode==='file')await prooflineFile();
+  else if(mode==='file-remedy')await olderFile();
   else throw Error('unknown mode');
 } catch(e) {
   if(browserKit) await browserKit.debug().catch(()=>{});

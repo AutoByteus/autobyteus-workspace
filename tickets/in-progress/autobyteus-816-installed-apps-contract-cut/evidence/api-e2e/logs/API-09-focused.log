@@ -1,0 +1,15 @@
+# API-09 focused gates, 2026-12-13 macOS arm64 Node 22, test sources aa646d9f56. load 44.58
+pnpm -C autobyteus-web test:nuxt run --maxWorkers=1 tests/e2e/__tests__/mobile-shell-case-ids.spec.ts
+ ✓ tests/e2e/__tests__/mobile-shell-case-ids.spec.ts (4 tests) 13ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  06:03:52
+   Duration  8.25s (transform 4.53s, setup 7.69s, collect 15ms, tests 13ms, environment 223ms, prepare 136ms)
+
+pnpm -C autobyteus-server-ts typecheck
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 42.1s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS

@@ -1,3 +1,4 @@
+# API-07-beta9 | AB 1d1d02fef0 + DEC-007 docs only, Proofline 546bdc0 | 2026-12-13 macOS arm64 Node 22 | bash api-05-run.sh beta9
 (node:58867) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 Test signed listing 1.2.0 0.2.2

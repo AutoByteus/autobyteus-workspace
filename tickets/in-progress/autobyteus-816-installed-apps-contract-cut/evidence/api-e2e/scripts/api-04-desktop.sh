@@ -5,10 +5,10 @@
 # (unsigned: CSC_IDENTITY_AUTO_DISCOVERY=false), "Verify bundled Prisma ARM64 engine target",
 # "Verify packaged terminal runtime ARM64". Signing, notarization and the signing-policy step need the runner.
 C=${1:?fresh clone dir}
-R=/private/tmp/a816e/desktop-home; mkdir -p "$R/home" "$R/tmp"
+R=${R:?scratch folder}/desktop-home; mkdir -p "$R/home" "$R/tmp"
 cd "$C" || exit 1
 echo "[api-04] $(date) dir $C commit $(git rev-parse --short HEAD); dist dirs before install: $(find . -maxdepth 2 -name dist -type d -not -path './node_modules/*' | wc -l | tr -d ' ')"
-E() { env -i PATH="$PATH" HOME="$R/home" TMPDIR="$R/tmp" COREPACK_HOME="$HOME/.cache/node/corepack" LANG=en_US.UTF-8 "$@"; }
+E() { env -i PATH="$PATH" HOME="$R/home" TMPDIR="$R/tmp" GOMAXPROCS=2 RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=2 COREPACK_HOME="$HOME/.cache/node/corepack" LANG=en_US.UTF-8 "$@"; }
 step() { echo "[api-04] == $1"; shift; E bash -c "$*" || { echo "[api-04] FAILED: $*"; exit 1; }; }
 step "Release metadata: artifact hygiene" 'python3 scripts/check_repository_artifact_hygiene.py'
 step "Release metadata: licensing" 'python3 scripts/check_licensing.py'

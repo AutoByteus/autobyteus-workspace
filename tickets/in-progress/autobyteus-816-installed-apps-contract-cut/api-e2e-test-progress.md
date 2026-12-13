@@ -28,3 +28,8 @@ Execution: api-e2e-execution-coverage-report.md. Plan: api-e2e-coverage-investig
 | 2026-12-13 06:03 | API-08 | Checkpoint | Pass | 9 files identical to c61d41b. Start isolated beta.9 file/setup/dossier/answer only (load 56.24). |
 | 2026-12-13 06:03 | API-08 | Completed | Pass | beta.9 file install + disabled setup → saved model + fake secret; encrypted, no plaintext. Six sections, sources and chat; expected fake header only in all model requests. |
 | 2026-12-13 06:03 | API-09 | Started | — | Narrow checks including ID and hygiene; whole checks requested SD environment decision re sustained load 34–113. |
+| 2026-12-13 06:05 | API-09 | Checkpoint | Pass | ID spec 4/4; server typecheck 0 production; test debt baseline 848/275 unchanged. |
+| 2026-12-13 06:05 | API-02 | Checkpoint | — | DEC-009 whole server now:  6:05  up 11 days, 12:29, 9 users, load averages: 62.99 47.56 44.73, fileParallelism=false, fresh HOME. aa646d9f56 |
+| 2026-12-13 06:06 | API-03 | Checkpoint | — | SR-005 adds grey icon/name. Record and assert rendered styles with phone rows in addition to tap behavior. Phone means paired production bundle at phone size, not a physical device. |
+| 2026-12-13 06:06 | API-02 | Checkpoint | — | Server root command recorded HEAD 4e95fe42c2 (docs only over aa646d9f56); SR-005 web-only changes alongside. |
+| 2026-12-13 06:07 | API-06 | Checkpoint | — | Add older FILE check: IMP-15 isolated FILE represents a downgrade (newer app), IMP-19 older FILE only at component level. Include damaged peer on file root. |

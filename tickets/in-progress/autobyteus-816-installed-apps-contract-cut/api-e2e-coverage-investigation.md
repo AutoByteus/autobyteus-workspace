@@ -46,3 +46,9 @@ AC-010/011/013 are Delivery; local candidate digest never for publication. No cl
 Ask Solution Designer about unavailable live access. Refusal mismatch, lost data, leaked details, false offers and regressions go to failure-origin review. Keep running safe checks.
 ## Investigation Decision
 Proceed. New durable coverage required, no removal or migration. Reviewed success → proportional test-code review; failure → focused origin review.
+
+## Round 1 amendments
+- DEC-007 (afa91c0468): ASM-002 closed false. AC-008 requires stand-in header and model checks, source-code identity against c61d41b, and isolated file setup and chat. Public data/service availability, real credentials and answer quality remain untested. No provider requests with real keys.
+- DEC-008, SR-005 (a4440993d1, 4e95fe42c2): add grey state verification to API-03/06; only CSS classes changed. Existing button, failure, offline and data results remain valid. API-06 adds an isolated older FILE and damaged FILE pair: IMP-15 proves downgrade and mixed package, but not the older-file remedy on a real FILE row.
+- DEC-009 (22c4697bd8; global founder-rule-machine-load.md): record load, run anyway, one heavy job at a time, no wait loops. Whole server then desktop clone then production mobile and refreshed visual checks. "Phone" means a paired production mobile shell in Chromium at 390 × 844. No personal device.
+- Individual evidence from IMP-12/15/19 includes owner data protection, non-owner viewing, file/folder actions, mixed Remove, built-ins and existing application behavior. IMP-10/16/17 in the Proofline repo cover the same candidate source and isolated release checks. No independent publication or re-release.

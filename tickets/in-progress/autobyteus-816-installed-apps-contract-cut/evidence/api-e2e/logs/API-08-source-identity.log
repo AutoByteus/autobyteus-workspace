@@ -1,3 +1,4 @@
+# API-08-source-identity | AB 1d1d02fef0 + DEC-007 docs only, Proofline 546bdc0 | 2026-12-13 macOS arm64 Node 22 | compare git c61d41b and working files on 546bdc0
 Sun Dec 13 05:53:05 CET 2026
 Proofline c61d41b vs 546bdc0 git diff --exit-code; compare live checkout to git show too
 b84c2098bf813eaa3ead3e62d032a3788966e1665de55a609d36eb60ae93a037  src/backend/agent.js

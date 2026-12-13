@@ -49,6 +49,21 @@ export const web=async (boot,mode)=>{
       if(!expected.startsWith('Update to'))assert.equal(await card.getByTestId('application-unavailable-update').count(),0);
       console.log('Refused:',text);
     };
+    const visual=async name=>{
+      const style=await refused(name).evaluate(card=>{
+        const tile=getComputedStyle(card.querySelector('.grayscale'));
+        const root=getComputedStyle(card);
+        const child=id=>getComputedStyle(card.querySelector('[data-testid="application-unavailable-'+id+'"]'));
+        return {surface:root.backgroundColor,opacity:root.opacity,filter:root.filter,shadow:root.boxShadow,
+          name:getComputedStyle(card.querySelector('h3')).color,version:child('version').color,reason:child('reason').color,
+          tileOpacity:tile.opacity,tileFilter:tile.filter,button:child('update').backgroundColor,buttonOpacity:child('update').opacity};
+      });
+      console.log('DEC-008 computed styles',JSON.stringify(style));
+      assert.equal(style.opacity,'1');assert.equal(style.filter,'none');assert.equal(style.buttonOpacity,'1');
+      assert.equal(style.tileOpacity,'0.6');assert.equal(style.tileFilter,'grayscale(1)');
+      assert.equal(style.name,style.version);assert.notEqual(style.name,style.reason);
+      assert.notEqual(style.surface,'rgb(255, 255, 255)');assert.notEqual(style.button,style.surface);
+    };
     const update=async (name,version)=>{
       const button=refused(name).getByTestId('application-unavailable-update');
       assert.equal((await button.innerText()).trim(),'Update to '+version);
@@ -79,6 +94,6 @@ export const web=async (boot,mode)=>{
       return await waitFor('application frame',()=>page.frames().find(f=>f.url().includes('/application-pages/'+encodeURIComponent(id)+'/')),60000);
     };
     const debug=async()=>console.log('Visible words:',(await page.locator('body').innerText()).slice(-900).replaceAll('test-key-not-real','[dummy]'));
-    return {page,stop,to,screen,check,update,enter,debug,records};
+    return {page,stop,to,screen,check,visual,update,enter,debug,records};
   }catch(e){await stop();throw e;}
 };
