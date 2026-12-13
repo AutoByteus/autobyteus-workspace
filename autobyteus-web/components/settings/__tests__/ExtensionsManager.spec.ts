@@ -12,7 +12,7 @@ const { open, windowNode, access, entry } = vi.hoisted(() => ({
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => windowNode }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => ({ getEntryById: () => entry }) }))
 // autobyteus-808: `?extension=` opens a card; these windows open the page without one.
-vi.mock('vue-router', async (original) => ({ ...(await original<typeof import('vue-router')>()), useRoute: () => ({ query: {} }) }))
+vi.mock('vue-router', async (original) => ({ ...(await original<typeof import('vue-router')>()), useRouter: () => ({ push: vi.fn() }), useRoute: () => ({ query: {} }) }))
 vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ initialize: vi.fn(async () => undefined), stateOf: () => access.state }) }))
 
 import ExtensionsManager from '../ExtensionsManager.vue'
@@ -62,7 +62,7 @@ describe('ExtensionsManager', () => {
       networkKind: null, translations: null, installedVersion: null, progress: null, enabled: null, ready: null,
       message: null, starting: false, update: null, updateFailure: null, failureMessage: null,
     }] }
-    const wrapper = mount(ExtensionsManager, { global: { stubs: { ExtensionDialogs: true } } })
+    const wrapper = mount(ExtensionsManager, { global: { stubs: { ExtensionDialogs: { template: '<div />' } } } })
     try {
       await flushPromises()
       expect(open).toHaveBeenCalledOnce()
