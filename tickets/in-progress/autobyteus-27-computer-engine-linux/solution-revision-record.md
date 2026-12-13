@@ -266,3 +266,5 @@ SR-024 inert receipt addendum: s24 failed on duplicate event key after survivor 
 ### SR-025 — 2026-12-13 · One monitored desktop retry
 
 [DEC-025](requirements-doc.md), [L34](investigation-notes.md), [instructions](handoff-evidence-sr025.md). SD decision under L27 and direct user request L33. Approved SR-012 x64 REQ-001/004/005, SR-019 ARCH-REV-006 and IR-004 CRR-004 unchanged. Actual foreground control proof permits a tightly scoped real run, not acceptance of missing tests. Keep API-REV-001 Fail and CRR-005 Blocked distinct from the upcoming evidence; no product change, new review waiver, broader validation or follow-up closure.
+
+SR-025 pre-dispatch addendum: compile and controller setup failures recorded at L34. Actual product runner did not start. SD requires one mapping correction with populated guard-path checks before the single outstanding product attempt. Same DEC-025 scope and stop limits.

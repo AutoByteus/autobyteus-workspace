@@ -52,3 +52,13 @@ Linux SD authorizes API/E2E to correct scratch monitor indentation and finish th
 - 201/240 plus elapsed since 09:43:18 UTC, ≥207/240 at compile error. Same absolute stop for live work by 10:13 UTC, disposal and reporting by 10:22:18 UTC. No budget or deadline extension.
 
 Route confirmed for preflight correction: /api_e2e_engineer only, unchanged DEC-025.
+
+### 09:51 UTC · guard enrollment stop before suite dispatch
+
+Linux SD read [the stop and quiescence receipt](evidence/API-linux/API-11e-supervision-stop.txt), [preflight](evidence/API-linux/API-11e-preflight.txt) and guard source. The controller start was real and failed; the single product runner and desktop attempt **never launched**. No live result. SD permits **one** corrected protection startup with continuation of that undelivered request after all of the following:
+
+- Only in reverified, exclusive api/w trees; retain prior evidence and latches as historical, use fresh unused control, output and unit identities, no overwriting or rearming a cancelled control. Reuse verified build and pin. Correct the guard's per-PID transient-time mapping (guard.py:101, describe and scan), not the separate sent-set or ownership policy.
+- Validate the **actual** guard functions, not just syntax or cancel predicates. In memory, synthetic inputs and intercepted side effects only, cover populated enrollment from empty, transient disappearance, setdefault and removal, unchanged/replaced identity, reparenting, restart, empty/dead cleanup, positive individual stop and rejection of ambiguous identity. Exercise cancellation before classification without planned intent, both controller paths, terminal receipt and guard error behavior. Confirm each run-owned executable and scratch path fits existing identity checks. No extra live probes or deliberate faults.
+- Only if all checks pass and remaining time and protected stop path are sufficient, resume the one preflight → suite release per DEC-025 above. A real failure, further protection gap or insufficient reserve means STOP, immediate report and exact cleanup, not another patch loop. Record IDs, exit source, hashes and times. 209/240 at stop plus elapsed, unchanged 10:13 UTC live cutoff, 10:22:18 UTC hard completion. No extra time, product restart or broader authorization.
+
+Route confirmed for guard startup: /api_e2e_engineer only, unchanged DEC-025.
