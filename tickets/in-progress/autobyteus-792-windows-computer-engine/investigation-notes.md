@@ -20,6 +20,7 @@
 | Supplement | Purpose | Owner | Related | Status | Approval applies |
 | --- | --- | --- | --- | --- | --- |
 | `product-design-brief.md` | Product Design request for the Windows first-run experience (founder's request 2026-12-12) | Solution Designer (brief); the design result is Product-owned | DEC-001, DEC-002 | Sent 2026-12-12 to `/product_team` (team run `product_team_c0acd21ce94f4b8b9281762e4a67ce59`, coordinator `product_ui_ux_designer_ba0a768f6ef549e2a44a1c8e4183bcc4`) | Yes, once the founder approves the design |
+| Product design `windows-first-run-792` (`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/windows-first-run-792/ui-ux-spec.md`) | The Windows first start (WSL step, drive choice) and the Your AutoByteus row in the Computer Engine card | Product UI/UX Designer | DEC-004, DEC-006…DEC-009 | Integrated 2026-12-13 at design `personal` `4c1c4174` (ticket result `53fdf20e`); closed by the Product Team. The brief was sent by message, so there is no delegated Task to close. Still open with Product: F-4 sizes re-measured on the release build, F-5 Windows paths for Shared folders, the failure-screens brief | Yes: approved by the Solution Designer under the founder's delegation (DEC-009); it applies to Part B once the founder approves the Part B requirements |
 
 ## Test environment (2026-12-12, sources)
 
