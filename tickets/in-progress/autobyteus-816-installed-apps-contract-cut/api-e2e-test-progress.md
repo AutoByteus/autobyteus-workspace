@@ -26,3 +26,5 @@ Execution: api-e2e-execution-coverage-report.md. Plan: api-e2e-coverage-investig
 | 2026-12-13 06:02 | API-06 | Checkpoint | Pass | Both real buttons open the updated apps; no-offer state verified; all counts and hashed vault unchanged. Next narrow case offline, load 56.69. |
 | 2026-12-13 06:03 | API-06 | Checkpoint | Pass | Offline local publisher: reason and new-version check unavailable, no Update. Real phone still pending. |
 | 2026-12-13 06:03 | API-08 | Checkpoint | Pass | 9 files identical to c61d41b. Start isolated beta.9 file/setup/dossier/answer only (load 56.24). |
+| 2026-12-13 06:03 | API-08 | Completed | Pass | beta.9 file install + disabled setup → saved model + fake secret; encrypted, no plaintext. Six sections, sources and chat; expected fake header only in all model requests. |
+| 2026-12-13 06:03 | API-09 | Started | — | Narrow checks including ID and hygiene; whole checks requested SD environment decision re sustained load 34–113. |

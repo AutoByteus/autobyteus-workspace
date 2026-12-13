@@ -67,3 +67,7 @@
 - Trigger: the founder: "why not make the card like grey, but make the update version itself light".
 - Changes: design-spec "Visual State Of A Refused App". The card surface becomes slate-50, the icon greyed, the name slate-500. The reason line and the Update button keep full colour; no opacity on the whole card. The phone row is greyed to match.
 - Behavior and contracts unchanged. Delta classified Small / Low → `/implementation_engineer` directly; API/E2E reruns only the card and phone-row visual checks.
+
+### Evidence decision DEC-009 (2026-12-13, no revision)
+
+- The whole checks run now, serially, under the founder's never-pause rule; the order is in DEC-009.
