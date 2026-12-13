@@ -1,8 +1,8 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `118ffd042b`, SR-021 (cumulative SR-017…SR-021); round 6 was at `1bb57fcd40`, SR-016; round 5 was at `3b7664c186`, SR-015 (with SR-014); round 4 was at `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
 
-**Latest: round 6, ARCH-REV-006, `Pass` (9.95), with one Low (AR-018).** See "Round 6" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
+**Latest: round 7, ARCH-REV-007, `Pass` (9.9), with two Lows (AR-018, AR-021).** See "Round 7" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -42,6 +42,41 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 7: SR-021 Resolution Review (ARCH-REV-007)
+
+- Trigger: SR-021 @ `118ffd042b`, answering code review CRR-005's Design Impact findings CR-9 and CR-10 from API-REV-005 on the real PC. CR-8 is an implementation Local Fix and is not reviewed here. The design is reviewed cumulatively from round 6 (`1bb57fcd40`). That includes SR-017…SR-020, which change the requirements (DEC-021 setup checks, DEC-022 evidence, DEC-023 environments), are approved, and were not sent here before:
+  - B.12 item 6 (the failure screens);
+  - `restartNow`;
+  - C-W4's `e2e` profile;
+  - `wslConfigNewerThanVm`;
+  - the text-box drop;
+  - the signing-code trust entry.
+- Base: `origin/personal` is 2 commits ahead (`6bcf695aef` bumps the workspace release version to 1.5.16; `f711865e43` is 820's release docs). No code the design cites changed. Delivery must take the version bump into account for the beta (DEC-016).
+- Evidence checked:
+  - CR-9: P-34; `S/docker/open-vnc-browser-url.sh` (`env … BROWSER= /usr/bin/xdg-open`, with no debugging flag); `S/src/computers/computer-readiness.ts:5` (the only reader of 9222 is *inside a computer*, through `docker exec`, so the node's own Linux needs no Chromium on 9222); `S/docker/wsl/Dockerfile.wsl:20` (`desktop-wsl.conf` built there);
+  - CR-10:
+    - `W/components/settings/ExtensionsManager.vue` l.45-48;
+    - `W/components/settings/sharedFolders/ComputerEnginePanels.vue` (808's DEC-034: panels only with the engine on);
+    - `S/src/computers/shared-folders.ts` l.93-111 (`view()` works with `engine.applied()` null; add, access and remove do not call the engine);
+    - `S/src/api/rest/shared-folders.ts` (not gated on the engine);
+    - `S/src/compositions/computer-composition.ts` l.56-61.
+
+| ID | Resolution in SR-021 | Verified against | Status |
+| --- | --- | --- | --- |
+| CR-9 | `desktop-wsl.conf` is built from an allowlist (dbus, tigervnc with `start-vnc-wsl.sh`, xfce, fcitx, disable_screensaver, copyq), and the build fails on a missing or extra program. `chrome` (9222), `socat` (9223) and `websockify` (6080) are left out. The sign-in browser opens on demand through `xdg-open` and `chromium.desktop` with no debugging port. `check-archive.sh` checks the program set and, after a sign-in page opens, that the only TCP listeners are the server's own on `127.0.0.1`. The wall and AC-B14 are restated. | P-34; `open-vnc-browser-url.sh`; `computer-readiness.ts` (9222 is a computer's, not the node's); C-W1, DS-B2 wall, AC-B14 | Resolved |
+| CR-10 | In the Windows own window, `ExtensionsManager.vue` always has the Computer Engine card: the catalog's entry, or `windowsEngineCardFallback` (`notAvailable`, no install). The card shows Your AutoByteus's row and Shared folders whatever the engine's state. Computers stay with an installed, turned-on engine. Other windows and platforms are unchanged. | Core's Shared folders work without an engine (`view()` with `applied()` null; routes not gated). DS-B10 step 3's two cases. Tests are listed for both window kinds. | Resolved |
+| AR-018 | Left for implementation (round 4). | — | Open (Low) |
+
+- SR-017…SR-020, checked for structure only (the requirements are approved):
+  - `restartNow` is accepted only in `RESTART_PENDING`, by the user's click, with no elevation;
+  - the `e2e` profile takes its distribution name from one place (`windowsDistribution(profile)`), and a test guards it;
+  - `wslConfigNewerThanVm` compares the file's time with the VM's start (all WSL 2 Linux share one VM kernel), so nothing is remembered;
+  - the text-box drop reuses `ContextFilePathInputArea`'s upload;
+  - the signing-code trust entry follows that file's rule.
+  
+  No ownership, dependency or interface problem.
+- **AR-021 (Low, category 9).** B.5 still says "`cli.mjs` or `starter.mjs`" for the starter's flag (l.223), against DS-B2's corrected text (AR-020). The code already has it in `starter.mjs`, so only the line is stale.
 
 ## Round 6: SR-016 Resolution Review (ARCH-REV-006)
 
@@ -499,7 +534,13 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Findings
 
-Round 6 (ARCH-REV-006): AR-019 and AR-020 are resolved (round-6 table). AR-018 (Low) is open and can be fixed in passing.
+Round 7 (ARCH-REV-007): CR-9 and CR-10 are resolved (round-7 table). AR-018 and AR-021 (Low) are open and can be fixed in passing.
+
+### AR-021 — Low — category 9 (Owner-To-File Mapping): a stale line in B.5
+
+- B.5 l.223 names "`autobyteus-server-ts/docker/starter/cli.mjs` or `starter.mjs`" for `--launch-credential-from-env`. DS-B2 (AR-020) says the flag belongs to `starter.mjs` and that `cli.mjs` is the host-command client. Make B.5 say `starter.mjs` (through its small entry). The code already does this.
+
+Round 6 (ARCH-REV-006): AR-019 and AR-020 were resolved. AR-018 (Low) was open.
 
 Round 5 (ARCH-REV-005): IR4-F1…F4 were resolved. AR-019 (Medium) was open, and AR-018 and AR-020 (Low).
 
@@ -763,6 +804,24 @@ Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 were open. AR-013 and AR-014 a
 
 ## Review Scorecard
 
+Round 7 (ARCH-REV-007):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 10 | — (CR-10: the no-entry catalog is now a case of DS-B10) |
+| 2 | Data Contract And Persisted Data | 10 | — (C-W1's allowlist and its checks) |
+| 3 | Data-Flow Spines | 10 | — |
+| 4 | Boundary Encapsulation | 10 | — (CR-9: no desktop TCP listener) |
+| 5 | Ownership Overlap And Reuse | 10 | — (Shared folders belong to Your AutoByteus, not the engine) |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | 10 | — |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 9.5 | AR-021 (Low) |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 9.5 | AR-018 (Low, carried) |
+
+Overall: 9.9 / 10 (109 / 11). Every category is at or above 9.5.
+
 Round 6 (ARCH-REV-006):
 
 | # | Category | Score | Open finding IDs |
@@ -855,6 +914,8 @@ Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
+Round 7: none (`Pass`).
+
 Round 6: none (`Pass`).
 
 Round 5: `Design Impact` (AR-019). Not recurring: it is new in SR-015's start script.
@@ -866,6 +927,8 @@ Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: t
 Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
+
+Round 7: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
 Round 6: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
@@ -885,6 +948,19 @@ Round 4: `/implementation_engineer` (Pass), then the informational notice to the
 - Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Pass` (ARCH-REV-007, SR-021 at `118ffd042b`). CR-9 and CR-10 are resolved. AR-018 and AR-021 (Low) can be fixed in passing.
+- Material-Premise Gate: `Pass`. CR-9's premise, `base.conf`'s real contents, is now evidence (P-34). CR-10's no-entry catalog is the live state (B-PC-005).
+- Score: overall 9.9 / 10. Category 9 = 9.5 (AR-021), category 11 = 9.5 (AR-018), every other category 10.
+- Implementation notes (not findings):
+  1. **CR-9, the listener check.** "The server's own" listeners include its descendants on `127.0.0.1`, for example a runtime CLI's sign-in callback listener, which a Mac's embedded node has too. Name each one, with its owner, in `check-archive.sh` and in AC-B14's evidence. A desktop program's listener, or anything on 9222, 9223, 5900 or 6080, still fails the check.
+  2. **CR-9, the allowlist.** Compare program names exactly (`[program:<name>]`), and make the build fail on any difference in either direction.
+  3. **CR-10, the fallback.**
+     - `windowsEngineCardFallback` is for the card in the Windows own window only. It must not enter `extensionsStore`'s list, where `itemOf('computer-engine')`, Remove and DS-B10's reader would see a catalog entry that does not exist.
+     - Shared folders render without an installed engine only in that window. 808's rule (DEC-034) stays for every other window.
+  4. **Base:** `origin/personal` is 2 commits ahead (`6bcf695aef`, the workspace release version is now 1.5.16). Merge it before the next check run, and tell delivery for the beta.
+
+## Round 6 Result (ARCH-REV-006, superseded)
 
 - Review Decision: `Pass` (ARCH-REV-006, SR-016 at `1bb57fcd40`). AR-001…AR-017, AR-019, AR-020 and IR4-F1…F4 are resolved. AR-018 (Low) is open and can be fixed in passing.
 - Material-Premise Gate: `Pass`. MP-6 is confirmed by P-33 and answered by AR-019's resolution.

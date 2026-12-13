@@ -177,3 +177,33 @@ N/A (first round).
 - Score change: 9.5 → 9.95. Category 11 = 9.5 (AR-018); every other category 10.
 - Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
 - Remaining risks or uncertainty: FU-792-07; AC-B15's real-PC checks; UC-B6 waits on 800; AC-B2 needs an evidence decision.
+
+### ARCH-REV-007: Round 7, SR-021
+
+- Canonical design review report: `tickets/in-progress/autobyteus-792-windows-computer-engine/design-review-report.md` (section "Round 7: SR-021 Resolution Review")
+- Review round and trigger: round 7. SR-021 @ `118ffd042b`, answering CRR-005's Design Impact findings CR-9 and CR-10 (API-REV-005 on the real PC). Reviewed cumulatively from `1bb57fcd40`, including SR-017…SR-020 (DEC-021…DEC-023, approved).
+- Relevant solution revision IDs: SR-017, SR-018, SR-019, SR-020, SR-021
+- Prior authoritative decision: Pass (ARCH-REV-006, 9.95)
+- Current authoritative decision: Pass
+- What changed in the review result:
+  - CR-9 is resolved, checked against P-34, `open-vnc-browser-url.sh` and `computer-readiness.ts`;
+  - CR-10 is resolved, checked against `shared-folders.ts` `view()` and the REST route, which do not depend on the engine, and against `ExtensionsManager.vue` and `ComputerEnginePanels.vue`;
+  - SR-017…SR-020 were checked for structure;
+  - one new Low.
+
+#### Prior Finding Resolution
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| CR-9 | Resolved | C-W1 allowlist and checks; the DS-B2 wall; AC-B14; P-34 |
+| CR-10 | Resolved | DS-B10 and its card rule; core Shared folders without an engine |
+| AR-018 | Open (Low, carried) | left for implementation |
+
+- New finding IDs: AR-021 (Low: B.5 l.223 still says "`cli.mjs` or `starter.mjs`").
+- Score change: 9.95 → 9.9. Category 9 = 9.5 (AR-021); category 11 = 9.5 (AR-018); every other category 10.
+- Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
+- Remaining risks or uncertainty:
+  - the listener check must name the server's descendants (implementation note 1);
+  - UC-B6 waits on 800;
+  - FU-792-07 and FU-792-11;
+  - the base is 2 commits ahead (release version 1.5.16).
