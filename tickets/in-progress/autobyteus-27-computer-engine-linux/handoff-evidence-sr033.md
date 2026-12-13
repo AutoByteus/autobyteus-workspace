@@ -96,3 +96,17 @@ API-11l (db58e199f3) passed SKL-L1/L2/L3/L4, 4/4 in 976 s, with every later star
 3. **AC-007 alias limit: accepted as covered.** The bind-mounted second name and the .ssh copy on another disk are refused by host-side path resolution before anything reaches the VM, and the server unit tests ran on this real host's filesystems. No live VM case is needed. Keep it listed as unit-level evidence in the report.
 
 Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision clarification).
+
+### 2026-12-14 · API-14a update-boot decision (same DEC-033)
+
+API-14a (W c687eb9478, extensions b837020) passed SKL-01…10 and stopped at SKL-11's update boot on the API/E2E monitor's own folder-set rule. By design (808 DS-015; `updateInPlace` writes `vmYaml(..., [])`), the in-place update starts the kept VM with **no** shared folders to replace Docker Engine. The engine log and `mounts: []` match that. This is a harness rule fault, not a product result. Cleanup is verified.
+
+**Decision: option (a). Rerun the whole API-14 chain once, start now.**
+- On a DS-015 update boot only (the engine log says the VM is kept for the update, and lima.yaml and cidata.iso have no mounts), allow **at most one** removed-folder mount line **per path mounted on the previous boot**. Each line must meet the four conditions: the path is removed at this boot, its tag is absent from lima.yaml and cidata.iso, the same boot logs `no channels available` for that tag, and the line is a mount failure. A repeated path, a path not mounted on the previous boot, any other `[FAILED]`, or a second update boot without an intervening update still stops the run.
+- In the guest on the update boot, check: no 9p mounts, no 9p fstab entries after cloud-init, and nothing mounted at any of the previous paths.
+- **Additional check:** on the first normal start after the update, mounts equal that start's configuration and fstab is rewritten to it. No stale-line allowance is expected there, because nothing was removed relative to the update boot. Any `[FAILED]` on that boot stops the run.
+- Prove the update-boot rule on inert input before the run: a six-path replay is allowed; a repeated path, a path not mounted before, a non-update boot carrying several lines, and a non-mount `[FAILED]` are refused.
+
+DEC-033 rules otherwise unchanged. The four added update failure cases (86/86, b837020) go to code review with the round's result.
+
+Route: 2026-12-14 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision clarification).

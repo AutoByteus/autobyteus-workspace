@@ -440,3 +440,7 @@ L36 test detail: E tests :134–138 `installed()` preserves its setup calls, unl
 ### L46 · API-11l item 1 receipt · 2026-12-13 UTC
 
 - SKL-L1–L4 pass on real Linux (db58e199f3). SD accepts: the stale removed-path line also applies to Read/Write access changes (guest path moves). QR-001 is measured by CEL-03/04 as on the Mac; the SKL 29.6/31.7 s figures are context only, and a QR-001 miss would be recorded and decided at the end rather than stopping the programme. AC-007 alias and other-disk .ssh refusals are covered by host-side unit tests on this machine ([section 21:05](handoff-evidence-sr033.md)).
+
+### L47 · API-14a · Update boot runs without shared folders by design · 2026-12-14 UTC
+
+- SD read API-14a stop and results. The update boot has `mounts: []` and logs "the virtual machine is kept", matching 808 DS-015 (`updateInPlace` → `vmYaml(..., [])`). The stop was the monitor's planned-folder rule. Decision ([section 2026-12-14](handoff-evidence-sr033.md)): on the update boot only, at most one stale line per previously mounted path under the four conditions, plus guest checks of zero 9p mounts and entries, and of exact mounts on the next normal start. Requirements and design are unchanged.
