@@ -91,7 +91,7 @@ realpath() { echo "\${!#}"; }
 tac() { cat "$1"; }
 wslinfo() { ${answer}; }
 `
-  write('/start', mocks.replaceAll('@', dir) + body)
+  write('/start', mocks.replaceAll('@/', dir + '/') + body)
   const shared = ['--share', 'rw', 'C:\\Users\\Me\\AutoByteus-Shared', file('/home/vncuser/AutoByteus-Shared')]
   function run(args = ['--start', ...shared], input = marker + '\r\n') {
     const result = spawnSync('/bin/bash', [file('/start'), ...args], { encoding: 'utf8', input, env: {
