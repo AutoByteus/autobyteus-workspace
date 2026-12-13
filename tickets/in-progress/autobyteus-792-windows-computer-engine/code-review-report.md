@@ -2,6 +2,26 @@
 
 ## Review Round Meta
 
+### Round 9 — API/E2E Failure-Origin Review (CRR-009)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round. Review Scope: `N/A`. Current Code Review Revision ID: `CRR-009`.
+- Trigger: API-REV-007, Fail 81.9%, from `/api_e2e_engineer`.
+  - Tested: the reviewed `05604f6fe0`, with matched build_only Desktop 49128267056 / Windows 16682561634 + WSL 16682292622.
+  - Evidence commit: `3e3d242ca2`.
+  - Source is unchanged since `7d064d3609` (`git diff 05604f6fe0 HEAD -- ':!tickets'` is empty).
+- Resolved by API-REV-007, and accepted here:
+  - **F-792-B14-CI:** the real runner opens the sandboxed page and the listener check passes, so CR-11 is proven.
+  - **F-792-B14** on the PC: only the server's listeners.
+  - **F-792-DS10:** the row, availability, shares and Restart.
+  - **The original F-792-B6:** held exit 0 on quit and on idle quit, so CR-8 is proven.
+  - **CR-1:** the link was refused, nothing was mounted through it, and the marker was intact.
+- Failing Case IDs:
+  - **F-792-B6-residual:** AC-B6, REQ-B6, DS-B5;
+  - **F-792-B3-display:** AC-B3 / AC-B8, DS-B2:448, the CR-1 residual.
+  - The ~146 s mirrored-mode transition was assessed on request (B-NET-007).
+- Execution Mode: real Windows 11 x64 with WSL2, a LIMITED unpacked e2e copy on D:, and the DEC-022 local artifact source. The cold-quit discriminator ran from Stopped with no guest session before or during the wait.
+- Failure Evidence Paths: `evidence/B-PC-007-cold.log`, `B-PC-007-quit.log`, `B-PC-007-idle.log`, `B-PC-007-link.log`, `B-PC-007-link.png`, `B-PC-007-shares.log`, `B-NET-007-wifi.log`
+
 ### Round 8 — Implementation Review, Targeted Delta (CRR-008)
 
 - Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-008`. Current Review Round: 8.
@@ -288,6 +308,79 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 - Overall: **10 / 10** (CRR-008). CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-009 status: **three new findings.**
+- CR-12: High, category 1, an implementation `Local Fix`, plus a DS-B5 premise correction.
+- CR-13: High, `Design Impact`.
+- CR-14: Medium, category 1, an implementation `Local Fix`.
+
+CR-1…CR-11 stay resolved; CR-8 and CR-11 are now proven on the real PC and runner.
+
+### Round 9 failure origin (CRR-009)
+
+#### CR-12 — High — category 1 — the desktop session's daemons outlive the stop and keep the Linux running after quit (F-792-B6-residual; UC-B3, UC-B5, REQ-B6, DS-B5)
+
+- **Contract basis:** DS-B5's Quit: "After the last `wsl.exe` ends, WSL stops the Linux about 15 s later (P-23)." Also REQ-B6 ("Windows otherwise stops it after a minute"). The trigger is real: the last window is closed normally.
+- **Observed (Measured):**
+  - The quit is now clean: server exit 0, app exit 0, held process exit 0. CR-8 works.
+  - But the distribution is still `Running` at +70 s (`B-PC-007-quit.log`), and +96 s after the 605 s idle quit (`B-PC-007-idle.log`).
+  - The cold discriminator (`B-PC-007-cold.log`) quits from a Stopped start, with no guest session before or during the wait. Status is `Running` at +73 s. The only processes then are WSL's `init` and `Relay(6)`, and under `Relay(6)` three UID-1000 processes: `ssh-agent`, `gpg-agent` and `xiccd`. Every supervisord program had stopped (its log, 17:16:53-54), and no server listener remained.
+  - After reopen and Restart, the same trio appeared once per start (`Relay(6)`, `Relay(818)`, `Relay(1431)`), so it accumulates while the Linux keeps running.
+- **Origin: an implementation gap against a design premise that did not hold.** Established by elimination from the measured process tree, with the mechanism Read:
+  - `ssh-agent` and `gpg-agent` are launched by `xfce4-session`, and `xiccd` comes from the desktop's autostart. They detach into their own sessions.
+  - `stop_desktop` sends SIGTERM to supervisord, which stops its programs' own processes only. Its configuration has no `stopasgroup`, and that would not reach a detached session anyway.
+  - So these daemons stay alive under the held session's relay `Relay(6)`, and while any process of a session lives, WSL keeps the distribution running.
+  - P-23 (the Linux stops about 18 s after the last session) was measured with no desktop, and P-28 measured only the held exit (3.1 s). Neither checked the Linux's state after a desktop ran.
+- **Earlier review gap:** not reasonably detectable in source review. The daemons come from the base image's desktop session at runtime, and DS-B5 relies on P-23.
+- **Required action:** a Local Fix, with the Solution Designer correcting DS-B5's premise in the same handoff.
+  - After the starter and supervisord have exited, `--stop` ends every remaining UID-1000 process: SIGTERM, a short wait, then SIGKILL, selected by uid. This needs no path or link, so it is AR-019-safe.
+  - `--start` does the same before it starts supervisord, so leftovers from a Linux that kept running do not accumulate.
+  - Every UID-1000 process belongs to the node or its desktop, and REQ-B6 wants them all stopped at quit. Kept computers are stopped by the node's own shutdown first.
+  - An alternative for the designer: `wsl --terminate` after a confirmed clean stop. That loses the distinction between the clean and the forced path in DS-B5 step 3.
+  - Tests: `start.test.mjs` cases for the cleanup order (starter, desktop, remaining uid-1000 processes).
+  - Proof: API/E2E's cold quit shows `Stopped` within about 20 s.
+
+#### CR-13 — High — Design Impact — a failed AutoByteus-Shared mount is shown as "always shared", and the node's own `mkdir` can make the failure permanent (F-792-B3-display; UC-B13, REQ-B3, AC-B3, AC-B8, DS-B2:448)
+
+- **Contract basis:** DS-B2:448 says a failed share's mount point is removed "so its Linux path does not exist and core's `presentPath` shows it missing". The AR-019 premise is that a `vncuser` program can plant links.
+- **Observed (Measured, `B-PC-007-link.log`, `.png`):**
+  - A `vncuser` link planted at the unmounted `/home/vncuser/AutoByteus-Shared` is refused at start and at Restart (`autobyteus-wsl-start:80`). Nothing is mounted through it, the marker is intact, the two explicit grants are mounted, and `app.log` records "Mount failed" twice. CR-1 holds.
+  - But the Extensions card still shows "D:\AutoByteus-Shared · always shared" with its hint to put files there, and no missing state.
+- **Origin: a design gap.** Read:
+  - DS-B2's missing-state rule works only for added folders: `presentPath` → `missing` (`autobyteus-server-ts/src/computers/shared-folders.ts:99-104`).
+  - The shared root carries no presence at all. `view()` returns `sharedRoot: { path, writable, canBeWritable }` (`:108`), and `SharedFolderRow.vue:22` always says "always shared" for it.
+  - The start script's `{share, error}` line is only logged by the desktop.
+- **Worse, from the same rule (Read; not reproduced):**
+  - `view()` calls `ensureSharedRoot()` (`shared-folders.ts:96, 310-313`), which runs `mkdir(root, { recursive: true })` as the node's user, `vncuser`.
+  - After any failed implicit mount where the mount point ends up absent, the next list read makes `/home/vncuser/AutoByteus-Shared` as `vncuser`. That happens either after a drvfs failure (the start script `rmdir`s its own folder, `:86`) or once a planted link is removed.
+  - At every later start, `mount_home_share` then refuses it (`:83` requires `0:755` owned by root), so the share stays unmounted while the UI still says "always shared".
+  - API/E2E's recovery (remove the link, then Restart) worked, but only because no list read fell between the two steps.
+  - This is the 808 rule "the node makes AutoByteus-Shared when missing" (DS-018) meeting WSL's root-owned mount point.
+- **Earlier review gap:** partial. CRR-002 verified CR-1's refusal but did not trace how a refused implicit share is shown, or the node's own `mkdir` at that path. The design states no behavior for it.
+- **Required (Solution Designer, then implementation):** decide three things.
+  - **Presence:** how the shared root reports a failed or absent mount on Windows nodes. For example, a `missing` state for `sharedRoot` from the actual mount, with the card's existing missing pill and no "put files here" hint.
+  - **Who makes the mount point:** for example, no `mkdir` of the root by the node on a WSL node, with root making it at start.
+  - **Recovery:** whether the start script may replace a `vncuser`-owned empty directory or a link at that path without following it, or whether the user is told to Restart. Keep AR-019: never follow a link, never mount through one.
+  - Plus tests for the refused-link case and the drvfs-failure case.
+
+#### CR-14 — Medium — category 1 — the starter's port-free check has no connect timeout, so an unanswered SYN delays a start by about two minutes (assessed from B-NET-007; UC-B15, DS-B12, DS-B2)
+
+- **Contract basis:** the starter waits for the server port to be free for at most `portFreeMs` = 30 s (`starter-paths.mjs:29`, `server-supervisor.mjs:103-111`), then starts the server. UC-B15's mirrored mode is a supported scenario (DS-B12).
+- **Observed (Measured, `B-NET-007-wifi.log`):**
+  - During the setup card's change to mirrored networking, the starter (PID 6) held `SYN-SENT 127.0.0.1:48170 → 127.0.0.1:42817` at about 120 s, with no server running.
+  - The server child appeared only after about 135 s. The whole transition took about 146 s.
+- **Origin: a latent defect in the starter's existing `portInUse`, exposed by this ticket's mirrored WSL.** Read, plus that measurement:
+  - `portInUse` (`server-process.mjs:78-84`) is `net.connect` with only `connect` and `error` handlers and no timeout.
+  - A SYN that gets no answer is not refused; on the loopback in WSL's mirrored mode that is what this measurement shows. The promise then resolves only when the kernel gives up, about 127 s with the default `tcp_syn_retries`.
+  - `#waitForFreePort` checks its 30 s deadline only between probes, so the bound is never enforced.
+  - Docker and NAT starts get an immediate refusal, which is why NAT openings are 5-10 s.
+- **Ticket scope:** this ticket. The code is older, but the delay arises only in the ticket's new mirrored-WSL path and blocks nothing outside it.
+- **Hold:** whether every mirrored start is slow, or only this one right after `wsl --shutdown`, is not measured. The fix is right either way, because the 30 s bound is not enforced.
+- **Earlier review gap:** no; the code is outside the reviewed diff.
+- **Required action (Local Fix):**
+  - Give `portInUse` a short connect timeout (for example 1 s). On the loopback, an unanswered SYN means no listener, so the timeout resolves `false`. Destroy the socket.
+  - Add a starter test with a socket that never answers.
+  - API/E2E then measures a mirrored opening.
 
 CRR-008 status: **CR-11 is resolved at `7d064d3609`.** Every finding (CR-1…CR-11) is resolved in the code. The runtime proof of CR-9 and CR-11 is the next fresh build_only archive job.
 
@@ -616,6 +709,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-009 added no follow-ups: CR-12 and CR-13 are AC-B6 and AC-B3/B8 in this ticket. CR-14 appears only in this ticket's mirrored-WSL path.
 - CRR-007 added no follow-ups: the failure blocks AC-B14's gate in this ticket.
 - CRR-005 added no follow-ups: all three failures are in this ticket's scope (AC-B6, AC-B14, DS-B10).
 - CRR-003 added no follow-ups; both failures are in this ticket's scope (AC-B1, AC-B11).
@@ -623,6 +717,12 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- **CRR-009 (failure-origin):**
+  - **CR-13:** `Design Impact`, owned by the Solution Designer.
+  - **CR-12:** an implementation `Local Fix`. The Solution Designer corrects DS-B5's reliance on P-23 in the same handoff.
+  - **CR-14:** an implementation `Local Fix`.
+  - All three are routed to the Solution Designer so that one implementation round carries them. CR-12 and CR-14 are independent of CR-13's decision and may be released at once.
+  - Task size `Large` and architectural risk `High` are unchanged.
 - CRR-008: Pass, so no classification applies.
 - **CRR-007 (failure-origin):** CR-11 is an implementation `Local Fix`: a defect in IR-008's check environment, plus an earlier review gap. No requirement or design change: C-W1 and AC-B14 stand as written. Task size `Large` and architectural risk `High` are unchanged. After the fix: a targeted implementation review, then API/E2E with a fresh build_only pair.
 - CRR-006: Pass, so no classification applies.
@@ -641,6 +741,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-009: `/solution_designer` (Design Impact), with CR-12 and CR-14 for the next implementation handoff.
 - CRR-008: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-007: `/implementation_engineer`.
 - CRR-006: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
@@ -651,6 +752,10 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-009:
+  - CR-12's elimination leaves only the three daemons as candidates. The proof is a cold quit reaching `Stopped` after the cleanup.
+  - CR-13's permanent-failure path is Read, not reproduced; a test for it should be part of the fix.
+  - CR-14 is measured once.
 - CRR-008:
   - The archive check with the new options has not run yet. A fresh corrected build_only job set must pass it before any PC test, and its Windows installer and WSL archive must come from the same passing run.
   - The runner's AppArmor user-namespace restriction is the one remaining environment unknown (see CR-11's resolution).
@@ -669,13 +774,21 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-008, round 8, Targeted Delta Review)
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score: overall 10 / 10; every category 10. CR-1…CR-11 are resolved, and there are no open `Low` findings.
-- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
-- Next: F-792-B14-CI in a fresh corrected build_only job set, which must show the real sandboxed page and the listener check. Then, with matched passing artifacts on the isolated PC, F-792-B14, F-792-B6 and F-792-DS10 first. Do not retry `cee95ba020` or mix its installer with a new archive.
+- Review Decision: **Fail: `Design Impact` (CR-13), with implementation `Local Fix`es (CR-12, CR-14)** (CRR-009, round 9, API/E2E Failure-Origin Review)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass`. Quit, the shared root after a refused link (AR-019), and a mirrored-mode start are approved behavior, reached through their real triggers.
+- Material-Premise Gate: `Fail` for two premises:
+  - P-23 as relied on by DS-B5: the Linux does not stop once the desktop has run (CR-12);
+  - DS-B2:448's missing-state rule, which does not cover the shared root (CR-13).
+- Score: no scorecard for a failure-origin round. CRR-008's 10/10 is reopened in category 1 by CR-12 (High) and CR-14 (Medium); CR-13 is a design finding.
+- Failure Origin:
+  - **F-792-B6-residual:** leftover desktop-session daemons (`ssh-agent`, `gpg-agent`, `xiccd`) keep WSL running. An implementation gap against a premise that did not hold (CR-12); not reasonably detectable in source review.
+  - **F-792-B3-display:** a design gap (CR-13): the shared root has no presence state, and the node's own `mkdir` can make a failure permanent. A partial review gap.
+  - **Transition:** the starter's `portInUse` has no connect timeout (CR-14), latent and exposed by mirrored WSL.
+- Recommended Recipient: `/solution_designer`
+- Next: the design decision on CR-13 and DS-B5's text, then implementation of CR-12…CR-14, a targeted implementation review, and API/E2E rechecks of the cold quit, the refused link and drvfs failure display, and a mirrored opening, first.
+
+Previous result (CRR-008): Pass, 10/10, Targeted Delta Review; sent to `/api_e2e_engineer`.
 
 Previous result (CRR-007, failure-origin): Fail, an implementation `Local Fix`.
 - Failure Origin: **F-792-B14-CI** is an implementation defect in the check environment (CR-11): Docker's default profile gives Chromium no sandbox. There is also an earlier review gap.

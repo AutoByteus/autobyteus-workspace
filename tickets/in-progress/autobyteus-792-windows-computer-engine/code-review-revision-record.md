@@ -280,3 +280,45 @@ None.
 - Material score or classification changes: category 11 returns to 10; overall 10 (Pass)
 - Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: the fresh build_only archive job is the proof. The runner's AppArmor user-namespace restriction is the remaining unknown.
+
+### CRR-009 — API-REV-007 failure origin: Design Impact (CR-13), with Local Fixes (CR-12, CR-14)
+
+- Canonical review report updated: `code-review-report.md` (round 9 meta, "Round 9 failure origin (CRR-009)", Classification, Latest Authoritative Result)
+- Review entry point and round: API/E2E Failure-Origin Review, round 9; no scorecard
+- Review scope: `N/A` (failure-origin). Source is unchanged since `7d064d3609`.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` at `3e3d242ca2` (API-REV-007, Fail 81.9%); F-792-B6-residual, F-792-B3-display, and the B-NET-007 transition
+- Relevant solution revision IDs: SR-021, SR-022; DEC-024 and DEC-025 (`7f8e88e69c`, `6aaeeb155c`)
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-009
+- Relevant API/E2E revision IDs: API-REV-007
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10/10 (CRR-008)
+- Current authoritative result: Fail, `Design Impact` with implementation `Local Fix`es
+- What changed in the review result and why:
+  - **CR-12 (High, cat 1):**
+    - After a clean quit (exit 0 everywhere), `ssh-agent`, `gpg-agent` and `xiccd` from the Xfce session stay under `Relay(6)`. They keep the distribution `Running` (cold run +73 s) and accumulate one trio per start.
+    - Fix: `--stop` and `--start` end the remaining UID-1000 processes, and DS-B5's reliance on P-23 is corrected.
+    - Not reasonably detectable in source review.
+  - **CR-13 (High, Design Impact):**
+    - The shared root has no presence state, so a refused mount still shows "always shared" (`shared-folders.ts:108`, `SharedFolderRow.vue:22`).
+    - `ensureSharedRoot`'s `mkdir` as `vncuser` (`:312`) can make the folder `mount_home_share` then always refuses (`autobyteus-wsl-start:83`). That path is Read, not reproduced.
+    - The designer decides presence, who makes the mount point, and recovery. A partial review gap.
+  - **CR-14 (Medium, cat 1):**
+    - `portInUse` (`server-process.mjs:78-84`) has no connect timeout. An unanswered SYN in mirrored mode (PID 6 `SYN-SENT`, server after about 135 s) defeats the 30 s `portFreeMs`.
+    - Fix: a short connect timeout and a test.
+- Supported product scenario / material-premise basis changes: P-23, as relied on by DS-B5, and DS-B2:448's missing rule do not hold for the cases above.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-8 | Resolved | Resolved; proven on the PC | API-REV-007 | Held exit 0 on an ordinary quit and on a 605 s idle quit |
+| CR-9, CR-11 | Resolved | Resolved; proven on the runner and PC | API-REV-007 | Archive check passed; PC listeners are the server's only |
+| CR-10 | Resolved | Resolved; proven on the PC | API-REV-007 | Row, availability, shares and Restart |
+| CR-1 | Resolved | Resolved; refusal proven | API-REV-007 | Planted link refused, nothing mounted through it, marker intact |
+| CR-2…CR-7 | Resolved | Resolved | — | Unchanged |
+
+- New or remaining finding IDs: CR-12 (High), CR-13 (High, Design Impact), CR-14 (Medium)
+- Material score or classification changes: CRR-008's category 1 is reopened. Classification: Design Impact, with Local Fixes carried in the same implementation round.
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: CR-13's permanent path is not reproduced; CR-14 is measured once.
