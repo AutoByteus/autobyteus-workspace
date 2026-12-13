@@ -619,7 +619,7 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
 
 ## Tests
 
-- `stores/__tests__/chatDraftStore.spec.ts`
+- `stores/__tests__/composer/chatDraftStore.spec.ts`
 - `services/chat/__tests__/chatLaunchService.spec.ts`
 - `composables/runSettings/__tests__/useRunStart.spec.ts`, `useRunStopAction.spec.ts`;
   `utils/runSettings/__tests__/launchReadiness.spec.ts`, `modelOptions.spec.ts`,
@@ -631,25 +631,25 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
   server readback, start-surface tools and control geometry. It runs in an owned
   temp data root and needs Chrome, logged-in `claude` and `codex` CLIs and a
   prior `pnpm -C autobyteus-server-ts build`.
-- `composables/__tests__/useDraftRunPromotionRouteSync.spec.ts`
+- `composables/__tests__/composer/useDraftRunPromotionRouteSync.spec.ts`
 - `components/chat/__tests__/ChatComposer.spec.ts`, `chatComposerMenus.spec.ts`
 - `components/chat/__tests__/ChatThinkingControl.spec.ts`, `chatThinkingMenu.spec.ts`,
-  `ChatWorkspaceMenu.spec.ts`; `utils/__tests__/llmThinkingConfigAdapter.spec.ts`
+  `ChatWorkspaceMenu.spec.ts`; `utils/__tests__/run-settings/llmThinkingConfigAdapter.spec.ts`
 - Browser probe: `pnpm test:e2e:chat-composer-polish` (`tests/e2e/chat-composer-polish-probe.mjs`)
 - `composables/popover/__tests__/useAnchoredPopover.spec.ts`;
   `components/chat/__tests__/ChatMessageInput.spec.ts`, `ChatModelMenu.spec.ts`
 - Browser probe: `pnpm test:e2e:chat-composer-menus-open-upward`
   (`tests/e2e/chat-composer-menus-open-upward-probe.mjs`). It needs Chrome, a
   logged-in `claude` CLI and a prior `pnpm -C autobyteus-server-ts build`.
-- `composables/chat/__tests__/useChatModelCatalog.spec.ts`,
+- `composables/chat/__tests__/run-settings/useChatModelCatalog.spec.ts`,
   `useChatModelCatalog.refresh.spec.ts`; model-list refresh:
   `components/common/__tests__/ModelListRefreshControl.spec.ts`,
   `components/chat/__tests__/ChatModelMenu.refresh.spec.ts`,
   `components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts`,
-  `composables/__tests__/useLockedModelOptionsRefresh.spec.ts`,
+  `composables/__tests__/run-settings/useLockedModelOptionsRefresh.spec.ts`,
   `services/runConfigEditing/__tests__/existingRunModelOptionsState.spec.ts`,
-  `stores/__tests__/existingRunModelOptionsActions.spec.ts`,
-  `stores/__tests__/delegatedLaunchDraftStore.spec.ts`
+  `stores/__tests__/run-settings/existingRunModelOptionsActions.spec.ts`,
+  `stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts`
 - Browser probe: `node tests/e2e/model-list-journeys-probe.mjs --output-dir <fresh dir>`
   (the Claude CLI changes while the app runs: new-run picker, a stopped Team
   member's settings, the saved run's locked menu, discovered-provider refresh, a
@@ -660,13 +660,13 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
 - `components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts`
 - `components/workspace/config/__tests__/RunConfigPanel.spec.ts`,
   `ExistingRunConfigEditor.workspace.spec.ts`
-- `composables/__tests__/useRightSideTabs.contextualDefault.spec.ts`
+- `composables/__tests__/web-shell/useRightSideTabs.contextualDefault.spec.ts`
 - `pages/__tests__/chat.spec.ts`, `pages/__tests__/workspace-chat-redirect.spec.ts`
 - `components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts`,
   `utils/collaborators/__tests__/collaboratorMentionText.spec.ts`,
   `services/collaborators/__tests__/*.spec.ts`,
   `services/agentCollaboration/__tests__/agentRunCollaborationContext.spec.ts`,
-  `stores/__tests__/agentRunCollaborationStore.spec.ts`,
+  `stores/__tests__/collaboration/agentRunCollaborationStore.spec.ts`,
   `services/runSubmission/__tests__/localUserSubmission.spec.ts`,
   `components/agentInput/__tests__/CollaboratorAddFailureNotice.spec.ts`,
   `utils/collaboration/__tests__/memberDisplayName.spec.ts`
