@@ -332,6 +332,8 @@ Principle 1 (trace through the real dependency).
 
 - **Again in autobyteus-27 (API-11b, SR-019):** Computer Engine pinned the same Ubuntu 26.04 image as Lima but supplied its own VM description. It missed the template parameter for a first-boot interface rename race. The real guest reported a busy rename and failed its network-online wait after 120 seconds. Check a custom description against the pinned image template and the code that consumes its options. Verify the corrected setting on fresh and retained boots: a valid YAML file and a scripted CLI cannot prove a usable network.
 
+- **Again in autobyteus-27 (API-11f, SR-027):** the private Docker CLI, config and socket seemed sufficient to isolate a readiness query. The test CLI echoed a constant. The pinned real `docker info` also enumerates system plugins and executes candidates for metadata, even when formatting one server field. Ask only for the daemon's version through the noninteractive built-in `version` command. Check the exact invocation and all helper discovery paths, not just the executable and target socket. A refused process name alone does not establish its cause.
+
 ### Case 22: A Guard That Reads "Active" Instead Of The Fact Ordered Before Release (autobyteus-460, ARCH-REV-001 AR-001)
 
 Principles 1 (several kinds) and 13 (one owner for a sequence).
