@@ -45,3 +45,9 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 Target ≤12 active minutes for this proof including safe disposal and receipt. Preserve room for the real attempt and its cleanup. If coverage cannot be proved under these conditions, return the precise gap, not repeated simulations. No waiting with any workload running.
 
 Route: 2026-12-13 get_handoff_rules → /api_e2e_engineer only (DEC-024 Evidence Decision).
+
+### DEC-024 · incoming base refresh completed by SD · 09:35 UTC
+
+API/E2E relayed direct user “merge to your branch and then continue testing i think the download problem will not exist”. Linux SD took the **incoming W refresh only**; tester need not merge. No ticket-to-target merge, E change, push or release. [L33 refresh plan](investigation-notes.md). Use W `a1f39bf234` (or documented descendant) on personal `de78c96233`. Review the updated impact guidance and update coverage before proof. No executable change or evidence of any download fix. Resume the authorized inert proof now under DEC-024; send the result to SD before the single live retry. Charge from 191/240 + API active time since 09:35:09 UTC (concurrent SD refresh within that interval; no budget reset). No additional gates may run during live STOP.
+
+Route confirmed for base clarification: /api_e2e_engineer only, unchanged DEC-024.
