@@ -1,5 +1,21 @@
 # Delivery report — autobyteus-792
 
+## Part B · DEC-023(a) branch checks · 2026-12-13
+
+**Build-only, blocked before delivery.** [Detailed receipt, job links and
+artifact IDs](evidence/DEL-B-CI.md) at the committed branch revision
+`ae327b1f13`. Desktop 49112241661: both Linux jobs 151074880880 and
+151074880941 failed the repository drift check at
+`desktop-signing-witness.test.mjs:81` (83/84 each):
+“Signing code at the commit to tag is not the latest reviewed version:
+.github/workflows/release-desktop.yml.” Ours: reproduced on this revision,
+not the base. Routed to API/E2E; pre-CI local gate recorded in `29c4a1db2d`.
+No retry or change to the trust record by Delivery. Review and correct
+the workflow witness before a fresh desktop build-only run.
+Windows and WSL artifacts supplied for isolated testing. Server Docker
+49112254036 and SDK 49112239201 passed. No tag, release, publication or
+integration into `personal`; ticket stays active.
+
 ## DR-003 · Part A2 only — Ubuntu boot (SR-003)
 
 **Completed: independent extensions main integration.** Small / Low, direct;
