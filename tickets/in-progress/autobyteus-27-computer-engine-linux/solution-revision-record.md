@@ -28,6 +28,7 @@
 | SR-022 | Evidence Decision | API/E2E STOP API-11c, W 30f3d643c5; founder reports unstable connection | L31, P-22, DEC-022, FU-27-03 | L1 installed, L2 failed; DEC-020 consumed | One focused safe reproduction; prior failure retained | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Better evidence, not a bypass or product change |
 | SR-023 | Evidence Decision | API-REV-001 Fail; CRR-005 failure-origin Blocked | L32, F27-IMAGE, F27-SUPERVISION, DEC-023 | DEC-022 spent, live STOP | STOP retained; inert supervision proof only | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Local validation recovery before any new live decision |
 | SR-024 | Evidence environment | API-16 / W 818e4ff5ea | L33, F27-SUPERVISION, DEC-024 | Live STOP; inert proof | 6/6 isolated controls; user directs continuation after narrow runtime question | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Inert outer-loss proof; one requested retry still subject to SD assessment |
+| SR-025 | Evidence Decision | W 2845f3a087, API-16 4/4 inert | L34, DEC-025, F27-SUPERVISION | Live STOP | One protected retry after preflight | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | No approval or release inference |
 
 ## Revision Entries
 
@@ -261,3 +262,7 @@ SR-023 addendum: API-16 failed at scalar indexing before releasing inert work; s
 SR-024 base addendum: local incoming-only W merge a1f39bf234, personal de78c96233 (TESTING.md guidance only). L33 records scope, preservation and rerun plan. No change to DEC-024, approval or prior results.
 
 SR-024 inert receipt addendum: s24 failed on duplicate event key after survivor alert. L33 and DEC-024 handoff record disposal and one isolated serialization correction/proof. No product, review or live clearance change.
+
+### SR-025 — 2026-12-13 · One monitored desktop retry
+
+[DEC-025](requirements-doc.md), [L34](investigation-notes.md), [instructions](handoff-evidence-sr025.md). SD decision under L27 and direct user request L33. Approved SR-012 x64 REQ-001/004/005, SR-019 ARCH-REV-006 and IR-004 CRR-004 unchanged. Actual foreground control proof permits a tightly scoped real run, not acceptance of missing tests. Keep API-REV-001 Fail and CRR-005 Blocked distinct from the upcoming evidence; no product change, new review waiver, broader validation or follow-up closure.

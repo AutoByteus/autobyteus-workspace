@@ -1,0 +1,44 @@
+# autobyteus-27-computer-engine-linux / Mac -800 · SR-025 · 2026-12-13 UTC
+
+**DEC-025 · Evidence Decision · Linux SD releases one live attempt to API/E2E after preflight.** Supersedes STOP solely for the preparation, execution and teardown below. No further permission round trip inside these limits. If unsafe, do not launch. No approval to repeat a failure.
+
+## Basis
+
+User “ask it to continue downloading” after the temporary test-group question; relayed request to refresh the ticket and continue testing. L27 delegated technical decisions, L33 and L34. Goal: both computer kinds on Linux x64 without host Docker or weaker isolation. Project project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda, Task autobyteus-27 from /project_task_manager run project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805 for founder. SR-012 x64 DEC-012 approved, Medium / High SR-019 ARCH-REV-006, IR-004 CRR-004 source Pass. DEC-006 ARM open.
+
+W /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux · design/autobyteus-27-computer-engine-linux on personal de78c96233; reviewed 8e3612b0ed, incoming-only guidelines via a1f39bf234, API evidence 2845f3a087. E /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions · feat/autobyteus-27-computer-engine-linux on main c279b6aa56 at 92ba78f9c1. Record actual heads, hashes and pending observations separately. Preserve all unrelated work. No source changes, merge, tag, publication, catalog change or release; separate founder via Mac PTM and Mac gates remain.
+
+## Live owner actions
+
+1. Update coverage before launch per refreshed TESTING.md. Reverify W/E, rebuild needed outputs from the refreshed W ticket in isolated scratch with existing dependencies only. Reverify signed test package, inputs and passive redacted failure observer as in [SR-022](handoff-evidence-sr022.md) steps 1–5, replacing that spent attempt, base and time with this one. No alternative images, host probes, pre-pull or bypass. Only missing approved test files; same verified local engine cache. No changes to product behavior, pins or deadlines.
+2. **Before releasing the runner** adapt the [s24b topology](evidence/API-linux/API-16-s24b-method.txt) for actual loss: independently armed foreground primary and guard, stable owning subreaper, isolated freshly named test-only `systemd-run --user --scope`. No other user units or manager interaction. Verify exact scope path/inode and initial membership, owned command root and handles, failed-unit and image markers, peer/owner liveness and fresh telemetry, independent immediate alert and terminal channels. Verify cancellation path works with no intent bit in control logic before release; no live failure injection. No dependent blocking output, disk walk, or chat turn for protection.
+3. **All triggers, including unannounced loss, are unconditional.** Close dispatch, promptly TERM verified spawners and workers individually by pidfd, notify SD immediately, reconcile through quiescence. Never await registration ACKs, a planned exit marker or error classification first. Scope inheritance covers the interval before new grandchildren are observable. Require continuous private-scope and generation tracking, verify lineage or adoption, run identity, executable, UID, birth and instance, including in-flight forks, new sessions and restarts. Keep both protectors able to act, not just observe. Do not equate group membership alone with identity or claim atomic enrollment. No PID-only, group actions, escalation, detachment, platform intervention or signals on uncertainty. Fail closed if unsafe; leave unresolved resources untouched and alert. Verify exits, scopes, listeners, mounts and exact cleanup, retaining receipts.
+4. **One** monitored SKL-L1→L2: fresh real KVM signed Install, normal plain create and guest pull of the unchanged pinned desktop. Report completed download and real desktop readiness separately from stream opened. If healthy finish both DEC-013 folder starts on that same machine, keeping every affirmative and negative assertion (see [gate](handoff-execution-gate.md)). Limited DEC-021 and SR-022 read-only observations only. No extra machine, guest swap, node image, overlay, other suites, installs or additional pulls. Report separate milestones to SD, failures immediately. Preserve 11c failed manifest HEAD and 11d interruption as distinct history. No inference of cause or retrospective pass.
+5. Record API results and missing evidence explicitly for UC-001/003/004/007, AC-001/002/003/007, QR-003 and all five 808:AC-012 rows; include exit/cleanup, remaining time and peak. No waiver of API-REV-001, CRR-005, FU-27-02 or further test review. Keep routine technical communication within engineering.
+
+## Hard limits
+
+[Full execution gate](handoff-execution-gate.md). **201/240 active minutes carried** (199 plus 2 SD reserve); ≤39 minutes including preparation, monitoring, reporting and disposal. Set absolute deadline with sufficient cleanup margin before starting. One heavy job and one disposable VM. Prior peak 10,625,433,600 B and retained 963,764,224 B. ≤25,000,000,000 B simultaneous, 22 GB tripwire. Owned /home/ryan-ai/hdd_drive/ab27 only, verify short paths and both socket lengths. No SSD, host Docker/elevation/changes, real data, founder services, credentials or outside scratch. Guest-only noninteractive root solely offline Docker setup and Read-remount check in this attempt. Verify comfortable available RAM and swap baseline then monitor continuously through shutdown. Immediate STOP and alert for ≥256,000,000 B swap growth, I/O error, ambiguity, loss, any genuine timeout or fallback, service failure or unexpected result. Preserve evidence and remove only verified owned resources. No automatic retry.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+## References
+
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-evidence-sr025.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-execution-gate.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/requirements-doc.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/investigation-notes.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/solution-revision-record.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/design-spec.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-evidence-sr024.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-evidence-sr022.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/api-e2e-execution-coverage-report.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/API-linux/API-16-s24b-method.txt
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/API-linux/API-16-s24b-receipts.txt
+
+Route: get_handoff_rules → /api_e2e_engineer only, DEC-025 Evidence Decision.
