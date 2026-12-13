@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
+- Current solution revision ID: `SR-007` (DEC-011: version numbers in the words; Reinstall). Earlier: `SR-006` (DEC-010: words for an app with broken files). Earlier: `SR-005` (DEC-008: greyed card, bright Update); `SR-004` (SR-002: releases in scope; SR-003: ARCH-REV-001 AR-001..AR-003, L-1, L-2; SR-004: implementation DI-001, identifiers for non-owners and the phone's remedy line)
 - Requirements: `requirements-doc.md` at SR-003, approved within the direction (founder informed); releases on the founder's word (DEC-006). DEC-001 (contract policy) is the founder's and is not built in this round.
 - Authorities read:
   - design-principles.md (path, Principles 3, 8, 10, 11, 16, 19; task size/risk);
@@ -113,7 +113,7 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 
 | State | Main line | Remedy (desktop) | Remedy (phone) |
 | --- | --- | --- | --- |
-| MADE_FOR_OLDER, listing, update available | Needs an update. This version was made for an older AutoByteus. | Button **Update to {version}** | Update it in AutoByteus on your computer. |
+| MADE_FOR_OLDER, listing, update available | Needs an update to {availableVersion}. This version was made for an older AutoByteus. (SR-007) | Button **Update to {version}** | Label "Needs an update to {availableVersion}."; remedy "Update it in AutoByteus on your computer." (without a known `availableVersion`: "Needs an update.") |
 | MADE_FOR_OLDER, listing, no runnable version | (same) | A newer version is not out yet. | Update it in AutoByteus on your computer. (SR-004: the phone has no listing view, so it never claims what the listing holds; the computer says whether a version is out) |
 | MADE_FOR_OLDER, listing, listing not verified or unreachable | (same) | Can't check for a newer version right now. | Update it in AutoByteus on your computer. |
 | MADE_FOR_OLDER, file / folder | (same) | Install a newer version of its file. / … of its folder. | Update it in AutoByteus on your computer. |
@@ -121,8 +121,8 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 | MADE_FOR_OLDER or INVALID, BUILT_IN | (same label) | Update AutoByteus. (no Remove) | Update AutoByteus on your computer. |
 | Any refusal, window without the owner credential | (same label) | The node's owner can update it. (no button, no Remove, no detail) | — |
 | Update running (the listing item is busy or pending) | (same) | Updating… (button disabled), as the normal card's pending state | — |
-| NEEDS_NEWER | Needs a newer AutoByteus. | Update AutoByteus. | Update AutoByteus on your computer. |
-| INVALID | Its files have a problem. (SR-006, DEC-010; was "Can't be opened.") | The node's message (owner), in the card's details, open by default; Remove… when `removable` | See why in AutoByteus on your computer. |
+| NEEDS_NEWER | Needs a newer AutoByteus. | SR-007: "You have {current}." and "Update AutoByteus to {available}." in the desktop window of its own embedded node, from `appUpdateStore` (`currentVersion`, `availableVersion`); without an offered update, "You have {current}. Update AutoByteus."; other windows "Update AutoByteus." | Update AutoByteus on your computer. |
+| INVALID | This app is broken. (SR-007, DEC-011; supersedes SR-006) | By source: listing with the same version listed → button **Reinstall** (pending "Reinstalling…"); listing with a newer version → **Update to {version}**; listing otherwise → "Can't check for a version to reinstall right now." / "It is no longer listed."; file → "Install its file again."; folder → "Fix its folder. See why below."; built-in → "Update AutoByteus." Always: Details (owner, open) and Remove… when `removable` | Reinstall it in AutoByteus on your computer. |
 
 The card shows the name, "Version {installedVersion}" when known, and a neutral icon tile (the manifest's icon is not trusted when it was refused). It has no Open button and no running state.
 
@@ -201,6 +201,31 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 | L-1 | Status, REQ-010, AC-010 and the basis line now agree with DEC-006 / REQ-012 / AC-013 | requirements; design basis |
 | L-2 | The beta notes no longer claim Proofline 0.3.0; delivery adds the line after the listing step | Release Plan |
 | Suggestions | Update pending state taken (Words). A package that yields neither an app nor a diagnostic (no `applications/` folder) stays as today: follow-up FU-001. Reading version fields before shape checks belongs to DEC-001 | Words; follow-ups.md |
+
+## SR-007: Version Numbers And Reinstall (DEC-011)
+
+**Data Contract B gains one field:** `availableVersion: String`, nullable, the same access as the other fields.
+- It is set for `LISTING` rows when the listing's in-memory copy (`SignedList.current()`, no network) is verified and holds the entry, which runs here, with a version higher than `installedVersion`. Otherwise null.
+- Owner: `ApplicationListingService` gains `availableVersionOf(listingId, installedVersion): string | null`, the same rule as `itemOfEntry`'s `updateAvailable`, one place.
+- The resolver composes it: `ApplicationResolver.listUnavailableApplications` maps each row with the listing service. The API layer composes two services, so `application-bundles` does not import `application-packages/listing` (no new folder edge; check `pnpm check:module-cycles --ticket`).
+- It is public data from the signed listing, so non-owners may see it.
+
+**Reinstall (listing apps):**
+- `ApplicationListingService.reinstall(listingId)`: `requireRunnableEntry` (fetches and verifies), then the record must exist with `compareReleaseVersions(entry.version, record.version) === 0`. Otherwise it refuses: `APPLICATION_PACKAGE_REFUSED` "Use Update" when the listed version is higher; "{name} {version} is no longer listed." when it is lower or gone. Then `commands.updateListedPackage(entry)`, the existing in-place replace that keeps the package id, data, setup, configuration and secrets (E-18, E-19). It never removes the app.
+- GraphQL mutation `reinstallListedApplication(listingId: String!)`, beside `updateListedApplication`, with the same owner-only guard and the same return (the listing view).
+- Web: `applicationsPageStore.reinstall(listingId)` mirrors `update`. The card offers Reinstall for INVALID when the listing item has `version === installedVersion` and `!needsNewerAutoByteus`. Its pending and failure states are the same as Update's ("Reinstalling…", red box).
+- The server allows Reinstall for any installed listing app at the listed version; the page offers it only on a broken card.
+
+**NEEDS_NEWER versions:** only the desktop window's own embedded node knows both versions (`appUpdateStore`). Remote-node windows and the phone keep the generic words. The exact minimum per app needs an optional listing field (`minimumAutoByteus`): follow-up FU-004.
+
+**Tests:**
+- Listing service unit: `availableVersionOf`; `reinstall` with equal, higher, lower and missing versions; an unverified listing.
+- Resolver: `availableVersion` for owner and non-owner.
+- Integration: a damaged listing install with a vault key → reinstall → same package id, same vault entry, the app is runnable.
+- Components: the new Words rows.
+- API/E2E: AC-014..AC-016 on an isolated node.
+
+Classification of this delta: Medium / High (a new owner mutation over the data-keeping update path) → architecture review.
 
 ## Visual State Of A Refused App (SR-005, DEC-008)
 

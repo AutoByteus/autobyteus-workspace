@@ -83,3 +83,11 @@
 - Trigger: the founder, on the phone rows: "cant be opened?".
 - Changes: for the INVALID label, "Its files have a problem." replaces "Can't be opened."; the phone remedy becomes "See why in AutoByteus on your computer." (en and zh-CN). Desktop behavior is unchanged (Details open, Remove when removable).
 - Delta: Small / Low (two translated strings per language, spec and screenshot updates) → `/implementation_engineer`. The Product Team was told about the new texts.
+
+### SR-007: Version numbers in the words; Reinstall for a broken listing app (DEC-011, 2026-12-13)
+
+- Trigger: the founder: "updates use the version number", "beta+ something", "when file is broken … reinstall … otherwise, it leaves user no choice", "investigate check whether its possible", "continue please".
+- Investigation: E-16..E-19. Remove deletes an app's keys, so Reinstall must be the in-place replace, never Remove plus install.
+- Requirements: UC-014, REQ-013..REQ-015, AC-014..AC-016, DEC-011 (supersedes DEC-010's label). FU-004 is new.
+- Design: Data Contract B `availableVersion`; `ApplicationListingService.availableVersionOf` and `reinstall`; mutation `reinstallListedApplication`; Words rows MADE_FOR_OLDER, NEEDS_NEWER and INVALID.
+- Classification: Medium / High → architecture review (round 4).

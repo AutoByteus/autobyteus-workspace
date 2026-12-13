@@ -313,7 +313,7 @@ const olderFile=async()=>{
   assert(rows.every(r=>r.sourceKind==='FILE'&&r.detail));
   const {page,to,screen}=browserKit;
   await to();
-  for(const [code,words] of [['MADE_FOR_OLDER_AUTOBYTEUS','Install a newer version of its file.'],['INVALID',"Can't be opened."]]){
+  for(const [code,words] of [['MADE_FOR_OLDER_AUTOBYTEUS','Install a newer version of its file.'],['INVALID',"Its files have a problem."]]){
     const card=page.locator('[data-testid="application-unavailable-card"][data-refusal="'+code+'"]');
     await card.getByText(words,{exact:true}).waitFor();
     assert.equal(await card.getByTestId('application-unavailable-update').count(),0);
@@ -321,6 +321,9 @@ const olderFile=async()=>{
     console.log('FILE',code,words,'no listing Update');
   }
   await screen('API-06-files');
+  await browserKit.stop();browserKit=null;
+  const {phone}=await import('./api-06-web.mjs');
+  await phone(node,'FILE');
 };
 try{
   if(mode==='seed')await seed();

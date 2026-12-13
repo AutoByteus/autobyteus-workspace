@@ -34,3 +34,5 @@ Execution: api-e2e-execution-coverage-report.md. Plan: api-e2e-coverage-investig
 | 2026-12-13 06:06 | API-02 | Checkpoint | — | Server root command recorded HEAD 4e95fe42c2 (docs only over aa646d9f56); SR-005 web-only changes alongside. |
 | 2026-12-13 06:07 | API-06 | Checkpoint | — | Add older FILE check: IMP-15 isolated FILE represents a downgrade (newer app), IMP-19 older FILE only at component level. Include damaged peer on file root. |
 | 2026-12-13 06:14 | API-09 | Checkpoint | Reused | CRR-002 pass. IMP-21 to 23 include updated component tests, rendered contrast, web typecheck, guards. Server command continues (4e95fe42c2). |
+| 2026-12-13 06:17 | API-03 | Checkpoint | — | SR-006 DEC-010. Add MSP-816-2 damaged FILE + older FILE on paired shell. Retain MSP-816-1 as two listing refusals. |
+| 2026-12-13 06:21 | API-02/03/04/06/09 | Paused | Not Tested | User requested pause while UI updates are underway. Stopped isolated server run; no next jobs. Retain prior checks; reassess UI impact before resuming. |

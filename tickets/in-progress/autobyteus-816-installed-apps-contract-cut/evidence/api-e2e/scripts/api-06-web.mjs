@@ -9,9 +9,9 @@ const webDir=A+'/autobyteus-web';
 const { chromium }=loadBrowser(webDir);
 const executablePath='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const { waitFor }=await import(R+'/code/harness.js');
-export const phone=async node=>{
+export const phone=async (node,sourceKind='LISTING')=>{
   const {checkRefusedApplicationsOnPhone}=await import(webDir+'/tests/e2e/mobile-applications-816-cases.mjs');
-  const facts=await checkRefusedApplicationsOnPhone({node,chromium,executablePath,outputDir:R});
+  const facts=await checkRefusedApplicationsOnPhone({node,chromium,executablePath,outputDir:R,sourceKind});
   console.log('Production phone real packages',JSON.stringify(facts));
 };
 export const web=async (boot,mode)=>{
