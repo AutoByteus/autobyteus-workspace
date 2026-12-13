@@ -1,0 +1,18 @@
+# IMP-70-electron-types 2026-12-13T11:45:33Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 64570e351e811a4b3bc4c3d557d38aa8f414ee18; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm exec tsc --noEmit -p electron/tsconfig.typecheck.json > "$TMPDIR/tsc"; rc=$?
+python3 - "$TMPDIR/tsc" "$rc" <<'PY'
+from collections import Counter
+import json,re,sys
+report=open(sys.argv[1]).read()
+base={k:n for k,n in json.load(open("typecheck-baseline.json")).items() if k.startswith('electron/')}
+count=Counter(re.findall(r"^([^\n(]+)\(\d+,\d+\): error TS",report,re.M))
+print("Electron diagnostics:",dict(count))
+if sys.argv[2] not in ('0','2') or report.count("error TS")!=sum(count.values()) or count!=base:
+ print(report)
+ sys.exit(1)
+print("Matches tracked Electron test baseline. No production errors.")
+PY
+Electron diagnostics: {'electron/server/__tests__/BackendPortBindFaults.spec.ts': 1, 'electron/server/__tests__/BaseServerManager.spec.ts': 3, 'electron/server/__tests__/platformServerEnvironment.spec.ts': 1, 'electron/server/__tests__/PortOwnerInspectorFaults.spec.ts': 2, 'electron/server/__tests__/StartupDelayLifecycle.spec.ts': 8, 'electron/server/services/__tests__/AppDataService.spec.ts': 2, 'electron/server/services/__tests__/HealthChecker.spec.ts': 9}
+Matches tracked Electron test baseline. No production errors.
+# exit 0
