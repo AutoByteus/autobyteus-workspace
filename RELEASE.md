@@ -699,6 +699,13 @@ What the release workflows build, validate and need.
   - iOS simulator build/test workflow artifacts, plus signed `.ipa` upload to App Store Connect/TestFlight when iOS publish secrets are configured
   - Docker Hub server image for `linux/amd64,linux/arm64`
   - signed server packages for `linux-x64` and `linux-arm64` on the same GitHub Release (archive, description, signature), taken out of the pushed image
+- Windows x64 needs the **wsl-x64** artifact alongside the installer. Both the
+  build-only run and publication must pass the rejoined archive check (no Docker marker,
+  no sudo, private display socket, Linux x64 Computer Engine available). Verify the
+  logged sizes and release assets: `autobyteus-wsl-<version>-x64.json` and every
+  listed `.tar.gz.001`, `.002`, … part, each at most 1,900,000,000 bytes. Check the
+  listed byte counts and SHA-256 per part and on concatenation in listed order.
+  Windows no longer carries `resources/server`.
 - Desktop publish order (`release-desktop.yml`, job `publish-release`; autobyteus-412):
   - the binaries go up with `softprops/action-gh-release` (curated or generated notes); its `files` lists hold no `latest*.yml`
   - "Wait for the server packages" polls `gh release view --json assets` 120 times, 30 s apart, for the six `autobyteus-server-<version>-linux-<x64|arm64>{.tar.gz,.json,.json.sig}` files, and fails naming the tag and the missing files; it is skipped for a ref without `autobyteus-server-ts/docker/system-level.json`

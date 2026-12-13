@@ -1,0 +1,18 @@
+# IMP-18-packaging 2026-12-13T09:27:21Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine e8eff1636c37194f3c56e75ec80e5cf16930f399; env -i PATH=... HOME=TMPDIR=<scratch>
+# python3 -B -m unittest scripts/tests/test_install_from_lockfile.py -v && node --input-type=module -e 'Object.defineProperty(process,"platform",{value:"win32"}); await import("./autobyteus-web/scripts/prepare-server-dispatch.mjs")'
+test_no_release_install_resolves_again (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_prepare_script_removes_the_folder_pnpm_deploy_mirrors (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_closure_check_fails_when_a_linked_manifest_is_not_copied (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_docker_builder_installs_frozen_with_the_whole_link_closure (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_server_package_is_deployed_production_only (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_shell_script_fails_when_the_prisma_cli_is_missing (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_the_source_checks_fail_on_a_returned_unfrozen_install (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+test_windows_has_no_server_staging_or_bundle (scripts.tests.test_install_from_lockfile.InstallFromLockfileTest) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.022s
+
+OK
+The Windows app carries no AutoByteus server (autobyteus-792); nothing to prepare.
+# exit 0

@@ -607,6 +607,28 @@ jobs:
             autobyteus-web/electron-dist/latest-linux-arm64.yml
           if-no-files-found: error
 
+  build-wsl:
+    name: Build and verify Windows Linux archive
+    needs: prepare-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare-release.outputs.release_sha }}
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the release image, export it for WSL and check the rejoined archive
+        id: archive
+        run: bash scripts/release/build-wsl-archive.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wsl-x64
+          path: ${{ steps.archive.outputs.path }}
+          compression-level: 0
+          if-no-files-found: error
+
   build-windows:
     name: Build Windows x64
     needs: prepare-release
@@ -715,6 +737,7 @@ jobs:
       - build-linux-arm64
       - sign-linux-desktop
       - build-windows
+      - build-wsl
     runs-on: ubuntu-latest
     steps:
       - name: Checkout workspace + submodules
@@ -800,6 +823,8 @@ jobs:
             release-artifacts/**/*.zip
             release-artifacts/**/*.zip.blockmap
             release-artifacts/**/*.exe
+            release-artifacts/wsl-x64/autobyteus-wsl-*-x64.json
+            release-artifacts/wsl-x64/autobyteus-wsl-*-x64.tar.gz.*
             release-artifacts/**/*.AppImage
             release-artifacts/**/*.AppImage.release.json
             release-artifacts/**/*.AppImage.release.json.sig
@@ -819,6 +844,8 @@ jobs:
             release-artifacts/**/*.zip
             release-artifacts/**/*.zip.blockmap
             release-artifacts/**/*.exe
+            release-artifacts/wsl-x64/autobyteus-wsl-*-x64.json
+            release-artifacts/wsl-x64/autobyteus-wsl-*-x64.tar.gz.*
             release-artifacts/**/*.AppImage
             release-artifacts/**/*.AppImage.release.json
             release-artifacts/**/*.AppImage.release.json.sig
