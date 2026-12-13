@@ -1,0 +1,14 @@
+Start 10 offers
+Official beta server, built-in listing URL & key. Isolated root.
+Owner row Lead Radar LISTING 1.1.0 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Owner row Proofline LISTING 0.2.2 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Live response {"status":"VERIFIED","items":[{"listingId":"autobyteus/proofline","installedVersion":"0.2.2","version":"0.3.0","installedPackageId":"application-listing:autobyteus/proofline","updateAvailable":true},{"listingId":"autobyteus/lead-radar","installedVersion":"1.1.0","version":"1.2.0","installedPackageId":"application-listing:autobyteus/lead-radar","updateAvailable":true}]}
+Refused {"name":"Lead Radar","subtitle":"1.1.0","action":"Update 1.2.0","message":["Made for an older AutoByteus."],"detailPresent":true}
+Refused {"name":"Proofline","subtitle":"0.2.2","action":"Update 0.3.0","message":["Made for an older AutoByteus."],"detailPresent":true}
+One click restored Lead Radar 1.2.0
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/proofline","0.2.2"],["autobyteus/lead-radar","1.2.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","detailsDigest":"10c0a832dd061d3ad6a6d020aab9f41c12c1a6126c3af8f4bfda418a2fa60687"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: false
+One click restored Proofline 0.3.0
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.0"],["autobyteus/proofline","0.3.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"10c0a832dd061d3ad6a6d020aab9f41c12c1a6126c3af8f4bfda418a2fa60687"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: true
+Both signed updates installed in place.

@@ -1,0 +1,24 @@
+.
+./README.md
+./applications
+./applications/proofline
+./applications/proofline/application.json
+./applications/proofline/backend
+./applications/proofline/backend/bundle.json
+./applications/proofline/backend/dist
+./applications/proofline/backend/dist/entry.mjs
+./applications/proofline/ui
+./applications/proofline/ui/app.js
+./applications/proofline/ui/eval-dossiers.json
+./applications/proofline/ui/eval-results.json
+./applications/proofline/ui/eval-writers.json
+./applications/proofline/ui/examples
+./applications/proofline/ui/examples/egfr-non-small-cell-lung-cancer.json
+./applications/proofline/ui/examples/index.json
+./applications/proofline/ui/examples/kras-pancreatic-cancer.json
+./applications/proofline/ui/examples/lrrk2-parkinson-disease.json
+./applications/proofline/ui/examples/pcsk9-hypercholesterolemia.json
+./applications/proofline/ui/index.html
+./applications/proofline/ui/logo.svg
+./applications/proofline/ui/style.css
+OK proofline-0.3.0.tar.gz 23 members; zero AppleDouble, links or unexpected paths; contract 7, SHA-256 589c9d55718f6cce45959241364bd43a8d65d44dfcc6103d9200ff189f8c9833
