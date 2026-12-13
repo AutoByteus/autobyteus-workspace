@@ -422,9 +422,25 @@ mark of a card this window just changed.
   (*Installing…*, *Updating…*, *Removing…*, *Reloading…*, or *Working…* when another window holds the application),
   the node's reason after a failure (and, after a failed update, that the installed version still works), and the lines
   for an update that needs a newer AutoByteus and an application no longer in a verified list.
+- **Installed but unavailable** (`ApplicationUnavailableCard.vue`): a package the node refuses stays in Installed.
+  Its grey card cannot launch. The info icon explains whether it was built for an older or newer AutoByteus or
+  its files are damaged. The owner can see the node's diagnostic and use ⋯ → Remove… if the package is removable.
+  The dialog names every affected app, including unavailable ones. Remove clears saved secrets, so **do not remove
+  an app to update it**. A non-owner sees the reason and why only the owner can act, not a path, diagnostic,
+  disabled button or menu.
+  - A newer node requirement or a refused built-in app takes priority: **Update AutoByteus** opens Settings →
+    Updates on an embedded node or Nodes for a remote node. The button includes the minimum when known.
+  - A verified list can offer **Update {version}**. For damaged files, **Reinstall** is offered only for the same
+    runnable listed version. Both replace in place, keeping app data, settings and vault entries. If no action is
+    possible, the info icon explains why (list unavailable, no longer listed or no new version); there is no button.
+  - **Reinstall** for a file opens the file dialog; choose the compatible file and confirm Replace. For a folder,
+    repair or update its contents first; Reinstall reloads that folder.
 - **Available** (`ApplicationAvailableCard.vue`, owner window): the list's applications this node has not
   installed, with version, publisher and description in the app's language (`types/applicationListing.ts`,
-  `applicationListingTextOf`), and Install, or "Needs a newer AutoByteus". The list is fetched when the page opens. A
+  `applicationListingTextOf`), and Install when compatible. An older listing says "Made for an older AutoByteus"
+  with no Install or minimum. An app needing a newer node says "Needs AutoByteus {minimum}+" if the verified
+  listing supplies a valid `minimumAutoByteus`, otherwise "Needs a newer AutoByteus". This optional label does
+  not decide compatibility; the node checks `requires`. The list is fetched when the page opens. A
   list that cannot be reached or does not verify shows a line with **Try again**; the section also says when the list is
   empty or everything in it is installed. An install moves the card to Installed with "✓ Installed" and a filled Open.
 - **Install from file or folder** (`ApplicationInstallDialog.vue`, the toolbar button of an owner window): *From a file*
@@ -450,7 +466,7 @@ needs connecting, zh-CN, and a restart.
 
 ## Applications On The Phone (autobyteus-781)
 
-A paired phone lists the node's installed applications, opens one full screen (on an iPad beside the run list), starts a
+A paired phone lists the node's installed applications, opens a runnable one full screen (on an iPad beside the run list), starts a
 stopped one with the tap, reloads its page, follows its outside links through the phone's own browser after a question, and
 configures it. The `applicationIframe` mobile gate is gone: the phone runtime no longer redirects Applications to an
 unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the desktop's `/applications` address to the phone's
@@ -460,7 +476,9 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
 - **Screens** (`components/mobile/applications/`, in the phone's `MobilePairedShell`; `useMobileNavigation` screens
   `applications` and `app`): `MobileApplicationsScreen` (`?screen=applications`, opened by the Applications button in the run
   list's bar; one row per application with its icon, a "Running" chip, and "Not set up" for one that cannot run yet;
-  nothing to install, update, remove or stop), `MobileApplicationHost` (`?screen=app&app=<id>`, mounted once for the paired
+  nothing to install, update, remove or stop). An unavailable app still counts as installed:
+  `MobileUnavailableApplicationRow` shows only the name and reason, with no tap action, diagnostic, instruction,
+  version or listing request. The empty state requires both lists to be empty. `MobileApplicationHost` (`?screen=app&app=<id>`, mounted once for the paired
   session and hidden while another screen shows, so its one kept page stays as it was left; ← "Applications" and ⋮ with
   Configure and Reload page), `MobileApplicationState` (the area's states: starting, not set up, couldn't start, couldn't
   open, "<node> restarted", "<app> was stopped"), `MobileApplicationLinkConfirm` (the question "Open <host> in your
