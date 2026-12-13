@@ -1,0 +1,5 @@
+# MERGE-deps Sat Dec 12 23:19:26 CET 2026 38db0eeebc 7990933 macOS arm64 v22.23.1 env -i HOME=/Users/normy PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/MERGE-deps.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder
+23:19  up 11 days,  5:43, 9 users, load averages: 17.52 17.27 27.24
+isolated node_modules
+isolated autobyteus-agent-presentation-contracts/node_modules
+exit 5

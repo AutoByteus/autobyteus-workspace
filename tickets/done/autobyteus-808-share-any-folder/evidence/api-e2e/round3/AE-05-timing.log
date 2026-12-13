@@ -1,0 +1,11 @@
+# AE-05-timing Sat Dec 12 21:22:53 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/msp-home PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-5 --output-dir=/private/tmp/ab808t/AE-05-timing
+21:22  up 11 days,  3:47, 9 users, load averages: 164.62 147.25 120.19
+
+> autobyteus@1.5.16-beta.5 test:e2e:mobile-shell /private/tmp/ab808w/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --cases=MSP-83-5 --output-dir=/private/tmp/ab808t/AE-05-timing
+
+[mobile-shell] MSP-83-5 …
+AE-05 timing diagnostic {"before":[{"open":"true","continueButton":true,"switchButton":true,"picker":true}],"after":[{"open":"false","continueButton":false,"switchButton":false,"picker":false}],"elapsedMs":176,"turns":1,"submitCount":0}
+[mobile-shell] MSP-83-5 Pass
+mobile-shell probe: Pass
+exit 0

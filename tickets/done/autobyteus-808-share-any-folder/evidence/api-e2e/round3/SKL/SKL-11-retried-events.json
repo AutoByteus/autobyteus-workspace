@@ -1,0 +1,25 @@
+{
+  "header": "# SKL-11 Sat Dec 12 19:10:06 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/home-SKL USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-11-recovery.sh",
+  "lines": [
+    "2026-12-12T18:10:16.094Z install: downloading Docker Engine 29.10.1 from /private/tmp/ab808d/docker-29.10.1-linux-aarch64.tgz",
+    "2026-12-12T18:10:16.189Z install: downloading Docker CLI 29.10.1 from /private/tmp/ab808d/docker-29.10.1-darwin-aarch64.tgz",
+    "2026-12-12T18:10:16.634Z install: creating the virtual machine",
+    "2026-12-12T18:12:36.138Z install: installing Docker in the virtual machine",
+    "2026-12-12T18:12:39.481Z install: Docker 29.10.1 answers in the virtual machine",
+    "2026-12-12T18:12:42.138Z install: the virtual machine is set up and stopped",
+    "2026-12-12T18:12:42.149Z install: computer-engine 1.0.0 installed and turned on",
+    "2026-12-12T18:15:32.077Z update: to 1.0.1 from https://127.0.0.1:51355/computer-engine-1.0.1-8f301015.tar.gz",
+    "2026-12-12T18:15:32.086Z install: downloading Lima 2.3.1 from /private/tmp/ab808d/lima-2.3.1-Darwin-arm64.tar.gz",
+    "2026-12-12T18:15:32.216Z install: downloading Docker CLI 29.10.2 from /private/tmp/ab808d/docker-29.10.2-darwin-aarch64.tgz",
+    "2026-12-12T18:15:32.256Z install: downloading Docker Engine 29.10.2 from /private/tmp/ab808d/docker-29.10.2-linux-aarch64.tgz",
+    "2026-12-12T18:15:32.419Z install: updating Lima 2.3.1, Docker CLI 29.10.2, Docker Engine 29.10.2; the virtual machine is kept",
+    "2026-12-12T18:15:34.201Z update: to 1.0.1 from https://127.0.0.1:51355/computer-engine-1.0.1-8f301015.tar.gz",
+    "2026-12-12T18:15:34.284Z install: Lima 2.3.1 already downloaded",
+    "2026-12-12T18:15:34.294Z install: Docker CLI 29.10.2 already downloaded",
+    "2026-12-12T18:15:34.415Z install: Docker Engine 29.10.2 already downloaded",
+    "2026-12-12T18:15:34.415Z install: updating Lima 2.3.1, Docker CLI 29.10.2, Docker Engine 29.10.2; the virtual machine is kept",
+    "2026-12-12T18:15:45.976Z install: Docker 29.10.2 answers in the virtual machine",
+    "2026-12-12T18:15:50.048Z install: updated; the virtual machine is kept and stopped",
+    "2026-12-12T18:15:50.062Z update: computer-engine 1.0.1 installed"
+  ]
+}

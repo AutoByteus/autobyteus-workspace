@@ -1,0 +1,6 @@
+{
+  "header": "# SKL-09 Sat Dec 12 22:54:53 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/home-SKL PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-09-merged.sh",
+  "listed": 0,
+  "hostDockerCalls": [],
+  "machineFolder": false
+}

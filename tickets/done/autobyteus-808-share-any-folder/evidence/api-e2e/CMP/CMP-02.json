@@ -1,0 +1,20 @@
+{
+  "model": "claude-haiku-5-5",
+  "directFirstContentMs": [
+    807,
+    417,
+    423,
+    464,
+    426
+  ],
+  "relayedFirstContentMs": [
+    667,
+    442,
+    429,
+    422,
+    413
+  ],
+  "directMedianMs": 426,
+  "relayedMedianMs": 429,
+  "addedMedianMs": 3
+}

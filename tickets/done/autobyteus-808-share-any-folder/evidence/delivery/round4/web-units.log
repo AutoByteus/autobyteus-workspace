@@ -1,0 +1,184 @@
+HEAD=a30231014246ed2ed37e4c221bb0cfc6b3532b0e; origin/personal=7f37c1d1c5004bc833e327be2ee290d6901ff139
+cwd=autobyteus-808-share-any-folder
+Sat Dec 12 23:14:25 UTC 2026
+ 0:14  up 11 days,  6:38, 9 users, load averages: 40.82 35.42 26.88
+command: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run --maxWorkers=2 components/agents/__tests__/AgentList.spec.ts components/settings/__tests__/ExtensionsManager.spec.ts components/settings/extensions/__tests__/ExtensionCard.spec.ts components/settings/extensions/__tests__/ExtensionDialogs.spec.ts components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts components/workspace/tools/__tests__/ComputersPanel.spec.ts composables/__tests__/useControlledComputerNodes.spec.ts localization/messages/__tests__/engineUpdateStepsCatalog.spec.ts stores/__tests__/extensionsStore.spec.ts stores/__tests__/managedComputersStore.spec.ts stores/__tests__/sharedFoldersStore.spec.ts utils/__tests__/computersClient.spec.ts utils/__tests__/desktopStreamClient.spec.ts
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/agents/__tests__/AgentList.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/tools/__tests__/ComputersPanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agents/__tests__/AgentList.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/tools/__tests__/ComputersPanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > renders list of agents
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > renders configured featured agents first without duplicating them in origin sections
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > renders regular agents by application and shared origin sections while excluding team-local agents
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > hides featured grouping during search and searches the full agent list
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > excludes featured team-local agents from browse results
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > searches only discoverable owner names in a flat result grid
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > with no agents (autobyteus-808 UIS-006) > another node's window names that node and offers New agent
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > with no agents (autobyteus-808 UIS-006) > this computer's own window keeps today's empty state
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > with no agents (autobyteus-808 UIS-006) > a search with no matches keeps today's empty state, in another node's window too
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > reloads agent definitions when reload is clicked
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > routes existing delete result to global toaster on mount
+[Vue warn]: injection "Symbol(router)" not found.
+  at <AgentList ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+ ✓ components/agents/__tests__/AgentList.spec.ts (11 tests) 73ms
+ ✓ components/workspace/tools/__tests__/ComputersPanel.spec.ts (10 tests) 675ms
+stderr | components/settings/extensions/__tests__/ExtensionCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/extensions/__tests__/ExtensionCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/__tests__/ExtensionsManager.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/extensions/__tests__/ExtensionCard.spec.ts (12 tests) 42ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts (8 tests) 44ms
+stderr | components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/extensionsStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts (2 tests) 21ms
+stdout | stores/__tests__/extensionsStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/extensionsStore.spec.ts (10 tests) 11ms
+stderr | stores/__tests__/managedComputersStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/extensions/__tests__/ExtensionDialogs.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/managedComputersStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/managedComputersStore.spec.ts (13 tests) 14ms
+stdout | components/settings/extensions/__tests__/ExtensionDialogs.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/extensions/__tests__/ExtensionDialogs.spec.ts (2 tests) 13ms
+stderr | stores/__tests__/sharedFoldersStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/desktopStreamClient.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/sharedFoldersStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/sharedFoldersStore.spec.ts (7 tests) 6ms
+stdout | utils/__tests__/desktopStreamClient.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/desktopStreamClient.spec.ts (8 tests) 5ms
+stderr | utils/__tests__/computersClient.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useControlledComputerNodes.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/__tests__/computersClient.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/computersClient.spec.ts (5 tests) 4ms
+stdout | composables/__tests__/useControlledComputerNodes.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useControlledComputerNodes.spec.ts (3 tests) 3ms
+stderr | localization/messages/__tests__/engineUpdateStepsCatalog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | localization/messages/__tests__/engineUpdateStepsCatalog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ localization/messages/__tests__/engineUpdateStepsCatalog.spec.ts (1 test) 2ms
+
+ Test Files  13 passed (13)
+      Tests  92 passed (92)
+   Start at  00:14:27
+   Duration  16.83s (transform 4.37s, setup 25.93s, collect 1.18s, tests 914ms, environment 1.82s, prepare 1.08s)
+
+exit=0

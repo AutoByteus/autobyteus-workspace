@@ -1,0 +1,16 @@
+HEAD=a30231014246ed2ed37e4c221bb0cfc6b3532b0e; origin/personal=7f37c1d1c5004bc833e327be2ee290d6901ff139
+cwd=autobyteus-808-share-any-folder
+Sat Dec 12 23:14:44 UTC 2026
+ 0:14  up 11 days,  6:38, 9 users, load averages: 41.30 35.89 27.25
+command: pnpm -C autobyteus-web exec vitest run --config electron/vitest.config.ts --maxWorkers=2 electron/__tests__/preload.spec.ts
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/electron
+
+ ✓ __tests__/preload.spec.ts (6 tests) 23ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  00:14:44
+   Duration  201ms (transform 32ms, setup 0ms, collect 16ms, tests 23ms, environment 0ms, prepare 38ms)
+
+exit=0

@@ -1,0 +1,25 @@
+{
+  "labVolumes": [
+    "autobyteus-cmp_119c4087fe-data",
+    "autobyteus-cmp_119c4087fe-home",
+    "autobyteus-cmp_119c4087fe-root",
+    "autobyteus-cmp_119c4087fe-server-packages"
+  ],
+  "deleted": 204,
+  "labLeft": {
+    "container": false,
+    "volumes": [],
+    "listed": false
+  },
+  "removed": {
+    "errors": []
+  },
+  "left": {
+    "records": [],
+    "listed": 0,
+    "machineFolder": false,
+    "extensionFolder": false,
+    "workspaceKept": true
+  },
+  "hostDockerCalls": []
+}

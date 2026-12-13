@@ -1,0 +1,9 @@
+DR-005 de94fdfc50 + eeb89b5; macOS arm64 v22.23.1
+Sun Dec 13 02:22:22 UTC 2026
+ 3:22  up 11 days,  9:46, 9 users, load averages: 73.66 30.48 16.71
+in /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder: env -i PATH=... USER=normy LOGNAME=normy HOME=/private/tmp/ab808t/home-pins TMPDIR=/private/tmp/ab808t/tmp COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false NUXT_TELEMETRY_DISABLED=1 NO_COLOR=1 bash tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round6/MERGE-pins.sh /private/tmp/ab808d
+OK lima-2.3.1-Darwin-arm64.tar.gz
+OK ubuntu-26.04-server-cloudimg-arm64-20261129.img
+OK docker-29.10.2-linux-aarch64.tgz
+OK docker-29.10.2-darwin-aarch64.tgz
+exit=0

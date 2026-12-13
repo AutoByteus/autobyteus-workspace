@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { create } from "tar";
 import { compareReleaseVersions } from "../../../src/distribution/release-version.js";
 import { SignedList } from "../../../src/distribution/signed-list.js";
@@ -13,7 +13,7 @@ import {
   readExtensionCatalogEntry,
   readExtensionDescription,
 } from "../../../src/extensions/domain/extension-description.js";
-import { ExtensionPackageInstaller } from "../../../src/extensions/packages/extension-package-installer.js";
+import { ExtensionPackageInstaller, withLeftover } from "../../../src/extensions/packages/extension-package-installer.js";
 import { ServerPartHost } from "../../../src/extensions/server-parts/server-part-host.js";
 import { EXTENSION_LOG_MAX_BYTES, ExtensionLog } from "../../../src/extensions/storage/extension-log.js";
 import { ExtensionStateStore } from "../../../src/extensions/storage/extension-state-store.js";
@@ -30,7 +30,7 @@ const extensionCatalog = (source: { url: string; publicKeyPem: string }, fetchUr
 
 let root: string;
 beforeEach(async () => { root = await fs.mkdtemp(path.join(os.tmpdir(), "autobyteus-extension-parts-")); });
-afterEach(async () => { await fs.rm(root, { recursive: true, force: true }); });
+afterEach(async () => { vi.restoreAllMocks(); await fs.rm(root, { recursive: true, force: true }); });
 
 describe("extension description (contract §1, §3)", () => {
   it("reads the fields it uses, ignores the rest, keeps valid translations", () => {
@@ -175,9 +175,64 @@ describe("ExtensionPackageInstaller (contract §2, §3)", () => {
     await fs.mkdir(installed, { recursive: true });
     await fs.writeFile(path.join(staged, "v"), "new");
     await fs.writeFile(path.join(installed, "v"), "old");
-    await installer.swapIn(staged, installed);
+    expect(await installer.swapIn(staged, installed)).toEqual({ leftover: null });
     expect(await fs.readFile(path.join(installed, "v"), "utf8")).toBe("new");
     expect(await fs.readdir(path.join(root, "x"))).toEqual(["package"]);
+  });
+
+  describe("autobyteus-808 SR-025 (AR27-006): a publish that goes wrong", () => {
+    const installer = new ExtensionPackageInstaller(new TestWeb().fetch);
+    const folder = () => path.join(root, "x");
+    const staged = () => path.join(folder(), "package.new");
+    const installed = () => path.join(folder(), "package");
+    const prepared = async () => {
+      for (const [dir, text] of [[staged(), "new"], [installed(), "old"]] as const) {
+        await fs.mkdir(dir, { recursive: true });
+        await fs.writeFile(path.join(dir, "v"), text);
+      }
+    };
+    /** fs.rename (or fs.rm), refused for the calls `refuse` picks; every other call is the real one. */
+    const refusing = <K extends "rename" | "rm">(name: K, refuse: (...args: string[]) => string | null) => {
+      const real = fs[name].bind(fs) as (...args: unknown[]) => Promise<void>;
+      return vi.spyOn(fs, name).mockImplementation((async (...args: unknown[]) => {
+        const reason = refuse(...args.map(String));
+        if (reason) throw Object.assign(new Error(reason), { code: reason.split(":")[0] });
+        return real(...args);
+      }) as never);
+    };
+
+    it("the publish is refused: the earlier package is put back, and the publish's error thrown", async () => {
+      await prepared();
+      refusing("rename", (from) => (from === staged() ? "EPERM: operation not permitted, rename package.new" : null));
+      await expect(installer.swapIn(staged(), installed())).rejects.toThrow("EPERM: operation not permitted, rename package.new");
+      expect(await fs.readFile(path.join(installed(), "v"), "utf8")).toBe("old");
+      expect((await fs.readdir(folder())).sort()).toEqual(["package", "package.new"]);
+    });
+
+    it("the publish and putting the earlier package back are both refused: one error names both", async () => {
+      await prepared();
+      refusing("rename", (from) => (from === staged() ? "EPERM: publish refused" : from.endsWith("package.old") ? "EACCES: restore refused" : null));
+      await expect(installer.swapIn(staged(), installed())).rejects.toThrow(
+        "EPERM: publish refused; the earlier package could not be put back either: EACCES: restore refused");
+      expect((await fs.readdir(folder())).sort()).toEqual(["package.new", "package.old"]);
+    });
+
+    it("only the earlier package's folder cannot be deleted: the swap succeeded, its reason is the leftover", async () => {
+      await prepared();
+      let removals = 0;
+      refusing("rm", (target) => (target.endsWith("package.old") && ++removals === 2 ? "EBUSY: resource busy, rmdir package.old" : null));
+      const swap = await installer.swapIn(staged(), installed());
+      expect(swap).toEqual({ leftover: "EBUSY: resource busy, rmdir package.old" });
+      expect(await fs.readFile(path.join(installed(), "v"), "utf8")).toBe("new");
+      expect(withLeftover("update: hello 1.1.0 installed", swap)).toBe(
+        "update: hello 1.1.0 installed; the earlier package's folder could not be deleted: EBUSY: resource busy, rmdir package.old");
+      expect(withLeftover("update: hello 1.1.0 installed", { leftover: null })).toBe("update: hello 1.1.0 installed");
+      // The next swap deletes the leftover first.
+      vi.restoreAllMocks();
+      await fs.mkdir(staged(), { recursive: true });
+      expect(await installer.swapIn(staged(), installed())).toEqual({ leftover: null });
+      expect(await fs.readdir(folder())).toEqual(["package"]);
+    });
   });
 });
 

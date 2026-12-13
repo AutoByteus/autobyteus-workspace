@@ -1,0 +1,11 @@
+PASS socket path length (Linux limit 108) {"bytes":63}
+INFO prerequisites {"status":{"ready":false,"message":"Stopped: starts when an agent creates a computer"}}
+  progress: Checking lima-2.3.1-Linux-x86_64.tar.gz
+  progress: Checking ubuntu-26.04-server-cloudimg-amd64-20261129.img
+  progress: Checking docker-29.10.2-linux-x86_64.tgz
+  progress: Creating the virtual machine
+  progress: Installing Docker in the virtual machine
+PASS UC-001 install (pins checked, VM created, Docker provisioned offline, VM stopped) {"seconds":190.811}
+INFO status after install {"ready":true,"message":"Stopped: starts when an agent creates a computer"}
+INFO disk after install {"du":["1,1G\t/home/ryan-ai/hdd_drive/ab27/p2b/ce","1,2G\t/home/ryan-ai/hdd_drive/ab27/p2b/vm"]}
+FAIL walk aborted {"error":"Error: time=\"2026-12-12T05:27:23+01:00\" level=error msg=\"Instance \\\"c\\\" has configuration errors\" error=\"field `mounts[0].mountPoint` must not be a system path such as /etc or /usr\\nfield `mounts[4].mountPoint` must not be a system path such as /etc or /usr\" | time=\"2026-12-12T05:27:23+01:00\" level=fatal msg=\"instance \\\"c\\\" has configuration errors: field `mounts[0].mountPoint` must not be a system path such as /etc or /usr\\nfield `mounts[4].mountPoint` must not be a system path such as /etc or /usr\"\n    at Object.start (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/probes/p2b/engine-part-linux.mjs:224:33)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async timed (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/probes/p2b/walk-linux.mjs:29:67)\n    at async file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/probes/p2b/walk-linux.mjs:63:18"}

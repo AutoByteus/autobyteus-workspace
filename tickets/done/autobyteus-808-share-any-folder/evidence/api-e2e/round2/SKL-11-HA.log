@@ -1,0 +1,10 @@
+# SKL-11 | 2026-12-12 18:03–18:06 CET | macOS arm64 Node 22 | 6f0944bacb d2bf61e | Update; excerpt of test-only vm/c8ce75/c/ha.stderr.log + ha.stdout.log (no environment/DNS details)
+{"level":"debug","msg":"[VZ] - vm state change: `VirtualMachineStateStarting`","time":"2026-12-12T18:03:13+01:00"}
+{"level":"info","msg":"[VZ] - vm state change: running","time":"2026-12-12T18:03:13+01:00"}
+{"level":"debug","msg":"Port is available on 192.168.5.15:22","time":"2026-12-12T18:03:18+01:00"}
+{"level":"info","msg":"Started vsock forwarder: 127.0.0.1:53914 -\u003e vsock:22 on VM","time":"2026-12-12T18:03:18+01:00"}
+{"level":"info","msg":"Detected SSH server is listening on the vsock port; changed 127.0.0.1:53914 to proxy for the vsock port","time":"2026-12-12T18:03:18+01:00"}
+{"error":"accept tcp 127.0.0.1:53914: accept: bad file descriptor","level":"error","msg":"Stopped vsock forwarder: 127.0.0.1:53914 -\u003e vsock:22 on VM","time":"2026-12-12T18:03:18+01:00"}
+{"time":"2026-12-12T18:03:18.764831+01:00","status":{"vsock":{"type":"started","hostAddr":"127.0.0.1:53914","vsockPort":22}}}
+{"time":"2026-12-12T18:03:19.268365+01:00","status":{"sshLocalPort":53914}}
+{"time":"2026-12-12T18:03:19.269+01:00","status":{"sshLocalPort":53914,"requirementProgress":{"step":1,"total":5,"description":"SSH connection","suffix":" (essential)"}}}

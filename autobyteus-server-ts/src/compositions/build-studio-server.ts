@@ -34,6 +34,8 @@ import { createStudioPackageServices } from "./studio-package-services.js";
 import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
 import { createLateApplicationHost } from "./late-application-host.js";
 import { composeComputers } from "./computer-composition.js";
+import { ApplicationGlobalPlatformStateStore } from "../application-storage/stores/application-global-platform-state-store.js";
+import { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import { createStudioApplicationServices } from "./studio-application-services.js";
 import { createCollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { composeRunningAgents } from "./running-agents-composition.js";
@@ -279,8 +281,11 @@ export const buildStudioServer = async (input: {
     });
     // Before the computers (autobyteus-770): they run in the Computer Engine, an extension.
     const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
+    // autobyteus-808 (A-13): the application run lookup, built once, for the computers and the application platform.
+    const applicationRunLookup = new ApplicationRunLookupStore({ globalPlatformStateStore: new ApplicationGlobalPlatformStateStore(input.appConfig) });
     const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
-      relayOffer: () => currentCredentialProxyHost.relayOffer(), extensions: nodeExtensions });
+      relayOffer: () => currentCredentialProxyHost.relayOffer(), extensions: nodeExtensions, runLookup: applicationRunLookup,
+      applicationName: async (applicationId) => (await packages.bundleService.getApplicationById(applicationId))?.name ?? null });
     releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
@@ -302,6 +307,7 @@ export const buildStudioServer = async (input: {
       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
       applicationRunAccess: processRunSupervisor.applicationRunAccess,
       applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote, computers: computers.manager,
+      runLookupStore: applicationRunLookup,
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
     applicationRuntime = currentApplicationRuntime;
@@ -382,7 +388,7 @@ export const buildStudioServer = async (input: {
           nodeAccess: currentNodeAccess, remoteCollaboration: remoteCollaboration.services,
           providerRelayPeerHandler: currentCredentialProxyHost.providerRelayPeerHandler,
           extensions: nodeExtensions, applicationPackages: applicationServices.packageCommandService, privateNetwork: privateNetwork ?? undefined, pageTokens,
-          computers: computers.manager }),
+          computers: computers.manager, sharedFolders: computers.sharedFolders }),
         { prefix: "/rest" },
       );
       // The user's Continue on a failed turn, for the agent, Team and Org streams (autobyteus-83).

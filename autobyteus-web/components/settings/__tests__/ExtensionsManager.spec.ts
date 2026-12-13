@@ -11,6 +11,8 @@ const { open, windowNode, access, entry } = vi.hoisted(() => ({
 }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => windowNode }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => ({ getEntryById: () => entry }) }))
+// autobyteus-808: `?extension=` opens a card; these windows open the page without one.
+vi.mock('vue-router', async (original) => ({ ...(await original<typeof import('vue-router')>()), useRoute: () => ({ query: {} }) }))
 vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ initialize: vi.fn(async () => undefined), stateOf: () => access.state }) }))
 
 import ExtensionsManager from '../ExtensionsManager.vue'
@@ -100,5 +102,41 @@ describe('ExtensionsManager', () => {
     const plain = render()
     await flushPromises()
     expect(plain.find('[data-testid="extensions-network-providers"]').exists()).toBe(false)
+  })
+
+  describe('autobyteus-808 C-J: the failed Update of the Computer Engine', () => {
+    // The card renders its notice slot here: the steps go under its message line.
+    const renderCards = () => mount(ExtensionsManager, { global: { stubs: {
+      ExtensionCard: { props: ['item'], template: '<div class="card">{{ item.id }}<slot name="notice" /></div>' },
+      ComputerEnginePanels: { template: '<div />' }, ExtensionDialogs: { template: '<div />' }, NuxtLink: { template: '<a><slot /></a>' },
+    } } })
+    const engine = (updateFailure: { version: string; message: string } | null, overrides: Record<string, unknown> = {}) => ({
+      id: 'computer-engine', provides: 'computer-engine', state: 'installed', installedVersion: '1.0.0', enabled: true, updateFailure, ...overrides,
+    })
+    const show = async (extensions: unknown[]) => {
+      useExtensionsStore().list = { catalog: 'verified', platform: 'darwin-arm64', extensions } as any
+      const wrapper = renderCards()
+      await flushPromises()
+      return wrapper
+    }
+
+    it('shows the steps with the version it tried, promising nothing about the installed one (SR-025)', async () => {
+      const wrapper = await show([engine({ version: '1.0.1', message: 'The virtual machine did not start' })])
+      const steps = wrapper.get('[data-testid="engine-update-steps"]')
+      expect(steps.attributes('role')).toBe('alert')
+      expect(steps.text()).toContain('The update to 1.0.1 did not finish. Nothing was deleted: your computers and their files are kept.')
+      expect(steps.findAll('li').map((li) => li.text())).toEqual([
+        'Press Update again.',
+        'If it fails again, restart this computer, then press Update again.',
+        'If it still fails, copy the line above when you ask for help.',
+      ])
+      expect(steps.text()).not.toContain('1.0.0')
+    })
+
+    it('shows no steps without a failed Update, nor for another extension that has one', async () => {
+      expect((await show([engine(null)])).find('[data-testid="engine-update-steps"]').exists()).toBe(false)
+      const other = { id: 'voice-input', provides: null, state: 'installed', installedVersion: '1.0.0', updateFailure: { version: '1.1.0', message: 'model download failed' } }
+      expect((await show([other])).find('[data-testid="engine-update-steps"]').exists()).toBe(false)
+    })
   })
 })

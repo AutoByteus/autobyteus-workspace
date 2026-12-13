@@ -1,0 +1,8 @@
+load at start: { 40.00 50.70 45.89 }
+ERROR locator.waitFor: Timeout 240000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="shared-folders-panel"]') to be visible
+
+    at go (/private/tmp/808-render/render.mjs:190:64)
+    at async file:///private/tmp/808-render/render.mjs:200:3
+RESULT Fail

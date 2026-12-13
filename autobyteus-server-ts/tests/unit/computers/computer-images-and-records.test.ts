@@ -40,27 +40,45 @@ describe("computerNodeImage", () => {
   });
 });
 
-describe("ComputerRecordsStore", () => {
+describe("ComputerRecordsStore (autobyteus-808 C-B)", () => {
   const record = (overrides: Partial<ComputerRecord> = {}): ComputerRecord => ({
-    computerId: "cmp_0a1b2c3d4e", image: "autobyteus/chrome-vnc@sha256:x", workspaceFolder: "/data/computers/cmp_0a1b2c3d4e/workspace",
-    screenPort: 47_581, node: null, createdAt: "2026-12-07T12:00:00.000Z", lastUsedAt: "2026-12-07T12:00:00.000Z",
-    createdByRunId: "run-1", state: "ready", ...overrides,
+    computerId: "cmp_0a1b2c3d4e", owner: { kind: "run", runId: "run-1" }, image: "autobyteus/chrome-vnc@sha256:x",
+    workspaceFolder: "/data/computers/cmp_0a1b2c3d4e/workspace", screenPort: 47_581, node: null,
+    applied: { folders: [{ name: "tax", vmPath: "/host/r/Users/ann/Tax", writable: false }], environment: { CHROMIUM_NO_SANDBOX: "1" } },
+    createdAt: "2026-12-07T12:00:00.000Z", lastUsedAt: "2026-12-07T12:00:00.000Z", state: "ready", ...overrides,
   });
+  const kept = record({
+    computerId: "cmp_1111111111", owner: { kind: "user", name: "Books", folders: ["AutoByteus-Shared", "Tax"] }, applied: null, state: "stopped",
+    node: { port: 47_582, nodeId: "srv_books", runMemoryFolder: "/data/computers/cmp_1111111111/run-memory" },
+  });
+  const file = () => path.join(root, "computer-lists", "computers.json");
 
-  it("writes computers/computers.json and reads both kinds back; a missing file is empty", async () => {
+  it("writes computer-lists/computers.json, outside the computers folder the VM can write, and reads both owners back", async () => {
     const store = new ComputerRecordsStore(root);
     expect(await store.read()).toEqual([]);
-    const withNode = record({ computerId: "cmp_1111111111", node: { port: 47_582, nodeId: null, runMemoryFolder: "/data/computers/cmp_1111111111/run-memory" } });
-    await store.write([record(), withNode]);
-    expect(JSON.parse(fs.readFileSync(path.join(root, "computers", "computers.json"), "utf8"))).toEqual({ computers: [record(), withNode] });
-    expect(await store.read()).toEqual([record(), withNode]);
+    await store.write([record(), kept]);
+    expect(JSON.parse(fs.readFileSync(file(), "utf8"))).toEqual({ computers: [record(), kept] });
+    expect(fs.existsSync(path.join(root, "computers", "computers.json"))).toBe(false);
+    expect(await store.read()).toEqual([record(), kept]);
   });
 
-  it("leaves out an entry it cannot read and keeps the others", async () => {
-    fs.mkdirSync(path.join(root, "computers"));
-    fs.writeFileSync(path.join(root, "computers", "computers.json"), JSON.stringify({ computers: [
-      record(), { sandboxId: "sbx_old" }, record({ computerId: "cmp_2222222222", state: "expired" as never }), record({ computerId: "cmp_3333333333", screenPort: 0 }),
+  it("leaves out an entry it cannot read (the released shape included) and keeps the others", async () => {
+    fs.mkdirSync(path.dirname(file()));
+    fs.writeFileSync(file(), JSON.stringify({ computers: [
+      record(), { sandboxId: "sbx_old" },
+      { ...record({ computerId: "cmp_4444444444" }), owner: undefined, createdByRunId: "run-1" },
+      record({ computerId: "cmp_2222222222", state: "expired" as never }), record({ computerId: "cmp_3333333333", screenPort: 0 }),
+      { ...kept, computerId: "cmp_5555555555", owner: { kind: "user", name: "Books" } },
+      { ...kept, computerId: "cmp_6666666666", applied: { folders: [{ name: "x" }], environment: {} } },
+      kept,
     ] }));
-    expect((await new ComputerRecordsStore(root).read()).map((entry) => entry.computerId)).toEqual(["cmp_0a1b2c3d4e"]);
+    expect((await new ComputerRecordsStore(root).read()).map((entry) => entry.computerId)).toEqual(["cmp_0a1b2c3d4e", "cmp_1111111111"]);
+  });
+
+  it("an unreadable file reads as no computers and is kept as it is until the next write", async () => {
+    fs.mkdirSync(path.dirname(file()));
+    fs.writeFileSync(file(), "{ broken");
+    expect(await new ComputerRecordsStore(root).read()).toEqual([]);
+    expect(fs.readFileSync(file(), "utf8")).toBe("{ broken");
   });
 });

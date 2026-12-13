@@ -1,0 +1,58 @@
+{
+  "header": "# DSK-APP/DSK-APP-remove-engine | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs remove-engine ",
+  "step": "remove-engine",
+  "label": "",
+  "at": "2026-12-12T21:03:54.883Z",
+  "rows": [
+    {
+      "computerId": "cmp_61e5c803bf",
+      "text": "Notes Running With AutoByteus · No folders Open Stop",
+      "state": "Running"
+    },
+    {
+      "computerId": "cmp_a7c05643b6",
+      "text": "Research Running Plain · No folders Open Stop",
+      "state": "Running"
+    }
+  ],
+  "nodesBefore": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": "srv_OhpuyqdkOpfNdEFudeUUSmSV41IhgTwO",
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    },
+    {
+      "id": "remote-05205785-d098-4280-adef-0b0734d29b25",
+      "name": "Notes",
+      "nodeId": "srv_0ArA1BABBOJXqBDhDERov0DzwsitqLmL",
+      "baseUrl": "http://127.0.0.1:61627",
+      "nodeType": "remote"
+    }
+  ],
+  "question": "This removes its virtual machine from Embedded Node, with the computers you made:",
+  "keptNamed": [
+    "Research",
+    "Notes"
+  ],
+  "after": {
+    "state": "Not installed",
+    "message": null,
+    "progress": null,
+    "install": true,
+    "remove": false,
+    "switchOn": null
+  },
+  "removeMs": 3738,
+  "nodesAfter": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": "srv_OhpuyqdkOpfNdEFudeUUSmSV41IhgTwO",
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    }
+  ],
+  "ok": true
+}

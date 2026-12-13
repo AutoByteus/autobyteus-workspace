@@ -35,7 +35,7 @@
           class="mt-3 rounded-md border border-blue-200 bg-white px-3.5 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 sm:hidden"
           :disabled="busy || !canInstall"
           :data-testid="`extension-update-narrow-${item.id}`"
-          @click="store.update(item.id)"
+          @click="onUpdate"
         >{{ t('extensions.card.update', { version: item.catalogVersion ?? '' }) }}</button>
         <p v-if="item.state === 'notAvailableHere'" class="mt-3 text-sm text-gray-500" :data-testid="`extension-not-available-${item.id}`">
           {{ item.notAvailableReason === 'newerAutoByteus'
@@ -80,6 +80,7 @@
           <span v-if="item.starting" class="h-3.5 w-3.5 flex-shrink-0 animate-spin rounded-full border-2 border-gray-200 border-t-gray-500 motion-reduce:animate-none" aria-hidden="true" :data-testid="`extension-starting-${item.id}`" />
           <span lang="en">{{ shownMessage }}</span>
         </p>
+        <slot name="notice" />
       </div>
 
       <!-- the one action of this state -->
@@ -99,7 +100,7 @@
             class="hidden rounded-md border border-blue-200 bg-white px-3.5 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-60 sm:inline-flex"
             :disabled="busy || !canInstall"
             :data-testid="`extension-update-${item.id}`"
-            @click="store.update(item.id)"
+            @click="onUpdate"
           >{{ t('extensions.card.update', { version: item.catalogVersion ?? '' }) }}</button>
           <button
             type="button"
@@ -164,6 +165,7 @@ import ExtensionPageFrame from '~/components/settings/extensions/ExtensionPageFr
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useOwnVpnStore } from '~/stores/ownVpnStore';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import { PRIVATE_NETWORK_ROLE, extensionTextOf, type ExtensionItem } from '~/types/extensions';
 
 /**
@@ -183,6 +185,13 @@ function toggle(): void {
     && store.networkProviders.some((other) => other.id !== props.item.id && other.state === 'installed' && other.enabled === true);
   if (otherOn) { ownVpn.switchFor = props.item.id; return; }
   void store.setEnabled(props.item.id, !props.item.enabled);
+}
+
+/** autobyteus-808 (flow 5.9): the Computer Engine's Update asks first (what stops, what stays). */
+const computers = useManagedComputersStore();
+function onUpdate(): void {
+  if (props.item.id === 'computer-engine') computers.updateAsk = true;
+  else void store.update(props.item.id);
 }
 
 /** The extension's status line that only says it is ready (the server's text, compared, never shown): not repeated under the pill. */

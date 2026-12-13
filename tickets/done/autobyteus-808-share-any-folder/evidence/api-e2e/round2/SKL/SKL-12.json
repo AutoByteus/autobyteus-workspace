@@ -1,0 +1,25 @@
+{
+  "labVolumes": [
+    "autobyteus-cmp_be4013928c-data",
+    "autobyteus-cmp_be4013928c-home",
+    "autobyteus-cmp_be4013928c-root",
+    "autobyteus-cmp_be4013928c-server-packages"
+  ],
+  "deleted": 204,
+  "labLeft": {
+    "container": false,
+    "volumes": [],
+    "listed": false
+  },
+  "removed": {
+    "errors": []
+  },
+  "left": {
+    "records": [],
+    "listed": 0,
+    "machineFolder": false,
+    "extensionFolder": false,
+    "workspaceKept": true
+  },
+  "hostDockerCalls": []
+}

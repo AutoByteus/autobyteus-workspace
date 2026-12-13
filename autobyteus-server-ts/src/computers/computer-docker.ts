@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { request } from "node:http";
 
 /** Labels on every computer container (data-contract §3.2): which computer it is, and which node created it. */
 export const COMPUTER_LABEL = "autobyteus.computer";
@@ -22,6 +23,12 @@ export type DockerCommandResult = Readonly<{
   timedOut: boolean;
 }>;
 
+/** Bytes of an image pull so far, summed over its layers (DS-L3). */
+export type PullProgress = Readonly<{ doneBytes: number; totalBytes: number }>;
+
+/** One labelled volume of this node's computers. */
+export type ComputerVolume = Readonly<{ name: string; computerId: string }>;
+
 /** What a computer container starts with (data-contract §3.2): never a key, token, credential or peer secret. */
 export type ComputerContainerSpec = Readonly<{
   computerId: string;
@@ -33,14 +40,26 @@ export type ComputerContainerSpec = Readonly<{
   nodePort: number | null;
   memory: string;
   cpus: string;
-  /** Host folder → container folder, with read-only for shared folders. */
-  mounts: readonly Readonly<{ hostPath: string; containerPath: string; readOnly: boolean }>[];
-  /** Fresh anonymous volumes (a node's data, `/root`, server packages): removed with the container. */
+  /** Binds: the folder as the engine's virtual machine sees it (`vmPathOf`) → container folder, read-only or not. */
+  mounts: readonly Readonly<{ vmPath: string; containerPath: string; readOnly: boolean }>[];
+  /** A kept computer's named volumes (C-I), labelled as its container is: they stay when the container is rebuilt. */
+  volumes: readonly Readonly<{ name: string; containerPath: string }>[];
+  /** A temporary computer's fresh anonymous volumes (a node's data, `/root`, server packages): removed with the container. */
   anonymousVolumes: readonly string[];
   environment: Readonly<Record<string, string>>;
 }>;
 
 const DEFAULT_OUTPUT_CAP = 64 * 1024;
+
+/** The `message` of the Engine API's error body; the body itself when it is not JSON. */
+const daemonMessageOf = (body: string): string | null => {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const message = (parsed as { message?: unknown } | null)?.message;
+    if (typeof message === "string" && message.trim()) return message.trim();
+  } catch { /* not JSON */ }
+  return body.trim().slice(0, 300) || null;
+};
 
 /**
  * The Computer Engine's Docker (the only owner of Docker calls; autobyteus-770 REQ-006). It calls only the endpoint it
@@ -72,7 +91,11 @@ export class ComputerDocker {
       "--memory", spec.memory, "--cpus", spec.cpus,
     ];
     for (const mount of spec.mounts) {
-      args.push("--mount", `type=bind,src=${mount.hostPath},dst=${mount.containerPath}${mount.readOnly ? ",readonly" : ""}`);
+      args.push("--mount", `type=bind,src=${mount.vmPath},dst=${mount.containerPath}${mount.readOnly ? ",readonly" : ""}`);
+    }
+    for (const volume of spec.volumes) {
+      args.push("--mount", `type=volume,src=${volume.name},dst=${volume.containerPath},`
+        + `volume-label=${COMPUTER_LABEL}=${spec.computerId},volume-label=${COMPUTER_HOST_LABEL}=${spec.hostNodeId}`);
     }
     for (const volume of spec.anonymousVolumes) args.push("-v", volume);
     for (const name of Object.keys(spec.environment)) args.push("-e", name);
@@ -103,6 +126,115 @@ export class ComputerDocker {
   async makeDirectory(computerId: string, containerPath: string): Promise<void> {
     const result = await this.exec(computerId, ["mkdir", "-p", containerPath], { timeoutMs: 30_000 });
     if (result.exitCode !== 0) throw new Error(`mkdir in the computer failed: ${result.stderr.trim().slice(0, 300)}`);
+  }
+
+  /** Starts a kept computer's existing container again (its system layer and volumes as they were). */
+  async start(computerId: string): Promise<DockerCommandResult> {
+    return this.run(["start", computerContainerName(computerId)], { timeoutMs: 120_000 });
+  }
+
+  /** Stops a computer's container (`docker stop -t 10`); an absent or stopped container is stopped. */
+  async stop(computerId: string): Promise<void> {
+    const result = await this.run(["stop", "-t", "10", computerContainerName(computerId)], { timeoutMs: 60_000 });
+    if (result.exitCode !== 0 && !/No such container/i.test(result.stderr)) {
+      throw new Error(`docker stop failed: ${result.stderr.trim().slice(0, 300)}`);
+    }
+  }
+
+  /** Whether the computer's container exists, running or not. */
+  async containerExists(computerId: string): Promise<boolean> {
+    const result = await this.run(["container", "inspect", "--format", "{{.Id}}", computerContainerName(computerId)], { timeoutMs: 30_000 });
+    if (result.exitCode === 0) return true;
+    if (/No such (container|object)/i.test(result.stderr)) return false;
+    throw new Error(`docker container inspect failed: ${result.stderr.trim().slice(0, 300)}`);
+  }
+
+  /** Whether the image is in the engine already. */
+  async imagePresent(image: string): Promise<boolean> {
+    const result = await this.run(["image", "inspect", "--format", "{{.Id}}", image], { timeoutMs: 30_000 });
+    if (result.exitCode === 0) return true;
+    if (/No such (image|object)/i.test(result.stderr)) return false;
+    throw new Error(`docker image inspect failed: ${result.stderr.trim().slice(0, 300)}`);
+  }
+
+  /**
+   * Pulls an image through the Engine API (`POST /images/create`) on the engine's socket, reporting the bytes of its
+   * layers as they arrive (Docker's JSON message stream, DS-L3). `signal` cancels it: the connection closes and Docker
+   * stops the pull. Rejects with the daemon's reason alone: the stream's error, or the `message` of a pull it refused
+   * before streaming (an unknown image: `manifest unknown`, `not found`; no registry: the lookup's error).
+   */
+  pullImage(image: string, onProgress: (progress: PullProgress) => void, signal?: AbortSignal): Promise<void> {
+    const endpoint = this.endpoint;
+    if (!endpoint) return Promise.reject(new Error("The Computer Engine is not running."));
+    const layers = new Map<string, { current: number; total: number }>();
+    const report = () => {
+      let doneBytes = 0;
+      let totalBytes = 0;
+      for (const layer of layers.values()) { doneBytes += Math.min(layer.current, layer.total); totalBytes += layer.total; }
+      onProgress(Object.freeze({ doneBytes, totalBytes }));
+    };
+    const message = (line: string): string | null => {
+      let event: { id?: string; status?: string; error?: string; progressDetail?: { current?: number; total?: number } };
+      try { event = JSON.parse(line); } catch { return null; }
+      if (event.error) return event.error;
+      const layer = event.id ? layers.get(event.id) : undefined;
+      if (event.id && event.status === "Downloading" && typeof event.progressDetail?.total === "number") {
+        layers.set(event.id, { current: event.progressDetail.current ?? 0, total: event.progressDetail.total });
+        report();
+      } else if (layer && /^(Download complete|Pull complete|Already exists)$/.test(event.status ?? "")) {
+        layer.current = layer.total;
+        report();
+      }
+      return null;
+    };
+    return new Promise((resolve, reject) => {
+      const call = request({
+        socketPath: endpoint.dockerHost.slice("unix://".length),
+        method: "POST",
+        path: `/images/create?fromImage=${encodeURIComponent(image)}`,
+        signal,
+      }, (response) => {
+        response.setEncoding("utf8");
+        response.on("error", reject);
+        if (response.statusCode !== 200) {
+          // Refused before streaming: one JSON body, `{"message": …}`.
+          let body = "";
+          response.on("data", (chunk: string) => { body += chunk; });
+          response.on("end", () => reject(new Error(daemonMessageOf(body) ?? `HTTP ${response.statusCode}`)));
+          return;
+        }
+        let buffered = "";
+        let failure: string | null = null;
+        response.on("data", (chunk: string) => {
+          buffered += chunk;
+          const lines = buffered.split("\n");
+          buffered = lines.pop() ?? "";
+          for (const line of lines) failure = (line.trim() ? message(line) : null) ?? failure;
+        });
+        response.on("end", () => {
+          if (buffered.trim()) failure = message(buffered) ?? failure;
+          if (failure) reject(new Error(failure));
+          else resolve();
+        });
+      });
+      call.on("error", reject);
+      call.end();
+    });
+  }
+
+  /** The labelled volumes of this node's computers. */
+  async listHostVolumes(hostNodeId: string): Promise<readonly ComputerVolume[]> {
+    const result = await this.run(["volume", "ls", "--filter", `label=${COMPUTER_HOST_LABEL}=${hostNodeId}`,
+      "--format", `{{.Name}} {{.Label "${COMPUTER_LABEL}"}}`], { timeoutMs: 30_000 });
+    if (result.exitCode !== 0) throw new Error(`docker volume ls failed: ${result.stderr.trim().slice(0, 300)}`);
+    return result.stdout.split("\n").map((line) => line.trim().split(" ")).filter((parts) => parts.length === 2 && parts[0] && parts[1])
+      .map(([name, computerId]) => Object.freeze({ name: name as string, computerId: computerId as string }));
+  }
+
+  /** Removes one volume; an absent volume is removed. */
+  async removeVolume(name: string): Promise<void> {
+    const result = await this.run(["volume", "rm", "-f", name], { timeoutMs: 60_000 });
+    if (result.exitCode !== 0 && !/no such volume/i.test(result.stderr)) throw new Error(`docker volume rm failed: ${result.stderr.trim().slice(0, 300)}`);
   }
 
   /** Removes the container with its anonymous volumes; an absent container is already removed. */

@@ -1,0 +1,59 @@
+{
+  "header": "# AE-05 Sat Dec 12 22:37:42 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/msp-home TMPDIR=/private/tmp/ab808t pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6 --output-dir=/private/tmp/ab808t/AE-05",
+  "result": "Pass",
+  "summary": {
+    "cases": {
+      "MSP-83-1": "Pass",
+      "MSP-83-2": "Pass",
+      "MSP-83-3": "Pass",
+      "MSP-83-4": "Pass",
+      "MSP-83-5": "Pass",
+      "MSP-83-6": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "knownBrowserErrors": 72,
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "msp83_5": {
+    "result": "Pass",
+    "seconds": 23.1,
+    "outcomes": [
+      {
+        "order": "continue-first",
+        "continued": 1,
+        "answered": [
+          {
+            "phone": "b",
+            "outcome": "already_continued"
+          },
+          {
+            "phone": "a",
+            "outcome": "accepted"
+          }
+        ],
+        "a": null,
+        "b": "Already continued."
+      },
+      {
+        "order": "switch-first",
+        "continued": 1,
+        "answered": [
+          {
+            "phone": "a",
+            "outcome": "already_continued"
+          },
+          {
+            "phone": "b",
+            "outcome": "accepted"
+          }
+        ],
+        "a": null,
+        "b": null
+      }
+    ]
+  }
+}

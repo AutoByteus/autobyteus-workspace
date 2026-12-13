@@ -103,6 +103,7 @@ declare global {
       startShutdown: () => void;
       resetServerData: () => Promise<{ success: boolean; error?: string }>;
       showFolderDialog: () => Promise<{ canceled: boolean; path: string | null; error?: string }>;
+      openFolder: (folderPath: string) => Promise<{ success: boolean; error?: string }>;
       getPathForFile: (file: File) => Promise<string | null>;
     };
   }

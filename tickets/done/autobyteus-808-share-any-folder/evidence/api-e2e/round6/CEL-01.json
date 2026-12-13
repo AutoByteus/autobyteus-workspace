@@ -1,0 +1,50 @@
+{
+  "header": "# CEL-01 Sat Dec 12 23:58:19 CET 2026 b107081ab4 eeb89b5 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/home-SKL PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/CEL pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-live.e2e.test.ts -t CEL-01 \\( --no-watch --reporter=verbose",
+  "platform": "darwin-arm64",
+  "steps": [
+    {
+      "step": "the list cannot be read",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "Computers need the Computer Engine, and the list of extensions cannot be read now: try again when this computer is online."
+    },
+    {
+      "step": "the verified list does not offer the engine",
+      "ok": false,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers are not available on this node: the list of extensions does not offer the Computer Engine."
+    },
+    {
+      "step": "offered for darwin-x64 only",
+      "ok": false,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers are not available on this computer: the Computer Engine has no build for darwin-arm64."
+    },
+    {
+      "step": "it needs a newer AutoByteus",
+      "ok": false,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers need a newer AutoByteus: this Computer Engine needs it."
+    },
+    {
+      "step": "offered, not installed",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "Computers need the Computer Engine: install it in Settings → Extensions."
+    },
+    {
+      "step": "its install failed",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "The Computer Engine failed: the test's install fails on purpose. Install it again in Settings → Extensions."
+    },
+    {
+      "step": "installed and turned off",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "The Computer Engine is turned off: turn it on in Settings → Extensions."
+    }
+  ],
+  "hostDockerCalls": [],
+  "records": 0
+}

@@ -65,4 +65,18 @@ describe('electron preload', () => {
     await expect(api.showFolderDialog()).rejects.toThrow('invoke failed');
   });
 
+  it('opens a folder through open-folder (autobyteus-808 Shared folders)', async () => {
+    const invoke = vi.fn().mockResolvedValue({ success: true });
+    const exposeInMainWorld = vi.fn();
+    vi.doMock('electron', () => ({
+      contextBridge: { exposeInMainWorld },
+      ipcRenderer: { invoke, on: vi.fn(), removeListener: vi.fn(), send: vi.fn() },
+      webUtils: { getPathForFile: vi.fn() },
+    }));
+    await import('../preload');
+    const api = exposeInMainWorld.mock.calls.find(([name]) => name === 'electronAPI')?.[1];
+    await expect(api.openFolder('/Users/ann/Tax 2025')).resolves.toEqual({ success: true });
+    expect(invoke).toHaveBeenCalledExactlyOnceWith('open-folder', '/Users/ann/Tax 2025');
+  });
+
 });

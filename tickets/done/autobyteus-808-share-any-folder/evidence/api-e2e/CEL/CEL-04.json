@@ -1,0 +1,17 @@
+{
+  "processesBefore": 2,
+  "stopMs": 3209,
+  "status": "Stopped: starts when a computer starts",
+  "limaStatus": "Stopped",
+  "forcedStopOfStopped": {
+    "code": 0,
+    "stderr": [
+      "time=\"2026-12-12T15:57:57+01:00\" level=info msg=\"The host agent process seems already stopped\"",
+      "time=\"2026-12-12T15:57:57+01:00\" level=info msg=\"Removing *.pid *.sock *.tmp under `/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/cel-8df378/vm/c8ce75/c`\"",
+      "time=\"2026-12-12T15:57:57+01:00\" level=info msg=\"Removing `/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/cel-8df378/vm/c8ce75/c/boot-session.tmp`\""
+    ]
+  },
+  "nextReadyMs": 11888,
+  "records": 1,
+  "hostDockerCalls": []
+}

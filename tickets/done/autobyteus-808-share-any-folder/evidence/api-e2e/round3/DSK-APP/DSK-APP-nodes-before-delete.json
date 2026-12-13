@@ -1,0 +1,29 @@
+{
+  "header": "# DSK-APP/DSK-APP-nodes-before-delete | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs nodes before-delete",
+  "step": "nodes",
+  "label": "before-delete",
+  "at": "2026-12-12T21:01:45.909Z",
+  "nodes": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": null,
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    },
+    {
+      "id": "remote-fb38faa8-a13e-4852-85ed-2d912208e9b1",
+      "name": "Lab",
+      "nodeId": "srv_MiZPBRffCJc3TvBF15eVj3S9rphUgvOU",
+      "baseUrl": "http://127.0.0.1:61145",
+      "nodeType": "remote"
+    }
+  ],
+  "rows": [
+    "Lab computer 127.0.0.1:61145 Paired Unpair Agents on both nodes can work together. Server 1.5.16-beta.5 Update automatically Keep this node on this app's version. 1 Agent"
+  ],
+  "computerLabels": [
+    "computer"
+  ],
+  "ok": true
+}

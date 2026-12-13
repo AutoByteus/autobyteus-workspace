@@ -137,6 +137,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // Method for showing native folder picker dialog
   showFolderDialog: () => ipcRenderer.invoke('show-folder-dialog'),
+  // autobyteus-808: open a folder in Finder / Files (Shared folders' Open)
+  openFolder: (folderPath: string) => ipcRenderer.invoke('open-folder', folderPath),
 
   // Method for getting file path from a dropped file object
   // In sandboxed renderers, `file.path` is removed. This is the secure way to get the real path.

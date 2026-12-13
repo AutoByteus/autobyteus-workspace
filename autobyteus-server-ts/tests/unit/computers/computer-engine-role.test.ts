@@ -11,13 +11,13 @@ import { ExtensionError } from "../../../src/extensions/domain/extension-error.j
 import type { ExtensionItem, ExtensionList } from "../../../src/extensions/domain/extension-item.js";
 
 const ENDPOINT = { dockerCommand: "/engine/bin/docker", dockerHost: "unix:///engine/sock/docker.sock", dockerConfig: "/engine/docker-config" };
-const FOLDERS = [{ path: "/Users", writable: false }];
+const FOLDERS = [{ path: "/Users/ann/Tax", writable: false, mountPoint: "/host/r/Users/ann/Tax" }];
 
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
   id: "computer-engine", name: "Computer Engine", description: "Runs computers.", translations: null,
   platforms: ["darwin-arm64"], provides: "computer-engine", networkKind: null, state: "notInstalled", catalogVersion: "1.0.0",
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null,
-  starting: false, update: null, failureMessage: null, ...overrides,
+  starting: false, update: null, failureMessage: null, updateFailure: null, ...overrides,
 });
 const listOf = (extensions: ExtensionItem[], catalog: ExtensionList["catalog"] = "verified"): ExtensionList =>
   ({ catalog, platform: "darwin-arm64", extensions });

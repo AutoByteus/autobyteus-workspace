@@ -1,0 +1,26 @@
+{
+  "header": "# SKL-03-r2 Sun Dec 13 00:03:21 CET 2026 b107081ab4 eeb89b5 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/home-SKL PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL-r2 bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round6/SKL-03-r2.sh",
+  "catalog": "verified",
+  "offer": {
+    "state": "notInstalled",
+    "provides": "computer-engine",
+    "catalogVersion": "1.0.0",
+    "installedVersion": null,
+    "notAvailableReason": null,
+    "enabled": null,
+    "ready": null
+  },
+  "installed": {
+    "state": "installed",
+    "provides": "computer-engine",
+    "catalogVersion": "1.0.0",
+    "installedVersion": "1.0.0",
+    "notAvailableReason": null,
+    "enabled": true,
+    "ready": true
+  },
+  "contractVersion": 4,
+  "serverSHA256": "2a7faa4df5f87b13ee695acecb058088c11bf8135fd6ab488e9a1ce63b2f6911",
+  "sameServer": true,
+  "machineProcesses": []
+}

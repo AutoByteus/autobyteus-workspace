@@ -1,0 +1,72 @@
+{
+  "steps": {
+    "pathInside": {
+      "ok": true,
+      "sharedFolders": [
+        {
+          "name": "sub",
+          "pathInComputer": "/home/autobyteus/shared/sub",
+          "access": "read"
+        }
+      ],
+      "sees": "deep\n"
+    },
+    "pathOutsideList": {
+      "ok": false,
+      "code": "COMPUTER_SHARED_FOLDER_NOT_LISTED",
+      "message": "The folder <home>/Unlisted is not in the Shared folders list. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders."
+    },
+    "unknownName": {
+      "ok": false,
+      "code": "COMPUTER_SHARED_FOLDER_NOT_LISTED",
+      "message": "No shared folder is named 'invoices'. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders."
+    },
+    "ambiguous": {
+      "ok": false,
+      "code": "COMPUTER_SHARED_FOLDER_AMBIGUOUS",
+      "message": "'alpha' names the listed folder alpha (<home>/Projects/alpha) and the folder /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skl-home-k29peq/AutoByteus-Shared/alpha in AutoByteus-Shared: give {path, name} for the one you mean."
+    },
+    "listedReplacedByLink": {
+      "ok": false,
+      "code": "COMPUTER_SHARED_FOLDER_INVALID",
+      "message": "The shared folder <home>/beta cannot be used: it holds sign-in keys (it is, is in or contains a credential folder such as .ssh)."
+    }
+  },
+  "betaAdded": 201,
+  "rootWritable": {
+    "path": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skl-home-k29peq/AutoByteus-Shared",
+    "writable": true,
+    "canBeWritable": true
+  },
+  "third": {
+    "readyMs": 2220,
+    "sharedFolders": [
+      {
+        "name": "invoices",
+        "pathInComputer": "/home/autobyteus/shared/invoices",
+        "access": "read, write"
+      },
+      {
+        "name": "other",
+        "pathInComputer": "/home/autobyteus/shared/other",
+        "access": "read, write"
+      }
+    ]
+  },
+  "thirdWrites": "invoice\nw1=0\nw2=0\n",
+  "macFiles": [
+    [
+      "april.txt",
+      "march.txt"
+    ],
+    [
+      "o.txt"
+    ]
+  ],
+  "runningUnchanged": true,
+  "waitingAny": false,
+  "recordStates": [
+    "cmp_bdf474af88:ready",
+    "cmp_3593aea93b:ready"
+  ]
+}

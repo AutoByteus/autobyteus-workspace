@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { composeExtensions } from "../../../src/compositions/extensions-composition.js";
 import type { ExtensionItem } from "../../../src/extensions/domain/extension-item.js";
 import type { ExtensionManager } from "../../../src/extensions/services/extension-manager.js";
@@ -60,6 +60,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     await manager.stopAll();
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -93,7 +94,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   it("shows notAvailableHere for another platform or a newer contract, and refuses their install", async () => {
     publisher.publishCatalog([
       await publisher.publishPackage(describeTestExtension({ id: "elsewhere", platforms: ["other-os-x64"] })),
-      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 4 })),
+      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 5 })),
     ]);
     const list = await manager.list({ refreshCatalog: true });
     expect(list.extensions.map((item) => [item.id, item.state, item.notAvailableReason])).toEqual([
@@ -223,6 +224,104 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     expect(await manager.callAction("hello", "echo", { json: 1, bytes: null })).toMatchObject({ version: "1.0.0", json: 1 });
   });
 
+  it("autobyteus-808 C-J: a failed Update is on the item (its version and the error's text) until the next Update starts or a Remove", async () => {
+    await installed();
+    const failing = (version: string) => publisher.publishPackage(describeTestExtension({ version }), {
+      serverSource: "export default { install() { throw new Error('model download failed'); }, status() {}, stop() {}, actions: {} };",
+    });
+    const updated = async (version: string) => {
+      await itemOf("hello", true);
+      await manager.update("hello");
+      await until(async () => {
+        const item = await itemOf("hello");
+        return item?.state === "installed" && item.starting === false && (item.installedVersion === version || item.updateFailure !== null);
+      }, `update to ${version} ended`);
+      return itemOf("hello");
+    };
+    publisher.publishCatalog([await failing("1.1.0")]);
+    expect(await updated("1.1.0")).toMatchObject({
+      installedVersion: "1.0.0", message: "Update to 1.1.0 failed: model download failed",
+      updateFailure: { version: "1.1.0", message: "model download failed" },
+    });
+    // The next Update clears it when it starts.
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "1.2.0" }))]);
+    expect(await updated("1.2.0")).toMatchObject({ installedVersion: "1.2.0", message: "Ready (1.2.0).", updateFailure: null });
+    // A Remove clears it too: installed again, nothing of the failed Update is left.
+    publisher.publishCatalog([await failing("1.3.0")]);
+    expect((await updated("1.3.0"))?.updateFailure).toEqual({ version: "1.3.0", message: "model download failed" });
+    await manager.remove("hello");
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "1.2.0" }))]);
+    await itemOf("hello", true);
+    await installed();
+    expect(await itemOf("hello")).toMatchObject({ installedVersion: "1.2.0", message: "Ready (1.2.0).", updateFailure: null });
+  });
+
+  describe("autobyteus-808 SR-025 (AR27-006): the publish of an Update, and an Install after a lost package", () => {
+    const failing = (version: string) => publisher.publishPackage(describeTestExtension({ version }), {
+      serverSource: "export default { install() { throw new Error('model download failed'); }, status() {}, stop() {}, actions: {} };",
+    });
+    const updated = async (version: string) => {
+      await itemOf("hello", true);
+      await manager.update("hello");
+      await until(async () => {
+        const item = await itemOf("hello");
+        return item?.state === "installed" && item.starting === false && (item.installedVersion === version || item.updateFailure !== null);
+      }, `update to ${version} ended`);
+      return itemOf("hello");
+    };
+    const packageDir = () => path.join(extensionsDir(), "hello", "package");
+    /** fs.rename (or fs.rm) refused for the calls `refuse` picks; every other call is the real one. */
+    const refusing = <K extends "rename" | "rm">(name: K, refuse: (target: string) => string | null) => {
+      const real = fs[name].bind(fs) as (...args: unknown[]) => Promise<void>;
+      vi.spyOn(fs, name).mockImplementation((async (...args: unknown[]) => {
+        const reason = refuse(String(args[0]));
+        if (reason) throw Object.assign(new Error(reason), { code: reason.split(":")[0] });
+        return real(...args);
+      }) as never);
+    };
+
+    it("a refused publish fails the Update: its failure on the item, the earlier version installed and started again", async () => {
+      await installed();
+      publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "1.1.0" }))]);
+      refusing("rename", (from) => (from === `${packageDir()}.new` ? "EPERM: operation not permitted, rename package.new" : null));
+      expect(await updated("1.1.0")).toMatchObject({
+        state: "installed", installedVersion: "1.0.0", message: "Update to 1.1.0 failed: EPERM: operation not permitted, rename package.new",
+        updateFailure: { version: "1.1.0", message: "EPERM: operation not permitted, rename package.new" },
+      });
+      expect(steer("hello").calls.slice(-1)).toEqual(["start 1.0.0"]);
+    });
+
+    it("only the earlier package's folder cannot be deleted: the Update succeeded, the log says so as a warning", async () => {
+      await installed();
+      publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "1.1.0" }))]);
+      let removals = 0;
+      refusing("rm", (target) => (target === `${packageDir()}.old` && ++removals === 2 ? "EBUSY: resource busy, rmdir package.old" : null));
+      expect(await updated("1.1.0")).toMatchObject({ state: "installed", installedVersion: "1.1.0", message: "Ready (1.1.0).", updateFailure: null });
+      expect((await manager.readLog("hello")).join("\n")).toContain(
+        "update: hello 1.1.0 installed; the earlier package's folder could not be deleted: EBUSY: resource busy, rmdir package.old");
+    });
+
+    it("the publish and its restore both refused: no package, Install offered with no failure line; the Install clears the failure", async () => {
+      await installed();
+      publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "1.1.0" }))]);
+      refusing("rename", (from) => (from === `${packageDir()}.new` ? "EPERM: publish refused" : from === `${packageDir()}.old` ? "EACCES: restore refused" : null));
+      await itemOf("hello", true);
+      await manager.update("hello");
+      await until(async () => (await itemOf("hello"))?.state === "notInstalled", "the Update ended without a package");
+      vi.restoreAllMocks();
+      expect(await itemOf("hello")).toMatchObject({ state: "notInstalled", installedVersion: null, updateFailure: null });
+      const log = (await manager.readLog("hello")).join("\n");
+      expect(log).toContain("update to 1.1.0 failed: EPERM: publish refused; the earlier package could not be put back either: EACCES: restore refused");
+      expect(log).not.toContain("the installed version stays"); // CR-9: no package is left, so the line claims none
+      publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "1.2.0" }))]);
+      await itemOf("hello", true);
+      await installed();
+      await until(async () => (await itemOf("hello"))?.starting === false, "started");
+      expect(await itemOf("hello")).toMatchObject({ installedVersion: "1.2.0", message: "Ready (1.2.0).", updateFailure: null });
+      expect(await fs.readdir(path.join(extensionsDir(), "hello"))).not.toContain("package.old");
+    });
+  });
+
   it("autobyteus-736 C-1 NAS-67: a version-2 routed provider is offered and installs; the item says its kind; in a container one that needs the computer's network is not available", async () => {
     const OWN_VPN = describeTestExtension({ id: "own-vpn", name: "Your VPN", contractVersion: 2, provides: "private-network", networkKind: "routed", needsHostNetwork: true });
     publisher.publishCatalog([await publisher.publishPackage(OWN_VPN), await publisher.publishPackage(describeTestExtension())]);
@@ -262,7 +361,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("shows 'needs a newer AutoByteus' for a newer version with a newer contract (V13-05)", async () => {
     await installed();
-    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 4 }))]);
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 5 }))]);
     expect(await itemOf("hello", true)).toMatchObject({ state: "installed", update: "needsNewerAutoByteus", catalogVersion: "2.0.0" });
     await expect(manager.update("hello")).rejects.toMatchObject({ code: "EXTENSION_NOT_AVAILABLE" });
   });
@@ -362,7 +461,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   });
 
   it("autobyteus-770 DS-004: tells its stopping listeners before the part stops at Off, Update and Remove, and awaits them; not at the node's stop", async () => {
-    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 3, provides: "computer-engine" });
+    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 4, provides: "computer-engine" });
     publisher.publishCatalog([await publisher.publishPackage(engine("1.0.0"))]);
     await manager.list({ refreshCatalog: true });
     const calls = () => steer("engine").calls;
@@ -409,7 +508,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("autobyteus-770 DS-004 step 5: a part that does not stop: Remove deletes nothing (EXTENSION_STOP_FAILED), Update keeps the installed version and does not start it again", async () => {
     const shortDir = path.join(root, "vm", createHash("sha256").update("engine").digest("hex").slice(0, 6));
-    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 3, provides: "computer-engine" });
+    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 4, provides: "computer-engine" });
     publisher.publishCatalog([await publisher.publishPackage(engine("1.0.0"))]);
     await manager.list({ refreshCatalog: true });
     const removed: unknown[] = [];
@@ -446,7 +545,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("autobyteus-770 SR-007: a computer-engine part gets its short folder; Update keeps it; Remove deletes it; other roles get none", async () => {
     const shortDir = path.join(root, "vm", createHash("sha256").update("engine").digest("hex").slice(0, 6));
-    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 3, provides: "computer-engine" });
+    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 4, provides: "computer-engine" });
     publisher.publishCatalog([await publisher.publishPackage(engine("1.0.0")), await publisher.publishPackage(describeTestExtension())]);
     await manager.list({ refreshCatalog: true });
     await installed("engine");
@@ -468,13 +567,16 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     await expect(fs.readdir(path.join(root, "vm"))).resolves.toEqual([]);
   });
 
-  it("autobyteus-770 C-1: `provides: computer-engine` is read from contract version 3; an older contract provides nothing", async () => {
+  it("autobyteus-808 SR-027: `provides: computer-engine` is read from contract version 4; an older contract provides nothing", async () => {
     publisher.publishCatalog([
-      await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 3, provides: "computer-engine" })),
+      await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 4, provides: "computer-engine" })),
+      await publisher.publishPackage(describeTestExtension({ id: "shipped", name: "Shipped", contractVersion: 3, provides: "computer-engine" })),
       await publisher.publishPackage(describeTestExtension({ id: "early", name: "Early", contractVersion: 2, provides: "computer-engine" })),
     ]);
     const offered = (await manager.list({ refreshCatalog: true })).extensions;
-    expect(offered.map(({ id, provides }) => ({ id, provides }))).toEqual([{ id: "engine", provides: "computer-engine" }, { id: "early", provides: null }]);
+    expect(offered.map(({ id, provides }) => ({ id, provides }))).toEqual([
+      { id: "engine", provides: "computer-engine" }, { id: "shipped", provides: null }, { id: "early", provides: null },
+    ]);
     await installed("engine");
     await expect(manager.enabledProvider("computer-engine")).resolves.toBe("engine");
     expect(manager.roleUnavailableHere("computer-engine")).toBeNull();
@@ -525,7 +627,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     });
 
     it("autobyteus-770 SR-007: an unfinished computer-engine install: its staged part stops with its short folder, then both folders go", async () => {
-      publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 3, provides: "computer-engine" }))]);
+      publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 4, provides: "computer-engine" }))]);
       await manager.list({ refreshCatalog: true });
       const hex = createHash("sha256").update("engine").digest("hex").slice(0, 6);
       const crashed = path.join(root, "crashed");
