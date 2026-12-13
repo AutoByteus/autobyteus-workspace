@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// IMP-22 (extends IMP-15 from 17eb08a032) | AutoByteus tree 7a0ec4479d | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-web: node <this file> --output-dir=<new folder>
-// autobyteus-816 IR-003 implementation render check (not API/E2E sign-off). An isolated node of this worktree's build,
+// IMP-25 (extends IMP-22 from df9ae5cf58) | AutoByteus tree 4edba7721d | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-web: node <this file> --output-dir=<new folder>
+// autobyteus-816 IR-004 implementation render check (not API/E2E sign-off). An isolated node of this worktree's build,
 // started under an allowlisted environment with a probe-owned HOME and data folder, holding four applications:
 //   Lead Radar   LISTING record (acme/lead-radar 1.1.0), its manifest on frontend contract "6"  -> MADE_FOR_OLDER
 //   Drafts Probe FILE record (drafts-probe-0.9.0.tar.gz), manifestVersion "6"                     -> NEEDS_NEWER
@@ -269,7 +269,8 @@ const opened = ref('')
     assert(JSON.stringify(names) === JSON.stringify(['broken-probe', 'Drafts Probe', 'Folder Probe', 'Lead Radar']), 'Installed by name, runnable and refused together', names);
     assert(lead.reason === 'Needs an update. This version was made for an older AutoByteus.' && lead.version === 'Version 1.1.0' && lead.button === 'Update to 1.2.0', 'Lead Radar', lead);
     assert(drafts.reason === 'Needs a newer AutoByteus.' && drafts.remedy === 'Update AutoByteus.', 'Drafts Probe', drafts);
-    assert(broken.reason === 'Can\'t be opened.' && /not valid JSON/.test(broken.detail), 'broken-probe', broken);
+    assert(broken.reason === 'Its files have a problem.' && /not valid JSON/.test(broken.detail), 'broken-probe', broken);
+    assert(await card('broken-probe').locator('details').evaluate(el => el.open), 'owner detail open by default');
     assert(await page.locator(t('application-unavailable-card')).locator('img').count() === 0, 'neutral tiles');
     // The env-root folder (no record) is removable: its ⋯ has Remove… (L-3).
     await card('broken-probe').locator(t('application-card-menu-button')).click();
@@ -280,10 +281,14 @@ const opened = ref('')
     return { attempts, names, lead, drafts, broken, menu, contrast: await inspectContrast(card('Lead Radar')) };
   });
 
-  await kase('R07', 'MobileApplicationsScreen at 390x844, paired phone; tap a refused app', async () => {
-    const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-US',
+  for (const [id, locale, reason, remedy] of [
+    ['R07', 'en-US', 'Its files have a problem.', 'See why in AutoByteus on your computer.'],
+    ['R09', 'zh-CN', '它的文件有问题。', '请在电脑上的 AutoByteus 中查看原因。'],
+  ]) await kase(id, `MobileApplicationsScreen at 390x844, paired phone (${locale}); tap refused apps`, async () => {
+    const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale,
       extraHTTPHeaders: { authorization: `Bearer ${phoneCredential}` } });
     try {
+      if (locale === 'zh-CN') await mobile.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'));
       const screen = await mobile.newPage();
       screen.on('pageerror', error => browserErrors.push(`pageerror(mobile): ${error.message}`));
       screen.on('console', message => { if (message.type() === 'error') browserErrors.push(`console(mobile): ${message.text()}`); });
@@ -293,12 +298,16 @@ const opened = ref('')
       await row.waitFor({ timeout: 35000 });
       const rows = await list.locator('li').allInnerTexts();
       assert(rows.length === 4 && rows[0].includes('Folder Probe'), 'runnable then refused', rows);
-      assert((await text(row)).includes('Update it in AutoByteus on your computer.'), 'computer remedy', rows);
+      if (locale === 'en-US') assert((await text(row)).includes('Update it in AutoByteus on your computer.'), 'computer remedy', rows);
+      const damaged = list.locator('li').filter({ hasText: 'broken-probe' });
+      assert(await text(damaged.locator(t('mobile-unavailable-application-reason'))) === reason, 'invalid files reason', rows);
+      assert(await text(damaged.locator(t('mobile-unavailable-application-remedy'))) === remedy, 'invalid files remedy', rows);
+      await damaged.tap();
       assert(await row.locator('button').count() === 0, 'not a button');
       await row.tap();
       assert(await screen.locator('[data-preview-opened]').getAttribute('data-preview-opened') === '', 'no open event');
       assert(await screen.locator(t('mobile-applications-scroll')).evaluate(el => el.scrollWidth <= el.clientWidth), 'no horizontal overflow');
-      await screen.screenshot({ path: path.join(outputDir, 'R07-mobile.png') });
+      await screen.screenshot({ path: path.join(outputDir, id + '-mobile.png') });
       return { rows, opened: false, overflow: false, contrast: await inspectContrast(row, true) };
     } finally { await mobile.close(); }
   });
@@ -328,9 +337,12 @@ const opened = ref('')
     assert(!/applicationsPage\./.test(all), 'no raw keys', all);
     const draftsText = await text(drafts);
     assert(/需要更新的 AutoByteus/.test(draftsText) && /请更新 AutoByteus/.test(draftsText), 'Drafts Probe in Chinese', draftsText);
+    const damaged = zhPage.locator(t('application-unavailable-card')).filter({ hasText: 'broken-probe' });
+    const reason = await text(damaged.locator(t('application-unavailable-reason')));
+    assert(reason === '它的文件有问题。' && await damaged.locator('details').evaluate(el => el.open), 'zh-CN owner details', reason);
     await zhPage.screenshot({ path: path.join(outputDir, 'R05-zh.png'), fullPage: true });
     await zhContext.close();
-    return { drafts: draftsText };
+    return { drafts: draftsText, invalid: reason };
   });
 
   await kase('R06', 'A window with a phone\'s credential (not the owner): the label and "The node\'s owner can update it."; no ⋯, no Details', async () => {
