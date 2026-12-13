@@ -1,6 +1,8 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `2500a020fe`, SR-011; round 1 was at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+
+**Latest: round 3, ARCH-REV-003, `Fail` (9.1).** See "Round 3" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -40,6 +42,39 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 3: SR-012 Resolution Review (ARCH-REV-003)
+
+- Trigger: SR-012 @ `d6f885f37f` (commits `076ec21f40`, `bad118e8f2`, `d6f885f37f`), re-review after ARCH-REV-002. It adds DEC-019 (the founder: phones and other computers through configuration, WSL's mirrored networking plus one Hyper-V firewall rule), UC-B12, REQ-B14, AC-B15, P-30 and DS-B12, plus a third additive core branch (`node-network-service.ts`, `AUTOBYTEUS_WSL_NETWORKING=nat`).
+- The base is unchanged (0 commits behind), so the earlier code reading and the checker rule carry over.
+- Evidence checked:
+  - `S/src/remote-access/services/node-network-service.ts` in full (the container branch l.120-134; `getTailscaleServe` l.158; `readAdmissionFacts` l.165-182);
+  - `W/stores/phoneAccessStore.ts` l.140-235 (`readNetworkFacts`, the `local_container` host facts from the embedded node l.170-182, `checkAddresses` through `probeNodeIdentity`);
+  - `W/utils/phoneAccess/phoneConnectionWays.ts` in full (`recognizeNodeKind`, `composeConnectionWays`, `readinessFromChecks`, `blockedReason`, `wifiAllowOffer`);
+  - `W/stores/privateNetworkNodesStore.ts` l.82-162, 298-320 (the second reader of `/remote-access/network`; local-network visibility and the allow);
+  - `S/src/private-network/local-network-announcer.ts`, `local-network-browser.ts` (mDNS through Bonjour);
+  - `scripts/public/docker/autobyteus-docker.d/powershell/ContainerConfig.ps1` l.18-73 and `Commands.ps1` l.131-174 (Windows Docker nodes publish on `127.0.0.1` and this computer's Tailscale address, and with `--allow-local-network` on its LAN address);
+  - `W/electron/server/backendPortAvailability.ts` l.9, `baseServerManager.ts:433` (the port is fixed; a conflict is an error);
+  - C-W5 (design l.316-334);
+  - external: Microsoft's WSL networking page (mirrored mode from Windows 11 22H2); `wslinfo --networking-mode` inside a WSL 2 Linux prints `nat` or `mirrored`; WSL falls back to NAT with "Mirrored networking mode is not supported" on builds without the feature (microsoft/WSL issues).
+
+### Prior findings
+
+| ID | Round-2 severity | Resolution in SR-012 | Verified against | Status |
+| --- | --- | --- | --- | --- |
+| AR-013 | High | DEC-019 (the founder's word) decides the product question: configuration, not code. The app shows the steps and never writes the setting or the rule. Mirrored mode makes the node see the PC's real interfaces, so today's Phone access, pairing and admission apply. P-30 shows a device on the Wi-Fi reaching the node. | DEC-019, REQ-B14, AC-B15, P-30; `node-network-service.ts` reads `os.networkInterfaces()` (l.66), so with mirrored interfaces its facts are the PC's | Resolved as a requirement. The design of the answer has three new findings: AR-015, AR-016, AR-017 |
+| AR-014 | Low | DS-B2 runs `/usr/local/bin/supervisord`; B.5 names `stores/sharedFoldersStore.ts` (l.112, l.126) as the owner that branches to `windowsSharedFoldersStore` | design l.209, DS-B2 | Resolved |
+| Note 1 | — | DS-B5: `WindowsServerManager`'s graceful-stop time is 150 s, and the quit path waits for it | DS-B5 step 2 | Taken |
+| Note 2 | — | DS-B2 step 1: the start rule is in `prepareStart()`, before `waitForPortToBeFree` | DS-B2 | Taken |
+| Note 3 | — | C-W1: `tar --delete .dockerenv`; the proof is the archive's listing | C-W1 step 2 | Taken |
+| Note 4 | — | B.9: `pickFolderPath` returns `{ path } \| { refused: 'NOT_SHARED', windowsPath } \| null`, and each caller shows the line | B.9 table | Taken |
+
+### New in round 3
+
+- **The direction passes.** Reading the user's networking mode, binding by it, and leaving the setting and the firewall to the user (with the app's steps) is the smallest answer to AR-013. It adds no networking code, and core's change is one additive branch beside the container branch, keyed on an environment variable only the WSL start sets. The fixed port holds (`assertBackendPortAvailable`), so one firewall rule stays valid. No new import edge crosses folders; the module-cycle rule is unaffected.
+- **AR-015 (Medium, categories 3 and 5).** The mode is read from `.wslconfig`, which is the requested setting, not the running WSL's mode. When they differ, the node reports WSL's `172.x` addresses as the local network, which REQ-B14 forbids. See Findings.
+- **AR-016 (Medium, categories 2, 7 and 11).** The Windows panels' rules are left to implementation: how the renderer knows NAT from mirrored, the local-network readiness and its first-time allow when the PC cannot probe its own address, the "Restart AutoByteus" action's channel and order, and the readers of the network report. See Findings.
+- **AR-017 (Medium, category 1, Requirement Gap).** Phone access for a Docker node on the same Windows PC takes this computer's facts from the embedded node. With the embedded node in WSL NAT, it reports nothing, so a Windows Docker node's Tailscale way, which works today, is lost. Neither the requirements nor the design list this. See Findings.
 
 ## Round 2: SR-011 Resolution Review (ARCH-REV-002)
 
@@ -387,7 +422,49 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Findings
 
-Round 2 (ARCH-REV-002). AR-001…AR-012 are resolved (round-2 table). The round-1 entries below are kept as written.
+Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 are open. AR-013 and AR-014 are resolved (round-3 table). AR-001…AR-012 were resolved in round 2. Earlier entries are kept as written.
+
+### AR-015 — Medium — categories 3 (Spines) and 5 (Ownership): the networking mode is read from the requested setting, not from the running WSL
+
+- Type: Design Impact. Protects REQ-B14 ("never an address that does not work"), AC-B15 and UC-B12.
+- Problem:
+  - DS-B12 and B.13 make the user's `%USERPROFILE%\.wslconfig` the owner of "WSL's networking mode". The desktop reads it at each start and passes `AUTOBYTEUS_BIND_HOST` and `AUTOBYTEUS_WSL_NETWORKING` to the node (DS-B2 step 3).
+  - The file holds what the user asked for. The mode the Linux actually runs in belongs to the running WSL VM, and the two differ in reachable cases:
+    1. The user saves step 1 and reopens AutoByteus without step 3's `wsl --shutdown`, while his Ubuntu or Docker Desktop keeps WSL's one VM running. The new setting applies only when the VM restarts. P-30 itself needed `wsl --shutdown`.
+    2. The PC's Windows build lacks the feature. WSL then starts in NAT and only warns ("Mirrored networking mode is not supported"; microsoft/WSL issues). DEC-012 allows any Windows 11, and Microsoft documents mirrored mode from 22H2.
+  - In both cases the desktop passes `mirrored` while the Linux runs NAT. The node then binds `0.0.0.0`, `node-network-service` takes its normal path (l.136-153), reports WSL's `172.x` interface as the local network, and Phone access offers that address. That is the outcome REQ-B14 rules out, and the one AR-013 found.
+  - The reverse difference (file NAT, VM still mirrored) only makes the node more closed, so it is harmless.
+- Material premise: MP-5.
+- Required update: the owner of the fact is the running Linux. `autobyteus-wsl-start` (root, before `exec supervisord`; it already prepares the environment in DS-B2) reads `wslinfo --networking-mode` and exports `AUTOBYTEUS_BIND_HOST` and `AUTOBYTEUS_WSL_NETWORKING` from it. If the command is missing or prints anything else, the result is NAT (closed). The desktop's `.wslconfig` read, if kept, only tells the panel "saved; restart needed" when the file says mirrored and the node says NAT. It never sets the bind host. Update DS-B2 step 3, DS-B12 "The fact", B.13's row, and AC-B15 (add: the setting saved without a WSL restart → still the steps, no `172.x` address).
+
+### AR-016 — Medium — categories 2 (Data Contract), 7 (Interfaces) and 11 (Design Walk): the Windows panels' rules are left to implementation
+
+- Type: Design Impact. Protects UC-B12, REQ-B14 and AC-B15, and the existing first-time "allow phones on this network" offer (`wifiAllowOffer`, PFU-001/REQ-011).
+- Problem (B.5's web row says only "the Phone access panel and the pairing panel: on a Windows node in NAT mode, the setup steps; in mirrored mode, the local-network way's readiness as in DS-B12"):
+  1. **How the renderer knows the mode.** No field carries it. `NodeNetwork` (`W/types/remoteAccess.ts`) has `runsInContainer` and the addresses, and C-W5's window context has `nodeSharesThisComputer`. With the NAT branch, the report has no addresses, so `blockedReason` gives today's `no_network`, not the steps. If the panel guesses NAT from "Windows and no addresses", a mirrored PC whose Wi-Fi is off is shown steps it has already done. The fact needs one owner and one field: for example `NodeNetwork.wslNetworking: 'nat' | 'mirrored' | null`, written by `node-network-service` from `AUTOBYTEUS_WSL_NETWORKING`.
+  2. **Readiness without a probe, and the first allow.** Today a way is ready only when `probeNodeIdentity` reached a candidate (`checkAddresses`, `readinessFromChecks`). The allow offer appears only when a `local_network` candidate *answered* with `network_refused` (`wifiAllowOffer`). From the PC, the mirrored Wi-Fi address answers nothing (P-30). DS-B12 says the way is "ready when the node reports the address and listens on it", but the PC cannot check "listens", and the rule says nothing about the allow:
+     - if "ready" ignores `allowed`, a first-time user gets a QR code for a network the node refuses, and the phone dead-ends, because `wifiAllowOffer` returns `null` once the way is ready;
+     - if the probe stays, the way is never ready and the allow is never offered.
+     
+     The design must state the rule and its owner (`phoneConnectionWays.ts` or `phoneAccessStore.ts`). For example: on a mirrored Windows embedded node, `local_network` is ready when the node reports an address and `localNetwork.allowed`; when not allowed, the panel offers "Allow and show QR code" without waiting for a refusal.
+  3. **"Restart AutoByteus" (step 3).** C-W5 has only `restart-server` → `WindowsServerManager.restart` (DS-B5 stop, then DS-B2). DS-B12 says "`WindowsServerManager.restart` after `wsl --shutdown`". That order kills the node and its kept computers without DS-B5's graceful stop. The order must be: DS-B5 stop → `wsl --shutdown` → DS-B2. It needs its own channel in C-W5 (or a field on `restart-server`), with its writer and reader.
+  4. **The readers of the network report.** Two web stores read `/remote-access/network`: `phoneAccessStore` and `privateNetworkNodesStore` (l.162: local-network visibility, "this computer" readiness, the allow at l.312). B.5 names neither, and "the pairing panel" is not a file. Name the components and stores that change, including what local-network visibility (`ThisNodeCard`, `LocalNetworkFoundCard`; mDNS announces through Bonjour on the Linux's interfaces) shows in NAT mode.
+- Required update: write the four rules above into DS-B12 and C-W5, and the files into B.5. Add the walk to B.14: NAT → steps; mirrored, not yet allowed → allow, then QR; mirrored, allowed → QR; the restart order.
+
+### AR-017 — Medium — category 1 (Use Cases): a Windows Docker node's phone access loses this computer's facts
+
+- Type: Requirement Gap (a use case that passes through the area, with no decision). Protects the existing Phone access for a Docker node on the same computer (`PhoneNodeKind 'local_container'`) on Windows. Windows Docker nodes are supported (`scripts/public/docker/autobyteus-docker.ps1`).
+- Problem:
+  - For a node in a container on this computer, Phone access takes this computer's addresses from the embedded node's report (`phoneAccessStore.ts` l.170-182; `phoneConnectionWays.ts` l.9-14: "this computer's facts come from the embedded node").
+  - Today the Windows embedded node is native, so its report has Windows' Tailscale and LAN addresses. The Windows launcher publishes a Docker node on `127.0.0.1` and this computer's Tailscale address, and on the LAN address with `--allow-local-network` (`ContainerConfig.ps1` l.18-62).
+  - After 792, the embedded node is Your AutoByteus in WSL. In NAT, the default, its report has no addresses (DS-B12's branch). For a Docker node the desktop reaches at `localhost`, the kind is `local_container` with empty host facts, so every way is empty and the panel says `no_network`. Today its Tailscale way works.
+  - In mirrored mode the facts come back only if mirrored carries the PC's Tailscale interface, which is open in AC-B15.
+- Required update: the founder decides one of:
+  - a Windows Docker node's phone access also needs the mirrored setup, and its panel shows DS-B12's steps instead of `no_network`;
+  - it keeps today's behavior from another source of this computer's facts.
+  
+  Then the design adds the case to DS-B12 and AC-B15. This is not a reason to add networking code by default. DEC-019's "configuration first" already points to the first option.
+- Recipient: Solution Designer (the founder's decision, then the design).
 
 ### AR-013 — High — category 1 (Use Cases): phones and other computers can no longer reach Your AutoByteus
 
@@ -574,6 +651,24 @@ Round 2 (ARCH-REV-002). AR-001…AR-012 are resolved (round-2 table). The round-
 - Recipient: Solution Designer.
 
 ## Review Scorecard
+
+Round 3 (ARCH-REV-003):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 8 | AR-017 (Medium) (AR-013 resolved) |
+| 2 | Data Contract And Persisted Data | 8 | AR-016 (Medium: no field carries the mode) |
+| 3 | Data-Flow Spines | 8 | AR-015 (Medium) |
+| 4 | Boundary Encapsulation | 10 | — |
+| 5 | Ownership Overlap And Reuse | 8 | AR-015 (Medium: the fact's owner is the requested setting) |
+| 6 | Dependency Graph | 10 | — (no new cross-folder edge) |
+| 7 | Interface Boundaries | 8 | AR-016 (Medium: the restart action's channel) |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 9.5 | AR-016 part 4 (the readers and components not named; counted once, under 2 and 7) |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 8 | AR-016 (Medium: readiness and the first allow; the restart order) (AR-014 resolved) |
+
+Overall: 9.1 / 10. Below the bar in categories 1, 2, 3, 5, 7, 9 and 11. Round 2 scored 9.7; the drop comes from the new networking answer, not from a regression of earlier fixes.
 
 Round 2 (ARCH-REV-002):
 
