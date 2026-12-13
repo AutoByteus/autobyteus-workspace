@@ -1,0 +1,66 @@
+{
+ "group": "app-pages",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/e2e/applications/application-computers-live.e2e.test.ts",
+   "group": "computers",
+   "why": "Main subject is application computers and live desktops."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/applications/application-configuration.e2e.test.ts",
+   "group": "app-config",
+   "why": "Tests application configuration."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/applications/application-launch-settings.e2e.test.ts",
+   "group": "app-config",
+   "why": "Tests application launch settings."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts",
+   "group": "app-config",
+   "why": "Tests configuring a standalone application."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/applications/application-listing-lifecycle.e2e.test.ts",
+   "group": "app-catalog",
+   "why": "Tests application listing, install and removal lifecycle."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/applications/application-listing.e2e.test.ts",
+   "group": "app-catalog",
+   "why": "Tests application listing."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts",
+   "group": "rt-native",
+   "why": "Tests native tool search in the native runtime."
+  },
+  {
+   "path": "autobyteus-web/electron/application/__tests__/ElectronAutomaticUpdateWiring.spec.ts",
+   "group": "updates",
+   "why": "Tests desktop automatic update wiring."
+  },
+  {
+   "path": "autobyteus-web/electron/application/__tests__/ElectronInstallPreparation.spec.ts",
+   "group": "updates",
+   "why": "Tests preparing the desktop app for an update install."
+  },
+  {
+   "path": "autobyteus-web/electron/application/__tests__/managedUpdateSession.spec.ts",
+   "group": "updates",
+   "why": "Tests the managed update session."
+  },
+  {
+   "path": "autobyteus-web/electron/application/__tests__/ApplicationShutdown.spec.ts",
+   "group": "desktop-shell",
+   "why": "Tests Electron app shutdown, not the Applications feature."
+  },
+  {
+   "path": "autobyteus-web/electron/application/__tests__/ElectronNodeRemovalRevocation.spec.ts",
+   "group": "remote-collaboration",
+   "why": "Tests revoking access when a node is removed."
+  }
+ ],
+ "raw": ""
+}

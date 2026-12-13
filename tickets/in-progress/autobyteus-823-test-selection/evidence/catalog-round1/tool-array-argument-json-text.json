@@ -1,0 +1,52 @@
+{
+ "name": "tool-array-argument-json-text",
+ "picked": [
+  "agent-tools",
+  "app-runtime",
+  "collaboration",
+  "computers",
+  "mcp-and-tool-lists",
+  "others",
+  "projects",
+  "remote-collaboration",
+  "rt-acp",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-deepseek",
+  "rt-native",
+  "ts-agent",
+  "ts-tools"
+ ],
+ "why": {
+  "ts-tools": "BaseTool argument coercion changes, and the new tool-argument-feedback.ts and tool-argument-json-text.ts modules need tests.",
+  "ts-agent": "ToolPhase.prepareToolExecution refusal text changes: no prefix, and the call_tool schema is still appended.",
+  "rt-native": "The native runtime is where the fix applies. Native tool calls with JSON-text arguments and the refusal message are exercised here.",
+  "agent-tools": "The server's agent tools are affected: the project-task, computer and send_message_to shared parsers now accept JSON text, and the reference_files example in the description changes.",
+  "collaboration": "send_message_to reference_files parsing and its description change, and delivery to local and peer agents must still work.",
+  "projects": "The project-task tool parser, shared by native and MCP, now accepts JSON text for workspaces, context_files and depends_on. The parity tests are rewritten.",
+  "computers": "The computer tool contract parsers (sharedFolders, autobyteus, argv) now accept JSON text.",
+  "rt-codex": "Codex uses the Agent Tools MCP adapters, which share the changed parsers for send_message_to, project-task and computer tools.",
+  "rt-claude": "Claude uses the same shared MCP parsers, including send_message_to reference_files.",
+  "rt-agy": "AGY uses the same shared Agent Tools MCP parsers.",
+  "rt-deepseek": "The DeepSeek harness uses the same shared Agent Tools MCP parsers.",
+  "mcp-and-tool-lists": "GenericMcpTool goes through BaseTool coercion, and the MCP adapter parsers change behavior.",
+  "remote-collaboration": "The built-server acceptance check sends send_message_to with files to a peer node.",
+  "rt-acp": "ACP-based runtimes reach tools through the shared MCP adapters and parsers.",
+  "app-runtime": "Application agent tools skip BaseTool preparation and are out of scope, but this group should run as a regression check on the shared tool layer."
+ },
+ "expected": 12,
+ "hit": 11,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts",
+   "app-pages"
+  ]
+ ],
+ "added": 4,
+ "added_hit": 4,
+ "added_missed": [],
+ "cost_files": 1013,
+ "all_files": 3351,
+ "meta": "{\"seconds\":5.301}"
+}

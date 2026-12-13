@@ -1,0 +1,116 @@
+{
+ "group": "projects",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/collaboration-contract-stories.e2e.test.ts",
+   "group": "collaboration",
+   "why": "Collaboration contract stories are the delegation feature, not projects."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/collaboration-model-contract.e2e.test.ts",
+   "group": "collaboration",
+   "why": "Its main subject is the collaboration model contract."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/collaboration-prompt-wording.e2e.test.ts",
+   "group": "collaboration",
+   "why": "It checks the wording of the collaboration prompt."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/daily-assistant-collaborator.e2e.test.ts",
+   "group": "collaboration",
+   "why": "It tests a collaborator agent."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/delegation-runtime-choice.e2e.test.ts",
+   "group": "collaboration",
+   "why": "It tests which runtime a delegation uses."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/delegator-view-follows-child.e2e.test.ts",
+   "group": "collaboration",
+   "why": "It tests the delegator's view of a delegated child run."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/delegated-run-outlives-delegator-live.e2e.test.ts",
+   "group": "collaboration",
+   "why": "It tests how a delegated run lives relative to its delegator."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/delegation-forest-restore.e2e.test.ts",
+   "group": "restart-resume",
+   "why": "It tests restoring a delegation forest after a restart."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts",
+   "group": "restart-resume",
+   "why": "It tests restore after an unclean shutdown."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts",
+   "group": "teams",
+   "why": "It tests lazy activation of team members."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/team-tab-subtree-messages.e2e.test.ts",
+   "group": "teams",
+   "why": "It tests the team tab's subtree messages view."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/embedding-settings.e2e.test.ts",
+   "group": "llm-providers",
+   "why": "Embedding settings belong to embeddings and providers."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/hand-started-run-refusal.e2e.test.ts",
+   "group": "agent-runs",
+   "why": "It tests a run-start refusal."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts",
+   "group": "streaming",
+   "why": "It tests how run stream turns are read."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts",
+   "group": "user-files",
+   "why": "It tests run file changes."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-execution/agent-api-status-projectors.test.ts",
+   "group": "agent-runs",
+   "why": "It tests run status projection."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-execution/agent-run-status-projection-service.test.ts",
+   "group": "agent-runs",
+   "why": "It tests run status projection."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/services/agent-streaming/launch-source-dto-projection.test.ts",
+   "group": "streaming",
+   "why": "It tests agent-streaming DTO projection."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/services/run-file-changes/run-file-change-projection-store.test.ts",
+   "group": "user-files",
+   "why": "It tests the run file changes store."
+  },
+  {
+   "path": "autobyteus-web/stores/__tests__/runHistoryNavigationProjection.spec.ts",
+   "group": "run-history",
+   "why": "It tests run history navigation."
+  },
+  {
+   "path": "autobyteus-web/utils/__tests__/runListProjection.spec.ts",
+   "group": "run-history",
+   "why": "It tests the run list projection."
+  },
+  {
+   "path": "autobyteus-web/utils/__tests__/runTreeProjection.spec.ts",
+   "group": "run-history",
+   "why": "It tests the run tree projection."
+  }
+ ],
+ "raw": ""
+}

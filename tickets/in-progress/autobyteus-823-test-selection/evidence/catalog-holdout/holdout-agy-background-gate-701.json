@@ -1,0 +1,27 @@
+{
+ "name": "holdout-agy-background-gate-701",
+ "picked": [
+  "agent-runs",
+  "background-tasks",
+  "collaboration",
+  "others",
+  "rt-agy",
+  "rt-claude"
+ ],
+ "why": {
+  "rt-agy": "The AGY live gate (in tests/e2e/runtime) is rewritten to use a catalog delegated copy, and it runs on live AGY.",
+  "rt-claude": "The Claude twin live gate is rewritten and run live. The Claude background-task half (AC-001/AC-005) has no other live gate.",
+  "background-tasks": "The gates assert how background tasks (a daemon step, run_in_background) behave in a delegated copy. Existing background-task e2e tests must still pass.",
+  "collaboration": "The gates drive delegate_task to a catalog agent. They rely on the delegated copy, the self-target refusal and DelegatedRunIdleShutdown, which are collaboration behavior and must stay unchanged.",
+  "agent-runs": "The rule under test sits in AgentRunTermination.tryPrepareIfQuiescent (agent-execution). The temporary mutation M1 touches it, and the gates read run status and offline transitions."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 386,
+ "all_files": 3215,
+ "meta": "{\"seconds\":5.624}"
+}

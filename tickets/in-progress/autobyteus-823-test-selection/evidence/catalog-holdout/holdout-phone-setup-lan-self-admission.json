@@ -1,0 +1,29 @@
+{
+ "name": "holdout-phone-setup-lan-self-admission",
+ "picked": [
+  "mcp-and-tool-lists",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle"
+ ],
+ "why": {
+  "node-access": "Changes the network admission rule and its NAS-06/07 tests; updates the Node Access Model.",
+  "remote-access": "Phone Setup's Wi-Fi readiness check and the remote-access status route go through admission.",
+  "phone": "Phone Setup first-time Wi-Fi flow is the user-facing scenario.",
+  "remote-collaboration": "Peer and remote-node connections pass through the same admission gate; the preserved refusal of other devices must hold.",
+  "mcp-and-tool-lists": "The MCP gateway access calls the same admission with the socket addresses.",
+  "server-lifecycle": "The admission gate is a shared onRequest hook in the API plumbing."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 364,
+ "all_files": 3262,
+ "meta": "{\"seconds\":5.537}"
+}

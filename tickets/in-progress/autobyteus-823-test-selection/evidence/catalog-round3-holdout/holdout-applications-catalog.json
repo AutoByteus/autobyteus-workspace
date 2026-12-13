@@ -1,0 +1,60 @@
+{
+ "name": "holdout-applications-catalog",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "app-catalog": "Application package install, listing, registry record kinds and GitHub import removal are the core of the ticket.",
+  "app-runtime": "ApplicationCatalogTransitionService gets an `update` kind, and the secrets-removal, drain and rollback behavior it owns must still hold. Application orchestration and composition also change.",
+  "app-config": "Configuration, setup and secrets must survive Update and file replace, and Remove must clear the vault secrets.",
+  "app-pages": "The Applications page and installed-application display read the packages and catalog that these installs change.",
+  "extensions": "ExtensionCatalog is replaced by the shared SignedList and distribution code, and Extensions behavior (REQ-012) must stay identical.",
+  "node-access": "New owner-only routes, the `/rest/application-package-files` entry in the route permission table, and a shared requireOwner gate.",
+  "remote-collaboration": "The private-network and remote-collaboration-settings resolvers are switched to the shared requireOwner helper.",
+  "server-lifecycle": "GraphQL owner-access plumbing, schema registration, REST route registration and composition changes.",
+  "settings": "Settings nav and page change from Application Packages to a new Applications section, with new stores.",
+  "web-shell": "Localization messages (en and zh-CN) change, and the settings page layout and navigation are touched.",
+  "app-sdks": "The devkit Studio client calls importApplicationPackage with LOCAL_PATH, and the GraphQL enum changes.",
+  "build-release": "New src/distribution code and a new listing release process; the server package contents change.",
+  "migrations": "The registry.json record shape changes (new kinds, dropped fields), so migration and upgrade-path tests need checking."
+ },
+ "expected": 19,
+ "hit": 15,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts",
+   "agent-definitions"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts",
+   "teams"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts",
+   "user-files"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts",
+   "agent-packages"
+  ]
+ ],
+ "added": 21,
+ "added_hit": 21,
+ "added_missed": [],
+ "cost_files": 634,
+ "all_files": 3227,
+ "meta": "{\"seconds\":11.656}"
+}

@@ -1,0 +1,76 @@
+{
+ "name": "autobyteus-789-lead-radar-chat-order-phone",
+ "picked": [
+  "agent-runs",
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "collaboration",
+  "node-access",
+  "others",
+  "phone",
+  "restart-resume",
+  "rt-native",
+  "run-history",
+  "run-settings",
+  "server-lifecycle",
+  "streaming",
+  "teams",
+  "ts-agent",
+  "ts-memory"
+ ],
+ "why": {
+  "app-runtime": "The change adds reopen, idle shutdown, interrupt and a per-binding queue to the orchestration host, observer, execution scope, worker protocol, standalone host and streaming projector.",
+  "app-sdks": "The contracts, frontend SDK (client methods, validator, new agent-chat panel), backend SDK types, devkit and contract version 7 all change.",
+  "app-catalog": "Built-in app manifests and bundle compatibility move to frontend SDK contract 7, which affects bundle and package listing and install tests.",
+  "app-config": "The phone Configure screen for applications is reworked (rows, sheets, Save state) and uses the application configuration flow.",
+  "app-pages": "New page routes for conversation read, reopen and interrupt are added, plus the phone application pages and the chat panel inside app pages.",
+  "phone": "The phone Configure screen, the New run model rows and the Run settings screen all change.",
+  "run-settings": "Model-setting edit rules are extracted from ModelConfigSection into useModelConfigEditing. New run and Run settings use the new rows, and the desktop section must behave as before.",
+  "agent-runs": "AgentRunService gains owner idle shutdown and exposed restore. Turn-end and failure semantics change, and reopen restores ended runs.",
+  "streaming": "The projector now sends tool events and projects ERROR from TURN_FAILED. The subscription enforces exactly one turn end per turn, and TeamAgentEvent gains a variant.",
+  "teams": "RootTeamRun gets the split tryPrepareShutdownIfQuiet, TeamRunService gains idle shutdown, and team member history, interrupt and restore are exposed.",
+  "collaboration": "The delegated-run idle shutdown path is rewritten on the team root's new split, so its existing tests must stay green.",
+  "run-history": "The conversation read maps history replay events and windows into entries. The idle shutdown writes the terminated record into the history catalog.",
+  "rt-native": "The native restore now uses the current system prompt, and the native turn-failure and trailing-completion behavior is handled.",
+  "ts-memory": "WorkingContextSnapshotBootstrapper and MemoryManager change so a restored working context carries the current system message.",
+  "ts-agent": "The agent bootstrap and restore path in autobyteus-ts is affected by the restore system-prompt change.",
+  "node-access": "The new page routes need owner-only entries in node-route-permissions.",
+  "server-lifecycle": "The orchestration and runtime composition files, runtime contracts and REST contracts are rewired.",
+  "restart-resume": "Recovery of open bindings uses the same restore and observer attach path as reopen, and bindings can now go TERMINATED to ATTACHED.",
+  "build-release": "The SDK packages are published with a contract change, the packed tarball must resolve the agent-chat subpath, and module-cycle checks are involved."
+ },
+ "expected": 50,
+ "hit": 45,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/app-data-migrations/migrate-native-working-context-snapshots-v5/migrate-native-working-context-snapshots-v5-migration.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/projects/projects-startup-migration.e2e.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts",
+   "remote-collaboration"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts",
+   "computers"
+  ]
+ ],
+ "added": 11,
+ "added_hit": 11,
+ "added_missed": [],
+ "cost_files": 1355,
+ "all_files": 3426,
+ "meta": "{\"seconds\":255.081}"
+}

@@ -1,0 +1,33 @@
+{
+ "name": "holdout-org-view-live-684",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "composer",
+  "orgs",
+  "others",
+  "phone",
+  "run-history",
+  "streaming",
+  "teams"
+ ],
+ "why": {
+  "orgs": "The fix is in agentOrgContextsStore (Org member composer access), whose store specs and org views sit in this group.",
+  "phone": "MSP-82 and MSP-87 are phone probe cases that must pass, and the whole phone probe has to stay green.",
+  "composer": "The composer's Stop and Send enablement (isActionDisabled) and the send delivery behavior change.",
+  "agent-runs": "Stop, interrupt and send behavior of a run is observed through the composer, and the 540/533 send, refusal and lost-message behavior must be preserved.",
+  "streaming": "The Org view's live stream, in-band snapshots and context publishing interact with the pending-send state.",
+  "collaboration": "The web e2e probes for collaboration use Org context and composer access, so they could be affected.",
+  "run-history": "Reopening and selecting Org member runs goes through activeContextStore's workspace target, which is derived from the same access.",
+  "teams": "Team paths must be shown unaffected; they share the active context store and composer access logic."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 736,
+ "all_files": 3160,
+ "meta": "{\"seconds\":4.087}"
+}

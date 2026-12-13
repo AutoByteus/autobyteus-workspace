@@ -1,0 +1,37 @@
+{
+ "name": "autobyteus-736-own-vpn",
+ "picked": [
+  "desktop-shell",
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "remote-collaboration": "The ticket changes the private-network role, found nodes and the VPN scanner. It adds the provider switch, the peer row rule (provider without machine), PeerPairing and PeerConnector, and the Nodes settings UI (PrivateNetworkCard, VpnFoundCard, ProviderSwitchDialog).",
+  "node-access": "Admission now accepts the routed provider's VPN ranges (NetworkAdmission facts and vpnNetwork). The access code carries the VPN address, and the node access model docs and NAS rows change.",
+  "remote-access": "The new vpn-facts service sits in remote-access and reads routes. The network-interface-classifier and default-route readers are reused or extended. NodeNetworkService admission facts change, and access codes and phone pairing share this code.",
+  "extensions": "Extension contract version 2 adds networkKind, needsHostNetwork, ctx.hostNetwork and a container notAvailableReason. Strict description validation and the ExtensionManager version check change, and a new extension package is added.",
+  "server-lifecycle": "node-access-composition (reachableAddressFor) changes. The GraphQL schema and REST routes (provider-switch) are added, so the server composition and API plumbing tests are affected.",
+  "migrations": "The peers.json reader rule changes and choice.json is a new stored file. The ticket says no migration is needed, but the migration and frozen-data tests must confirm that.",
+  "phone": "Access codes and the admission range now involve the VPN address. Phone Setup's 'Your VPN' way uses the same classifier, and the phone pairing flows read access codes.",
+  "web-shell": "New en and zh-CN localization message files (ownVpn, extensions texts) are added, and localization parity tests cover them.",
+  "desktop-shell": "The desktop app works out 'controlled nodes reached over Tailscale' and 'this window reaches the node over' for the switch dialog.",
+  "settings": "The Private network card and the Nodes and Extensions settings pages change in the web UI."
+ },
+ "expected": 17,
+ "hit": 17,
+ "missed": [],
+ "added": 5,
+ "added_hit": 5,
+ "added_missed": [],
+ "cost_files": 653,
+ "all_files": 3315,
+ "meta": "{\"seconds\":11.363}"
+}

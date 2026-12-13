@@ -1,0 +1,48 @@
+{
+ "name": "computers-for-applications-752",
+ "picked": [
+  "agent-runs",
+  "agent-tools",
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "computers",
+  "migrations",
+  "node-access",
+  "others",
+  "projects",
+  "remote-collaboration",
+  "server-lifecycle"
+ ],
+ "why": {
+  "computers": "Computer manager gains lifecycle announcements, a removal claim, a record-write check, a start() method and two new refusal codes. Studio's desktop route now shares close codes and the projection with the new page route.",
+  "app-runtime": "New application-computers area, runtime-build input, capability IPC, worker handler maps, new event families, and Stop and run-delete removal steps. Tests that construct these owners change.",
+  "app-pages": "New page REST and WebSocket computer routes, and the iframe contract's derived URLs. The demo app and the page E2E in tests/e2e/applications are affected.",
+  "app-sdks": "New contracts types, frontend SDK computers client and computer-screen entry with noVNC, backend context computers, and the new computer-desk demo app.",
+  "app-catalog": "Package removal now removes the application's computers through the catalog transition service. Install, replace and remove tests must still pass.",
+  "app-config": "The application platform runtime build gets a new required computers input, so launch and configuration tests that build the runtime may need updating.",
+  "node-access": "Page computer routes are owner-only, so route permissions change. The node access model gains new rows, and phones must be refused.",
+  "server-lifecycle": "Composition roots change. computers.start() moves after the application runtime is built, and the Studio and standalone roots pass a computers host.",
+  "agent-tools": "The computer tool contract gains the refusal codes COMPUTER_REMOVED_WHILE_STARTING and COMPUTER_RUN_ENDED. Tool results and manifest tests assert on them.",
+  "agent-runs": "The record-write check depends on whether the run is still active (AgentRunManager.hasActiveRun). Stop, run deletion and ending a run now affect computers.",
+  "remote-collaboration": "Startup order changes, and the startup e2e is listed for this kind of change.",
+  "migrations": "Startup order changes and new journal family values are added, so startup and upgrade paths must be checked.",
+  "projects": "Startup order and composition changes can affect project e2e tests that build the server."
+ },
+ "expected": 29,
+ "hit": 28,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts",
+   "run-history"
+  ]
+ ],
+ "added": 10,
+ "added_hit": 10,
+ "added_missed": [],
+ "cost_files": 846,
+ "all_files": 3341,
+ "meta": "{\"seconds\":14.078}"
+}

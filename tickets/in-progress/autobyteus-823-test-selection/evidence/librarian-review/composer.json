@@ -1,0 +1,11 @@
+{
+ "group": "composer",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-execution/prompt/carpenter-prompt-composer.test.ts",
+   "group": "agent-runs",
+   "why": "This tests a server-side agent prompt composer in agent-execution, not the message composer in the web UI."
+  }
+ ],
+ "raw": ""
+}

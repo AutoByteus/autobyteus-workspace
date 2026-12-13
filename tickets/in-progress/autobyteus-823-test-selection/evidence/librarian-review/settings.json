@@ -1,0 +1,21 @@
+{
+ "group": "settings",
+ "flags": [
+  {
+   "path": "autobyteus-web/components/settings/__tests__/NodeManager.spec.ts",
+   "group": "remote-collaboration",
+   "why": "NodeManager manages peer nodes, which is the nodes and remote collaboration feature, not a general settings page."
+  },
+  {
+   "path": "autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs",
+   "group": "desktop-shell",
+   "why": "It probes Electron launch profiles, which belong to the desktop app shell."
+  },
+  {
+   "path": "autobyteus-web/composables/settings/__tests__/useAgentRuntimes.readOnly.spec.ts",
+   "group": "runtime-management",
+   "why": "It covers the Agent Runtimes settings and runtime availability, which belong to runtime-management."
+  }
+ ],
+ "raw": ""
+}

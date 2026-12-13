@@ -1,0 +1,44 @@
+{
+ "name": "holdout-native-app-tool-search",
+ "picked": [
+  "agent-runs",
+  "agent-tools",
+  "app-runtime",
+  "collaboration",
+  "mcp-and-tool-lists",
+  "others",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "ts-agent",
+  "ts-tools"
+ ],
+ "why": {
+  "rt-native": "The native runtime's `ApplicationAgentTool` gets its own definition and a typed argument error, and `search_tools` and `call_tool` behave differently there.",
+  "ts-agent": "`AgentToolSearch`, `SearchToolsTool`, `LlmPhase` and `ToolPhase` change signatures and error composition, and the null-listed request must stay byte-identical (AC-006).",
+  "ts-tools": "`BaseTool` now throws a new `ToolArgumentsError` and `tools/index.ts` exports it; the schema provider and tool tests assert the error text.",
+  "agent-tools": "Server tool-search and `call_tool` behaviour changes, including mismatch answers for registered searchable tools and per-run tools.",
+  "app-runtime": "Application agent tools and the shared gateway must stay unchanged for other runtimes (AC-007), and application tools are now found by search.",
+  "rt-codex": "AC-007 requires Codex application-tool behaviour and error texts to stay unchanged, so its suites run as a guard.",
+  "rt-claude": "AC-007 requires the Claude runtime's application-tool behaviour to stay unchanged, so its suites run as a guard.",
+  "rt-agy": "AC-007 requires the Antigravity runtime's application-tool behaviour to stay unchanged, so its suites run as a guard.",
+  "mcp-and-tool-lists": "MCP tool instances and their definitions are now resolved through the agent's own instances (the MCP reconfiguration case, R-02), and tool-list tests assert tool definitions.",
+  "agent-runs": "Tool-phase error results and the turn flow change, and run events carry the longer mismatch text.",
+  "collaboration": "Per-run collaboration platform tools such as `send_message_to` carry their own definitions and are now resolved through the new instance-first lookup."
+ },
+ "expected": 3,
+ "hit": 3,
+ "missed": [],
+ "added": 2,
+ "added_hit": 1,
+ "added_missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts",
+   "app-pages"
+  ]
+ ],
+ "cost_files": 849,
+ "all_files": 3256,
+ "meta": "{\"seconds\":9}"
+}

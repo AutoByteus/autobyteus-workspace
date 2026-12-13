@@ -1,0 +1,85 @@
+{
+ "name": "autobyteus-778-delegation-runtime",
+ "picked": [
+  "agent-runs",
+  "agent-tools",
+  "app-runtime",
+  "build-release",
+  "collaboration",
+  "compaction",
+  "conversation-view",
+  "llm-providers",
+  "mcp-and-tool-lists",
+  "migrations",
+  "orgs",
+  "others",
+  "phone",
+  "remote-collaboration",
+  "restart-resume",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "run-history",
+  "run-settings",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "skills",
+  "stream-contracts",
+  "streaming",
+  "teams",
+  "web-shell"
+ ],
+ "why": {
+  "agent-runs": "Delegated run start, refusals before anything starts, and the launch list in the result all change.",
+  "collaboration": "delegate_task, task delegation, the delegator catalog and the collaborator admission and resolver are the core of this change.",
+  "teams": "Team targets get whole-team and per-member choices, the team read, and the in-run placement lookups in the team root.",
+  "orgs": "Org-placed teams go through the team root's in-run lookup, and the org collaborators facade changes.",
+  "runtime-management": "The runtime availability service gains readOne, model settings, blocked/usage reads and the one-runtime tool read.",
+  "run-settings": "A new `delegator` source is shown in the run Settings rows, along with model settings handling.",
+  "llm-providers": "The model settings schema view, offered-for-new-runs model lists and strict validation are touched.",
+  "agent-tools": "The delegate_task schema and result, list_available_agent_runtimes{runtime} and list_available_agents{team} all change.",
+  "mcp-and-tool-lists": "The nested runtime_model schema must work through Agent Tools MCP; the read tools' schemas change.",
+  "conversation-view": "The delegate_task tool card gets a launch list component and result parsing.",
+  "streaming": "Tool results and source DTOs reach the web through the stream and are hydrated again after reopening.",
+  "run-history": "Launch sources are stored in run files and the conversation is reopened with the delegate_task launch list.",
+  "restart-resume": "Members that start later or are restored must take their stored chosen launch.",
+  "remote-collaboration": "Peer delegation is refused with a choice and peer launches are now listed in the result; the receiver changes.",
+  "stream-contracts": "The launch source DTO union in the contracts package, src and tracked dist, gets a new member.",
+  "phone": "The launch list must render on the phone conversation card.",
+  "web-shell": "Localization labels in en and zh-CN are added.",
+  "build-release": "The contracts dist is rebuilt and a beta release with release checks is required.",
+  "server-lifecycle": "The composition of the supervisor, the admission and the runtime facts reader changes.",
+  "migrations": "The persisted launch source union gains a variant; the no-migration decision and frozen copies must still hold.",
+  "rt-native": "The native delegate_task tool path is touched.",
+  "rt-codex": "Choices can select Codex runtime and models and Codex usage blocking is checked; delegation runs on Codex's tool transport.",
+  "rt-claude": "Choices can select Claude models (the hidden default case) and delegation runs on Claude's MCP transport.",
+  "app-runtime": "The standalone application host composes the supervisor and refuses runtime_model; application agents delegate.",
+  "skills": "The routing skill drives the delegator's choice, and the skill-guided example and its docs are touched.",
+  "settings": "The copy's Settings shows the new source label, and the Agent Runtimes settings read changes.",
+  "compaction": "Compaction rotation and restored runs read the stored launch records, so the new source must not break them."
+ },
+ "expected": 39,
+ "hit": 37,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts",
+   "projects"
+  ],
+  [
+   "autobyteus-web/utils/__tests__/computerToolResult.spec.ts",
+   "computers"
+  ]
+ ],
+ "added": 5,
+ "added_hit": 4,
+ "added_missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/projects/delegation-runtime-choice.e2e.test.ts",
+   "projects"
+  ]
+ ],
+ "cost_files": 1783,
+ "all_files": 3437,
+ "meta": "{\"seconds\":9.487}"
+}

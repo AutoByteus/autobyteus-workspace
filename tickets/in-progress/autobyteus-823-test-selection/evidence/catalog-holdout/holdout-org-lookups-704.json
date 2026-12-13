@@ -1,0 +1,33 @@
+{
+ "name": "holdout-org-lookups-704",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "orgs",
+  "others",
+  "phone",
+  "projects",
+  "run-history",
+  "teams",
+  "workspaces"
+ ],
+ "why": {
+  "run-history": "`topLevelRunSources` feeds the run tree and run list, which must not gain a stray top-level row for an Org member.",
+  "orgs": "Org members must stay inside their Org in the open view, and the Org contexts store and Org history are the source the fix will use.",
+  "projects": "\"Show Task in Projects\" from an Org-member worker, the Projects page after an Org run is stopped or removed, and the `projects.md` and `models.ts` doc edits.",
+  "phone": "The phone run tree and the phone open view of an Org member are in scope, and the new probe case runs there.",
+  "collaboration": "Delegation from an Org member to a worker, and the `topRun` resolution for a delegation whose top is a unit run.",
+  "workspaces": "The Workspace page's run list and open views are affected by the top-level source change.",
+  "teams": "Team runs must keep their behavior in each lookup, and Team-worker delegation is part of the reproduction setup.",
+  "agent-runs": "Agent runs must keep their behavior, and the stop and remove re-read for runs is checked."
+ },
+ "expected": 4,
+ "hit": 4,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 820,
+ "all_files": 3217,
+ "meta": "{\"seconds\":5.293}"
+}

@@ -1,0 +1,21 @@
+{
+ "group": "web-shell",
+ "flags": [
+  {
+   "path": "autobyteus-web/pages/__tests__/memory.spec.ts",
+   "group": "memory",
+   "why": "Tests the Memory page and its views, which belong to the agent memory feature."
+  },
+  {
+   "path": "autobyteus-web/pages/__tests__/nodes.spec.ts",
+   "group": "remote-collaboration",
+   "why": "Tests the Nodes page, which is about peers and other nodes."
+  },
+  {
+   "path": "autobyteus-web/shared/__tests__/localFileUrl.spec.ts",
+   "group": "desktop-shell",
+   "why": "Tests local file URL handling, which belongs to the desktop shell's local-file-protocol."
+  }
+ ],
+ "raw": ""
+}
