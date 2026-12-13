@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-002 first source review | N/A | Pass, 10.0/10 | None |
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-003 (SR-005 / DEC-008 styling) | Pass (CRR-001) | Pass, 10.0/10 | None |
+| CRR-003 | `code-review-report.md` | Implementation Review, IR-005 (SR-009a consolidated design and approved UI) | Pass (CRR-002) | Pass, 10.0/10 | None |
 
 ## Revision Entries
 
@@ -68,3 +69,40 @@ None (CRR-001 had no findings).
 - Material score or classification changes: none. The delta is Small / Low; the package stays Medium / High.
 - Recommended recipient: `/api_e2e_engineer` (refresh the card and phone-row visual checks); informational to `/implementation_engineer`
 - Remaining risks or uncertainty: a Product Team styling may still arrive as SR-006, which would be a new round
+
+### CRR-003 — Full re-audit of IR-005 (SR-009a: Reinstall, listing direction and minimum, final refused-card UI)
+
+- Canonical review report updated: `code-review-report.md`, rewritten to the round 3 result.
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Re-Audit`
+  - The change crosses the listing service, the GraphQL shapes (C/C2, D), shared web components (⋯ trigger, Install dialog, Available card) and the card/row rewrite.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` IR-005 (IMP-27..30)
+- Relevant solution revision IDs: SR-006..SR-009a (DEC-010..018)
+- Relevant architecture-review revision IDs: ARCH-REV-005, ARCH-REV-006, ARCH-REV-007 (Pass at `95ba38c263`)
+- Relevant implementation revision IDs: IR-004 (superseded), IR-005
+- Relevant API/E2E revision IDs: API-REV-001 (in progress; its e2e scripts are excluded here)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-002)
+- Current authoritative result: `Pass`, overall 10.0/10, all categories re-scored at 10
+- What changed in the review result and why:
+  - Reviewed `1ec804085f..40c363cd75` (`64580edf06`, `b30fa4b989`, `47f37ffb6d`, `f3252b7a22`) and Proofline `bc136f4` (draft only).
+  - Rows 1–9 of the decision table were traced to `decide` (`ApplicationUnavailableCard.vue:126-141`), owner and non-owner.
+  - `reinstall` uses the existing in-place `updateListedPackage`. The integration test proves the same package, data, setting and vault entry.
+  - `runnabilityHere` implements C2; the minimum is exposed only for newer entries, and `updateNeedsNewer` follows the corrected flag (AR-005).
+  - The words match the design's en/zh-CN table, and the old keys are removed.
+  - My own `pnpm check:module-cycles --ticket` at `40c363cd75` found 0 new pairs.
+- Supported product scenario / material-premise basis changes:
+  - Added S-2 (Reinstall) and S-4 (direction and minimum).
+  - Candidates C-9..C-15 were rejected. C-9: the stale-offer suppression orders row 5 before row 3, consistent with the rule "a button only when its click acts now".
+
+#### Prior Finding Resolution
+
+None (CRR-001 and CRR-002 had no findings).
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none. Still Medium / High.
+- Recommended recipient: `/api_e2e_engineer`; informational to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - Real-package data continuity, the real Reinstall journeys (listing, folder, file Replace) and the Update AutoByteus routes in real windows are left to API/E2E.
+  - The listing checker and signer accepting `minimumAutoByteus` are checked at the listing PR (delivery).
+  - Web docs sync (`autobyteus-web/docs/applications.md`) is left to delivery.

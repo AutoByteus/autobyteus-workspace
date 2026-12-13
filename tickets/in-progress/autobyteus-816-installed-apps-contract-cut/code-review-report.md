@@ -3,65 +3,44 @@
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-005)
-- Investigation Notes Reviewed As Context: `investigation-notes.md` (E-1..E-15)
-- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-001..SR-005, DEC-008/009)
-- Design Spec Reviewed As Context: `design-spec.md` (Data Contracts A/B, Words table, walks, Dependency Rules)
-- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md` (FU-001..003); Proofline `tickets/in-progress/autobyteus-816-installed-apps-contract-cut/listing-change.md`
-- Relevant Solution Revision IDs: SR-001..SR-005
-- Design Review Report Reviewed As Context: `design-review-report.md` (round 3 Pass, L-3 resolved)
-- Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-001..003
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IMP-01..IMP-20)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` at SR-009a
+- Investigation Notes Reviewed As Context: `investigation-notes.md` (E-1..E-19, as cited by the design)
+- Solution Revision Record Reviewed As Context: `solution-revision-record.md` through SR-009a
+- Design Spec Reviewed As Context: `design-spec.md` SR-009 / SR-009a (consolidated). Read in full: Contracts A–D and C2, the decision table rows 1–9, Phone Row, Available Card, Words, Ownership Map, Dependency Rules, Design Walk.
+- Supplemental Task Artifacts Reviewed As Context:
+  - `ui-consistency-checklist.md`;
+  - the Product UI package `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/refused-app-look-816/ui-ux-spec.md` at `d2386979`, as the styling authority (styling checked through the IMP-29 render and class reading; behavior is judged against the design spec);
+  - `follow-ups.md`;
+  - the Proofline `listing-change.md` at `bc136f4`.
+- Relevant Solution Revision IDs: SR-001..SR-009a
+- Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-007 Pass at `95ba38c263`)
+- Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md` (ARCH-REV-005 D after AR-004; ARCH-REV-006 AR-005/L-5; ARCH-REV-007)
+- Relevant Architecture Review Revision IDs: ARCH-REV-001..007
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` IR-005 (IMP-27..30), with IR-001..004 history
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
+- Relevant Implementation Revision IDs: IR-001..IR-005 (IR-004 words superseded)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
-- Review Scope: `Targeted Delta Review` (round 2). Round 1 (CRR-001) was a `Full Review`.
-- Review Scope Evidence (round >1):
-  - IR-003 (SR-005 / DEC-008) changes only the CSS classes of `ApplicationUnavailableCard.vue` (3 lines) and `MobileUnavailableApplicationRow.vue` (2 lines), plus two class-assertion specs: `6568f0a3dc`, `7a0ec4479d`.
-  - `git diff --stat 1d1d02fef0 c43bb18e91 -- autobyteus-server-ts/src autobyteus-web` shows no other production source change. The two `autobyteus-web/tests/e2e/*816*` / `mobile-shell-probe.mjs` files are API/E2E work and are left to the test-code review.
-  - No data, spine, interface or contract change.
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3
+- Review Scope: `Full Re-Audit`
+- Review Scope Evidence (round >1): IR-005 rewrites the refused card and the phone row, which the prior findings-free rounds never touched in this form. It also:
+  - adds a shared interface field set (Contract C/C2: `minimumAutoByteus`, `madeForOlderAutoByteus`, a changed `needsNewerAutoByteus` meaning);
+  - adds a new owner mutation on the data-keeping update path (Contract D);
+  - adds a new popover component and composable;
+  - changes the shared ⋯ trigger, the Install dialog and the Available card.
+
+  That spreads across spines and shared shapes, so I ran every structural check and re-scored the whole scorecard. A/B (CRR-001) are unchanged since CRR-001 and were rechecked only where the new web code reads them.
 - Trigger:
-  - Round 1: implementation engineer, IR-002 ready for first independent source review.
-  - Round 2: implementation engineer, IR-003 (SR-005 founder styling), HEAD `c43bb18e91`.
-- Prior Review Round Reviewed: CRR-001 (Pass, no findings)
-- Latest Authoritative Round: 2
-
-### Round 2 Delta (IR-003, SR-005 / DEC-008)
-
-Every class in the delta matches the design spec's "Visual State Of A Refused App" item by item.
-
-**Card (`ApplicationUnavailableCard.vue:11-18`):**
-
-| Element | Before | After |
-| --- | --- | --- |
-| Card surface | `bg-white shadow-sm` | `bg-slate-50 shadow-none`, with no opacity or grayscale on the card root |
-| Icon tile | — | `grayscale opacity-60` |
-| Name | `text-slate-900` | `text-slate-500` |
-
-The version stays `text-slate-500`. The amber reason, the `bg-blue-600` Update button, the remedy line, the error box, Details and the ⋯ menu are unchanged.
-
-**Phone row (`MobileUnavailableApplicationRow.vue:10-12`):** the icon gains `grayscale` and the name becomes `text-slate-500`. The reason and remedy are unchanged, and the row is still a non-interactive `div`.
-
-**Behavior:** no computed values, props, events or words changed.
-
-**Tests:**
-- The new specs assert that the muted classes are present and that the card or row root carries no opacity or grayscale. They pin the reason and Update at full strength. They enter through the real component mount.
-- IMP-21 passed 24 + 8, and the web typecheck stayed at its 85 baseline.
-
-**Visual evidence:**
-- IMP-22 R03 (I viewed it): the refused cards recede and Update stays blue. The run passed 8/8 with zero browser errors.
-- Computed text contrast: minimum 4.548:1, Update 5.169:1, phone 4.759:1.
-
-**Repository gates:** IMP-23 module cycles on `f4d34290bf` found 0 new pairs, and the guards are clean. I reused these: nothing changed in production source after them.
-
-**Scores:** carried from CRR-001. The delta adds no finding in any category.
-
-**Pending:** the Product Team styling may replace this as SR-006, which would be a new round.
-- Reviewed commits: AutoByteus `codex/autobyteus-816-installed-apps-contract-cut` `fea66302fa..d8fb4c5915` (source through `4e2190f44a`; `d8fb4c5915` is docs only). Proofline `codex/autobyteus-816-contract-7` `c61d41b..546bdc0` (product/test through `1106f5a`). I reviewed the commits, not the working trees; both trees are clean apart from the untracked SDK/devkit/brief-studio `dist/` folders.
-- Machine load at review: 39.59 at start, 41.61 at the end. I ran only `git` reads; no heavy job.
+  - CRR-001: IR-002 first source review.
+  - CRR-002: IR-003 styling delta.
+  - CRR-003: IR-005, the revised requirements (SR-009a) and the approved UI. Not a reviewer finding.
+- Prior Review Round Reviewed: CRR-002 (Pass, no findings)
+- Latest Authoritative Round: 3
+- Reviewed commits:
+  - AutoByteus `codex/autobyteus-816-installed-apps-contract-cut`, cumulative `fea66302fa..40c363cd75`. The IR-005 production delta is `1ec804085f..40c363cd75`: source `64580edf06`, `b30fa4b989`, `47f37ffb6d`, `f3252b7a22`, plus the superseded `4edba7721d`. Evidence and docs: `4706f5cbe3`, `d1f07b7b1a`, `40c363cd75`.
+  - Proofline `c61d41b..bc136f4`. The product is unchanged since `1106f5a`; `bc136f4` only edits the listing draft.
+  - I reviewed the commits, not the working trees. The trees are clean apart from the five untracked `dist/` folders.
+- Machine load: 7.60 at start, 6.44 before my module-cycles run. That was the only heavy-ish job, and it ran alone.
 
 ## Routing Classification Review
 
@@ -69,166 +48,182 @@ The version stays `text-slate-500`. The amber reason, the `bg-blue-600` Update b
 - Architectural risk: `High`
 - Selected route: `Implementation Review`
 - Independent source review required by the classification: `Yes`
-- Classification evidence or correction required: none. A new GraphQL query and contract field cross the server, web and phone, plus a release chain. The classification holds.
+- Classification evidence or correction required: none. There is a new owner mutation over the data-keeping update path, an additive signed-listing field, and a new read across server, web and phone, ending in releases. The classification holds.
 
 ## Review Scope
 
 - Changed implementation and behavior reviewed:
-  - Server:
-    - the refusal kind from the contract-version compare (`application-contract-refusal.ts`, both manifest parsers);
-    - the diagnostic's `refusal`/`name` (`file-application-bundle-provider.ts`);
-    - `ApplicationBundleService.listUnavailableApplications`;
-    - the GraphQL `UnavailableApplication` type and query, and the non-throwing `isOwner`.
-  - Web:
-    - the query, codegen and `applicationStore.unavailableApplications`;
-    - `applicationsPageStore.namesOfInstall` / `RemovableApplication`;
-    - the Installed union list in `pages/applications/index.vue`;
-    - `ApplicationUnavailableCard.vue`;
-    - the phone's `MobileApplicationsScreen.vue` + `MobileUnavailableApplicationRow.vue`;
-    - en/zh-CN words.
-  - Proofline: the 0.3.0 bump (SDK/devkit `^0.4.1`, `ui.frontendSdkContractVersion` "7", CI engine `v1.5.16-beta.9`, README, version test), the lock, and the listing PR draft.
+  - **Server:**
+    - `application-listing-entry.ts`: the lenient `minimumAutoByteus` read, and `runnabilityHere` / `isRunnableHere` (C2);
+    - `application-listing-service.ts`: `versionAction`, `reinstall`, `recordOf`, `requireRunnableEntry(action)`, and the item flags and minimum;
+    - `api/graphql/types/application-listing.ts`: the fields and the owner `reinstallListedApplication`;
+    - `docs/modules/application_listing.md`.
+  - **Web:**
+    - `ApplicationUnavailableCard.vue`: the `decide` table, sentences, button, busy;
+    - `ApplicationRefusalInfo.vue`: the popover;
+    - `useApplicationRefusalReason.ts`;
+    - `MobileUnavailableApplicationRow.vue`;
+    - `ApplicationAvailableCard.vue`: made for older, minimum;
+    - `ApplicationCardMenu.vue`: trigger contrast, `muted`;
+    - `ApplicationInstallDialog.vue`: `reinstallPackageId`, focus, pending/failure;
+    - `pages/applications/index.vue`: `reinstall`, `updateAutoByteus`, dialog state;
+    - `applicationListingStore.reinstall`, `applicationsPageStore.reinstall`, `PackageAction`;
+    - the listing GraphQL document and types; the demo unreachable-operation entry;
+    - en/zh-CN words, with the old keys removed.
+  - **Proofline:** the `listing-change.md` minimum rows and the `check-listing.mjs` instruction.
 - Files / areas reviewed:
-  - all 33 changed AutoByteus files, all tests included;
-  - the Proofline diff without its lock body (I checked the lock for the SDK/devkit 0.4.1 integrity entries and the added `tar`/`@novnc` transitive deps; `tar` 7.5.22 is FU-002);
-  - unchanged collaborators read for the trace: `application-listing-service.ts` `itemOfEntry` (lines 101-117), `application-package-registry-entry-utils.ts` `mapListingPackageEntry`/`mapFilePackageEntry`/`mapPackageRecordEntry`, `applicationStore.fetchApplications` (lines 185-225), `parseApplicationManifest` check order.
+  - every production file in the IR-005 delta;
+  - the tests `application-reinstall.integration.test.ts`, `application-listing-entry.test.ts`, `application-listing-service.test.ts`, `application-listing-resolver.test.ts`, `ApplicationUnavailableCard.spec.ts` (case table), `applications-recovery.spec.ts`, and the store/dialog/available specs by case list;
+  - unchanged collaborators read for the trace: `ApplicationPackageCommandService.updateListedPackage` (`application-package-command-service.ts:150-159`, no version guard, LISTING record required), `ApplicationCard.updateNeedsNewer` (`ApplicationCard.vue:232`), and `autobyteus-web/docs/applications.md`.
 - Explicit exclusions:
-  - the real Lead Radar 1.1.0→1.2.0 and Proofline 0.2.2→0.3.0 data continuity (UC-007..010);
-  - the fresh-start desktop build;
-  - mobile-shell and server E2E;
-  - release, publication and listing signature (UC-011, DEC-006).
-  - These are API/E2E and delivery work (handoff "API/E2E still required").
+  - API/E2E's own durable test changes (`autobyteus-web/tests/e2e/mobile-applications-816-cases.mjs`, `mobile-shell-probe.mjs`). They go to the post-API/E2E test-code review.
+  - Real-package data continuity, the fresh-start desktop build, the native phone shell, releases and signing.
 
 ## Use Cases And Behavior Basis
 
-- Approved requirements basis understood: yes. Refused installs stay in Installed with the Words table's label and remedy. They have no Open. Removal and update go through the existing package/listing commands. The phone gives guidance only and never reads the listing (SR-004). `detail` goes to the owner only. The canonical IDs are unchanged (FU-003).
-- Design spec's use cases and production paths verified against the implementation: yes, see the table.
-- Design review report and round confirmed: round 3 Pass, L-3 resolved, residual item 4 (identities, owner operations, module cycles) rechecked below.
+- Approved requirements basis understood: yes. Read SR-009a: REQ-001..019, AC-001..020, DEC-008..018, and the UI approval through the checklist. The design spec owns behavior; the UI package owns styling.
+- Design spec's use cases and production paths verified against the implementation: yes (table below).
+- Design review report and round confirmed: ARCH-REV-007 Pass. AR-005 (direction of a listed entry) and L-5 are resolved in C2 and are implemented as specified.
 - Behavior-basis status: `Confirmed`
-- Changed or newly discovered behavior: none.
-- Remaining material ambiguity: none.
+- Changed or newly discovered behavior: none beyond SR-009a.
+- Remaining material ambiguity: none that blocks. The ordering of rows 3/5 is discussed in C-9.
 
-| UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Evidence |
-| --- | --- | --- | --- |
-| UC-001 | Confirmed | See note UC-001 below. | — |
-| UC-002 | Confirmed | Listing verified, item `updateAvailable` false → `notOutYet` (card `:133`). Listing not verified or unreachable → `cannotCheck` (`:131`; page `listState` `index.vue:198-202`). While the listing is loading → no remedy (`:132`). | — |
-| UC-003 | Confirmed | Phone uses the same store fetch. Refused rows follow the runnable rows (`MobileApplicationsScreen.vue:39`). The empty state shows only when both lists are empty (`:29`). The row is a `<div>` with no button or listing read (`MobileUnavailableApplicationRow.vue:5-17,39-44`). | — |
-| UC-004 | Confirmed | Registry `source`/`sourceKind` decide the remedy: FILE → `newerFile`, LOCAL_PATH → `newerFolder` (card `:129-130`). `fileName` comes from `entry.source` for FILE (service `:183`; registry `mapFilePackageEntry` `source: record.fileName`). | — |
-| UC-005 | Confirmed | INVALID: the provider's `refusalOf` defaults to INVALID for any non-contract error (`file-application-bundle-provider.ts:141-160`). Card: "Can't be opened.", no remedy line, Details open for the owner (`:60`, `:128`). NEEDS_NEWER: a numeric compare (`application-contract-refusal.ts:10-17`) gives "Update AutoByteus." (`:127`). | — |
-| UC-006 | Confirmed | ⋯ shown when `owner && removable` (`:119`). `askRemove(RemovableApplication, packageOf, listingItemOf)`. `namesOfInstall` names runnable and refused apps of the same package (`applicationsPageStore.ts`). `packageOf` reads `listApplicationPackages`, built from the same registry snapshot as `removable`, so a record-less `AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS` folder gets the folder dialog (L-3). | — |
-| UC-007/008 | Confirmed (no code change) | The existing `updateListedPackage` path is untouched. The listing item joins by registry record (`itemOfEntry` `installedPackageId: record?.packageId`), not by catalog, so a refused install is still offered. The data proof belongs to API/E2E. | — |
-| UC-009/010 | Confirmed (package) | See note UC-009/010 below. | — |
-| UC-011 | N/A here | Release notes are delivery work. | — |
-| UC-012 | Confirmed | `ApplicationCard` props and events are unchanged, apart from `together` now from `namesOfInstall` (same names, now sorted, as `askRemove` did). Runnable phone rows are unchanged. The watcher now counts refused packages as held (`index.vue:238-242`, `held` at `:239`), so there is no needless refetch. | — |
-| UC-013 | Confirmed | `remedy` returns `ownerCanUpdate` first for a non-owner (`:126`). No listing item is passed (`index.vue:96`). No ⋯ (`:119`), no Details (`:60`). Server nulls `detail` for a non-owner (`application.ts:128-135`, `owner-access.ts:5`). | — |
+Decision-table rows are those in design-spec "The Refused Card (desktop): behavior". `card` means `ApplicationUnavailableCard.vue` at `40c363cd75`, and `decide` is at `card:126-141`.
+
+| UC ID | Current Status | Current Implementation Path And Lifecycle Evidence |
+| --- | --- | --- |
+| UC-001 | Confirmed | See note UC-001 below. |
+| UC-002 | Confirmed | Row 7. Same version, listing made for older → no button; sentences "Made for an older AutoByteus." + "No new version yet." (`card:140`, `sentences` `:147-152`). Case "7 older equal". |
+| UC-003 | Confirmed | `MobileUnavailableApplicationRow.vue:10-15`: name + `reason(refusal)` without a minimum, so NEEDS_NEWER reads "Made for a newer AutoByteus.". No remedy, button or version; still a `div`. The empty-state rule is unchanged from CRR-001. |
+| UC-004 | Confirmed | Rows 8/9. `decide` returns `reinstall` for any non-LISTING, non-built-in, non-NEEDS_NEWER install (`card:131`). See note UC-004 below. |
+| UC-005 | Confirmed | INVALID → rows 4/6/7/8/9 by source. NEEDS_NEWER or BUILT_IN → row 2 (`card:128-130`): "Update AutoByteus", plus "{minimum}+" only from an owner LISTING verified item (`minimum` `:144-145`). The click emits `update-autobyteus` → `navigateTo(isEmbeddedWindow ? '/settings?section=updates' : '/nodes')` (`index.vue:242`). |
+| UC-006 | Confirmed | ⋯ holds Remove only (`card:24-34`, `can-info`/`can-reload` false), when owner and removable. `muted` gives `hover:bg-slate-200`. The shared trigger is now `text-slate-500` on every card (`ApplicationCardMenu.vue:12-15`, REQ-018). `together` comes from `namesOfInstall` (unchanged). |
+| UC-007/008 | Confirmed (no code change) | `update` → `updateListedPackage`. Only the guard was refactored to `versionAction(...) !== "update"`, with the same meaning as `compare <= 0`. |
+| UC-009/010 | Confirmed (package) | Proofline product unchanged since CRR-001. The listing draft adds `minimumAutoByteus: 1.5.16-beta.9` on Proofline 0.3.0 and Lead Radar 1.2.0, and the checker rule (design Contract C, Release Plan). |
+| UC-011 | N/A here | Release notes; delivery. |
+| UC-012 | Confirmed | See note UC-012 below. |
+| UC-013 | Confirmed | Row 1 first (`card:126`): no button, no ⋯ (`canRemove` needs owner), no subtitle (`sourceLabel` `:114-119`), no detail (`card:16` passes null; the server also nulls it). The popover adds "Only the node's owner can fix it.". |
+| UC-014 | Confirmed | See note UC-014 below. |
 
 Notes for the longer rows:
 
-- **UC-001.**
-  - The page fetch is one `ListApplications` query that also selects `listUnavailableApplications` (`applicationQueries.ts`; `applicationStore.ts:174`, `:209`).
-  - Server path (`application-bundle-service.ts:162-192`): `ApplicationResolver.listUnavailableApplications` → `ApplicationBundleService.listUnavailableApplications`, which:
-    - takes the diagnostics, then the registry snapshot;
-    - reads `findPackageRecord` for a LISTING install only.
-  - The provider sets `refusal` from `contractVersionRefusal` at `application-manifest.ts:220-236`. The manifest is parsed before the backend manifest (provider `:196` then `:209`), and the field whitelist (`:209`) is unchanged between the 0.2.2 and 0.3.0 manifests (Proofline `application.json` diff). So a contract-6 app reads `MADE_FOR_OLDER_AUTOBYTEUS`.
-  - Card `ApplicationUnavailableCard.vue:125-134`: owner, LISTING, `listState` verified and `listingItem.updateAvailable` → `update` button → `$emit('update', listingId)` → the page's existing `update` (`index.vue:221-224`).
-  - Busy or pending → "Updating…" (`:137-150`).
-  - A failure shows the node's reason (`:48-57`).
-- **UC-009/010.** The Proofline diff is the bump only:
-  - `application.json` contract "7";
-  - `package.json`/lock SDK and devkit `^0.4.1`;
-  - CI `AUTOBYTEUS_RELEASE: v1.5.16-beta.9`;
-  - README minimum version;
-  - the test pins `0.3.0` and contract `"7"`.
-  - No feature file changed. The listing draft keeps the listing ID and takes the digest from the published workflow asset only.
+- **UC-001 (row 3).**
+  - Owner, LISTING, verified (`card:132-133`) and `listingItem.updateAvailable` (`:135`) → **Update {item.version}**. The button text plus the version is at `card:59-69`, `buttonVersion` `:160-164`.
+  - The click emits `update(listingId)` → the page's existing `update` → `updateListedApplication` → `updateListedPackage` (same package id).
+  - Server: `updateAvailable` now requires `status === "RUNNABLE"` and `versionAction === "update"` (`application-listing-service.ts:141-156`).
+- **UC-004.**
+  - The page's `reinstall` (`index.vue:232-240`): FILE → `installDialog = { reinstallPackageId }`, which opens the existing dialog focused on the file choice (`ApplicationInstallDialog.vue` `onMounted`). The warning, the 409 and the Replace confirmation are unchanged (the early return on `APPLICATION_ALREADY_INSTALLED`). Replace marks `page.pending[target] = 'reinstall'`, which shows the card's "Reinstalling…", and a failure writes `page.failures[target]`.
+  - LOCAL_PATH → `page.reload(packageId)` ("Reinstalling…" via `pending 'reload'`, `card:184-185`).
+- **UC-012.**
+  - `ApplicationCard.vue` is unchanged. `updateNeedsNewer` (`:232`) reads `needsNewerAutoByteus`, which is now true only for newer entries, so an older listed version no longer prompts backwards (AC-020).
+  - Available card: madeForOlder is checked before needsNewer (`ApplicationAvailableCard.vue:46-61`). Neither shows Install.
+  - Other consumers of the flags: none outside these (`git grep`).
+- **UC-014 (row 4).**
+  - Condition (`card:136-139`): INVALID, item runnable (`!needsNewer && !madeForOlder`) and `item.version === installedVersion`.
+  - Path: `emit('reinstall')` → `page.reinstall(listingId)` → `applicationListingStore.reinstall` (`lifecycle 'reinstall'`, busy "Reinstalling…", failure in `listing.failures`) → owner `reinstallListedApplication` (`application-listing.ts` resolver, `requireOwner`).
+  - Server `reinstall` (`application-listing-service.ts:98-112`):
+    - a fresh verified runnable entry;
+    - the record must exist;
+    - `versionAction === "reinstall"`; otherwise "Use Update" (higher) or "no longer listed" (lower);
+    - an entry gone with a record present → "no longer listed" (`requireRunnableEntry` `:124-127`);
+    - then `commands.updateListedPackage(entry)`, the in-place replace under the busy lock. It never removes the app.
+  - Proven by `application-reinstall.integration.test.ts`, which damages `application.json` on a real in-process node and then reinstalls. It checks the same app and package IDs, the workspace file kept, the saved setting kept, the secret SET, and the same vault entry IDs.
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
-| Scenario ID | Related IDs | Kind | Actor / Initiator | Goal / Event | Entry | Shape | Forward Path / Lifecycle | Expected Outcome | Independent Evidence | Validity | Use |
+| Scenario ID | Related IDs | Kind | Actor | Goal / Event | Entry | Shape | Path / Lifecycle | Expected Outcome | Evidence | Validity | Use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-1 | UC-001/002, AC-001/002 | User | Owner | Get a refused listing app running again | Desktop Applications page | Normal | Refused at scan → diagnostic → join → card → listing join by record → Update | Button or the right words | Founder's screenshot (SR-001); E-8/E-10 | Supported Normal Scenario | Use |
-| S-2 | UC-003, UC-013 | User | Phone / non-owner window | See why an app is missing | Phone screen; desktop window with the paired credential | Normal | Same query, `detail` nulled | Guidance only, no actions | DEC-004, SR-004 | Supported Normal Scenario | Use |
-| S-3 | UC-004/005, L-3 | User | Owner | Deal with a file, folder, built-in or damaged install | Desktop page | Explicit Edge | Registry `sourceKind`/`isRemovable` → remedy and ⋯ | Words table rows | Requirements UC-004/005, ARCH-REV-003 L-3 | Supported Explicit Edge Scenario | Use |
-| S-4 | UC-006 | User | Owner | Remove a refused app | Card ⋯ | Normal | `askRemove` → existing remove dialog/command | Existing dialog, mixed install named | AC-006 | Supported Normal Scenario | Use |
-| S-5 | Contract | Contract | Newer desktop client bound to an older remote node | — | — | — | `ListApplications` selects a field the older server lacks | — | DESIGN.md rule 9 (no compatibility between running versions) | Technically Possible but Unsupported/Contrived | Reject |
+| S-1 | UC-001/002/007, AC-001/004/014 | User | Owner | Get a refused listing app back | Desktop page | Normal | Rows 3/7 | Update {version} or no button with the reason | Founder's Lead Radar/Proofline | Supported Normal Scenario | Use |
+| S-2 | UC-014, AC-016 | User | Owner | Repair a damaged listing app without losing keys | Card row 4 | Explicit Edge | `reinstall` → `updateListedPackage` | Same package, data, setting and vault entry | DEC-011, E-18 | Supported Explicit Edge Scenario | Use |
+| S-3 | UC-004, AC-006/018 | User | Owner | Fix a file or folder install | Rows 8/9 | Explicit Edge | Dialog / reload | Existing replace or reload | DEC-014 | Supported Explicit Edge Scenario | Use |
+| S-4 | UC-005, AC-017/020, REQ-016/019 | User | Owner | Understand a newer or older contract | Row 2; Available card | Explicit Edge | C/C2 flags | Minimum only when newer; "Made for an older AutoByteus" when older | AR-005, DEC-016 | Supported Explicit Edge Scenario | Use |
+| S-5 | UC-003/013 | User | Phone or non-owner window | See why | Row 1; phone row | Normal | Same read, no detail | Reason only | DEC-004, DEC-018 | Supported Normal Scenario | Use |
+| S-6 | — | User | Owner | Click Update while the listing just failed to refresh but an old offer is in memory | — | — | — | — | Design rule "a button only when its click acts now"; CRR-001 stale-offer suppression | Supported Explicit Edge Scenario (as behavior to keep, see C-9) | Use |
 
 ### Candidate Finding And Mechanism Gate
 
-| Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Independent Trigger | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | A shape check before the version check could make a contract-6 app read INVALID ("Can't be opened") instead of "Needs an update" | S-1 | Lead Radar 1.1.0 / Proofline 0.2.2 scan | `rejectUnknownFields` (`application-manifest.ts:209`) runs first | The 0.2.2→0.3.0 `application.json` diff changes only the contract value. The provider parses the app manifest before the backend manifest. The provider tests cover contract "6" → MADE_FOR_OLDER. | Reject | — | Not reachable for the founder's packages. Version-first parsing in general is DEC-001 (design residual 3). API/E2E's real-package run confirms it. |
-| C-2 | The phone needs a GraphQL operation allowlist entry for the new query | S-2 | Phone fetch | — | `git grep` finds no operation allowlist; the query rides the existing `ListApplications` document | Reject | — | No such mechanism exists |
-| C-3 | Exact-shape `toEqual` tests on `ApplicationCatalogDiagnostic` break on the new fields | Contract A | Full unit/integration suites | — | `application-catalog-transition-secrets` uses a structural helper. `application-availability-service.test.ts` was updated (+2). IMP-05 and IMP-06 passed. | Reject | — | Covered |
-| C-4 | Older remote node lacks `listUnavailableApplications` → whole Applications list errors | S-5 | — | — | DESIGN.md rule 9 | Reject | — | Unsupported by project rule |
-| C-5 | The label switch (refusal → label key) appears in both the card and the phone row | Principle 10 | — | Two three-way presentational switches over one enum; each surface's remedy differs by design | Card `:24-30`, row `:30-37` | Reject | — | Too small to be a second owner; the remedies are different decisions per surface |
-| C-6 | Sync `fs.readFileSync` in `readApplicationManifestName` during the async scan | Contract A | Refused app at scan | One small file per refused app only | `application-manifest.ts:274` | Reject | — | Negligible; the scan already parses manifests synchronously |
-| C-7 | All refused apps of one LISTING package take the listing record's name | Design Data Contract B | — | Name priority listing → manifest → local id | Service `:178`; design | Reject | — | Approved design order; listing packages hold one app |
-| C-8 | Test fixture `drafts` is NEEDS_NEWER while its message says contract '6' | — | — | Test data text only | `application-bundle-service-unavailable.test.ts` | Reject | — | No assertion depends on it |
+| Candidate ID | Observation Or Mechanism | Scenario / Contract | Evidence | Disposition | Reason / Proportionate Response |
+| --- | --- | --- | --- | --- | --- |
+| C-9 | `decide` checks "list not verified" (row 5) before `updateAvailable` (row 3), while the design lists row 3 first and says "first match wins" | S-6, design rule under the table | `card:132-135`; spec case "5: ignores stale offers on an error" | Reject | Rows 3 and 5 can both hold only when a stale offer is in memory after a failed refresh. The code follows the table's stated rule ("a button appears only when its click acts now") and the earlier IR-002 stale-offer fix. The server re-verifies anyway. The design's own row 3 assumes a verified listing ("the listing item has `updateAvailable`" from a verified view). No behavior conflict with an approved outcome. |
+| C-10 | `isRunnableHere` is now used only by tests | Principle 17 vs design C2 | `application-listing-entry.ts:126`; the design's C2 code block lists it | Reject | The design spec defines it as the entry file's public predicate. It is a one-line alias with no second logic, so not a dead path that misleads. |
+| C-11 | The server `reinstall` accepts a same-version reinstall of a *runnable* (not damaged) install | Contract D | `application-listing-service.ts:98-112` | Reject | The design's Contract D does not require INVALID. It is an owner-only, in-place, data-keeping replace under the busy lock, so it is harmless. Only the card restricts it to INVALID (row 4). |
+| C-12 | Popover document/window listeners could leak | Off-spine | `ApplicationRefusalInfo.vue` watch with `cleanup` | Reject | The listeners are added on open and removed by the watcher's cleanup on close or unmount. |
+| C-13 | FILE Reinstall marks the card busy only on Replace, not on the first non-replace attempt | S-3 | `ApplicationInstallDialog.vue` `installChosen` | Reject | The first attempt is the existing install path, which normally answers 409 and leads to the confirmation. The dialog shows its own working state. A failure is mirrored to the card. |
+| C-14 | Web docs (`autobyteus-web/docs/applications.md` ~424-427) do not describe refused cards, Reinstall or "Made for an older AutoByteus" | Docs | `git show` of the doc | Reject as a finding | Documentation sync belongs to delivery (Docs-Impact below). |
+| C-15 | Phone row drops the minimum even when known | REQ-005 / design Phone Row | `MobileUnavailableApplicationRow.vue:14` | Reject | By design: the phone has no listing view. |
 
 ## Structural / Design Checks
 
-| Check | Category | Result | Evidence | Required Action |
-| --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Pass | UC table above; every Words row traced to card `:125-150` / row `:30-44` | — |
-| Behavior-defining supplemental artifacts | 1 | Pass | Words table rows 116-125 of the design map one-to-one to the localization keys (en and zh-CN 16 keys each) and the computed states. IMP-15 browser preview R01-R08. | — |
-| Data contract followed | 2 | Pass | Contract A: `refusal` and `name` set only in `createDiagnostic`. Contract B fields are written once in the service from the diagnostic and registry entry. GraphQL maps them 1:1 with `detail` owner-gated. The web maps `applicationId`→`id` only. | — |
-| Persisted-data transition | 2 | Pass | Not Affected (design, handoff). No schema or record change. | — |
-| Reusable owned structures | 2 | Pass | `RemovableApplication` is one shared shape for both card kinds. `UnavailableApplication` has one server domain type and one web type. | — |
-| Shared-structure tightness | 2 | Pass | No overlapping representation. The `ApplicationRefusal` type lives in the domain and the utils import it. | — |
-| Data-flow spine preserved | 3 | Pass | Resolver → bundle service → registry (the existing direction), as the design's spine says | — |
-| Off-spine concern clarity | 3 | Pass | Owner gating sits at the GraphQL boundary. Name reading is in the manifest util. | — |
-| Task design health preserved | 4 | Pass | Removability, source and listing ID come from the registry entry (the owner), not recomputed | — |
-| Ownership boundary | 4 | Pass | The listing join reuses `listingItemOf` and the listing service's `updateAvailable`/`busy`. Remove reuses `askRemove`. No second owner. | — |
-| Existing capability reuse | 4 | Pass | `requireOwner` is refactored onto `isOwner` rather than duplicated | — |
-| Repeated coordination | 4 | Pass | `namesOfInstall` replaces the inline filter, used by both the cards and the dialog | — |
-| No unjustified duplication | 4 | Pass | C-5 rejected | — |
-| Empty indirection | 4 | Pass | No new pass-through layer | — |
-| Authoritative Boundary Rule | 4 | Pass | The bundle service uses only the registry service's public `getRegistrySnapshot`/`findPackageRecord` (`RegistryReader` Pick) | — |
-| Dependency graph | 5 | Pass | See note on category 5 below. | — |
-| Visible dependencies | 5 | Pass | The registry is passed in through the existing constructor dependency. The standalone host fake gains `findPackageRecord`. | — |
-| Interface/API clarity | 6 | Pass | One query, one subject (refused installs). Identity is `applicationId`/`packageId` as for `listApplications`. | — |
-| SoC / file responsibility | 7 | Pass | The new card and row each own one surface. The refusal compare is in its own util. | — |
-| File placement | 7 | Pass | Domain type in `application-bundles/domain`, util in `utils`, components beside their siblings | — |
-| Flat-vs-over-split | 7 | Pass | — | — |
-| Naming | 8 | Pass | `refusal`, `MADE_FOR_OLDER_AUTOBYTEUS`, `UnavailableApplication`: one meaning each across server, wire, web and words | — |
-| Patch-on-patch | 9 | Pass | IR-002 fixes (`9b0a67a1f8`, `4e2190f44a`) reshape the card's computed values in place | — |
-| Test scenarios clear | 11 | Pass | One server test per refusal kind and source. Name fallbacks; registry join; owner/non-owner detail; identity across two folders. Card: 23 cases covering each Words row and busy/failure. Phone row: 7 Words cases; screen empty-state and non-interactive rows. | — |
-| Fixtures reusable | 11 | Pass | `refused()`/`listed()`/`entry()`/`diagnostic()` builders | — |
-| No stale tests | 11 | Pass | Boundary test count 31→32 for the new card, no boundary loosened | — |
-| API/E2E readiness | 11 | Pass | Handoff lists the remaining real-data, build, mobile-shell and release checks; the isolated test tarball is named | — |
+| Check | Category | Result | Evidence |
+| --- | --- | --- | --- |
+| Runtime correctness | 1 | Pass | UC table above. Every row 1–9 maps to one `decide` branch; Design Walk cases are covered by spec cases (`ApplicationUnavailableCard.spec.ts:71-86`, owner and non-owner). |
+| Behavior-defining supplemental artifacts | 1 | Pass | Words table ↔ en/zh-CN keys, 15 `unavailable.*`/card keys each, the same key set in both languages. Old interim keys are all removed. The UI package's classes are as rendered in IMP-29: refused card `bg-slate-100`, tile `!bg-slate-200 !text-slate-500`, the white outlined button. |
+| Data contract followed | 2 | Pass | See note on category 2 below. |
+| Persisted-data transition | 2 | Pass | Not Affected. C is optional signed metadata read leniently. D reuses the existing transition. |
+| Reusable owned structures | 2 | Pass | One reason function (`useApplicationRefusalReason`) shared by the card popover and the phone row. This also removes CRR-001's C-5 double switch. |
+| Shared-structure tightness | 2 | Pass | `ListingRunnability` is one enum, and the two booleans are derived from it in one place (`itemOfEntry`). |
+| Data-flow spine preserved | 3 | Pass | Card → emit → page → page store → listing store → GraphQL → listing service → command service, as in the Ownership Map. No GraphQL in components (Guidance). |
+| Off-spine concern clarity | 3 | Pass | The popover is its own component. Navigation for Update AutoByteus lives in the page. |
+| Design health preserved | 4 | Pass | The listing policy stays in `ApplicationListingService`. Install/busy state stays in the command service. |
+| Ownership boundary | 4 | Pass | The version rule is owned once (`versionAction`, shared by `itemOfEntry`, `update` and `reinstall`, as Contract D requires). Direction is owned by `runnabilityHere` in the entry file. The card only tests version equality ("the node orders versions"). |
+| Existing capability reuse | 4 | Pass | Reinstall rides `updateListedPackage`; file Reinstall is the existing dialog; folder Reinstall is the existing `reload`. |
+| Repeated coordination | 4 | Pass | `page.reinstall` mirrors `page.update` (listing action, then catalog and packages refetch), one action each. |
+| No unjustified duplication | 4 | Pass | — |
+| Empty indirection | 4 | Pass | `useApplicationRefusalReason` has two callers and real logic. `page.reinstall` adds the refetch. |
+| Authoritative Boundary Rule | 4 | Pass | The card reads only props. The listing service uses only the registry's and commands' public methods. |
+| Dependency graph | 5 | Pass | See note on category 5 below. |
+| Visible dependencies | 5 | Pass | No new lookups. The listing service uses its injected `registry`/`commands`/`list`. |
+| Interface/API clarity | 6 | Pass | `reinstallListedApplication(listingId)` has one subject and the same guard and return as `updateListedApplication`. The item flags are explicit, and runnability is both false (design C2), never `!needsNewer` alone (`card:136`). |
+| SoC / file responsibility | 7 | Pass | Card: decision and footer. Popover: open/position/dismiss. Composable: words. |
+| File placement | 7 | Pass | Siblings of the existing Applications components; composable in `composables/`. |
+| Flat-vs-over-split | 7 | Pass | — |
+| Naming | 8 | Pass | `runnabilityHere`, `madeForOlderAutoByteus`, `reinstall` and `Reinstall` keep one meaning each across server, wire, web and words. The refusal kinds match Contract A's names. |
+| Patch-on-patch | 9 | Pass | The interim card, Details, label/remedy lines and filled button were replaced, not layered (`git diff` of the card: -lines include the old template and remedy logic). |
+| Test scenarios clear | 11 | Pass | See note on category 11 below. |
+| Fixtures reusable | 11 | Pass | `listed()`/`same`/`damaged`/`future` builders; the shared `TestListingWeb` publisher. |
+| No stale tests | 11 | Pass | The old Words-table card cases were replaced. The architecture inventory count moved 32→33 for the popover, with no rule weakened. |
+| API/E2E readiness | 11 | Pass | Selectors listed in the handoff. Real-data journeys are listed for API/E2E. |
 
-Note on the dependency graph check (category 5):
+Notes on the longer rows:
 
-- I reuse the IMP-20 `pnpm check:module-cycles --ticket` output at `4e2190f44a`; no source changed after it.
-- Base `fea66302fa`, target origin/personal `631ac539d6`.
-- Result: "new reciprocal folder pairs: 0".
-- Server depth-2/3 edges grew by one each (1932→1933, 2472→2473): the utils → domain type import, which the design allows. Web edge counts are unchanged.
-- The bundle service → package registry edge is the existing allowed direction.
+- **Data contract (category 2).**
+  - C: `minimumAutoByteus` is kept only when the regex matches (`application-listing-entry.ts:98-99`). It is exposed only for `NEEDS_NEWER` (`application-listing-service.ts:153`), and is null on record-only items (`:172`).
+  - C2: `needsNewerAutoByteus` / `madeForOlderAutoByteus` come from one `runnabilityHere` status (`:151-152`).
+  - D: same return type as Update.
+  - B is unchanged, and there is no `availableVersion`.
+- **Dependency graph (category 5).** My own run: `pnpm check:module-cycles --ticket` at `40c363cd75` (target origin/personal `631ac539d6`, base `fea66302fa`).
+  - "new reciprocal folder pairs: 0", exit 0.
+  - Server depth-2/3 edge counts are unchanged since CRR-001 (1933/2473).
+  - Web edge counts are unchanged (948/1187) at +4 files.
+  - `application-listing-entry.ts` does not import the bundle-side refusal helper (C2 rule); `git grep` shows no `application-bundles` import in `application-packages/listing`.
+- **Tests (category 11).** These cover every requirement on the server and in the browser:
+  - Server: `runnabilityHere` cases (equal, unknown key, higher, lower, mixed, non-numeric, `constructor` key); the minimum valid, malformed and absent; an old entry with a minimum → older, no minimum, install refused as older; reinstall equal/higher/lower/missing/unverified/non-owner; the integration continuity test.
+  - Web: the card table for owner and non-owner, busy/failure, popover dismissal, Remove; page recovery routing (listing/folder/file); Available made-for-older and minimum.
 
 ## Source File Size And Structure Audit
 
-Effective non-empty lines, base → after. Generated `graphql.ts` and tests are excluded.
+Effective non-empty lines: base `fea66302fa` → CRR-002 → now. Tests, generated code and the demo JSON are excluded.
 
-| Source File | Before | After | `>500` | `>220` Delta | SoC | Placement | Classification | Action |
+| Source File | Base | CRR-002 | Now | `>500` | `>220` Delta | SoC | Placement | Classification |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| server `file-application-bundle-provider.ts` | 443 | 449 | Pass | Pass (+6) | Pass | Pass | OK | — |
-| server `application-bundle-service.ts` | 336 | 373 | Pass | Pass | Pass | Pass | OK | — |
-| server `application-manifest.ts` | 238 | 259 | Pass | Pass | Pass | Pass | OK | — |
-| server `application-backend-manifest.ts` | 217 | 225 | Pass | Pass | Pass | Pass | OK | — |
-| server `api/graphql/types/application.ts` | 87 | 133 | Pass | Pass | Pass | Pass | OK | — |
-| server `application-contract-refusal.ts` (new) | 0 | 15 | Pass | Pass | Pass | Pass | OK | — |
-| server `unavailable-application.ts` (new), `application-catalog-snapshot.ts`, `owner-access.ts`, selection service | ≤99 | ≤101 | Pass | Pass | Pass | Pass | OK | — |
-| web `stores/applicationStore.ts` | 248 | 291 | Pass | Pass | Pass | Pass | OK | — |
-| web `pages/applications/index.vue` | 199 | 229 | Pass | Pass | Pass | Pass | OK | — |
-| web `stores/applicationsPageStore.ts` | 152 | 166 | Pass | Pass | Pass | Pass | OK | — |
-| web `ApplicationUnavailableCard.vue` (new) | 0 | 139 | Pass | Pass | Pass | Pass | OK | — |
-| web `MobileUnavailableApplicationRow.vue` (new), `MobileApplicationsScreen.vue` | ≤87 | ≤93 | Pass | Pass | Pass | Pass | OK | — |
+| server `application-listing-service.ts` | 126 | 126 | 165 | Pass | Pass | Pass | Pass | OK |
+| server `application-listing-entry.ts` | 94 | 94 | 113 | Pass | Pass | Pass | Pass | OK |
+| server `api/graphql/types/application-listing.ts` | 79 | 79 | 89 | Pass | Pass | Pass | Pass | OK |
+| web `ApplicationUnavailableCard.vue` | 0 | 139 | 176 | Pass | Pass | Pass | Pass | OK |
+| web `ApplicationRefusalInfo.vue` (new) | 0 | 0 | 93 | Pass | Pass | Pass | Pass | OK |
+| web `ApplicationInstallDialog.vue` | 240 | 240 | 253 | Pass | Pass | Pass | Pass | OK |
+| web `pages/applications/index.vue` | 199 | 229 | 245 | Pass | Pass | Pass | Pass | OK |
+| web `applicationListingStore.ts` / `applicationsPageStore.ts` | 142 / 152 | 142 / 166 | 151 / 170 | Pass | Pass | Pass | Pass | OK |
+| web `ApplicationAvailableCard.vue`, `ApplicationCardMenu.vue`, `MobileUnavailableApplicationRow.vue`, `useApplicationRefusalReason.ts`, `graphql/applicationListing.ts`, `types/applicationListing.ts` | ≤106 | ≤106 | ≤109 | Pass | Pass | Pass | Pass | OK |
+| A/B server files (provider 449 etc.) | — | — | unchanged since CRR-001 | Pass | — | — | — | carried from CRR-001 |
 
 ## Legacy / Backward-Compatibility Verdict
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| No backward-compatibility mechanisms in changed scope | Pass | Contract 6 is refused, not shimmed. No old-shape fallback. |
-| No legacy old-behavior retention | Pass | — |
-| Dead code removed | Pass | The `ApplicationCatalogEntry` import is dropped from `applicationsPageStore.ts`. The inline together filter is replaced by `namesOfInstall`. |
+| No backward-compatibility mechanisms in changed scope | Pass | `minimumAutoByteus` is an additive optional field read leniently, a format rule (E-17), not a version branch. No old-shape fallback. |
+| No legacy old-behavior retention | Pass | Interim UI (Details, amber label, remedy lines, filled button) removed with its keys. |
+| Dead code removed | Pass | The old row `reason`/`remedy` computeds, the card's remedy function and 15 keys per language were removed. `isRunnableHere` is kept by design (C-10). |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
@@ -237,17 +232,22 @@ None.
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes` (delivery)
-- Why: the next beta's release notes (UC-011); the Proofline README is already updated on its branch.
-- Files or areas likely affected: release notes; the listing PR body (draft ready).
+- Why:
+  - The server listing doc is already updated (`docs/modules/application_listing.md`: field, direction, Reinstall).
+  - The web Applications doc does not yet describe refused cards, the info popover, Reinstall, Update AutoByteus or "Made for an older AutoByteus".
+  - Release notes (UC-011).
+- Files or areas likely affected: `autobyteus-web/docs/applications.md` (~420-430, the listing/Available section, and the installed list); beta release notes; the listing PR (`check-listing.mjs` field check).
 
 ## Additional Material Premise Validation
 
 ### Upstream Design-Review Material-Premise Decisions
 
-| Premise ID | Current Status | Changed Evidence / Reason |
+| Premise ID | Current Status | Evidence |
 | --- | --- | --- |
-| ARCH-REV-003 SR-004 identity premise (IDs shared with non-owners, FU-003) | Confirmed | IMP-12 asserts identical IDs on both surfaces. `detail` is nulled for non-owners at `application.ts:134`. |
-| L-3 registry-driven removability | Confirmed | `removable: entry.isRemovable` (service `:181`); card `:119`; test "folder from AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS" |
+| ARCH-REV-005 D: in-place reinstall keeps the data and secrets of an invalid app | Confirmed | `application-reinstall.integration.test.ts` (IMP-27) |
+| ARCH-REV-006 AR-005: an older listed entry never points backwards | Confirmed | `runnabilityHere` older branch; the minimum is null unless newer; Available made-for-older; `updateNeedsNewer` follows the corrected flag |
+| SR-004 identity (FU-003) and owner-only `detail` | Confirmed | Unchanged since CRR-001. The popover receives `detail` only for the owner (`card:16`). |
+| L-3 registry removability | Confirmed | Unchanged (`canRemove`) |
 
 None new.
 
@@ -267,7 +267,7 @@ None new.
 | 10 | Cleanup Completeness | 10 | — |
 | 11 | Tests And API/E2E Readiness | 10 | — |
 
-Overall: 10.0/10.
+Overall: 10.0/10 (fully re-scored this round).
 
 ## Findings
 
@@ -275,7 +275,8 @@ None.
 
 ## Follow-ups
 
-- Follow-ups this review added: None. The existing FU-001..003 stand. FU-002 (`tar` 7.5.22) also reaches Proofline 0.3.0 through devkit 0.4.1, as already recorded.
+- Follow-ups this review added: None.
+- FU-001..003 stand. FU-004 is addressed for listing items (C), and FU-005 is pulled into REQ-018, as the handoff says.
 
 ## Classification
 
@@ -287,11 +288,15 @@ N/A (Pass).
 
 ## Residual Risks
 
-- Real-package outcomes are unproven here. API/E2E must prove each of these:
-  - Lead Radar 1.1.0 and Proofline 0.2.2 read `MADE_FOR_OLDER_AUTOBYTEUS`, not INVALID (C-1 shows they should);
-  - data and secret continuity across both updates;
-  - the fresh-start desktop build, because the generated GraphQL changed.
-- IMP-07 Nuxt was not one clean whole-suite exit: it was interrupted after 862 files, and the remaining 28 were run separately. Source after it changed only in the card and page store, covered by IMP-12/IMP-19.
+- Real-package and data outcomes are not proven by unit or browser preview. API/E2E must prove:
+  - Lead Radar 1.1.0→1.2.0 by the button and by the direct call, including on beta.9;
+  - Proofline 0.2.2 no offer → 0.3.0 by file and by listing, with settings and keys;
+  - damaged listing → Reinstall on a real node;
+  - a folder fixed on disk → Reinstall;
+  - file → Reinstall → Replace;
+  - the Update AutoByteus route in a real embedded window and a real remote-node window.
+- The listing format change needs the listing repository's `check-listing.mjs` and signer to accept `minimumAutoByteus`. This is the design's escalation trigger, checked at the listing PR (delivery).
+- Whole web suite: IMP-07 (IR-001) was not one clean exit. IR-005 ran 23 targeted files (200 tests) covering every consumer of the changed shared components. `git grep` shows no consumer outside `components/applications`, `components/mobile/applications`, the page and the stores.
 - The branch is behind the fetched target; integrated checks belong to delivery.
 
 ## Latest Authoritative Result
@@ -300,7 +305,8 @@ N/A (Pass).
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10.0/10; all categories 10 (round 2 carried from CRR-001; the delta adds no finding).
+- Score: overall 10.0/10; all categories 10.
 - Notes:
-  - CRR-002, Targeted Delta Review of IR-003 (SR-005 / DEC-008 styling).
+  - CRR-003, Full Re-Audit of IR-005 against SR-009a and the approved UI (`d2386979`).
   - No findings and no Low findings passed with.
+  - Earlier rounds: CRR-001 (Full Review, IR-002) and CRR-002 (Targeted Delta, IR-003); both passed with no findings.
