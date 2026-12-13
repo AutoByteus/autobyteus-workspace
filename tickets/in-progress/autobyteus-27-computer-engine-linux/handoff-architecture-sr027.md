@@ -44,3 +44,5 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 - /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/docs/design-cases.md
 
 Route: 2026-12-13 get_handoff_rules → /architecture_reviewer only (Architecture Design Complete, Medium / High). Independent documentation review within original time only; all downstream action on hold.
+
+**Receipt · 2026-12-13**: [ARCH-REV-007 Pass](design-review-report.md), [record](architecture-review-revision-record.md); AR27-008 terminology corrected. Reviewer routed to implementation with HOLD; no duplicate forwarding. 237/240 incl SD receipt. DEC-028 pending. No new run or release authority.
