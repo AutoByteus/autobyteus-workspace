@@ -1,0 +1,18 @@
+# IMP-90-programs 2026-12-13T14:35:07Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl cf81e6fcb280f5eac98a77d95b8e41ca503983c3; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eo pipefail; bash -n check-archive.sh; bash -n autobyteus-wsl-start; bash -n ../../../scripts/release/build-wsl-archive.sh; for end in CHECK DESKTOP; do sed -n "/<<'$end'$/,/^$end$/p" check-archive.sh | sed '1d;$d' | bash -n; done; node --check check-sign-in.mjs; node --test --test-concurrency=1 tests/*.test.mjs
+ok 1 - WSL build selects only the six named programs and rewrites only the TigerVNC command
+ok 2 - build and archive reject missing
+ok 3 - build and archive reject duplicate
+ok 4 - build and archive reject wrong VNC command
+ok 5 - archive rejects extra sections including a prefix match or the original VNC command
+ok 6 - archive names the server port, auxiliary loopback port and runtime callback by owner
+ok 7 - archive needs the actual server on its own port
+ok 8 - even a server listener must stay on loopback and off desktop ports
+ok 9 - unidentified, desktop and unrelated node owners fail, including a shared socket
+ok 10 - stop signals the verified starter 6 before the desktop 9
+# tests 25
+# pass 25
+# fail 0
+# skipped 0
+# exit 0

@@ -11,6 +11,7 @@
 | IR-005 | Architecture Reviewer, Part B round 2; Solution Designer clarifications | IR4-F1…F4; AR-018 | Design Impact resolved, Large / High | ARCH-REV-006, SR-016…019 | Ready for independent code review |
 | IR-006 | Code Reviewer, CRR-001 round 1 | CR-1…CR-5 | Local Fix, Large / High | ARCH-REV-006, SR-011…019, CRR-001 | Ready for independent re-review |
 | IR-007 | Code Reviewer, CRR-003 round 3 after API-REV-004 | CR-6 / F-792-B1; CR-7 / F-792-B11 | Local Fix, Large / High | ARCH-REV-006, SR-011…020, CRR-002/003 | Ready for targeted re-review |
+| IR-008 | CRR-005 after API-REV-005; Solution Designer and Architecture Reviewer | CR-8 / F-792-B6, CR-9 / F-792-B14, CR-10 / F-792-DS10 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-007, SR-021/022, CRR-004/005 | Ready for targeted re-review |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -59,3 +60,11 @@
 - CR-6, UC-B1/B8 REQ-B2 AC-B1/B12, 246ab8bf94: `electron/windows/wslArchive.ts` reopens non-append with exclusive creation only when missing, writes by verified byte position and retains rollback, truncation and integrity checks. `windowsStorage.spec.ts` asserts rollback and a stale, multi-chunk replacement. IMP-80 red with open-only change → IMP-81 3/3. IMP-83 type baseline matched. IMP-79,84–86: real Windows x64 reproduction passed 3/3 with the compiled fix; temporary test directory and limited task removed.
 - CR-7, AC-B11 and build gate, 65dccd40ae: append the CRR-003-reviewed 2be8978256 workflow digest and rationale to `scripts/desktop-package/check-release-trust.mjs`, nothing else. IMP-82 clean-clone witness 33/33; IMP-87 checks committed files, diff, licensing and hygiene.
 - See `implementation-handoff.md` for current status, checks, reused evidence and remaining limits. Full Windows setup and build-only CI are not proven by these local fixes. API/E2E to recheck both failures after review.
+
+## IR-008 — Stop small PIDs, restrict WSL's desktop and show shares without the engine
+
+- Code Reviewer failure-origin round 5, `001ca1358c` (see `code-review-report.md` and `code-review-revision-record.md`). IR-007 / CRR-004 Pass 10/10 → API-REV-005 Fail 67.4% → CRR-005 Fail (category 1 reopened, no new scorecard). Solution Designer authorized the local CR-8 fix; CR-9/10 resumed after SR-021 `118ffd042b`, ARCH-REV-007 Pass `6dc9b2ada0`; SR-022 fallback copy `0791e0270b`. Large / High remains. DR N/A for B.
+- CR-8 / F-792-B6 (UC-B3/B5, AC-B6), `0360d85b63`: both stop guards accept single-digit PIDs. IMP-88 red → IMP-89 green. `298d58fe27` integrated origin/personal `6bcf695aef` (1.5.16; no conflict).
+- CR-9 / F-792-B14 (UC-B6/B11, AC-B14), `cf81e6fcb2`: six-program desktop, exact archive checks and a local sign-in page followed by loopback and per-owner listener checks. IMP-90/99, IMP-100 → 101. Actual joined-image run required on the fresh runner.
+- CR-10 / F-792-DS10 (UC-B1/B3/B5/B10, AC-B5/B8/B13), `8c27d35656` and `7f7b6d3d8d`: Windows presentation-only engine fallback with localized copy, core shares and own row regardless of availability, narrow menu alignment. IMP-91 → 92, 94 → 96, 97–98. Web/server baselines, signing witness, cycles and repository checks IMP-93/95/99/102–104.
+- Ready for targeted source review of all three. See `implementation-handoff.md` for evidence, base-merge coverage, isolation limits and remaining live checks. No new Windows or CI acceptance result.
