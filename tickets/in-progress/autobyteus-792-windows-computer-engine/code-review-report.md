@@ -2,6 +2,14 @@
 
 ## Review Round Meta
 
+### Round 7 — API/E2E Failure-Origin Review (CRR-007)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round. Review Scope: `N/A`. Current Code Review Revision ID: `CRR-007`.
+- Trigger: API-REV-006, Fail 65.0%, from `/api_e2e_engineer`. It reviewed `cee95ba020` (CRR-006); evidence commit `c00da54666`. Delivery's independent receipt `775afec20a` agrees. Source is unchanged since `7f7b6d3d8d`: `git diff cee95ba020 HEAD -- ':!tickets'` touches only `TESTING.md` (`f7edbbcc89`, the pre-merge WSL archive check).
+- Failing Case ID: **F-792-B14-CI** (AC-B14, REQ-B13 / UC-B11, C-W1 / DS-B2 / DS-B11)
+- Exact Failing Command / Execution Mode: Desktop build_only 49124166445, job 151112487998, `Build and verify Windows Linux archive`, on a fresh Ubuntu 26.04.1 x64 runner with Node 22.23.5. It runs `bash scripts/release/build-wsl-archive.sh` → `check-archive.sh:50-70` → `check-sign-in.mjs:25-41`.
+- Failure Evidence Paths: `evidence/B-CI-006-archive.log`, `B-CI-006-jobs.log`, `B-CI-006-local.log`, `B-REUSE-006.log`, `B-ART-006.log`, `B-PC-006-ready.log`, `DEL-B-CI-r3-wsl.md`, `DEL-B-CI-r3.md`
+
 ### Round 6 — Implementation Review, Targeted Delta (CRR-006)
 
 - Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-006`. Current Review Round: 6.
@@ -271,6 +279,36 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 - Overall: **10 / 10** (CRR-006). CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-007 status: **one new finding, CR-11 (High, category 11), an implementation `Local Fix`** in IR-008's archive-check environment. CR-1…CR-10 stay resolved in the code, but CR-9's runtime proof is blocked until the check runs.
+
+### Round 7 failure origin (CRR-007)
+
+#### CR-11 — High — category 11 — the archive check's container cannot give Chromium its sandbox, so the sign-in and listener check can never run (F-792-B14-CI; AC-B14, C-W1, DS-B2)
+
+- **Contract basis:** C-W1 and AC-B14 as revised by SR-021: in a container from the joined archive, the desktop and server start as in DS-B2, a sign-in page opens through `open-vnc-browser-url.sh`, and only the server's own loopback listeners remain. The `TESTING.md` rule (`f7edbbcc89`) requires "the actual sandboxed browser to open the test page". The release gate (UC-B11) blocks every WSL upload until this check passes.
+- **Observed (Measured, `B-CI-006-archive.log`):**
+  - the joined image's six programs pass (l.1585);
+  - readiness and the starter PID check pass;
+  - Chromium reports `zygote_host_impl_linux.cc:130 No usable sandbox!` (l.1586);
+  - no page-open signal arrives, and the 45 s `AbortSignal.timeout` in `check-sign-in.mjs:25` fires (l.1591, 1600-1601);
+  - exit 1 (l.1609), so the listener check never runs and nothing is uploaded.
+- **Origin: an implementation defect in the check environment, plus an earlier review gap.** Established by reading, with the CI measurement:
+  - `check-archive.sh:50` starts the check container with Docker's default security profile: `--init --network none --mount … --shm-size --tmpfs`, and no capability or seccomp change.
+  - `open-vnc-browser-url.sh` runs `xdg-open`, which starts `/usr/bin/chromium` with its default flags, so with its sandbox. Correct: the product must not run `--no-sandbox`.
+  - Chromium's sandbox needs user namespaces, or a setuid helper. Docker's default seccomp profile refuses namespace creation to a process without `CAP_SYS_ADMIN`, and the image has no setuid helper. So "No usable sandbox!" is the expected result in this container, on any runner.
+  - The repository documents this:
+    - the comment in the base image's `start-chrome.sh` ("Chromium's own sandbox needs kernel features a default Docker container does not allow");
+    - `autobyteus-server-ts/docs/modules/computers.md:185` ("a container without `SYS_ADMIN` cannot give it one");
+    - the product's own Docker-node shape, which runs this image with `cap_add: SYS_ADMIN` and `seccomp=unconfined` (`docker/docker-compose.yml:7-10`, `docker/README.md:310-311`, and the Docker-node e2e tests).
+  - The WSL runtime is different: WSL2's kernel gives the distribution user namespaces with no container profile. P-28 shows the same `open-vnc-browser-url.sh` opening Chromium (12 processes) as `vncuser` in the test Linux. So this is a gate failure, not evidence of a WSL runtime failure.
+  - **Review gap:** CRR-006 counted "no added capabilities" in the check's favor without asking whether the image's sandboxed Chromium can start under Docker's default profile. The repository answers that in the places above.
+- **Not reached:** no WSL runtime claim is affected. CR-9's program allowlist is proven (l.1585). The listener-owner assertion is still unproven on the real image.
+- **Required action (Local Fix, implementation):**
+  - Give the check container the kernel facility WSL gives the distribution, and that Chromium's sandbox needs: user namespaces. Use the repository's established Docker-node shape for this image (`--cap-add SYS_ADMIN --security-opt seccomp=unconfined`), or a narrower profile that is proven on the runner.
+  - Keep `--network none`, no published port, the sandbox (no `--no-sandbox`, no `CHROMIUM_NO_SANDBOX`), and the program, readiness, starter-PID and listener assertions unchanged. No host security setting may change.
+  - Comment in `check-archive.sh` why the flags are there (they stand in for WSL's kernel, not the product's Docker shape), and keep the 45 s wait reporting Chromium's error.
+  - The proof is a passing `Build and verify Windows Linux archive` job on a fresh build_only run, per `TESTING.md`. The script tests cannot show it, and this is not to be retried on `cee95ba020`.
 
 CRR-006 status: **CR-8, CR-9 and CR-10 are resolved and verified at `7f7b6d3d8d`.** Every finding (CR-1…CR-10) is resolved.
 
@@ -552,12 +590,14 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-007 added no follow-ups: the failure blocks AC-B14's gate in this ticket.
 - CRR-005 added no follow-ups: all three failures are in this ticket's scope (AC-B6, AC-B14, DS-B10).
 - CRR-003 added no follow-ups; both failures are in this ticket's scope (AC-B1, AC-B11).
 - Follow-ups this review added: None. FU-792-07, the same-user `/proc/<pid>/environ` and control-socket residual, is unchanged.
 
 ## Classification
 
+- **CRR-007 (failure-origin):** CR-11 is an implementation `Local Fix`: a defect in IR-008's check environment, plus an earlier review gap. No requirement or design change: C-W1 and AC-B14 stand as written. Task size `Large` and architectural risk `High` are unchanged. After the fix: a targeted implementation review, then API/E2E with a fresh build_only pair.
 - CRR-006: Pass, so no classification applies.
 - **CRR-005 (failure-origin):**
   - **CR-9 (F-792-B14) and CR-10 (F-792-DS10):** `Design Impact`, owned by the Solution Designer. Both are wrong design premises: the contents of `base.conf`, and the catalog's state before 800.
@@ -574,6 +614,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-007: `/implementation_engineer`.
 - CRR-006: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-005: `/solution_designer` (Design Impact), with CR-8 for the next implementation handoff.
 - CRR-004: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
@@ -582,6 +623,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-007: the WSL runtime's sandboxed sign-in browser is shown only by P-28 (a test Linux). The PC recheck of F-792-B14 should open a real sign-in page, along with the listener, quit, idle-quit, row and share rechecks.
 - CRR-006: nothing here has run on Windows, WSL or the real image. API/E2E must recheck CR-8…CR-10 first, on fresh matched build_only artifacts: the real quit and ten-minute idle quit; the archive check's owner inventory and sign-in; the row, Restart and share flows.
 - CRR-005:
   - The DevTools exposure (CR-9) is inferred from the listeners plus WSL forwarding (P-21), not tested by connecting.
@@ -596,13 +638,16 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-006, round 6, Targeted Delta Review)
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`. P-34 replaces the `base.conf` premise, and DS-B10 now covers a catalog with no engine entry.
-- Score: overall 10 / 10; every category 10. CR-1…CR-10 are resolved, and there are no open `Low` findings.
-- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
-- Next: API/E2E rechecks F-792-B6, F-792-B14 and F-792-DS10 first, with fresh matched build_only artifacts, never the older image.
+- Review Decision: **Fail: implementation `Local Fix`** (CRR-007, round 7, API/E2E Failure-Origin Review)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass`. The release gate (UC-B11) and AC-B14's check are the governing contract.
+- Material-Premise Gate: `Pass`. P-28 (Chromium's sandbox works in WSL) stands; the check container is what differs.
+- Score: no scorecard for a failure-origin round. CRR-006's 10/10 is reopened in category 11 by CR-11 (High).
+- Failure Origin: **F-792-B14-CI** is an implementation defect in the check environment (CR-11): Docker's default profile gives Chromium no sandbox. There is also an earlier review gap.
+- Recommended Recipient: `/implementation_engineer`
+- Next: after the fix, a targeted implementation review; then a fresh build_only run, whose archive check must pass; then the PC recheck of F-792-B14, F-792-B6 and F-792-DS10.
+
+Previous result (CRR-006): Pass, 10/10, Targeted Delta Review; sent to `/api_e2e_engineer`.
 
 Previous result (CRR-005, failure-origin): Fail, `Design Impact` with an implementation `Local Fix`.
 - Material-Premise Gate (CRR-005): `Fail` for the `base.conf` program set (CR-9) and for "800 unpublished" (CR-10).

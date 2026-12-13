@@ -218,3 +218,34 @@ None.
 - Material score or classification changes: category 1 returns to 10; overall 10 (Pass)
 - Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: none of this has run on Windows, WSL or the real image; API/E2E must use fresh matched build_only artifacts.
+
+### CRR-007 — API-REV-006 failure origin: implementation Local Fix (CR-11)
+
+- Canonical review report updated: `code-review-report.md` (round 7 meta, "Round 7 failure origin (CRR-007)", Classification, Latest Authoritative Result)
+- Review entry point and round: API/E2E Failure-Origin Review, round 7; no scorecard
+- Review scope: `N/A` (failure-origin). Source is unchanged since `7f7b6d3d8d`; only `TESTING.md` changed (`f7edbbcc89`).
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` at `c00da54666` (API-REV-006, Fail 65.0%); F-792-B14-CI
+- Relevant solution revision IDs: SR-021, SR-022
+- Relevant architecture-review revision IDs: ARCH-REV-007
+- Relevant implementation revision IDs: IR-008
+- Relevant API/E2E revision IDs: API-REV-006
+- Relevant delivery revision IDs: delivery receipt `775afec20a`
+- Prior authoritative result: Pass, 10/10 (CRR-006)
+- Current authoritative result: Fail, implementation `Local Fix`
+- What changed in the review result and why: **CR-11 (High, cat 11).**
+  - The archive check's container (`check-archive.sh:50`) uses Docker's default security profile, which gives the image's sandboxed Chromium no user namespaces. Chromium reports "No usable sandbox!" (log l.1586), the sign-in wait in `check-sign-in.mjs:25` times out, and the listener check never runs.
+  - The repository documents the need (`start-chrome.sh`, `computers.md:185`, the Docker-node shape `SYS_ADMIN` + `seccomp=unconfined`). WSL gives namespaces (P-28).
+  - Fix: give the check container that facility, keeping the sandbox, `--network none` and every assertion. This is also an earlier review gap (CRR-006).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-9 | Resolved | Resolved; allowlist proven on the real image, listener proof blocked by CR-11 | API-REV-006 | `B-CI-006-archive.log` l.1585: the six programs |
+| CR-1…CR-8, CR-10 | Resolved | Resolved | — | Unchanged |
+
+- New or remaining finding IDs: CR-11 (High)
+- Material score or classification changes: CRR-006's category 11 is reopened by CR-11. Classification: `Local Fix` (implementation).
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the narrowest container profile that works must be proven on the runner. The PC recheck should open a real sign-in page in WSL.
