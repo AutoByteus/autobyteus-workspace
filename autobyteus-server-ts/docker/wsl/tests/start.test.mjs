@@ -38,17 +38,36 @@ kill() { echo "signal $*" >> @/events; }
 chown() { echo "owner $*" >> @/events; }
 chmod() { echo "mode $*" >> @/events; }
 install() { mkdir -p "\${!#}"; }
-mountpoint() { [[ \${!#} == *'Old Folder' || \${!#} == */Busy ]]; }
+mountpoint() { [[ \${!#} == *'Old Folder' || \${!#} == */Busy || ( -e @/swap && \${!#} == "$shared" ) ]]; }
 umount() { echo "detach $*" >> @/events; [[ $* != *Busy* || $1 == -l ]]; }
-mount() { echo "mount $*" >> @/events; [[ $* != *Missing* ]]; }
+stat() {
+  if [[ $* == '-c %u:%a .' ]]; then
+    if [[ -e @/not-root ]]; then echo 1000:755; else echo 0:755; fi
+  else command stat "$@"; fi
+}
+mount() {
+  echo "mount $*" >> @/events
+  if [[ -e @/swap && $* == *AutoByteus-Shared* ]]; then
+    mv -- "$shared" @/original
+    ln -s @/other "$shared"
+    # The mock runs in the caller's working directory. macOS lacks procfs;
+    # Linux can also verify the actual kernel reference passed to mount.
+    if [[ $1 == --no-canonicalize && $5 == @/proc/$BASHPID/cwd && . -ef @/original ]] &&
+       [[ ! -e /proc/self/cwd || /proc/$BASHPID/cwd -ef @/original ]]; then
+      echo pinned >> @/events
+    fi
+  fi
+  [[ $* != *Missing* ]]
+}
 realpath() { echo "\${!#}"; }
 tac() { cat "$1"; }
 wslinfo() { ${answer}; }
 `
   write('/start', mocks.replaceAll('@', dir) + body)
   const shared = ['--share', 'rw', 'C:\\Users\\Me\\AutoByteus-Shared', file('/home/vncuser/AutoByteus-Shared')]
-  function run(args = shared, input = marker + '\r\n') {
+  function run(args = ['--start', ...shared], input = marker + '\r\n') {
     const result = spawnSync('/bin/bash', [file('/start'), ...args], { encoding: 'utf8', input, env: {
+      BASHPID: '321', // bash 3 on macOS lacks BASHPID; Linux bash supplies its own.
       AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:29700',
       AUTOBYTEUS_SERVER_PORT: '29700', DISPLAY: ':0', WAYLAND_DISPLAY: 'bad', PULSE_SERVER: 'bad',
     } })
@@ -89,7 +108,7 @@ test('restart detaches only our shares, removes empty paths on failure and repla
   const { file, read, write, run, shared } = setup(t)
   write('/sentinel', 'untouched')
   for (const folder of ['autobyteus', 'autobyteus-root']) symlinkSync(file('/sentinel'), file('/run/' + folder + '/starter.pid'))
-  const result = run([...shared, '--share', 'ro', 'D:\\Parent\\Missing', file('/mnt/d/Parent/Missing'),
+  const result = run(['--start', ...shared, '--share', 'ro', 'D:\\Parent\\Missing', file('/mnt/d/Parent/Missing'),
     '--share', 'rw', 'D:\\Tax 2025', file('/mnt/d/Tax 2025')])
   assert.equal(result.status, 0, result.stderr)
   assert.equal(JSON.parse(result.stdout).share, 'D:\\Parent\\Missing')
@@ -115,4 +134,57 @@ test('short calls do not require stdin, detach busy folders lazily and refuse WS
   assert.match(read('/events'), /Tax 2025 -o ro,uid=1000,gid=1000/)
   assert.deepEqual(JSON.parse(run(['--unshare', file('/mnt/d/Busy')], '').stdout), { lazy: true })
   assert.equal(run(['--unshare', file('/mnt/wsl/not-ours')], '').status, 2)
+})
+
+test('a same-session rename at mount cannot redirect the implicit share', t => {
+  const { file, read, write, run, shared } = setup(t)
+  mkdirSync(file('/other'))
+  mkdirSync(shared[3])
+  write('/swap', '')
+  write('/proc/self/mounts', 'x ' + shared[3] + ' 9p rw\n')
+  const result = run()
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, '')
+  assert.ok(existsSync(file('/original')), 'swap was exercised')
+  assert.match(read('/events'), /detach -- .*AutoByteus-Shared/)
+  assert.match(read('/events'), /^pinned$/m)
+})
+
+test('links and non-root implicit targets are not mounted or repaired through the user path', t => {
+  const { file, read, write, run, shared } = setup(t)
+  mkdirSync(file('/other'))
+  symlinkSync(file('/other'), shared[3])
+  for (const kind of ['link', 'non-root']) {
+    if (kind === 'non-root') {
+      rmSync(shared[3])
+      mkdirSync(shared[3])
+      write('/not-root', '')
+    }
+    const result = run()
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(JSON.parse(result.stdout).share, shared[2])
+    assert.doesNotMatch(read('/events'), /drvfs|AutoByteus-Shared/)
+    assert.equal(existsSync(shared[3]), true)
+  }
+})
+
+test('only --start holds a launch, independent of the order of shares', t => {
+  const { file, read, run, shared } = setup(t)
+  assert.equal(run(shared, '').status, 2)
+  assert.equal(run([], '').status, 2)
+  assert.equal(existsSync(file('/desktop-env')), false)
+  const result = run(['--start', '--share', 'ro', 'D:\\Tax', file('/mnt/d/Tax'), ...shared])
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, '')
+  assert.match(read('/events'), /Tax -o ro,uid=1000,gid=1000/)
+  assert.match(read('/events'), /--no-canonicalize -t drvfs .*AutoByteus-Shared .* -o rw,uid=1000,gid=1000/)
+  assert.ok(existsSync(file('/starter-env')))
+})
+
+test('failed implicit mount removes the empty mount point it made', t => {
+  const { run, shared } = setup(t)
+  const result = run(['--start', '--share', 'rw', 'C:\\Missing', shared[3]])
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(JSON.parse(result.stdout).share, 'C:\\Missing')
+  assert.equal(existsSync(shared[3]), false)
 })

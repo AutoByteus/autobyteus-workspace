@@ -11,7 +11,7 @@ it('crosses WSLENV by exact name, without parent secrets, Node mode, or bridge',
   host.hold(args, { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:54321', AUTOBYTEUS_SERVER_PORT: '54321' })
   const [file, argv, options] = spawn.mock.calls[0]
   expect(file).toMatch(/\\System32\\wsl.exe$/)
-  expect(argv).toEqual(['-d', 'AutoByteus', '-u', 'root', '--exec', '/usr/local/bin/autobyteus-wsl-start', ...args])
+  expect(argv).toEqual(['-d', 'AutoByteus', '-u', 'root', '--exec', '/usr/local/bin/autobyteus-wsl-start', '--start', ...args])
   expect(options.env.WSLENV).toBe('AUTOBYTEUS_DESKTOP_EMBEDDED_NODE:AUTOBYTEUS_SERVER_HOST:AUTOBYTEUS_SERVER_PORT')
   expect(options.env).not.toHaveProperty('AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL')
   expect(options.env).not.toHaveProperty('ELECTRON_RUN_AS_NODE')
@@ -47,6 +47,8 @@ it('isolates every distribution-specific action and re-enters the test profile o
   spawn.mockClear()
   host.hold([], { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:34000', AUTOBYTEUS_SERVER_PORT: '34000' })
   await host.asRoot(['--stop'])
+  expect(command).toHaveBeenLastCalledWith(['-d', target.name, '-u', 'root', '--exec', '/usr/local/bin/autobyteus-wsl-start', '--stop'])
+  expect(spawn.mock.calls[0][1].at(-1)).toBe('--start')
   await host.terminate()
   command.mockResolvedValueOnce('75.50 332.01')
   const before = Date.now()

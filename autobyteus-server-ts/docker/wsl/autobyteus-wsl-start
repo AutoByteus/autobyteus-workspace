@@ -50,7 +50,7 @@ detach() {
 
 remove_empty() {
   local dir=$1
-  while [[ $dir == /mnt/[a-z]/* || $dir == "$shared" ]]; do
+  while [[ $dir == /mnt/[a-z]/* ]]; do
     rmdir -- "$dir" 2>/dev/null || break
     dir=$(dirname -- "$dir")
   done
@@ -72,10 +72,33 @@ clear_previous() {
   done
 }
 
+# Only clear_previous detaches the implicit share, from an actual mount record.
+# Its parent is vncuser's: pin the directory as this subshell's cwd, validate
+# that open directory, then keep it pinned until the mount helper returns.
+mount_home_share() (
+  local win=$1 target=/proc/$BASHPID/cwd
+  cd -P -- "$shared" || return 1
+  [[ $(/bin/pwd -P) == "$shared" && $(stat -c '%u:%a' .) == 0:755 ]] || return 1
+  mount --no-canonicalize -t drvfs "$win" "$target" -o rw,uid=1000,gid=1000 || return 1
+)
+
 share() {
   local access=$1 win=$2 dest=$3
   [[ $access == ro || $access == rw ]] || return 1
-  [[ $dest == "$shared" || $dest == /mnt/[a-z]/* ]] || return 1
+  if [[ $dest == "$shared" ]]; then
+    [[ $access == rw && ! -L $shared ]] || return 1
+    local created=false
+    if [[ ! -d $shared ]]; then
+      mkdir -- "$shared" || return 1
+      created=true
+    fi
+    if ! mount_home_share "$win"; then
+      if $created; then rmdir -- "$shared" 2>/dev/null || :; fi
+      return 1
+    fi
+    return 0
+  fi
+  [[ $dest == /mnt/[a-z]/* ]] || return 1
   [[ $dest == "$(realpath -m -- "$dest")" ]] || return 1
   detach "$dest" || return 1
   if ! install -d -o root -g root -m 0755 -- "$dest" ||
@@ -86,7 +109,7 @@ share() {
 }
 
 # Short calls do not carry the embedded launch environment or read stdin.
-case "$1" in
+case "${1:-}" in
   --stop) stop_node; exit ;;
   --unshare)
     [[ $# == 2 && $2 == /mnt/[a-z]/* && $2 == "$(realpath -m -- "$2")" ]] || exit 2
@@ -96,11 +119,10 @@ case "$1" in
     echo "{\"lazy\":$lazy}"
     exit ;;
   --share)
-    if [[ $4 != "$shared" ]]; then
-      [[ $# == 4 ]] || exit 2
-      share "$2" "$3" "$4"
-      exit
-    fi ;;
+    [[ $# == 4 && $4 == /mnt/[a-z]/* ]] || exit 2
+    share "$2" "$3" "$4"
+    exit ;;
+  --start) shift ;;
   *) exit 2 ;;
 esac
 

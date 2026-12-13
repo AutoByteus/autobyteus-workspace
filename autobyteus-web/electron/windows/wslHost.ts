@@ -54,7 +54,7 @@ export class WslHost {
   command(args: string[], timeout?: number) { return this.run(wsl, args, timeout) }
   asRoot(args: string[], timeout?: number) { return this.command([...this.rootArgs, ...args], timeout) }
   hold(args: string[], launch: WslLaunch): ChildProcessWithoutNullStreams {
-    return spawn(this.executable(wsl), [...this.rootArgs, ...args], { windowsHide: true, env: environment(launch) })
+    return spawn(this.executable(wsl), [...this.rootArgs, '--start', ...args], { windowsHide: true, env: environment(launch) })
   }
 
   async distribution(): Promise<{ drive: string; diskBytes: number } | null> {
