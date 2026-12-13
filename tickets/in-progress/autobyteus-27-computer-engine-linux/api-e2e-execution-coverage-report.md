@@ -256,3 +256,27 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-026 · API-11f single replacement · 2026-12-13 UTC
+
+**Blocked at an executable-identity safety boundary.** [SD authority](handoff-evidence-sr026.md) · [preflight](evidence/API-linux/API-11f-preflight.txt) · [method](evidence/API-linux/API-11f-method.txt) · [paths](evidence/API-linux/API-11f-paths.txt) · [first-start receipt](evidence/API-linux/API-11f-first-start.txt) · [independent controller outputs](evidence/API-linux/API-11f-controllers.txt) · [stop, waits and disposal](evidence/API-linux/API-11f-stop.txt).
+
+W 6f06bd987c on personal de78c96233, pending Linux SKL instrumentation SHA-256 a94955ac…d59488 and E 92ba78f9c1 on c279b6aa56. Fresh build with existing dependencies. Reviewed package f0605f53…f41da3; synthetic catalog input c17f5a9c…19a322. No product edits or actual host-side pull by the tester. The empty-logs preflight check failed before dispatch; SD authorized individual confirmation and allowance of the exact owned build.log. Only that predicate differed. No duplicate build or suite.
+
+| Case | Surface | Result | Receipt and limits |
+| --- | --- | --- | --- |
+| API-16 | Pinned Lima helper roles | Pass, limited | Both intercepted protectors reproduced prior refusal and accepted all five exact helper vectors under verified parent only. Negative, identity, generation, restart, exit and stop assertions passed. In real records both tracked accel, machine and cpu as helpers, separate from one verified machine. No claim about the other two on this run or which command caused API-11e. |
+| API-11f SKL-L1 | UC-001; Linux AC-001, QR-003 | Blocked | QEMU 1030326 verified; supplied matching NIC optional:true, DHCP true. Lima running 48.111 s after QEMU command, creation→provisioning bound 71.843 s (<180 s). Observer 1031436 exit 0: eth0 UP with IPv4/default route; guest config not readable; aggregate ConditionResult=no, exact tuple status 0, not proof of specific skip. Cloud-init reported busy rename. Offline Docker setup began; no whole Install return, stopped/ready result, installed CLI or daemon version proof. |
+| API-16 | External process identity | Blocked | Guard and primary stopped on unrecognized executable 1031497, basename docker-compose, at 10:05:11 UTC. No signal to this unverified process. No captured path, argv or proof of its role, invoked operation or host daemon access. Do not infer either contact or its absence. Do not accept by name alone. |
+| API-11f SKL-L2 | UC-003/004/007; Linux AC-002/003/007 and 808:AC-012 | Not Tested | Engine-response observer armed only. No desktop request, image transfer, plain create ready, paired machine, guest swap or upgrade. Physical placement 8:17 vs OS 8:34 and data/socket bytes 69/107/98 verified but not actual grants. 808:AC-001 reads, 003 selections, 004 exact inventory, UID and Read remount, 005 removal and 010 live visibility all Not Proven. No evidence of actual mount refusal. |
+
+Both independent alerts and terminal receipts, P/G exits 90, C 1027497 reaped all (monitor 1027498 −15), C exit 1. Verified individual pidfd TERM to QEMU and owned tasks; QEMU exit observed by both, no direct wait status inferred. All 53 recorded IDs absent including 1031497. SSH listener 34013 gone; exact transient scope, mounts and bound sockets absent. Verified, link-safe removal of fx, api and w by 10:05:57 UTC, 963,764,224 pre-existing B retained. Estimated peak 5,176,344,576 B, historical high 10,625,433,600 B. Initial available memory 23,198,289,920 B, min measured 20,569,059,328 B, used swap unchanged 5,070,848 B. Charge **226/240 active minutes** through 10:08:18 incl reporting, ≤14 minutes remaining less other use.
+
+**No retry.** DEC-026 consumed. At 10:06 UTC even a new dispatch without setup lacks the required ten-minute window. A further attempt would need verified executable attribution and approval, fresh preparation and adequate time. Estimate ≥4 min preparation, ≥13 min live and ≥6 min verified disposal/report (≥23 active minutes once safe diagnosis and review are complete; transfer speed unknown). API-REV-001 remains Fail 47.1%, CRR-005 Blocked; earlier 11c manifest failure, 11d interruption and 11e identity stop are distinct. No new completed acceptance round or waiver; FU-27-02 remains open. Await SD assessment, no finalization.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.

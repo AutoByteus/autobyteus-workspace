@@ -103,3 +103,10 @@
 | 2026-12-13 09:53:04 UTC | API-11 | Started |  | DEC-025 one corrected protected startup and single product attempt. Same hashes, absolute 10:13 UTC cutoff. |
 | 2026-12-13 09:53:59 UTC | API-11 | Checkpoint |  | DEC-025 oE0Di1 data/sockets 69/107/98. See API-11e-paths.txt. |
 | 2026-12-13 09:57:02 UTC | API-11 | Stopped | Blocked | DEC-025 signed Install reached VM creation. Both independent protectors stopped at unverified QEMU; SD alerted. No verified VM generation, no pull or pair. Scope and 30 known IDs absent. 09:56:55 UTC owned api/w/fx removed, retained only pre-existing 963,764,224 B. No retry. |
+| 2026-12-13 09:58:53 UTC | API-16 | Started |  | DEC-026 preflight after feasibility check. Cutoff 10:16; hard end 10:22:18 UTC. 217/240 through 09:59:18. |
+| 2026-12-13 10:01:00 UTC | API-16 | Stopped | Blocked | DEC-026 10:00:49 last prelaunch guard exit 1 includes whole logs/ emptiness check despite build.log. SD notified. No VM, runner or scope. Prior preflight hashes and intercepted PASS retained. |
+| 2026-12-13 10:01:29 UTC | API-16 | Completed | Pass (preflight only) | SD 10:01 permitted predicate verification; only empty logs vs exact owned build.log. All other predicates and live outputs confirmed. Inspected file provenance matches recorded build. |
+| 2026-12-13 10:01:29 UTC | API-11 | Started |  | API-11f DEC-026 single controlled replacement. 14m+ window at launch; 10:16 UTC mandatory stop. |
+| 2026-12-13 10:02:29 UTC | API-11 | Checkpoint |  | DEC-026 U5SoOO data/sockets 69/107/98. See API-11f-paths.txt. |
+| 2026-12-13 10:04:21 UTC | API-11 | Checkpoint |  | Reported focused reproduction first QEMU start in API-11f-first-start.txt; not Install result. |
+| 2026-12-13 10:06:04 UTC | API-11 | Stopped | Blocked | DEC-026 API-11f: first KVM boot reached Running, before Install returned both supervisors refused unidentified executable docker-compose. STOP and SD alert; no desktop request or pair. All 53 recorded IDs absent, port 34013 released, no scope/mount/socket residue; owned roots removed 10:05:57 UTC, 963,764,224 pre-existing B only. No retry. |
