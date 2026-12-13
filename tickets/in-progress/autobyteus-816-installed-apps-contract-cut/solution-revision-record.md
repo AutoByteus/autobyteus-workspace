@@ -190,3 +190,14 @@
 - Trigger: API/E2E's test-validity note. The goal, line 30, the persona row, UC-001..UC-005, UC-013, REQ-002..REQ-005, REQ-015, REQ-017, AC-001, AC-004..AC-007, AC-014, AC-016, AC-018 and the UI section still quoted superseded texts. All are rewritten to the approved UI (SR-008d to SR-008h, `ui-consistency-checklist.md`).
 - Contract B `availableVersion` stays withdrawn (SR-008): the phone never shows a version. No behavior change.
 - The final UI package is integrated: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/refused-app-look-816/` (`personal` @ `db4f471f`, record `d2386979`).
+
+### SR-009: One consolidated design (2026-12-13)
+
+- Trigger: the founder: "The UI change are in these tickets … We should use correct UI … Do proper design and send to architecture review … It's not for follow up ticket … implement correctly in this ticket."
+- design-spec.md is rewritten as one design, replacing the SR-001…SR-008i amendments (the previous text is at `c4c91874cd`). It covers:
+  - contracts A (refusal kind), B (`UnavailableApplication`, with no `availableVersion`), C (listing `minimumAutoByteus`) and D (`reinstallListedApplication`);
+  - the refused card's decision table (rows 1–9) with the info popover;
+  - the phone row, the Available card's minimum, and the words;
+  - ownership, dependencies, removal of the interim UI, the sequence, tests and the release plan, including the listing PR's field and checker.
+- Pulled into this ticket: the ⋯ trigger contrast (FU-005 → REQ-018, AC-019).
+- Classification: Medium / High → architecture review (round 6).
