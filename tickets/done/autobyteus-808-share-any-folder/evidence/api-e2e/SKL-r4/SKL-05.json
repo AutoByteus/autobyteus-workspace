@@ -1,0 +1,30 @@
+{
+  "waitingWhileRunning": "add",
+  "pending": {
+    "code": "COMPUTER_SHARED_FOLDER_PENDING",
+    "message": "The shared folder late is not usable yet. The user added it or changed its access; it is usable after the Computer Engine restarts (Restart now in the Computer Engine's settings, or when the running computers close)."
+  },
+  "pendingWithOneLeft": "COMPUTER_SHARED_FOLDER_PENDING",
+  "waitingWhenStopped": null,
+  "afterLastClose": {
+    "readyMs": 10676,
+    "sees": "late\n"
+  },
+  "waitingAccess": "access",
+  "pendingAccess": "COMPUTER_SHARED_FOLDER_PENDING",
+  "restart": {
+    "status": 204,
+    "answeredMs": 4165,
+    "engineStoppedMs": 4212,
+    "records": 0
+  },
+  "readWrite": {
+    "readyMs": 11479,
+    "writes": "one\ntwo\ndeleted=0\n",
+    "onMac": [
+      "late.txt",
+      "made.txt"
+    ]
+  },
+  "backToRead": "touch=1\n"
+}

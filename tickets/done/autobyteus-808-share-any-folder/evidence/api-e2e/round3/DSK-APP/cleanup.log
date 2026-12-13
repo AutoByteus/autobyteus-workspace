@@ -1,0 +1,10 @@
+# DSK-APP/cleanup | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5
+Sat Dec 12 22:04:11 CET 2026 after Remove: c8ce75 and computer-engine paths absent, isolated-home/AutoByteus-Shared retained
+Sat Dec 12 22:06:11 CET 2026 pre-disposal check: app VM c8ce75, helper VM /private/tmp/ab808e/v and helper programs gone; ps scan for test paths and catalog: no candidates. Catalog terminated by test SIGTERM (exit 143).
+Sat Dec 12 22:06:11 CET 2026 moved /private/tmp/ab808w to Trash by exact name; absent from active path
+Sat Dec 12 22:06:11 CET 2026 moved /private/tmp/ab808t to Trash by exact name; absent from active path
+Sat Dec 12 22:06:11 CET 2026 moved /private/tmp/ab808z to Trash by exact name; absent from active path
+Sat Dec 12 22:06:11 CET 2026 moved /private/tmp/ab808d to Trash by exact name; absent from active path
+Sat Dec 12 22:06:11 CET 2026 moved /private/tmp/ab808i to Trash by exact name; absent from active path
+Sat Dec 12 22:06:11 CET 2026 moved /private/tmp/ab808e to Trash by exact name; absent from active path
+Sat Dec 12 22:06:11 CET 2026 moved /private/tmp/ab808-skl11-draft.z0nTxLrq to Trash by exact name; absent from active path

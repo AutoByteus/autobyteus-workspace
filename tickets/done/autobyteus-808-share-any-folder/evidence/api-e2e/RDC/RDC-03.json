@@ -1,0 +1,47 @@
+{
+  "tookMs": 83483,
+  "sweepMs": 60153,
+  "migration": {
+    "migrationId": "20261211_remove_docker_desktop_computers",
+    "status": "SUCCEEDED_WITH_WARNINGS",
+    "attempts": 1,
+    "summary": "Scanned 1; migrated 0; skipped 0; failed 1.",
+    "errorMessage": "containers: docker ps did not answer in time. Remove these containers in Docker Desktop: autobyteus-cmp_1596789e63, autobyteus-cmp_d67a8621f7."
+  },
+  "output": [],
+  "records": [
+    {
+      "computerId": "cmp_1596789e63",
+      "image": "autobyteus/chrome-vnc:released",
+      "workspaceFolder": "/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/rdc-7a85fdb6/computers/cmp_1596789e63/workspace",
+      "screenPort": 47101,
+      "node": null,
+      "createdAt": "2026-12-05T10:00:00.000Z",
+      "lastUsedAt": "2026-12-05T10:00:00.000Z",
+      "createdByRunId": "run-released",
+      "state": "ready"
+    },
+    {
+      "computerId": "cmp_d67a8621f7",
+      "image": "autobyteus/chrome-vnc:released",
+      "workspaceFolder": "/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/rdc-7a85fdb6/computers/cmp_d67a8621f7/workspace",
+      "screenPort": 47102,
+      "node": {
+        "port": 47202,
+        "nodeId": "srv_0hEAxrCBDkOaS6Wmna4APRq5gQ-FlxQp",
+        "runMemoryFolder": "/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/rdc-7a85fdb6/computers/cmp_d67a8621f7/run-memory"
+      },
+      "createdAt": "2026-12-05T10:00:00.000Z",
+      "lastUsedAt": "2026-12-05T10:00:00.000Z",
+      "createdByRunId": "run-released",
+      "state": "ready"
+    }
+  ],
+  "peers": [
+    "lan-peer"
+  ],
+  "resultsKept": true,
+  "dockerCalls": [
+    "ps -a --filter label=autobyteus.computer.host=srv_9nuCDPA08PKZZ_DSZWVVCpSUdOA5r-Ys --format {{.Label \"autobyteus.computer\"}}"
+  ]
+}

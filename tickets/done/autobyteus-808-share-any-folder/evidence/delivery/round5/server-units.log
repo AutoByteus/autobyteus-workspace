@@ -1,0 +1,293 @@
+HEAD=de94fdfc500a5975087de159061aa20a25143569; origin/personal=fea66302faf23145de35f42ceaaae3882c7d00cc
+cwd=autobyteus-808-share-any-folder
+Sun Dec 13 02:22:57 UTC 2026
+ 3:22  up 11 days,  9:47, 9 users, load averages: 74.98 35.15 18.94
+command: pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=2 tests/unit/agent-tools/computers/computer-tool-contract.test.ts tests/unit/api/rest/computers-route.test.ts tests/unit/api/rest/shared-folders-route.test.ts tests/unit/application-computers/application-computer-event-relay.test.ts tests/unit/application-computers/studio-application-computer-service.test.ts tests/unit/computers/computer-container-spec.test.ts tests/unit/computers/computer-docker-pull.test.ts tests/unit/computers/computer-engine-role.test.ts tests/unit/computers/computer-engine.test.ts tests/unit/computers/computer-folder-refusals.test.ts tests/unit/computers/computer-images-and-records.test.ts tests/unit/computers/computer-kept.test.ts tests/unit/computers/computer-manager.test.ts tests/unit/computers/computer-pairing.test.ts tests/unit/computers/computer-readiness.test.ts tests/unit/computers/shared-folders.test.ts tests/unit/extensions/extension-availability.test.ts tests/unit/extensions/extension-manager.test.ts tests/unit/extensions/extension-parts.test.ts tests/unit/node-access/node-route-permissions.test.ts
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/computers/computer-kept.test.ts > New computer and its first start (DS-007, DS-008) > refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run
+[2026-12-13T02:23:04.131Z] [INFO] [computers] Computer Zwei stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > Stop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start`
+[2026-12-13T02:23:04.250Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-13T02:23:04.403Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-13T02:23:04.540Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-13T02:23:04.689Z] [INFO] [computers] Computer Research stops (user).
+
+stderr | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-13T02:23:04.699Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-13T02:23:04.897Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-13T02:23:04.965Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record
+[2026-12-13T02:23:05.150Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > an access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused
+[2026-12-13T02:23:05.468Z] [INFO] [computers] Computer Research stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-13T02:23:05.554Z] [INFO] [computers] Computer cmp_adbe5d2427 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-13T02:23:05.562Z] [INFO] [computers] Computer Books stops (idle).
+
+stdout | tests/unit/computers/computer-kept.test.ts > agents and kept computers (C-F, DS-013) > an agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them
+[2026-12-13T02:23:06.211Z] [INFO] [computers] Computer Books stops (user).
+
+ ✓ tests/unit/computers/computer-kept.test.ts (19 tests) 2635ms
+     ✓ refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run  341ms
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-13T02:23:07.092Z] [INFO] [computers] Computer cmp_4f0049f094 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-13T02:23:07.107Z] [INFO] [computers] Computer cmp_f08ef2fe63 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > Control input counts as use, at most one write a minute; the sweep runs once a minute once started
+[2026-12-13T02:23:07.221Z] [INFO] [computers] Computer cmp_e31b572bee was not used for 2 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > a failed listing of the containers left in the engine is logged; the create goes on
+[2026-12-13T02:23:07.568Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > the provider is stopping with no computer: released, nothing is announced; never rejects
+[2026-12-13T02:23:07.685Z] [WARN] [computers] The computers were not stopped as the Computer Engine stopped: Error: unreadable
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > an engine stop that fails is logged; the next create starts it again
+[2026-12-13T02:23:07.967Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stdout | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > announces removed with each reason: destroyed by its agent, idle, asked by the application side
+[2026-12-13T02:23:08.079Z] [INFO] [computers] Computer cmp_754c9a5a6a was not used for 30 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > a listener that throws is logged and changes nothing: the computer is still ready
+[2026-12-13T02:23:08.542Z] [WARN] [computers] A computer ready announcement listener failed for cmp_f892a9dcd7: Error: listener failed
+
+ ✓ tests/unit/computers/computer-manager.test.ts (38 tests) 2216ms
+stdout | tests/unit/extensions/extension-manager.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:22388) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > refuses Install and Update when the catalog fetch does not verify, and keeps installed ones listed (V13)
+EXTENSIONS_CATALOG_UNVERIFIED: https://extensions.test/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > refuses Install and Update when the catalog fetch does not verify, and keeps installed ones listed (V13)
+EXTENSIONS_CATALOG_UNVERIFIED: https://extensions.test/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > refuses Install and Update when the catalog fetch does not verify, and keeps installed ones listed (V13)
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TypeError: fetch failed
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > refuses Install and Update when the catalog fetch does not verify, and keeps installed ones listed (V13)
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TypeError: fetch failed
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > contains a broken extension: Failed with a message, others work, nothing deleted (V12, AC-011)
+EXTENSION_FAILED: hello: Its installed files cannot be read: package/extension.json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > contains a broken extension: Failed with a message, others work, nothing deleted (V12, AC-011)
+EXTENSION_FAILED: other: status exploded
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > reads an unreadable state.json as everything Off and does not rewrite it until a change (V12-02)
+EXTENSIONS_STATE_UNREADABLE: /private/tmp/ab808dr5.aBbhpk/tmp/autobyteus-extensions-manager-TJKg0X/extensions/state.json: SyntaxError: Unexpected token 'g', "garbage" is not valid JSON; every installed extension is shown Off until it is changed
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-004: tells its stopping listeners before the part stops at Off, Update and Remove, and awaits them; not at the node's stop
+EXTENSION_STOPPING_LISTENER_FAILED: engine: a listener that throws changes nothing
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-004: tells its stopping listeners before the part stops at Off, Update and Remove, and awaits them; not at the node's stop
+EXTENSION_STOPPING_LISTENER_FAILED: engine: a listener that throws changes nothing
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-004: tells its stopping listeners before the part stops at Off, Update and Remove, and awaits them; not at the node's stop
+EXTENSION_STOPPING_LISTENER_FAILED: engine: a listener that throws changes nothing
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-001: the start sweep of unfinished installs > keeps an installed extension with no stale package; does nothing when state.json cannot be read
+EXTENSIONS_STATE_UNREADABLE: /private/tmp/ab808dr5.aBbhpk/tmp/autobyteus-extensions-manager-E6qpZk/crashed/extensions/state.json: SyntaxError: Unexpected token 'g', "garbage" is not valid JSON; every installed extension is shown Off until it is changed
+
+stderr | tests/unit/extensions/extension-manager.test.ts > ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-006) > autobyteus-770 DS-001: the start sweep of unfinished installs > skips an extension that is busy: an Install running is never deleted
+EXTENSION_SWEEP_SKIPPED: hello: hello is being installed, updated or removed.
+
+ ✓ tests/unit/extensions/extension-manager.test.ts (36 tests) 1243ms
+ ✓ tests/unit/computers/computer-pairing.test.ts (7 tests) 772ms
+     ✓ refuses with COMPUTER_START_FAILED when the port never answers before the deadline, without exchanging  509ms
+stderr | tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > a failure (binding gone, journal append failed) is given up and the next event is still journaled
+[2026-12-13T02:23:13.605Z] [WARN] [application-computers] The ready event of computer cmp_6 was not delivered to its application: Error: journal is locked
+
+stderr | tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > a failure (binding gone, journal append failed) is given up and the next event is still journaled
+[2026-12-13T02:23:13.609Z] [WARN] [application-computers] The ready event of computer cmp_7 was not delivered to its application: Error: binding binding-gone of application pkg::app-a is not found
+
+ ✓ tests/unit/application-computers/application-computer-event-relay.test.ts (10 tests) 526ms
+ ✓ tests/unit/computers/computer-docker-pull.test.ts (5 tests) 622ms
+     ✓ an image the registry does not have is COMPUTER_IMAGE_UNKNOWN, and its download is no longer listed  426ms
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > sets access (Read, write only where allowed) and removes a folder, telling the listeners; the files stay
+[2026-12-13T02:23:15.041Z] [WARN] [computers.shared-folders] A shared folder removal listener failed for Tax: Error: listener failed
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-13T02:23:15.074Z] [WARN] [computers.shared-folders] shared-folders.json cannot be read; the default list is used until the list changes: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-13T02:23:15.074Z] [WARN] [computers.shared-folders] Shared folder 1 in shared-folders.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-13T02:23:15.112Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+ ✓ tests/unit/computers/shared-folders.test.ts (10 tests) 656ms
+     ✓ holds at most 10 added folders, also when two adds race  349ms
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > verifies the real published catalog with the built-in key (autobyteus-657), offline
+EXTENSIONS_CATALOG_UNVERIFIED: https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > verifies the exact bytes, skips unreadable entries, and keeps the last verified copy
+EXTENSIONS_CATALOG_ENTRY_SKIPPED: broken: Error: its name is missing or invalid
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > verifies the exact bytes, skips unreadable entries, and keeps the last verified copy
+EXTENSIONS_CATALOG_UNVERIFIED: https://extensions.test/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > verifies the exact bytes, skips unreadable entries, and keeps the last verified copy
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TypeError: fetch failed
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > shares one request between fetches at the same time, and never verifies without a public key
+EXTENSIONS_CATALOG_UNVERIFIED: https://extensions.test/catalog/extensions-catalog.json: its signature does not verify with this AutoByteus's public key
+
+stderr | tests/unit/extensions/extension-parts.test.ts > The extensions' signed catalog (contract §3; AR-002 fetch policy) > answers unreachable when the fetch takes longer than 10 s
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TimeoutError: The operation was aborted due to timeout
+
+ ✓ tests/unit/extensions/extension-parts.test.ts (21 tests) 215ms
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-13T02:23:15.753Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-13T02:23:15.755Z] [WARN] [computers] Computer container cmp_a not removed at the engine's start: Error: rm failed
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > CRR-003 CR-6: after a failed start nothing counts as applied, and the next start passes the folders as they are now
+[2026-12-13T02:23:15.756Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > stop disconnects, asks the provider and logs a failure; the next start starts again (stop during start: in call order)
+[2026-12-13T02:23:15.811Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+ ✓ tests/unit/computers/computer-engine.test.ts (12 tests) 170ms
+ ✓ tests/unit/api/rest/computers-route.test.ts (2 tests) 107ms
+ ✓ tests/unit/api/rest/shared-folders-route.test.ts (2 tests) 57ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (7 tests) 37ms
+stderr | tests/unit/computers/computer-images-and-records.test.ts > ComputerRecordsStore (autobyteus-808 C-B) > leaves out an entry it cannot read (the released shape included) and keeps the others
+[2026-12-13T02:23:17.064Z] [WARN] [computers.records] Computer record 1 in computers.json cannot be read; it is left out.
+[2026-12-13T02:23:17.065Z] [WARN] [computers.records] Computer record 2 in computers.json cannot be read; it is left out.
+[2026-12-13T02:23:17.065Z] [WARN] [computers.records] Computer record 3 in computers.json cannot be read; it is left out.
+[2026-12-13T02:23:17.065Z] [WARN] [computers.records] Computer record 4 in computers.json cannot be read; it is left out.
+[2026-12-13T02:23:17.065Z] [WARN] [computers.records] Computer record 5 in computers.json cannot be read; it is left out.
+[2026-12-13T02:23:17.065Z] [WARN] [computers.records] Computer record 6 in computers.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/computer-images-and-records.test.ts > ComputerRecordsStore (autobyteus-808 C-B) > an unreadable file reads as no computers and is kept as it is until the next write
+[2026-12-13T02:23:17.067Z] [WARN] [computers.records] computers.json cannot be read; no computer is listed: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+ ✓ tests/unit/computers/computer-images-and-records.test.ts (6 tests) 29ms
+ ✓ tests/unit/computers/computer-engine-role.test.ts (25 tests) 8ms
+ ✓ tests/unit/application-computers/studio-application-computer-service.test.ts (7 tests) 6ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (13 tests) 5ms
+ ✓ tests/unit/agent-tools/computers/computer-tool-contract.test.ts (9 tests) 5ms
+ ✓ tests/unit/computers/computer-readiness.test.ts (3 tests) 5ms
+ ✓ tests/unit/extensions/extension-availability.test.ts (7 tests) 3ms
+ ✓ tests/unit/computers/computer-container-spec.test.ts (4 tests) 3ms
+
+ Test Files  20 passed (20)
+      Tests  243 passed (243)
+   Start at  03:23:02
+   Duration  15.05s (transform 1.89s, setup 772ms, import 2.71s, tests 9.32s, environment 1ms)
+
+exit=0

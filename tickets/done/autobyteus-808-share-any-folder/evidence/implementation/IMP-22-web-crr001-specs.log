@@ -1,0 +1,129 @@
+# IMP-22-web-crr001-specs
+# command: (cd autobyteus-808-share-any-folder/autobyteus-web && env -u AUTOBYTEUS_COMPACTION_MODEL_IDENTIFIER -u AUTOBYTEUS_COMPACTION_DEBUG_LOGS -u AUTOBYTEUS_AGENT_PACKAGE_ROOTS -u AUTOBYTEUS_VNC_SERVER_URL -u AUTOBYTEUS_LLM_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_RUNTIME -u AUTOBYTEUS_VNC_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_MODEL -u AUTOBYTEUS_SHOW_INTERNAL_AGENTS -u AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE -u AUTOBYTEUS_BROWSER_BRIDGE_TOKEN -u AUTOBYTEUS_API_KEY -u AUTOBYTEUS_VNC_SERVER_URLS -u AUTOBYTEUS_DESKTOP_EMBEDDED_NODE -u AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL -u AUTOBYTEUS_SERVER_HOST -u AUTOBYTEUS_DEFINITION_SOURCE_PATHS -u AUTOBYTEUS_FEATURED_CATALOG_ITEMS -u AUTOBYTEUS_COMPACTION_AGENT_DEFINITION_ID -u AUTOBYTEUS_MEMORY_DIR -u AUTOBYTEUS_MODEL_ROUTING_ENABLED -u AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS -u AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG -u AUTOBYTEUS_COMPACTION_TRIGGER_RATIO -u AUTOBYTEUS_SKILLS_PATHS -u AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED -u AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS -u AUTOBYTEUS_RELEASE_VERSION -u AUTOBYTEUS_SKILL_EVOLVER_AGENT_DEFINITION_ID NUXT_TEST=true pnpm exec vitest run --maxWorkers=2 components/agents/__tests__/AgentList.spec.ts composables/__tests__/useControlledComputerNodes.spec.ts stores/__tests__/managedComputersStore.spec.ts stores/__tests__/extensionsStore.spec.ts components/settings/__tests__/ExtensionsManager.spec.ts components/settings/extensions/__tests__/ExtensionCard.spec.ts)
+# commit: working tree over 55f2f2ef1e (codex/autobyteus-808-share-any-folder), uncommitted changes of autobyteus-808
+# environment: macOS 26.5.2 arm64, node v22.23.1, pnpm 10.28.1
+# date: 2026-12-12T13:24:20Z; load at start: { 51.59 40.31 40.63 }
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/agents/__tests__/AgentList.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/managedComputersStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agents/__tests__/AgentList.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/managedComputersStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/managedComputersStore.spec.ts (13 tests) 14ms
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > renders list of agents
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > renders configured featured agents first without duplicating them in origin sections
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > renders regular agents by application and shared origin sections while excluding team-local agents
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > hides featured grouping during search and searches the full agent list
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > excludes featured team-local agents from browse results
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > searches only discoverable owner names in a flat result grid
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > with no agents (autobyteus-808 UIS-006) > another node's window names that node and offers New agent
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > with no agents (autobyteus-808 UIS-006) > this computer's own window keeps today's empty state
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > with no agents (autobyteus-808 UIS-006) > a search with no matches keeps today's empty state, in another node's window too
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > reloads agent definitions when reload is clicked
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/agents/__tests__/AgentList.spec.ts > AgentList > routes existing delete result to global toaster on mount
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <AgentList ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/agents/__tests__/AgentList.spec.ts (11 tests) 76ms
+stderr | components/settings/extensions/__tests__/ExtensionCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/extensionsStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/extensions/__tests__/ExtensionCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/extensions/__tests__/ExtensionCard.spec.ts (12 tests) 48ms
+stdout | stores/__tests__/extensionsStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/extensionsStore.spec.ts (10 tests) 13ms
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useControlledComputerNodes.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/__tests__/ExtensionsManager.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useControlledComputerNodes.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useControlledComputerNodes.spec.ts (3 tests) 4ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts (6 tests) 42ms
+
+ Test Files  6 passed (6)
+      Tests  55 passed (55)
+   Start at  14:24:23
+   Duration  11.93s (transform 4.79s, setup 19.57s, collect 1.27s, tests 197ms, environment 989ms, prepare 612ms)
+
+# exit code: 0

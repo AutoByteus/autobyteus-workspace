@@ -1,0 +1,44 @@
+{
+  "header": "# DSK-APP/DSK-APP-create-Lab | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs create Lab",
+  "step": "create",
+  "label": "Lab",
+  "at": "2026-12-12T21:01:30.104Z",
+  "form": "New computer Name Kind Plain A Linux desktop with a browser, for agents to browse and work in. With AutoByteus A separate AutoByteus with its own agents and data. Folders it can use AutoByteus-Shared Read The first computer with AutoByteus downloads it once: about 1.1 GB, about 2 minutes. Cancel Create",
+  "readyMs": 12220,
+  "screen": {
+    "width": 1920,
+    "height": 1080
+  },
+  "title": "Lab",
+  "target": "cmp_f6160ba5db",
+  "mode": "View only",
+  "row": {
+    "computerId": "cmp_f6160ba5db",
+    "text": "Lab Running With AutoByteus · No folders Open Stop",
+    "state": "Running"
+  },
+  "entry": {
+    "id": "remote-fb38faa8-a13e-4852-85ed-2d912208e9b1",
+    "name": "Lab",
+    "nodeId": "srv_MiZPBRffCJc3TvBF15eVj3S9rphUgvOU",
+    "baseUrl": "http://127.0.0.1:61145",
+    "nodeType": "remote"
+  },
+  "nodes": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": null,
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    },
+    {
+      "id": "remote-fb38faa8-a13e-4852-85ed-2d912208e9b1",
+      "name": "Lab",
+      "nodeId": "srv_MiZPBRffCJc3TvBF15eVj3S9rphUgvOU",
+      "baseUrl": "http://127.0.0.1:61145",
+      "nodeType": "remote"
+    }
+  ],
+  "ok": true
+}

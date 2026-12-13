@@ -260,6 +260,13 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     try { parsed = text ? JSON.parse(text) : null; } catch { parsed = text.slice(0, 300); }
     return { status: response.status, body: parsed };
   };
+  /** Studio's list of one run's computers: the node's one list (autobyteus-808 C-E) filtered by `owner.runId`. */
+  const studioListOf = async (runId: string) => {
+    const listed = await rest("GET", "/computers");
+    if (listed.status !== 200) return listed;
+    const ofRun = (listed.body.computers as Json[]).filter((computer) => computer.owner?.kind === "run" && computer.owner.runId === runId);
+    return { status: 200, body: { computers: ofRun.map((computer) => ({ computerId: computer.computerId, state: computer.state })) } };
+  };
   const pagePathOf = async (applicationId: string): Promise<string> => {
     const page = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/page`);
     expect(page.status, JSON.stringify(page.body)).toBe(200);
@@ -286,15 +293,15 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
   const eventsFor = async (applicationId: string, computerId: string) => (await events(applicationId)).filter((e) => e.payload?.computerId === computerId);
   /** One entry per event: delivery is at least once (the developer docs: deduplicate by eventId). */
   const distinct = (list: Json[]): Json[] => [...new Map(list.map((e) => [e.eventId, e])).values()];
-  /** The node's computer records (the built server's data dir is the runtime root), for `lastUsedAt`. */
+  /** The node's computer records (the built server's data dir is the runtime root; autobyteus-808 `computer-lists/`), for `lastUsedAt`. */
   const lastUsedAt = (computerId: string): string | null => {
-    const file = path.join(runtimeRoot, "computers", "computers.json");
+    const file = path.join(runtimeRoot, "computer-lists", "computers.json");
     const records = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")).computers ?? []) as Json[] : [];
     return (records.find((record) => record.computerId === computerId)?.lastUsedAt as string | undefined) ?? null;
   };
   /** The computers the node counts against its limit: the IDs in its records file. */
   const nodeComputerIds = (): string[] => {
-    const file = path.join(runtimeRoot, "computers", "computers.json");
+    const file = path.join(runtimeRoot, "computer-lists", "computers.json");
     return fs.existsSync(file) ? ((JSON.parse(fs.readFileSync(file, "utf8")).computers ?? []) as Json[]).map((record) => record.computerId as string) : [];
   };
   const toolLog = (): Json[] => (fs.existsSync(toolLogFile) ? fs.readFileSync(toolLogFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
@@ -573,7 +580,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     const aRemove = await query(appA, "removeComputer", { computerId: userComputer });
     const bRemoveUser = await query(appB, "removeComputer", { computerId: userComputer });
     const aRemoveB = await query(appA, "removeComputer", { computerId: computerZ });
-    const studioList = await rest("GET", `/computers?runId=${encodeURIComponent(run)}`);
+    const studioList = await studioListOf(run);
     await waitUntil("B's READY", () => eventsFor(appB, computerZ), (list) => list.some((e) => e.family === "COMPUTER_READY"), 60_000, 500);
     const fromDestroy = toolLog().length;
     await userTurn(run, callText("destroy_computer", { computerId: userComputer }));
@@ -661,7 +668,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     const nodeAfter = nodeComputerIds();
     const pageAfter = await pageComputers(appA);
     const backendAfter = (await query(appA, "listComputers")).computers as Json[];
-    const studioList = await rest("GET", `/computers?runId=${encodeURIComponent(made.agentRunId)}`);
+    const studioList = await studioListOf(made.agentRunId);
     const repeated = await query(appA, "deleteBinding", { bindingId: made.bindingId });
     const stream = await refusalOf(await screenUrl(appA, made.computerId, "view"));
     await wait(5_000); // a COMPUTER_REMOVED would be journaled and delivered well within this
@@ -725,7 +732,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     await graphql("mutation($id: String!) { removeApplicationPackage(packageId: $id) { packageId } }", { id: packageA });
     const gone = await waitUntil("A's computer removed with its package", () => containerExists(made.computerId), (exists) => !exists, 60_000, 500)
       .then(() => true, () => false);
-    const studioList = await rest("GET", `/computers?runId=${encodeURIComponent(made.agentRunId)}`);
+    const studioList = await studioListOf(made.agentRunId);
     const bEventsAfter = await events(appB);
     evidence("CFA-09", { containerGone: gone, studioList: studioList.body, bEventsUnchanged: bEventsAfter.length === bEventsBefore.length,
       remainingApps: ((await graphql("{ listApplications { id } }")).listApplications as Json[]).map((a) => a.id) });

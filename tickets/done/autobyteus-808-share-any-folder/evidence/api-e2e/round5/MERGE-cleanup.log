@@ -1,0 +1,10 @@
+# MERGE-cleanup Sat Dec 12 23:28:29 CET 2026 38db0eeebc 7990933 macOS arm64 | confirm case teardown; trash exact test paths
+No containers or fixture page left
+2026-12-12T22:27:46.995Z removed /private/tmp/ab808e/v and /private/tmp/ab808e/d
+No remaining processes with these private test paths (including limactl, VZ, Nuxt, Chromium profile and helper).
+Test stub and Nuxt ports 64298/64299 no longer listening. No tracked changes in W.
+Sat Dec 12 23:28:30 CET 2026 removed /private/tmp/ab808w by exact name to macOS Trash
+Sat Dec 12 23:28:30 CET 2026 removed /private/tmp/ab808t by exact name to macOS Trash
+Sat Dec 12 23:28:30 CET 2026 removed /private/tmp/ab808d by exact name to macOS Trash
+Sat Dec 12 23:28:30 CET 2026 removed /private/tmp/ab808e by exact name to macOS Trash
+OK

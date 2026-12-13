@@ -1,0 +1,6 @@
+# DSK-APP/guest-mounts | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5
+- location: "/private/tmp/ab808i/server-data/extensions/computer-engine/data/downloads/ubuntu-26.04-server-cloudimg-arm64-20261129.img"
+- location: "/private/tmp/ab808t/isolated-home/AutoByteus-Shared"
+  mountPoint: "/host/w/private/tmp/ab808t/isolated-home/AutoByteus-Shared"
+- location: "/private/tmp/ab808i/server-data/computers"
+  mountPoint: "/host/w/private/tmp/ab808i/server-data/computers"

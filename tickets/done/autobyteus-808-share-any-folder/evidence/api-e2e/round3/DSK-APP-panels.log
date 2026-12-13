@@ -1,0 +1,4 @@
+# DSK-APP-panels Sat Dec 12 21:58:31 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs panels --control-port=59455 --out=/private/tmp/ab808t/DSK-APP
+21:58  up 11 days,  4:22, 9 users, load averages: 56.74 49.88 66.58
+{"step":"panels","label":"","at":"2026-12-12T20:58:31.663Z","root":"AutoByteus-Shared ~/AutoByteus-Shared · always shared Put files or folders here, then tell your agent: “Use my folder …”. Read Open","panels":true,"rootOpen":true,"ok":true}
+exit 0

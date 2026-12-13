@@ -44,7 +44,8 @@ export class ApplicationComputerEventRelay {
     await this.deps.startupGate.awaitReady();
     const { computer } = event;
     const owner = this.deps.computers.ownerOf(computer);
-    if (!owner) return;
+    if (!owner || computer.owner.kind !== "run") return;
+    const agentRunId = computer.owner.runId;
     let removedFor: ApplicationComputerRemovalReason | null = null;
     if (event.type === "removed") {
       if (!isReported(event.reason)) return;
@@ -53,9 +54,9 @@ export class ApplicationComputerEventRelay {
     const binding = await this.deps.bindings.getBinding(owner.applicationId, owner.bindingId);
     if (!binding) throw new Error(`binding ${owner.bindingId} of application ${owner.applicationId} is not found`);
     const member = binding.runtime.subject === "TEAM_RUN"
-      ? binding.runtime.members.find((entry) => entry.agentRunId === computer.createdByRunId)
+      ? binding.runtime.members.find((entry) => entry.agentRunId === agentRunId)
       : undefined;
-    const producer: ApplicationExecutionProducer = { agentRunId: computer.createdByRunId, displayName: member?.displayName ?? null };
+    const producer: ApplicationExecutionProducer = { agentRunId, displayName: member?.displayName ?? null };
     const payload = { computerId: computer.computerId, kind: computer.kind };
     await this.deps.ingress.appendComputerEvent(removedFor === null
       ? { family: "COMPUTER_READY", binding, producer, payload }

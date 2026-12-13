@@ -1,0 +1,30 @@
+{
+  "header": "# DSK-APP/DSK-APP-create-Research | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs create Research",
+  "step": "create",
+  "label": "Research",
+  "at": "2026-12-12T20:58:35.127Z",
+  "form": "New computer Name Kind Plain A Linux desktop with a browser, for agents to browse and work in. With AutoByteus A separate AutoByteus with its own agents and data. Folders it can use AutoByteus-Shared Read Your first computer downloads its desktop once: about 1.2 GB, about 2 minutes. Cancel Create",
+  "readyMs": 132728,
+  "screen": {
+    "width": 1920,
+    "height": 1080
+  },
+  "title": "Research",
+  "target": "cmp_a7c05643b6",
+  "mode": "View only",
+  "row": {
+    "computerId": "cmp_a7c05643b6",
+    "text": "Research Running Plain · No folders Open Stop",
+    "state": "Running"
+  },
+  "nodes": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": null,
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    }
+  ],
+  "ok": true
+}

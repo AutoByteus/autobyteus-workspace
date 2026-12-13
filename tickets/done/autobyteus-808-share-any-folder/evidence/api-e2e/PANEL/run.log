@@ -1,0 +1,10 @@
+# PANEL computers-panel-probe.mjs | 92cd7ce4c1 macOS arm64 Node 22 2026-12-12; see Cases in execution coverage report
+{
+  "result": "Pass",
+  "failures": [],
+  "cleanup": {
+    "container": "removed",
+    "page": "removed"
+  }
+}
+exit 0

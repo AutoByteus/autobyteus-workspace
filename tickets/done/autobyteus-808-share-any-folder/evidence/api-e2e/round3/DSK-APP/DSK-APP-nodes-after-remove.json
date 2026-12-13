@@ -1,0 +1,20 @@
+{
+  "header": "# DSK-APP/DSK-APP-nodes-after-remove | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs nodes after-remove",
+  "step": "nodes",
+  "label": "after-remove",
+  "at": "2026-12-12T21:04:03.016Z",
+  "nodes": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": "srv_OhpuyqdkOpfNdEFudeUUSmSV41IhgTwO",
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    }
+  ],
+  "node-list-empty": "No nodes yet. Add one above with its access code.",
+  "paired-list-empty": "No paired nodes of other people yet.",
+  "rows": [],
+  "computerLabels": [],
+  "ok": true
+}

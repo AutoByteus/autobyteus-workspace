@@ -125,6 +125,12 @@
         </section>
       </div>
 
+      <NodeAgentsEmpty
+        v-else-if="!isSearchActive && otherNodeName"
+        :name="otherNodeName"
+        @create="$emit('navigate', { view: 'create' })"
+      />
+
       <div v-else class="rounded-lg border border-slate-200 bg-white py-16 text-center shadow-sm">
         <div class="text-slate-500">
           <svg class="mx-auto mb-4 h-16 w-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -146,9 +152,12 @@ import { storeToRefs } from 'pinia';
 import { useAgentDefinitionStore, type AgentDefinition } from '~/stores/agentDefinitionStore';
 import AgentCard from '~/components/agents/AgentCard.vue';
 import DefinitionProblemsNotice from '~/components/definitions/DefinitionProblemsNotice.vue';
+import NodeAgentsEmpty from '~/components/agents/NodeAgentsEmpty.vue';
 import { useRunStart } from '~/composables/runSettings/useRunStart';
 import { useServerSettingsStore } from '~/stores/serverSettings';
 import { useToasts } from '~/composables/useToasts';
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { useNodeStore } from '~/stores/nodeStore';
 import {
   FEATURED_CATALOG_ITEMS_SETTING_KEY,
   parseFeaturedCatalogItemsSetting,
@@ -178,6 +187,13 @@ const searchQuery = ref('');
 const reloading = ref(false);
 
 const isSearchActive = computed(() => searchQuery.value.trim().length > 0);
+
+// autobyteus-808 UIS-006: with no agents, another node's window is named (true of every other node, a computer's too).
+const windowNode = useWindowNodeContextStore();
+const nodeStore = useNodeStore();
+const otherNodeName = computed(() => (windowNode.isEmbeddedWindow
+  ? null
+  : nodeStore.getEntryById(windowNode.entryId)?.name ?? null));
 
 // Watch for delete result and show it through the shared global toaster.
 watch(deleteResult, (newResult) => {

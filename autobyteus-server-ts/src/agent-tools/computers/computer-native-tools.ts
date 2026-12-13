@@ -5,7 +5,7 @@ import { toToolResultJson } from "autobyteus-ts/tools/tool-result-json.js";
 import { COMPUTER_TOOL_MANIFESTS, computerToolError } from "./computer-tool-manifest.js";
 
 type ComputerToolManifest = (typeof COMPUTER_TOOL_MANIFESTS)[number];
-const [CREATE, RUN_IN, DESTROY] = COMPUTER_TOOL_MANIFESTS;
+const [CREATE, RUN_IN, DESTROY, LIST] = COMPUTER_TOOL_MANIFESTS;
 
 /** One computer tool as a native tool; the asking run is the agent that runs it. Arguments are checked before it runs. */
 abstract class ComputerNativeTool extends BaseTool<unknown, Record<string, unknown>, string> {
@@ -45,9 +45,17 @@ export class DestroyComputerTool extends ComputerNativeTool {
   protected readonly manifest = DESTROY;
 }
 
+export class ListComputersTool extends ComputerNativeTool {
+  static getName() { return LIST.name; }
+  static getDescription() { return LIST.description; }
+  static getArgumentSchema() { return LIST.parameterSchema; }
+  protected readonly manifest = LIST;
+}
+
 /** The opt-in computer tools in the tool registry: an agent gets them only when its definition lists them. */
 export function registerComputerTools(): void {
   registerToolClass(CreateComputerTool);
   registerToolClass(RunInComputerTool);
   registerToolClass(DestroyComputerTool);
+  registerToolClass(ListComputersTool);
 }

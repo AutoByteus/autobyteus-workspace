@@ -1,0 +1,54 @@
+# SKL-images Sat Dec 12 17:44:24 CET 2026 6f0944bacb d2bf61e macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/image-home TMPDIR=/private/tmp/ab808t AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-images.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e
+17:44  up 11 days, 8 mins, 9 users, load averages: 27.72 32.73 35.66
+2026-12-12T16:44:25.070Z [engine] install: downloading Lima 2.3.1 from /private/tmp/ab808d/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-12T16:44:25.381Z [engine] install: downloading Ubuntu 26.04 from /private/tmp/ab808d/ubuntu-26.04-server-cloudimg-arm64-20261129.img
+2026-12-12T16:44:29.298Z [engine] install: downloading Docker Engine 29.10.2 from /private/tmp/ab808d/docker-29.10.2-linux-aarch64.tgz
+2026-12-12T16:44:29.469Z [engine] install: downloading Docker CLI 29.10.2 from /private/tmp/ab808d/docker-29.10.2-darwin-aarch64.tgz
+2026-12-12T16:44:30.008Z [engine] install: creating the virtual machine
+2026-12-12T16:46:51.451Z [engine] install: installing Docker in the virtual machine
+2026-12-12T16:46:54.505Z [engine] install: Docker 29.10.2 answers in the virtual machine
+2026-12-12T16:46:58.075Z [engine] install: the virtual machine is set up and stopped
+2026-12-12T16:46:58.075Z installed in 153017 ms
+2026-12-12T16:46:58.113Z [engine] start: starting the virtual machine with 1 shared folder(s)
+2026-12-12T16:47:09.323Z started in 11248 ms with 1 shared folder(s)
+COMPUTER_LIVE_E2E_DOCKER_HOST=unix:///private/tmp/ab808e/v/c/sock/docker.sock
+COMPUTER_LIVE_E2E_DOCKER_COMMAND=/private/tmp/ab808e/d/docker/docker
+COMPUTER_LIVE_E2E_DOCKER_CONFIG=/private/tmp/ab808e/d/docker-config
+2026-12-12T16:47:09.323Z running; SIGINT or SIGTERM stops it
+docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+docker.io/autobyteus/autobyteus-server:1.5.16-beta.5
+workspace packages in the image:
+@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules/@autobyteus/application-sdk-contracts
+@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/team-stream-contracts
+autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+copied /private/tmp/ab808w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/ab808w/autobyteus-application-sdk-contracts/dist
+copied /private/tmp/ab808w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/ab808w/autobyteus-collaboration-stream-contracts/dist
+copied /private/tmp/ab808w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/ab808w/autobyteus-collaboration-stream-contracts/dist
+copied /private/tmp/ab808w/autobyteus-team-stream-contracts/dist
+copied /private/tmp/ab808w/autobyteus-ts/dist
+image sha256:98d37db29eb62e301128387c82ad24aa026092ca216902e5d0e6fdd50b913df3 entrypoint ["/usr/local/bin/entrypoint.sh"]
+node image built Sat Dec 12 17:51:12 CET 2026
+{
+  "version": "1.5.16-skl1"
+}
+{
+  "version": "1.5.16-skl2"
+}
+-rw-------@ 1 normy  wheel  2273099264 Dec 12 17:52 /private/tmp/ab808t/node-images.tar
+saved Sat Dec 12 17:52:09 CET 2026
+2026-12-12T16:52:09.525Z SIGTERM: stopping the engine
+time="2026-12-12T17:52:12+01:00" level=info msg="The vz driver process seems already stopped"
+time="2026-12-12T17:52:12+01:00" level=info msg="The host agent process seems already stopped"
+time="2026-12-12T17:52:12+01:00" level=info msg="Removing *.pid *.sock *.tmp under `/private/tmp/ab808e/v/c`"
+time="2026-12-12T17:52:12+01:00" level=info msg="Removing `/private/tmp/ab808e/v/c/boot-session.tmp`"
+time="2026-12-12T17:52:16+01:00" level=info msg="Deleted `c` (`/private/tmp/ab808e/v/c`)"
+2026-12-12T16:52:16.620Z removed /private/tmp/ab808e/v and /private/tmp/ab808e/d
+exit 0

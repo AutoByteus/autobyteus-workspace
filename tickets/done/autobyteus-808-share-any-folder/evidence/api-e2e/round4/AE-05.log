@@ -1,0 +1,20 @@
+# AE-05 Sat Dec 12 22:37:42 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/msp-home TMPDIR=/private/tmp/ab808t pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6 --output-dir=/private/tmp/ab808t/AE-05
+22:37  up 11 days,  5:01, 9 users, load averages: 42.11 54.18 54.31
+
+> autobyteus@1.5.16-beta.7 test:e2e:mobile-shell /private/tmp/ab808w/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --cases=MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6 --output-dir=/private/tmp/ab808t/AE-05
+
+[mobile-shell] MSP-83-1 …
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 …
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 …
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 …
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 …
+[mobile-shell] MSP-83-6 Pass
+mobile-shell probe: Pass
+exit 0

@@ -97,6 +97,17 @@ describe("route permissions", () => {
     expect(permitted(upgrade("/ws/node-desktop"))).toEqual(["owner", "phone"]);
   });
 
+  it("NAS-77, NAS-78 (autobyteus-808 C-E): the user's computers, the Shared folders list and the Computer Engine's restart are the owner's only; a phone or peer is refused", () => {
+    for (const [method, route] of [
+      ["POST", "/rest/computers"], ["POST", "/rest/computers/:computerId/start"], ["PATCH", "/rest/computers/:computerId"],
+      ["DELETE", "/rest/computers/:computerId"], ["POST", "/rest/computers/:computerId/access-code"],
+      ["GET", "/rest/shared-folders"], ["POST", "/rest/shared-folders/added"], ["PATCH", "/rest/shared-folders/added/:name"],
+      ["PUT", "/rest/shared-folders/autobyteus-shared"], ["POST", "/rest/computer-engine/restart"],
+    ] as const) {
+      expect(permitted(http(method, route)), `${method} ${route}`).toEqual(["owner"]);
+    }
+  });
+
   it("NAS-70, NAS-71 (autobyteus-752): an application page's computer list and computer screens are the owner's only; a phone is refused", () => {
     expect(permitted(http("GET", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner"]);
     const screen = "/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop";

@@ -67,6 +67,7 @@ import StartSurfaceToolsToggle from './StartSurfaceToolsToggle.vue';
 import { useStartSurfaceTools } from '~/composables/layout/useStartSurfaceTools';
 import { LEFT_PANEL_RESIZE_HANDLE_WIDTH_PX } from '~/utils/layout/responsiveLayoutPolicy';
 import { useTaskLocatorStore } from '~/stores/taskLocatorStore';
+import { useComputerFocus } from '~/composables/useComputerFocus';
 
 /**
  * The right tool shell (dock, strip, drawer, resize) around a center slot.
@@ -143,6 +144,7 @@ onBeforeUnmount(() => {
 // a tool (docked, reopened, or the drawer); a start surface opens its tools first. The shell registers
 // after its width is known, so a request placed before it mounted (a run just opened) is revealed now.
 const taskLocator = useTaskLocatorStore();
+const computerFocus = useComputerFocus();
 let releaseShell: (() => void) | null = null;
 onMounted(() => {
   releaseShell = taskLocator.registerShell();
@@ -150,6 +152,15 @@ onMounted(() => {
     if (request?.step !== 'pending') return;
     if (props.startSurface) startTools.openTools();
     if (await revealTool('projects')) taskLocator.markRevealed(request.seq);
+  }, { immediate: true });
+  // autobyteus-808 (DEC-027): Open on the Computer Engine's card reveals the Computers tab here, docked or as the drawer;
+  // a start surface (no conversation open) opens its tools first.
+  watch(computerFocus.focusRequest, async (request) => {
+    if (!request) return;
+    if (!props.startSurface) { void revealTool('computers'); return; }
+    await nextTick();
+    selectTabExplicitly('computers');
+    openStartTools();
   }, { immediate: true });
 });
 

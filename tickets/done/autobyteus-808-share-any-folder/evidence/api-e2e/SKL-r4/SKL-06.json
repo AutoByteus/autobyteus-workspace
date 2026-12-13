@@ -1,0 +1,71 @@
+{
+  "listed": [
+    {
+      "kind": "plain",
+      "owner": {
+        "kind": "user",
+        "name": "Research"
+      },
+      "folders": [
+        "alpha"
+      ],
+      "appliedFolders": [
+        "alpha"
+      ],
+      "state": "ready"
+    },
+    {
+      "kind": "plain",
+      "owner": {
+        "kind": "run",
+        "runId": true
+      },
+      "folders": [
+        "outside"
+      ],
+      "appliedFolders": [
+        "outside"
+      ],
+      "state": "ready"
+    }
+  ],
+  "closed": 204,
+  "home": "/home/vncuser",
+  "loggedBefore": true,
+  "stopped": 200,
+  "stateAfterStop": "stopped",
+  "startAnswer": {
+    "status": 200,
+    "state": "starting"
+  },
+  "startMs": 13137,
+  "after": {
+    "sameContainer": true,
+    "systemMarker": "system\n",
+    "file": "kept-file\n",
+    "loggedIn": true
+  },
+  "mounts": [
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/host/r<home>/Projects/alpha",
+      "destination": "/home/autobyteus/shared/alpha",
+      "readOnly": true
+    },
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/host/w<data>/computers/cmp_07191e9d04/workspace",
+      "destination": "/home/autobyteus/workspace",
+      "readOnly": false
+    },
+    {
+      "type": "volume",
+      "name": "autobyteus-cmp_07191e9d04-home",
+      "source": "/var/lib/docker/volumes/autobyteus-cmp_07191e9d04-home/_data",
+      "destination": "/home/vncuser",
+      "readOnly": false
+    }
+  ]
+}

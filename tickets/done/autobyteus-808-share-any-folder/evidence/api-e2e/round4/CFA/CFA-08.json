@@ -1,0 +1,63 @@
+{
+  "header": "# CFA Sat Dec 12 22:42:29 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/cfa-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/cfa-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/cfa-merged.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions",
+  "containerKeptWhileNodeDown": true,
+  "entered": 200,
+  "events": [
+    {
+      "eventId": "c716ab32-558c-4195-adc8-3672c02c6841",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d612d566136754f432532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "6f8eb4f1-68fc-44ad-8725-5b2ac33d5115",
+      "producer": {
+        "agentRunId": "computer_agent_2d933157a97146938c2fe08752421367",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_91b89ba845",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-12T21:54:10.601Z",
+      "deliveredAt": "2026-12-12T21:54:10.627Z"
+    },
+    {
+      "eventId": "d097fc5e-bec6-477d-bbd5-4d0d062643f2",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d612d566136754f432532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "6f8eb4f1-68fc-44ad-8725-5b2ac33d5115",
+      "producer": {
+        "agentRunId": "computer_agent_2d933157a97146938c2fe08752421367",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_91b89ba845",
+        "kind": "plain",
+        "reason": "node_restarted"
+      },
+      "publishedAt": "2026-12-12T21:54:17.365Z",
+      "deliveredAt": "2026-12-12T21:54:17.468Z"
+    },
+    {
+      "eventId": "d097fc5e-bec6-477d-bbd5-4d0d062643f2",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d612d566136754f432532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "6f8eb4f1-68fc-44ad-8725-5b2ac33d5115",
+      "producer": {
+        "agentRunId": "computer_agent_2d933157a97146938c2fe08752421367",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_91b89ba845",
+        "kind": "plain",
+        "reason": "node_restarted"
+      },
+      "publishedAt": "2026-12-12T21:54:17.365Z",
+      "deliveredAt": "2026-12-12T21:54:17.488Z"
+    }
+  ],
+  "removedDeliveries": 2,
+  "distinctRemovedEvents": 1,
+  "containerGoneAfterNextCreate": true,
+  "nextComputer": true,
+  "listAfter": 1,
+  "hostDockerCalls": []
+}

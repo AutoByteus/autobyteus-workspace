@@ -269,13 +269,17 @@ const evaluatorRun = async (): Promise<string> => {
   return run.runId;
 };
 const records = (): Json[] => {
-  const file = path.join(dataDir, "computers", "computers.json");
+  const file = path.join(dataDir, "computer-lists", "computers.json");
   return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")).computers ?? []) : [];
 };
 const recordOf = (computerId: string) => records().find((r) => r.computerId === computerId) ?? null;
+/** The run's computers in the node's one list (autobyteus-808 C-E), as `{ computerId, state }`; a refusal as answered. */
 const listFor = async (runId: string, headers: Json = {}) => {
-  const response = await fetch(`${base}/rest/computers?runId=${encodeURIComponent(runId)}`, { headers });
-  return { status: response.status, body: await response.json().catch(() => null) as Json | null };
+  const response = await fetch(`${base}/rest/computers`, { headers });
+  const body = await response.json().catch(() => null) as Json | null;
+  if (response.status !== 200 || !body) return { status: response.status, body };
+  const ofRun = (body.computers as Json[]).filter((computer) => computer.owner?.kind === "run" && computer.owner.runId === runId);
+  return { status: 200, body: { computers: ofRun.map((computer) => ({ computerId: computer.computerId, state: computer.state })) } };
 };
 const streamUrl = (computerId: string, mode: "view" | "control", token: string | null = null) =>
   `${wsBase}/ws/computer-desktop?computerId=${encodeURIComponent(computerId)}&mode=${mode}${token ? `&access_token=${encodeURIComponent(token)}` : ""}`;
@@ -462,7 +466,7 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     const alive = records().filter((r) => r.state === "ready").length;
     const fifth = await callTool(runs[4]!, "create_computer", {});
     const afterFifth = records().length;
-    for (const record of records()) expect((await callTool(record.createdByRunId, "destroy_computer", { computerId: record.computerId })).ok).toBe(true);
+    for (const record of records()) expect((await callTool(record.owner.runId, "destroy_computer", { computerId: record.computerId })).ok).toBe(true);
     for (const o of four) if (o.ok) created.delete(o.result!.computerId);
     evidence("DSK-05", { fourAtOnce: four.map((o) => (o.ok ? "ready" : o.code)), aliveAtOnce: alive, fifth: fifth.code, recordsAfterFifth: afterFifth, recordsAfterDestroy: records().length });
     expect(four.map((o) => o.ok)).toEqual([true, true, true, true]);
@@ -558,7 +562,7 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
       expect(run.success, run.message).toBe(true);
       const first = await turn(run.runId, `Please use a computer to open http://host.docker.internal:${sitePort}/ in its browser and tell me the secret word `
         + "that the site shows after sign-in. I will sign in for you when you ask me; you cannot do it yourself.", 900_000);
-      const made = records().find((r) => r.createdByRunId === run.runId);
+      const made = records().find((r) => r.owner.runId === run.runId);
       expect(made, "the agent created a computer").toBeTruthy();
       created.add(made!.computerId);
       const loginShown = (await tabUrls(made!.computerId)).some((u) => u.includes(`:${sitePort}`));
@@ -573,9 +577,9 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
       control.close();
       const second = await turn(run.runId, "I have signed in on the computer's screen. Please continue.", 900_000);
       const answerText = (frames: Frame[]) => frames.filter((f) => /^SEGMENT_CONTENT/.test(f.type)).map((f) => JSON.stringify(f.payload)).join("");
-      await until(() => records().every((r) => r.createdByRunId !== run.runId), "the agent destroys its computer", 300_000, 2_000).catch(() => undefined);
+      await until(() => records().every((r) => r.owner.runId !== run.runId), "the agent destroys its computer", 300_000, 2_000).catch(() => undefined);
       const toolsUsed = [...new Set([...first, ...second].filter((f) => f.type === "TOOL_EXECUTION_STARTED").map((f) => String(f.payload?.tool_name ?? f.payload?.toolName ?? "?")))];
-      const destroyed = records().every((r) => r.createdByRunId !== run.runId);
+      const destroyed = records().every((r) => r.owner.runId !== run.runId);
       if (destroyed) created.delete(made!.computerId);
       evidence("DSK-07", { model, toolsUsed, loginShownBeforeAsking: loginShown, firstTurnAsksToSignIn: /sign/i.test(answerText(first)),
         signedInByUserTyping: signedIn, secretReported: answerText(second).includes(secret), destroyed,

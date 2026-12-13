@@ -1,0 +1,375 @@
+# IMP-01-extensions-node-test
+# command: (cd autobyteus-808-extensions && env -u AUTOBYTEUS_TEST_VAULT npm test)
+# commit: working tree over ac4ed3d (codex/autobyteus-808-share-any-folder), uncommitted changes of autobyteus-808
+# environment: macOS 26.5.2 arm64, node v22.23.1, pnpm 10.28.2
+# date: 2026-12-12T12:11:51Z
+
+
+> test
+> node --test "tests/*.test.mjs"
+
+TAP version 13
+# Subtest: the description: contract version 3, provides computer-engine, every node, Apple silicon Macs only
+ok 1 - the description: contract version 3, provides computer-engine, every node, Apple silicon Macs only
+  ---
+  duration_ms: 44.497208
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout; every pin is an https URL with a SHA-256
+ok 2 - the package packs with the contract layout; every pin is an https URL with a SHA-256
+  ---
+  duration_ms: 14.176083
+  type: 'test'
+  ...
+# Subtest: install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+ok 3 - install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+  ---
+  duration_ms: 1277.140208
+  type: 'test'
+  ...
+# Subtest: a download that does not match its pin: refused, nothing created, no partial file
+ok 4 - a download that does not match its pin: refused, nothing created, no partial file
+  ---
+  duration_ms: 3.824125
+  type: 'test'
+  ...
+# Subtest: a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+ok 5 - a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+  ---
+  duration_ms: 1113.535
+  type: 'test'
+  ...
+# Subtest: an Update whose download fails leaves the old machine and stamp; the old version still starts
+ok 6 - an Update whose download fails leaves the old machine and stamp; the old version still starts
+  ---
+  duration_ms: 439.395
+  type: 'test'
+  ...
+# Subtest: DS-015: an Update with new programs replaces them in place; the machine and its image are kept, the stamp last
+ok 7 - DS-015: an Update with new programs replaces them in place; the machine and its image are kept, the stamp last
+  ---
+  duration_ms: 968.423417
+  type: 'test'
+  ...
+# Subtest: an Update with only a new Lima swaps it without starting the machine; a new image alone changes nothing
+ok 8 - an Update with only a new Lima swaps it without starting the machine; a new image alone changes nothing
+  ---
+  duration_ms: 354.143208
+  type: 'test'
+  ...
+# Subtest: an Update whose Docker step fails: the machine stopped by force and kept, the stamp unchanged; the next Update finishes it
+ok 9 - an Update whose Docker step fails: the machine stopped by force and kept, the stamp unchanged; the next Update finishes it
+  ---
+  duration_ms: 876.625333
+  type: 'test'
+  ...
+# Subtest: a stamp of the unreleased 770 shape (no image) reads as not set up: Install sets the machine up again
+ok 10 - a stamp of the unreleased 770 shape (no image) reads as not set up: Install sets the machine up again
+  ---
+  duration_ms: 648.378833
+  type: 'test'
+  ...
+# Subtest: start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+ok 11 - start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+  ---
+  duration_ms: 433.897
+  type: 'test'
+  ...
+# Subtest: C-2: a mount point that is not a normalized path under /host/r/ or /host/w/ refuses the start before the machine starts
+ok 12 - C-2: a mount point that is not a normalized path under /host/r/ or /host/w/ refuses the start before the machine starts
+  ---
+  duration_ms: 345.347292
+  type: 'test'
+  ...
+# Subtest: a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+ok 13 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+  ---
+  duration_ms: 444.098833
+  type: 'test'
+  ...
+# Subtest: a stop while the start waits for Docker in the machine ends the wait at once
+ok 14 - a stop while the start waits for Docker in the machine ends the wait at once
+  ---
+  duration_ms: 371.567416
+  type: 'test'
+  ...
+# Subtest: the lifecycle stop during a start cancels it within the bound, behind no action
+ok 15 - the lifecycle stop during a start cancels it within the bound, behind no action
+  ---
+  duration_ms: 395.48225
+  type: 'test'
+  ...
+# Subtest: the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)
+ok 16 - the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)
+  ---
+  duration_ms: 392.690459
+  type: 'test'
+  ...
+# Subtest: start and stop otherwise run in call order: a start after a stop waits for it
+ok 17 - start and stop otherwise run in call order: a start after a stop waits for it
+  ---
+  duration_ms: 412.009125
+  type: 'test'
+  ...
+# Subtest: the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+ok 18 - the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+  ---
+  duration_ms: 3449.549417
+  type: 'test'
+  ...
+# Subtest: a start that fails says why; another platform is refused at install
+ok 19 - a start that fails says why; another platform is refused at install
+  ---
+  duration_ms: 383.154166
+  type: 'test'
+  ...
+# Subtest: SR-007: the machine is in ctx.shortDir, so a long ctx.dir installs; nothing of it is in ctx.dir
+ok 20 - SR-007: the machine is in ctx.shortDir, so a long ctx.dir installs; nothing of it is in ctx.dir
+  ---
+  duration_ms: 334.074792
+  type: 'test'
+  ...
+# Subtest: a short folder whose socket paths reach macOS's limit: Install refused before any download, start refused too (CRR-001 F-1)
+ok 21 - a short folder whose socket paths reach macOS's limit: Install refused before any download, start refused too (CRR-001 F-1)
+  ---
+  duration_ms: 359.442916
+  type: 'test'
+  ...
+# Subtest: an AutoByteus that gives no ctx.shortDir: refused with what to do
+ok 22 - an AutoByteus that gives no ctx.shortDir: refused with what to do
+  ---
+  duration_ms: 0.650583
+  type: 'test'
+  ...
+# Subtest: packs voice-input with the contract layout, the same bytes each time
+ok 23 - packs voice-input with the contract layout, the same bytes each time
+  ---
+  duration_ms: 17.540167
+  type: 'test'
+  ...
+# Subtest: checks catalog entries against their packages
+ok 24 - checks catalog entries against their packages
+  ---
+  duration_ms: 16.320458
+  type: 'test'
+  ...
+# Subtest: signs the exact catalog bytes with the key from the environment, checked against the public key
+ok 25 - signs the exact catalog bytes with the key from the environment, checked against the public key
+  ---
+  duration_ms: 74.739333
+  type: 'test'
+  ...
+# Subtest: the description: contract version 2, a routed private-network provider that needs the host network, on every node
+ok 26 - the description: contract version 2, a routed private-network provider that needs the host network, on every node
+  ---
+  duration_ms: 7.240583
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout and downloads nothing
+ok 27 - the package packs with the contract layout and downloads nothing
+  ---
+  duration_ms: 15.046375
+  type: 'test'
+  ...
+# Subtest: turned off: the card says so; on with no VPN: not ready, no VPN found
+ok 28 - turned off: the card says so; on with no VPN: not ready, no VPN found
+  ---
+  duration_ms: 1.64825
+  type: 'test'
+  ...
+# Subtest: one VPN is offered; Use stores it by its network, tells core, and the node uses it
+ok 29 - one VPN is offered; Use stores it by its network, tells core, and the node uses it
+  ---
+  duration_ms: 2.591875
+  type: 'test'
+  ...
+# Subtest: a VPN that does not say its network is stored by its address
+ok 30 - a VPN that does not say its network is stored by its address
+  ---
+  duration_ms: 2.733083
+  type: 'test'
+  ...
+# Subtest: Use with an address that is not a connected VPN changes nothing
+ok 31 - Use with an address that is not a connected VPN changes nothing
+  ---
+  duration_ms: 1.633083
+  type: 'test'
+  ...
+# Subtest: the VPN app disconnects: not ready, the last facts kept; it reconnects on another interface: in use again by itself
+ok 32 - the VPN app disconnects: not ready, the last facts kept; it reconnects on another interface: in use again by itself
+  ---
+  duration_ms: 4.094917
+  type: 'test'
+  ...
+# Subtest: status reads at the same time after the VPN came back on another interface all answer, and leave one choice file
+ok 33 - status reads at the same time after the VPN came back on another interface all answer, and leave one choice file
+  ---
+  duration_ms: 5.596041
+  type: 'test'
+  ...
+# Subtest: a different VPN connected: offered, never used silently
+ok 34 - a different VPN connected: offered, never used silently
+  ---
+  duration_ms: 2.67475
+  type: 'test'
+  ...
+# Subtest: several VPNs: offered together; the one in use lists the others as also connected
+ok 35 - several VPNs: offered together; the one in use lists the others as also connected
+  ---
+  duration_ms: 2.399875
+  type: 'test'
+  ...
+# Subtest: Stop using forgets the choice and tells core; a choice file this part did not write counts as none
+ok 36 - Stop using forgets the choice and tells core; a choice file this part did not write counts as none
+  ---
+  duration_ms: 12.471792
+  type: 'test'
+  ...
+# Subtest: an AutoByteus that gives no host network: the card asks for an update
+ok 37 - an AutoByteus that gives no host network: the card asks for an update
+  ---
+  duration_ms: 1.391333
+  type: 'test'
+  ...
+# Subtest: the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+ok 38 - the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+  ---
+  duration_ms: 137.68275
+  type: 'test'
+  ...
+# Subtest: the release pin: all five platforms at v0.2.0 of AutoByteus/autobyteus-tailscale, each the SHA-256 of that release's archive
+ok 39 - the release pin: all five platforms at v0.2.0 of AutoByteus/autobyteus-tailscale, each the SHA-256 of that release's archive
+  ---
+  duration_ms: 8.350292
+  type: 'test'
+  ...
+# Subtest: without an override, install downloads the pinned release's archive for its platform (the release URL and file name)
+ok 40 - without an override, install downloads the pinned release's archive for its platform (the release URL and file name)
+  ---
+  duration_ms: 5.753375
+  type: 'test'
+  ...
+# Subtest: a placeholder pin (the package before the program release) refuses install clearly and downloads nothing
+ok 41 - a placeholder pin (the package before the program release) refuses install clearly and downloads nothing
+  ---
+  duration_ms: 5.996916
+  type: 'test'
+  ...
+# Subtest: install from a developer folder: SHA256SUMS, a download with its percent, the checksum, the binary only
+ok 42 - install from a developer folder: SHA256SUMS, a download with its percent, the checksum, the binary only
+  ---
+  duration_ms: 20.504416
+  type: 'test'
+  ...
+# Subtest: a download that does not match its checksum installs nothing
+ok 43 - a download that does not match its checksum installs nothing
+  ---
+  duration_ms: 6.959875
+  type: 'test'
+  ...
+# Subtest: start runs the program with its state, the node's caller socket and port 8000; the card says the approved text for each state
+ok 44 - start runs the program with its state, the node's caller socket and port 8000; the card says the approved text for each state
+  ---
+  duration_ms: 583.282708
+  type: 'test'
+  ...
+# Subtest: sign-in links and auth keys reach the page and the program, never the log
+ok 45 - sign-in links and auth keys reach the page and the program, never the log
+  ---
+  duration_ms: 470.158833
+  type: 'test'
+  ...
+# Subtest: a program that stops is started again with its state; what it printed is logged without links or keys
+ok 46 - a program that stops is started again with its state; what it printed is logged without links or keys
+  ---
+  duration_ms: 1414.560875
+  type: 'test'
+  ...
+# Subtest: a stop during start leaves no program running; without the node's socket the start says so
+ok 47 - a stop during start leaves no program running; without the node's socket the start says so
+  ---
+  duration_ms: 455.477334
+  type: 'test'
+  ...
+# Subtest: the Windows archive: the binary is read from a .zip, stored or deflated
+ok 48 - the Windows archive: the binary is read from a .zip, stored or deflated
+  ---
+  duration_ms: 2.410834
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout; it provides the private-network role on every node
+ok 49 - the package packs with the contract layout; it provides the private-network role on every node
+  ---
+  duration_ms: 5.369125
+  type: 'test'
+  ...
+# Subtest: the page sends the sign-in link only to AutoByteus as openUrl, and logs nothing
+ok 50 - the page sends the sign-in link only to AutoByteus as openUrl, and logs nothing
+  ---
+  duration_ms: 1.29325
+  type: 'test'
+  ...
+# Subtest: the open page follows the network while joined: a machine that joins appears; a hidden page waits, then refreshes when shown
+ok 51 - the open page follows the network while joined: a machine that joins appears; a hidden page waits, then refreshes when shown
+  ---
+  duration_ms: 51.261084
+  type: 'test'
+  ...
+# Subtest: autobyteus-737: an update with the same program version keeps the program and the tailnet state, and downloads nothing
+ok 52 - autobyteus-737: an update with the same program version keeps the program and the tailnet state, and downloads nothing
+  ---
+  duration_ms: 4.730584
+  type: 'test'
+  ...
+# Subtest: autobyteus-737 AC-016: the update from 1.0.0 downloads the renamed program 0.2.0, replaces autobyteus-network and keeps state/
+ok 53 - autobyteus-737 AC-016: the update from 1.0.0 downloads the renamed program 0.2.0, replaces autobyteus-network and keeps state/
+  ---
+  duration_ms: 7.211958
+  type: 'test'
+  ...
+# Subtest: install downloads and checks the runtime, prepares the model, and reports progress without a percent
+ok 54 - install downloads and checks the runtime, prepares the model, and reports progress without a percent
+  ---
+  duration_ms: 327.658042
+  type: 'test'
+  ...
+# Subtest: start warms the worker: Getting ready while it loads, Ready after; transcribe uses the warm worker
+ok 55 - start warms the worker: Getting ready while it loads, Ready after; transcribe uses the warm worker
+  ---
+  duration_ms: 799.846
+  type: 'test'
+  ...
+# Subtest: a failed start rejects with the worker reason and reports not ready (the microphone button hides)
+ok 56 - a failed start rejects with the worker reason and reports not ready (the microphone button hides)
+  ---
+  duration_ms: 553.27975
+  type: 'test'
+  ...
+# Subtest: settings: language is validated and kept in ctx.dir; getSettings gives the folder
+ok 57 - settings: language is validated and kept in ctx.dir; getSettings gives the folder
+  ---
+  duration_ms: 164.723917
+  type: 'test'
+  ...
+# Subtest: without its runtime it is not ready and says so; transcribe needs bytes
+ok 58 - without its runtime it is not ready and says so; transcribe needs bytes
+  ---
+  duration_ms: 1.802166
+  type: 'test'
+  ...
+# Subtest: refuses a runtime archive that does not match its checksum
+ok 59 - refuses a runtime archive that does not match its checksum
+  ---
+  duration_ms: 8.86225
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13147.737375
+# exit code: 0

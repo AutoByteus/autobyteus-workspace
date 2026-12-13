@@ -1,0 +1,57 @@
+# SKL-11-card Sat Dec 12 19:16:39 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-11-recovery-card.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round3/SKL
+19:16  up 11 days,  1:40, 9 users, load averages: 49.38 46.53 51.84
+
+> autobyteus@1.5.16-beta.5 test:nuxt /private/tmp/ab808w/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/settings/__tests__/SKL-11-recovery-card.spec.ts --run --maxWorkers=2 --reporter=verbose
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /private/tmp/ab808w/autobyteus-web
+
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/__tests__/SKL-11-recovery-card.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/__tests__/SKL-11-recovery-card.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/settings/__tests__/SKL-11-recovery-card.spec.ts > ExtensionsManager > SKL-11-card: a real failed GraphQL update shows recovery steps, cleared on retry
+[Vue warn]: Failed setting prop "nodeName" on <extension-dialogs-stub>: value Embedded Node is invalid. TypeError: Cannot set property nodeName of [object Object] which has only a getter
+    at patchDOMProp (/private/tmp/ab808w/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:624:13)
+    at patchProp (/private/tmp/ab808w/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:745:5)
+    at mountElement (/private/tmp/ab808w/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5815:11)
+    at processElement (/private/tmp/ab808w/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5752:7)
+    at patch (/private/tmp/ab808w/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5618:11)
+    at ReactiveEffect.componentUpdateFn [as fn] (/private/tmp/ab808w/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6282:11)
+    at ReactiveEffect.run (/private/tmp/ab808w/node_modules/.pnpm/@vue+reactivity@3.5.44/node_modules/@vue/reactivity/dist/reactivity.cjs.js:268:19)
+    at setupRenderEffect (/private/tmp/ab808w/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6410:5)
+    at mountComponent (/private/tmp/ab808w/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6179:7)
+    at processComponent (/private/tmp/ab808w/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6126:9)
+  at <ExtensionDialogs node-name="Embedded Node" >
+  at <ExtensionsManager ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stdout | components/settings/__tests__/SKL-11-recovery-card.spec.ts > ExtensionsManager > SKL-11-card: a real failed GraphQL update shows recovery steps, cleared on retry
+Failure message: Update to 1.0.1 failed: The virtual machine did not start: time="2026-12-12T19:15:33+01:00" level=info msg="Using the existing instance `c`" | time="2026-12-12T19:15:33+01:00" level=info msg="Starting the instance `c` with internal VM driver `vz`" | time="2026-12-12T19:15:33+01:00" level=fatal msg="open /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-37d8ab/vm/c8ce75/c/disk: permission denied"
+Steps: The update to 1.0.1 did not finish. Nothing was deleted: your computers and their files are kept.Press Update again.If it fails again, restart this computer, then press Update again.If it still fails, copy the line above when you ask for help.
+
+stdout | components/settings/__tests__/SKL-11-recovery-card.spec.ts > ExtensionsManager > SKL-11-card: a real failed GraphQL update shows recovery steps, cleared on retry
+Retry: notice gone.
+
+ ✓ components/settings/__tests__/SKL-11-recovery-card.spec.ts > ExtensionsManager > SKL-11-card: a real failed GraphQL update shows recovery steps, cleared on retry 20ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:16:42
+   Duration  9.25s (transform 4.89s, setup 7.72s, collect 575ms, tests 20ms, environment 243ms, prepare 455ms)
+
+exit 0

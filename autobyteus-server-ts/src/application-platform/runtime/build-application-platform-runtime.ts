@@ -88,6 +88,8 @@ export type ApplicationPlatformBuildInput = Readonly<{
   staticAdapterToolNames: ReadonlySet<string>;
   /** autobyteus-752: Studio's computers (its `ComputerManager`), or none (the standalone host). */
   computers: ApplicationComputersHost;
+  /** The host's application run lookup when it built one already (the Studio, for its computers: autobyteus-808); else built here. */
+  runLookupStore?: ApplicationRunLookupStore;
   /** autobyteus-810: where each application worker's stderr is also written: the standalone host's `process.stderr`, Studio's `null`. */
   workerStderrEcho: Writable | null;
 }>;
@@ -107,7 +109,7 @@ export const buildApplicationPlatformRuntime = (
   const engineController = new ApplicationEngineController();
   const eventDispatchQueue = new ApplicationExecutionEventDispatchQueue();
   const artifactDeliveryQueue = new ApplicationPublishedArtifactDeliveryQueue();
-  const runLookupStore = new ApplicationRunLookupStore({ globalPlatformStateStore });
+  const runLookupStore = input.runLookupStore ?? new ApplicationRunLookupStore({ globalPlatformStateStore });
   const bindingStore = new ApplicationRunBindingStore({ platformStateStore });
   const studioComputers = input.computers.kind === "studio"
     ? new StudioApplicationComputerService({ computers: input.computers.manager, runLookup: runLookupStore })

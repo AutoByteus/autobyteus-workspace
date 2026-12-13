@@ -1,0 +1,25 @@
+{
+  "labVolumes": [
+    "autobyteus-cmp_41b07a3081-data",
+    "autobyteus-cmp_41b07a3081-home",
+    "autobyteus-cmp_41b07a3081-root",
+    "autobyteus-cmp_41b07a3081-server-packages"
+  ],
+  "deleted": 204,
+  "labLeft": {
+    "container": false,
+    "volumes": [],
+    "listed": false
+  },
+  "removed": {
+    "errors": []
+  },
+  "left": {
+    "records": [],
+    "listed": 0,
+    "machineFolder": false,
+    "extensionFolder": false,
+    "workspaceKept": true
+  },
+  "hostDockerCalls": []
+}
