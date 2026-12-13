@@ -268,6 +268,12 @@ components/
 
 This keeps tests close to the code they test, making them easier to find and maintain.
 
+Every test also belongs to one feature group of the [test catalog](../TEST-CATALOG.md). Where one
+`__tests__` directory would hold tests of more than one group, each group has its own sub-directory
+there (for example `__tests__/agent-runs/`) and the `__tests__` directory itself holds no test.
+`pnpm check:test-catalog` (from the repository root) refuses a test that is in no group's folder; see
+[TESTING.md, Keeping the catalog true](../TESTING.md#keeping-the-catalog-true).
+
 ### Running Tests
 
 ```bash

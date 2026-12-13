@@ -3,6 +3,7 @@
 ## Testing
 
 - Workspace testing guideline (layers, path selection, rules): [TESTING.md](../TESTING.md).
+- Every test sits in its feature group's folder ([TEST-CATALOG.md](../TEST-CATALOG.md)); after adding or moving one, run `pnpm check:test-catalog` from the repository root.
 - Run all tests:
   - `pnpm -C autobyteus-server-ts exec vitest`
 - Run the unit suite:

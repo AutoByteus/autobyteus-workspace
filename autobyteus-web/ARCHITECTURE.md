@@ -75,7 +75,7 @@ To ensure reliability across the "Concerns," we adopt a colocated testing strate
 *   **Scope**: Tests cover both the web frontend logic and the Electron-specific integrations.
 
 ### How We Test
-1.  **Write**: create a `__tests__` folder in your module's directory. Add `.spec.ts` (for components) or `.test.ts` (for utils) files.
+1.  **Write**: create a `__tests__` folder in your module's directory. Add `.spec.ts` (for components) or `.test.ts` (for utils) files. Where that folder already has feature-group sub-folders, put the test in its group's sub-folder ([TEST-CATALOG.md](../TEST-CATALOG.md); `pnpm check:test-catalog` from the repository root).
 2.  **Run**: Use `pnpm test` for the full suite or `pnpm test:nuxt` for faster web-only iterations.
 
 For detailed commands and performance tips, refer to the **[Testing Section in README](./README.md#testing)**.
