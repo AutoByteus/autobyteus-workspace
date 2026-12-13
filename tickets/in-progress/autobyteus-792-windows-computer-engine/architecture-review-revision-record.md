@@ -102,3 +102,27 @@ N/A (first round).
 - Score change: 9.7 → 8.9. Categories 1, 2, 3, 5, 7 and 11 = 8; category 9 = 9.5; 4, 6, 8 and 10 = 10.
 - Recommended recipient: Solution Designer (AR-017 needs the founder's decision; AR-015 and AR-016 are design updates in DS-B12, DS-B2, C-W5, B.5, B.13 and B.14)
 - Remaining risks or uncertainty: mDNS through mirrored mode and Tailscale through mirrored mode are untested (AC-B15).
+
+### ARCH-REV-004: Round 4, SR-013
+
+- Canonical design review report: `tickets/in-progress/autobyteus-792-windows-computer-engine/design-review-report.md` (section "Round 4: SR-013 Resolution Review")
+- Review round and trigger: round 4. SR-013 @ `ec40df59a9`, re-review after ARCH-REV-003. It adds P-31, DEC-020, DEC-019's "the user runs the steps", and DS-B12 rewritten.
+- Relevant solution revision IDs: SR-013
+- Prior authoritative decision: Fail (ARCH-REV-003, 8.9)
+- Current authoritative decision: Pass
+- What changed in the review result: AR-015…AR-017 are resolved and checked against the design and the code (`starter.mjs:131`, the named components, no import pair between `components/settings/nodes` and `components/settings/phone`). There is one new Low.
+
+#### Prior Finding Resolution
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| AR-015 | Resolved | DS-B2 prepare step (`wslinfo`, fail to NAT); DS-B12; B.13; P-31 |
+| AR-016 | Resolved | `NodeNetwork.wslNetworking`; `phoneConnectionWays.ts` rule; C-W5 `your-autobyteus:restart-wsl` with DS-B5 → `wsl --shutdown` → DS-B2; B.5 files |
+| AR-017 | Resolved | DEC-020 (under the founder's delegation); DS-B12; AC-B15 |
+
+- New finding IDs: AR-018 (Low):
+  - scope the no-probe readiness rule to kind `embedded`;
+  - `get-info`'s example and reader column.
+- Score change: 8.9 → 9.95. Category 11 = 9.5 (AR-018); every other category 10.
+- Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
+- Remaining risks or uncertainty: AC-B15's real-PC checks (Tailscale and mDNS through mirrored mode, Docker Desktop under mirrored mode, the device's address in the node's log); UC-B6 waits on 800's `linux-x64` build; AC-B2 needs an evidence decision.

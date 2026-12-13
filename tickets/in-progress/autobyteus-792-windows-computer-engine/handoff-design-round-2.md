@@ -13,3 +13,4 @@
 - Round 3 (SR-012, 2026-12-13): ARCH-REV-002's AR-013 answered by DEC-019 (the founder: configuration first; WSL's mirrored networking plus one Hyper-V firewall rule, with the app's steps and warnings; DS-B12; P-30 shows a device on his Wi-Fi reaching the node) and AR-014 fixed with the reviewer's notes 1–4. Re-review requested from `/architecture_reviewer`.
 
 - Round 4 (SR-013, 2026-12-13): ARCH-REV-003 AR-015…AR-017 answered (the running mode from wslinfo, P-31; the panels rules and restart order in DS-B12; DEC-020 Docker nodes on the PC use the same setup). Re-review requested from /architecture_reviewer.
+- Review result (2026-12-13): ARCH-REV-004 `Pass` (9.95) at `ec40df59a9`. AR-018 (Low: scope the no-probe readiness rule to kind `embedded`; correct the C-W5 get-info example and reader) is left for implementation in passing. The reviewer sent the implementation handoff to `/implementation_engineer`; recorded here, not repeated.

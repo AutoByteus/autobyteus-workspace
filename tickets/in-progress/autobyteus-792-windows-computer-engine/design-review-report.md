@@ -1,8 +1,8 @@
 # Design Review Report — autobyteus-792 Part B (AutoByteus for Windows users)
 
-Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
+Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine` (branch `codex/autobyteus-792-windows-computer-engine` @ `ec40df59a9`, SR-013; round 3 was at `d6f885f37f`, SR-012; round 2 was at `2500a020fe`, SR-011; round 1 at `ea9993eb98`, SR-010; base `origin/personal` `631ac539d6`, 0 commits behind).
 
-**Latest: round 3, ARCH-REV-003, `Fail` (8.9).** See "Round 3" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
+**Latest: round 4, ARCH-REV-004, `Pass` (9.95), with one Low (AR-018).** See "Round 4" below and "Latest Authoritative Result" at the end. The meta block below is round 1's and 2's, kept as written.
 
 ## Review Round Meta
 
@@ -42,6 +42,35 @@ Paths: `W/` = `autobyteus-web/` and `S/` = `autobyteus-server-ts/` in the worktr
 - Classification rationale reviewed: The change adds new desktop owners and a new first-start sequence. It adds a security boundary (what the Linux may see of Windows), a new published release artifact, and the node's lifecycle on Windows.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## Round 4: SR-013 Resolution Review (ARCH-REV-004)
+
+- Trigger: SR-013 @ `ec40df59a9` (commits `0e4f624af8`, `ec40df59a9`), re-review after ARCH-REV-003. It adds P-31, DEC-020 (the Solution Designer, under the founder's quoted delegation), the founder's choice in DEC-019 that the user runs the steps, and the rewritten DS-B12. The base is unchanged (0 commits behind).
+- Evidence checked:
+  - `S/docker/starter/starter.mjs:131` (`host: env.AUTOBYTEUS_BIND_HOST || '0.0.0.0'`): the script's export reaches the server through supervisord's inherited environment, since `server-wsl.conf` does not set it. The starter stays unchanged;
+  - the named files exist: `W/components/settings/phone/PhonesPanel.vue`, `W/components/settings/nodes/LocalNetworkVisibility.vue`, `LocalAllowPrompt.vue`; `phoneAccessStore.ts` l.138 and 234 (`wifiAllowOffer`, `readinessFromChecks`);
+  - import edges between `components/settings/nodes` and `components/settings/phone`: none today in either direction, so a link from the nodes cards to `WslNetworkSetupCard` adds no reciprocal pair;
+  - C-W5's two rows (`your-autobyteus:get-info`, `your-autobyteus:restart-wsl`).
+
+### Prior findings
+
+| ID | Round-3 severity | Resolution in SR-013 | Verified against | Status |
+| --- | --- | --- | --- | --- |
+| AR-015 | Medium | The running mode has one owner: `autobyteus-wsl-start` reads `wslinfo --networking-mode` (P-31) and exports the bind host and `AUTOBYTEUS_WSL_NETWORKING`. Anything other than `mirrored`, including no answer, is NAT on `127.0.0.1`. `.wslconfig` only feeds `wslNetworkingRequested` for the "Saved. WSL needs a restart" line. B.13 separates the two facts. AC-B15 covers saved-but-not-restarted. | DS-B2 (the prepare list; step 3 no longer passes the two variables), DS-B12, B.13, P-31, `starter.mjs:131` | Resolved |
+| AR-016 | Medium | 1) `NodeNetwork.wslNetworking`, written by `node-network-service` from the variable, `null` elsewhere. 2) For `mirrored`, `phoneConnectionWays.ts` counts `local_network` as ready when it is reported and allowed; when it is not allowed, `wifiAllowOffer` offers Allow without a probe, through today's `PUT`. 3) `your-autobyteus:restart-wsl`: confirm → DS-B5 stop → `wsl --shutdown` → DS-B2, with three failure codes. 4) Every reader and component is named, with the NAT behaviour of each. | B.5, C-W5, DS-B12, B.14 tests | Resolved (one scope detail in AR-018) |
+| AR-017 | Medium (Requirement Gap) | DEC-020: a `local_container` node on the PC gets the same setup card in NAT and the PC's real addresses in mirrored mode. Decided by the Solution Designer under the founder's quoted delegation, within DEC-019's "configuration first". | DEC-020, DS-B12, AC-B15 | Resolved |
+
+### New in round 4
+
+- **AR-018 (Low, category 11).** Two places are written imprecisely. Fix them in passing; see Findings.
+- The design's walk holds:
+  - NAT → the card;
+  - saved, not restarted → the card's restart line;
+  - restarted, still NAT → "Windows did not turn on mirrored networking";
+  - mirrored, not allowed → Allow, then the QR code;
+  - mirrored, allowed → the QR code, with "check the firewall step" in the help;
+  - a Docker node → the same card, or the real addresses.
+- No new cross-folder edge. Core's two changes are additive, keyed on variables only the WSL layer sets.
 
 ## Round 3: SR-012 Resolution Review (ARCH-REV-003)
 
@@ -422,7 +451,14 @@ Vocabulary: `Fail`. "Embedded" means both "own node" and "same computer" (AR-001
 
 ## Findings
 
-Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 are open. AR-013 and AR-014 are resolved (round-3 table). AR-001…AR-012 were resolved in round 2. Earlier entries are kept as written.
+Round 4 (ARCH-REV-004): AR-015…AR-017 are resolved (round-4 table). AR-018 (Low) is open and can be fixed in passing.
+
+### AR-018 — Low — category 11 (Design Walk): two places written imprecisely
+
+- **The no-probe rule's scope.** DS-B12 applies "ready when reported and allowed" to "a node reporting `wslNetworking: 'mirrored'`". The reason for the rule is that *the PC* cannot reach its own mirrored address. A window on another computer (kind `remote`, for example a Mac window on Your AutoByteus) can probe that address, and its probe also catches a missing firewall rule. Apply the rule only when the kind is `embedded`. `remote` keeps today's probe, and `local_container` is unchanged, because its target reports `null`.
+- **C-W5 `your-autobyteus:get-info`.** The row adds `wslNetworkingRequested`, but its example omits the field, and its reader column names only `ComputersManager.vue`. The new reader is `WslNetworkSetupCard.vue` (the restart line).
+
+Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 were open. AR-013 and AR-014 are resolved (round-3 table). AR-001…AR-012 were resolved in round 2. Earlier entries are kept as written.
 
 ### AR-015 — Medium — categories 3 (Spines) and 5 (Ownership): the networking mode is read from the requested setting, not from the running WSL
 
@@ -652,6 +688,24 @@ Round 3 (ARCH-REV-003): AR-015, AR-016 and AR-017 are open. AR-013 and AR-014 ar
 
 ## Review Scorecard
 
+Round 4 (ARCH-REV-004):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 10 | — (AR-017 resolved) |
+| 2 | Data Contract And Persisted Data | 10 | — (AR-016 item 1 resolved) |
+| 3 | Data-Flow Spines | 10 | — (AR-015 resolved) |
+| 4 | Boundary Encapsulation | 10 | — |
+| 5 | Ownership Overlap And Reuse | 10 | — (AR-015 resolved) |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | 10 | — (AR-016 item 3 resolved) |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — (AR-016 item 4 resolved) |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 9.5 | AR-018 (Low) |
+
+Overall: 9.95 / 10. Every category is at or above 9.5. Round 3 scored 8.9.
+
 Round 3 (ARCH-REV-003):
 
 | # | Category | Score | Open finding IDs |
@@ -690,13 +744,15 @@ Overall: 9.7 / 10. Below the bar in category 1 only. Round 1 scored 8.6.
 
 ## Classification
 
+Round 4: none (`Pass`).
+
 Round 3: `Design Impact` (AR-015, AR-016), with one `Requirement Gap` (AR-017: the founder decides a Windows Docker node's phone access). None is recurring: AR-015…AR-017 are new in this round, in the design of DEC-019's answer.
 
 Round 2: `Requirement Gap` (AR-013: what Windows offers for phone and remote access needs the founder's decision, then a design spine). Round 1: `Design Impact`. AR-001 included per-feature choices that are a `Requirement Gap` where they change what a Windows user sees. AR-002 is a `Requirement Gap` only if the Solution Designer chooses to change REQ-B1 instead of adding the step.
 
 ## Recommended Recipient
 
-Solution Designer.
+Round 4: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer. Earlier rounds: Solution Designer.
 
 ## Residual Risks
 
@@ -710,6 +766,17 @@ Solution Designer.
 - Suggestion (not a finding): AR-004's root step and `mountAll` both run as root at each Linux start, so one owner ("prepare the Linux", in `WindowsSharedFolders` or a sibling) could run them in one `wsl.exe -u root` call.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Pass` (ARCH-REV-004, SR-013 at `ec40df59a9`). AR-001…AR-017 are resolved. AR-018 (Low) is open and can be fixed in passing.
+- Material-Premise Gate: `Pass`. MP-5 is answered by AR-015's resolution (P-31).
+- Score: overall 9.95 / 10. Category 11 = 9.5 (AR-018); every other category 10.
+- Implementation notes (not findings):
+  1. ARCH-REV-002's notes 1–4 are in the design (DS-B2, DS-B5, C-W1, B.9). Follow them as written there.
+  2. `autobyteus-wsl-start`'s mode read must fail closed. Treat a missing `wslinfo`, a non-zero exit, or any output other than exactly `mirrored` (after trimming) as NAT. It must never fail the start.
+  3. `restartWsl` must not run while an update (DS-B4) or a share change (DS-B3) is in progress, the same as `restart-server`. A busy answer can reuse the existing status, or `STOP_FAILED` with a detail.
+  4. The mirrored network's ID (`localNetworkIdFor(defaultRoute.gatewayHardwareAddress)`) is read inside the Linux. AC-B15's Allow step is the check that the report and admission agree on it under mirrored mode.
+
+## Round 3 Result (ARCH-REV-003, superseded)
 
 - Review Decision: `Fail` (ARCH-REV-003, SR-012 at `d6f885f37f`). AR-013 and AR-014 are resolved; implementation notes 1–4 are taken. AR-015, AR-016 and AR-017 are open.
 - Material-Premise Gate: `Pass`. MP-5 (below) is Reachable.
