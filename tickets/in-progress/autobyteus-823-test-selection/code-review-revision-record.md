@@ -77,3 +77,18 @@ N/A (initial result).
 | CR-006 | Open | Resolved | `listTestFiles` filters by `existsSync`; "plain rm" test; IMP-22 C |
 | CR-007 | Open | Resolved | comment-only diff; every relative `.ts` path under `autobyteus-server-ts/tests` resolves |
 | CR-008 | — | New, Low, open | above |
+
+## CRR-005 — 2026-12-13 — API/E2E Test-Code Review
+
+- Prior result: CRR-004 (`Pass`, 9.95/10)
+- Review scope: durable test code changed in API-REV-001/API-REV-002 (`7cacd20546`): none; only ticket-folder reports, evidence and probes
+- Linked revisions: SR-011; ARCH-REV-007; IR-003; API-REV-002; delivery N/A
+- Result: `Not Applicable`. Answered API/E2E's AC-004 question: the gated live-order phone module follows TESTING.md's live-gate convention (`TESTING.md:47`, `:704`); O-8 needs no change
+- Routed to: `/delivery_engineer`
+
+### Prior-Finding Resolution
+
+| Finding | Prior Status | Status Now | Evidence |
+| --- | --- | --- | --- |
+| CR-001 to CR-007 | Resolved | Still resolved | no source change since CRR-004 |
+| CR-008 | Open, Low | Open, Low (non-blocking) | no source change since CRR-004 |
