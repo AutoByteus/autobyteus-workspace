@@ -64,7 +64,7 @@ const stop = async child => {
   if (!exited(child)) { signal('SIGKILL'); await Promise.race([new Promise(resolve => child.once('close', resolve)), sleep(5000)]); }
 };
 const childEnv = (home, extra) => ({
-  ...Object.fromEntries(['PATH', 'TMPDIR', 'LANG', 'USER', 'LOGNAME', 'SHELL'].filter(key => process.env[key]).map(key => [key, process.env[key]])),
+  ...Object.fromEntries(['PATH', 'TMPDIR', 'LANG', 'USER', 'LOGNAME', 'SHELL', 'GOMAXPROCS', 'UV_THREADPOOL_SIZE', 'RAYON_NUM_THREADS'].filter(key => process.env[key]).map(key => [key, process.env[key]])),
   HOME: home, ...extra,
 });
 const kase = async (id, title, fn) => {
@@ -198,7 +198,7 @@ const opened = ref('')
   await waitFor('frontend', async () => { if (exited(frontend)) throw new Error('frontend exited'); return fetch(`${frontendUrl}/rest/health`).then(r => r.ok).catch(() => false); });
   await waitForDevServerReady(frontendUrl, { timeoutMs });
 
-  browser = await chromium.launch({ headless: true, executablePath, args: ['--disable-dev-shm-usage'] });
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--disable-dev-shm-usage', '--renderer-process-limit=3'] });
   const context = await browser.newContext({ viewport: { width: 1280, height: 1100 }, locale: 'en-US', timezoneId: 'UTC' });
   await attachToBrowserContext(context);
   await context.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
