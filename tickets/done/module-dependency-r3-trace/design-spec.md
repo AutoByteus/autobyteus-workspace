@@ -1,7 +1,7 @@
 # Round 3 · Reuse the memory-owned interruption marker
 
 ## Solution and approval basis
-Ready · SR-002 · autobyteus-98 / module-dependency-r3-trace. Approved requirements SR-001 (18cbcc002b, DEC-001–002), Solution Designer within user direction; user informed in conversation as recorded in requirements-doc.md. No separate design approval required, no supplements, Product changes or prior review of this increment. Finalization not authorized.
+Ready · SR-002 · autobyteus-98 / module-dependency-r3-trace. Approved requirements SR-001 (18cbcc002b, DEC-001–002), Solution Designer within user direction; user informed in conversation as recorded in requirements-doc.md. No separate design approval required, no supplements, Product changes or prior review of this increment. Finalization was not authorized at SR-002; see SR-003 / DEC-003 for the subsequent Round 3-only authorization.
 Authorities read 2026-12-13 UTC: solution-designer references/design-principles.md, design-examples.md examples 6, 9–12, root DESIGN.md (especially 1, 3–6, 9–13), TESTING.md, AGENTS.md and autobyteus-server-ts/AGENTS.md. Relevant glossary, journal contract and data migration guideline §2 checked. No conflict. Canonical evidence: [investigation-notes.md](investigation-notes.md), paths relative to repository; C = autobyteus-ts, S = autobyteus-server-ts.
 
 ## Current-state read and intended change
