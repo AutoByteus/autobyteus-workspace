@@ -2,6 +2,19 @@
 
 ## Review Round Meta
 
+### Round 4 — Implementation Review, Targeted Delta (CRR-004)
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-004`. Current Review Round: 4.
+- Review Scope: `Targeted Delta Review`.
+- Review Scope Evidence: IR-007's source and test diff `7e5824ad1e..65dccd40ae` has 3 files, +38/−3:
+  - `wslArchive.ts` (CR-6, `246ab8bf94`);
+  - `windowsStorage.spec.ts` (CR-6);
+  - `check-release-trust.mjs` (CR-7, `65dccd40ae`).
+  Both changes stay within CR-6 and CR-7's files. No data contract, spine or interface changed. `HEAD` adds evidence and records only.
+- Trigger: IR-007 (handoff `27e82404dd`, evidence `717e7dadef`), the Local Fix after CRR-003
+- Prior Review Round Reviewed: 3 (CRR-003, failure-origin, Fail)
+- Relevant Implementation Revision IDs: IR-007
+
 ### Round 3 — API/E2E Failure-Origin Review (CRR-003)
 
 - Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round; the scorecard below is the CRR-002 implementation result, now reopened by CR-6 and CR-7.
@@ -212,7 +225,7 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved) |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved; CR-6, CR-7 resolved in CRR-004) |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -224,9 +237,33 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 | 10 | `Cleanup Completeness` | 10 | — (CR-2 resolved) |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-- Overall: **10 / 10** (CRR-002). Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
+- Overall: **10 / 10** (CRR-004). CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-004 status: **CR-6 and CR-7 are resolved and verified at `65dccd40ae`.** Every finding (CR-1…CR-7) is resolved.
+
+### Round 4 resolution (CRR-004)
+
+**CR-6 resolved** (`246ab8bf94`, `wslArchive.ts:62-66, 88-94`):
+- **Open:** the file opens with `r+`. Only on `ENOENT` does it create the file with exclusive `wx+`, so an existing file with verified parts is never discarded.
+- **Writes:** each chunk is written with `handle.write(value, cursor, length, offset + written)`. A loop handles short writes, and a zero-byte write throws.
+- **Unchanged:** the three truncations, whole-part resume, the per-part digest and the joined digest.
+- **Tests:**
+  - `windowsStorage.spec.ts:35` asserts that the rollback leaves only the verified first part.
+  - The new test at `:45-63` replaces a stale tail (`firstBROKENstale`) with a part that arrives in two chunks, and asserts the progress `[5, 7, 11]` and the result `firstsecond`.
+  - That test is red with only the open mode fixed (`IMP-80-offset-red.log`), so it proves the positional writes.
+- **Windows proof:**
+  - IMP-84 compiles the fix to a module with SHA-256 `5960f52e…`.
+  - IMP-85 runs the unchanged `B-PC-repro.mjs` against that module on win32 x64 (Node v24.13.0), in a limited interactive task. The `a+` control still gives EPERM; fresh, partial and complete all pass, with 1, 1 and 0 part requests.
+  - IMP-86 shows the task and the D: scratch folder removed.
+  - This proves the module, not the full app; API/E2E's F-792-B1 recheck covers the app.
+
+**CR-7 resolved** (`65dccd40ae`, `check-release-trust.mjs:30-34`):
+- One entry is appended: `reviewedAt: '2be8978256'`, `[workflow]` `d518d01c…` and the unchanged `signerFiles`. Its comment matches the CRR-003 workflow review.
+- The workflow digest is `d518d01c…` at `2be8978256`, `65dccd40ae` and `HEAD`.
+- Earlier entries, `signerFiles` and the witness test are untouched (IMP-87 `git diff --exit-code`). IMP-87 also shows that only `[workflow]` differs from the previous entry, and that `checkSigningCodeToTag()` returns `2be8978256`.
+- The clean-clone witness test passes 33/33 (IMP-82).
 
 CRR-003 status: **two new findings, CR-6 (High, category 1) and CR-7 (Medium, category 1), both implementation-owned.** They come from the API-REV-004 failures. CR-1…CR-5 stay resolved. The CRR-002 score of 10 no longer stands for category 1; the next implementation review rescores it.
 
@@ -392,6 +429,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- CRR-004: Pass, so no classification applies.
 - **CRR-003 (failure-origin):** both are a `Local Fix`, owned by implementation.
   - **CR-6 / F-792-B1:** an implementation defect, plus an earlier review gap. It is bounded to `wslArchive.ts` and its spec, and approved behavior does not change.
   - **CR-7 / F-792-B11:** an implementation omission. The design is already corrected (`9e3edd79c7`) and the workflow review is done above, so no further design work is needed. The fix is a single entry in `check-release-trust.mjs`.
@@ -401,26 +439,35 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-004: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-003: `/implementation_engineer`.
 - CRR-002: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
+- CRR-004:
+  - F-792-B1 is proven at module level on Windows (IMP-85); API/E2E's recheck of the full app download, import and Running covers the rest.
+  - F-792-B11 needs a new branch run of the build gate.
+  - AC-B3's mount confirmation is still open.
 - CRR-003: no Mac or Linux test can show Windows file semantics. Until a Windows run of the fixed `wslArchive` exists, F-792-B1's recheck on the PC is the proof. The guest was never imported, so AC-B3's mount confirmation (below) is still open.
 - The real-PC checks (AC-B1…B15) are not yet run. AC-B3 should confirm that the AutoByteus-Shared mount lands on its pinned directory through WSL's `mount.drvfs` helper with a `/proc/<pid>/cwd` target. If feasible, it should also check a test-owned link planted before a Restart (see Latest Authoritative Result).
 - UC-B6's computers need autobyteus-800's `linux-x64` engine. Until it is published, the card shows "not available" (DS-B10, step 3).
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail: implementation `Local Fix`** (CRR-003, round 3, API/E2E Failure-Origin Review)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass`. UC-B1's real first start and the AC-B11 release build are approved behavior, reached through their real triggers.
+- Review Decision: **Pass** (CRR-004, round 4, Targeted Delta Review)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: no scorecard for a failure-origin round. The CRR-002 10/10 is reopened in category 1 by CR-6 (High) and CR-7 (Medium); the next implementation review rescores it.
+- Score: overall 10 / 10; every category 10. CR-1…CR-7 are resolved, and there are no open `Low` findings.
+- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Next: API/E2E rechecks F-792-B1 (a full Windows app run from a build that contains `246ab8bf94`) and F-792-B11 (a new branch build-gate run) first.
+
+Previous result (CRR-003, failure-origin): Fail, an implementation `Local Fix`.
 - Failure Origin:
   - **F-792-B1:** an implementation defect (CR-6: append mode, so `ftruncate` fails with EPERM on Windows), plus an earlier review gap.
   - **F-792-B11:** an implementation omission (CR-7: no `reviewedSigningCode` entry for the changed workflow). The design omission was corrected at `9e3edd79c7`, and there was an earlier review gap. This review confirms the workflow is safe to record.
-- Recommended Recipient: `/implementation_engineer`
+- Recommended Recipient (CRR-003): `/implementation_engineer`
 - Notes:
   - Earlier result: CRR-002 passed (10/10, Targeted Delta Review); API-REV-004 then failed at 61.0%.
   - For AC-B3 on the real PC, show that the AutoByteus-Shared mount lands on its pinned directory (`findmnt /home/vncuser/AutoByteus-Shared`). If feasible in the test-owned `e2e` distribution, also show that a link planted at that path by `vncuser` before a Restart is not followed. This confirms WSL's `mount.drvfs` helper with a `/proc/<pid>/cwd` target.

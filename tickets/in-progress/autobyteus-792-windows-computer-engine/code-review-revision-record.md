@@ -112,3 +112,34 @@ None.
 - Remaining risks or uncertainty:
   - Windows file behavior needs a Windows run; F-792-B1's PC recheck is the proof.
   - AC-B3's mount confirmation is still open, because the guest never imported.
+
+### CRR-004 — IR-007 fixes verified: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review`. Diff `7e5824ad1e..65dccd40ae`: 3 files, +38/−3, all within CR-6 and CR-7's files.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` at `27e82404dd` (IR-007); CR-6, CR-7
+- Relevant solution revision IDs: SR-011…SR-020; B.5 correction `9e3edd79c7`
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, `Local Fix` (CRR-003)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: both fixes are verified in the code and evidence; see the table below.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-6 | Open (High) | Resolved | IR-007, `246ab8bf94` | `wslArchive.ts:62-66, 88-94`: opens with `r+` (exclusive `wx+` only on ENOENT) and writes at explicit positions, handling short writes. Spec `:35` checks the rollback; spec `:45-63` replaces a stale tail across chunks and is red without positional writes (IMP-80). IMP-85: the fixed module passes 3/3 on win32 (`a+` control still EPERM); IMP-86: cleanup |
+| CR-7 | Open (Medium) | Resolved | IR-007, `65dccd40ae` | `check-release-trust.mjs:30-34`: an appended entry `2be8978256` / `d518d01c…`, with the existing entries untouched (IMP-87). The witness test passes 33/33 (IMP-82) |
+| CR-1…CR-5 | Resolved | Resolved | IR-006 | Unchanged |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 returns to 10; overall 10 (Pass)
+- Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - The app-level Windows download, import and Running path and the CI build gate wait for API/E2E's rechecks.
+  - AC-B3 is still open.
