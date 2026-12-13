@@ -363,7 +363,7 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
 - `step`: one of `check`, `wsl`, `download`, `setUp`, `start`, `ready`.
 - `status`: `running`, `needsUser`, `failed` or `done`.
 - `failure` codes (each with `detail` and a screen in the integrated design, UC-B8):
-  - `WSL_PROMPT_REFUSED`, `RESTART_PENDING`, `NO_DRIVE_FITS`;
+  - `WINDOWS_TOO_OLD`, `NOT_X64`, `VIRTUALIZATION_OFF`, `WSL_PROMPT_REFUSED`, `RESTART_PENDING`, `NO_DRIVE_FITS`;
   - `DOWNLOAD_FAILED`, `ARCHIVE_MISMATCH`, `IMPORT_FAILED`, `C_BELOW_5_GB`, `START_FAILED`.
 - `freshlySetUp` is `true` only in the app session that completed `setUp`. AR-002 uses it.
 - `restartNow` (SR-017) is the user's own click on "Restart now" and nothing else. `WindowsSetup` accepts it only while `failure.code` is `RESTART_PENDING` (otherwise it answers the state unchanged and logs it), then restarts Windows (`shutdown.exe /r /t 0`, the user's own right; no elevation). `later` leaves the `RunOnce` entry, so setup continues after the user's own restart. No other action, and no code path, restarts the PC.
@@ -414,7 +414,7 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
 **DS-B1 (first start):**
 - `electronApplication` on win32 calls `windowsSetup.ensureSetUp()`. It returns when the `AutoByteus` distribution exists, at once on later openings.
 - The window shows the first-start screen (UIS-W1) from C-W5 state. The steps:
-  - **check**: none of the machine (DEC-021: no Windows version, processor or virtualization check). The setup starts with the drive.
+  - **check** (DEC-021: kept because each is one simple call): the Windows build from `os.release()` (≥ 22000); the processor from `os.machine()` (`x86_64`; it reports the real processor also when an x64 app runs emulated on Arm); virtualization from one CIM query (`Win32_ComputerSystem.HypervisorPresent`, else `Win32_Processor.VirtualizationFirmwareEnabled`). A query that gives no answer does not stop the setup: it goes on, and a later step's failure line says why (below). Otherwise the UC-B8 screen.
   - **drive**: the space rule with C-W1.
   - **wsl**: `wsl --status`. When it is off, `wsl --install --no-distribution` runs elevated (Windows' prompt), plus a `RunOnce` entry so the app opens after sign-in (`RESTART_PENDING`).
   - **download**: `WslArchive.fetch`, part by part with SHA-256, then joined and checked.
@@ -687,7 +687,14 @@ Nothing else becomes dead.
    - **Paths on Windows:** the Windows path in full (`D:\Tax 2025`, `C:\Users\<name>\Documents\Contracts`), never `~` or `/mnt/...` (C-W3 converts). This settles Product's open F-5 for this ticket.
 
 6. **SR-017, the setup's failure screens (UC-B8, REQ-B8, AC-B9), decided under DEC-009's delegation.** Product's spec left them for a later brief (`ui-ux-spec.md` l.82) that was never sent; the reference already has three (WSL refused, restart pending, no space). The rest use the same two patterns as those, with no new component:
-   - **No screen for a wrong machine** (DEC-021, the founder): no Windows version, processor or virtualization check. On such a machine a step fails with its own line, and its "Copy details" carries Windows' or WSL's own error text, so the user still learns why. One mapping is cheap and kept: when WSL's answer carries its "virtualization not enabled" error (`HCS_E_HYPERV_NOT_INSTALLED`, `0x80370102`), the failing step's line adds "Virtualization may be turned off in your PC's BIOS settings." / "电脑的 BIOS 设置中可能关闭了虚拟化。". Nothing is checked in advance.
+   - **Before the steps (the PC cannot run it):** the "Not enough free space" block (title, line, one action).
+
+     | Code | Title (en / zh-CN) | Line (en / zh-CN) | Action |
+     | --- | --- | --- | --- |
+     | `VIRTUALIZATION_OFF` | Virtualization is turned off on this PC / 此电脑已关闭虚拟化 | AutoByteus runs in a small virtual machine, which needs virtualization. Turn it on in your PC's firmware (BIOS) settings, often called Intel VT-x, AMD-V or SVM, then check again. / AutoByteus 运行在一个小型虚拟机中，需要虚拟化。请在电脑的固件（BIOS）设置中开启它（通常叫 Intel VT-x、AMD-V 或 SVM），然后再检查一次。 | Check again / 再检查一次 |
+     | `WINDOWS_TOO_OLD` | This version of Windows is too old / 此 Windows 版本太旧 | AutoByteus needs Windows 11. Update Windows, then check again. / AutoByteus 需要 Windows 11。请更新 Windows，然后再检查一次。 | Check again |
+     | `NOT_X64` | This PC isn't supported yet / 暂不支持此电脑 | AutoByteus for Windows needs a PC with an Intel or AMD processor. PCs with an Arm processor aren't supported yet. / Windows 版 AutoByteus 需要 Intel 或 AMD 处理器的电脑，暂不支持 Arm 处理器的电脑。 | none |
+   - **Error information** (DEC-021): a failing step's "Copy details" carries Windows' or WSL's own error text, so the user learns why. One mapping is cheap and kept: when WSL's answer carries its "virtualization not enabled" error (`HCS_E_HYPERV_NOT_INSTALLED`, `0x80370102`), the failing step's line adds "Virtualization may be turned off in your PC's BIOS settings." / "电脑的 BIOS 设置中可能关闭了虚拟化。".
    - **On a step's line (as "Windows didn't get your permission"):** the line in place of the step's progress, with Try again; failures with a technical cause add "Copy details" (the not-answering screen's link), never the raw text inline.
 
      | Code | Step | Line (en / zh-CN) | Actions |
@@ -755,7 +762,7 @@ Implementation follows the corrected spec.
 - **UC-B6:** core's path is unchanged; the Linux engine (800) runs in the node; KVM works in WSL (P-16); the `kvm` group comes from C-W1; no `/.dockerenv` (P-25, the check).
 - **UC-B7:** DS-B7.
 - **UC-B8:** the check step of DS-B8 and C-W5 failure codes:
-  - no machine checks (DEC-021);
+  - Windows 10 → "needs Windows 11"; ARM → not supported yet; virtualization off (DEC-021: simple checks);
   - a managed PC: the prompt refused → Try again with the reason.
 - **UC-B9:** the Mac and Linux files are only moved into `NativeServerManager`; their bundle and the devkit's Mac/Linux messages are unchanged.
 - **UC-B10:** B.9's consumer table.
