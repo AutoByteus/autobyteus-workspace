@@ -65,6 +65,41 @@ it.each(['NOT_X64', 'WINDOWS_TOO_OLD', 'VIRTUALIZATION_OFF'] as const)('shows %s
   expect(view.find('button').exists()).toBe(code !== 'NOT_X64')
 })
 
+it.each([
+  ['wsl', 'WSL_PROMPT_REFUSED', 'your IT department may need to turn on WSL'],
+  ['download', 'DOWNLOAD_FAILED', 'Check your internet connection'],
+  ['download', 'ARCHIVE_MISMATCH', 'downloads the damaged part again'],
+  ['setUp', 'C_BELOW_5_GB', 'at least 5 GB free'],
+] as const)('offers a retry on the failed %s step for %s (AC-B9)', async (step, code, advice) => {
+  const snapshot = state()
+  if (step !== 'wsl') snapshot.steps.wsl = 'done'
+  if (step === 'setUp') snapshot.steps.download = 'done'
+  snapshot.steps[step] = 'running'
+  view = mount(WindowsFirstStartView, { props: { state: {
+    ...snapshot, step, status: 'failed', failure: { code, detail: 'technical detail' },
+  } } })
+  const line = view.get('[data-testid="windows-step-' + step + '"]')
+  expect(line.text()).toContain(advice)
+  expect(line.text()).not.toContain('technical detail')
+  expect(act).not.toHaveBeenCalled()
+  await line.get('[data-testid="windows-try-again"]').trigger('click')
+  expect(act).toHaveBeenCalledExactlyOnceWith('tryAgain')
+})
+
+it('waits for Check again when neither drive fits (AC-B4)', async () => {
+  view = mount(WindowsFirstStartView, { props: { state: {
+    ...state(), step: 'check', drive: null, status: 'needsUser', failure: { code: 'NO_DRIVE_FITS', detail: '' },
+    steps: { wsl: 'waiting', download: 'waiting', setUp: 'waiting', start: 'waiting' },
+    drives: [{ letter: 'C', freeBytes: 11e9, fits: false }, { letter: 'D', freeBytes: 1e9, fits: false }],
+  } } })
+  const alert = view.get('[data-testid="windows-no-space"]')
+  expect(alert.text()).toContain('Not enough free space')
+  expect(alert.text()).toContain('at least 10 GB free on C:')
+  expect(act).not.toHaveBeenCalled()
+  await alert.get('[data-testid="windows-check-space"]').trigger('click')
+  expect(act).toHaveBeenCalledExactlyOnceWith('checkAgain')
+})
+
 it.each(['setUp', 'start'] as const)('shows BIOS guidance and copies WSL text on %s', async step => {
   const detail = 'WSL: HCS_E_HYPERV_NOT_INSTALLED (0x80370102)'
   view = mount(WindowsFirstStartView, { props: { state: {
