@@ -35,3 +35,24 @@ N/A (initial result).
 | CR-001 (High, Requirement Gap) | Open | Resolved | DEC-015 (SR-008/SR-009); `catalog.mjs:15-25`, `layerOf` rows; TEST-CATALOG.md definition and groups `ios-app`, `android-app`; marker search finds no test outside the definition |
 | CR-002 (Medium, Local Fix) | Open | Resolved | `b9c54ce83d`: line removed; 0 `runViewChildren` hits outside `tickets/` |
 | CR-003 (Low, Local Fix) | Open | Resolved | `nuxt.config.ts:279-280` names the existing spec |
+
+## CRR-003 — 2026-12-13 — API/E2E Failure-Origin Review
+
+- Prior result: CRR-002 (`Pass`, 10/10)
+- Review scope: `N/A` (failure-origin round) for API-REV-001 `Fail` (validated `ebd6b9df3a`; reports in `b5733333c7`)
+- Linked revisions: SR-009; ARCH-REV-005; IR-002; API-REV-001; delivery N/A
+- Result: `Fail`. Origins:
+  - CR-004 (High, cat 1, `Design Impact` → Solution Designer): 18 files keyed to a command that does not run them (13 desktop-probe `*-cases.mjs` as `web-phone-case`; 4 devkit `application-config-*.test.mjs` and the template test under `package:`). Design layer-rule rows 8 and 18, implemented as written. Verified: 51 `web-phone-case` files, 38 imported by the phone probe; devkit `test` vs `test:engine-config`; the template has no install.
+  - CR-005 (Low, cat 2, `Local Fix`): 7 missing `Code:` paths in TEST-CATALOG.md (API-08).
+  - CR-006 (Low, cat 1, `Local Fix`): `listTestFiles` counts a test deleted with plain `rm` (API-07 J6).
+  - CR-007 (Low, cat 10, `Local Fix`): 29 stale relative paths in comments of 25 moved files (API-04).
+  - O-3 (merges) left to delivery.
+- Review gap: CR-004 was detectable in CRR-001/CRR-002 (phone-probe imports vs. phone-case keys; the devkit scripts; the template key I set aside). CR-005 to CR-007 also visible in source review.
+- Routed to: `/solution_designer`
+
+### Prior-Finding Resolution
+
+| Finding | Prior Status | Status Now | Evidence |
+| --- | --- | --- | --- |
+| CR-001, CR-002, CR-003 | Resolved (CRR-002) | Still resolved | unchanged code |
+| CR-004 to CR-007 | — | New, open | above |

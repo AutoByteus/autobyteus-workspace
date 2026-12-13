@@ -16,7 +16,7 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
+- Current Code Review Revision ID: `CRR-003` (failure-origin; the source-review content below is CRR-002's)
 - Current Review Round: 2
 - Review Scope: `Targeted Delta Review`
 - Review Scope Evidence (round >1): the IR-002 code range `3fddd7a65a..b9c54ce83d` touches only the files of the CRR-001 findings: `scripts/test-catalog/catalog.mjs` and its test, `TEST-CATALOG.md` and `TESTING.md` (CR-001), the container unit test (CR-002), the `nuxt.config.ts` comment (CR-003). No move, services, guard or template file changed. Because CR-001 widens a gate, the review re-ran the gate over the whole tree (every newly counted file listed and placed) and a test-framework marker search over every tracked file
@@ -26,6 +26,48 @@
 - Coverage Investigation / Execution Coverage / API/E2E records (failure-origin entry point): N/A
 - Delivery Revision Record Reviewed: N/A
 - Failing Case IDs / Commands / Evidence: N/A
+
+## Failure-Origin Review (CRR-003, latest result)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Trigger: API-REV-001 `Fail` (`api-e2e-execution-coverage-report.md`, `api-e2e-revision-record.md`, committed in `b5733333c7`); validated commit `ebd6b9df3a`, base `0c5c22e231`. The round is complete (no run still going); no durable test changed, so there is no test-code review.
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
+- Failing Case IDs: API-05 and API-06 (REQ-005, UC-006, AC-004); API-08 (REQ-001, AC-001); observations O-1 (API-07 J6) and O-2 (API-04)
+- Failure Evidence Paths: `evidence/api-e2e/API-05-layer-key-command-selection.txt`, `API-06-phone-case-key-silent-pass.txt`, `API-08-catalog-code-locations.txt`, `API-04-old-path-references.txt`, `API-07-librarian-journeys.txt`
+- Scenario basis: S-1 (an engineer runs a picked group's files with the command TESTING.md gives each layer key). Supported normal scenario: REQ-005 "TESTING.md "Test layers" owns each key's command", UC-006 "how to run each file".
+
+### What the reviewer verified
+
+- **F-1, phone-case key.** At `ebd6b9df3a`, `layerOf` gives `web-phone-case` to 51 `autobyteus-web/tests/e2e/**/*-cases.mjs` files; the phone probe imports 38 of them (`caseModulesOf(mobile-shell-probe.mjs)`). The 13 others are case modules of desktop probes, for example `skills/skill-improvement-removal-cases.mjs`, imported by its desktop probe, not the phone probe. Their key's command, `test:e2e:mobile-shell --cases=<ids>`, runs nothing of them, and with another ID in the list it passes silently (API-06: `--cases=MSP-01,SIR-001` → exit 0, only MSP-01 ran). The silent skip of an unknown ID is older than this ticket; sending these files to that command is new.
+- **F-1, package key.** `pnpm -C autobyteus-application-devkit test` runs 9 of the 13 devkit files listed under its key; the 4 `application-config-{command,export,lock-wait,terminal}.test.mjs` run only through `test:engine-config` (`autobyteus-application-devkit/package.json`). `autobyteus-application-devkit/templates/basic` is a template (`"name": "__PACKAGE_NAME__"`, no install of its own); `pnpm -C <dir> test` there fails with `vitest: command not found`.
+- Both follow the design's layer-rule rows 8 and 18 exactly (`design-spec.md`, layer-key table), and TESTING.md's proposal copies those commands. The rule keys a file by its path alone, while the runner of a case module is decided by the probe that imports it, and a package's runner by which of its scripts names the file.
+- **F-2.** 8 `Code:` locations in TEST-CATALOG.md do not exist (7 paths; `applications,` is prose). They come from the design-phase `catalog/test_catalog.py` (`code_areas`), which generated the first TEST-CATALOG.md; the code is at `src/services/run-file-changes/`, `src/services/terminal-streaming/`, `src/services/server-settings-service.ts`, `src/services/media-storage-service.ts`, `src/application-backend-api-gateway/` and others (API-08).
+- **O-1.** `listTestFiles` lists `git ls-files --cached --others`, so a test deleted with plain `rm` is still counted while its (now empty) folder still exists on disk: the check says OK, and fails only after the deletion is committed (API-07 J6). Deleting a test is TESTING.md step 3's "remove", a supported normal librarian action (UC-004).
+- **O-2.** 29 relative paths in comments of 25 moved server E2E files (`../helpers/agy-live-model.ts` and similar) point to nothing since the moves (API-04). The move tool rewrote specifiers and path literals, not comment text.
+
+### Origin and classification
+
+| ID | Origin | Classification | Owner |
+| --- | --- | --- | --- |
+| CR-004 (F-1) | The approved design's layer rule (rows 8 and 18) and the TESTING.md commands it supplies; implemented as written | `Design Impact` | Solution Designer |
+| CR-005 (F-2) | The generated `Code:` fields, copied from the design-phase draft into this ticket's TEST-CATALOG.md | `Local Fix` | Implementation |
+| CR-006 (O-1) | `listTestFiles` counts deleted, unstaged files (`catalog.mjs`, `listTestFiles`) | `Local Fix` | Implementation |
+| CR-007 (O-2) | Stale comment paths the moves left in files this ticket moved and rewrote | `Local Fix` | Implementation |
+
+- O-3 (merges of open branches) is for delivery and the merging engineer, not a defect of this change; the check reports the incoming uncovered tests as designed (UC-008). The broken relative import a merge can leave is caught by that suite's own run.
+- **Review gap (mine).** CR-004 was detectable in source review: in CRR-001 I counted 51 `web-phone-case` files without comparing them with the probe's imports, which `caseModulesOf` gives directly; I saw `package:autobyteus-application-devkit/templates/basic` and set it aside as "the design's rule"; and I did not read the devkit's scripts against its listed files. In CRR-002 I checked that `layerOf` matched the design's table, not that each key's command runs its files. CR-005 to CR-007 were also visible in source review (the `Code:` fields, `--cached`, the comment text) and were not caught. The scores of CRR-001/CRR-002 for category 1 (and 2 for CR-005) were too high.
+
+### Findings added this round
+
+- **CR-004 — High, category 1 — Design Impact.** 18 files get a layer key whose documented command does not run them: 13 desktop-probe case modules keyed `web-phone-case`, 4 devkit `application-config-*.test.mjs` and the template's test under `package:`. An engineer who follows `test-catalog:files` runs nothing for them, and for the case modules can get a silent Pass. Required: the Solution Designer revises the rule, for example key a case module by the probe that imports it (or `web-probe` with that probe's command), give a package file the script that names it (or a per-file command), and decide how the template's test runs; then TESTING.md's rows and `layerOf` follow, with a test per changed row. The repair is small.
+- **CR-005 — Low, category 2 — Local Fix.** Correct the 7 missing `Code:` paths (API-08 lists each with its real location).
+- **CR-006 — Low, category 1 — Local Fix.** Count only test files that exist on disk (or list with `git ls-files --deleted` subtracted), so a plain `rm` is seen before it is staged; add a case to `commands.test.mjs`.
+- **CR-007 — Low, category 10 — Local Fix.** Rewrite the 29 stale comment paths in the 25 files API-04 lists.
+
+### Recommended recipient
+
+`/solution_designer` (Design Impact rule). CR-005 to CR-007 ride along for the same implementation round, as in CRR-001.
 
 Reviewed commits: round 2 reads superrepo `3fddd7a65a..b9c54ce83d` (code) and `ec3b3cf68b` (handoff and evidence) with `git show`/`git diff` at the commit; the working tree has no tracked change. Round 1 read `0c5c22e231..c699a1095a` and autobyteus-agents `6a37f81`; neither changed since, so its results carry forward.
 
@@ -188,11 +230,11 @@ None open. CR-001, CR-002 and CR-003 are resolved (see `code-review-revision-rec
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Fail` (API/E2E failure-origin review, CRR-003)
+- Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10/10; every category 10.
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: passed with no `Low` finding.
+- Score: no scorecard for a failure-origin round. CRR-002's 10/10 no longer stands: CR-004 (High, category 1) and CR-005 to CR-007 (Low) are open.
+- Failure Origin: CR-004 `Design Impact` (design layer-rule rows 8 and 18); CR-005 to CR-007 `Local Fix` (implementation)
+- Recommended Recipient: `/solution_designer`
+- Notes: CR-004 was detectable in source review and I missed it (see the Failure-Origin Review section).
