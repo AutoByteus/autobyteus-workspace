@@ -13,6 +13,7 @@
 | IR-007 | Code Reviewer, CRR-003 round 3 after API-REV-004 | CR-6 / F-792-B1; CR-7 / F-792-B11 | Local Fix, Large / High | ARCH-REV-006, SR-011…020, CRR-002/003 | Ready for targeted re-review |
 | IR-008 | CRR-005 after API-REV-005; Solution Designer and Architecture Reviewer | CR-8 / F-792-B6, CR-9 / F-792-B14, CR-10 / F-792-DS10 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-007, SR-021/022, CRR-004/005 | Ready for targeted re-review |
 | IR-009 | Code Reviewer, CRR-007 after API-REV-006 | CR-11 / F-792-B14-CI | Local Fix, Large / High | ARCH-REV-007, SR-021/022, CRR-006/007 | Ready for targeted re-review |
+| IR-010 | CRR-009 after API-REV-007; Solution Designer and Architecture Reviewer | CR-12 / F-792-B6-residual, CR-13 / F-792-B3-display, CR-14 / B-NET-007 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-008, SR-023…025, CRR-008/009 | Ready for targeted re-review |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -75,3 +76,11 @@
 - Code Reviewer, [CRR-007](code-review-revision-record.md) failure-origin round 7, [report](code-review-report.md) at `2c69130437`. IR-008 / CRR-006 Pass (10/10) → API-REV-006 Fail (65.0%) → CRR-007 Fail (CR-11, category 11 reopened, no new scorecard). SR-021/022, ARCH-REV-007 Pass; DR N/A for B. Large / High unchanged. Local Fix ready for targeted re-review.
 - CR-11 / F-792-B14-CI (UC-B11, REQ-B13, AC-B14, C-W1 / DS-B2 / DS-B11): `7d064d3609` changes only the disposable desktop invocation in `autobyteus-server-ts/docker/wsl/check-archive.sh` and its explanation. Use the existing Docker-node profile to stand in for WSL's kernel, not a browser sandbox bypass. No product, host, static check or assertion changes.
 - IMP-105 red → IMP-106 green on recorded arguments, IMP-108 isolated delta. See [handoff](implementation-handoff.md) for gates and remaining limits. Only the corrected branch's fresh build_only job with real sandboxed Chromium and listeners can prove the fix. Then API/E2E needs the matched pair for the PC rechecks.
+
+## IR-010 — Stop detached desktop processes, recover the implicit share and bound the loopback probe
+
+- [CRR-009](code-review-revision-record.md), failure-origin round 9 at `3129fa5b26`, after IR-009 / CRR-008 Pass (10/10) and [API-REV-007](api-e2e-revision-record.md) Fail (81.9%). Local Fix for CR-12/14, CR-13 Design Impact resolved by Solution Designer SR-025 at `fcf137d2da` and Architecture Reviewer ARCH-REV-008 Pass. Includes SR-023/024 evidence decisions, AR-022 and B.5 clarifications through `9b6d6d5ae3`. DR N/A for B. Large / High unchanged. Base `959831e764` integrated at `d510c48fcd` (826 records only).
+- CR-12 / F-792-B6-residual (UC-B3/B5, AC-B6): `3f36881ffa` ends remaining UID 1000 tasks after the starter and desktop, and before starting another desktop. WSL script and WindowsServerManager log names. IMP-112/131 → IMP-113/115 and IMP-117; `01cbc4d0c2` corrected the isolated shell fixture.
+- CR-13 / F-792-B3-display (UC-B4/B5/B10, AC-B3/B8): `3f36881ffa` repairs the pinned mount name without deleting contents and sets the host-root flag. `b760e354e7` gates creation and sharing in core on the actual mount. `487b474358`, `ec3edef201`, `f5e0ffba17` use the missing state in the Windows row and computer choices, localize recovery and remove the empty fieldset found in preview. IMP-114 → 116, IMP-119/120 → 121, IMP-123…126. Existing selector behavior logged separately (FU-792-13).
+- CR-14 / B-NET-007 (UC-B3/B12, AC-B5/B15): `3f36881ffa` bounds a single silent loopback connect in the starter at one second and releases the socket. IMP-112 → 113.
+- Ready for targeted source review. No new type regressions (IMP-118/122/127); guards, graphs and scope IMP-128…130. [Handoff](implementation-handoff.md) lists controls and evidence at `cd61200393`, remaining fresh matched build and real PC shutdown, share and mirrored timing checks. This is not API/E2E acceptance.
