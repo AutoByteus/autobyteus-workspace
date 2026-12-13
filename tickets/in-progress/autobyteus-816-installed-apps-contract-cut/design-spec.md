@@ -117,7 +117,7 @@ Server spine for B (SR-003, AR-001): `ApplicationResolver.listUnavailableApplica
 | MADE_FOR_OLDER, listing, no runnable version | (same) | A newer version is not out yet. | Update it in AutoByteus on your computer. (SR-004: the phone has no listing view, so it never claims what the listing holds; the computer says whether a version is out) |
 | MADE_FOR_OLDER, listing, listing not verified or unreachable | (same) | Can't check for a newer version right now. | Update it in AutoByteus on your computer. |
 | MADE_FOR_OLDER, file / folder | (same) | Install a newer version of its file. / … of its folder. | Update it in AutoByteus on your computer. |
-| MADE_FOR_OLDER, folder without a record (`AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS`) | (same) | Install a newer version of its folder. (no Remove: not removable) | Update it in AutoByteus on your computer. |
+| MADE_FOR_OLDER, folder without a record (`AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS`) | (same) | Install a newer version of its folder. (Remove… shown when `removable`, which the registry entry sets for this folder; L-3) | Update it in AutoByteus on your computer. |
 | MADE_FOR_OLDER or INVALID, BUILT_IN | (same label) | Update AutoByteus. (no Remove) | Update AutoByteus on your computer. |
 | Any refusal, window without the owner credential | (same label) | The node's owner can update it. (no button, no Remove, no detail) | — |
 | Update running (the listing item is busy or pending) | (same) | Updating… (button disabled), as the normal card's pending state | — |
@@ -177,7 +177,7 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 | UC-012 runnable apps | Pass | Catalog cards untouched; Available filter unchanged |
 | Listing unreachable while a refused app is shown | Pass | Third Words row; no button |
 | A refused app whose package also has a runnable app | Pass | Diagnostics are per application, so both show; Remove names both (AR-003) |
-| Refused app in an env-root folder (no record) | Pass | `LOCAL_PATH` from the registry entry; folder remedy; no Remove (AR-001) |
+| Refused app in an env-root folder (no record) | Pass | `LOCAL_PATH` from the registry entry; folder remedy; Remove follows `removable` (AR-001; L-3) |
 | Non-owner window | Pass | UC-013 (AR-002) |
 | Update clicked twice | Pass | Pending state disables the button; the command service refuses a second action (busy) |
 
@@ -207,6 +207,7 @@ The releases are part of this ticket. Each follows its repository's RELEASE.md a
 | Point | Answer |
 | --- | --- |
 | Non-owner refused folder rows carry the folder path in `packageId` and `applicationId` | Kept, by decision: the same identifiers as `listApplications` gives runnable apps today, under the same access. No second ID scheme. The earlier wording is withdrawn (Data Contract B, "Identifiers and non-owners"). The existing exposure is FU-003 |
+| ARCH-REV-002 L-3: Remove for a folder without a record | Remove follows `removable` everywhere. The registry entry marks this folder removable, so the card offers Remove…; the Words row and the Design Walk row are corrected |
 | Phone "no runnable version" cell vs AC-005 | The phone always says "Update it in AutoByteus on your computer." for MADE_FOR_OLDER, as AC-005 states and as implemented. The Words table is corrected |
 
 ## Guidance For Implementation
