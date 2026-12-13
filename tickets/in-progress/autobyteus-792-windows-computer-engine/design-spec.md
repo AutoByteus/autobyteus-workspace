@@ -329,7 +329,7 @@ The preload exposes each one on `window.electronAPI`. The renderer is the only r
 | `windows-setup:get-state` / event `windows-setup:state` | — | `WindowsSetupState` (below) | `WindowsSetup` → `windowsSetupStore` | below |
 | `windows-setup:choose-drive` | `{ drive: 'D' }` | `WindowsSetupState` | renderer → `WindowsSetup` | — |
 | `windows-setup:act` | `{ action: 'turnOnWsl' \| 'tryAgain' \| 'checkAgain' \| 'restartNow' \| 'later' }` | `WindowsSetupState` | renderer → `WindowsSetup` | `{ action: 'tryAgain' }` |
-| `your-autobyteus:get-info` | — | `{ version: string, drive: string, diskBytes: number, wslNetworkingRequested: 'mirrored' \| 'nat' }` | `WindowsServerManager` + `WslHost` → `ComputersManager.vue` | `{ version: '1.5.17', drive: 'D', diskBytes: 6012000000 }` |
+| `your-autobyteus:get-info` | — | `{ version: string, drive: string, diskBytes: number, wslNetworkingRequested: 'mirrored' \| 'nat' }` | `WindowsServerManager` + `WslHost` → `ComputersManager.vue`, `WslNetworkSetupCard.vue` | `{ version: '1.5.17', drive: 'D', diskBytes: 6012000000, wslNetworkingRequested: 'mirrored' }` |
 | `your-autobyteus:restart-wsl` | — | `{ ok: true }` or `{ ok: false, code: 'STOP_FAILED' \| 'SHUTDOWN_FAILED' \| 'START_FAILED', detail }` | the setup card → `WindowsServerManager.restartWsl` (DS-B12) | `{ ok: true }` |
 | `get-server-status` / existing status events | — | existing `ServerStatus`, plus `'updating'` with `targetVersion` | `WindowsServerManager` → `serverStore` | `{ status: 'updating', targetVersion: '1.5.17' }` |
 | `restart-server` (existing) | — | existing | renderer → `WindowsServerManager.restart` | — |
@@ -687,7 +687,7 @@ Nothing else becomes dead.
    - **Paths on Windows:** the Windows path in full (`D:\Tax 2025`, `C:\Users\<name>\Documents\Contracts`), never `~` or `/mnt/...` (C-W3 converts). This settles Product's open F-5 for this ticket.
 
 6. **SR-017, the setup's failure screens (UC-B8, REQ-B8, AC-B9), decided under DEC-009's delegation.** Product's spec left them for a later brief (`ui-ux-spec.md` l.82) that was never sent; the reference already has three (WSL refused, restart pending, no space). The rest use the same two patterns as those, with no new component:
-   - **Before the steps (the PC cannot run it):** the "Not enough free space" block (title, line, one action).
+   - **Before the steps (the PC cannot run it):** the "Not enough free space" block (title, line, one action). The setup does not proceed past a failed check: nothing is downloaded and nothing on the PC changes (DEC-021).
 
      | Code | Title (en / zh-CN) | Line (en / zh-CN) | Action |
      | --- | --- | --- | --- |
