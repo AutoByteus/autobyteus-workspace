@@ -1,6 +1,6 @@
 # TESTING.md text: the test catalog as the map for the impact investigation
 
-Approved with the requirements at SR-007 (autobyteus-823). It **adds to** TESTING.md as it stands
+Approved with the requirements at SR-008 (autobyteus-823; SR-008 added the `node-test` and `ios` keys, SR-009 the two Android keys, DEC-015). It **adds to** TESTING.md as it stands
 on `personal` since `de78c96233` ("require complete impact analysis before selecting tests", the
 founder's impact-based testing, autobyteus-820 DEC-010). It changes none of that commit's rules:
 "Choosing the path" steps 1–4 and "**Expand only for a stated reason.**" stay the one procedure and
@@ -59,14 +59,21 @@ change or move; the code reviewer checks their work.
 
 The keys `pnpm test-catalog:files` prints, each with its command (the table owns the command; the
 list of keys is the one in `scripts/test-catalog/catalog.mjs` `layerOf`, in the same order):
-`server-real-release` (gated; `pnpm -C autobyteus-server-ts test:voice-input-real-release`),
+`node-test` (any `*.node-test.mjs`; `node --test <file>`), `server-real-release` (gated; `pnpm -C autobyteus-server-ts test:voice-input-real-release`),
 `server-starter` (`pnpm -C autobyteus-server-ts test:starter`), `server-e2e` (`pnpm test:e2e`, or
 one file under `env -i`), `server-integration` (`test:integration`), `server-unit` (`test:unit`, or
 one file with `vitest run`), `web-electron` (`test:electron`), `web-phone-case`
 (`test:e2e:mobile-shell --cases=<ids>`), `web-probe` (`node <file>`), `web-linux-install`
 (`go test ./...` in `autobyteus-web/linux-install`), `web-nuxt` (`test:nuxt <file> --run`),
 `harness:<name>` (`pnpm test:<name>`), `scripts-python` (`python3 -m unittest <file>`),
-`scripts-node` (`node --test <file>`), `package:<dir>` (`pnpm -C <dir> test`).
+`scripts-node` (`node --test <file>`), `android-unit` (in `autobyteus-android`:
+`./gradlew :app:testDebugUnitTest --tests <class>`, with `ANDROID_HOME` set), `android-device` (in
+`autobyteus-android`, on a running emulator or a connected device: `./gradlew
+:app:connectedDebugAndroidTest`), `ios` (macOS + Xcode, after the build steps in
+`autobyteus-ios/README.md`: `xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme
+AutoByteusMobile -destination '<simulator>' -only-testing:<target> test`, where `<target>` is the
+file's first folder under `autobyteus-ios/`), `package:<dir>` (`pnpm -C <dir> test`, which also
+compiles a package's `*.type-test.ts` files).
 
 ## 3. In "Cheap gates and whole suites", the cheap gates
 

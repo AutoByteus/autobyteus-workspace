@@ -7,6 +7,8 @@
 | ARCH-REV-001 | Round 1, Solution Designer handoff 2026-12-13 (Large / High) | SR-005 | N/A | Fail | 8.9; 7 (categories 1, 2) | AR-001 to AR-008 |
 | ARCH-REV-002 | Round 2, SR-006 re-review | SR-006 | Fail | Fail | 9.6; 8 (categories 2, 11) | AR-001 to AR-008 resolved; AR-009, AR-010, AR-011 new |
 | ARCH-REV-003 | Round 3, SR-007 re-review | SR-007 | Fail | Pass | 10.0; 10 | AR-009, AR-010, AR-011 resolved |
+| ARCH-REV-004 | Round 4, SR-008 after code review CRR-001 CR-001 | SR-008 | Pass | Fail | 9.7; 7 (category 1) | AR-012 (High), AR-013 (Low) new |
+| ARCH-REV-005 | Round 5, SR-009 re-review | SR-009 | Fail | Pass | 10.0; 10 | AR-012, AR-013 resolved |
 
 ## Revision Entries
 
@@ -87,3 +89,56 @@ None.
 - Score change and the findings behind it: 9.6 → 10.0 (category 2 8→10 for AR-010; category 7 9.5→10 for AR-011; category 11 8→10 for AR-009).
 - Recommended recipient: implementation engineer; informational notification to the Solution Designer.
 - Remaining risks or uncertainty: the throwing fill for two former `studio-reads` users (AC-008 verifies); open branches meet the moves.
+
+### ARCH-REV-004 — SR-008: three test kinds placed; Android tests still outside the definition
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/design-review-report.md`
+- Review round and trigger: round 4; `handoff-sr-008.md` (CRR-001 CR-001, DEC-015).
+- Triggering role, report path, and finding IDs: Code reviewer, `code-review-report.md`, CR-001 (CR-002 and CR-003 are carried as local fixes).
+- Relevant solution revision IDs: SR-008 (DEC-015; R17).
+- Prior authoritative decision: Pass (ARCH-REV-003).
+- Current authoritative decision: Fail.
+- What changed: I verified SR-008 on `3598dd15a9`:
+  - with the widened definition, 3,545 test files and 0 uncovered;
+  - 6 new lines, none nested;
+  - the iOS folder names equal the scheme's targets;
+  - both SDK `test` scripts compile the type tests;
+  - the proposal's 16 keys equal `layerOf`'s, in order.
+
+  A framework-marker search found 28 Android `*Test.kt` files outside the definition (AR-012). DEC-015's key name differs from the design's (AR-013).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 to AR-011 | Resolved | Still resolved | SR-006, SR-007 | SR-008 leaves the moves, scripts and contracts unchanged |
+
+- New or remaining finding IDs: AR-012 (High, Design Impact, category 1), AR-013 (Low, category 2).
+- Material classification changes: none; Large / High.
+- Score change and the findings behind it: 10.0 → 9.7. Category 1 10→7 (AR-012). Category 2 10→9.5 (AR-013).
+- Recommended recipient: Solution Designer.
+- Remaining risks or uncertainty: FU-009 (the node-test files have no script); the iOS tests and the Android instrumented tests are not run in CI.
+- Reviewer note: ARCH-REV-001 noted that the definition left out Python and Go tests (residual risk), but neither my rounds 1–3 nor CR-001 searched the repository for test kinds by framework marker. Doing that is what found the Android tests.
+
+### ARCH-REV-005 — SR-009: Android tests placed, key name aligned; Pass
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/design-review-report.md`
+- Review round and trigger: round 5; the SR-009 section of `handoff-sr-008.md`.
+- Relevant solution revision IDs: SR-009 (DEC-015 applied to Android; R18).
+- Prior authoritative decision: Fail (ARCH-REV-004).
+- Current authoritative decision: Pass.
+- What changed: I checked the SR-009 text in the requirements, design, proposal and R18. My reviewer script found 3,573 test files and 0 uncovered; the 8 new lines are not already present and none nest. `autobyteus-android` has no `package.json`, and no `*Test.kt` sits outside the two source sets. `layerOf`, DEC-015 and the proposal name the same 18 keys in the same order.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-012 | Open (High) | Resolved | REQ-002, AC-001, AC-004, DEC-015; design Terminology, `layerOf` 15–16, SR-008 delta; proposal section 2; R18 | Reviewer script: 3,573 files, 0 uncovered, 0 nested; marker search agrees with R18 |
+| AR-013 | Open (Low) | Resolved | DEC-015 | Names `node-test`, row 1 |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none; Large / High.
+- Score change and the findings behind it: 9.7 → 10.0 (category 1 7→10 for AR-012; category 2 9.5→10 for AR-013).
+- Recommended recipient: implementation engineer (SR-008/SR-009 delta plus CR-002, CR-003); informational notification to the Solution Designer.
+- Remaining risks or uncertainty: no CI runs the node-test, iOS or Android tests (FU-009 covers node-test); `android-device` runs the whole instrumented set.
+

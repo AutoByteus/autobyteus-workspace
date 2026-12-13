@@ -2,37 +2,38 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-007, Approved)
-- Upstream Investigation Notes: `investigation-notes.md` (R1–R16)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001–SR-007)
-- Reviewed Design Spec: `design-spec.md` (SR-007, `Ready`)
-- Supplemental Task Artifacts Reviewed: `testing-md-proposal.md` (SR-007); `catalog/folder-lines.tsv`, `move-list.tsv`, `helper-moves.tsv`, `assignment.tsv` (at `2da2ce0824`)
-- Relevant Solution Revision IDs: SR-005, SR-006, SR-007
+- Upstream Requirements Doc: `requirements-doc.md` (SR-009, Approved; DEC-015)
+- Upstream Investigation Notes: `investigation-notes.md` (R1–R18)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001–SR-009)
+- Reviewed Design Spec: `design-spec.md` (SR-009, `Ready`; "SR-008 delta" with Android added; `layerOf` 18 rows)
+- Supplemental Task Artifacts Reviewed: `testing-md-proposal.md` (SR-009); `handoff-sr-008.md` (SR-009 section); `code-review-report.md` (CRR-001); `TEST-CATALOG.md` on the branch
+- Relevant Solution Revision IDs: SR-005 to SR-009
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: SR-007 re-review after ARCH-REV-002 (Fail: AR-009, AR-010, AR-011)
-- Prior Review Round Reviewed: ARCH-REV-002
-- Latest Authoritative Round: 3
+- Current Architecture Review Revision ID: `ARCH-REV-005`
+- Current Review Round: 5
+- Trigger: SR-009 re-review after ARCH-REV-004 (Fail: AR-012, AR-013)
+- Prior Review Round Reviewed: ARCH-REV-004
+- Latest Authoritative Round: 5
 - Current-State Evidence Basis:
-  - The worktree is at `2da2ce0824`. `origin/personal` is still ahead only by ticket records: `git diff --name-only HEAD..origin/personal` outside `tickets/` is empty.
-  - Reviewer verification script (read-only), with `helper-moves.tsv` applied first:
-    - 3,498 test files, all assigned;
-    - 706 lines, all ending in `/`, 0 nested;
-    - 1,151 moves, each one level down with the same name, none overlapping the helper moves;
-    - after the moves: 0 uncovered, 0 covered twice, 0 wrong, 0 empty lines, 0 stranded folders.
+  - The worktree is at `3598dd15a9`, and `origin/personal` is still ahead only by release notes and a version bump.
+  - Reviewer script over `git ls-files`, using the SR-009 definition, the branch's catalog lines and the 8 new lines:
+    - 3,573 test files, 0 uncovered;
+    - 0 nested pairs; none of the 8 lines already exists.
+  - The 2 Android lines hold every `*Test.kt` in `autobyteus-android`. `autobyteus-android` has no `package.json`. The helpers `TinyHttpServer.kt` and `RangeFileServer.kt` are outside the pattern.
 
-## ARCH-REV-003 Round Summary
+## ARCH-REV-005 Round Summary
 
-- AR-009 is resolved.
-  - The move tool moves `__snapshots__/<file>.snap` with its test (design, "Off-Spine Concerns"; file mapping row for `collaboration-prompt-sections.test.ts.snap`).
-  - The after-run runs with `CI=true`, and the snapshot summary must show `added` 0 and `unchecked` 0 (sequence step 7).
-  - `caseModulesOf` reads relative `*-cases.mjs` sub-paths, and its callers resolve them against the probe's folder, with a spec case for another folder (file mapping). Step 8 requires the guard to list every imported case module.
-  - The reviewed pattern-use search is sequence step 4 and is repeated at each refresh (R16).
-  - I checked the `CI=true` premise. No test reads `CI`, and there is no `.only` in any test file, so CI mode changes only snapshot writing.
-- AR-010 is resolved (DEC-014). The 4 library modules move to `tests/e2e/helpers/`, which the definition excludes. I verified that every non-import reference is in the reference inventory: `scripts/check-declared-imports.mjs:36` (named), and TESTING.md:74 and 177 under "TESTING.md path mentions".
-- AR-011 is resolved. The proposal lists the same 14 keys as `layerOf`: I compared `server-real-release` … `package:<dir>`.
-- No new findings. The verdicts below carry from ARCH-REV-002, with the rows ARCH-REV-002 failed now passing for the reasons above.
+- **AR-012 is resolved.** The Android kind is applied everywhere it is needed:
+  - REQ-002, AC-004 and DEC-015;
+  - the design's Terminology and SR-008 delta (`isTestFile` regex, `layerOf` rows 15–16 ahead of `ios` and `package:`);
+  - `catalog.test.mjs` cases for both source sets and both helpers;
+  - group `android-app` with two lines;
+  - AC-001 at 65 groups;
+  - the two keys in proposal section 2.
+
+  R18 adopted the framework-marker search, and its result agrees with mine: no other kind is missing.
+- **AR-013 is resolved.** DEC-015 now names `node-test`, the first `layerOf` row. The 18 keys are the same in `layerOf` and in the proposal, in the same order.
+- No new findings. Everything ARCH-REV-003 passed (SR-007) and ARCH-REV-004 verified (the iOS targets, the type-test compile, the 6 SR-008 lines) is unchanged.
 
 ## Routing Classification Review
 
@@ -41,7 +42,7 @@
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: `Confirmed`.
+- Overall Basis Status: `Confirmed`. REQ-002's completeness holds for every test kind found by framework marker (R18; reviewer search).
 - Approved intent: unchanged from ARCH-REV-001, plus three decisions:
   - DEC-011: the founder's `de78c96233` TESTING.md governs, and the catalog is the map of its steps 2–3.
   - DEC-012: probes are proved mechanically; AC-006 is narrowed and AC-012 added.
@@ -55,11 +56,11 @@
 
 | UC ID | UC Status | Alignment | Trigger / Evidence | Spines / Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | Changed | Pass | Pass | Pass | Confirmed | — |
+| UC-001 | Changed | Pass (AR-012 resolved in SR-009) | Pass | Pass | Confirmed | — |
 | UC-002 | Changed | Pass | Pass | Pass | Confirmed | — |
 | UC-003 | Changed | Pass | Pass | Pass | Confirmed | — |
 | UC-004 | New | Pass | Pass | Pass | Confirmed | — |
-| UC-005 | New | Pass | Pass | Pass | Confirmed | — |
+| UC-005 | New | Pass (AR-012 resolved in SR-009) | Pass | Pass | Confirmed | — |
 | UC-006 | New | Pass | Pass | Pass (AR-010, AR-011 resolved in SR-007) | Confirmed | — |
 | UC-007 | Refactored | Pass | Pass | Pass (AR-009 resolved in SR-007) | Confirmed | — |
 | UC-008 | Changed | Pass | Pass | Pass (sequence steps 1 and 12) | Confirmed | — |
@@ -69,7 +70,8 @@
 
 | Artifact | Purpose | Linked | Complete | Consistent | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `testing-md-proposal.md` | Pass | Pass | Pass | Pass (14 keys match `layerOf`, SR-007) | Pass | — |
+| `testing-md-proposal.md` | Pass | Pass | Pass (both Android keys) | Pass (18 keys match `layerOf` in order, SR-009) | Pass | — |
+| `requirements-doc.md` DEC-015 | Pass | Pass | Pass (Android, SR-009) | Pass (`node-test`, row 1) | Pass | — |
 | `catalog/*.tsv` | Pass | Pass | Pass | Pass (reviewer script) | Pass | — |
 
 ## Task Design Health Assessment Verdict
@@ -81,7 +83,8 @@ Pass on all four rows: posture, root cause and the refactor decision match the s
 | Record / Message | Fields | Identities/Lifecycle | Flows/Examples | Checked vs Real Data | Layers Follow | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | `TEST-CATALOG.md` groups and lines (Contract 1) | Pass | Pass (lines never nest; the refusal is reachable for a test in a split or new folder) | Pass (`stores/__tests__/x.spec.ts` example) | Pass (reviewer script) | Pass | Pass |
-| Test-file definition (Contract 1 terminology, REQ-002) | Pass (libraries in `helpers/`, DEC-014) | Pass | Pass | Pass | Pass | Pass |
+| Test-file definition (Contract 1 terminology, REQ-002; DEC-015) | Pass (Android kind, SR-009) | Pass | Pass | Pass (3,573 files, 0 uncovered; marker search) | Pass | Pass |
+| Layer key names (`layerOf`, DEC-015, proposal) | Pass | Pass | Pass | Pass (18 keys, same names and order) | Pass | Pass |
 | Test plan record (Contract 2) | Pass | Pass (written by, when, read by) | Pass | N/A | Pass (one shape; validity words reused) | Pass |
 
 ## Persisted-Data Transition Verdict
@@ -161,38 +164,19 @@ Pass.
 
 ## Design Walk Verdict
 
-`Pass` at ARCH-REV-003. The two UC-007 walks below that failed in ARCH-REV-002 are fixed in SR-007: the snapshot moves with its test and the after-run writes none; `caseModulesOf` resolves sub-paths and the guard must list every case module. My walks (ARCH-REV-002 record):
+`Pass`. The SR-007 walks passed at ARCH-REV-003, and the SR-008 walks (iOS, type test, node-test) at ARCH-REV-004. Both are unchanged. New walk:
 
-- **UC-004/005.** The 11 tests from ARCH-REV-001's walk, and every test file at `2da2ce0824`, resolve correctly. A new test in a split folder (`stores/__tests__/`) or a new area folder (`tests/unit/<new>/`) is outside every line and is refused. Pass.
-- **UC-001–003.** Each role's record is defined, and API/E2E picks before it reads. Pass.
-- **UC-006.** Rows 1–14 checked against the package scripts:
-  - `test:unit`'s folder list and `test:integration`'s `.integration.test.ts` filter (`autobyteus-server-ts/package.json:25-26`);
-  - `test:starter`;
-  - web `electron/**` excluded from the Nuxt config (`autobyteus-web/vitest.config.mts`);
-  - the packages' `test` scripts.
+- **UC-005, an Android test.** `autobyteus-android/app/src/test/java/org/autobyteus/mobile/media/<X>Test.kt`:
+  - `isTestFile` accepts it, and the line `autobyteus-android/app/src/test/` resolves it to `android-app`;
+  - `layerOf` row 15 gives `android-unit`, which runs `./gradlew :app:testDebugUnitTest --tests <class>` in `autobyteus-android` (README:107);
+  - a new `*Test.kt` in a new `app/src/<set>/` source set is outside both lines and is refused;
+  - `TinyHttpServer.kt` is not a test.
 
-  Pass except AR-010 and AR-011.
-- **UC-007, a moved snapshot test.** `tests/unit/agent-execution/prompt/collaboration-prompt-sections.test.ts` moves to `prompt/collaboration/`. Its snapshot `prompt/__snapshots__/collaboration-prompt-sections.test.ts.snap` is not a test file, so it is not in the move list. Vitest then finds no snapshot at `prompt/collaboration/__snapshots__/`. Run locally, Vitest writes a new one and the test passes, so the committed assertion is never checked. The comparison of names and statuses sees no difference. (AR-009)
-- **UC-007, the phone probe's duplicate-ID guard.**
-  - `mobile-shell-probe.mjs` moves to `tests/e2e/phone/`. About 16 of its case modules move to other groups' folders: settings 3, collaboration 2, projects 2, run-history 2, agent-runs, conversation-view, mcp-and-tool-lists, orgs, run-settings, skills, workspaces.
-  - Their imports become `from '../settings/…-cases.mjs'`.
-  - The guard reads the probe's source text with `caseModulesOf` (`tests/e2e/mobile-shell-case-ids.mjs:16-17`, regex `from '\.\/([\w-]+-cases\.mjs)'`) and joins each name to the probe's own folder (`mobile-shell-probe.mjs:354-356`). It therefore stops seeing those modules. Its spec (`tests/e2e/__tests__/mobile-shell-case-ids.spec.ts:27-30`) does the same.
-  - The guard exists because duplicate IDs overwrite results (autobyteus-434 DR-001). After the move it silently checks only the phone cases. The probe still runs and passes, so AC-012 does not catch it, and target equality does not either, because the specifier itself is rewritten correctly. (AR-009)
-
-My miss: both cases already existed under SR-005's moves (catch-all `tests/e2e` and `prompt/` were split then too), and ARCH-REV-001 did not find them.
+  The `androidTest` counterpart gets row 16, `android-device` (README:115). Pass.
 
 ## Material Premise Validation
 
-`MP-001` (ARCH-REV-001): reachable; resolved by DEC-013.
-
-`MP-002` — a moved test's snapshot is rewritten instead of checked:
-- Related approved requirement: REQ-006.
-- Relevant use case: UC-007.
-- Initiating basis kind: `Operational`.
-- Trigger: the planned move of `collaboration-prompt-sections.test.ts` (move list).
-- Forward path: `git mv` of the test only → `vitest run` → no snapshot found at the new path → Vitest's local default writes new snapshots → pass.
-- Consequence: the committed snapshot is orphaned, and that run asserts nothing. Under CI mode it would fail instead.
-- Reachability: `Reachable`.
+`MP-001`, `MP-002` and `MP-003` are resolved. For MP-003, the claim that every test kind is in the definition now holds: R18 and my own framework-marker search agree, with 3,573 files and 0 uncovered.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -204,23 +188,23 @@ None.
 
 ## Findings
 
-None open. AR-001 to AR-011 are resolved; see `architecture-review-revision-record.md`, ARCH-REV-002 and ARCH-REV-003.
+None open. AR-001 to AR-013 are resolved; see `architecture-review-revision-record.md`.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 10 | — |
-| 2 | Data Contract And Persisted Data | 10 | — (AR-010 resolved) |
+| 1 | Use Cases And Behavior Basis | 10 | — (AR-012 resolved) |
+| 2 | Data Contract And Persisted Data | 10 | — (AR-013 resolved) |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
 | 5 | Ownership Overlap And Reuse | 10 | — |
 | 6 | Dependency Graph | 10 | — |
-| 7 | Interface Boundaries | 10 | — (AR-011 resolved) |
+| 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | 10 | — |
 | 9 | Owner-To-File Mapping | 10 | — |
 | 10 | Removal And Legacy | 10 | — |
-| 11 | Design Walk | 10 | — (AR-009 resolved) |
+| 11 | Design Walk | 10 | — |
 
 Overall: 10.0 / 10. Pass.
 
@@ -230,19 +214,17 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-Implementation engineer, then the informational notification to the Solution Designer.
+Implementation engineer, for the SR-008/SR-009 delta plus CR-002 and CR-003. Then code review again, and the informational notification to the Solution Designer.
 
 ## Residual Risks
 
-- The two server tests that move to the throwing fill (`team-run-token-usage-rollup.test.ts`, `application-run-single-stop.integration.test.ts`) previously got an inert `{}`. AC-008's "results unchanged" verifies this; the E2E helper's 30 users already run with a throwing fill.
-- `tests/release/record-released-migration-order.test.ts` gets key `server-unit`, but its own script is `migrations:record-released`. It is gated and harmless.
-- The baseline in step 3 runs without `CI=true` and the after-run with it. I verified that no test reads `CI` and that no test file has `.only`, so the two differ only in snapshot writing.
-- Open branches meet 1,151 moves; the reference search and the pattern-use search are rerun at each refresh (steps 1, 4, 12).
-- Heavy runs take about 2 × 1 h, run serially.
+- Nothing in CI runs the `node-test` files (FU-009), the iOS tests or the Android tests. Each key names a command that someone runs by hand. `android-device` runs the whole instrumented set, because the design does not filter it to one class. That is acceptable for 9 files.
+- `android-unit`'s `--tests <class>` needs a class name or pattern, not a path. The key's consumer derives the class from the file name.
+- The residual risks from ARCH-REV-003 still hold: the throwing fill for two former `studio-reads` users; the `tests/release` key; baseline and after-run differ in `CI`; open branches meet the moves.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (MP-001 and MP-002 resolved by SR-006 and SR-007)
+- Material-Premise Gate: `Pass` (MP-001 to MP-003 resolved)
 - Score: overall 10.0/10; every category 10.
-- Notes: task_size `Large`, architectural_risk `High`, SR-007. The implementation starts with design sequence step 1 (refresh) if `personal` has moved past `2da2ce0824` outside `tickets/`.
+- Notes: task_size `Large`, architectural_risk `High`, SR-009. Implementation applies the "SR-008 delta" (with Android) and CR-002/CR-003 on the existing branch, then returns to code review.

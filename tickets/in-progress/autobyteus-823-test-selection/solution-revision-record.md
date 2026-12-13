@@ -95,3 +95,28 @@
 - Intended behavior: unchanged; AC-006 and AC-012 sharpened, and DEC-014 is within the founder's direction (approved by the Solution Designer, SR-007).
 - Routing: Large / High → `/architecture_reviewer` for ARCH-REV-003.
 - Review result (2026-12-13): ARCH-REV-003 passed SR-007 at 10.0/10 with no open finding. The reviewer sent the package to `/implementation_engineer`; no Solution Designer handoff is needed.
+
+### SR-008 — Revision after code review CRR-001 (CR-001 Requirement Gap)
+
+- Trigger: `/code_reviewer` CRR-001 (Fail, 9.5/10) on `0c5c22e231..c699a1095a`, in `code-review-report.md`. CR-001 (High, Requirement Gap): 45 test files of three kinds lie outside REQ-002's definition, so the check cannot see them and "every test belongs to one group" was false. CR-002 and CR-003 are Local Fixes the reviewer holds for the same implementation round.
+- Prior status: requirements Approved at SR-007, design Ready (ARCH-REV-003 Pass), implementation round 1 done.
+- Evidence: R17 (on `3598dd15a9`): 28 iOS `*Tests.swift`, 4 `*.type-test.ts` (already under `app-sdks` lines), 13 `*.node-test.mjs`; 6 uncovered folders, none with a line above or below; the 13 `node-test` files' 78 tests pass with `node --test` in 0.55 s.
+- Decision: DEC-015, widen the definition rather than state exclusions (the founder asked for every test in a feature group). iOS → new group `ios-app` and key `ios`; type tests → `app-sdks` under `package:<dir>`; `node-test` files → `build-release` and key `node-test` (first `layerOf` row).
+- Affected: UC-001, UC-005, UC-006; REQ-002 (definition), REQ-005; AC-001 (64 groups), AC-004 (adds `node-test`, type tests and iOS). No change to the moves, the services owner, the plan record or TESTING.md's procedure.
+- Changed: `requirements-doc.md` (REQ-002, AC-001, AC-004, DEC-015, Approval, Traceability), `investigation-notes.md` (R17), `design-spec.md` (basis, Terminology, Change Scope, `layerOf` table renumbered to 16 rows, "SR-008 delta", file mapping, Design Walk), `testing-md-proposal.md` (section 2 keys), `follow-ups.md` (the three Sent cells had an extra empty column).
+- Approval: by the Solution Designer within the founder's direction (DEC-006, DEC-007); no `Needs user` decision; the founder is told in the conversation.
+- Classification: the ticket stays task_size Large, architectural_risk High; the SR-008 delta itself is small and local (one definition, two rows, one group, six lines, no move). Routing per the handoff rules (recorded in `handoff-sr-008.md`).
+- Remaining gaps: FU-009 (no script runs the `node-test` files); no iOS run in this ticket (macOS + Xcode simulator; the catalog only places the files).
+- Review result (2026-12-13): ARCH-REV-004 failed SR-008 at 9.7/10, Design Impact: AR-012 (28 Android tests still outside the definition), AR-013 (DEC-015 named the key `web-node-test`). Addressed in SR-009.
+
+### SR-009 — Revision after ARCH-REV-004
+
+- Trigger: ARCH-REV-004 (Fail, 9.7/10; category 1 at 7) in `design-review-report.md`: AR-012 (High), AR-013 (Low).
+- Evidence: R18. A search of every tracked file by test-framework marker, not by name, finds 28 Android `*Test.kt` files (19 JVM in `app/src/test/`, 9 instrumented in `app/src/androidTest/`; 2 helpers there) and no other missing kind. Totals: 3,573 test files, 715 lines, 0 problems.
+- AR-012: DEC-015 applied to Android. The definition gains `*Test.kt` under `autobyteus-android/app/src/{test,androidTest}/`; a new group `android-app` with 2 lines; `layerOf` rows `android-unit` and `android-device` before `ios` and the `package:` walk (18 rows); `isTestFile` and `layerOf` cases include both source sets and both helpers; AC-001 is now 65 groups; the proposal lists the two keys.
+- AR-013: DEC-015 now names `node-test`, the first `layerOf` row, as the design and proposal do.
+- Affected: REQ-002, REQ-005; AC-001, AC-004; DEC-015. Changed: `requirements-doc.md`, `investigation-notes.md` (R18), `design-spec.md` (basis, Terminology, Change Scope, `layerOf` table, "SR-008 delta", file mapping, Design Walk), `testing-md-proposal.md`.
+- Approval: by the Solution Designer within the founder's direction (DEC-006, DEC-007); the same decision applied to more files, no new policy and no `Needs user` decision. The founder is told in the conversation.
+- Classification: still Large / High for the ticket; the delta is small and local. Routing per the handoff rules → `/architecture_reviewer` for ARCH-REV-005 (`handoff-sr-008.md`, updated for SR-009).
+- Remaining gaps: FU-009; no iOS or Android run in this ticket.
+- Review result (2026-12-13): ARCH-REV-005 passed SR-009 at 10.0/10 with no open finding (3,573 test files, 0 uncovered, 0 nested; 18 keys equal across `layerOf`, DEC-015 and the proposal). The reviewer sent the SR-008/SR-009 delta with CR-002 and CR-003 to `/implementation_engineer`; no Solution Designer handoff is needed.
