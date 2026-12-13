@@ -1,6 +1,24 @@
 # Docs sync — autobyteus-792
 
-## DR-001 · Part A only (former 819)
+## DR-002 · Corrected Part A (SR-002)
+
+The DR-001 description of a pins object without image is superseded.
+Only ENOENT or the exact historical 770 shape permits rebuilding. Updated
+the independent extensions README, Computer Engine section: the sole
+top-level field is `pins`; its only keys are `lima`, `image`, `engine`,
+`cli`, each a 64-character lowercase hexadecimal SHA-256. A missing
+top-level image alone is not enough. Retained the refusal and retry
+guidance and selective-download rule.
+
+Compared readStamp and hasExactKeys against the 770 writer (ac4ed3d),
+SR-002, IMP-07, IMP-08 and the A-REC-r2 control. README only after the
+validated build. No change to public contract, current record format,
+catalog, DESIGN.md, TESTING.md or RELEASE.md. No release notes required
+for the independent source fix. Part B remains separate.
+
+---
+
+## DR-001 · Historical, superseded by DR-002 · Part A only (former 819)
 
 Small / Low, direct. SR-001, IR-001 9784eb741c, API-REV-001 ae7235e76e.
 Base refresh: extensions 43c5911aff, workspace 631ac539d6, neither

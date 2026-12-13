@@ -1,6 +1,23 @@
 # autobyteus-792 — delivery handoff
 
-## DR-001 · Part A only
+## DR-002 · Corrected Part A — use this round only
+
+**Do not use d46741823d for Linux or 801.** SR-002 / IR-002 /
+API-REV-002. Small / Low, direct. Re-fetched both targets unchanged.
+Only a missing file or the exact 770 record (sole field pins, exactly
+lima, image, engine and cli, all lowercase 64-hex hashes) permits rebuild.
+An incomplete current or interrupted record must refuse before cleanup.
+All six Linux findings covered; 21/21 refusal cases and packed recovery
+passed. See release-deployment-report.md DR-002. No release or platform
+signoff. Keep this workspace ticket active for Windows Part B.
+
+Delivered: extensions main **331725ecd9e386cb82401c234de3f1ec026bae31**.
+Use this hash for Linux and 801. Includes tested 5b097d97b5 plus docs only.
+Owner checkout updated, temporary extension branch and worktree removed.
+
+---
+
+## DR-001 · Historical, superseded by DR-002 · Part A only
 
 Small / Low, direct. SR-001 / IR-001 / API-REV-001. Verified against
 extensions origin/main 43c5911aff with no incoming changes. The engine
