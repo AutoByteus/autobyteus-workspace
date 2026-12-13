@@ -22,7 +22,7 @@
   - Proofline has no contract-7 version at all.
 - **Affected actors:** the node owner, on desktop and phone; installed apps' users; app publishers.
 - **Desired outcome:**
-  1. An installed app the node cannot run stays visible on desktop and phone, marked with its Words-table label ("Made for older AutoByteus" today), with what to do. On the desktop that is one Update click when the listing has a version this node runs, and the app's data, settings and secrets are kept.
+  1. An installed app the node cannot run stays visible on desktop and phone, marked with its one line ("Needs an update" today; SR-008), with what to do. On the desktop that is one Update click when the listing has a version this node runs, and the app's data, settings and secrets are kept.
   2. Proofline has a contract-7 version, tested fresh and as an update from 0.2.2, ready to publish on the founder's word.
   3. Lead Radar 1.1.0 → 1.2.0 over a refused install is proven on an isolated node with real 1.1.0 data, including the manual node-update path the PM may offer the founder.
   4. The next beta's notes say what happens to installed apps at a contract cut.
