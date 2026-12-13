@@ -1,5 +1,16 @@
 # Delivery report — autobyteus-792
 
+## Part B · DEC-023(a) IR-009 branch checks · 2026-12-13
+
+**Build-only passed.** [Detailed receipt and digests](evidence/DEL-B-CI-r4.md)
+at `05604f6fe0`, reviewed in CRR-008. Desktop 49128267056 and Server
+Docker 49128269929 passed. The previous WSL archive blocker is resolved
+in this run: Chromium opened the local sign-in page and all three
+loopback listeners belonged to the server. Sent API/E2E the fresh
+Windows 16682561634 and WSL 16682292622 pair. Retained the unchanged
+SDK result. This checks CI only; Windows runtime testing is separate.
+No separate signing, tag, publication, release or merge.
+
 ## Part B · DEC-023(a) IR-008 branch checks · 2026-12-13
 
 **Build-only blocked.** [Detailed receipt](evidence/DEL-B-CI-r3.md) at
