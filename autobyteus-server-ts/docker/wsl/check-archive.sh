@@ -45,9 +45,11 @@ JS
 du -sx --block-size=1 --exclude=/archive-check / | cut -f1
 CHECK
 
-# Only the size goes to stdout. Give the DS-B2 start its packages mount
-# without granting mount privileges, exposing a port or sharing any node data.
+# Only the size goes to stdout. In this disposable desktop check only, the
+# Docker-node profile stands in for WSL's kernel: Chromium needs user
+# namespaces for its sandbox. Keep the network off and node data ephemeral.
 docker run --rm --init --network none --mount "$checks" --shm-size=256m \
+  --cap-add SYS_ADMIN --security-opt seccomp=unconfined \
   --tmpfs /home/autobyteus/server-packages:rw,exec,mode=0755,uid=1000,gid=1000 \
   -i "$image" /bin/bash -seu >&2 <<'DESKTOP'
 rm -f /.dockerenv
