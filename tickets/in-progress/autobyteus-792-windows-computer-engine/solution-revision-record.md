@@ -34,3 +34,9 @@
 - Trigger: `/implementation_engineer` IR-008 (CR-10 detail): DS-B10 named message keys that do not exist. AR-018 (Low) carried from ARCH-REV-004.
 - Change (design only, evidence-level wording; no requirement change): DS-B10 now names three new keys with en/zh-CN copy, the existing unavailable pill and presentation-only placement. DS-B12's no-probe rule applies only to kind `embedded`. C-W5 `your-autobyteus:get-info` example and readers complete.
 - Approval: none renewed; UI copy decided under DEC-009 (summary aligned with Product's accepted Windows card description). Review: no re-review; both are AR-018/IR-level corrections.
+
+### SR-023 (2026-12-13): DEC-024, AC-B15 evidence outside the LAN run
+
+- Trigger: `/api_e2e_engineer` API-REV-007 evidence request (AC-B15: Docker node on the PC, Docker Desktop and the user's WSL Linux still starting, Tailscale).
+- Decision: DEC-024. Other evidence for the Docker node's ways; a test-owned second distribution as a stand-in for the user's WSL Linux in the authorized run; Docker Desktop and Tailscale accepted untested for the beta; FU-792-12 before stable.
+- Approval: no requirement change; decided by the Solution Designer under the founder's delegation, founder informed. Design and review: unchanged.
