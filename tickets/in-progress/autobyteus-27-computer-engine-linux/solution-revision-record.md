@@ -25,6 +25,7 @@
 | SR-019 | Design | API-11b, DEC-019 exhausted; Mac -792 A2 coordination | DI-27-boot, L28, DEC-020 | SR-013 design needs revision at VM description | x64 requirements Approved unchanged, revised design Ready | UC-001/003/004/007/009; AC-001/003/007/010/012, QR-003, 808:AC-012 | Medium / High; renewed review. No E edit before verified A2 rebase, no stale run. |
 | SR-020 | Landing evidence | Mac -792 Part A2; ARCH-REV-006 Pass | L29, DI-27-boot / DEC-020 | Implementation held for exact landing | Rebased; existing implementation assignment cleared | UC-001/003/004/007/009, AC-001/003/007/010/012, 808:AC-012 | Design unchanged. Source review and real Linux evidence outstanding. |
 | SR-021 | Evidence Decision | Mac 792 owner API-REV-003 clarification | L30, DEC-021 | SR-020 reconciled; DEC-020 pending real proof | Same gates, specify Linux guest evidence | UC-001/003/007/009, AC-001/010/012, QR-003 | Report optional NIC + condition skip, readiness and actual deltas, no bypass |
+| SR-022 | Evidence Decision | API/E2E STOP API-11c, W 30f3d643c5; founder reports unstable connection | L31, P-22, DEC-022, FU-27-03 | L1 installed, L2 failed; DEC-020 consumed | One focused safe reproduction; prior failure retained | UC-001/003/004/007, AC-001/002/003/007, QR-003, 808:AC-012 | Better evidence, not a bypass or product change |
 
 ## Revision Entries
 
@@ -238,3 +239,7 @@ SR-020 supplement (L29): [Part A isolated checks repeated on A2](evidence/P-792A
 ### SR-021 — 2026-12-13 · First-boot evidence
 
 DEC-021, [L30](investigation-notes.md) and [observer handoff](handoff-evidence-sr021.md): for API-11 the expected skip is evidence, not a failed service or permission to ignore one. Record it directly and keep the original real Install, networking and upgrade proof. REQ-001/003/009. SR-012 intent, SR-019 design, ARCH-REV-006 and DEC-020 unchanged; no reapproval or replacement source route. Only after routed independent source Pass, no execution now.
+
+### SR-022 — 2026-12-13 · Desktop pull evidence under STOP
+
+[DEC-022](requirements-doc.md), [L31](investigation-notes.md), [P-22](evidence/P-22-registry.md) and [API handoff](handoff-evidence-sr022.md). After the API-11c verified stop, arrange the same isolated environment once with pre-positioned failure observations; keep the real pull and exact paired proof. Failure remains distinct from untested rows. REQ-001/004/005; SR-012 x64 approval, SR-019 ARCH-REV-006 and IR-004 CRR-004 unchanged. No reapproval, design revision, bypass of failure-origin review or new permission. Core diagnostics follow-up only; root cause, working desktops, DEC-013, upgrade and -822 gate still open.
