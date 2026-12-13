@@ -39,3 +39,7 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 - /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/API-linux/API-11e-controllers.txt
 
 Route: get_handoff_rules → /api_e2e_engineer only, DEC-026 Evidence Decision.
+
+**10:01 UTC · DEC-026 preflight only.** Linux SD permits read-only verification of the same positively owned scratch leaf, original predicates and exact expected preflight file list. No dispatch occurred. Require positive proof that the failed condition was solely the empty-logs check against this build's own regular single-link `logs/build.log` (ownership, path, provenance and no extra entries). Preserve it, do not delete, overwrite or print private contents. Check every other guard individually including those short-circuited; require all live output names unused. If and only if that explains the failure and all other gates pass, correct only that predicate and proceed with the pending single attempt under original DEC-026 deadlines. Otherwise no launch: report and dispose only verified resources. ≥219/240 active minutes. No duplicate build, rerun or broader release.
+
+Route reconfirmed: /api_e2e_engineer only, DEC-026.
