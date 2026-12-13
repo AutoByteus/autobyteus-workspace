@@ -1,0 +1,136 @@
+API-07 / Sat Dec 12 17:13:19 CET 2026 / ee3fc2a0d6 + test/fixture / macOS Node 22.23.1 / codex-cli 0.177.3 Claude Code 2.1.345 / raw /tmp/api778.WwySga/07
+Save appended probe as autobyteus-server-ts/tests/e2e/projects/choice-binaries-778.e2e.test.ts, then env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose tests/e2e/projects/choice-binaries-778.e2e.test.ts
+Codex client {"delegated":true,"target_kind":"team","target_team_run_id":"editors_455f511a5c554390a63dc819c64c9c78","target_team_coordinator_agent_run_id":"leader_2d6252bef56a4343badb7d9fb9efa812","task_id":"ad_hoc_task_14c14f3c-2454-4d64-bb0e-612e9620db7c","launches":[{"name":"lead","runtime":"codex_app_server","model":"gpt-e2e","settings":{"reasoning_effort":"high"},"chosen_by":"delegator","chooser":"planner"},{"name":"writer","runtime":"codex_app_server","model":"gpt-e2e","settings":{"reasoning_effort":"high"},"chosen_by":"delegator","chooser":"planner"},{"name":"review","runtime":"codex_app_server","model":"gpt-e2e","settings":{"reasoning_effort":"low"},"chosen_by":"delegator","chooser":"planner"}]}
+Codex turn/start Proof the book for codex gpt-e2e high
+launched codex [["/lead",{"reasoning_effort":"high"}],["/writer",{"reasoning_effort":"high"}],["/review",{"reasoning_effort":"low"}]]
+Claude API schema {"description":"Launch a new local delegated run on runtime + model, optionally with settings. For a team, named members take precedence over a whole-team choice; omit both to keep normal selection.","properties":{"runtime":{"description":"Runtime ID on this node.","type":"string"},"model":{"description":"Exact model ID offered by that runtime.","type":"string"},"settings":{"description":"Model settings by name. Omit for model defaults.","type":"object"},"members":{"description":"Individual team member choices, with or without a whole-team choice.","type":"array","items":{"type":"object","properties":{"name":{"description":"Member name from list_available_agents({team}).","type":"string"},"runtime":{"description":"Runtime ID on this node.","type":"string"},"model":{"description":"Exact model ID offered by that runtime.","type":"string"},"settings":{"description":"Model settings by name. Omit for model defaults.","type":"object"}},"required":["name","runtime","model"]}}},"required":[],"type":"object"}
+Claude exit 0 saw true Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+Codex turn/start Proof the book for claude gpt-e2e high
+launched claude [["/lead",{"reasoning_effort":"high"}],["/writer",{"reasoning_effort":"high"}],["/review",{"reasoning_effort":"low"}]]
+      Tests  2 passed (2)
+Probe (temporary, test-only dummy Claude API pointed to loopback):
+import {createInterface} from "node:readline";import {spawn} from "node:child_process";import {createServer} from "node:http";import {findAgyRunCapsule} from "../helpers/agy-run-capsule.js";
+import "reflect-metadata";
+import WebSocket from "ws";
+import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { until } from "../helpers/agy-runtime-error-fixture.js";
+import { callTool, startCollaborationHarness, type CollaborationHarness, type Rec } from "../helpers/collaboration-root-harness.js";
+import { readRunTree } from "../helpers/run-tree-delegated.js";
+
+// autobyteus-778: scoped MCP → real delegation, Settings tree and Codex turn/start. Both external CLIs scripted.
+// env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
+//   ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
+//   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/delegation-runtime-choice.e2e.test.ts --no-watch
+const choice = { runtime: "codex_app_server", model: "gpt-e2e" };
+const high = { ...choice, settings: { reasoning_effort: "high" } };
+const reset = new Date(Math.ceil((Date.now() + 3_600_000) / 60_000) * 60_000).toISOString();
+const gate = process.env.RUN_AGY_FAILURE_E2E === "1" && !!process.env.ANTIGRAVITY_CLI_COMMAND;
+describe.runIf(gate)("Local launch choices with a scripted Codex app-server", () => {
+  let home: string, h: CollaborationHarness, manager: string;
+  const mode = (value: string) => fs.writeFile(path.join(home, "state"), JSON.stringify({ mode: value }));
+  const turns = async (): Promise<Rec[]> => (await fs.readFile(path.join(home, "turns"), "utf8"))
+    .split("\n").filter(Boolean).map(line => JSON.parse(line));
+  const firstTurn = async (label: string, effort: string | null) => {
+    await until(async () => (await turns()).some(row => row.text.includes(label)), label, 60_000);
+    const matches = (await turns()).filter(row => row.text.includes(label));
+    expect(matches).toMatchObject([{ model: choice.model, effort }]);
+    console.log("Codex turn/start", label, matches[0]!.model, matches[0]!.effort);
+  };
+
+  beforeAll(async () => {
+    home = await fs.mkdtemp(path.join(os.tmpdir(), "choice-home-"));
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("CODEX_APP_SERVER_COMMAND", path.resolve(__dirname, "../../fixtures/codex-usage-limit-app-server.mjs"));
+    vi.stubEnv("CODEX_FAKE_MODEL", choice.model);
+    vi.stubEnv("CODEX_FAKE_LOG", path.join(home, "turns"));
+    vi.stubEnv("CODEX_FAKE_STATE", path.join(home, "state"));
+    vi.stubEnv("CODEX_FAKE_RESET_AT", reset);
+    await fs.writeFile(path.join(home, "turns"), "");
+    h = await startCollaborationHarness("choice-node");
+    manager = await h.agentDefinition("Planner", { toolNames: ["list_available_agents", "list_available_agent_runtimes"] });
+    const author = await h.agentDefinition("Author", { defaultLaunchConfig: {
+      runtimeKind: choice.runtime, llmModelIdentifier: choice.model, llmConfig: { reasoning_effort: "low" },
+    } });
+    await h.teamDefinition("Editors", [["lead", await h.agentDefinition("Leader")], ["writer", author],
+      ["review", await h.agentDefinition("Reviewer")]], "lead");
+  }, 120_000);
+
+  afterAll(async () => {
+    try { await h?.close(); } finally {
+      vi.unstubAllEnvs();
+      if (home) await fs.rm(home, { recursive: true, force: true });
+    }
+  }, 120_000);
+
+  it.each(["codex","claude"])("%s binary receives schema and calls the real scoped tool", async vendor => {
+    await mode("ok");
+    const root = await h.startRoot("agent", { manager });
+    const capsule = findAgyRunCapsule(path.join(h.dataDir, "memory"), root.managerRunId)!;
+    const cfg = JSON.parse(await fs.readFile(path.join(capsule.path, ".agents", "mcp_config.json"), "utf8"));
+    const url = cfg.mcpServers.autobyteus_agent_tools.serverUrl;
+    const env = { HOME: home, PATH: process.env.PATH, TMPDIR: process.env.TMPDIR };
+    const args = {recipient_address:"/editors", description:"Proof the book for "+vendor, runtime_model:{...high,members:[{ name:"review", ...choice,settings:{reasoning_effort:"low"}}]}};
+    if (vendor === "codex") {
+      const client = spawn("codex",["app-server"],{cwd:home,env});
+      const replies = new Map();
+      createInterface({input:client.stdout}).on("line", line=>{const m=JSON.parse(line);if(m.id!=null) replies.set(m.id,m)});
+      let seq=0;
+      const request=async(method,params)=>{
+        const id=++seq; client.stdin.write(JSON.stringify({id,method,params})+"\n");
+        await until(()=>replies.has(id),method,15000);
+        const {result,error}=replies.get(id);
+        if(error) throw Error(method+": "+error.message.replaceAll(url,"<url>"));
+        return result;
+      };
+      try {
+        await request("initialize",{clientInfo:{name:"e2e",version:"1"},capabilities:{experimentalApi:true}});
+        client.stdin.write('{"method":"initialized"}\n');
+        const started=await request("thread/start",{cwd:home,ephemeral:true,config:{mcp_servers:{autobyteus_agent_tools:{url}}}});
+        const threadId=started.thread.id;
+        const result=await request("mcpServer/tool/call",{threadId,server:"autobyteus_agent_tools",tool:"delegate_task",arguments:args});
+        console.log("Codex client",JSON.stringify(result.structuredContent??result.content));
+        expect(result.structuredContent?.delegated).toBe(true);
+      } finally {client.stdin.end();client.kill();}
+    } else {
+      let saw=false;
+      const server=createServer(async(req,res)=>{
+        let body="";for await(const chunk of req) body+=chunk;
+        if(!req.url?.startsWith("/v1/messages")){res.writeHead(404);res.end();return}
+        const b=JSON.parse(body);
+        const tool=b.tools?.find(t=>t.name?.endsWith("delegate_task"));
+        const calling=!!tool&&!saw;
+        if(calling) {
+          saw=true;
+          console.log("Claude API schema",JSON.stringify(tool.input_schema.properties.runtime_model));
+        }
+        const block=calling?{type:"tool_use",id:"toolu_fixture",name:tool.name,input:args}:{type:"text",text:"OK"};
+        const msg={id:"msg_fixture",type:"message",role:"assistant",model:b.model,stop_reason:calling?"tool_use":"end_turn",usage:{input_tokens:10,output_tokens:2},content:[block]};
+        if(!b.stream){res.setHeader("content-type","application/json");res.end(JSON.stringify(msg));return;}
+        res.setHeader("content-type","text/event-stream");
+        const emit=(type,x)=>res.write("event: "+type+"\ndata: "+JSON.stringify({type,...x})+"\n\n");
+        emit("message_start",{message:{...msg,stop_reason:null,content:[]}});
+        emit("content_block_start",{index:0,content_block:calling?{...block,input:{}}:{type:"text",text:""}});
+        emit("content_block_delta",{index:0,delta:calling?{type:"input_json_delta",partial_json:JSON.stringify(args)}:{type:"text_delta",text:"OK"}});
+        emit("content_block_stop",{index:0});
+        emit("message_delta",{delta:{stop_reason:msg.stop_reason},usage:msg.usage});
+        emit("message_stop",{});res.end();
+      });
+      await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+      const client=spawn("claude",["-p","Proof the book","--no-session-persistence","--strict-mcp-config","--mcp-config",JSON.stringify({mcpServers:{autobyteus_agent_tools:{type:"http",url}}}),"--allowedTools","mcp__autobyteus_agent_tools__delegate_task","--tools",""],{cwd:home,env:{...env,ANTHROPIC_BASE_URL:"http://127.0.0.1:"+server.address().port,ANTHROPIC_API_KEY:"synthetic-fake",ENABLE_TOOL_SEARCH:"false",CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:"1",CLAUDE_CONFIG_DIR:path.join(home,"claude")}});
+      let out="";client.stdout.on("data",b=>out+=b);client.stderr.on("data",b=>out+=b);
+      try {
+        await until(()=>client.exitCode!=null,"Claude exit",45000);
+        console.log("Claude exit",client.exitCode,"saw",saw,out.replaceAll(url,"<url>").slice(-200));
+        expect(saw).toBe(true);
+      } finally {client.kill();server.closeAllConnections();server.close()}
+    }
+    await firstTurn("Proof the book for "+vendor,"high");
+    const rows=(await readRunTree(h.graphql,"agent",root.rootId)).rows.filter(r=>r.kind==="team_member");
+    console.log("launched",vendor,JSON.stringify(rows.map(r=>[r.address,r.launch?.llmConfig])));
+    expect(rows.find(r=>r.address.endsWith("/review"))?.launch.llmConfig).toEqual({reasoning_effort:"low"});
+  },100000);
+});

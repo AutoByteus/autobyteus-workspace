@@ -37,6 +37,10 @@ export default {
         count: 51234,
       };
     },
+    throwWithSecret: async (_input, context) => {
+      const secret = await context.configuration.resolveSecret('apiKey');
+      throw new Error(`upstream refused key=${secret.reveal()}`);
+    },
     useWithFakeService: async (input, context) => {
       const secret = await context.configuration.resolveSecret('apiKey');
       const response = await fetch(input.url, { headers: { authorization: `Bearer ${secret.reveal()}` } });

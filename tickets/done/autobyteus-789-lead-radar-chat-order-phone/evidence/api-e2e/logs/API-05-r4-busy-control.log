@@ -1,0 +1,8 @@
+API-05 read-only journal observer: controlled SQLite writer. env -i node:sqlite, python3 temporary platform.sqlite. | IR-005 4718ef655c | AB ba4cc73c1b + Lead Radar 01b4d07 | macOS arm64 node v22.23.1 Sat Dec 12 21:16:12 CET 2026
+(node:15297) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+readOnly default busy_timeout 0
+before: sqlite_master 5 database is locked
+bounded reader ready
+writer commit
+after: same observer, same query __autobyteus_execution_event_journal

@@ -1,0 +1,5 @@
+API-06C Sat Dec 12 20:18:22 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 2a4122c90c (product 0c4216d01b) / 1-min load 53.38
+bash -ec git\ clone\ --no-local\ \"\$PWD\"\ \"\$1\"\;\ cd\ \"\$1\"\;\ git\ checkout\ --detach\ 2a4122c90c\;\ git\ rev-parse\ HEAD\;\ test\ \!\ -e\ autobyteus-server-ts/dist/app.js\;\ test\ \!\ -d\ autobyteus-web/node_modules _ /tmp/api778.WwySga/fresh
+exit 0
+HEAD is now at 2a4122c90c docs(autobyteus-778): CRR-008 targeted review of IR-005 - Pass (CR-007 resolved)
+2a4122c90cfced4c6702971292a73679ad58453c

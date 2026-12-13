@@ -1,0 +1,13 @@
+# IMP-50-merged-licensing-and-hygiene
+# command: (cd autobyteus-808-share-any-folder && sh -c python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py)
+# commit: working tree over 3d8ddd65d6 (codex/autobyteus-808-share-any-folder), working tree state (see git status)
+# environment: macOS 26.5.2 arm64, node v22.23.1, pnpm 10.28.2
+# date: 2026-12-12T21:20:17Z; load at start: { 67.54 53.88 52.26 }
+
+Licensing is consistent.
+Tracked files scanned: 9779
+Repository artifact hygiene check passed.
+Tracked files scanned: 118762
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit code: 0

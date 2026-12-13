@@ -1,0 +1,89 @@
+IMP-34 | 2026-12-12 CET | 0c4216d01b | macOS arm64, Node 22.23.1 / pnpm 10.28.2
+autobyteus-web: node <scratch>/probe/icons.cjs (actual local-icons plugin, esbuild alias for ~, SFC and Tailwind fixture from IMP-11, no external resources)
+DEC-011 (amended), serial. Before command: 20:15  up 11 days,  2:39, 9 users, load averages: 52.92 65.25 53.83
+
+720 en local chevron-up visible and exact path
+720 en local chevron-down visible and exact path
+720 en local chevron-up visible and exact path
+720 en 3 "Team launches · 3\nlead · Antigravity CLI · gemini-3.8-flash-low · Inherited from the run\nwriter · Antigravity CLI · gemini-3.8-flash-low · Chosen by copy_planner\nreview · Antigravity CLI · gemini-3.8-flash-low · Inherited from the run"
+320 zh local chevron-up visible and exact path
+320 zh local chevron-down visible and exact path
+320 zh local chevron-up visible and exact path
+320 zh 3 "团队启动配置 · 3 人\nlead · Antigravity CLI · gemini-3.8-flash-low · 沿用本次运行\nwriter · Antigravity CLI · gemini-3.8-flash-low · 由 copy_planner 选择\nreview · Antigravity CLI · gemini-3.8-flash-low · 沿用本次运行"
+PASS: two AGY layouts, no overflow, tap, Space and Enter, no network requests or page/console errors
+exit 0
+
+const fs=require("fs"),{parse,compileScript}=require("vue/compiler-sfc"),{createRequire}=require('module'),{chromium}=require("playwright-core"),assert=require("node:assert/strict")
+const esbuild=createRequire(require.resolve('vite'))('esbuild')
+const loc='components/conversation/DelegatedLaunchList.vue'
+const compiled=compileScript(parse(fs.readFileSync(loc,"utf8"),{filename:loc}).descriptor,{inlineTemplate:true,id:'abc'})
+const code=compiled.content.replace("import { useLocalization } from '~/composables/useLocalization';", `
+import en from './localization/messages/en/workspace'
+import enR from './localization/messages/en/runSettings'
+import cn from './localization/messages/zh-CN/workspace'
+import cnR from './localization/messages/zh-CN/runSettings'
+const useLocalization=()=>({t:(key,props={})=>(window.lang==='en'?{...en,...enR}:{...cn,...cnR})[key].replace(/\\{(\\w+)\\}/g,(_,p)=>props[p])})
+`).replace("export default","const List=")+`
+import {createApp,h} from 'vue'
+import plugin from './plugins/01.localIcons.client'
+import {getIcon} from '@iconify/vue'
+plugin.setup()
+window.iconPath=name=>new DOMParser().parseFromString('<svg>'+getIcon('heroicons:chevron-'+name).body+'</svg>','image/svg+xml').querySelector('path').getAttribute('d')
+import {delegatedLaunchesOfResult} from './utils/delegationToolResult'
+const model={runtime:'antigravity_cli',model:'gemini-3.8-flash-low'}
+const launches=['lead','writer','review'].map(name=>({name,...model,...(name==='writer'?{chosen_by:'delegator',chooser:'copy_planner'}:{chosen_by:'inherited'})}))
+const result={provider_state:'DONE',output:{delegated:true,target_kind:'team',target_team_run_id:'editors',launches}}
+const parsed=delegatedLaunchesOfResult(window.lang==='en'?result:JSON.stringify(result))
+createApp({render:()=>h(List,{launches:parsed})}).mount('main')
+`
+const js=esbuild.buildSync({stdin:{contents:code,loader:"ts",resolveDir:process.cwd()},alias:{'~':process.cwd()},define:{'process.env.NODE_ENV':'"production"'},bundle:true,write:false}).outputFiles[0].text
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
+ try {
+ for(const [width,lang,count] of [[720,'en',3],[320,'zh',3]]) {
+ const page=await b.newPage({viewport:{width,height:520},hasTouch:width<500})
+ const errors=[]
+ await page.route('**/*',r=>{errors.push('unexpected network request');r.abort()})
+ await page.evaluate(()=>{window.defineNuxtPlugin=p=>p})
+ page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.setContent('<!doctype html><body style="padding:8px"><main></main>')
+ await page.addStyleTag({path:__dirname+'/style.css'})
+ await page.evaluate(({count,lang})=>Object.assign(window,{count,lang}),{count,lang})
+ await page.addScriptTag({content:js})
+ const btn=page.locator('button')
+ const checkIcon=async(name)=>{
+   const icon=btn.locator('svg')
+   await icon.waitFor({state:'visible', timeout:3000})
+   const path=await icon.locator('path').getAttribute('d')
+   const expected=await page.evaluate(n=>window.iconPath(n),name)
+   assert.ok(expected)
+   assert.equal(path,expected)
+   console.log(width,lang, 'local chevron-'+name,'visible and exact path')
+ }
+ await checkIcon('up')
+ const expanded=async()=>await btn.getAttribute('aria-expanded')
+ if(count>1){
+   assert.equal(await expanded(),String(count<=3))
+   assert.ok((await btn.boundingBox()).height>=44)
+   if(width<500)await btn.tap();else {await btn.focus();await page.keyboard.press('Space')}
+   assert.equal(await expanded(),'false')
+   await checkIcon('down')
+   await page.locator('main').screenshot({path:__dirname+'/collapsed-'+lang+'.png'})
+   {
+     if(width<500)await btn.tap()
+     else {await btn.focus();await page.keyboard.press('Space')}
+     assert.equal(await expanded(),'true');await checkIcon('up')
+   }
+ }
+ assert.equal(await page.locator('li:visible').count(),count)
+ assert.equal(await page.evaluate(()=>document.body.scrollWidth),width)
+ const content=await page.locator('main').innerText()
+ assert.ok(content.includes('copy_planner') && content.includes('gemini-3.8-flash-low'));console.log(width,lang,count,JSON.stringify(content))
+ await page.locator('main').screenshot({path:__dirname+'/expanded-'+lang+'.png'})
+ if(count>1){await btn.focus();await page.keyboard.press('Enter');assert.equal(await expanded(),'false')}
+ assert.deepEqual(errors,[])
+ await page.close()
+ }
+ console.log('PASS: two AGY layouts, no overflow, tap, Space and Enter, no network requests or page/console errors')
+ } finally {await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

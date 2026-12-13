@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApplicationAgentBindingRecord } from "../../../src/application-orchestration/domain/models.js";
 import { ApplicationExecutionEventIngressService } from "../../../src/application-orchestration/services/application-execution-event-ingress-service.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationOrchestrationStartupGate } from "../../../src/application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationRunBindingTerminalTransitionService } from "../../../src/application-orchestration/services/application-run-binding-terminal-transition-service.js";
@@ -109,6 +110,7 @@ describe("run deletion and Stop with the run's computers (autobyteus-752 SR-004,
       exec: vi.fn(),
       remove: vi.fn(async (computerId: string) => { dockerRemoved.push(computerId); }),
       listHostComputers: vi.fn(async () => [] as string[]),
+      imagePresent: vi.fn(async () => true),
     };
     const readiness = { waitForBrowser: vi.fn(async () => undefined) };
     let ports = 48_000;
@@ -117,15 +119,18 @@ describe("run deletion and Stop with the run's computers (autobyteus-752 SR-004,
     const manager = new ComputerManager({
       docker: docker as never, readiness, records,
       pairing: { connect: vi.fn(), pair: vi.fn(), importPackages: vi.fn() } as never,
-      peers: { list: async () => [], remove: vi.fn() },
+      peers: { list: async () => [], remove: vi.fn(), changeAddress: vi.fn(), rename: vi.fn() },
       engine: { availability: async () => null, ensureRunning: async () => undefined, whenRunning: (operation) => operation(),
-        stop: async () => undefined, release: () => undefined },
+        stop: async () => undefined, release: () => undefined, applied: () => null, isRunning: () => true },
+      sharedFolders: { resolveForComputer: async () => [], resolveKept: async () => ({ folders: [], leftOut: [] }), listedNames: async () => [] },
       hostNodeId: async () => "srv_host",
       relayOffer: async () => ({}),
       images: { plain: () => "autobyteus/chrome-vnc:test", node: () => null },
       appDataDir: path.join(tempRoot, "node-data"),
       testVault: null,
       isRunActive: (runId) => activeRuns.has(runId),
+      isApplicationRun: () => true,
+      runLabelsOf: async () => ({ agentName: null, conversation: null, application: null }),
       freePort,
     });
     const computers = new StudioApplicationComputerService({ computers: manager, runLookup: lookupStore });
@@ -134,7 +139,7 @@ describe("run deletion and Stop with the run's computers (autobyteus-752 SR-004,
     const managerRemove = manager.remove.bind(manager);
     vi.spyOn(manager, "remove").mockImplementation(async (computerId, reason) => {
       const computer = (await manager.listComputers()).find((entry) => entry.computerId === computerId);
-      if (computer) lookupAtRemoval.set(computerId, lookupStore.getLookupByRunId(computer.createdByRunId)?.bindingId ?? null);
+      if (computer?.owner.kind === "run") lookupAtRemoval.set(computerId, lookupStore.getLookupByRunId(computer.owner.runId)?.bindingId ?? null);
       return managerRemove(computerId, reason);
     });
     const appendComputerEvent = vi.spyOn(ingressService, "appendComputerEvent");
@@ -146,6 +151,7 @@ describe("run deletion and Stop with the run's computers (autobyteus-752 SR-004,
       deleteApplicationTeamRun: vi.fn(async () => ({ success: true, message: "deleted" })),
     };
     const host = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate, availabilityService: { requireApplicationActive: async () => undefined },
       bindingStore, lookupStore, runObserverService: observer,
       agentExecution: { observeAgentRunLifecycle: observe("AGENT_RUN"), terminateAgentRun: terminate },

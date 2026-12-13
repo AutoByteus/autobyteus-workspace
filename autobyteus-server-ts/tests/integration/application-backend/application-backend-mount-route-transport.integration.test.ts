@@ -68,7 +68,7 @@ const createBundle = (applicationRootPath: string): ApplicationBundle => ({
     targetRuntime: { engine: "node", semver: ">=22 <23" },
     sdkCompatibility: {
       backendDefinitionContractVersion: "7",
-      frontendSdkContractVersion: "6",
+      frontendSdkContractVersion: "7",
     },
     supportedExposures: {
       queries: false,
@@ -116,7 +116,7 @@ describe("Application backend mount route transport integration", () => {
         targetRuntime: { engine: "node", semver: ">=22 <23" },
         sdkCompatibility: {
           backendDefinitionContractVersion: "7",
-          frontendSdkContractVersion: "6",
+          frontendSdkContractVersion: "7",
         },
         supportedExposures: {
           queries: false,
@@ -181,6 +181,7 @@ describe("Application backend mount route transport integration", () => {
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle: { awaitReady: async () => undefined } as never,
         computers: {} as never,
+        agentConversations: {} as never,
       });
     }, { prefix: "/rest" });
     await app.listen({ host: "127.0.0.1", port: 0 });

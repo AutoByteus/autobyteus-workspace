@@ -459,6 +459,18 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   SDK's `agentExecution.delete(bindingId)` (**Delete a binding**): its binding with its runs, their history, folders and
   memory, and the computers its runs created. The user's Delete in the run list refuses an installed application's run and says to delete it in that
   application (or to remove the application). The user sees an application's runs live in the studio, read-only.
+- **Conversation** (autobyteus-789): one application binding with its run and stored history, seen as a chat; for a team
+  binding, one member's. A page reads it page by page (`agentCommunication.readConversation`, `ApplicationAgentConversationPage`)
+  and shows it with the frontend SDK's `agent-chat` panel.
+- **Reopen** (autobyteus-789): bring an ended (TERMINATED) binding back to ATTACHED: its run is restored with its memory
+  and observed again (`agentExecution.reopen`, the page's `agentCommunication.reopen`). A restore that fails is refused
+  `RUN_NOT_RESTORED` with the node's reason; an ORPHANED binding (its run is gone) cannot be reopened. Not the node's
+  recovery of bindings at start (`resumeBindings`).
+- **Idle shutdown:** end a run only when it is quiet, as the run itself decides (no input waiting or being dispatched,
+  no turn, no pending command or interrupt, no running background task); the next message restores it with its
+  conversation. A delegated run or Team does it by a timer; an application does it for its binding when it asks
+  (`agentExecution.shutDownIfIdle`, autobyteus-789): the binding ends TERMINATED with reason `idle_shutdown` and can be
+  reopened.
 - **Application folder:** `applications/<folder name>/` in the node's data, one per installed application (the app's own
   ID, `-2`, `-3` on a clash). It holds the app's databases, logs, `runtime/` and `workspace/`.
 - **Application workspace folder:** the `workspace/` subfolder of an application folder, the default folder of the runs
@@ -473,7 +485,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Listing entry:** one application in the application listing and its one released application package file.
 - **Listing ID:** a listing entry's identity, `<publisher id>/<application id>` (for example `autobyteus/lead-radar`).
 - **Application package file:** a released `.tar.gz` holding one `applications/<id>/` folder (and, at its root, plain
-  files such as a README): what a listing entry points at and what "Install from a file" takes.
+  files such as a README): what a listing entry points at and what "Install from a file" takes. The devkit's `release`
+  command writes it (`dist/<id>-<version>.tar.gz`) and prints its listing entry; it publishes nothing.
+- **Application declarations** (application devkit, autobyteus-810): the generated file
+  `.autobyteus/types/application-declarations.d.ts` in an application project. It copies `application.json`'s
+  `agentTools` and `configurationFields` as a TypeScript type into the backend SDK's `ApplicationDeclarations`, so tool
+  inputs and settings values are typed. Derived data the devkit rewrites; never edited by hand.
 - **Install kinds** (of an application package): from the listing (`LISTING`), from a file (`FILE`), from a folder
   (`LOCAL_PATH`, linked in place, for developers). The UI does not say "package".
 - **AutoByteus installation** (application devkit): a place on the developer's machine that carries a built AutoByteus
@@ -639,27 +656,46 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 ## Computers
 
-- **Computer** (an agent's; `create_computer`, autobyteus-739): a disposable
-  Linux desktop with Chromium that a node creates for a run, in one Docker
-  container in the Computer Engine, removed after 30 minutes without use or by `destroy_computer`.
-  **Plain** (the desktop base image only) or **with AutoByteus** (the node's
+- **Computer** (autobyteus-739): a Linux desktop with Chromium that a node runs
+  for agents, in one Docker container in the Computer Engine. A **temporary
+  computer** (`owner.kind: "run"`) is an agent's (`create_computer`), removed
+  after 30 minutes without use, by `destroy_computer` or by the user's Close; the
+  UI tags it "Temporary". A **kept computer** (`owner.kind: "user"`,
+  autobyteus-808) is one the user made in Settings: named, kept with its files
+  across stops and starts, stopped (never removed) when unused, deleted only by
+  the user; agents use it by name (`list_computers`, `run_in_computer
+  { computerName }`). "Keep" is not a verb in the product.
+  Its **kind**: **Plain** (`plain`, the desktop base image only) or **With AutoByteus** (`autobyteus`, the node's
   release image, paired as a peer marked `computer`, relayed through the node).
   Its screen shows in Studio's **Computers** tab (formerly "VNC Viewer"), one
-  tile per computer of the viewed run above the node desktop tile
+  tile per computer of the viewed run, and in the desktop app the kept computers, above the node desktop tile
   (`/rest/computers`, `/ws/computer-desktop`, `src/computers/`), and an
   application's computer also in that application's page (autobyteus-752). Not the user's
   own machine, which this glossary and the docs also call "this computer"; it
   replaced autobyteus-581's "sandbox" (a word kept only for Chromium's,
   Electron's, the runtimes' and the iframes' sandboxes).
-- **Computer Engine** (autobyteus-770): the extension (`computer-engine`, the role of the same name, contract
-  version 3) that computers run in: a small Linux virtual machine on this computer with Docker inside, started with the
+- **Computer Engine** (autobyteus-770, 808): the extension (`computer-engine`, the role of the same name, contract
+  version 4) that computers run in: a small Linux virtual machine on this computer with Docker inside, started with the
   first computer and stopped after the last. It replaced Docker Desktop for computers. A refusal for it is
   `COMPUTER_ENGINE_UNAVAILABLE`.
 - **Host node** (of a computer): the node whose computer manager created it; for a computer with AutoByteus, also
   its relay node.
 - **Computer peer:** a peer whose record on the host says `computer: true`: a normal paired peer (a computer with
   AutoByteus), marked only so the host can label and clean it up.
-- **Idle removal:** a computer is removed 30 minutes after its last use: a `run_in_computer` command, key or pointer
+- **AutoByteus-Shared** (autobyteus-808): the folder `~/AutoByteus-Shared`, made when missing (code `sharedRoot`).
+  It is always mounted in the engine's virtual machine. A computer gets it as `autobyteus-shared` only when
+  requested. Never "master folder" or "input folder".
+- **Shared folders list** (UI "Shared folders", autobyteus-808): AutoByteus-Shared plus up to 10 folders the user
+  added (an **added folder**, `AddedFolder`); the only folders computers get (`SharedFolders`,
+  `computer-lists/shared-folders.json`). A folder inside AutoByteus-Shared or an added folder is never an entry.
+- **Access** (of a Shared folders entry): "Read" or "Read, write" in the UI; `writable` in code and stored data (the
+  computer may write). The virtual machine always mounts AutoByteus-Shared writable, even for "Read".
+- **Applied / waiting** (folders, autobyteus-808): *applied* is what the engine's running machine or a computer's
+  current container was made with; an added folder is *waiting* (`"add"` or `"access"`) while it differs from what
+  the running machine applied, and is usable after the engine restarts.
+- **Controlled** (a kept computer With AutoByteus, autobyteus-808): this desktop app holds its owner credential, from
+  an access code, and opens its own window; *paired* is the node-to-node trust.
+- **Idle removal:** a temporary computer is removed, and a kept one stopped, 30 minutes after its last use: a `run_in_computer` command, key or pointer
   input on its screen in Control, or a request its node makes to the host. Watching does not count.
 - **An application's computers** (autobyteus-752): the computers created by the runs an application owns (its
   bindings' runs and every team member's run), as long as they exist. Derived, never stored: the computer's creating
@@ -669,7 +705,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Screen / desktop stream:** two aspects of one thing. *Screen* is what a person sees and operates of a computer
   (UI, SDK `showComputerScreen`, docs); *desktop stream* is its RFB-over-WebSocket transport (routes ending
   `…/desktop`, `COMPUTER_DESKTOP_*` closes, `DesktopStream`).
-- **Removal reason:** why a computer was removed: `destroyed_by_agent`, `idle`, `removed_by_application`,
+- **Removal reason:** why a temporary computer was removed: `destroyed_by_agent`, `closed_by_user`, `idle`, `removed_by_application`,
   `application_stopped`, `node_restarted`, `computer_engine_stopped` (the Computer Engine was turned off, updated or
   removed) (reported to the application in `COMPUTER_REMOVED` when the computer was ready), `application_removed`, `run_deleted` and `start_failed` (never reported).
 
@@ -924,6 +960,18 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   setting" removes one. The user's own definitions in the app's storage have no
   personal settings: edits go into their files. Contract and rules:
   [personal_settings.md](autobyteus-server-ts/docs/modules/personal_settings.md).
+
+## Delegation launches
+
+- **Delegation target:** the agent or team a delegation at an address starts: its in-run placement, else its catalog definition.
+- **Runtime choice** (`RuntimeChoice`): what the delegating agent passes in `delegate_task`'s `runtime_model`.
+  Its **whole choice** (`runtime`, `model`, optional `settings`) applies to the agent or to every team member
+  without an individual **member choice** in `members`.
+- **Member name:** a member's address relative to its team, e.g. `code_reviewer`. Unique in that team, unlike the definition name.
+- **Chosen launch request** (`ChosenLaunchRequest`): one requested runtime, model and settings before checking.
+  Not the Model Router's Launch choice.
+- **Chooser:** the delegating agent's name (the basename of its member address). The launch source
+  **`delegator`** means the agent named by `chooser` chose those launch values.
 
 ## Model Routing
 

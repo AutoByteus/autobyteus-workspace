@@ -43,8 +43,12 @@ APACHE_COMPONENTS = [
     "applications/brief-studio",
     "applications/socratic-math-teacher",
 ]
-# Developer-owned manifests: the developer chooses the license of their own app.
-MANIFEST_EXCLUDES = ["autobyteus-application-devkit/templates/"]
+# Developer-owned manifests: the developer chooses the license of their own app. The devkit's starter-0.2.0 test
+# fixture is such a starter as created by devkit 0.2.0, kept unchanged (autobyteus-810, AC-008).
+MANIFEST_EXCLUDES = [
+    "autobyteus-application-devkit/templates/",
+    "autobyteus-application-devkit/tests/fixtures/starter-0.2.0/",
+]
 
 CLAIM_PATTERN = re.compile(r"Apache[- ]2\.0|Apache License|apache\.org/licenses")
 CLAIM_ALLOWED_FILES = {

@@ -1,0 +1,117 @@
+{
+  "header": "# CFA Sat Dec 12 22:42:29 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/cfa-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/cfa-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/cfa-merged.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions",
+  "crossApp": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_b0ce08a2d7."
+    }
+  },
+  "unknown": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_0000000000."
+    }
+  },
+  "removed": {
+    "removed": true
+  },
+  "viewerEnd": {
+    "code": 4502,
+    "reason": "COMPUTER_DESKTOP_DISCONNECTED"
+  },
+  "yEvents": [
+    {
+      "eventId": "2f895a2f-b379-40f6-abfb-028fa09db52a",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d612d566136754f432532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "1cafcd21-39c6-4b6d-ac32-2d662731cc3b",
+      "producer": {
+        "agentRunId": "operator_55f4135fe3214b8a9a3d95eed598e841",
+        "displayName": "operator"
+      },
+      "payload": {
+        "computerId": "cmp_b0ce08a2d7",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-12T21:47:23.143Z",
+      "deliveredAt": "2026-12-12T21:47:23.152Z"
+    },
+    {
+      "eventId": "e267dae1-c207-4631-8c31-f5ce3349caf3",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d612d566136754f432532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "1cafcd21-39c6-4b6d-ac32-2d662731cc3b",
+      "producer": {
+        "agentRunId": "operator_55f4135fe3214b8a9a3d95eed598e841",
+        "displayName": "operator"
+      },
+      "payload": {
+        "computerId": "cmp_b0ce08a2d7",
+        "kind": "plain",
+        "reason": "removed_by_application"
+      },
+      "publishedAt": "2026-12-12T21:48:38.571Z",
+      "deliveredAt": "2026-12-12T21:48:38.583Z"
+    }
+  ],
+  "yContainerGone": true,
+  "listAfterY": [
+    {
+      "computerId": "cmp_eb72d40d64",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_c35a21568b5d44efb6cc7781d5779a7e",
+      "bindingId": "c7a9d481-ddfb-4e6f-8c99-d59b9d1adbb7"
+    }
+  ],
+  "removedAgain": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_b0ce08a2d7."
+    }
+  },
+  "destroyed": {
+    "ok": true,
+    "code": null
+  },
+  "xEvents": [
+    {
+      "eventId": "2c46b512-9b7b-4a54-b3b4-95e0846a0103",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d612d566136754f432532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "c7a9d481-ddfb-4e6f-8c99-d59b9d1adbb7",
+      "producer": {
+        "agentRunId": "computer_agent_c35a21568b5d44efb6cc7781d5779a7e",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_eb72d40d64",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-12T21:47:19.278Z",
+      "deliveredAt": "2026-12-12T21:47:19.288Z"
+    },
+    {
+      "eventId": "5f14e34e-ef3a-4f11-b46c-28e34cec0ac0",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d612d566136754f432532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "c7a9d481-ddfb-4e6f-8c99-d59b9d1adbb7",
+      "producer": {
+        "agentRunId": "computer_agent_c35a21568b5d44efb6cc7781d5779a7e",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_eb72d40d64",
+        "kind": "plain",
+        "reason": "destroyed_by_agent"
+      },
+      "publishedAt": "2026-12-12T21:48:38.842Z",
+      "deliveredAt": "2026-12-12T21:48:38.853Z"
+    }
+  ],
+  "xContainerGone": true,
+  "bEvents": []
+}

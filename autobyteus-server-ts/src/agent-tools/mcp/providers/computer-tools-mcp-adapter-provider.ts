@@ -3,8 +3,8 @@ import { toAgentToolMcpToolResult, type AgentToolMcpAdapterProvider, type AgentT
 import { toAgentToolsMcpStructuredJsonResult } from "../agent-tools-mcp-structured-json-result.js";
 
 /**
- * `create_computer`, `run_in_computer` and `destroy_computer` over Agent Tools MCP (Codex, Claude, Grok, DeepSeek
- * Harness); the asking run is the session's owner. The catalog offers them only to agents whose definition lists them.
+ * `create_computer`, `run_in_computer`, `destroy_computer` and `list_computers` over Agent Tools MCP (Codex, Claude,
+ * Grok, DeepSeek Harness); the asking run is the session's owner. The catalog offers them only to agents whose definition lists them.
  */
 export class ComputerToolsMcpAdapterProvider implements AgentToolMcpAdapterProvider {
   getAdapters(): AgentToolMcpToolAdapter[] {

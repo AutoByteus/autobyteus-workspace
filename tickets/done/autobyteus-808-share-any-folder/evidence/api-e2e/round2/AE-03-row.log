@@ -1,0 +1,34 @@
+# AE-03-row Sat Dec 12 18:07:06 CET 2026 6f0944bacb d2bf61e macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:nuxt components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts --run --maxWorkers=2
+18:07  up 11 days, 31 mins, 9 users, load averages: 21.41 26.14 31.41
+
+> autobyteus@1.5.16-beta.5 test:nuxt /private/tmp/ab808w/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /private/tmp/ab808w/autobyteus-web
+
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts (2 tests) 19ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:07:09
+   Duration  9.60s (transform 4.88s, setup 8.97s, collect 57ms, tests 19ms, environment 256ms, prepare 135ms)
+
+exit 0

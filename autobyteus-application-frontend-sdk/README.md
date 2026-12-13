@@ -8,9 +8,13 @@ Frontend helper package for application UIs running in AutoByteus Studio or the 
 - `createApplicationClient(...)`
 - `createApplicationBackendMountTransport(...)`
 - provider-neutral startup states for bootstrap acquisition, application handoff, failure, and disposal
-- schema-agnostic `applicationClient.backend` helpers for GraphQL, routes, queries, commands, and optional custom WebSockets
+- schema-agnostic `applicationClient.backend` helpers for GraphQL, routes, queries, commands, and optional custom WebSockets; `query` and `command` are typed from the backend when the page passes its type (`startApplication<typeof backend>`, `ApplicationClient<D>`, `ApplicationBackendClient<D>`)
 - sibling `applicationClient.notifications.subscribe(listener)` for backend notifications
-- standard `applicationClient.agentCommunication.connect(address)` connections for application-bound agents and teams
+- standard `applicationClient.agentCommunication.connect(address)` connections for application-bound agents and teams, and
+  `readConversation(address, { before })`, `reopen(address)` and `interrupt(address)` for a binding's stored conversation
+  (autobyteus-789)
+- the separate entry `@autobyteus/application-frontend-sdk/agent-chat` with `mountAgentChat({ client, agentName, conversation })`,
+  a ready-made chat panel for one agent conversation (autobyteus-789)
 - re-exported request/notification/context types from `@autobyteus/application-sdk-contracts`
 - `applicationClient.computers.list()` for the application's computers (autobyteus-752), and the separate entry `@autobyteus/application-frontend-sdk/computer-screen` with `showComputerScreen(applicationClient, element, computerId, { mode })`, the only module that imports noVNC
 
@@ -41,6 +45,25 @@ startApplication({
 })
 ```
 
+### Typed backend calls
+
+Import the backend definition's type (only its type: `import type`, so nothing of the backend is bundled into the page) and pass it to `startApplication`. `query` and `command` then take only the backend's handler names and each handler's declared input, and give its result as JSON brings it: a `Date` becomes a `string`, functions and `undefined` members are dropped (`JsonSerialized`).
+
+```ts
+import { startApplication } from '@autobyteus/application-frontend-sdk'
+import type backend from '../backend/index.js'
+
+startApplication<typeof backend>({
+  rootElement: document.getElementById('app-root'),
+  onBootstrapped: async ({ applicationClient }) => {
+    const leads = await applicationClient.backend.query('listLeads', { limit: 5 })
+    console.log(leads.length)
+  },
+})
+```
+
+Without the type argument, every name and input is accepted and results are `unknown`, as before. The types check the page's code, not the request: the backend still receives whatever arrives. A typed client is accepted wherever a client is taken (`showComputerScreen`, an app's own helpers).
+
 ## Notes
 
 - `startApplication(...)` resolves either the Studio iframe provider or the top-level same-origin standalone provider, then owns bootstrap acquisition, startup-failure containment, and business UI handoff.
@@ -50,7 +73,7 @@ startApplication({
 - GraphQL, routes, query, and command URLs derive from that base instead of becoming parallel sources of truth.
 - `applicationClient.agentCommunication.connect(address)` is the standard provider-neutral bidirectional path for a bound agent, whole team, or static team member. It does not require an application backend proxy route.
 - The public target address is exactly `{ bindingId, memberAddress }`: use `memberAddress: null` for the bound Agent or Team root and a canonical rooted value such as `/reviewer` or `/research/reviewer` for one configured Team member. Physical run IDs are not public selectors; Application Orchestration authorizes the binding and performs the sole logical-to-physical translation.
-- Standard agent events are intentionally minimal: `TURN_STARTED`, exact `TEXT_DELTA`, `TURN_COMPLETED`, `TURN_INTERRUPTED`, and safe `ERROR`. Applications may append live text locally; complete structured business output belongs in published artifacts.
+- The live agent connection reports one turn at a time per producer. Between `TURN_STARTED` and the turn end, expect text deltas (`TEXT_DELTA`) and tool activity (`TOOL_STARTED`, `TOOL_FINISHED`), not tool results. Each turn ends with exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED` or `ERROR` (failed). Use published artifacts for durable structured output.
 - `applicationClient.backend.connectWebSocket(path, options)` is a separate optional escape hatch for custom realtime business protocols.
 - The client exposes no raw browser socket, runtime-id API, or application authentication surface.
 - Studio iframe correlation remains provider-internal; application code receives only the normalized runtime identity and endpoints.

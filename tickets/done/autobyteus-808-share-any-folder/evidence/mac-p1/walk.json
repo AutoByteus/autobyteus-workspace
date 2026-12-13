@@ -1,0 +1,139 @@
+{
+  "started": "2026-12-12T06:58:41.263Z",
+  "host": {
+    "loadavg": [
+      53.07373046875,
+      39.60791015625,
+      46.56982421875
+    ],
+    "cpus": 10
+  },
+  "steps": [
+    {
+      "step": "test volume attached",
+      "outcome": "info",
+      "stderr": ""
+    },
+    {
+      "step": "install",
+      "outcome": "pass",
+      "seconds": 145.343
+    },
+    {
+      "step": "start 1 (4 shares)",
+      "outcome": "pass",
+      "seconds": 7.229
+    },
+    {
+      "step": "VM mounts after start 1 are exactly the list, at /host<path>",
+      "outcome": "pass",
+      "mounts": [
+        "/host/private/tmp/ab808p1/AutoByteus Shared rw",
+        "/host/private/tmp/ab808p1/listed-x ro",
+        "/host/private/tmp/ab808p1/listed-z ro",
+        "/host/private/tmp/ab808p1/data/computers rw"
+      ]
+    },
+    {
+      "step": "VM root cannot write a read-only share",
+      "outcome": "pass"
+    },
+    {
+      "step": "read-only held after the VM's root remounts read-write",
+      "outcome": "pass",
+      "remount": "touch: cannot touch '/host/private/tmp/ab808p1/listed-x/.after-remount': Permission denied"
+    },
+    {
+      "step": "VM root can write the always-shared folder (rw)",
+      "outcome": "pass"
+    },
+    {
+      "step": "pull busybox",
+      "outcome": "pass",
+      "stderr": ""
+    },
+    {
+      "step": "container 1 with a path containing a space",
+      "outcome": "pass",
+      "stderr": ""
+    },
+    {
+      "step": "container sees only its binds",
+      "outcome": "info",
+      "mounts": [
+        "/home/autobyteus/workspace rw",
+        "/home/autobyteus/shared/invoices rw",
+        "/home/autobyteus/shared/x ro"
+      ]
+    },
+    {
+      "step": "container writes the read-and-change folder; the file is the Mac user's",
+      "outcome": "pass",
+      "uid": 501
+    },
+    {
+      "step": "container cannot write the read-only folder",
+      "outcome": "pass"
+    },
+    {
+      "step": "host changes reach a running computer within 5 s (read-only share)",
+      "outcome": "pass",
+      "newFile": 0.042,
+      "changedInPlace": 0.591,
+      "sameSize": 0.047,
+      "renameSave": 0.045,
+      "deleted": 0.584
+    },
+    {
+      "step": "host changes reach a running computer within 5 s (writable share)",
+      "outcome": "pass",
+      "newFile": 0.043,
+      "changedInPlace": 0.598,
+      "sameSize": 0.048,
+      "renameSave": 0.043,
+      "deleted": 0.594
+    },
+    {
+      "step": "a folder made after the start is usable by a new computer without a restart; computer 1 untouched",
+      "outcome": "pass",
+      "c2": "",
+      "c1": "bcf5c24855a6d8e15a313a70b26c6e67403078f7a4d222f3f9a6217c2eef4282 true"
+    },
+    {
+      "step": "100 MB read (read-only share)",
+      "outcome": "info",
+      "first": 0.101,
+      "second": 0.095
+    },
+    {
+      "step": "100 MB read (writable share)",
+      "outcome": "info",
+      "first": 0.091,
+      "second": 0.099
+    },
+    {
+      "step": "stop with 2 computers running",
+      "outcome": "info",
+      "seconds": 12.069
+    },
+    {
+      "step": "walk aborted",
+      "outcome": "fail",
+      "error": "Error: the virtual machine did not start: time=\"2026-12-12T08:01:37+01:00\" level=info msg=\"[hostagent] Starting VZ (hint: to watch the boot progress, see `/private/tmp/ab808p1/vm/a8081c/c/serial*.log`)\" | time=\"2026-12-12T08:01:37+01:00\" level=info msg=\"[hostagent] using DNS servers [100.100.100.100:53 [fd7a:115c:a1e0::53]:53] from /etc/resolv.conf for SOA/PTR and other unhandled query types\" | time=\"2026-12-12T08:01:37+01:00\" level=fatal\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/tickets/in-progress/autobyteus-808-share-any-folder/probes/p1/engine-part.mjs:506:43\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+    },
+    {
+      "step": "after: no process of the probe",
+      "outcome": "pass",
+      "left": ""
+    },
+    {
+      "step": "after: nothing of Lima outside the probe folder",
+      "outcome": "pass",
+      "strays": [
+        null,
+        null
+      ]
+    }
+  ],
+  "finished": "2026-12-12T07:01:48.678Z"
+}

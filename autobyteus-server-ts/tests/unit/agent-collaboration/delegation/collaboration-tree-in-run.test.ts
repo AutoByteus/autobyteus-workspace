@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { describe, expect, it, vi } from "vitest";
 import { DelegationIndex } from "../../../../src/agent-collaboration/delegation/delegation-index.js";
 import type { RunAgent } from "../../../../src/agent-collaboration/delegation/run-parts.js";
@@ -48,7 +49,7 @@ const harness = async () => {
     stepTwoOf: (run: RootExecutionIdentity) => tree.collaborationTreeOf(run).stepTwo(),
     delegationPlacementAt: (run: RootExecutionIdentity, address: never) => tree.collaborationTreeOf(run).delegationPlacementAt(address),
   };
-  const admission = createCollaboratorAdmission(catalog, runnable, { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) });
+  const admission = createCollaboratorAdmission(catalog, runnable, { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null });
   const portOf = (agentRunId: string) => standaloneRootCollaboratorPortFor({ agentRunId, address: "/code_reviewer" as never, agentDefinitionId: "code-reviewer" }, launch, agentRunId,
     async () => [...(await reachable.stepTwoOf({ rootSubjectKind: "agent", rootRunId: agentRunId }))?.values() ?? []]);
   return { reachable, admission, portOf };

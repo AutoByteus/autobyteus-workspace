@@ -1,3 +1,4 @@
+import type { Writable } from "node:stream";
 import type { PeerDiscoveryAccess } from "../../agent-collaboration/execution/remote/peer-discovery-channel.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { AppConfig } from "../../config/app-config.js";
@@ -87,6 +88,10 @@ export type ApplicationPlatformBuildInput = Readonly<{
   staticAdapterToolNames: ReadonlySet<string>;
   /** autobyteus-752: Studio's computers (its `ComputerManager`), or none (the standalone host). */
   computers: ApplicationComputersHost;
+  /** The host's application run lookup when it built one already (the Studio, for its computers: autobyteus-808); else built here. */
+  runLookupStore?: ApplicationRunLookupStore;
+  /** autobyteus-810: where each application worker's stderr is also written: the standalone host's `process.stderr`, Studio's `null`. */
+  workerStderrEcho: Writable | null;
 }>;
 
 export const buildApplicationPlatformRuntime = (
@@ -104,7 +109,7 @@ export const buildApplicationPlatformRuntime = (
   const engineController = new ApplicationEngineController();
   const eventDispatchQueue = new ApplicationExecutionEventDispatchQueue();
   const artifactDeliveryQueue = new ApplicationPublishedArtifactDeliveryQueue();
-  const runLookupStore = new ApplicationRunLookupStore({ globalPlatformStateStore });
+  const runLookupStore = input.runLookupStore ?? new ApplicationRunLookupStore({ globalPlatformStateStore });
   const bindingStore = new ApplicationRunBindingStore({ platformStateStore });
   const studioComputers = input.computers.kind === "studio"
     ? new StudioApplicationComputerService({ computers: input.computers.manager, runLookup: runLookupStore })
@@ -173,6 +178,7 @@ export const buildApplicationPlatformRuntime = (
     streaming: executionScope.streaming,
     artifacts: executionScope.artifacts,
     memory: executionScope.memory,
+    history: executionScope.history,
     runRows: executionScope.runRows,
     runRemoval: input.applicationRunRemoval,
     runtimeAvailabilityService: input.runtimeAvailabilityService,
@@ -188,6 +194,7 @@ export const buildApplicationPlatformRuntime = (
     staticAdapterToolNames: input.staticAdapterToolNames,
     applicationConfiguration,
     computers,
+    workerStderrEcho: input.workerStderrEcho,
     });
     if (studioComputers && input.computers.kind === "studio") {
       // Before `computers.start()` (the composition root calls it after this build), so the start sweep is heard (DS-009).
@@ -325,6 +332,11 @@ export const buildApplicationPlatformRuntime = (
           setLinkSettings: linkTrust.setLinkSettings.bind(linkTrust),
         }),
         computers,
+        agentConversations: Object.freeze({
+          read: services.agentConversationService.read.bind(services.agentConversationService),
+          reopen: services.agentConversationService.reopen.bind(services.agentConversationService),
+          interrupt: services.agentConversationService.interrupt.bind(services.agentConversationService),
+        }),
       }),
       realtime: Object.freeze({
         backend: Object.freeze({

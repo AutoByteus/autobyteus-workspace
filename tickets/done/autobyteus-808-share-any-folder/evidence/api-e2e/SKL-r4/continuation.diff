@@ -1,0 +1,38 @@
+# SKL-r4 continuation.diff | 92cd7ce4c1 macOS arm64 Node 22 2026-12-12; see Cases in execution coverage report
+--- computer-engine-shared-kept-live.e2e.test.ts	2026-12-12 17:04:19
++++ resume-skl.e2e.test.ts	2026-12-12 17:15:29
+@@ -226,14 +226,17 @@
+     await catalog.start();
+     node = new EngineTestNode("skl", catalog, { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS, AUTOBYTEUS_COMPUTER_NODE_IMAGE: NODE_IMAGE_1 },
+       { evidenceDir: EVIDENCE_DIR, toolNames: TOOLS });
++    fs.rmdirSync(node.home);
++    Object.assign(node, {runtimeRoot: "/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-e58755",
++      home: "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skl-home-aXv5gx"});
++    research = "cmp_07191e9d04";
++    createdIds.add(research);
++    volume = "/Volumes/sklc17bec";
++    place.outsideRoot = "/private/tmp/skl-outside-ZKKLcE";
+     await node.start();
+-    expect((await extensionList(node.url)).platform).toBe("darwin-arm64");
+-    // A test disk under /Volumes (AC-001 "on another disk").
+-    const name = `skl${randomUUID().slice(0, 6)}`;
+-    volumeImage = path.join(node.fixtures, `${name}.dmg`);
+-    execFileSync("hdiutil", ["create", "-quiet", "-size", "16m", "-fs", "HFS+", "-volname", name, volumeImage]);
+-    execFileSync("hdiutil", ["attach", "-quiet", "-nobrowse", volumeImage]);
+-    volume = path.join("/Volumes", name);
++    await publish("1.0.0", true);
++    await rest("POST", `/computers/${research}/start`);
++    await keptReady(research, "Research after interruption");
+     // The test site: /login sets a lasting cookie, /check records whether the browser sent it.
+     site = http.createServer((request, response) => {
+       if (request.url?.startsWith("/login")) {
+@@ -247,6 +250,9 @@
+     });
+     await new Promise<void>((resolve) => site!.listen(0, "127.0.0.1", resolve));
+     sitePort = (site.address() as { port: number }).port;
++    await openTab(research, `http://host.docker.internal:${sitePort}/login`);
++    await until(async () => loggedIn(research), "new site login");
++    evidence("site-restored", { loggedIn: true, research });
+   }, 300_000);
+
+   afterAll(async () => {

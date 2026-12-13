@@ -1,0 +1,63 @@
+API-10n Sat Dec 12 18:38:39 CET 2026 927801d105 + LR f8313b9 Mac arm64 node scripts/api-10n-real-model.mjs (first transport reasoning_effort=low) (LM Studio compatible catalog, OpenAI inference; synthetic Tavily)
+(node:94116) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+native completion 1 HTTP 400 messages 2 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+provider refusal null invalid_request_error reasoning_effort Function tools with reasoning_effort are not supported for gpt-5.4-mini in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.
+native completion 2 HTTP 400 messages 2 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+provider refusal null invalid_request_error reasoning_effort Function tools with reasoning_effort are not supported for gpt-5.4-mini in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.
+native completion 3 HTTP 400 messages 2 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+provider refusal null invalid_request_error reasoning_effort Function tools with reasoning_effort are not supported for gpt-5.4-mini in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.
+(node:94152) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-12T17:38:43.385Z node up http://127.0.0.1:54378 runtime=native tavily=stub
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Fprivate%2Ftmp%2Fapi789%2Fnative%2Ftmp%2Flead-radar-livefull-v2iXDy%2Frelease-extracted","applicationCount":1}]}}
+catalog models ["gpt-5.4-mini:lmstudio@127.0.0.1:54372"]
+chosen model gpt-5.4-mini:lmstudio@127.0.0.1:54372
+put slot 200
+set key 200
+2026-12-12T17:38:43.993Z startSearch 200 {"result":{"searchId":"87a8a589-06dd-4902-bb92-c8e560865903"}}
+2026-12-12T17:38:48.006Z failed stage=reading_product kind=run_failed leads=0 companies=0 drafts=0 tavilyCalls=0
+FINAL {
+ "status": "failed",
+ "stage": "reading_product",
+ "failureKind": "run_failed",
+ "failureMessage": "400 Provider refusal HTTP 400",
+ "profile": null,
+ "queriesRun": null,
+ "leads": 0,
+ "companies": 0,
+ "drafts": 0
+}
+leads before the chat []
+2026-12-12T17:38:48.102Z CHAT > Put the newest posts first. -> 200 {"result":{"accepted":true}}
+  TURN_FAILURE 400 Provider refusal HTTP 400
+2026-12-12T17:38:51.126Z after {"status":"failed","failureKind":"run_failed","leads":[]}
+2026-12-12T17:38:51.246Z CHAT > Rewrite the top draft shorter. -> 200 {"result":{"accepted":true}}
+  TURN_FAILURE 400 Provider refusal HTTP 400
+2026-12-12T17:38:54.268Z after {"status":"failed","failureKind":"run_failed","leads":[]}
+tavily calls 0 []
+the key found in node output or responses: false
+cleaned
+
+API-10n native calls 3 exit 0

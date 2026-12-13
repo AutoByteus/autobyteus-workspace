@@ -1,3 +1,4 @@
+import type { RuntimeChoice } from "../../runtime-choice/runtime-choice.js";
 import type { CollaboratorAdmission } from "../../collaborators/collaborator-admission.js";
 import { CollaboratorAddError } from "../../collaborators/collaborator-errors.js";
 import type { CollaboratorRootPort } from "../../collaborators/collaborator-root-port.js";
@@ -25,7 +26,7 @@ export class DelegatorCatalog {
   }>) {}
 
   async placementAt(input: Readonly<{ senderRun: RootExecutionIdentity; senderAgentRunId: string; address: string; work: DelegationWork;
-    folder: string | null }>): Promise<LocalDelegationPlacement | null> {
+    folder: string | null; choice: RuntimeChoice | null }>): Promise<LocalDelegationPlacement | null> {
     const reference = runReferenceOf(input.senderRun);
     const parent = reference ? this.dependencies.tree.parentOf(reference) : null;
     if (!parent) return null;
@@ -38,7 +39,7 @@ export class DelegatorCatalog {
     if (!ref || (ownDefinition && ownDefinition.kind === ref.kind && ownDefinition.definitionId === ref.definitionId)) return null;
     try {
       const catalog = await admission.catalogTaskSource(delegator, { address: input.address, senderRunId: parent.delegatorAgentRunId,
-        work: input.work, workspaceRootPath: input.folder });
+        work: input.work, workspaceRootPath: input.folder, choice: input.choice });
       return catalog ? sourcedPlacement(input.address as AgentTeamAddress, catalog.source, "team_definition", catalog) as LocalDelegationPlacement : null;
     } catch (cause) {
       if (cause instanceof CollaboratorAddError) {

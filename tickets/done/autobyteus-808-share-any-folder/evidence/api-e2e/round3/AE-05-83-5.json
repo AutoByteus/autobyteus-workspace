@@ -1,0 +1,40 @@
+{
+  "header": "# AE-05-83-5 Sat Dec 12 21:25:37 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/msp-home PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-5 --output-dir=/private/tmp/ab808t/AE-05-83-5",
+  "testPatch": "051c95efe8 (mobile-turn-failure-cases.mjs blob)",
+  "result": "Pass",
+  "cases": {
+    "MSP-83-5": "Pass"
+  },
+  "unknownBrowserErrors": 0,
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "retry": {
+    "result": "Pass",
+    "seconds": 22.8,
+    "outcomes": [
+      {
+        "order": "continue-first",
+        "release": [
+          "a",
+          "b"
+        ],
+        "continued": 1,
+        "a": null,
+        "b": "Already continued."
+      },
+      {
+        "order": "switch-first",
+        "release": [
+          "b",
+          "a"
+        ],
+        "continued": 1,
+        "a": null,
+        "b": null
+      }
+    ]
+  }
+}

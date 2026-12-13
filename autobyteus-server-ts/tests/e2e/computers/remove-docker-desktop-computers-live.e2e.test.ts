@@ -11,10 +11,12 @@
  *
  * Cases:
  * - RDC-01: the first start removes the three containers of this node with their volumes, leaves the other three, and
- *   the start sweep removes the records and the computer peer; the result folders stay; the migration SUCCEEDED.
+ *   the start sweep removes the computer peer; the node lists no computer, and the released records file is left as it
+ *   was (autobyteus-808: neither read nor deleted); the result folders stay; the migration SUCCEEDED.
  * - RDC-02: a second start calls no `docker` and changes nothing.
  * - RDC-03: Docker does not answer (a PATH `docker` that never returns): the start goes on after the 20 s limit, the
- *   migration SUCCEEDED_WITH_WARNINGS naming the containers to remove, and the records and peer are gone all the same.
+ *   migration SUCCEEDED_WITH_WARNINGS naming the containers to remove, and the node lists no computer and the peer is
+ *   gone all the same (the released records file left as it was).
  *
  * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, a built server (`pnpm -C autobyteus-server-ts build`), the test engine
  * (COMPUTER_LIVE_E2E_DOCKER_HOST and COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them) and
@@ -104,9 +106,16 @@ class ReleasedNodeData {
     ] }, null, 2)}\n`);
   }
 
+  /** The node's records (autobyteus-808: `computer-lists/computers.json`); `null` when it has written none. */
   records(): Json[] | null {
-    const file = this.at("computers", "computers.json");
+    const file = this.at("computer-lists", "computers.json");
     return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).computers : null;
+  }
+
+  /** The released records file's computer IDs: autobyteus-808 neither reads nor deletes it (design: Discard or Rebuild). */
+  releasedRecords(): string[] | null {
+    const file = this.at("computers", "computers.json");
+    return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")).computers as Json[]).map((r) => r.computerId) : null;
   }
 
   peers(): string[] {
@@ -174,12 +183,13 @@ describe.skipIf(!READY)("the upgrade from computers in Docker Desktop, live (aut
     const volumesLeft: Json = {};
     for (const [key, volume] of Object.entries(volumes)) volumesLeft[key] = volume ? await volumeExists(volume) : null;
     const summary = { sweepMs: first.sweepMs, migration: first.migration, output: first.output, containersLeft: left, volumesLeft,
-      records: data.records(), peers: data.peers(), resultsKept: data.resultsKept(), dockerCalls: dockerCallsOf(bin) };
+      records: data.records(), releasedRecords: data.releasedRecords(), peers: data.peers(), resultsKept: data.resultsKept(), dockerCalls: dockerCallsOf(bin) };
     evidence("RDC-01", summary);
     expect(first.migration).toMatchObject({ status: "SUCCEEDED", attempts: 1 });
     expect(left).toEqual({ plain: false, nodeKind: false, unrecorded: false, dockerNode: true, unlabelled: true, otherHost: true });
     expect(volumesLeft).toEqual({ plain: false, nodeKind: false, unrecorded: false });
     expect(data.records() ?? []).toEqual([]);
+    expect(data.releasedRecords()).toEqual([data.plain, data.nodeKind]);
     expect(data.peers()).toEqual(["lan-peer"]);
     expect(data.resultsKept()).toBe(true);
     expect(dockerCallsOf(bin)[0]).toBe(`ps -a --filter label=autobyteus.computer.host=${data.nodeId} --format {{.Label "autobyteus.computer"}}`);
@@ -205,7 +215,7 @@ describe.skipIf(!READY)("the upgrade from computers in Docker Desktop, live (aut
     const started = Date.now();
     const run = await startOnce(hanging, hangingBin);
     const tookMs = Date.now() - started;
-    const summary = { tookMs, sweepMs: run.sweepMs, migration: run.migration, output: run.output, records: hanging.records(), peers: hanging.peers(),
+    const summary = { tookMs, sweepMs: run.sweepMs, migration: run.migration, output: run.output, records: hanging.records(), releasedRecords: hanging.releasedRecords(), peers: hanging.peers(),
       resultsKept: hanging.resultsKept(), dockerCalls: dockerCallsOf(hangingBin) };
     evidence("RDC-03", summary);
     expect(run.migration).toMatchObject({ status: "SUCCEEDED_WITH_WARNINGS", attempts: 1 });
@@ -215,6 +225,7 @@ describe.skipIf(!READY)("the upgrade from computers in Docker Desktop, live (aut
     expect(named).toMatch(/Remove these containers in Docker Desktop/);
     expect(dockerCallsOf(hangingBin)).toEqual([`ps -a --filter label=autobyteus.computer.host=${hanging.nodeId} --format {{.Label "autobyteus.computer"}}`]);
     expect(hanging.records() ?? []).toEqual([]);
+    expect(hanging.releasedRecords()).toEqual([hanging.plain, hanging.nodeKind]);
     expect(hanging.peers()).toEqual(["lan-peer"]);
     expect(hanging.resultsKept()).toBe(true);
   }, 600_000);

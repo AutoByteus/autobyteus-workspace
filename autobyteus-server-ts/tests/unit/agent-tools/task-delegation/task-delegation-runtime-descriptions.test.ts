@@ -79,6 +79,7 @@ describe("task delegation runtime descriptions", () => {
       "target_agent_run_id",
       "task_id",
       "description",
+      "runtime_model",
       "node",
       "reference_files",
     ]);
@@ -169,14 +170,14 @@ describe("task delegation runtime descriptions", () => {
     });
     // `node`: present only for a task agent on a peer node (DEC-111).
     // `files_sent` (autobyteus-587 RF-6): present only when reference files were copied to that node.
-    expect(Object.keys(agentCopy!.properties as object)).toEqual(["delegated", "target_kind", "target_agent_run_id", "node", "task_id", "launch_notes", "files_sent"]);
+    expect(Object.keys(agentCopy!.properties as object)).toEqual(["delegated", "target_kind", "target_agent_run_id", "node", "task_id", "launches", "launch_notes", "files_sent"]);
     // launch_notes: an optional, non-empty list of non-blank fallback notes.
     expect((agentCopy!.properties as Record<string, unknown>).launch_notes).toMatchObject({ type: "array", minItems: 1, items: { type: "string", minLength: 1 } });
     expect((agentCopy!.required as string[])).not.toContain("launch_notes");
     expect(Object.keys(teamCopy!.properties as object)).toContain("launch_notes");
     // autobyteus-247 REQ-304: a task agent team on a peer node is named with its node too.
     expect(Object.keys(teamCopy!.properties as object)).toEqual(["delegated", "target_kind", "target_team_run_id", "target_team_coordinator_agent_run_id",
-      "node", "task_id", "launch_notes", "files_sent"]);
+      "node", "task_id", "launches", "launch_notes", "files_sent"]);
     expect((teamCopy!.required as string[])).not.toContain("node");
     expect(teamCopy).toMatchObject({
       type: "object",

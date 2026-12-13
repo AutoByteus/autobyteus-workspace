@@ -361,9 +361,22 @@ export class ElectronApplication {
         return { success: false, errorCode: 'unavailable' }
       }
     })
+    // autobyteus-808 (Shared folders' Open): a folder opens in Finder / Files; anything but an existing folder is refused.
+    ipcMain.handle('open-folder', async (_event, folderPath: unknown) => {
+      try {
+        if (typeof folderPath !== 'string' || !path.isAbsolute(folderPath) || !(await fs.stat(folderPath)).isDirectory()) {
+          return { success: false, error: 'Not a folder' }
+        }
+        const failure = await shell.openPath(folderPath)
+        return failure ? { success: false, error: failure } : { success: true }
+      } catch (error) {
+        return { success: false, error: error instanceof Error ? error.message : String(error) }
+      }
+    })
     ipcMain.handle('show-folder-dialog', async () => {
       try {
-        const result = await dialog.showOpenDialog({ properties: ['openDirectory'] })
+        // autobyteus-808 DEC-028: the picker's own New Folder makes a folder where it is and selects it.
+        const result = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
         return result.canceled || result.filePaths.length === 0
           ? { canceled: true, path: null }
           : { canceled: false, path: result.filePaths[0] }

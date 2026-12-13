@@ -1,0 +1,228 @@
+{
+  "step": "API-11 IR-004 205b517820 macOS arm64 phone-probe.sh --cases (commands in API-11-r3-*.log)",
+  "recordedAt": "2026-12-12T20:34:12.446309+01:00",
+  "runs": {
+    "reconnect": {
+      "startedAt": "2026-12-12T18:28:19.476Z",
+      "finishedAt": "2026-12-12T18:37:31.938Z",
+      "result": "Fail",
+      "error": null,
+      "summary": {
+        "cases": {
+          "MSP-21": "Pass",
+          "MSP-22": "Pass",
+          "MSP-23": "Pass",
+          "MSP-24": "Pass",
+          "MSP-25": "Pass",
+          "MSP-26": "Pass",
+          "MSP-34": "Pass",
+          "MSP-27": "Pass",
+          "MSP-35": "Pass"
+        },
+        "unknownBrowserErrors": 4
+      },
+      "cleanup": {
+        "frontendExited": true,
+        "serversLeft": 0,
+        "rootRemoved": true
+      },
+      "unknownByCase": [
+        "MSP-27",
+        "MSP-27",
+        "MSP-27",
+        "MSP-27"
+      ]
+    },
+    "files": {
+      "startedAt": "2026-12-12T18:37:52.737Z",
+      "finishedAt": "2026-12-12T18:46:18.301Z",
+      "result": "Pass",
+      "error": null,
+      "summary": {
+        "cases": {
+          "MSP-27": "Pass",
+          "MSP-28": "Pass",
+          "MSP-29": "Pass",
+          "MSP-30": "Pass",
+          "MSP-89": "Pass",
+          "MSP-91": "Pass",
+          "MSP-92": "Pass",
+          "MSP-31": "Pass",
+          "MSP-37": "Pass",
+          "MSP-90": "Pass",
+          "MSP-39": "Pass",
+          "MSP-40": "Pass",
+          "MSP-41": "Pass",
+          "MSP-42": "Pass"
+        },
+        "unknownBrowserErrors": 0
+      },
+      "cleanup": {
+        "frontendExited": true,
+        "serversLeft": 0,
+        "rootRemoved": true
+      },
+      "unknownByCase": []
+    },
+    "stopped": {
+      "startedAt": "2026-12-12T19:06:54.327Z",
+      "finishedAt": "2026-12-12T19:10:28.117Z",
+      "result": "Pass",
+      "error": null,
+      "summary": {
+        "cases": {
+          "MSP-101-4": "Pass",
+          "MSP-56": "Pass",
+          "MSP-57": "Pass",
+          "MSP-58": "Pass",
+          "MSP-704-1": "Pass",
+          "MSP-53": "Pass",
+          "MSP-55": "Pass",
+          "MSP-122": "Pass",
+          "MSP-101-1": "Pass",
+          "MSP-101-2": "Pass",
+          "MSP-101-3": "Pass"
+        },
+        "unknownBrowserErrors": 0
+      },
+      "cleanup": {
+        "frontendExited": true,
+        "serversLeft": 0,
+        "rootRemoved": true
+      },
+      "unknownByCase": []
+    },
+    "restored": {
+      "startedAt": "2026-12-12T19:11:30.978Z",
+      "finishedAt": "2026-12-12T19:19:43.457Z",
+      "result": "Fail",
+      "error": null,
+      "summary": {
+        "cases": {
+          "MSP-75": "Pass",
+          "MSP-76": "Pass",
+          "MSP-77": "Pass",
+          "MSP-99": "Pass",
+          "MSP-83-1": "Pass",
+          "MSP-83-2": "Pass",
+          "MSP-83-3": "Pass",
+          "MSP-83-4": "Pass",
+          "MSP-83-5": "Fail",
+          "MSP-83-6": "Pass",
+          "MSP-93": "Pass",
+          "MSP-738-1": "Pass",
+          "MSP-738-2": "Pass",
+          "MSP-738-3": "Pass"
+        },
+        "unknownBrowserErrors": 0
+      },
+      "cleanup": {
+        "frontendExited": true,
+        "serversLeft": 0,
+        "rootRemoved": true
+      },
+      "unknownByCase": [],
+      "failure": {
+        "result": "Fail",
+        "seconds": 38.2,
+        "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"mobile-run-conversation\"] [data-testid=\"turn-failure-card\"]').last().locator('[data-testid=\"turn-failure-picker\"]').locator('[data-testid=\"turn-failure-picker-submit\"]')\n    - locator resolved to <button type=\"button\" data-v-ac562fd1=\"\" class=\"tf-btn tf-btn-primary\" data-testid=\"turn-failure-picker-submit\">\u2026</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is not stable\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n  - element was detached from the DOM, retrying\n",
+        "details": null
+      }
+    },
+    "dual-wire": {
+      "startedAt": "2026-12-12T19:24:58.389Z",
+      "finishedAt": "2026-12-12T19:26:18.439Z",
+      "result": "Pass",
+      "error": null,
+      "summary": {
+        "cases": {
+          "MSP-83-5": "Pass"
+        },
+        "unknownBrowserErrors": 0
+      },
+      "cleanup": {
+        "frontendExited": true,
+        "serversLeft": 0,
+        "rootRemoved": true
+      },
+      "unknownByCase": [],
+      "concurrentPhones": {
+        "result": "Pass",
+        "seconds": 23,
+        "outcomes": [
+          {
+            "order": "continue-first",
+            "continued": 1,
+            "answered": [
+              {
+                "phone": "a",
+                "outcome": "accepted"
+              },
+              {
+                "phone": "b",
+                "outcome": "already_continued"
+              }
+            ],
+            "a": null,
+            "b": "Already continued."
+          },
+          {
+            "order": "switch-first",
+            "continued": 1,
+            "answered": [
+              {
+                "phone": "a",
+                "outcome": "already_continued"
+              },
+              {
+                "phone": "b",
+                "outcome": "accepted"
+              }
+            ],
+            "a": null,
+            "b": null
+          }
+        ]
+      }
+    },
+    "viewer": {
+      "startedAt": "2026-12-12T19:26:30.753Z",
+      "finishedAt": "2026-12-12T19:34:05.947Z",
+      "result": "Pass",
+      "error": null,
+      "summary": {
+        "cases": {
+          "MSP-44": "Pass",
+          "MSP-45": "Pass",
+          "MSP-46": "Pass",
+          "MSP-100": "Pass",
+          "MSP-101": "Pass",
+          "MSP-50": "Pass",
+          "MSP-51": "Pass",
+          "MSP-52": "Pass",
+          "MSP-108": "Pass",
+          "MSP-110": "Pass",
+          "MSP-109": "Pass",
+          "MSP-111": "Pass",
+          "MSP-112": "Pass",
+          "MSP-113": "Pass",
+          "MSP-114": "Pass",
+          "MSP-115": "Pass",
+          "MSP-116": "Pass",
+          "MSP-117": "Pass",
+          "MSP-118": "Pass"
+        },
+        "unknownBrowserErrors": 0
+      },
+      "cleanup": {
+        "frontendExited": true,
+        "serversLeft": 0,
+        "rootRemoved": true
+      },
+      "unknownByCase": []
+    }
+  },
+  "previouslyPassed": 85,
+  "passed": 66,
+  "remaining": []
+}

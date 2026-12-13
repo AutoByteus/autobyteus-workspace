@@ -36,6 +36,8 @@ import { ComputerEngine } from "../../../src/computers/computer-engine.js";
 import { ComputerManager } from "../../../src/computers/computer-manager.js";
 import { ComputerReadiness } from "../../../src/computers/computer-readiness.js";
 import { ComputerRecordsStore } from "../../../src/computers/computer-records-store.js";
+import { SharedFolders, type FolderRequest } from "../../../src/computers/shared-folders.js";
+import { SharedFoldersStore } from "../../../src/computers/shared-folders-store.js";
 import { removeOwnedTestRuntime, testRuntimeRoot } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { engineDocker, testEngineEndpoint } from "./helpers/test-engine.js";
 
@@ -69,7 +71,7 @@ const evidence = (name: string, summary: Json) => {
   fs.writeFileSync(path.join(EVIDENCE_DIR, `${name}.json`), `${JSON.stringify(summary, null, 2)}\n`);
 };
 const records = (): Json[] => {
-  const file = path.join(DATA_ROOT, "computers", "computers.json");
+  const file = path.join(DATA_ROOT, "computer-lists", "computers.json");
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).computers : [];
 };
 
@@ -90,6 +92,9 @@ const newManager = () => {
     engine,
     readiness: new ComputerReadiness({ docker: realDocker }),
     records: new ComputerRecordsStore(DATA_ROOT),
+    // autobyteus-808: SHARED_ROOT is the home whose AutoByteus-Shared (read by default) holds the shared input.
+    sharedFolders: new SharedFolders({ store: new SharedFoldersStore(DATA_ROOT), engine,
+      places: { appDataDir: DATA_ROOT, testVault: null, home: SHARED_ROOT } }),
     pairing: { connect: neverCalled("pairing.connect"), pair: neverCalled("pairing.pair"), importPackages: neverCalled("pairing.importPackages") } as any,
     peers: { list: async () => [], remove: neverCalled("peers.remove") } as any,
     hostNodeId: async () => HOST_NODE_ID,
@@ -98,11 +103,13 @@ const newManager = () => {
     appDataDir: DATA_ROOT,
     testVault: null,
     isRunActive: () => true,
+    isApplicationRun: () => false,
+    runLabelsOf: async () => ({ agentName: null, conversation: null, application: null }),
     now: () => Date.now() + clockOffsetMs,
     idleMinutes: IDLE_MINUTES,
   });
 };
-const create = async (manager: ComputerManager, sharedFolders: { path: string; name: string }[] = []) => {
+const create = async (manager: ComputerManager, sharedFolders: FolderRequest[] = []) => {
   const created = await manager.create(RUN, { sharedFolders, autobyteus: null });
   createdIds.add(created.computerId);
   return created;
@@ -114,7 +121,7 @@ describe.skipIf(!READY)("plain computers end to end (autobyteus-739)", () => {
 
   beforeAll(() => {
     fs.mkdirSync(DATA_ROOT, { recursive: true });
-    sharedDir = SHARED_ROOT;
+    sharedDir = path.join(SHARED_ROOT, "AutoByteus-Shared", "inputs");
     fs.mkdirSync(sharedDir, { recursive: true });
     fs.writeFileSync(path.join(sharedDir, "input.txt"), "shared input\n");
     manager = newManager();
@@ -133,12 +140,12 @@ describe.skipIf(!READY)("plain computers end to end (autobyteus-739)", () => {
 
   it("PLC-01 (AC-002, QR-001, QR-003, QR-004): a plain computer is ready in 30 s with a desktop browser and nothing else", async () => {
     const started = Date.now();
-    const created = await create(manager, [{ path: sharedDir, name: "inputs" }]);
+    const created = await create(manager, [{ name: "inputs" }]);
     const readyMs = Date.now() - started;
     computerId = created.computerId;
     expect(created).toEqual({ computerId, workspaceFolder: path.join(DATA_ROOT, "computers", computerId, "workspace"),
-      sharedFolders: [{ name: "inputs", pathInComputer: "/home/autobyteus/shared/inputs" }], node: null });
-    expect(records()).toEqual([expect.objectContaining({ computerId, state: "ready", node: null, image: IMAGE, createdByRunId: RUN.runId })]);
+      sharedFolders: [{ name: "inputs", pathInComputer: "/home/autobyteus/shared/inputs", access: "read" }], node: null });
+    expect(records()).toEqual([expect.objectContaining({ computerId, state: "ready", node: null, image: IMAGE, owner: { kind: "run", runId: RUN.runId } })]);
     expect(readyMs, "QR-001: ready in at most 30 s").toBeLessThanOrEqual(30_000);
 
     const cdp = await docker("exec", `autobyteus-${computerId}`, "curl", "-s", "-m", "5", "http://127.0.0.1:9222/json/version");
@@ -152,7 +159,7 @@ describe.skipIf(!READY)("plain computers end to end (autobyteus-739)", () => {
       .sort((a, b) => a.destination.localeCompare(b.destination));
     const labels = JSON.parse(await inspect(computerId, "{{json .Config.Labels}}")) as Json;
     const limits = await inspect(computerId, "{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}");
-    const readOnly = await manager.runIn(RUN, computerId,
+    const readOnly = await manager.runIn(RUN, { computerId },
       ["sh", "-c", "cat /home/autobyteus/shared/inputs/input.txt; touch /home/autobyteus/shared/inputs/x; echo touch=$?"], 30);
     evidence("PLC-01", { readyMs, result: { ...created, workspaceFolder: "<data>/computers/<id>/workspace" }, browser,
       processCount: processes.length, autobyteusProcesses: autobyteusProcesses.length, environmentNames,
@@ -176,10 +183,10 @@ describe.skipIf(!READY)("plain computers end to end (autobyteus-739)", () => {
 
   it("PLC-02 (AC-005): a command is stopped inside the computer at its limit; an earlier nohup job keeps running", async () => {
     expect(computerId, "PLC-01 created the computer").not.toBe("");
-    const job = await manager.runIn(RUN, computerId, ["sh", "-c", "nohup sleep 600 >/dev/null 2>&1 & echo started"], 10);
+    const job = await manager.runIn(RUN, { computerId }, ["sh", "-c", "nohup sleep 600 >/dev/null 2>&1 & echo started"], 10);
     expect(job).toMatchObject({ exitCode: 0, timedOut: false });
     const started = Date.now();
-    const stopped = await manager.runIn(RUN, computerId, ["sleep", "30"], 2);
+    const stopped = await manager.runIn(RUN, { computerId }, ["sleep", "30"], 2);
     const tookMs = Date.now() - started;
     const sleeps = (await docker("exec", `autobyteus-${computerId}`, "sh", "-c", "ps -eo args | grep '^sleep ' || true")).stdout.trim().split("\n").filter(Boolean);
     evidence("PLC-02", { stopped: { exitCode: stopped.exitCode, timedOut: stopped.timedOut }, tookMs, sleepsLeft: sleeps });
@@ -195,7 +202,7 @@ describe.skipIf(!READY)("plain computers end to end (autobyteus-739)", () => {
     const lastUsed = () => Date.parse(records().find((r) => r.computerId === computerId)?.lastUsedAt ?? "0");
     const steps: Json[] = [];
     // Used by a command, then 1.5 idle times later by Control input 1 idle time after the command: kept each sweep.
-    await manager.runIn(RUN, computerId, ["true"], 10);
+    await manager.runIn(RUN, { computerId }, ["true"], 10);
     clockOffsetMs += minutes(IDLE_MINUTES) - 30_000;
     await manager.removeIdle();
     steps.push({ step: "1.5 min after a command", kept: await containerExists(computerId) });

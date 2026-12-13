@@ -1,3 +1,4 @@
+import { delegatedLaunchesOfResult, type DelegatedLaunches } from './delegationToolResult';
 import type {
   AIResponseSegment,
   ToolApprovalTarget,
@@ -36,6 +37,7 @@ export interface ToolCardPresentation {
   approvalTarget: ToolApprovalTarget | null;
   approvalTargetPrimitives: ToolCardPresentationPrimitive[];
   action: ToolCardAction | null;
+  launches: DelegatedLaunches | null;
 }
 
 export interface EventMonitorPageToolCardInput {
@@ -74,6 +76,7 @@ export const buildEventMonitorPageToolCardPresentation = (
     approvalTarget,
     approvalTargetPrimitives: flattenApprovalTarget(approvalTarget),
     action: null,
+    launches: null,
   };
 };
 
@@ -117,6 +120,7 @@ export const buildToolCardPresentation = (
     approvalTarget,
     approvalTargetPrimitives: flattenApprovalTarget(approvalTarget),
     action: deriveAction(segment, toolName),
+    launches: toolName === 'delegate_task' && statusKey === 'success' ? delegatedLaunchesOfResult(segment.result) : null,
   };
 };
 
@@ -131,4 +135,9 @@ export const getToolCardPresentationWitnessValues = (
   ...presentation.approvalTargetPrimitives,
   presentation.action?.kind ?? null,
   presentation.action?.computerId ?? null,
+  ...(presentation.launches ? [
+    presentation.launches.team,
+    ...presentation.launches.entries.flatMap(row => [row.name, row.runtime, row.model, row.chosenBy, row.chooser, row.reason]),
+    ...presentation.launches.notes,
+  ] : []),
 ];

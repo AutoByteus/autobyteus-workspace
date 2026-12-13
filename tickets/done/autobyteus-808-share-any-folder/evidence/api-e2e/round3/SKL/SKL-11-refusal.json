@@ -1,0 +1,10 @@
+{
+  "header": "# SKL-11 Sat Dec 12 19:10:06 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/home-SKL USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-11-recovery.sh",
+  "status": 200,
+  "state": "stopped",
+  "note": {
+    "code": "startFailed",
+    "message": "The Computer Engine could not start: Not set up: update it again in Settings → Extensions."
+  },
+  "processes": []
+}

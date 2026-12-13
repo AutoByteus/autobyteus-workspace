@@ -1,0 +1,9 @@
+API-05IL Sat Dec 12 22:50:24 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 37dc681805 (product ddab42d541) / 1-min load 41.35
+agy tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts --maxWorkers=4
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  24.13s (transform 157ms, setup 106ms, import 170ms, tests 23.46s, environment 0ms)
+exit 0
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+ ✓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts > list_running_agents on the native tool and on Agent Tools MCP, with the host's peer discovery (FU-011, 492) > LRN-1 Studio: both routes list this node's running roots, a peer's with node, and are refused with node once the nodes are unpaired 16801ms
+ ✓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts > list_running_agents on the native tool and on Agent Tools MCP, with the host's peer discovery (FU-011, 492) > LRN-2 application host: on each route an application's agent gets the same outcome from list_running_agents as from list_available_agents 4605ms

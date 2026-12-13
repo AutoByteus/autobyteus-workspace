@@ -1,0 +1,8 @@
+API-08B Sat Dec 12 20:27:13 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 7654d94991 (product 0c4216d01b) / 1-min load 83.07
+pnpm -C autobyteus-web build:mobile-web
+exit 0
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime/autobyteus-web/dist-mobile/public
+c957a74821a0b3a19d5a8606c4f2ee3c7c34661ccac27997b611d117527bed59  autobyteus-web/dist/public/index.html
+c957a74821a0b3a19d5a8606c4f2ee3c7c34661ccac27997b611d117527bed59  autobyteus-web/dist-mobile/public/index.html

@@ -1,4 +1,5 @@
-import { toTaskDelegationToolErrorPayload } from "../../../../src/agent-tools/task-delegation/task-delegation-tool-serialization.js";
+import { RuntimeChoiceError } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice.js";
+import { toDelegateTaskResult, toTaskDelegationToolErrorPayload } from "../../../../src/agent-tools/task-delegation/task-delegation-tool-serialization.js";
 import type { RunOwnDelegation } from "../../../../src/agent-collaboration/execution/task/run-own-delegation.js";
 import type { AgentConversationActivity } from "../../../../src/agent-memory/services/agent-conversation-activity-inspector.js";
 import { NO_RUN_PARTS, readerOfAgents } from "../../../helpers/run-agents-reader.js";
@@ -23,7 +24,7 @@ const launch = { runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "sonne
 const agentPlacement: LocalDelegationPlacement = { kind: "agent", address: "/image_maker" as never,
   source: { kind: "agent", agentDefinitionId: "image-maker", launchConfiguration: launch }, launchNotes: ["note"] };
 const teamPlacement: LocalDelegationPlacement = { kind: "agent_team", address: "/product_team" as never, coordinatorAddress: "/product_team/designer" as never,
-  source: { kind: "agent_team", teamDefinitionId: "product-team", coordinatorAddress: "/product_team/designer" as never, members: [], handoffs: [], defaultLaunchConfiguration: launch }, copiedFrom: "team_definition" };
+  source: { kind: "agent_team", teamDefinitionId: "product-team", coordinatorAddress: "/product_team/designer" as never, members: [{ address: "/product_team/designer" as never, agentDefinitionId: "designer", launchConfiguration: launch, followsTeam: true }], handoffs: [], defaultLaunchConfiguration: launch }, copiedFrom: "team_definition" };
 
 const harness = (reader: RunFilesReader = NO_RUN_PARTS, fromDelegator: LocalDelegationPlacement | null = null) => {
   const tasks = new InMemoryTaskExecutionResources();
@@ -41,12 +42,12 @@ const harness = (reader: RunFilesReader = NO_RUN_PARTS, fromDelegator: LocalDele
   const folders: (string | null)[] = [];
   const delegate = (senderRun: RootExecutionIdentity, sender: string, spawn: Record<string, unknown>, placement: LocalDelegationPlacement | null = agentPlacement) => delegation.toNewRun({
     sender: createCollaborationMemberExecutionIdentity({ root: senderRun, memberAddress: `/${sender}` as never, agentRunId: sender }),
-    senderRun, spawn: spawn as never, resolvePlacement: async (_work, folder) => {
+    senderRun, spawn: spawn as never, runtimeChoice: null, resolvePlacement: async (_work, folder) => {
       folders.push(folder);
       if (!placement) throw Object.assign(new Error(`'${String(spawn.recipient_address)}' is not the address of an available agent or agent team.`), { code: "COLLABORATION_TARGET_NOT_FOUND" });
       return placement;
     } });
-  return { tasks, tree, starter, deliverWorkPacket, discard, recordCollaborating, delegate, folders };
+  return { tasks, tree, starter, deliverWorkPacket, discard, recordCollaborating, delegate, folders, delegation };
 };
 
 /**
@@ -150,10 +151,58 @@ describe("TaskDelegation.toNewRun", () => {
     expect(h.folders.at(-1)).toBeNull();
   });
 
+  it("refuses a bad choice before any start, assignment or delivery, without retrying the delegator's catalog", async () => {
+    const h = harness(NO_RUN_PARTS, agentPlacement);
+    const runtimeChoice = { whole: { runtime: "autobyteus", model: "missing" }, members: [] };
+    const result = await h.delegation.toNewRun({
+      senderRun: M,
+      sender: createCollaborationMemberExecutionIdentity({ root: M, memberAddress: "/manager" as never, agentRunId: M.rootRunId }),
+      spawn: { recipient_address: "/image_maker", description: "Draw." }, runtimeChoice,
+      resolvePlacement: async (_work, _folder, choice) => {
+        expect(choice).toEqual({ ...runtimeChoice, chooser: "manager" });
+        throw new RuntimeChoiceError(["runtime_model.model: unknown model."]);
+      },
+    });
+    expect(result).toEqual({ delegated: false, message: expect.stringContaining("runtime_model.model") });
+    expect(h.starter.startAgent).not.toHaveBeenCalled();
+    expect(h.starter.startTeam).not.toHaveBeenCalled();
+    expect(h.tasks.assignments).toHaveLength(0);
+    expect(h.deliverWorkPacket).not.toHaveBeenCalled();
+  });
+
+  it("reports a non-following member's configured origin from the team when there is no own source", async () => {
+    const h = harness();
+    const outcome = await h.delegate(M, M.rootRunId, { recipient_address: "/product_team", description: "Design." }, {
+      ...teamPlacement,
+      source: {
+        ...teamPlacement.source,
+        defaultLaunchSource: { origin: "configured", fallbacks: [] },
+        members: [{ ...teamPlacement.source.members[0]!, followsTeam: false,
+          launchConfiguration: { ...launch, llmModelIdentifier: "opus" } }],
+      },
+    });
+    expect(toDelegateTaskResult(outcome)).toMatchObject({
+      delegated: true, launches: [{ name: "designer", model: "opus", chosen_by: "configured" }],
+    });
+  });
+
+  it("returns the team's chosen launch and chooser for a follower on the wire", async () => {
+    const h = harness();
+    const outcome = await h.delegate(M, M.rootRunId, { recipient_address: "/product_team", description: "Design." }, {
+      ...teamPlacement, source: { ...teamPlacement.source, defaultLaunchSource: { origin: "delegator", chooser: "manager", fallbacks: [] } },
+    });
+    expect(toDelegateTaskResult(outcome)).toMatchObject({
+      delegated: true, target_kind: "team", launches: [
+        { name: "designer", model: "sonnet", runtime: "autobyteus", chosen_by: "delegator", chooser: "manager" },
+      ],
+    });
+  });
+
   it("D1: a sender with no Task assigns described work to a new Task with no Project; the run carries its origin; the entry, then the packet, then markStarted", async () => {
     const h = harness();
     const outcome = await h.delegate(M, M.rootRunId, { recipient_address: "/image_maker", description: "Draw the logo." });
-    expect(outcome).toEqual({ delegated: true, delegatedRun: { kind: "agent", agentRunId: "image_maker_33f0" }, taskId: "ad_hoc_task_1", launchNotes: ["note"] });
+    expect(outcome).toEqual({ delegated: true, delegatedRun: { kind: "agent", agentRunId: "image_maker_33f0" }, taskId: "ad_hoc_task_1", launchNotes: ["note"],
+      launches: [{ name: "image_maker", runtime: "autobyteus", model: "sonnet", chosenBy: "not_recorded" }] });
     expect(h.starter.startAgent).toHaveBeenCalledWith({ source: agentPlacement.source, address: "/image_maker",
       delegatedFrom: { delegatingRun: { kind: "agent", runId: M.rootRunId }, delegatorAgentRunId: M.rootRunId } });
     expect(h.tasks.entry({ agentRunId: "image_maker_33f0" })).toMatchObject({ taskId: "ad_hoc_task_1", role: "assigned", start: "started",
@@ -170,7 +219,8 @@ describe("TaskDelegation.toNewRun", () => {
     const h = harness();
     h.tasks.addTask("project_task_440e", "Build it", "abc-1");
     const outcome = await h.delegate(M, M.rootRunId, { recipient_address: "/product_team", task_id: "abc-1" }, teamPlacement);
-    expect(outcome).toEqual({ delegated: true, delegatedRun: { kind: "team", teamRunId: "product_team_e03d", teamCoordinatorAgentRunId: "designer_1" } });
+    expect(outcome).toEqual({ delegated: true, delegatedRun: { kind: "team", teamRunId: "product_team_e03d", teamCoordinatorAgentRunId: "designer_1" },
+      launches: [{ name: "designer", runtime: "autobyteus", model: "sonnet", chosenBy: "not_recorded" }] });
     expect(h.tasks.entry({ teamRunId: "product_team_e03d" })).toMatchObject({ taskId: "project_task_440e", role: "assigned", teamCoordinatorAgentRunId: "designer_1" });
   });
 
@@ -280,11 +330,15 @@ describe("TaskDelegation.toNewRun", () => {
 
     it("a team on a peer: the entry holds nodeId, members and the address; the work packet goes to its coordinator; the result names the peer", async () => {
       const channel = channelWith({ accepted: true, kind: "agent_team", teamRunId: "research_team_77aa", coordinatorAddress: "/research_team/lead",
-        members: [{ address: "/research_team/lead", agentRunId: "lead_0c11" }, { address: "/research_team/analyst", agentRunId: "analyst_5d20" }], launches: [] });
+        members: [{ address: "/research_team/lead", agentRunId: "lead_0c11" }, { address: "/research_team/analyst", agentRunId: "analyst_5d20" }],
+        launches: ["lead", "analyst"].map(name => ({ address: "/research_team/" + name, runtimeKind: "autobyteus", llmModelIdentifier: "sonnet",
+          source: { origin: "model_router" as const, choiceReason: "Good fit", taskKind: "review", fallbacks: [] } })) });
       const h = peerHarness(channel);
       const { outcome } = await h.delegate();
       expect(outcome).toEqual({ delegated: true, delegatedRun: { kind: "team", teamRunId: "research_team_77aa", teamCoordinatorAgentRunId: "lead_0c11" },
-        node: "Studio B", taskId: "ad_hoc_task_1" });
+        node: "Studio B", taskId: "ad_hoc_task_1", launches: ["lead", "analyst"].map(name => ({
+          name, runtime: "autobyteus", model: "sonnet", chosenBy: "model_router", reason: "Good fit",
+        })) });
       expect(channel.startDelegatedRun).toHaveBeenCalledWith(expect.objectContaining({ nodeId: "node-b-1f0e", address: "/research_team",
         delegatorAgentRunId: M.rootRunId, delegatingRun: { kind: "agent", runId: M.rootRunId } }));
       expect(h.tasks.entry({ teamRunId: "research_team_77aa" })).toMatchObject({ start: "started", recipientAddress: "/research_team", nodeId: "node-b-1f0e",

@@ -1,0 +1,86 @@
+# IR-005 reproduction: strict pnpm check:module-cycles on HEAD 1fca4e1566 (origin/personal ef4ec629c4, contained), before the repair, load: 37.54 50.37 62.02
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = ef4ec629c42ba068b3e7dae62091df1f75a12947
+base:      ef4ec629c42ba068b3e7dae62091df1f75a12947
+candidate: 1fca4e1566ac88e27116aabb29f95f8e8e9e6283 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4687 source files in 17 scopes (base), 4706 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 49; depth 1 12/29/2; depth 2 12/29/2; depth 3 12/29/2
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 23 -> 29; depth 1 2/2/1 -> 3/4/2; depth 2 2/2/1 -> 3/4/2; depth 3 2/2/1 -> 3/4/2
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 19; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2339 -> 2347; depth 1 83/667/77 -> 83/669/78; depth 2 304/1914/114 -> 304/1918/114; depth 3 395/2453/134 -> 395/2457/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 466; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1587 -> 1592; depth 1 21/73/12; depth 2 165/948/73; depth 3 207/1188/82 -> 207/1187/82
+  total pairs: depth 1 95 -> 97; depth 2 232 -> 233; depth 3 266 -> 267
+  package directions: 23
+
+new reciprocal folder pairs: 4
+  NEW autobyteus-application-frontend-sdk/src depth 1: . <-> agent-chat
+    . -> agent-chat  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat.ts:5 -> autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts (V)
+    agent-chat -> .  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts:4 -> autobyteus-application-frontend-sdk/src/application-agent-conversation-client.ts (V)
+  NEW autobyteus-application-frontend-sdk/src depth 2: . <-> agent-chat
+    . -> agent-chat  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat.ts:5 -> autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts (V)
+    agent-chat -> .  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts:4 -> autobyteus-application-frontend-sdk/src/application-agent-conversation-client.ts (V)
+  NEW autobyteus-application-frontend-sdk/src depth 3: . <-> agent-chat
+    . -> agent-chat  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat.ts:5 -> autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts (V)
+    agent-chat -> .  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts:4 -> autobyteus-application-frontend-sdk/src/application-agent-conversation-client.ts (V)
+  NEW autobyteus-server-ts/src depth 1: application-agent-communication <-> application-platform
+    application-agent-communication -> application-platform  T/V/D 1/0/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-service.ts:9 -> autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts (T)
+    application-platform -> application-agent-communication  T/V/D 3/3/0  autobyteus-server-ts/src/application-platform/runtime/create-application-orchestration-services.ts:8 -> autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-service.ts (V)
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (7)
+  files of autobyteus-server-ts/src: enlarged or merged, 400 members; prior groups [397]; members that were in no cyclic group: autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts, autobyteus-server-ts/src/run-history/services/run-file-change-projection-service.ts, autobyteus-server-ts/src/run-history/services/team-member-run-view-projection-service.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts -> autobyteus-server-ts/src/agent-collaboration/execution/remote/peer-runs.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts:16 -> autobyteus-server-ts/src/agent-collaboration/execution/remote/peer-runs.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts -> autobyteus-server-ts/src/run-history/services/team-member-run-view-projection-service.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts:8 -> autobyteus-server-ts/src/run-history/services/team-member-run-view-projection-service.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts -> autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts:22 -> autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts -> autobyteus-server-ts/src/application-orchestration/services/application-run-binding-terminal-transition-service.ts  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts:6 -> autobyteus-server-ts/src/application-orchestration/services/application-run-binding-terminal-transition-service.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts -> autobyteus-server-ts/src/application-orchestration/services/application-run-observer-service.ts  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts:5 -> autobyteus-server-ts/src/application-orchestration/services/application-run-observer-service.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts -> autobyteus-server-ts/src/application-orchestration/services/running-applications-feed.ts  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts:7 -> autobyteus-server-ts/src/application-orchestration/services/running-applications-feed.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts -> autobyteus-server-ts/src/application-orchestration/stores/application-run-binding-store.ts  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts:3 -> autobyteus-server-ts/src/application-orchestration/stores/application-run-binding-store.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts -> autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts:8 -> autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts (T)
+  folders at depth 1 of autobyteus-application-frontend-sdk/src: enlarged or merged, 3 members; prior groups [2]; members that were in no cyclic group: agent-chat
+    new edge inside the group: . -> agent-chat  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat.ts:5 -> autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts (V)
+    new edge inside the group: agent-chat -> .  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts:4 -> autobyteus-application-frontend-sdk/src/application-agent-conversation-client.ts (V)
+  folders at depth 2 of autobyteus-application-frontend-sdk/src: enlarged or merged, 3 members; prior groups [2]; members that were in no cyclic group: agent-chat
+    new edge inside the group: . -> agent-chat  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat.ts:5 -> autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts (V)
+    new edge inside the group: agent-chat -> .  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts:4 -> autobyteus-application-frontend-sdk/src/application-agent-conversation-client.ts (V)
+  folders at depth 3 of autobyteus-application-frontend-sdk/src: enlarged or merged, 3 members; prior groups [2]; members that were in no cyclic group: agent-chat
+    new edge inside the group: . -> agent-chat  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat.ts:5 -> autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts (V)
+    new edge inside the group: agent-chat -> .  T/V/D 2/1/0  autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts:4 -> autobyteus-application-frontend-sdk/src/application-agent-conversation-client.ts (V)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+    new edge inside the group: application-agent-communication -> application-platform  T/V/D 1/0/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-service.ts:9 -> autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts (T)
+    new edge inside the group: application-agent-communication -> run-history  T/V/D 1/2/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts:7 -> autobyteus-server-ts/src/run-history/projection/history-window.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 240 members; prior groups [240]; members that were in no cyclic group: none
+    new edge inside the group: api/rest -> run-history/projection  T/V/D 0/1/0  autobyteus-server-ts/src/api/rest/application-page-agent-conversations.ts:9 -> autobyteus-server-ts/src/run-history/projection/history-window.ts (V)
+    new edge inside the group: application-agent-communication/services -> application-platform/execution  T/V/D 1/0/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-service.ts:9 -> autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts (T)
+    new edge inside the group: application-agent-communication/services -> run-history/projection  T/V/D 1/2/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts:7 -> autobyteus-server-ts/src/run-history/projection/history-window.ts (V)
+    new edge inside the group: application-platform/execution -> run-history/projection  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts:18 -> autobyteus-server-ts/src/run-history/projection/history-window.ts (T)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 273 members; prior groups [273]; members that were in no cyclic group: none
+    new edge inside the group: api/rest -> run-history/projection  T/V/D 0/1/0  autobyteus-server-ts/src/api/rest/application-page-agent-conversations.ts:9 -> autobyteus-server-ts/src/run-history/projection/history-window.ts (V)
+    new edge inside the group: application-agent-communication/services -> application-platform/execution  T/V/D 1/0/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-service.ts:9 -> autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts (T)
+    new edge inside the group: application-agent-communication/services -> run-history/projection  T/V/D 1/2/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts:7 -> autobyteus-server-ts/src/run-history/projection/history-window.ts (V)
+    new edge inside the group: application-platform/execution -> run-history/projection  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts:18 -> autobyteus-server-ts/src/run-history/projection/history-window.ts (T)
+
+result: 4 new reciprocal folder pair(s) (exit 1)
+review: 7 finding(s) above need a recorded disposition; they do not change the exit status
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1

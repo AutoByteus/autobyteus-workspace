@@ -1,0 +1,23 @@
+# A node-image.sh | 92cd7ce4c1 macOS arm64 Node 22 2026-12-12; see Cases in execution coverage report
+docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+docker.io/autobyteus/autobyteus-server:1.5.16-beta.5
+workspace packages in the image:
+@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules/@autobyteus/application-sdk-contracts
+@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/team-stream-contracts
+autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+copied /private/tmp/ab808w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/ab808w/autobyteus-application-sdk-contracts/dist
+copied /private/tmp/ab808w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/ab808w/autobyteus-collaboration-stream-contracts/dist
+copied /private/tmp/ab808w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/ab808w/autobyteus-collaboration-stream-contracts/dist
+copied /private/tmp/ab808w/autobyteus-team-stream-contracts/dist
+copied /private/tmp/ab808w/autobyteus-ts/dist
+image sha256:26897af358a2791dfe0f3088257b14e4daf2c5d3a325360107ed906acb23c9cb entrypoint ["/usr/local/bin/entrypoint.sh"]
+node image built Sat Dec 12 15:08:52 CET 2026
+exit 0

@@ -32,6 +32,8 @@ export interface ExtensionItem {
   starting: boolean
   update: 'available' | 'needsNewerAutoByteus' | 'none' | null
   failureMessage: string | null
+  /** autobyteus-808 C-J: the last failed Update (the version it tried, the error's text) until an Update starts or a Remove. */
+  updateFailure: { version: string; message: string } | null
 }
 
 export interface ExtensionList {

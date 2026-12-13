@@ -18,8 +18,8 @@
  * - CEL-02 (AC-001 on a test node, QR-005, SR-007): Install: progress, then On and Ready with the status "Stopped: …";
  *   the machine is in `<data>/vm/<6 hex>`; nothing in the node's `~/.lima` or `~/Library/Caches/lima`.
  * - CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer sharing a folder on a test disk image under
- *   `/Volumes` is ready; the machine runs; it mounts exactly the shared-folder roots read-only and the computers folder
- *   writable; the container mounts only its own folders; the shared file is visible; a file it writes is the Mac user's;
+ *   `/Volumes` (autobyteus-808: added to the Shared folders list, "Read", and asked for by name) is ready; the machine runs;
+ *   it mounts exactly that folder read-only and AutoByteus-Shared and the computers folder writable (at /host/r|w<path>); the container mounts only its own folders; the shared file is visible; a file it writes is the Mac user's;
  *   `run_in_computer` stops at its limit; Chromium answers; the screen port answers RFB; a second computer while the
  *   engine runs and its image is present is ready in ≤ 30 s.
  * - CEL-04 (AC-004, QR-004, QR-002; C-15): the last computer destroyed → the machine stops; `limactl stop --force` of
@@ -39,7 +39,7 @@
  * - CEL-08 (AC-007 Remove, SR-007): Remove with a computer → the record is gone, no machine process,
  *   `extensions/computer-engine` and `vm/<6 hex>` are gone, create is refused "install it".
  * - CEL-11 (AC-007 Off; DS-004 step 3, SR-008 FO-1): installed again (1.0.1, a fresh engine without the image), Off while
- *   a computer starts (its image downloading): no record is left when Off answers, the create ends
+ *   a computer starts (its image downloading through the engine's API, its progress in the list; autobyteus-808 CR-1): no record is left when Off answers, the create ends
  *   `COMPUTER_REMOVED_WHILE_STARTING`, no record is left `removing`, no cleanup failure is logged; then On again.
  * - CEL-10 (AC-007 Remove; SR-008 FO-2, C-15): Remove while the machine boots for an agent's create (`limactl start c`
  *   running): Remove answers without errors within 10 s; the create ends `COMPUTER_REMOVED_WHILE_STARTING`; no record,
@@ -59,43 +59,29 @@
  * COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR (optional) keeps one value-free JSON summary per case. Afterwards nothing of the
  * test is left: Remove deletes the machine, and the failsafe deletes it by its exact folder.
  */
-import { execFile, execFileSync, type ChildProcess } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import net from "node:net";
-import os from "node:os";
 import path from "node:path";
-import { promisify } from "node:util";
-import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildTestPackage, type TestDescription } from "../../fixtures/extension-packages.js";
 import { disposeHarness } from "../applications/helpers/listing-harness.js";
-import {
-  removeOwnedTestRuntime,
-  startBuiltTestServer,
-  testRuntimeRoot,
-} from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { removeOwnedTestRuntime } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import {
   COMPUTER_ENGINE_ID,
   TestExtensionCatalog,
-  dockerCallsOf,
-  engineDocker,
   extensionItem,
   extensionList,
   extensionMutation,
-  recordingDockerShim,
   setExtensionEnabled,
   settledExtension,
   standInEngineDescription,
   standInEnginePackage,
   type EngineEndpoint,
 } from "./helpers/test-engine.js";
+import { EngineTestNode, SHORT_HEX, engineOf, enginePackage as packedEngine, evidenceWriter, until, wait, type Json } from "./helpers/engine-test-node.js";
 
-type Json = Record<string, any>;
-type Frame = { type: string; payload: Json };
-type Node = Awaited<ReturnType<typeof startBuiltTestServer>>;
-
-const execFileAsync = promisify(execFile);
 const GATE = process.env.RUN_COMPUTER_ENGINE_LIVE_E2E === "1";
 const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE?.trim() ?? "";
 const DOWNLOADS = process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS?.trim() ?? "";
@@ -103,8 +89,6 @@ const EVIDENCE_DIR = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR?.trim() |
 const ON_MAC = process.platform === "darwin";
 const VM_READY = GATE && ON_MAC && process.arch === "arm64" && path.isAbsolute(PACKAGE)
   && fs.existsSync(path.join(PACKAGE, "extension.json"));
-const FIXTURE = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
-const SHORT_HEX = createHash("sha256").update(COMPUTER_ENGINE_ID).digest("hex").slice(0, 6);
 const VM_CASE = 1_800_000;
 const TEXT = {
   notInstalled: "Computers need the Computer Engine: install it in Settings → Extensions.",
@@ -113,186 +97,16 @@ const TEXT = {
   notOffered: "Computers are not available on this node: the list of extensions does not offer the Computer Engine.",
   newerAutoByteus: "Computers need a newer AutoByteus: this Computer Engine needs it.",
   platform: (platform: string) => `Computers are not available on this computer: the Computer Engine has no build for ${platform}.`,
-  stopped: "Stopped: starts when an agent creates a computer",
+  // autobyteus-808: the engine starts when a computer starts (a kept computer too), not only when an agent creates one.
+  stopped: "Stopped: starts when a computer starts",
 };
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (check: () => boolean | Promise<boolean>, label: string, ms = 180_000) => {
-  const deadline = Date.now() + ms;
-  let last: unknown;
-  while (Date.now() < deadline) {
-    try { if (await check()) return; } catch (error) { last = error; }
-    await wait(1_000);
+const evidence = evidenceWriter(EVIDENCE_DIR);
+class TestNode extends EngineTestNode {
+  constructor(name: string, catalog: TestExtensionCatalog, extra: Record<string, string> = {}) {
+    super(name, catalog, extra, { evidenceDir: EVIDENCE_DIR });
   }
-  throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice(0, 300)})` : ""}`);
-};
-const evidence = (name: string, summary: Json) => {
-  if (!EVIDENCE_DIR) return;
-  fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
-  fs.writeFileSync(path.join(EVIDENCE_DIR, `${name}.json`), `${JSON.stringify(summary, null, 2)}\n`);
-};
-
-/**
- * One test node: a built server on its own data root, the scripted AGY evaluator with the computer tools, and the
- * recording `docker` first on its PATH.
- */
-class TestNode {
-  node: Node | null = null;
-  url = "";
-  evaluator = "";
-  readonly home: string;
-  readonly fixtures: string;
-  readonly shim: string;
-  readonly toolLog: string;
-  readonly runtimeRoot: string;
-
-  constructor(readonly name: string, readonly catalog: TestExtensionCatalog, readonly extra: Record<string, string> = {}) {
-    // A short data root: the machine's sockets live under it (ARCH-REV-003 note 5).
-    this.runtimeRoot = path.join(testRuntimeRoot, `${name}-${randomUUID().slice(0, 6)}`);
-    this.home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `${name}-home-`)));
-    this.fixtures = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `${name}-fixtures-`)));
-    this.shim = recordingDockerShim(path.join(this.fixtures, "docker-bin"));
-    this.toolLog = path.join(this.fixtures, "agy-tool-calls.jsonl");
-  }
-
-  get dataRoot(): string { return fs.realpathSync(this.runtimeRoot); }
-  get extensionFolder(): string { return path.join(this.dataRoot, "extensions", COMPUTER_ENGINE_ID); }
-  get shortDir(): string { return path.join(this.dataRoot, "vm", SHORT_HEX); }
-  get child(): ChildProcess { return this.node!.child; }
-
-  async start(): Promise<void> {
-    this.node = await startBuiltTestServer({
-      runtimeRoot: this.runtimeRoot,
-      environment: {
-        HOME: this.home,
-        PATH: `${this.shim}:${process.env.PATH ?? "/usr/bin:/bin"}`,
-        ANTIGRAVITY_CLI_COMMAND: FIXTURE,
-        AGY_FAKE_CASE: "linked_skills",
-        AGY_FAKE_TOOL_LOG: this.toolLog,
-        // The first computer pulls its image inside the machine (R-B): the scripted client waits as long as the test does.
-        AGY_FAKE_TOOL_TIMEOUT_MS: "1200000",
-        ...this.catalog.nodeEnvironment(),
-        ...this.extra,
-      },
-      timeoutMs: 180_000,
-    });
-    this.url = `http://127.0.0.1:${this.node.port}`;
-    const definition = (await this.gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", {
-      input: { name: `evaluator-${randomUUID().slice(0, 6)}`, role: "assistant", description: "computer engine live e2e",
-        instructions: "Answer in one short line.", category: "test", toolNames: ["create_computer", "run_in_computer", "destroy_computer"], skillNames: [] },
-    })).createAgentDefinition.id as string;
-    const created = (await this.gql("mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }", {
-      input: { agentDefinitionId: definition, workspaceRootPath: this.home, llmModelIdentifier: "gemini-3.8-flash-low",
-        autoExecuteTools: true, runtimeKind: "antigravity_cli", llmConfig: null },
-    })).createAgentRun;
-    if (!created.success) throw new Error(`evaluator run refused: ${String(created.message).slice(0, 300)}`);
-    this.evaluator = created.runId;
-  }
-
-  private outputs = 0;
-
-  /**
-   * Keeps this node process's output in the evidence folder (one file per process), its owner credential removed and
-   * every line that names a credential, token, key, secret or setup code left out.
-   */
-  keepOutput(): void {
-    if (!EVIDENCE_DIR || !this.node) return;
-    const credential = this.node.ownerCredential;
-    const lines = this.node.output().split("\n").map((line) => line.split(credential).join("<owner credential>"))
-      .filter((line) => !/credential|token|secret|api.?key|setup.?code|password|pairing/i.test(line));
-    fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
-    fs.writeFileSync(path.join(EVIDENCE_DIR, `${this.name}-node-output-${++this.outputs}.log`), `${lines.join("\n")}\n`);
-  }
-
-  /** This node process's output lines that match `pattern`. */
-  outputMatching(pattern: RegExp): string[] { return this.node ? this.node.output().split("\n").filter((line) => pattern.test(line)) : []; }
-
-  /** Stops the node as the app does at quit (SIGTERM), or crashes it (SIGKILL); resolves when its process is gone. */
-  async halt(signal: "SIGTERM" | "SIGKILL" = "SIGTERM"): Promise<Json> {
-    const child = this.child;
-    this.keepOutput();
-    const started = Date.now();
-    if (child.exitCode === null && child.signalCode === null) {
-      const closed = new Promise<void>((resolve) => child.once("close", () => resolve()));
-      child.kill(signal);
-      await Promise.race([closed, wait(60_000)]);
-    }
-    const result = { signal, exitCode: child.exitCode, signalCode: child.signalCode, tookMs: Date.now() - started };
-    if (child.exitCode === null && child.signalCode === null) { child.kill("SIGKILL"); throw new Error(`the node did not stop: ${JSON.stringify(result)}`); }
-    this.node = null;
-    return result;
-  }
-
-  async gql(query: string, variables: Json = {}): Promise<Json> {
-    const response = await fetch(`${this.url}/graphql`, {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }),
-    });
-    const body = await response.json() as Json;
-    if (body.errors?.length) throw new Error(`GraphQL: ${body.errors.map((e: Json) => e.message).join("; ").slice(0, 400)}`);
-    return body.data;
-  }
-
-  private tools(): Json[] {
-    return fs.existsSync(this.toolLog) ? fs.readFileSync(this.toolLog, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
-  }
-
-  /** The evaluator calls one tool for real (`CALL_TOOL:`); the result or refusal is the one the agent got. */
-  async callTool(name: string, args: Json): Promise<{ ok: boolean; result: Json | null; code: string | null; message: string | null; text: string }> {
-    const before = this.tools().length;
-    const frames: Frame[] = [];
-    const ws = new WebSocket(`${this.url.replace("http", "ws")}/ws/agent/${this.evaluator}?access_token=${encodeURIComponent(this.node!.ownerCredential)}`);
-    ws.on("message", (data) => { try { frames.push(JSON.parse(String(data)) as Frame); } catch { /* not a frame */ } });
-    await new Promise((resolve, reject) => { ws.once("open", resolve); ws.once("error", reject); });
-    const id = `cel-${randomUUID()}`;
-    ws.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { message_id: id, dedupe_key: `agent_run_input:cel:${id}`,
-      context_file_paths: [], image_urls: [], content: `CALL_TOOL:${JSON.stringify({ name, arguments: args })}` } }));
-    const deadline = Date.now() + 1_200_000;
-    const finished = () => frames.some((f) => f.type === "TURN_COMPLETED" || (f.type === "ERROR" && f.payload?.error_effect !== "diagnostic"));
-    while (!finished() && Date.now() < deadline) await wait(200);
-    ws.close();
-    const entry = this.tools().slice(before).filter((e) => e.name === name).at(-1);
-    const mcp = entry?.result ?? null;
-    let structured: Json | null = mcp?.structuredContent ?? null;
-    if (!structured && typeof mcp?.content?.[0]?.text === "string") { try { structured = JSON.parse(mcp.content[0].text); } catch { structured = null; } }
-    const code = structured?.error?.code ?? (entry?.error ? "MCP_CALL_ERROR" : null);
-    const message = structured?.error?.message ?? entry?.error?.message ?? null;
-    const ok = Boolean(mcp) && !mcp.isError && !code;
-    return { ok, result: ok ? structured : null, code, message, text: JSON.stringify(entry ?? frames.slice(-5)).slice(0, 800) };
-  }
-
-  /** Each record's ID and state (`starting`, `ready`, `removing`). */
-  recordStates(): string[] { return this.records().map((r) => `${r.computerId}:${r.state}`); }
-
-  records(): Json[] {
-    const file = path.join(this.runtimeRoot, "computers", "computers.json");
-    return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).computers : [];
-  }
-
-  /** Every call the node made to a PATH `docker` (the recording one answers as a Mac without Docker). */
-  hostDockerCalls(): string[] { return dockerCallsOf(this.shim); }
-
-  dispose(): void { for (const dir of [this.home, this.fixtures]) fs.rmSync(dir, { recursive: true, force: true }); }
 }
-
-/** The package description and files from the extensions repository's folder, as `scripts/pack.mjs` packs them. */
-const packageFiles = (): { description: TestDescription; files: Record<string, string>; serverSource: string } => {
-  const description = JSON.parse(fs.readFileSync(path.join(PACKAGE, "extension.json"), "utf8")) as TestDescription;
-  const files: Record<string, string> = {};
-  const walk = (dir: string, prefix: string) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory()) walk(path.join(dir, entry.name), `${prefix}${entry.name}/`);
-      else files[`${prefix}${entry.name}`] = fs.readFileSync(path.join(dir, entry.name), "utf8");
-    }
-  };
-  walk(path.join(PACKAGE, "ui"), "ui/");
-  return { description, files, serverSource: fs.readFileSync(path.join(PACKAGE, "server", "index.mjs"), "utf8") };
-};
-
-const enginePackage = async (version: string) => {
-  const { description, files, serverSource } = packageFiles();
-  const versioned = { ...description, version };
-  return { description: versioned, built: await buildTestPackage({ description: versioned, serverSource, files }) };
-};
+const enginePackage = (version: string) => packedEngine(PACKAGE, version);
 
 describe.skipIf(!(GATE && ON_MAC))("the Computer Engine's refusals on a node without one (autobyteus-770 CEL-01)", () => {
   const catalog = new TestExtensionCatalog();
@@ -336,7 +150,7 @@ describe.skipIf(!(GATE && ON_MAC))("the Computer Engine's refusals on a node wit
     const otherPlatform = platform === "darwin-x64" ? "darwin-arm64" : "darwin-x64";
     await offered(standInEngineDescription(otherPlatform));
     await refusal(`offered for ${otherPlatform} only`, { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.platform(platform) });
-    await offered({ ...standInEngineDescription(platform), contractVersion: 4 });
+    await offered({ ...standInEngineDescription(platform), contractVersion: 5 });
     await refusal("it needs a newer AutoByteus", { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.newerAutoByteus });
     await offered(standInEngineDescription(platform), "export default { async install() { throw new Error(\"the test's install fails on purpose\"); },"
       + " async start() {}, async status() { return { ready: false, message: \"never\" }; }, async stop() {}, actions: {} };\n");
@@ -375,44 +189,13 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
   /** Every computer this test created (the failsafe removes exactly these, while the machine runs). */
   const createdIds = new Set<string>();
 
-  const engineEndpoint = (): EngineEndpoint => ({
-    dockerCommand: path.join(node.extensionFolder, "data", "docker", "docker"),
-    dockerHost: `unix://${path.join(node.shortDir, "c", "sock", "docker.sock")}`,
-    dockerConfig: path.join(node.extensionFolder, "data", "docker-config"),
-  });
-  const docker = (...args: string[]) => engineDocker(engineEndpoint())(...args);
-  const limactl = async (...args: string[]) => {
-    const data = path.join(node.extensionFolder, "data");
-    try {
-      const { stdout, stderr } = await execFileAsync(path.join(data, "lima", "bin", "limactl"), args, {
-        env: { PATH: "/usr/bin:/bin:/usr/sbin:/sbin", HOME: path.join(data, "home"), LIMA_HOME: node.shortDir }, maxBuffer: 16 * 1024 * 1024 });
-      return { code: 0, stdout: String(stdout), stderr: String(stderr) };
-    } catch (error: any) {
-      return { code: typeof error?.code === "number" ? error.code : 1, stdout: String(error?.stdout ?? ""), stderr: String(error?.stderr ?? "") };
-    }
-  };
-  /**
-   * This node's engine processes: every process whose command line names its machine folder (the hostagent) or the
-   * extension's folder (a `limactl` the extension runs, such as an Install's `limactl start`).
-   */
-  const machineProcesses = (): string[] => {
-    const base = path.basename(node.runtimeRoot);
-    const markers = [`${base}/vm/${SHORT_HEX}`, `${base}/extensions/${COMPUTER_ENGINE_ID}/`];
-    return execFileSync("ps", ["-axww", "-o", "pid=,args="], { encoding: "utf8" }).split("\n")
-      .map((line) => line.trim()).filter((line) => markers.some((marker) => line.includes(marker)));
-  };
-  const virtualMachineCount = (): number => execFileSync("ps", ["-axww", "-o", "args="], { encoding: "utf8" }).split("\n")
-    .filter((line) => line.includes("com.apple.Virtualization.VirtualMachine")).length;
-  /** Keeps the machine's own logs (Lima's host agent and the serial console, their last 400 lines) in the evidence folder. */
-  const keepMachineLogs = (label: string) => {
-    if (!EVIDENCE_DIR) return;
-    for (const file of ["ha.stderr.log", "ha.stdout.log", "serialv.log"]) {
-      const source = path.join(node.shortDir, "c", file);
-      if (!fs.existsSync(source)) continue;
-      const lines = fs.readFileSync(source, "utf8").split("\n").slice(-400).join("\n");
-      fs.writeFileSync(path.join(EVIDENCE_DIR, `${label}-${file}`), lines);
-    }
-  };
+  // The node's engine (helpers/engine-test-node.ts): its own `docker` and `limactl`, its processes and its logs.
+  const engine = () => engineOf(node, EVIDENCE_DIR);
+  const docker = (...args: string[]) => engine().docker(...args);
+  const limactl = (...args: string[]) => engine().limactl(...args);
+  const machineProcesses = () => engine().machineProcesses();
+  const virtualMachineCount = () => engine().virtualMachineCount();
+  const keepMachineLogs = (label: string) => engine().keepMachineLogs(label);
   /** Waits until the node has no computer record; on a timeout keeps the record states and the node's output. */
   const recordsGone = async (label: string, ms: number) => {
     try {
@@ -577,7 +360,11 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
 
   it("CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer in the machine, its folders, its screen", async () => {
     const vmsBefore = virtualMachineCount();
-    first = await create({ sharedFolders: [{ path: sharedOnVolume, name: "inputs" }] });
+    // autobyteus-808: the folder on the test disk is added to the Shared folders list ("Read"), then asked for by name.
+    const added = await node.rest("POST", "/shared-folders/added", { path: sharedOnVolume });
+    expect(added.status, JSON.stringify(added.body)).toBe(201);
+    expect(added.body).toMatchObject({ name: "inputs", path: sharedOnVolume, writable: false });
+    first = await create({ sharedFolders: [{ name: "inputs" }] });
     const record = node.records().find((r) => r.computerId === first!.computerId)!;
     expect(record).toMatchObject({ state: "ready", node: null });
     const processes = machineProcesses();
@@ -611,7 +398,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     const summary = {
       firstReadyMs: first.readyMs, firstReadyIncludesImagePull: true, secondReadyMs: second.readyMs, result: { ...first, workspaceFolder: "<data>/computers/<id>/workspace" },
       machineProcesses: processes.length, virtualMachines: { before: vmsBefore, during: vmsDuring },
-      vmMounts: vmMounts.map((m) => ({ ...m, target: m.target === computers ? "<data>/computers" : m.target })),
+      vmMounts: vmMounts.map((m) => ({ ...m, target: m.target.replace(computers, "<data>/computers").replace(node.home, "<home>") })),
       containerMounts: containerMounts.map((m) => ({ ...m, source: m.source.replace(node.dataRoot, "<data>").replace(volume, "<volume>") })),
       shared: shared.result?.stdout ?? shared.text, ownedByMacUser: ownedUid === process.getuid!(),
       limit: { limitMs, timedOut: limited.result?.timedOut, exitCode: limited.result?.exitCode },
@@ -620,11 +407,12 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     };
     evidence("CEL-03", summary);
     expect(processes.length, "the machine runs").toBeGreaterThan(0);
+    // autobyteus-808 (AC-004, AC-005): exactly AutoByteus-Shared and the computers folder (writable) and the listed folder
+    // with its access, each at /host/<r|w><its real path>; no /Users, /Volumes or /private root.
     expect(vmMounts).toEqual([
-      { target: "/Users", readOnly: true },
-      { target: "/Volumes", readOnly: true },
-      { target: "/private", readOnly: true },
-      { target: computers, readOnly: false },
+      { target: `/host/w${path.join(node.home, "AutoByteus-Shared")}`, readOnly: false },
+      { target: `/host/r${sharedOnVolume}`, readOnly: true },
+      { target: `/host/w${computers}`, readOnly: false },
     ].sort((a, b) => a.target.localeCompare(b.target)));
     expect(containerMounts.filter((m) => m.type === "bind").map((m) => ({ destination: m.destination, readOnly: m.readOnly }))).toEqual([
       { destination: "/home/autobyteus/shared/inputs", readOnly: true },
@@ -806,9 +594,15 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     expect(begun.errors ?? []).toEqual([]);
     expect(await settledExtension(node.url, COMPUTER_ENGINE_ID, 900_000)).toMatchObject({ state: "installed", ready: true });
     const creating = node.callTool("create_computer", {});
-    await until(() => node.records().some((r) => r.state === "starting") && machineProcesses().some((p) => p.includes("/data/docker/docker run")),
-      "a computer is starting: its container is being created in the running engine", 300_000);
-    await wait(10_000);
+    // autobyteus-808 CR-1: the image is pulled through the engine's API before `docker run`, and the list shows its
+    // progress: Off comes while that download runs (by `docker run` the image is there and the computer is ready in seconds).
+    let progressAtOff: Json | null = null;
+    await until(async () => {
+      const listed = await node.rest("GET", "/computers");
+      const starting = (listed.body?.computers as Json[] | undefined)?.find((c) => c.state === "starting" && c.progress && c.progress.doneBytes > 0);
+      progressAtOff = starting ? { what: starting.progress.what, doneBytes: starting.progress.doneBytes, totalBytes: starting.progress.totalBytes } : null;
+      return Boolean(starting);
+    }, "a computer is starting: the list shows its image downloading", 300_000, 250);
     const recordsAtOff = node.recordStates();
     const began = Date.now();
     const off = await setExtensionEnabled(node.url, COMPUTER_ENGINE_ID, false);
@@ -823,7 +617,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
       const recordsAfterRefusal = node.recordStates();
       await machineStopped();
       const cleanupFailures = node.outputMatching(/could not be cleaned up|not removed as the Computer Engine stopped/);
-      evidence("CEL-11", { recordsAtOff, offMs, recordsWhenOffAnswered, createResult: { ok: refused.ok, code: refused.code, message: refused.message }, refusedMs,
+      evidence("CEL-11", { recordsAtOff, progressAtOff, offMs, recordsWhenOffAnswered, createResult: { ok: refused.ok, code: refused.code, message: refused.message }, refusedMs,
         recordsAfterRefusal, cleanupFailures, machineProcesses: machineProcesses(), hostDockerCalls: node.hostDockerCalls() });
       if (recordsAfterRefusal.length > 0 || cleanupFailures.length > 0) node.keepOutput();
       expect(recordsAtOff.some((r) => r.endsWith(":starting"))).toBe(true);

@@ -1,0 +1,118 @@
+{
+  "started": "2026-12-12T07:02:18.998Z",
+  "host": {
+    "loadavg": [
+      22.90087890625,
+      31.30859375,
+      41.63232421875
+    ],
+    "cpus": 10
+  },
+  "steps": [
+    {
+      "step": "install",
+      "outcome": "pass",
+      "seconds": 144.605
+    },
+    {
+      "step": "a) start: master, X ro, Z ro, computers",
+      "outcome": "pass",
+      "shares": 4,
+      "seconds": 7.27,
+      "mounted": 4
+    },
+    {
+      "step": "a) VM cannot write X",
+      "outcome": "pass"
+    },
+    {
+      "step": "b) start: X writable (same mountPoint), Y new, Z removed, /opt, another volume",
+      "outcome": "pass",
+      "shares": 6,
+      "seconds": 7.459,
+      "mounted": 6
+    },
+    {
+      "step": "b) Z (removed)",
+      "outcome": "info",
+      "stillMounted": false
+    },
+    {
+      "step": "b) Y (new) writable at once",
+      "outcome": "pass"
+    },
+    {
+      "step": "b) X writable at once (same mountPoint)",
+      "outcome": "info",
+      "writable": false,
+      "mount": "/host/private/tmp/ab808p1b/listed-x ro"
+    },
+    {
+      "step": "b) another volume readable",
+      "outcome": "pass"
+    },
+    {
+      "step": "b) /opt folder readable",
+      "outcome": "pass"
+    },
+    {
+      "step": "c) start again, same list",
+      "outcome": "pass",
+      "shares": 6,
+      "seconds": 7.545,
+      "mounted": 6
+    },
+    {
+      "step": "c) X writable now",
+      "outcome": "info",
+      "writable": true
+    },
+    {
+      "step": "c) Z",
+      "outcome": "info",
+      "stillMounted": false
+    },
+    {
+      "step": "d) start with 10 shares",
+      "outcome": "pass",
+      "shares": 10,
+      "seconds": 8.276,
+      "mounted": 10
+    },
+    {
+      "step": "d) start with 14 shares",
+      "outcome": "pass",
+      "shares": 14,
+      "seconds": 8.561,
+      "mounted": 14
+    },
+    {
+      "step": "d) start with 18 shares",
+      "outcome": "pass",
+      "shares": 18,
+      "seconds": 8.211,
+      "mounted": 18
+    },
+    {
+      "step": "d) start with 22 shares",
+      "outcome": "fail",
+      "shares": 22,
+      "error": "time=\"2026-12-12T08:06:01+01:00\" level=info msg=\"[hostagent] Starting VZ (hint: to watch the boot progress, see `/private/tmp/ab808p1b/vm/a8081d/c/serial*.log`)\" | time=\"2026-12-12T08:06:01+01:00\" level=info msg=\"[hostagent] using DNS servers [100.100.100.100:53 [fd7a:115c:a1e0::53]:53] from /etc/resolv.conf for SOA/PTR and other unhandled query types\" | time=\"2026-12-12T08:06:01+01:00\" level=fata",
+      "haStderr": "{\"level\":\"debug\",\"msg\":\"Failed to detect CPU features. Assuming that AES acceleration is available on this Apple silicon.\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"debug\",\"msg\":\"OpenSSH version 10.2.1 detected, is GSSAPI supported: true\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"debug\",\"msg\":\"AES accelerator seems available, prioritizing aes128-gcm@openssh.com and aes256-gcm@openssh.com\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"info\",\"msg\":\"hostagent socket created at /private/tmp/ab808p1b/vm/a8081d/c/ha.sock\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"info\",\"msg\":\"Starting VZ (hint: to watch the boot progress, see `/private/tmp/ab808p1b/vm/a8081d/c/serial*.log`)\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"debug\",\"msg\":\"Start udp DNS listening on: 127.0.0.1:52762\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"debug\",\"msg\":\"Start tcp DNS listening on: 127.0.0.1:56843\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"debug\",\"msg\":\"Found search domains: [tail0347f8.ts.net speedport.ip]\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"info\",\"msg\":\"using DNS servers [100.100.100.100:53 [fd7a:115c:a1e0::53]:53] from /etc/resolv.conf for SOA/PTR and other unhandled query types\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"debug\",\"msg\":\"Kernel file `/private/tmp/ab808p1b/vm/a8081d/c/kernel` not found\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"debug\",\"msg\":\"Using EFI Boot Loader\",\"time\":\"2026-12-12T08:06:01+01:00\"}\n{\"level\":\"debug\",\"msg\":\"new connection from  to \",\"time\":\"2026-12-12T08:06:01+01:00\"}"
+    },
+    {
+      "step": "after: no process of the probe",
+      "outcome": "pass",
+      "left": ""
+    },
+    {
+      "step": "after: nothing of Lima outside the probe folder",
+      "outcome": "pass",
+      "strays": [
+        null,
+        null
+      ]
+    }
+  ],
+  "finished": "2026-12-12T07:06:02.111Z"
+}

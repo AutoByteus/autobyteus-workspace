@@ -1,3 +1,4 @@
+import type { ChoiceTarget } from "../../runtime-choice/runtime-choice-matching.js";
 import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
 import {
   cloneCollaborationHandoffs,
@@ -31,6 +32,7 @@ export type MemberLogicalMessageDelivery = (
 ) => Promise<AgentOperationResult>;
 
 /** `list_available_agents` bound to this member (DS-001); read-only. */
+export type MemberTeamReader = (address: string) => Promise<ChoiceTarget | null>;
 export type MemberAvailableAgentsLister = () => Promise<readonly AvailableCollaborator[]>;
 
 /** A member's outgoing handoff rules as they are now (a team run's rules follow its definition). */
@@ -41,12 +43,14 @@ export class MemberCollaborationContext {
   readonly outgoingHandoffs: MemberOutgoingHandoffsReader;
   readonly deliverLogicalMessage: MemberLogicalMessageDelivery;
   /** Null where the run has no catalog (application-owned and internal runs). */
+  readonly describeTeam: MemberTeamReader | null;
   readonly listAvailableAgents: MemberAvailableAgentsLister | null;
 
   constructor(input: {
     /** Absent: the member has no handoff rules. */
     outgoingHandoffs?: MemberOutgoingHandoffsReader | null;
     deliverLogicalMessage: MemberLogicalMessageDelivery;
+    describeTeam?: MemberTeamReader | null;
     listAvailableAgents?: MemberAvailableAgentsLister | null;
   }) {
     if (typeof input.deliverLogicalMessage !== "function") {
@@ -55,6 +59,7 @@ export class MemberCollaborationContext {
     const read = input.outgoingHandoffs ?? (() => []);
     this.outgoingHandoffs = () => Object.freeze(cloneCollaborationHandoffs(read()));
     this.deliverLogicalMessage = async (message) => input.deliverLogicalMessage(normalizeMessage(message));
+    this.describeTeam = input.describeTeam ?? null;
     this.listAvailableAgents = input.listAvailableAgents ?? null;
     Object.freeze(this);
   }

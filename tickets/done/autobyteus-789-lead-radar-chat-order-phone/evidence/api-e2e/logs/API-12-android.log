@@ -1,0 +1,442 @@
+API-12 Android Sat Dec 12 18:10:25 CET 2026 927801d105 + LR f8313b9, api-12-node.mjs --port=61582 --phone-host=10.0.2.2, api-12-android.mjs emulator-5622 start after pairing via ACTION_SEND
+Physical size: 1080x2400
+Override size: 1170x2532
+Physical density: 420
+Override density: 480
+[789-native] 2026-12-12T17:07:48.093Z node healthy on 61582
+[789-native] 2026-12-12T17:07:49.812Z set up Lead Radar {"slots":[{"key":"leadFinder","kind":"AGENT","status":200,"readiness":"RUNNABLE"}],"requiredSecrets":["tavilyApiKey"],"secretsSet":200,"readiness":{"status":"RUNNABLE","issues":[]}}
+[789-native] 2026-12-12T17:07:51.261Z set up Phone Probe {"slots":[{"key":"probeTeam","kind":"AGENT_TEAM","status":200,"readiness":"RUNNABLE"}],"requiredSecrets":[],"secretsSet":null,"readiness":{"status":"RUNNABLE","issues":[]}}
+[789-native] 2026-12-12T17:07:51.365Z ready {"nodeName":"Apps Test Node","port":61582,"phoneHost":"10.0.2.2","controlPort":61583,"phoneOrigin":"http://10.0.2.2:61582","applications":{"Lead Radar":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246617069373839253246646576__6c6561642d7261646172","Phone Probe":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246617069373839253246616e64726f69642d6e6f64652532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265"}}
+paired [
+  390,
+  792,
+  390,
+  'Apps Test Node\n' +
+    'Connected\n' +
+    '\n' +
+    'No runs yet\n' +
+    '\n' +
+    'Start with New run. Work an agent delegates appears under its run and leaves when it is done.'
+]
+rows [
+  390,
+  792,
+  390,
+  'Applications\n' +
+    'Lead Radar\n' +
+    'Lead Radar\n' +
+    'Configure Lead Radar\n' +
+    'LR\n' +
+    'Lead Radar\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Your name in the disclosure line\n' +
+    'Not set\n' +
+    '\n' +
+    `Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".\n` +
+    '\n' +
+    'Draft tone\n' +
+    'Friendly\n' +
+    'Sites to search\n' +
+    'All 9\n' +
+    'Maximum leads per search\n' +
+    '20\n' +
+    'Tavily API key\n' +
+    'Saved\n' +
+    '\n' +
+    "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.\n" +
+    '\n' +
+    'Keys change in AutoByteus on your computer.'
+]
+help [
+  390,
+  792,
+  390,
+  'Applications\n' +
+    'Lead Radar\n' +
+    'Lead Radar\n' +
+    'Configure Lead Radar\n' +
+    'LR\n' +
+    'Lead Radar\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Your name in the disclosure line\n' +
+    'Not set\n' +
+    '\n' +
+    `Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".\n` +
+    '\n' +
+    'Draft tone\n' +
+    'Friendly\n' +
+    'Sites to search\n' +
+    'All 9\n' +
+    'Maximum leads per search\n' +
+    '20\n' +
+    'Tavily API key\n' +
+    'Saved\n' +
+    '\n' +
+    "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.\n" +
+    '\n' +
+    'Keys change in AutoByteus on your computer.'
+]
+tone [
+  390,
+  792,
+  390,
+  'Applications\n' +
+    'Lead Radar\n' +
+    'Lead Radar\n' +
+    'Configure Lead Radar\n' +
+    'LR\n' +
+    'Lead Radar\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Your name in the disclosure line\n' +
+    'Not set\n' +
+    '\n' +
+    `Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".\n` +
+    '\n' +
+    'Draft tone\n' +
+    'Friendly\n' +
+    'Sites to search\n' +
+    'All 9\n' +
+    'Maximum leads per search\n' +
+    '20\n' +
+    'Tavily API key\n' +
+    'Saved\n' +
+    '\n' +
+    "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.\n" +
+    '\n' +
+    'Keys change in AutoByteus on your computer.\n' +
+    '\n' +
+    'Draft tone\n' +
+    'Friendly\n' +
+    'Professional\n' +
+    'Short'
+]
+sites [
+  390,
+  792,
+  390,
+  'Applications\n' +
+    'Lead Radar\n' +
+    'Lead Radar\n' +
+    'Configure Lead Radar\n' +
+    'LR\n' +
+    'Lead Radar\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Your name in the disclosure line\n' +
+    'Not set\n' +
+    '\n' +
+    `Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".\n` +
+    '\n' +
+    'Draft tone\n' +
+    'Professional\n' +
+    'Sites to search\n' +
+    'All 9\n' +
+    'Maximum leads per search\n' +
+    '20\n' +
+    'Tavily API key\n' +
+    'Saved\n' +
+    '\n' +
+    "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.\n" +
+    '\n' +
+    'Keys change in AutoByteus on your computer.\n' +
+    '\n' +
+    "Changes apply to Lead Radar's new work. Agents working now keep their current settings.\n" +
+    '\n' +
+    'Save\n' +
+    'Sites to search\n' +
+    '\n' +
+    '9 of 9 chosen\n' +
+    '\n' +
+    'Reddit\n' +
+    'Hacker '
+]
+sites-changed [
+  390,
+  792,
+  390,
+  'Applications\n' +
+    'Lead Radar\n' +
+    'Lead Radar\n' +
+    'Configure Lead Radar\n' +
+    'LR\n' +
+    'Lead Radar\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Your name in the disclosure line\n' +
+    'Not set\n' +
+    '\n' +
+    `Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".\n` +
+    '\n' +
+    'Draft tone\n' +
+    'Professional\n' +
+    'Sites to search\n' +
+    '7 of 9\n' +
+    'Maximum leads per search\n' +
+    '20\n' +
+    'Tavily API key\n' +
+    'Saved\n' +
+    '\n' +
+    "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.\n" +
+    '\n' +
+    'Keys change in AutoByteus on your computer.\n' +
+    '\n' +
+    "Changes apply to Lead Radar's new work. Agents working now keep their current settings.\n" +
+    '\n' +
+    'Save\n' +
+    'Sites to search\n' +
+    '\n' +
+    '7 of 9 chosen\n' +
+    '\n' +
+    'Reddit\n' +
+    'Hacker'
+]
+input-Ryan [
+  390,
+  792,
+  390,
+  'Applications\n' +
+    'Lead Radar\n' +
+    'Lead Radar\n' +
+    'Configure Lead Radar\n' +
+    'LR\n' +
+    'Lead Radar\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Your name in the disclosure line\n' +
+    'Not set\n' +
+    '\n' +
+    `Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".\n` +
+    '\n' +
+    'Draft tone\n' +
+    'Professional\n' +
+    'Sites to search\n' +
+    '7 of 9\n' +
+    'Maximum leads per search\n' +
+    '20\n' +
+    'Tavily API key\n' +
+    'Saved\n' +
+    '\n' +
+    "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.\n" +
+    '\n' +
+    'Keys change in AutoByteus on your computer.\n' +
+    '\n' +
+    "Changes apply to Lead Radar's new work. Agents working now keep their current settings.\n" +
+    '\n' +
+    'Save\n' +
+    'Your name in the disclosure line\n' +
+    '\n' +
+    'Used in eac'
+]
+input-30 [
+  390,
+  557,
+  390,
+  'Applications\n' +
+    'Lead Radar\n' +
+    'Lead Radar\n' +
+    'Configure Lead Radar\n' +
+    'LR\n' +
+    'Lead Radar\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Your name in the disclosure line\n' +
+    'Ryan\n' +
+    '\n' +
+    `Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".\n` +
+    '\n' +
+    'Draft tone\n' +
+    'Professional\n' +
+    'Sites to search\n' +
+    '7 of 9\n' +
+    'Maximum leads per search\n' +
+    '20\n' +
+    'Tavily API key\n' +
+    'Saved\n' +
+    '\n' +
+    "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.\n" +
+    '\n' +
+    'Keys change in AutoByteus on your computer.\n' +
+    '\n' +
+    "Changes apply to Lead Radar's new work. Agents working now keep their current settings.\n" +
+    '\n' +
+    'Save\n' +
+    'Maximum leads per search\n' +
+    '\n' +
+    'From 1 to 20.\n' +
+    '\n' +
+    'Done'
+]
+refused [
+  390,
+  792,
+  390,
+  'Applications\n' +
+    'Lead Radar\n' +
+    'Lead Radar\n' +
+    'Configure Lead Radar\n' +
+    'LR\n' +
+    'Lead Radar\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Your name in the disclosure line\n' +
+    'Ryan\n' +
+    '\n' +
+    `Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".\n` +
+    '\n' +
+    'Draft tone\n' +
+    'Professional\n' +
+    'Sites to search\n' +
+    '7 of 9\n' +
+    'Maximum leads per search\n' +
+    '30\n' +
+    '\n' +
+    'Maximum leads per search must be at most 20.\n' +
+    '\n' +
+    'Tavily API key\n' +
+    'Saved\n' +
+    '\n' +
+    "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.\n" +
+    '\n' +
+    'Keys change in AutoByteus on your computer.\n' +
+    '\n' +
+    "Changes apply to Lead Radar's new work. Agents working now keep their current settings.\n" +
+    '\n' +
+    'Save'
+]
+input-10 [
+  390,
+  557,
+  390,
+  'Applications\n' +
+    'Lead Radar\n' +
+    'Lead Radar\n' +
+    'Configure Lead Radar\n' +
+    'LR\n' +
+    'Lead Radar\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Your name in the disclosure line\n' +
+    'Ryan\n' +
+    '\n' +
+    `Used in each draft's disclosure, for example "disclosure: I'm Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".\n` +
+    '\n' +
+    'Draft tone\n' +
+    'Professional\n' +
+    'Sites to search\n' +
+    '7 of 9\n' +
+    'Maximum leads per search\n' +
+    '30\n' +
+    '\n' +
+    'Maximum leads per search must be at most 20.\n' +
+    '\n' +
+    'Tavily API key\n' +
+    'Saved\n' +
+    '\n' +
+    "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.\n" +
+    '\n' +
+    'Keys change in AutoByteus on your computer.\n' +
+    '\n' +
+    "Changes apply to Lead Radar's new work. Agents working now keep their current settings.\n" +
+    '\n' +
+    'Save\n' +
+    'M'
+]
+saved [ 390, 792, 390, 'Applications\nLead Radar' ]
+other [
+  390,
+  792,
+  390,
+  'Applications\n' +
+    'Phone Probe\n' +
+    'Phone Probe\n' +
+    'Configure Phone Probe\n' +
+    'Probe Team\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Greeting\n' +
+    'hello\n' +
+    'API key\n' +
+    'Not set\n' +
+    '\n' +
+    'Keys change in AutoByteus on your computer.'
+]
+other-input [
+  390,
+  513,
+  390,
+  'Applications\n' +
+    'Phone Probe\n' +
+    'Phone Probe\n' +
+    'Configure Phone Probe\n' +
+    'Probe Team\n' +
+    'Runtime\n' +
+    'Antigravity CLI\n' +
+    'Model\n' +
+    'Gemini test\n' +
+    'Folder\n' +
+    'Default folder\n' +
+    'Settings\n' +
+    'Greeting\n' +
+    'hello\n' +
+    'API key\n' +
+    'Not set\n' +
+    '\n' +
+    'Keys change in AutoByteus on your computer.\n' +
+    '\n' +
+    'Greeting\n' +
+    'Done'
+]
+PASS

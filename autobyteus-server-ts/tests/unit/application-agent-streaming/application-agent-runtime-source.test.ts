@@ -55,6 +55,7 @@ describe("ApplicationAgentStreamRuntimeSource team attribution", () => {
     expect(mapped).toEqual({
       producer: { agentRunId: "task-run-1", displayName: "Researcher" },
       event: { type: "TURN_STARTED" },
+      turnId: "turn-1",
     });
   });
 

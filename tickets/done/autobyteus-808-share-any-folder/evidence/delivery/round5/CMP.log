@@ -1,0 +1,53 @@
+DR-005 de94fdfc50 + eeb89b5; macOS arm64 v22.23.1
+Sun Dec 13 02:29:34 UTC 2026
+ 3:29  up 11 days,  9:53, 9 users, load averages: 40.28 45.01 31.03
+in /private/tmp/ab808w: env -i PATH=... USER=normy LOGNAME=normy HOME=/private/tmp/ab808t/home-CMP TMPDIR=/private/tmp/ab808t/tmp COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false NUXT_TELEMETRY_DISABLED=1 NO_COLOR=1 bash /private/tmp/ab808t/final-cmp.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions /Users/normy/.autobyteus-test/vault
+test guest PID 54538, mounts /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp /private/tmp/ab808t/cmp-temp
+Sun Dec 13 03:29:34 CET 2026
+2026-12-13T02:31:59.909Z [engine] start: starting the virtual machine with 2 shared folder(s)
+2026-12-13T02:32:07.268Z started in 7390 ms with 2 shared folder(s)
+COMPUTER_LIVE_E2E_DOCKER_HOST=unix:///private/tmp/ab808e/v/c/sock/docker.sock
+COMPUTER_LIVE_E2E_DOCKER_COMMAND=/private/tmp/ab808e/d/docker/docker
+COMPUTER_LIVE_E2E_DOCKER_CONFIG=/private/tmp/ab808e/d/docker-config
+2026-12-13T02:32:07.268Z running; SIGINT or SIGTERM stops it
+/host/w/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp
+/host/w/private/tmp/ab808t/cmp-temp
+test engine isolated
+Sun Dec 13 03:32:07 CET 2026
+docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+docker.io/autobyteus/autobyteus-server:1.5.16-beta.9
+workspace packages in the image:
+@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules/@autobyteus/application-sdk-contracts
+@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/team-stream-contracts
+autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+copied /private/tmp/ab808w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/ab808w/autobyteus-application-sdk-contracts/dist
+copied /private/tmp/ab808w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/ab808w/autobyteus-collaboration-stream-contracts/dist
+copied /private/tmp/ab808w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/ab808w/autobyteus-collaboration-stream-contracts/dist
+copied /private/tmp/ab808w/autobyteus-team-stream-contracts/dist
+copied /private/tmp/ab808w/autobyteus-ts/dist
+image sha256:cb3ef480c63a875ed72922407ef097ad79bc7f751b41c41d0da8e7f3fe86891b entrypoint ["/usr/local/bin/entrypoint.sh"]
+node image built Sun Dec 13 03:36:05 CET 2026
+CMP started
+Sun Dec 13 03:36:05 CET 2026
+CMP exit=0
+Sun Dec 13 03:38:26 CET 2026
+zero leftover guest computers
+CMP evidence complete
+Stopping only test helper pid=54538
+helper exit=0
+time="2026-12-13T03:38:29+01:00" level=info msg="The vz driver process seems already stopped"
+time="2026-12-13T03:38:29+01:00" level=info msg="The host agent process seems already stopped"
+time="2026-12-13T03:38:29+01:00" level=info msg="Removing *.pid *.sock *.tmp under `/private/tmp/ab808e/v/c`"
+time="2026-12-13T03:38:29+01:00" level=info msg="Removing `/private/tmp/ab808e/v/c/boot-session.tmp`"
+time="2026-12-13T03:38:32+01:00" level=info msg="Deleted `c` (`/private/tmp/ab808e/v/c`)"
+2026-12-13T02:38:32.691Z removed /private/tmp/ab808e/v and /private/tmp/ab808e/d
+guest and helper directories removed
+exit=0

@@ -1,0 +1,4 @@
+# DSK-APP-open-screen Sat Dec 12 22:00:51 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs screen --name=Research --control-port=59455 --out=/private/tmp/ab808t/DSK-APP
+22:00  up 11 days,  4:24, 9 users, load averages: 50.70 50.98 64.59
+{"step":"screen","label":"Research","at":"2026-12-12T21:00:51.565Z","readyMs":29,"screen":{"width":1920,"height":1080},"title":"Research","target":"cmp_a7c05643b6","mode":"View only","row":{"computerId":"cmp_a7c05643b6","text":"Research Running Plain · No folders Open Stop","state":"Running"},"nodes":[{"id":"embedded-local","name":"Embedded Node","nodeId":null,"baseUrl":"http://127.0.0.1:59456","nodeType":"embedded"}],"ok":true}
+exit 0

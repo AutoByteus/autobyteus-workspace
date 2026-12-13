@@ -10,6 +10,7 @@ const RETRY_PAUSE_MS = 500;
 /**
  * Waits until Chromium's debugging port answers inside a computer (REQ-004): `curl` to its version endpoint over
  * `docker exec`, until the answer names a `webSocketDebuggerUrl`. A miss by the deadline is `COMPUTER_START_FAILED`.
+ * `signal` ends the wait at once with its reason (a kept computer's start that was ended, autobyteus-808 C-B).
  */
 export class ComputerReadiness {
   constructor(private readonly deps: Readonly<{
@@ -18,11 +19,12 @@ export class ComputerReadiness {
     sleep?: (ms: number) => Promise<void>;
   }>) {}
 
-  async waitForBrowser(computerId: string, deadlineMs: number = BROWSER_READY_DEADLINE_MS): Promise<void> {
+  async waitForBrowser(computerId: string, deadlineMs: number = BROWSER_READY_DEADLINE_MS, signal?: AbortSignal): Promise<void> {
     const now = this.deps.now ?? Date.now;
     const sleep = this.deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
     const deadlineAt = now() + deadlineMs;
     for (;;) {
+      signal?.throwIfAborted();
       const answer = await this.deps.docker.exec(computerId, ["curl", "-s", "-m", "2", CDP_VERSION_URL], { timeoutMs: 10_000 });
       if (answer.exitCode === 0 && answer.stdout.includes("webSocketDebuggerUrl")) return;
       if (now() >= deadlineAt) {

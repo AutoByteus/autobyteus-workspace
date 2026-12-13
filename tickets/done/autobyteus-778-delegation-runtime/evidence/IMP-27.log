@@ -1,0 +1,112 @@
+IMP-27 | 2026-12-12 CET | b1b62956c6 | macOS arm64, Node 22.23.1 / pnpm 10.28.2
+Server cwd: nice -n 16 node <scratch>/ir4scope.cjs; nice -n 16 node <scratch>/ir4deps.cjs
+Read-only scoped diagnostics over changed files and unchanged fixture consumers, with project compareWithBaseline. Not a package run or input for generating a baseline.
+
+ir4scope:
+b1b62956c6 5.9.3 86 scoped inputs; 0 production errors
+{
+  "added": [],
+  "higher": [],
+  "lower": [
+    {
+      "file": "tests/unit/agent-collaboration/collaborators/collaborator-admission.test.ts",
+      "count": 1,
+      "baseline": 4
+    },
+    {
+      "file": "tests/unit/standalone-agent-run-root/standalone-root-collaborator-port.test.ts",
+      "count": 1,
+      "baseline": 3
+    },
+    {
+      "file": "tests/fixtures/standalone-run-roots-fixture.ts",
+      "count": 0,
+      "baseline": 1
+    },
+    {
+      "file": "tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts",
+      "count": 0,
+      "baseline": 5
+    },
+    {
+      "file": "tests/unit/remote-collaboration/remote-team-run-starter.test.ts",
+      "count": 0,
+      "baseline": 1
+    }
+  ]
+}
+
+ir4deps:
+tests/integration/agent-execution/agent-run-manager.memory-layout.real.integration.test.ts
+tests/integration/agent-execution/agent-run-prompt-fallback.integration.test.ts
+tests/integration/api/rest/draft-context-files-universal.integration.test.ts
+tests/integration/run-history/memory-layout-and-projection.integration.test.ts
+tests/unit/agent-team-execution/team-member-runtime-switch.test.ts
+tests/unit/agent-team-execution/team-root-closed-task-fence.test.ts
+tests/unit/agent-team-execution/team-root-ensure-agent-ready.test.ts
+tests/unit/standalone-agent-run-root/closed-task-input-fence.test.ts
+tests/unit/standalone-agent-run-root/closure-stop-during-delivery.test.ts
+tests/unit/standalone-agent-run-root/org-unit-runtime-switch.test.ts
+tests/unit/standalone-agent-run-root/standalone-agent-run-root.test.ts
+tests/unit/standalone-agent-run-root/standalone-root-inherited-launch.test.ts
+tests/unit/standalone-agent-run-root/standalone-root-runtime-switch.test.ts
+tests/unit/standalone-agent-run-root/standalone-runtime-switch-first-message.test.ts
+b1b62956c6 5.9.3 14 scoped inputs; 0 production errors
+{
+  "added": [],
+  "higher": [],
+  "lower": []
+}
+
+ir4scope.cjs:
+const root=process.cwd(),ts=require(root+'/node_modules/typescript'), path=require('node:path');
+const exec=(...args)=>require('node:child_process').execFileSync('git',args,{encoding:'utf8'}).trimEnd();
+const files=exec('diff','--name-only','--relative','--diff-filter=AM','a8d348cd22','HEAD','--','src','tests').split('\n').filter(f=>f.endsWith('.ts'));
+const cfg=ts.getParsedCommandLineOfConfigFile(path.resolve('tsconfig.tests.json'),{},{...ts.sys,onUnRecoverableConfigFileDiagnostic:console.error});
+const p=ts.createProgram(files,cfg.options);
+(async()=>{
+const {isTestFile}=await import(root+'/scripts/typecheck.mjs');
+const {compareWithBaseline}=await import(root+'/../scripts/typecheck-gate/typecheck-gate-rules.mjs');
+const baseline=require(root+'/typecheck-baseline.json'),counts={},scope={};
+let prodErrors=0;
+for(const f of files) {
+ const file=p.getSourceFile(f);
+ if(file.text.trimEnd()!==exec('show','HEAD:autobyteus-server-ts/'+f)) throw Error('mismatch: '+f);
+ const errors=[...p.getSyntacticDiagnostics(file),...p.getSemanticDiagnostics(file)].filter(x=>x.category===ts.DiagnosticCategory.Error);
+ if(!isTestFile(f)) {prodErrors+=errors.length; continue;}
+ if(Object.hasOwn(baseline,f))scope[f]=baseline[f];
+ if(errors.length)counts[f]=errors.length;
+}
+const comparison=compareWithBaseline(counts,scope)
+console.log(exec('rev-parse','--short=10','HEAD'),ts.version,files.length,'scoped inputs;',prodErrors,'production errors');
+console.log(JSON.stringify(comparison,null,2))
+process.exitCode=prodErrors||Object.values(comparison).some(items=>items.length)?1:0;
+})();
+
+ir4deps.cjs:
+const root=process.cwd(),ts=require(root+'/node_modules/typescript'), path=require('node:path');
+const exec=(...args)=>require('node:child_process').execFileSync('git',args,{encoding:'utf8'}).trimEnd();
+const changed=exec('diff','--name-only','--relative','--diff-filter=AM','a8d348cd22','HEAD','--','src','tests').split('\n').filter(f=>f.endsWith('.ts'));
+const files=exec('grep','-El','standalone-run-roots-fixture|task-side-binding|team-root-collaborator-harness|standalone-root-harness','HEAD','--','tests/*.ts').split('\n').map(f=>f.replace(/^HEAD:/,'')).filter(f=>!changed.includes(f));
+if(!files.length)throw Error('empty consumer check');
+console.log(files.join('\n'))
+const cfg=ts.getParsedCommandLineOfConfigFile(path.resolve('tsconfig.tests.json'),{},{...ts.sys,onUnRecoverableConfigFileDiagnostic:console.error});
+const p=ts.createProgram(files,cfg.options);
+(async()=>{
+const {isTestFile}=await import(root+'/scripts/typecheck.mjs');
+const {compareWithBaseline}=await import(root+'/../scripts/typecheck-gate/typecheck-gate-rules.mjs');
+const baseline=require(root+'/typecheck-baseline.json'),counts={},scope={};
+let prodErrors=0;
+for(const f of files) {
+ const file=p.getSourceFile(f);
+ if(file.text.trimEnd()!==exec('show','HEAD:autobyteus-server-ts/'+f)) throw Error('mismatch: '+f);
+ const errors=[...p.getSyntacticDiagnostics(file),...p.getSemanticDiagnostics(file)].filter(x=>x.category===ts.DiagnosticCategory.Error);
+ if(!isTestFile(f)) {prodErrors+=errors.length; continue;}
+ if(Object.hasOwn(baseline,f))scope[f]=baseline[f];
+ if(errors.length)counts[f]=errors.length;
+}
+const comparison=compareWithBaseline(counts,scope)
+console.log(exec('rev-parse','--short=10','HEAD'),ts.version,files.length,'scoped inputs;',prodErrors,'production errors');
+console.log(JSON.stringify(comparison,null,2))
+process.exitCode=prodErrors||Object.values(comparison).some(items=>items.length)?1:0;
+})();

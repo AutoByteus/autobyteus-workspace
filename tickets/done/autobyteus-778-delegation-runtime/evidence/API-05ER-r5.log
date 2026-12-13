@@ -1,0 +1,10 @@
+API-05ER Sat Dec 12 22:18:51 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 37dc681805 (product ddab42d541) / 1-min load 70.77
+agy tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts --maxWorkers=4
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  15.28s (transform 177ms, setup 123ms, import 193ms, tests 14.53s, environment 0ms)
+exit 0
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-1 deletes exactly the two installed copies once; other agents and every run, old item files included, stay byte-identical 7358ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-3 after the upgrade start, an agent's list_available_agents answer names neither retired agent 4917ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-2 starts on a data folder that never had them: both are skipped 2249ms

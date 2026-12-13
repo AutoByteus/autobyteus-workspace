@@ -1,0 +1,23 @@
+API-05IX Sat Dec 12 19:26:54 CET 2026 98580c7e2e macOS arm64 Node v22.23.1
+cd autobyteus-web; node --input-type=module <<'JS'
+import fs from 'node:fs';
+import {addCollection,iconLoaded} from '@iconify/vue';
+import {buildBundle} from './scripts/build-icon-bundle.mjs';
+const file = fs.readFileSync('assets/icons/phone-icon-bundle.json','utf8');
+for (const collection of JSON.parse(file)) addCollection(collection);
+for (const name of ['heroicons:chevron-up','heroicons:chevron-down']) console.log(name, 'in local Iconify registry:',iconLoaded(name));
+const {bundle,missing}=buildBundle();
+console.log('unavailable upstream:',missing);
+for (const collection of bundle) addCollection(collection);
+console.log('heroicons:chevron-up after in-memory generation:',iconLoaded('heroicons:chevron-up'));
+delete bundle.find(c=>c.prefix==='heroicons').icons['chevron-up'];
+console.log('generated minus chevron-up exactly equals committed:',JSON.stringify(bundle)+'\n'===file);
+JS
+git diff --name-status a8d348cd22...HEAD -- autobyteus-web/assets/icons/phone-icon-bundle.json autobyteus-web/components/conversation/DelegatedLaunchList.vue
+A	autobyteus-web/components/conversation/DelegatedLaunchList.vue
+autobyteus-web/components/conversation/DelegatedLaunchList.vue:12:      <Icon :icon="expanded ? 'heroicons:chevron-up' : 'heroicons:chevron-down'" class="h-4 w-4" aria-hidden="true" />
+heroicons:chevron-up in local Iconify registry: false
+heroicons:chevron-down in local Iconify registry: true
+unavailable upstream: []
+heroicons:chevron-up after in-memory generation: true
+generated minus chevron-up exactly equals committed: true

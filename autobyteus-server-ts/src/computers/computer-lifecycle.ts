@@ -1,11 +1,13 @@
-/** One computer of this node while it starts or is ready (a `removing` one is not listed): `ComputerManager`'s one projection. */
+import type { ComputerOwner } from "./computer-records-store.js";
+
+/** One computer of this node while it starts or is ready (any other state is not listed): what `ComputerManager` announces. */
 export type ComputerSummary = Readonly<{
   computerId: string;
   state: "starting" | "ready";
   /** `autobyteus`: a computer with AutoByteus (its own node); `plain`: a desktop only. */
   kind: "plain" | "autobyteus";
-  /** The run that created it (for a team, the member's run). */
-  createdByRunId: string;
+  /** A run's temporary computer (for a team, the member's run), or the user's kept one (never an application's). */
+  owner: ComputerOwner;
   createdAt: string;
 }>;
 
@@ -17,7 +19,9 @@ export type ComputerSummary = Readonly<{
  */
 export type ComputerRemovalReason =
   | "destroyed_by_agent" | "idle" | "removed_by_application" | "application_stopped" | "node_restarted" | "computer_engine_stopped"
-  | "application_removed" | "run_deleted" | "start_failed";
+  | "application_removed" | "run_deleted" | "start_failed"
+  // autobyteus-808: the user closed a temporary computer of his own run (an application's is never closed by the user).
+  | "closed_by_user";
 
 /**
  * What `ComputerManager` announces (autobyteus-752, AR-001): `ready` when a computer's record became `ready`, and

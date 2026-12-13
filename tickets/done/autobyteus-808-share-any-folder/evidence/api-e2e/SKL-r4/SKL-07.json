@@ -1,0 +1,17 @@
+{
+  "restart": 204,
+  "afterRestart": "stopped",
+  "halted": {
+    "signal": "SIGTERM",
+    "exitCode": 0,
+    "signalCode": null,
+    "tookMs": 3268
+  },
+  "processesAfterQuit": [],
+  "listedAtStart": "stopped",
+  "after": {
+    "sameContainer": true,
+    "files": "kept-file\njust-written\n",
+    "loggedIn": true
+  }
+}

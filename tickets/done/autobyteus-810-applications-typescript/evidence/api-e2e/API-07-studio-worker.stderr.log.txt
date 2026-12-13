@@ -1,0 +1,16 @@
+# API-07 DEC-008: the Studio worker.stderr.log (instance/server-data/applications/ts-journey/logs/worker.stderr.log) after the failed Quote
+# Commit b3dd5ccecd (fresh clone), built AutoByteus.app 1.5.16-beta.5, isolated instance iso-51175-bf99 (data root /private/tmp/ab810-api/instance), 2026-12-12
+# Look for: the error name+message and stack frames are here; compare API-07-instance-server.log.txt, which has only the one statusCode 500 line and no stack ("at " frames: 0)
+
+Application backend request invokeApplicationCommand failed:
+ApplicationConfigurationError: The secret is not set.
+    at ApplicationWorkerHostBridgeClient.handleResponse (file:///private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/dist/application-engine/worker/application-worker-host-bridge-client.js:60:32)
+    at Interface.<anonymous> (file:///private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/dist/application-engine/worker/application-worker-entry.js:51:45)
+    at Interface.emit (node:events:509:28)
+    at [_onLine] [as _onLine] (node:internal/readline/interface:465:12)
+    at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:647:22)
+    at Socket.ondata (node:internal/readline/interface:263:23)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)

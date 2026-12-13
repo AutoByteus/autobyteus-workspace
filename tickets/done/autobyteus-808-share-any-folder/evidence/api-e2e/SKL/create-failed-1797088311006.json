@@ -1,0 +1,15 @@
+{
+  "args": {
+    "sharedFolders": [
+      {
+        "name": "alpha"
+      },
+      {
+        "name": "inputs"
+      }
+    ]
+  },
+  "code": "COMPUTER_SHARED_FOLDER_NOT_LISTED",
+  "message": "No shared folder is named 'inputs'. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders.",
+  "readyMs": 413
+}

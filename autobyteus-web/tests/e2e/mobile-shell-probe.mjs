@@ -246,6 +246,9 @@
 //                  query, WebSocket and notifications), start on tap, Reload page, setup from the phone and from the computer,
 //                  a stop on the computer, node restarts, outside links, the iPad split, and the phone's removal:
 //                  `mobile-applications-781-cases.mjs` (its own node apps781, after 738's cases; about 4 minutes).
+//   MSP-789-1…2 autobyteus-789  Phone Configure for an application's settings (Lead Radar's own: help text, the choice and
+//                  check-box sheets, a field sheet, Save only after a change, a refusal at the setting) and another
+//                  application's: `mobile-applications-789-cases.mjs`, on the 781 stack after MSP-781-6.
 //   MSP-93 autobyteus-591 AC-006  A run alpha runs for beta leaves the phone's and the desktop's run lists within one list
 //                  re-read of beta closing its Task, stays away after a reopen alone, and returns when the assigner's message
 //                  continues it (SR-010): `mobile-closed-delegation-cases.mjs` (on alpha and beta, after 526's cases; about
@@ -308,12 +311,15 @@ import { runSendDeliveryCases } from './mobile-send-delivery-cases.mjs';
 import { runDesktopOrgComposerCases } from './desktop-org-composer-cases.mjs';
 import { runTeamStreamRecoveryCases } from './mobile-team-stream-recovery-cases.mjs';
 import { runDefinitionAvatarPeerCases } from './mobile-definition-avatar-cases.mjs';
+import { runDelegatedLaunchCases } from './mobile-delegated-launches-cases.mjs';
 import { runTaskContextToolCases } from './mobile-task-context-tool-cases.mjs';
 import { runPersonAvatarPeerCases } from './mobile-person-avatar-cases.mjs';
 // MSP-738-1..3 (autobyteus-738 D-1, D-2): the run screen's 16 px text fields and its header's "Not reachable" (its own node).
 import { runRunReachability738Cases } from './mobile-run-reachability-738-cases.mjs';
 // MSP-781-1..8 (autobyteus-781): Applications on the phone (its own node apps781).
 import { runMobileApplications781Cases } from './mobile-applications-781-cases.mjs';
+// MSP-789-1..2 (autobyteus-789): phone Configure, run by the 781 module on its stack (imported here for the case-ID check).
+import { MOBILE_APPLICATIONS_789_CASE_IDS } from './mobile-applications-789-cases.mjs';
 import { createStopWire } from './fixtures/stop-generation-wire.mjs';
 import { storedWindowEntries } from './history-entries.mjs';
 
@@ -2738,6 +2744,8 @@ const runCases = async () => {
   await runTeamStreamRecoveryCases({ runCase, page, stack, alpha, sel, toList, openRow, runScreen, shot, waitFor, sleep, assert, selected, phoneWire });
   // autobyteus-669: a peer node's run shows the fallback avatar on the phone and the desktop (`mobile-definition-avatar-cases.mjs`), before MSP-13.
   await runDefinitionAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, shot, waitFor, sleep, assert, selected, browser, desktopRunsView, outputDir });
+  // autobyteus-778: a skill chooses one member's launch; compare the live and reopened cards.
+  await runDelegatedLaunchCases({ runCase, page, stack, alpha, startFromRunList, openRow, composerSend, sel, shot, waitFor, assert });
   // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
   await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
   // autobyteus-674, 685 D2: who wrote each person message in a peer node's run, phone and desktop (`mobile-person-avatar-cases.mjs`), before MSP-13.

@@ -1,0 +1,45 @@
+{
+  "edited": {
+    "status": 400
+  },
+  "alphaWritable": 200,
+  "stillRunning": "ready",
+  "listed": {
+    "folders": [
+      "alpha"
+    ],
+    "appliedFolders": [
+      "alpha"
+    ]
+  },
+  "after": {
+    "rebuilt": true,
+    "systemMarker": "gone\n",
+    "files": "",
+    "loggedIn": false,
+    "writesAlpha": "w=0\n"
+  },
+  "mounts": [
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/host/w<home>/Projects/alpha",
+      "destination": "/home/autobyteus/shared/alpha",
+      "readOnly": false
+    },
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/host/w<data>/computers/cmp_b51c7adb2d/workspace",
+      "destination": "/home/autobyteus/workspace",
+      "readOnly": false
+    },
+    {
+      "type": "volume",
+      "name": "autobyteus-cmp_b51c7adb2d-home",
+      "source": "/var/lib/docker/volumes/autobyteus-cmp_b51c7adb2d-home/_data",
+      "destination": "/home/vncuser",
+      "readOnly": false
+    }
+  ]
+}

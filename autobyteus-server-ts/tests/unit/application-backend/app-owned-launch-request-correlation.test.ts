@@ -176,6 +176,8 @@ const buildCapabilities = (overrides: CapabilityOverrides = {}) => ({
     }),
     terminate: overrides.terminate ?? vi.fn(async () => null),
     delete: vi.fn(async () => undefined),
+    reopen: vi.fn(async () => { throw new Error("agentExecution.reopen was not mocked for this test."); }),
+    shutDownIfIdle: vi.fn(async () => { throw new Error("agentExecution.shutDownIfIdle was not mocked for this test."); }),
   },
   agentResources: {
     listAvailable: vi.fn(async () => []),

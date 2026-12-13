@@ -111,6 +111,9 @@ export const materializeTeamRoot = async (
     deliverInterAgentMessage: (intent) => root
       ? root.deliverInterAgentMessage(intent)
       : Promise.resolve({ accepted: false, code: "TEAM_ROOT_NOT_BOUND", message: "RootTeamRun construction is incomplete." }),
+    describeTeam: (identity, address) => root
+      ? root.describeTeam(identity, address)
+      : Promise.reject(new Error("RootTeamRun construction is incomplete.")),
     listAvailableAgents: (identity) => root
       ? root.listAvailableAgents(identity)
       : Promise.reject(new Error("RootTeamRun construction is incomplete.")),

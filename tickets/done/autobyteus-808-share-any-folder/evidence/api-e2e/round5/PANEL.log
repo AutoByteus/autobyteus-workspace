@@ -1,0 +1,38 @@
+# PANEL Sat Dec 12 23:22:18 CET 2026 38db0eeebc 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/panel-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/panel-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/PANEL.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions
+23:22  up 11 days,  5:46, 9 users, load averages: 16.95 17.41 25.52
+2026-12-12T22:22:18.630Z [engine] install: downloading Lima 2.3.1 from /private/tmp/ab808d/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-12T22:22:18.703Z [engine] install: downloading Ubuntu 26.04 from /private/tmp/ab808d/ubuntu-26.04-server-cloudimg-arm64-20261129.img
+2026-12-12T22:22:19.707Z [engine] install: downloading Docker Engine 29.10.2 from /private/tmp/ab808d/docker-29.10.2-linux-aarch64.tgz
+2026-12-12T22:22:19.774Z [engine] install: downloading Docker CLI 29.10.2 from /private/tmp/ab808d/docker-29.10.2-darwin-aarch64.tgz
+2026-12-12T22:22:20.113Z [engine] install: creating the virtual machine
+2026-12-12T22:24:43.889Z [engine] install: installing Docker in the virtual machine
+2026-12-12T22:24:46.409Z [engine] install: Docker 29.10.2 answers in the virtual machine
+2026-12-12T22:24:50.466Z [engine] install: the virtual machine is set up and stopped
+2026-12-12T22:24:50.466Z installed in 151839 ms
+2026-12-12T22:24:50.490Z [engine] start: starting the virtual machine with 0 shared folder(s)
+2026-12-12T22:24:56.627Z started in 6161 ms with 0 shared folder(s)
+COMPUTER_LIVE_E2E_DOCKER_HOST=unix:///private/tmp/ab808e/v/c/sock/docker.sock
+COMPUTER_LIVE_E2E_DOCKER_COMMAND=/private/tmp/ab808e/d/docker/docker
+COMPUTER_LIVE_E2E_DOCKER_CONFIG=/private/tmp/ab808e/d/docker-config
+2026-12-12T22:24:56.627Z running; SIGINT or SIGTERM stops it
+2026-12-12T22:24:56.631Z test guest ready; pulling autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+2026-12-12T22:26:51.315Z starting PANEL
+{
+  "result": "Pass",
+  "failures": [],
+  "cleanup": {
+    "container": "removed",
+    "page": "removed"
+  }
+}
+ready: Computer cmp_probeecf1c Open: {"id":"CP-02","name":"Open computer on the successful card (only) focuses and connects its tile","ok":true,"cardButtons":1,"cardLabel":"Open computer","newStreams":[{"computerId":"cmp_probeecf1c","mode":"view"}]}
+No containers or fixture page left
+2026-12-12T22:27:41.055Z SIGTERM: stopping the engine
+time="2026-12-12T23:27:43+01:00" level=info msg="The vz driver process seems already stopped"
+time="2026-12-12T23:27:43+01:00" level=info msg="The host agent process seems already stopped"
+time="2026-12-12T23:27:43+01:00" level=info msg="Removing *.pid *.sock *.tmp under `/private/tmp/ab808e/v/c`"
+time="2026-12-12T23:27:43+01:00" level=info msg="Removing `/private/tmp/ab808e/v/c/boot-session.tmp`"
+time="2026-12-12T23:27:46+01:00" level=info msg="Deleted `c` (`/private/tmp/ab808e/v/c`)"
+2026-12-12T22:27:46.995Z removed /private/tmp/ab808e/v and /private/tmp/ab808e/d
+exit 0

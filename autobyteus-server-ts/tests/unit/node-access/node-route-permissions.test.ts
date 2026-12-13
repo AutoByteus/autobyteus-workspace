@@ -97,6 +97,17 @@ describe("route permissions", () => {
     expect(permitted(upgrade("/ws/node-desktop"))).toEqual(["owner", "phone"]);
   });
 
+  it("NAS-77, NAS-78 (autobyteus-808 C-E): the user's computers, the Shared folders list and the Computer Engine's restart are the owner's only; a phone or peer is refused", () => {
+    for (const [method, route] of [
+      ["POST", "/rest/computers"], ["POST", "/rest/computers/:computerId/start"], ["PATCH", "/rest/computers/:computerId"],
+      ["DELETE", "/rest/computers/:computerId"], ["POST", "/rest/computers/:computerId/access-code"],
+      ["GET", "/rest/shared-folders"], ["POST", "/rest/shared-folders/added"], ["PATCH", "/rest/shared-folders/added/:name"],
+      ["PUT", "/rest/shared-folders/autobyteus-shared"], ["POST", "/rest/computer-engine/restart"],
+    ] as const) {
+      expect(permitted(http(method, route)), `${method} ${route}`).toEqual(["owner"]);
+    }
+  });
+
   it("NAS-70, NAS-71 (autobyteus-752): an application page's computer list and computer screens are the owner's only; a phone is refused", () => {
     expect(permitted(http("GET", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner"]);
     const screen = "/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop";
@@ -104,6 +115,13 @@ describe("route permissions", () => {
     expect(PHONE_WEBSOCKET_ROUTES.has(screen)).toBe(false);
     // The page's other routes keep their access.
     expect(permitted(http("POST", "/rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName"))).toEqual(["owner", "phone"]);
+  });
+
+  it("autobyteus-789: an application page's agent conversation (read, reopen, interrupt) is the page's, so a phone's page uses it too", () => {
+    const base = "/rest/application-pages/:applicationId/:pageToken/agent-conversations/:bindingId";
+    expect(permitted(http("GET", base))).toEqual(["owner", "phone"]);
+    expect(permitted(http("POST", `${base}/reopen`))).toEqual(["owner", "phone"]);
+    expect(permitted(http("POST", `${base}/interrupt`))).toEqual(["owner", "phone"]);
   });
 
   it("NAS-72, NAS-76 (autobyteus-781): a page's three WebSockets and the running applications are phone WebSocket routes", () => {

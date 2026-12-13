@@ -1,0 +1,40 @@
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+
+(node:26413) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/tmp-probe-789-first-turn.e2e.test.ts > probe: first turn ends at once > provider/model reply error 401
+PROBE error: 0s status=failed kind=run_failed working=false binding=FAILED ... 0s status=failed kind=run_failed working=false binding=FAILED (1 reads)
+
+stdout | tests/e2e/tmp-probe-789-first-turn.e2e.test.ts > probe: first turn ends at once > provider/model reply text
+PROBE text: 0s status=running kind=null working=false binding=ATTACHED ... 44s status=running kind=null working=false binding=ATTACHED (45 reads)
+
+ ❯ tests/e2e/tmp-probe-789-first-turn.e2e.test.ts (2 tests | 1 failed) 51221ms
+   ✓ probe: first turn ends at once > provider/model reply error 401  316ms
+   × probe: first turn ends at once > provider/model reply text 45678ms
+     → expected '44s status=running kind=null working=…' not to contain 'status=running'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/tmp-probe-789-first-turn.e2e.test.ts > probe: first turn ends at once > provider/model reply text
+AssertionError: expected '44s status=running kind=null working=…' not to contain 'status=running'
+
+Expected: [32m"status=running"[39m
+Received: [31m"[7m44s [27mstatus=running[7m kind=null working=false binding=ATTACHED[27m"[39m
+
+ ❯ tests/e2e/tmp-probe-789-first-turn.e2e.test.ts:26:31
+     24|       }
+     25|       console.log(`PROBE ${reply.kind}:`, seen.at(0), "...", seen.at(-…
+     26|       expect(seen.at(-1)).not.toContain("status=running");
+       |                               ^
+     27|     }, 120_000);
+     28|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:45:34
+   Duration  51.47s (transform 56ms, setup 0ms, collect 74ms, tests 51.22s, environment 0ms, prepare 64ms)
+

@@ -1,0 +1,132 @@
+# API-05 — packed starter: AC-010 (test passes; a broken assertion fails it) and AC-001 (backend, shared and document type errors fail typecheck and build naming file:line): scripts/api-05-starter-probe.sh
+# Env ENV-2: starter from API-01's packed tarballs (/private/tmp/ab810-api/sdk-tarballs, 0.2.0 at b3dd5ccecd), installed with npm 10.9.8 (Node 22.21.1) at /private/tmp/ab810-api/starter/ts-journey; env -i PATH HOME TMPDIR USER LANG; 2026-12-12
+## starter setup (scripts/starter-setup.sh):
+# starter setup Sat Dec 12 16:25:49 CET 2026; node v22.23.1; npm 10.9.8
+/private/tmp/ab810-api/sdk-tarballs/autobyteus-application-sdk-contracts-0.2.0.tgz /private/tmp/ab810-api/sdk-tarballs/autobyteus-application-backend-sdk-0.2.0.tgz /private/tmp/ab810-api/sdk-tarballs/autobyteus-application-frontend-sdk-0.2.0.tgz /private/tmp/ab810-api/sdk-tarballs/autobyteus-application-devkit-0.2.0.tgz
+
+added 14 packages in 4s
+Created AutoByteus application project at /private/tmp/ab810-api/starter/ts-journey
+Application id: ts-journey
+Next: install its packages (npm install or pnpm install), then run it with npm run dev or pnpm dev.
+
+added 58 packages in 8s
+starter committed (local git only, to restore files)
+== starter ready
+## probe:
+# API-05 Sat Dec 12 16:26:02 CET 2026; node v22.23.1; npm 10.9.8; project /private/tmp/ab810-api/starter/ts-journey
+
+== 1 npm test on the fresh starter
+
+> @autobyteus-custom/ts-journey@0.1.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv4.0.18 [39m[90m/private/tmp/ab810-api/starter/ts-journey[39m
+
+ [32m✓[39m src/backend/index.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 16:26:03
+[2m   Duration [22m 385ms[2m (transform 137ms, setup 0ms, import 194ms, tests 5ms, environment 0ms)[22m
+
+-> exit 0 (expected 0)
+
+== 2 a broken assertion: toEqual length 5 -> 6
+25:      .resolves.toEqual({ message: 'hello', length: 6 });
+
+> @autobyteus-custom/ts-journey@0.1.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv4.0.18 [39m[90m/private/tmp/ab810-api/starter/ts-journey[39m
+
+ [31m❯[39m src/backend/index.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 5[2mms[22m[39m
+     [32m✓[39m reports its status and storage[32m 1[2mms[22m[39m
+[31m     [31m×[31m echoes a message[39m[32m 4[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/backend/index.test.ts[2m > [22mbackend[2m > [22mechoes a message
+[31m[1mAssertionError[22m: expected { message: 'hello', length: 5 } to deeply equal { message: 'hello', length: 6 }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "length": 6,[39m
+[31m+   "length": 5,[39m
+[2m    "message": "hello",[22m
+[2m  }[22m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 16:26:04
+[2m   Duration [22m 244ms[2m (transform 96ms, setup 0ms, import 114ms, tests 5ms, environment 0ms)[22m
+
+-> exit 1 (expected nonzero)
+
+== 3 a type error in backend code
+
+> @autobyteus-custom/ts-journey@0.1.0 typecheck
+> autobyteus-app typecheck
+
+src/backend/index.ts(45,14): error TS2322: Type 'string' is not assignable to type 'number'.
+src/backend/index.ts(45,14): error TS2322: Type 'string' is not assignable to type 'number'.
+Type check failed.
+-> exit 1 (expected nonzero)
+
+> @autobyteus-custom/ts-journey@0.1.0 build
+> autobyteus-app pack
+
+src/backend/index.ts(45,14): error TS2322: Type 'string' is not assignable to type 'number'.
+src/backend/index.ts(45,14): error TS2322: Type 'string' is not assignable to type 'number'.
+Type check failed.
+-> exit 1 (expected nonzero)
+
+== 4 document in backend code
+
+> @autobyteus-custom/ts-journey@0.1.0 typecheck
+> autobyteus-app typecheck
+
+src/backend/index.ts(45,22): error TS2584: Cannot find name 'document'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+Type check failed.
+-> exit 1 (expected nonzero)
+
+== 5 a type error in a shared file imported by backend and page
+
+> @autobyteus-custom/ts-journey@0.1.0 typecheck
+> autobyteus-app typecheck
+
+src/shared/greeting.ts(2,40): error TS2322: Type 'number' is not assignable to type 'string'.
+src/shared/greeting.ts(2,40): error TS2322: Type 'number' is not assignable to type 'string'.
+Type check failed.
+-> exit 1 (expected nonzero)
+
+> @autobyteus-custom/ts-journey@0.1.0 build
+> autobyteus-app pack
+
+src/shared/greeting.ts(2,40): error TS2322: Type 'number' is not assignable to type 'string'.
+src/shared/greeting.ts(2,40): error TS2322: Type 'number' is not assignable to type 'string'.
+Type check failed.
+-> exit 1 (expected nonzero)
+
+== 5b the shared file fixed: both pass
+
+> @autobyteus-custom/ts-journey@0.1.0 typecheck
+> autobyteus-app typecheck
+
+Type check passed.
+-> exit 0 (expected 0)
+
+== 6 clean tree again: typecheck passes
+
+> @autobyteus-custom/ts-journey@0.1.0 typecheck
+> autobyteus-app typecheck
+
+Type check passed.
+-> exit 0 (expected 0)
+== API-05 done Sat Dec 12 16:26:18 CET 2026

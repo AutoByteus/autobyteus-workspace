@@ -159,6 +159,8 @@ describe("Brief persisted-artifact startup catch-up", () => {
         delete: vi.fn(async () => undefined),
         get: vi.fn(async () => null),
         findByLaunchRequestId: vi.fn(async () => null),
+        reopen: vi.fn(async () => { throw new Error("not used"); }),
+        shutDownIfIdle: vi.fn(async () => { throw new Error("not used"); }),
       },
       agentResources: {
         listAvailable: vi.fn(async () => []),

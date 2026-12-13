@@ -1,0 +1,13 @@
+load at start: { 11.24 29.24 37.55 }
+PASS R1 Shared folders (AutoByteus-Shared, Tax 2025, Photos 2019 missing) and Computers (running first; temporary tagged; application without actions)
+PASS R2 taken name: draft with the suggestion, a taken name marked; added with its own name, waiting, the restart bar
+PASS R3 a credentials folder is refused with its reason
+PASS R4 Read, write waits; Restart now names what stops, shows the restart, then nothing waits and temporary computers are gone
+PASS R5 New computer: taken name marked, first download stated, the row shows its download
+PASS R6 Start and Stop in place; Edit renames; Delete asks, then the row goes
+PASS R6e Delete of Books (With AutoByteus) removes its node's entry, and no other
+PASS R7 Update asks first; Remove names the kept computers it forgets
+PASS R8 zh-CN texts in a narrow window
+PASS R10 another node's window with no agents: '<name> has no agents yet', New agent opens create
+PASS R9 no browser errors of the app (fixture noise listed apart)
+RESULT Pass

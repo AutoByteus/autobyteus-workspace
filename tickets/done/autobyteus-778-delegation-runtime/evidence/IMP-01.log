@@ -1,0 +1,13 @@
+IMP-01 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): e036c0a4b4
+Command or step (server cwd unless indicated): pnpm exec vitest run tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts --no-watch --reporter=verbose
+Native + two scripted MCP sessions before other work. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+transport:
+ ✓ tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts > preserves members[].settings through the native tool 23ms
+ ✓ tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts > scripted codex_app_server lists, validates and calls with members[].settings over Agent Tools MCP 100ms
+ ✓ tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts > scripted claude_agent_sdk lists, validates and calls with members[].settings over Agent Tools MCP 23ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:10:13
+   Duration  1.59s (transform 337ms, setup 131ms, import 475ms, tests 147ms, environment 0ms)

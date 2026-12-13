@@ -1,0 +1,26 @@
+API-11-r3-83-diagnostic | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | phone-probe.sh --cases (selected IDs in first lines) | controlled phone A only: diagnostic, NOT a test result
+[phone] Sat Dec 12 20:20:59 CET 2026 commit 205b517820 args: --cases=MSP-83-5 --output-dir=/private/tmp/api789/phone/83-diagnostic
+
+> autobyteus@1.5.16-beta.6 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs -- --cases=MSP-83-5 --output-dir=/private/tmp/api789/phone/83-diagnostic
+
+[mobile-shell] MSP-83-5 …
+DIAG 1797103316066 a framereceived AGENT_STATUS
+DIAG 1797103316306 a framereceived AGENT_STATUS
+DIAG 1797103316310 a framereceived AGENT_STATUS
+DIAG 1797103316311 a framereceived AGENT_STATUS
+DIAG 1797103316312 a framereceived USER_MESSAGE
+DIAG 1797103319224 b framereceived AGENT_STATUS
+DIAG 1797103321310 before competing click, B visible true enabled true
+DIAG 1797103321323 a framesent CONTINUE_TURN
+DIAG 1797103321326 b framereceived AGENT_STATUS
+DIAG 1797103321334 b framereceived AGENT_STATUS
+DIAG 1797103321345 a framereceived AGENT_STATUS
+DIAG 1797103321346 a framereceived CONTINUE_TURN_RESULT accepted
+DIAG 1797103321346 a framereceived AGENT_STATUS
+DIAG 1797103321346 b framereceived AGENT_STATUS
+DIAG 1797103321353 a framereceived AGENT_STATUS
+DIAG 1797103321347 A action alone removed B submit, retries cannot reach it. B cards [{"turnId":"fake-thread-21495-1-turn-21495-1","open":"false","title":"Codex App Server usage limit reached","reset":"Resets at 11:22 PM","guidance":"Switch the model, or continue after the reset.","continueButton":false,"switchButton":false,"runtimeMessage":"You've hit your usage limit. Try again later.","refusal":null,"picker":false}]
+[mobile-shell] MSP-83-5 Pass
+mobile-shell probe: Pass
+[phone] exit 0 Sat Dec 12 20:22:23 CET 2026

@@ -18,6 +18,14 @@ const node = (overrides: Partial<RunMemberNode>): RunMemberNode => ({
 })
 
 describe('RunMemberRow with Model Routing (autobyteus-32)', () => {
+  it('names the delegator without offering a routing decision', () => {
+    const wrapper = mount(RunMemberRow, { props: { expandedKeys: new Set<string>(), node: node({
+      sourceKey: 'delegator', chooser: 'manager',
+    }) } })
+    expect(wrapper.get('[data-test="run-member-summary"]').text()).toContain('Chosen by manager')
+    expect(wrapper.find('[data-test="run-member-view-decision"]').exists()).toBe(false)
+  })
+
   it('says "Model Router · <task kind>", shows the reason and opens the decision with View decision', async () => {
     const wrapper = mount(RunMemberRow, { props: { expandedKeys: new Set<string>(), node: node({
       sourceKey: 'model_router',

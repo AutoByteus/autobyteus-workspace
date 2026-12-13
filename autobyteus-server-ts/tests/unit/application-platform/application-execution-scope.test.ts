@@ -303,4 +303,56 @@ describe("ApplicationExecutionScope (autobyteus-80)", () => {
     expect(runAccess.detach).toHaveBeenCalledTimes(1);
     expect(abort).not.toHaveBeenCalled();
   });
+
+  describe("continuation and conversation ports (autobyteus-789)", () => {
+    it("restores an ended agent run through the owner's restore that rethrows, and leaves a live one", async () => {
+      const { scope, runAccess } = createScope();
+      const access = runAccess.access as never as { agentRuns: Record<string, ReturnType<typeof vi.fn>> };
+      access.agentRuns.restoreAgentRun = vi.fn(async () => { throw new Error("Codex isn't signed in."); });
+      await expect(scope.agentExecution.restoreAgentRun("run-1")).rejects.toThrow("Codex isn't signed in.");
+      runAccess.live.set("run-2", "application");
+      await scope.agentExecution.restoreAgentRun("run-2");
+      expect(access.agentRuns.restoreAgentRun).toHaveBeenCalledTimes(1);
+    });
+
+    it("turns a team's restore refusal into an error with its text", async () => {
+      const { scope, runAccess } = createScope();
+      const access = runAccess.access as never as { teamRuns: Record<string, ReturnType<typeof vi.fn>> };
+      access.teamRuns.restoreForInput = vi.fn(async () => ({ accepted: false, code: "X", message: "saved state cannot be read" }));
+      await expect(scope.teamExecution.restoreTeamRunForInput("team-1")).rejects.toThrow("saved state cannot be read");
+      access.teamRuns.restoreForInput = vi.fn(async () => ({ teamRunId: "team-1" }));
+      await expect(scope.teamExecution.restoreTeamRunForInput("team-1")).resolves.toBeUndefined();
+    });
+
+    it("interrupts the live agent run and a team member through the root's member command, and nothing when not live", async () => {
+      const { scope, runAccess } = createScope();
+      const interrupt = vi.fn(async () => undefined);
+      const reads = runAccess.access as never as { agentRunReads: Record<string, unknown>; teamRunReads: Record<string, ReturnType<typeof vi.fn>> };
+      reads.agentRunReads.getActiveRun = (runId: string) => (runId === "run-1" ? { interrupt } : null);
+      await scope.agentExecution.interruptAgentRun("run-1");
+      await scope.agentExecution.interruptAgentRun("gone");
+      expect(interrupt).toHaveBeenCalledOnce();
+      expect(interrupt).toHaveBeenCalledWith(null);
+      const executeAgentCommand = vi.fn(async () => ({ accepted: true }));
+      reads.teamRunReads.getActiveTeamRun.mockReturnValue({ executeAgentCommand });
+      await scope.teamExecution.interruptTeamMember("team-1", "member-1");
+      expect(executeAgentCommand).toHaveBeenCalledWith("member-1", { kind: "interrupt" });
+    });
+
+    it("prepares idle shutdowns through the owners and reads history through the process's run views", async () => {
+      const { scope, runAccess } = createScope();
+      const access = runAccess.access as never as Record<string, Record<string, unknown>>;
+      access.agentRuns.prepareIdleShutdownAsOwner = vi.fn(async () => ({ kind: "not_quiet" }));
+      access.teamRuns.prepareIdleShutdownAsOwner = vi.fn(async () => ({ kind: "not_active" }));
+      const agentViews = { getHistory: vi.fn(async () => ({ replay: [], earlier: null })) };
+      const teamMemberViews = { getHistory: vi.fn(async () => ({ replay: [], earlier: "c" })) };
+      access.runViews = { agentViews, teamMemberViews };
+      await expect(scope.agentExecution.prepareIdleShutdown("run-1")).resolves.toEqual({ kind: "not_quiet" });
+      await expect(scope.teamExecution.prepareIdleShutdown("team-1")).resolves.toEqual({ kind: "not_active" });
+      await scope.history.agentRunHistory("run-1", null);
+      await scope.history.teamMemberHistory("team-1", "member-1", { before: "c", beforeTurnId: "t" });
+      expect(agentViews.getHistory).toHaveBeenCalledWith("run-1", null);
+      expect(teamMemberViews.getHistory).toHaveBeenCalledWith("team-1", "member-1", { before: "c", beforeTurnId: "t" });
+    });
+  });
 });

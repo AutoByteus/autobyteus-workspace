@@ -1,0 +1,67 @@
+IMP-22 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): d954513e5a
+Command or step in autobyteus-server-ts: Use IMP-13 server and IMP-14 scripts, scan all server tests for changed wording and compare both pins with the tool definition (see log). git diff --check.
+Type diagnostics, scope, wording scan. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+rtype:
+tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts(308,5): TS2322
+tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts(2596,37): TS2339
+tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts(4601,52): TS2345
+tests/unit/agent-collaboration/collaborators/collaborator-admission.test.ts(73,28): TS7031
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-defaults-only.test.ts(31,114): TS2322
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-defaults-only.test.ts(37,3): TS2322
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts(42,5): TS2322
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts(57,137): TS2339
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver.test.ts(37,128): TS2322
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver.test.ts(46,3): TS2322
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver.test.ts(222,37): TS2352
+tests/unit/agent-collaboration/collaborators/message-recipient-resolution.test.ts(162,15): TS2322
+tests/unit/agent-collaboration/collaborators/message-recipient-resolution.test.ts(162,80): TS2322
+tests/unit/agent-collaboration/collaborators/message-recipient-resolution.test.ts(176,33): TS2322
+tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts(32,3): TS2353
+tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts(208,61): TS2345
+tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts(213,60): TS2345
+tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts(216,45): TS2339
+tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts(194,13): TS2352
+tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts(218,13): TS2352
+tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts(220,13): TS2352
+tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts(235,41): TS2352
+tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts(305,15): TS2352
+tests/unit/remote-collaboration/standalone-remote-delegation.test.ts(233,49): TS2345
+tests/unit/remote-collaboration/standalone-remote-delegation.test.ts(263,31): TS7006
+tests/unit/remote-collaboration/standalone-remote-delegation.test.ts(263,37): TS7006
+tests/unit/standalone-agent-run-root/helpers/standalone-root-harness.ts(25,62): TS7006
+tests/unit/standalone-agent-run-root/standalone-root-collaborator-port.test.ts(80,57): TS2345
+82 changed files; 28 diagnostics before baseline
+Over baseline: {}
+
+redges:
+New module pairs (relative imports vs base): [('agent-collaboration', 'available-agent-runtimes'), ('agent-execution', 'available-agent-runtimes')]
+Effective source lines: [(500, 'src/agent-team-execution/domain/root-team-run.ts'), (500, 'src/agent-execution/runtime/process-run-supervisor.ts'), (459, 'src/agent-collaboration/execution/task/task-delegation.ts'), (398, 'src/agent-collaboration/collaborators/collaborator-launch-resolver.ts')]
+All source paths >220 added+removed: []
+
+rgrep:
+rg -l e89d25a0|LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION|DELEGATE_TASK_LLM_DESCRIPTION|list_available_agents.{0,50}(no arguments|parameters)|List the agents and agent teams you can work with|List the agent runtimes available on this node|Reading spends no tokens|launch_notes, when present tests
+tests/unit/agent-tools/agent-discovery/list-available-agents-tool.test.ts
+tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts
+tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts
+tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts
+tests/unit/agent-team-execution/agent-team-collaboration-llm-contract.test.ts
+tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+
+tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts matches exact new team + node description
+tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts matches exact new team + node description
+No remaining matches for old pin or stale text: e89d25a0|same node\. This tool|list_available_agent_runtimes.+no arguments|List the agent runtimes available on this node|Reading spends no tokens|launch_notes, when present
+git diff --check: clean.
+from pathlib import Path
+import subprocess as sp
+pat = "e89d25a0|LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION|DELEGATE_TASK_LLM_DESCRIPTION|list_available_agents.{0,50}(no arguments|parameters)|List the agents and agent teams you can work with|List the agent runtimes available on this node|Reading spends no tokens|launch_notes, when present"
+print("rg -l", pat, "tests")
+print(sp.check_output(["rg", "-l", pat, "tests"],text=True))
+decl=Path('src/agent-tools/agent-discovery/list-available-agents-contract.ts').read_text().split('LIST_AVAILABLE_AGENTS_TOOL_DESCRIPTION =')[1].split('"')[1]
+for pin in ('tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts','tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts'):
+ assert decl in Path(pin).read_text()
+ print(pin, "matches exact new team + node description")
+stale="e89d25a0|same node\\. This tool|list_available_agent_runtimes.+no arguments|List the agent runtimes available on this node|Reading spends no tokens|launch_notes, when present"
+assert sp.run(['rg','-l',stale,'tests']).returncode == 1
+print("No remaining matches for old pin or stale text:",stale)

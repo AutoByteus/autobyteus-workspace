@@ -1,3 +1,5 @@
+import type { modelSettingsView } from "../llm-management/services/model-config-schema-validation.js";
+
 /**
  * The answer of `list_available_agent_runtimes` and of GraphQL `availableAgentRuntimes`: only what is useful for
  * choosing (REQ-004). No plans, tiers, credits, account data or vendor texts; an AutoByteus provider's money balance
@@ -15,6 +17,8 @@ export type AvailableModel = Readonly<{
   name: string;
   /** Present where known. */
   contextTokens?: number;
+  /** Only on a focused runtime read. */
+  settings?: Readonly<ReturnType<typeof modelSettingsView>>;
   /** Present only when the model cannot run now. */
   blocked?: ModelBlock;
 }>;

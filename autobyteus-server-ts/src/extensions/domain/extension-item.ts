@@ -17,6 +17,9 @@ export type ExtensionUpdate = "available" | "needsNewerAutoByteus" | "none";
 /** Install or update progress, as the extension's `ctx.progress` reports it: a percent only when it knows one. */
 export type ExtensionProgress = Readonly<{ message: string; percent: number | null }>;
 
+/** This extension's last failed Update (autobyteus-808 C-J): the version it tried, and the error's own text. */
+export type ExtensionUpdateFailure = Readonly<{ version: string; message: string }>;
+
 export type ExtensionItem = Readonly<{
   id: string;
   /** From the installed package, else the catalog entry. */
@@ -43,6 +46,8 @@ export type ExtensionItem = Readonly<{
   ready: boolean | null;
   /** "Update to x failed: …", else "Could not start: …", else `status().message` (installed only). */
   message: string | null;
+  /** The last failed Update, until an Update starts or the extension is removed (installed only; C-J). */
+  updateFailure: ExtensionUpdateFailure | null;
   /** The server part's `start()` is running now. */
   starting: boolean;
   /** Installed only. */

@@ -1,0 +1,10 @@
+IMP-06 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): ad23a1cde5
+Command or step (server cwd unless indicated): pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-collaboration/collaborators tests/unit/remote-collaboration/{standalone-remote-delegation,team-remote-delegation,remote-delegation-receiver}.test.ts tests/unit/agent-team-execution/{container/contained-team-boundary,application-owned-member-delegation}.test.ts tests/unit/standalone-agent-run-root/standalone-root-collaborator-port.test.ts
+Admission, resolver, peer and root regressions. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+t6b:
+ Test Files  18 passed (18)
+      Tests  154 passed (154)
+   Start at  16:32:54
+   Duration  14.30s (transform 4.07s, setup 748ms, import 8.79s, tests 2.65s, environment 1ms)

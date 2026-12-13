@@ -9,7 +9,7 @@
  *
  * Cases (in order; the first four share one computer):
  * - CMP-01 (AC-003, QR-002; the peer role and relay as autobyteus-581 built them): `create_computer` with `autobyteus.agentPackages` and a
- *   read-only shared folder is ready in ≤ 90 s with data-contract §1.1's result; the host marks the peer `computer`; the
+ *   read-only shared folder (autobyteus-808: `{name: "inputs"}`, a folder in the host's AutoByteus-Shared) is ready in ≤ 90 s with data-contract §1.1's result; the host marks the peer `computer`; the
  *   computer answers from the internet, reaches the host and finds it available as a peer; its relayed runtimes are
  *   signed in; one real turn each on native, Claude, Codex and Grok on its node, each with relayed `apiKey` 200 lines in
  *   the host's relay log (exact keys); and the unrelayed host's own native and Claude turns go direct (no relay line).
@@ -281,7 +281,7 @@ const callTool = async (runId: string, name: string, args: Json): Promise<ToolOu
 };
 
 const records = (): Json[] => {
-  const file = path.join(RUNTIME_ROOT, "computers", "computers.json");
+  const file = path.join(RUNTIME_ROOT, "computer-lists", "computers.json");
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).computers : [];
 };
 const activity = (): Json[] => {
@@ -349,8 +349,10 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     addNeedle("host.owner-credential", host!.ownerCredential);
     hostModel = await nativeModel(hostUrl, null);
     packageDir = writePackage("package", "Computer Worker", { runtimeKind: "autobyteus", llmModelIdentifier: hostModel, llmConfig: null });
-    sharedDir = path.join(fixtures, "shared");
-    fs.mkdirSync(sharedDir);
+    // autobyteus-808: an agent shares a folder of the Shared folders list; "inputs" is a folder in the host's
+    // AutoByteus-Shared ("Read" by default), asked for by its name.
+    sharedDir = path.join(home, "AutoByteus-Shared", "inputs");
+    fs.mkdirSync(sharedDir, { recursive: true });
     fs.writeFileSync(path.join(sharedDir, "input.txt"), "shared input\n");
     evaluator = await evaluatorRun();
   }, 300_000);
@@ -371,18 +373,18 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
   it("CMP-01 (AC-003, QR-002): create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on the host", async () => {
     const started = Date.now();
     const created = await callTool(evaluator, "create_computer", {
-      autobyteus: { agentPackages: [packageDir] }, sharedFolders: [{ path: sharedDir, name: "inputs" }] });
+      autobyteus: { agentPackages: [packageDir] }, sharedFolders: [{ name: "inputs" }] });
     const readyMs = Date.now() - started;
     expect(created.ok, `${created.code}: ${created.message ?? created.text.slice(0, 600)}`).toBe(true);
     record = records()[0]!;
-    expect(record).toMatchObject({ state: "ready", createdByRunId: evaluator, image: IMAGE });
+    expect(record).toMatchObject({ state: "ready", owner: { kind: "run", runId: evaluator }, image: IMAGE });
     computer = created.result;
     // data-contract §1.1's fields; `teams` is empty here and the platform's tool result rule leaves out empty fields
     // (agent-tools-mcp-structured-json-result.ts: "no empty fields").
     expect(Object.keys(computer ?? {}).sort()).toEqual(["computerId", "node", "sharedFolders", "workspaceFolder"]);
     expect(Object.keys(computer!.node ?? {}).sort()).toEqual(["agents", "peerName", "runMemoryFolder"]);
     expect(computer).toMatchObject({ computerId: record!.computerId, workspaceFolder: record!.workspaceFolder,
-      sharedFolders: [{ name: "inputs", pathInComputer: "/home/autobyteus/shared/inputs" }],
+      sharedFolders: [{ name: "inputs", pathInComputer: "/home/autobyteus/shared/inputs", access: "read" }],
       node: { peerName: record!.computerId, runMemoryFolder: record!.node.runMemoryFolder } });
     expect(computer!.node.agents.map((a: Json) => a.name)).toEqual(["Computer Worker"]);
     expect(readyMs, "QR-002: ready in at most 90 s").toBeLessThanOrEqual(90_000);
@@ -668,7 +670,7 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     host!.child.kill("SIGKILL");
     await new Promise((resolve) => host!.child.once("exit", resolve));
     // The record is lost while the host is down: the start sweep finds the container by this host's label alone.
-    const file = path.join(RUNTIME_ROOT, "computers", "computers.json");
+    const file = path.join(RUNTIME_ROOT, "computer-lists", "computers.json");
     const stored = JSON.parse(fs.readFileSync(file, "utf8"));
     stored.computers = stored.computers.filter((r: Json) => r.computerId !== own.computerId);
     fs.writeFileSync(file, JSON.stringify(stored));

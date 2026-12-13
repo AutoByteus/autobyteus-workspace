@@ -13,6 +13,7 @@ The Agents list can also present a server-configured **Featured agents** section
 - `stores/agentDefinitionStore.ts`
 - `components/agents/AgentList.vue`
 - `components/agents/AgentCard.vue`
+- `components/agents/NodeAgentsEmpty.vue`
 - `components/agents/AgentDetail.vue`
 - `components/agents/AgentEdit.vue`
 - `components/agents/AgentDefinitionForm.vue`
@@ -71,6 +72,11 @@ When the search box is empty, `AgentList.vue` renders the agent catalog as origi
 3. **Shared agents**, shown as the global standalone section.
 
 Featured agents are removed from the later origin sections to avoid duplicate cards. Application-owned groups use the owning application/package label. Shared agents remain the global fallback section for normal standalone definitions. Team-local definitions are filtered before featured splitting and origin grouping so they do not appear as normal catalog cards.
+
+With no agents and no search text, another node's window (any window but this computer's own; a kept computer With
+AutoByteus is the usual one) shows `NodeAgentsEmpty.vue`: "<node name> has no agents yet", that it is a separate
+AutoByteus with its own agents, and New agent, which opens the create view (autobyteus-808 UIS-006). This computer's own
+window, and a search with no matches, keep the plain empty state.
 
 Search mode intentionally hides all browse grouping, including featured placement, and returns a flat filtered catalog. Search still matches discoverable definition name, description, tool/skill names, and provenance fields such as owning application and package id. `TEAM_LOCAL` definitions are excluded before search, even if their name, owning team, or application provenance matches the query.
 

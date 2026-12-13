@@ -122,7 +122,7 @@ export default {
 
 export const standInEngineDescription = (platform: string): TestDescription => ({
   id: COMPUTER_ENGINE_ID, name: "Computer Engine (test stand-in)", description: "Answers the test engine's endpoint.",
-  version: "1.0.0", contractVersion: 3, offeredOn: "every-node", platforms: [platform], provides: "computer-engine",
+  version: "1.0.0", contractVersion: 4, offeredOn: "every-node", platforms: [platform], provides: "computer-engine",
 });
 
 /** The stand-in provider's package for `platform`. */

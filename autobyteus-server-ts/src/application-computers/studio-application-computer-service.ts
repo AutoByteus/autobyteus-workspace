@@ -25,18 +25,22 @@ export class StudioApplicationComputerService implements ApplicationComputerServ
     runLookup: Pick<ApplicationRunLookupStore, "getLookupByRunId">;
   }>) {}
 
-  /** Which application and binding a computer belongs to; `null`: a run no application owns (a user's own run). */
-  ownerOf(computer: Pick<ComputerSummary, "createdByRunId">): ApplicationComputerOwner | null {
-    const lookup = this.deps.runLookup.getLookupByRunId(computer.createdByRunId);
+  /**
+   * Which application and binding a computer belongs to; `null`: a run no application owns (a user's own run), or a
+   * computer the user made (autobyteus-808: never an application's).
+   */
+  ownerOf(computer: Pick<ComputerSummary, "owner">): ApplicationComputerOwner | null {
+    if (computer.owner.kind !== "run") return null;
+    const lookup = this.deps.runLookup.getLookupByRunId(computer.owner.runId);
     return lookup ? Object.freeze({ applicationId: lookup.applicationId, bindingId: lookup.bindingId }) : null;
   }
 
   async list(applicationId: string): Promise<ApplicationComputer[]> {
-    return (await this.owned(applicationId)).map(({ computer, owner }) => ({
+    return (await this.owned(applicationId)).map(({ computer, owner, runId }) => ({
       computerId: computer.computerId,
       state: computer.state,
       kind: computer.kind,
-      agentRunId: computer.createdByRunId,
+      agentRunId: runId,
       bindingId: owner.bindingId,
     }));
   }
@@ -80,10 +84,10 @@ export class StudioApplicationComputerService implements ApplicationComputerServ
     return failures;
   }
 
-  private async owned(applicationId: string): Promise<Array<{ computer: ComputerSummary; owner: ApplicationComputerOwner }>> {
+  private async owned(applicationId: string): Promise<Array<{ computer: ComputerSummary; owner: ApplicationComputerOwner; runId: string }>> {
     return (await this.deps.computers.listComputers()).flatMap((computer) => {
       const owner = this.ownerOf(computer);
-      return owner?.applicationId === applicationId ? [{ computer, owner }] : [];
+      return owner?.applicationId === applicationId && computer.owner.kind === "run" ? [{ computer, owner, runId: computer.owner.runId }] : [];
     });
   }
 

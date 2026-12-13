@@ -1,0 +1,33 @@
+IMP-14 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): 2504a5f503
+Command or step (server cwd unless indicated): Compare module paths of changed src relative imports with git grep at a8d348cd22, count nonblank source lines and churn; git diff --check a8d348cd22 -- src tests docs ../autobyteus-web ../autobyteus-collaboration-stream-contracts ../autobyteus-team-stream-contracts
+Architecture/size and whitespace. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+edges:
+New module pairs (relative imports vs base): [('agent-collaboration', 'available-agent-runtimes'), ('agent-execution', 'available-agent-runtimes')]
+Effective source lines: [(500, 'src/agent-team-execution/domain/root-team-run.ts'), (500, 'src/agent-execution/runtime/process-run-supervisor.ts'), (459, 'src/agent-collaboration/execution/task/task-delegation.ts'), (398, 'src/agent-collaboration/collaborators/collaborator-launch-resolver.ts')]
+All source paths >220 added+removed: []
+git diff --check: clean.
+from pathlib import Path
+import subprocess as p,re,os
+def run(*a):return p.check_output(a).decode()
+base='a8d348cd22'
+files=[f for f in run('git','diff','--name-only','--relative',base,'--','src').splitlines() if f.endswith('.ts')]
+def edges(f,s):
+ d=set()
+ for ref in re.findall(r'(?:from\s+|import\(\s*)["\'](\.[^"\']+)["\']',s):
+  a=f.split('/')[1]; b=os.path.normpath(os.path.join(os.path.dirname(f),ref)).split('/')[1]
+  if b!=a:d.add((a,b))
+ return d
+changed=set()
+for f in files:
+ s=Path(f).read_text()
+ changed|=edges(f,s)
+before=set()
+for a,b in changed:
+ if (a,b) not in before:
+  r=p.run(['git','grep','-l','-F','/'+b+'/',base,'--','src/'+a],capture_output=True,text=True)
+  if r.stdout.strip():before.add((a,b))
+print('New module pairs (relative imports vs base):',sorted(changed-before))
+print('Effective source lines:',sorted([(len([l for l in Path(f).read_text().splitlines() if l.strip()]),f) for f in files],reverse=True)[:4])
+print('All source paths >220 added+removed:',[l for l in run('git','diff','--numstat',base,'--','src','../autobyteus-web/components','../autobyteus-web/utils').splitlines() if sum(int(i) for i in l.split()[:2])>220])

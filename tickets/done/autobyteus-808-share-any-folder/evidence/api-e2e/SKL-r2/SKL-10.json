@@ -1,0 +1,43 @@
+{
+  "loaded": [
+    "Loaded image: ab808/autobyteus-server:1.5.16-skl1",
+    "Loaded image: ab808/autobyteus-server:1.5.16-skl2"
+  ],
+  "kind": "autobyteus",
+  "nodeId": true,
+  "nodeAddress": "127.0.0.1:64605",
+  "accessCode": {
+    "status": 200,
+    "prefix": "abps_",
+    "address": "127.0.0.1:64605",
+    "nodeIdMatches": true
+  },
+  "exchange": {
+    "status": 201,
+    "credentialIssued": true,
+    "secondExchange": 401
+  },
+  "agentDefined": true,
+  "release1": "{\n  \"version\": \"1.5.16-skl1\"\n}\n",
+  "listedNewRelease": "1.5.16-skl2",
+  "progress": [],
+  "nodeAnsweredMsAfterReady": 3028,
+  "release2": "{\n  \"version\": \"1.5.16-skl2\"\n}\n",
+  "afterRebuild": {
+    "rebuilt": true,
+    "image": "ab808/autobyteus-server:1.5.16-skl2",
+    "data": "lab-data\n",
+    "agentKept": true,
+    "sameNodeId": true,
+    "sameAddress": true
+  },
+  "peers": {
+    "error": "GraphQL: Cannot query field \"nodePeers\" on type \"Query\"."
+  },
+  "unknown": {
+    "ok": false,
+    "code": "COMPUTER_ARGUMENT_INVALID",
+    "message": "autobyteus.agentPackages must be a non-empty list of strings."
+  },
+  "recordsAfterUnknown": 0
+}

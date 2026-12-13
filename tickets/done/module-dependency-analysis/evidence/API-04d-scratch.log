@@ -1,0 +1,201 @@
+# API-04d 2026-12-12T15:03:43Z Linux arm64 Node 22.23.5; shared sparse scratch clone of 972ad19e5c3a3499c26f4b68395c7f490b6d78ce base ref set to that commit unless changed as reported; full Git trees; diff and output excerpts
+baseline loop and retained type pair d28e4404cae2dbcc24e26f9000d4a8d8d97b7820
+diff --git a/autobyteus-server-ts/src/alpha/index.ts b/autobyteus-server-ts/src/alpha/index.ts
+new file mode 100644
+index 0000000000..30b7bdb2af
+--- /dev/null
++++ b/autobyteus-server-ts/src/alpha/index.ts
+@@ -0,0 +1 @@
++import "../beta/index.js";
+diff --git a/autobyteus-server-ts/src/beta/index.ts b/autobyteus-server-ts/src/beta/index.ts
+new file mode 100644
+index 0000000000..68c22c8288
+--- /dev/null
++++ b/autobyteus-server-ts/src/beta/index.ts
+@@ -0,0 +1 @@
++import "../gamma/index.js";
+diff --git a/autobyteus-server-ts/src/delta/index.ts b/autobyteus-server-ts/src/delta/index.ts
+new file mode 100644
+index 0000000000..cb0ff5c3b5
+--- /dev/null
++++ b/autobyteus-server-ts/src/delta/index.ts
+@@ -0,0 +1 @@
++export {};
+diff --git a/autobyteus-server-ts/src/gamma/index.ts b/autobyteus-server-ts/src/gamma/index.ts
+new file mode 100644
+index 0000000000..7c9718e35c
+--- /dev/null
++++ b/autobyteus-server-ts/src/gamma/index.ts
+@@ -0,0 +1 @@
++import "../alpha/index.js";
+diff --git a/autobyteus-server-ts/src/reader/index.ts b/autobyteus-server-ts/src/reader/index.ts
+new file mode 100644
+index 0000000000..67c66ed6e3
+--- /dev/null
++++ b/autobyteus-server-ts/src/reader/index.ts
+@@ -0,0 +1 @@
++import type {} from "../writer/index.js";
+diff --git a/autobyteus-server-ts/src/writer/index.ts b/autobyteus-server-ts/src/writer/index.ts
+new file mode 100644
+index 0000000000..b448eaf314
+--- /dev/null
++++ b/autobyteus-server-ts/src/writer/index.ts
+@@ -0,0 +1 @@
++import "../reader/index.js";
+swap one of three; add separate triangle, asset, computed site, T to value, package loop 5e41a6f8f05430bdfb15a1ab9bf091bba3b00c05
+diff --git a/autobyteus-server-ts/src/beta/index.ts b/autobyteus-server-ts/src/beta/index.ts
+index 68c22c8288..9d2ddd84b6 100644
+--- a/autobyteus-server-ts/src/beta/index.ts
++++ b/autobyteus-server-ts/src/beta/index.ts
+@@ -1 +1 @@
+-import "../gamma/index.js";
++import "../delta/index.js";
+diff --git a/autobyteus-server-ts/src/delta/index.ts b/autobyteus-server-ts/src/delta/index.ts
+index cb0ff5c3b5..7c9718e35c 100644
+--- a/autobyteus-server-ts/src/delta/index.ts
++++ b/autobyteus-server-ts/src/delta/index.ts
+@@ -1 +1 @@
+-export {};
++import "../alpha/index.js";
+diff --git a/autobyteus-server-ts/src/gamma/index.ts b/autobyteus-server-ts/src/gamma/index.ts
+index 7c9718e35c..cb0ff5c3b5 100644
+--- a/autobyteus-server-ts/src/gamma/index.ts
++++ b/autobyteus-server-ts/src/gamma/index.ts
+@@ -1 +1 @@
+-import "../alpha/index.js";
++export {};
+diff --git a/autobyteus-server-ts/src/one/index.ts b/autobyteus-server-ts/src/one/index.ts
+new file mode 100644
+index 0000000000..cfbfce3cd5
+--- /dev/null
++++ b/autobyteus-server-ts/src/one/index.ts
+@@ -0,0 +1,3 @@
++import "../two/index.js";
++import "./info.json";
++export const load = (name:string)=> import(name);
+diff --git a/autobyteus-server-ts/src/one/info.json b/autobyteus-server-ts/src/one/info.json
+new file mode 100644
+index 0000000000..0967ef424b
+--- /dev/null
++++ b/autobyteus-server-ts/src/one/info.json
+@@ -0,0 +1 @@
++{}
+diff --git a/autobyteus-server-ts/src/reader/index.ts b/autobyteus-server-ts/src/reader/index.ts
+index 67c66ed6e3..4c3bd16837 100644
+--- a/autobyteus-server-ts/src/reader/index.ts
++++ b/autobyteus-server-ts/src/reader/index.ts
+@@ -1 +1 @@
+-import type {} from "../writer/index.js";
++import "../writer/index.js";
+diff --git a/autobyteus-server-ts/src/three/index.ts b/autobyteus-server-ts/src/three/index.ts
+new file mode 100644
+index 0000000000..c16e09e9f4
+--- /dev/null
++++ b/autobyteus-server-ts/src/three/index.ts
+@@ -0,0 +1 @@
++import "../one/index.js";
+diff --git a/autobyteus-server-ts/src/two/index.ts b/autobyteus-server-ts/src/two/index.ts
+new file mode 100644
+index 0000000000..9443e0244d
+--- /dev/null
++++ b/autobyteus-server-ts/src/two/index.ts
+@@ -0,0 +1 @@
++import "../three/index.js";
+diff --git a/autobyteus-ts/src/back-reference.ts b/autobyteus-ts/src/back-reference.ts
+new file mode 100644
+index 0000000000..ec2ac237dd
+--- /dev/null
++++ b/autobyteus-ts/src/back-reference.ts
+@@ -0,0 +1 @@
++import "autobyteus-server-ts";
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = d28e4404cae2dbcc24e26f9000d4a8d8d97b7820
+base:      d28e4404cae2dbcc24e26f9000d4a8d8d97b7820
+candidate: 5e41a6f8f05430bdfb15a1ab9bf091bba3b00c05 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4682 source files in 17 scopes (base), 4686 in 17 (candidate); the working tree and the index are not read
+  total pairs: depth 1 96; depth 2 233; depth 3 267
+  package directions: 23 -> 24
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: package directions added (1)
+  + autobyteus-ts -> autobyteus-server-ts (1 imports), autobyteus-ts/src/back-reference.ts:1 -> autobyteus-server-ts (V)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (12)
+  files of autobyteus-server-ts/src: enlarged or merged, 3 members; prior groups [3]; members that were in no cyclic group: autobyteus-server-ts/src/delta/index.ts
+    new edge inside the group: autobyteus-server-ts/src/beta/index.ts -> autobyteus-server-ts/src/delta/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/delta/index.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/delta/index.ts -> autobyteus-server-ts/src/alpha/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/delta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  files of autobyteus-server-ts/src: new, 3 members; prior groups [none]; members that were in no cyclic group: autobyteus-server-ts/src/one/index.ts, autobyteus-server-ts/src/three/index.ts, autobyteus-server-ts/src/two/index.ts
+    new edge inside the group: autobyteus-server-ts/src/one/index.ts -> autobyteus-server-ts/src/two/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/one/index.ts:1 -> autobyteus-server-ts/src/two/index.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/three/index.ts -> autobyteus-server-ts/src/one/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/three/index.ts:1 -> autobyteus-server-ts/src/one/index.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/two/index.ts -> autobyteus-server-ts/src/three/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/two/index.ts:1 -> autobyteus-server-ts/src/three/index.ts (V)
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 3 members; prior groups [3]; members that were in no cyclic group: delta
+    new edge inside the group: beta -> delta  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/delta/index.ts (V)
+    new edge inside the group: delta -> alpha  T/V/D 0/1/0  autobyteus-server-ts/src/delta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  folders at depth 1 of autobyteus-server-ts/src: new, 3 members; prior groups [none]; members that were in no cyclic group: one, three, two
+    new edge inside the group: one -> two  T/V/D 0/1/0  autobyteus-server-ts/src/one/index.ts:1 -> autobyteus-server-ts/src/two/index.ts (V)
+    new edge inside the group: three -> one  T/V/D 0/1/0  autobyteus-server-ts/src/three/index.ts:1 -> autobyteus-server-ts/src/one/index.ts (V)
+    new edge inside the group: two -> three  T/V/D 0/1/0  autobyteus-server-ts/src/two/index.ts:1 -> autobyteus-server-ts/src/three/index.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 3 members; prior groups [3]; members that were in no cyclic group: delta
+    new edge inside the group: beta -> delta  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/delta/index.ts (V)
+    new edge inside the group: delta -> alpha  T/V/D 0/1/0  autobyteus-server-ts/src/delta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: new, 3 members; prior groups [none]; members that were in no cyclic group: one, three, two
+    new edge inside the group: one -> two  T/V/D 0/1/0  autobyteus-server-ts/src/one/index.ts:1 -> autobyteus-server-ts/src/two/index.ts (V)
+    new edge inside the group: three -> one  T/V/D 0/1/0  autobyteus-server-ts/src/three/index.ts:1 -> autobyteus-server-ts/src/one/index.ts (V)
+    new edge inside the group: two -> three  T/V/D 0/1/0  autobyteus-server-ts/src/two/index.ts:1 -> autobyteus-server-ts/src/three/index.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 3 members; prior groups [3]; members that were in no cyclic group: delta
+    new edge inside the group: beta -> delta  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/delta/index.ts (V)
+    new edge inside the group: delta -> alpha  T/V/D 0/1/0  autobyteus-server-ts/src/delta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: new, 3 members; prior groups [none]; members that were in no cyclic group: one, three, two
+    new edge inside the group: one -> two  T/V/D 0/1/0  autobyteus-server-ts/src/one/index.ts:1 -> autobyteus-server-ts/src/two/index.ts (V)
+    new edge inside the group: three -> one  T/V/D 0/1/0  autobyteus-server-ts/src/three/index.ts:1 -> autobyteus-server-ts/src/one/index.ts (V)
+    new edge inside the group: two -> three  T/V/D 0/1/0  autobyteus-server-ts/src/two/index.ts:1 -> autobyteus-server-ts/src/three/index.ts (V)
+  the package graph: new, 2 members; prior groups [none]; members that were in no cyclic group: autobyteus-server-ts, autobyteus-ts
+    new edge inside the group: autobyteus-ts -> autobyteus-server-ts  T/V/D 0/1/0  autobyteus-ts/src/back-reference.ts:1 -> autobyteus-server-ts (V)
+  files of autobyteus-server-ts/src without type-only imports: enlarged or merged, 3 members; prior groups [3]; members that were in no cyclic group: autobyteus-server-ts/src/delta/index.ts
+    new edge inside the group: autobyteus-server-ts/src/beta/index.ts -> autobyteus-server-ts/src/delta/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/delta/index.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/delta/index.ts -> autobyteus-server-ts/src/alpha/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/delta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  files of autobyteus-server-ts/src without type-only imports: new, 3 members; prior groups [none]; members that were in no cyclic group: autobyteus-server-ts/src/one/index.ts, autobyteus-server-ts/src/three/index.ts, autobyteus-server-ts/src/two/index.ts
+    new edge inside the group: autobyteus-server-ts/src/one/index.ts -> autobyteus-server-ts/src/two/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/one/index.ts:1 -> autobyteus-server-ts/src/two/index.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/three/index.ts -> autobyteus-server-ts/src/one/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/three/index.ts:1 -> autobyteus-server-ts/src/one/index.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/two/index.ts -> autobyteus-server-ts/src/three/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/two/index.ts:1 -> autobyteus-server-ts/src/three/index.ts (V)
+  files of autobyteus-server-ts/src without type-only imports: new, 2 members; prior groups [none]; members that were in no cyclic group: autobyteus-server-ts/src/reader/index.ts, autobyteus-server-ts/src/writer/index.ts
+    new edge inside the group: autobyteus-server-ts/src/reader/index.ts -> autobyteus-server-ts/src/writer/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/reader/index.ts:1 -> autobyteus-server-ts/src/writer/index.ts (V)
+review: a type-only direction of a retained pair now carries value or dynamic imports (3)
+  autobyteus-server-ts/src depth 1: reader -> writer  T/V/D 0/1/0  autobyteus-server-ts/src/reader/index.ts:1 -> autobyteus-server-ts/src/writer/index.ts (V)
+  autobyteus-server-ts/src depth 2: reader -> writer  T/V/D 0/1/0  autobyteus-server-ts/src/reader/index.ts:1 -> autobyteus-server-ts/src/writer/index.ts (V)
+  autobyteus-server-ts/src depth 3: reader -> writer  T/V/D 0/1/0  autobyteus-server-ts/src/reader/index.ts:1 -> autobyteus-server-ts/src/writer/index.ts (V)
+review: computed import sites added (expression contents are never printed) (1)
+  +1 autobyteus-server-ts/src/one/index.ts import() expression #82a3537ff0db (line 3)
+review: asset references added (1)
+  +1 autobyteus-server-ts/src/one/index.ts -> autobyteus-server-ts/src/one/info.json (line 2)
+result: no new reciprocal folder pair (exit 0)
+review: 18 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+line movement only 157d3b246ce965183212b393df590394de881a58
+diff --git a/autobyteus-server-ts/src/one/index.ts b/autobyteus-server-ts/src/one/index.ts
+index cfbfce3cd5..a0cfc8a970 100644
+--- a/autobyteus-server-ts/src/one/index.ts
++++ b/autobyteus-server-ts/src/one/index.ts
+@@ -0,0 +1,2 @@
++
++
+@@ -3,0 +6 @@ export const load = (name:string)=> import(name);
++
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 5e41a6f8f05430bdfb15a1ab9bf091bba3b00c05
+base:      5e41a6f8f05430bdfb15a1ab9bf091bba3b00c05
+candidate: 157d3b246ce965183212b393df590394de881a58 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4686 source files in 17 scopes (base), 4686 in 17 (candidate); the working tree and the index are not read
+  total pairs: depth 1 96; depth 2 233; depth 3 267
+  package directions: 24
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+All checks matched.

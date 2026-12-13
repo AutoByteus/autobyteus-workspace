@@ -171,7 +171,7 @@ RightSideTabs owns tab visibility. For Terminal it hosts `TerminalPanel.vue` aft
 | `teamMembers` | Team (Org for an Org run, Messages for a standalone run) | A run with a collaboration view (every run but an application-owned one) | TeamOverviewPanel  |
 | `progress`    | Activity   | Always     | ProgressPanel (Background Tasks + Activity feed) |
 | `terminal`    | Terminal   | Always     | TerminalPanel (hosts Terminal children) |
-| `computers`   | Computers  | Always     | ComputersPanel (a tile per computer of the viewed run, then the node desktop tile) |
+| `computers`   | Computers  | Always     | ComputersPanel (a tile per computer of the viewed run and, in the desktop app, per kept computer, then the node desktop tile) |
 
 ### Mobile Phone Access
 

@@ -1,0 +1,13 @@
+file	line	non-source-or-computed
+autobyteus-application-devkit/src/config/load-application-devkit-config.ts	27	computed
+autobyteus-application-devkit/src/engine/autobyteus-engine-runner.ts	175	computed
+autobyteus-server-ts/src/application-engine/worker/application-backend-definition-loader.ts	126	computed
+autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts	110	computed
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts	274	computed
+autobyteus-server-ts/src/startup/agent-tool-loader.ts	108	computed
+autobyteus-server-ts/src/startup/background-runner.ts	26	computed
+autobyteus-web/components/mobile/MobileRemoteAccessShell.vue	25	~/assets/css/phone-text-size.css
+autobyteus-web/components/workspace/agent/AgentEventMonitor.vue	61	~/assets/css/phone-conversation.css
+autobyteus-web/electron/launch-profile/managedRestartChannel.ts	15	computed
+autobyteus-web/electron/server/serverRuntimeEnv.ts	1	./isolatedBaselineEnv.json
+autobyteus-web/plugins/01.localIcons.client.ts	7	~/assets/icons/phone-icon-bundle.json

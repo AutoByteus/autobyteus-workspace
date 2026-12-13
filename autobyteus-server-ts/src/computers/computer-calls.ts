@@ -1,15 +1,16 @@
-import type { SharedFolder } from "./computer-inputs.js";
+import type { FolderRequest } from "./shared-folders.js";
 
 /*
  * What the computer tools pass to `ComputerManager` and get back (data-contract §1, §2): who asks, what a new computer
  * needs, and the answers of create, run and list.
  */
 
-/** Who asks: the run of an agent that has the tools (the only way a computer is created, used or removed). */
+/** Who asks through the tools: the run of an agent that has them (the user acts over the owner routes). */
 export type ComputerCaller = Readonly<{ kind: "run"; runId: string }>;
 
 export type CreateComputerInput = Readonly<{
-  sharedFolders: readonly SharedFolder[];
+  /** Folders from the Shared folders list (C-F): `{name}` or `{path, name}`. */
+  sharedFolders: readonly FolderRequest[];
   /** Present: a computer with AutoByteus, with these agent packages imported into its node. */
   autobyteus: Readonly<{ agentPackages: readonly string[] }> | null;
 }>;
@@ -20,7 +21,7 @@ export type CollaboratorAddress = Readonly<{ name: string; address: string }>;
 export type CreatedComputer = Readonly<{
   computerId: string;
   workspaceFolder: string;
-  sharedFolders: readonly Readonly<{ name: string; pathInComputer: string }>[];
+  sharedFolders: readonly Readonly<{ name: string; pathInComputer: string; access: "read" | "read, write" }>[];
   node: Readonly<{
     peerName: string;
     runMemoryFolder: string;
@@ -38,5 +39,11 @@ export type ComputerCommandResult = Readonly<{
   truncated: boolean;
 }>;
 
-/** One computer of a run as Studio lists it (data-contract §2). */
-export type RunComputer = Readonly<{ computerId: string; state: "starting" | "ready" }>;
+/** Which computer an agent means (C-F `run_in_computer`): exactly one of its ID or a kept computer's name. */
+export type ComputerSelector = Readonly<{ computerId: string }> | Readonly<{ computerName: string }>;
+
+/** The kept computer the user makes (C-E `POST /rest/computers`). */
+export type KeptComputerInput = Readonly<{ name: unknown; kind: unknown; folders: unknown }>;
+
+/** A change to a kept computer (C-E `PATCH /rest/computers/:id`). */
+export type KeptComputerChange = Readonly<{ name?: unknown; folders?: unknown }>;

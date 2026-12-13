@@ -1,0 +1,111 @@
+
+ RUN  v3.2.7 /private/tmp/dr002.9hdUss/lr-release
+
+(node:78716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789)
+PHONE-789 browser errors: ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
+
+(node:84501) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Enter Tavily API key is not set."," Tavily API key is not set."]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 3192ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 2646ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1617ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1778ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 2596ms
+   → expected 'Delete the search for Cal.com? Its le…' to be 'Delete the search for Cal.com? The se…' // Object.is equality
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 192ms
+   → locator.waitFor: Error: strict mode violation: getByRole('button', { name: 'Stop' }) resolved to 2 elements:
+    1) <button type="button" class="history-item">…</button> aka getByRole('button', { name: 'Cal.com Stopped 0 leads Dec' })
+    2) <button type="button" class="btn btn-danger">Stop</button> aka getByRole('button', { name: 'Stop', exact: true })
+
+Call log:
+  - waiting for locator('iframe').first().contentFrame().getByRole('button', { name: 'Stop' }) to be visible
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 74916ms
+   → Timed out after 60000 ms waiting for: the failed turn's error line (5)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+API-36: 2664 responses, 0 refused by the node itself with "database is locked" (FU-005), 1 intended refusal, 0 other errors
+API-36 browser errors listed (outside the application): ["console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:59215/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:59215/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 601ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789)
+TimeoutError: locator.click: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-pair-button"]')
+
+ ❯ tests/e2e/lead-radar.phone.e2e.test.ts:79:51
+     77|     page.on("pageerror", (error: Json) => browserErrors.push(`pageerro…
+     78|     await page.goto(pairing.body.mobileUrl, { waitUntil: "domcontentlo…
+     79|     await page.locator(sel("mobile-pair-button")).click({ timeout: 60_…
+       |                                                   ^
+     80|     await page.locator(sel("mobile-run-list")).waitFor({ timeout: 60_0…
+     81|   }, 600_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+AssertionError: expected 'Delete the search for Cal.com? Its le…' to be 'Delete the search for Cal.com? The se…' // Object.is equality
+
+Expected: "Delete the search for Cal.com? The search is stopped first. Its leads, drafts and the agent's run are deleted. This can't be undone."
+Received: "Delete the search for Cal.com? Its leads, drafts and the agent's run are deleted. This can't be undone."
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:504:28
+    502|     const question = answerNextQuestion(true);
+    503|     await deleteButton().click();
+    504|     expect(await question).toBe("Delete the search for Cal.com? The se…
+       |                            ^
+    505|     await waitFor("the running search to be gone", async () => !(await…
+    506|     held.release();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+Error: locator.waitFor: Error: strict mode violation: getByRole('button', { name: 'Stop' }) resolved to 2 elements:
+    1) <button type="button" class="history-item">…</button> aka getByRole('button', { name: 'Cal.com Stopped 0 leads Dec' })
+    2) <button type="button" class="btn btn-danger">Stop</button> aka getByRole('button', { name: 'Stop', exact: true })
+
+Call log:
+  - waiting for locator('iframe').first().contentFrame().getByRole('button', { name: 'Stop' }) to be visible
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:527:55
+    525|     ]));
+    526|     await startFromPage("ui run view");
+    527|     await app().getByRole("button", { name: "Stop" }).waitFor({ timeou…
+       |                                                       ^
+    528|     const { search } = await waitFor("the search in the list", () => s…
+    529|     const runId = await runIdOf(search.searchId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+Error: Timed out after 60000 ms waiting for: the failed turn's error line (5)
+ ❯ waitFor tests/e2e/support/harness.ts:32:38
+     30|     const value = await probe();
+     31|     if (value) return value;
+     32|     if (Date.now() > deadline) throw new Error(`Timed out after ${time…
+       |                                      ^
+     33|     await sleep(everyMs);
+     34|   }
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:747:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 5 passed | 1 skipped (9)
+   Start at  22:57:53
+   Duration  173.07s (transform 99ms, setup 0ms, collect 135ms, tests 172.60s, environment 0ms, prepare 81ms)

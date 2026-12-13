@@ -62,6 +62,8 @@ export const packApplicationProject = async (input: {
   projectRoot: string;
   outputPackageRootOverride?: string | null;
   metadataPackageRootOverride?: string | null;
+  /** Inline source maps in the frontend and backend bundles; default `false` (a package to share carries none). */
+  sourceMaps?: boolean;
 }): Promise<PackApplicationProjectResult> => {
   const projectRoot = path.resolve(input.projectRoot);
   const loadedConfig = await loadApplicationDevkitConfig(projectRoot);
@@ -77,8 +79,9 @@ export const packApplicationProject = async (input: {
   await fs.rm(paths.outputPackageRoot, { recursive: true, force: true });
   await fs.mkdir(paths.generatedApplicationRoot, { recursive: true });
   await fs.copyFile(paths.applicationManifestPath, path.join(paths.generatedApplicationRoot, 'application.json'));
-  await buildFrontendAssets({ paths });
-  await buildBackendBundle({ paths });
+  const sourceMaps = input.sourceMaps ?? false;
+  await buildFrontendAssets({ paths, sourceMaps });
+  await buildBackendBundle({ paths, sourceMaps });
   const copiedResources = await copyApplicationResources({ paths });
   await writeBackendBundleManifest({
     backendRoot: paths.generatedBackendRoot,

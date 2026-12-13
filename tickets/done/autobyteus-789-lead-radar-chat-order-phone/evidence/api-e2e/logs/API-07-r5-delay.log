@@ -1,0 +1,74 @@
+Temporary diagnostic only, 21aa4cc plus scripts/API-07-r5-delay.patch. Not a passing gate.
+API-07 DR-003 ui Sat Dec 12 23:08:05 CET 2026 Darwin arm64 Node v22.23.1 LR 21aa4cc0a5a83a0daef7dec2975c19dbcc0365fa isolated env
+ tests/e2e/lead-radar.ui.e2e.test.ts | 58 ++++++++++++++++++++++++++++++++++---
+ 1 file changed, 54 insertions(+), 4 deletions(-)
+2b40a2a94c2f2877892a6cd7ffd0206737b4b92118809bad198063f6828783eb  /private/tmp/api789dr3/start/lr/release/lead-radar-1.2.0.tar.gz
+beta.7, /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-finalize; no shots, local scripted model and search stand-in; npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts -t UI-789-01 --no-watch --no-file-parallelism --reporter=verbose
+
+ RUN  v3.2.7 /private/tmp/api789dr3/start/lr
+
+(node:44288) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 active before chat []
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 transport ["1797113304173:sending 1","1797113304301:READY","1797113304307:history 1 ended=true","1797113304325:CLOSED BINDING_ENDED","1797113304341:history 1 ended=true"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 chat {"round":1,"before":0,"dom":["5:0","5:1"],"workingBar":false,"errors":1,"working":false,"ended":true,"history":[["TOOL_CALL","-"],["TOOL_CALL","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","Fail please 1"],["TURN_FAILURE","-"]],"model":[[2,"-"],[3,"-"],[3,"-"],[4,"-"],[4,"-"],[5,"Fail please 1"]],"events":["RUN_TERMINATED","RUN_TERMINATED","RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED"],"sends":[200,200,200,200]}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 transport ["1797113307365:sending 2","1797113307503:READY","1797113307509:history 2 ended=true","1797113307528:CLOSED BINDING_ENDED","1797113307548:history 2 ended=true"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 chat {"round":2,"before":1,"dom":["5:0","5:1","6:1","6:2"],"workingBar":false,"errors":2,"working":false,"ended":true,"history":[["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","Fail please 1"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 2"],["TURN_FAILURE","-"]],"model":[[3,"-"],[3,"-"],[4,"-"],[4,"-"],[5,"Fail please 1"],[5,"Fail please 1"]],"events":["RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED"],"sends":[200,200,200,200,200]}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 transport ["1797113310620:sending 3","1797113310761:READY","1797113310767:history 3 ended=true","1797113310789:CLOSED BINDING_ENDED","1797113310816:history 3 ended=true"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 chat {"round":3,"before":2,"dom":["5:0","5:1","6:1","6:2","7:2","7:3"],"workingBar":false,"errors":3,"working":false,"ended":true,"history":[["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","Fail please 1"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 2"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 3"],["TURN_FAILURE","-"]],"model":[[3,"-"],[4,"-"],[4,"-"],[5,"Fail please 1"],[5,"Fail please 1"],[5,"Fail please 1"]],"events":["RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED"],"sends":[200,200,200,200,200,200]}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 transport ["1797113313847:sending 4","1797113313989:READY","1797113313995:history 4 ended=true","1797113314013:CLOSED BINDING_ENDED","1797113314035:history 4 ended=true"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 chat {"round":4,"before":3,"dom":["5:0","5:1","6:1","6:2","7:2","7:3","8:3","8:4"],"workingBar":false,"errors":4,"working":false,"ended":true,"history":[["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","Fail please 1"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 2"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 3"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 4"],["TURN_FAILURE","-"]],"model":[[4,"-"],[4,"-"],[5,"Fail please 1"],[5,"Fail please 1"],[5,"Fail please 1"],[5,"Fail please 1"]],"events":["RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED"],"sends":[200,200,200,200,200,200,200]}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 transport ["1797113317093:sending 5","1797113317116:send 5","1797113317206:command reply 200","1797113317368:before fulfill: 5 ended=true","1797113317370:fulfilled","1797113317375:ERROR TARGET_NOT_AVAILABLE","1797113317376:CLOSED ESTABLISHMENT_FAILED"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 chat {"round":5,"before":4,"dom":["5:0","5:1","6:1","6:2","7:2","7:3","8:3","8:4","9:4"],"workingBar":true,"errors":4,"working":false,"ended":true,"history":[["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","Fail please 1"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 2"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 3"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 4"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 5"],["TURN_FAILURE","-"]],"model":[[4,"-"],[5,"Fail please 1"],[5,"Fail please 1"],[5,"Fail please 1"],[5,"Fail please 1"],[5,"Fail please 1"]],"events":["RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED"],"sends":[200,200,200,200,200,200,200,200]}
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 77014ms
+   → Timed out after 60000 ms waiting for: the failed turn's error line (5)
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+Error: Timed out after 60000 ms waiting for: the failed turn's error line (5)
+ ❯ waitFor tests/e2e/support/harness.ts:32:38
+     30|     const value = await probe();
+     31|     if (value) return value;
+     32|     if (Date.now() > deadline) throw new Error(`Timed out after ${time…
+       |                                      ^
+     33|     await sleep(everyMs);
+     34|   }
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:796:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  23:08:06
+   Duration  95.67s (transform 81ms, setup 0ms, collect 95ms, tests 95.43s, environment 0ms, prepare 38ms)

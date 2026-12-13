@@ -57,6 +57,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ownerSocketUrl } from './fixtures/probe-node-access.mjs';
+import { MOBILE_APPLICATIONS_789_CASE_IDS, runMobileApplications789Cases } from './mobile-applications-789-cases.mjs';
 
 const require = createRequire(import.meta.url);
 const NodeWebSocket = require('ws');
@@ -169,7 +170,7 @@ export const importPhoneProbeApplications = async ({ gql, packagesRoot, linkUrl,
 export const runMobileApplications781Cases = async (probe) => {
   const { runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, sleep, waitFor, assert, redact } = probe;
   const ids = ['MSP-781-1', 'MSP-781-2', 'MSP-781-3', 'MSP-781-4', 'MSP-781-5', 'MSP-781-6', 'MSP-781-8', 'MSP-781-7'];
-  if (probe.selected && !ids.some(id => probe.selected.has(id))) return;
+  if (probe.selected && ![...ids, ...MOBILE_APPLICATIONS_789_CASE_IDS].some(id => probe.selected.has(id))) return;
   const t0 = Date.now();
   const log = [];
   const note = (event, details = {}) => { log.push({ t: Date.now() - t0, event, ...details }); };
@@ -453,8 +454,10 @@ export const runMobileApplications781Cases = async (probe) => {
         const root = document.querySelector('[data-testid="mobile-application-configure"]');
         const value = id => root.querySelector(`[data-testid="${id}"]`)?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
         return { runtime: value('mobile-run-runtime-select-value'), model: value('mobile-run-model-select-value'), notice: value('mobile-application-readiness-notice'),
-          keyState: value('mobile-application-key-state-apiKey'), keyInput: Boolean(root.querySelector('[data-testid="mobile-application-setting-apiKey"] input')),
-          settings: [...root.querySelectorAll('[data-testid^="mobile-application-setting-"]')].map(el => el.getAttribute('data-testid')), saveDisabled: root.querySelector('[data-testid="mobile-application-configure-save"]')?.disabled ?? null };
+          keyState: value('mobile-application-setting-apiKey-value'), keyInput: Boolean(root.querySelector('[data-testid="mobile-application-setting-apiKey"] input')),
+          keyLock: Boolean(root.querySelector('[data-testid="mobile-application-setting-apiKey"] [aria-label="Changed on your computer"]')),
+          keyTap: Boolean(root.querySelector('[data-testid="mobile-application-setting-apiKey-toggle"]')),
+          settings: [...root.querySelectorAll('section[data-testid^="mobile-application-setting-"]')].map(el => el.getAttribute('data-testid')), saveDisabled: root.querySelector('[data-testid="mobile-application-configure-save"]')?.disabled ?? null };
       });
       await shot('MSP-781-3-configure');
       await slotSection.locator(sel('mobile-run-model-select-toggle')).click();
@@ -467,8 +470,12 @@ export const runMobileApplications781Cases = async (probe) => {
       const pick = options.filter({ hasText: /gemini-3\.8-flash-low|3\.8 Flash/i });
       await ((await pick.count()) > 0 ? pick.first() : options.first()).click();
       await sheet.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => undefined);
-      const greeting = page.locator('#mobile-app-setting-greeting');
-      await greeting.fill('hi from the phone');
+      // A text setting is a row (autobyteus-789): a tap opens its sheet with the field; Done puts the value on the row.
+      await page.locator(sel('mobile-application-setting-greeting-toggle')).click();
+      await page.locator(sel('mobile-application-setting-greeting-input')).fill('hi from the phone');
+      await page.locator(sel('mobile-application-setting-greeting-done')).click();
+      await page.locator(sel('mobile-application-setting-greeting-sheet')).waitFor({ state: 'detached', timeout: 10_000 });
+      const greetingRow = await text('mobile-application-setting-greeting-value');
       const chosen = await slotSection.locator(sel('mobile-run-model-select-value')).textContent();
       await page.locator(sel('mobile-application-configure-save')).click();
       await waitState('Phone Model starts and opens after Save', ['open', 'start_failed'], 90_000);
@@ -498,11 +505,13 @@ export const runMobileApplications781Cases = async (probe) => {
       await waitState('Phone Key opens once the owner set the key', ['open', 'start_failed'], 90_000);
       await appFrame(keyId);
       const keyOpened = { state: await screenState(), running: (await runningIds()).includes(keyId) };
-      const facts = { modelScreen, configureBefore, modelRows, chosen, readinessAfterSave, afterSave, savedGreeting, savedModel, runningModel, keyScreen, afterTryAgain, keySet: keySet.status, keyOpened };
+      const facts = { modelScreen, configureBefore, modelRows, chosen, greetingRow, readinessAfterSave, afterSave, savedGreeting, savedModel, runningModel, keyScreen, afterTryAgain, keySet: keySet.status, keyOpened };
       assert(modelScreen.state === 'not_set_up' && /Phone Model isn.t set up yet/.test(modelScreen.title ?? '') && modelScreen.configure === 1 && modelScreen.tryAgain === 0 && !modelScreen.running,
         'AC-010 (i) a missing model: the not-set-up screen offers Configure, nothing started', facts);
-      assert(configureBefore.keyState === 'Not set' && !configureBefore.keyInput && configureBefore.settings.includes('mobile-application-setting-greeting'),
-        'AC-011 Configure: settings editable, the key shown by its state only', facts);
+      assert(configureBefore.keyState === 'Not set' && !configureBefore.keyInput && configureBefore.keyLock && !configureBefore.keyTap
+        && configureBefore.settings.includes('mobile-application-setting-greeting'),
+        'AC-011 Configure: settings editable, the key shown by its state only (a lock, nothing to tap)', facts);
+      assert(greetingRow === 'hi from the phone', 'autobyteus-789 AC-013 the text setting\'s sheet: Done puts the value on its row', facts);
       assert(afterSave.state === 'open' && afterSave.configureOpen === 0 && runningModel, 'AC-010 (i) after Save the application starts and opens', facts);
       assert(savedGreeting?.value === 'hi from the phone' || JSON.stringify(savedGreeting).includes('hi from the phone'), 'AC-011 the owner reads the setting the phone saved', facts);
       assert(savedModel.length > 0 && savedModel.every(entry => entry.includes(MODEL)) && readinessAfterSave === 'RUNNABLE',
@@ -621,6 +630,11 @@ export const runMobileApplications781Cases = async (probe) => {
       assert(linkSettings === 0, 'DEC-006 the phone never reads link settings', facts);
       return facts;
     });
+
+    // autobyteus-789: phone Configure on this stack (`mobile-applications-789-cases.mjs`), before the iPad split and the removal.
+    await runMobileApplications789Cases({ runCase, selected: probe.selected, page, node, probeId: app['phone-probe'], shot, text, waitFor, assert, sleep, toApplications, waitState, layout,
+      importApplications: specs789 => importPhoneProbeApplications({ gql: node.gql, packagesRoot: path.join(path.dirname(node.dataDir), 'packages-789'), linkUrl, specs: specs789 }),
+      setCase: (id) => { currentCase = id; } });
 
     await runCase('MSP-781-8', async () => {
       currentCase = 'MSP-781-8';

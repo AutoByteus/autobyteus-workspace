@@ -36,7 +36,7 @@ const installBriefStudio = async (builtInRoot: string): Promise<string> => {
   await write(path.join(appRoot, "backend", "bundle.json"), JSON.stringify({
     contractVersion: "1", entryModule: "backend/dist/entry.mjs", moduleFormat: "esm", distribution: "self-contained",
     targetRuntime: { engine: "node", semver: ">=22 <23" },
-    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "6" },
+    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "7" },
     supportedExposures: { queries: true, commands: true, routes: true, graphql: true, notifications: true, eventHandlers: true, webSockets: false },
     migrationsDir: "backend/migrations", assetsDir: "backend/assets",
   }));

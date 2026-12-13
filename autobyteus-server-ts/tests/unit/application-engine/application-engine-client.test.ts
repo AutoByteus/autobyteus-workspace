@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApplicationComputersError, ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
+import { ApplicationAgentTargetError, ApplicationComputersError, ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
 import { ApplicationEngineClient } from "../../../src/application-engine/runtime/application-engine-client.js";
 
 const createProcess = () => {
@@ -139,5 +139,23 @@ describe("ApplicationEngineClient", () => {
 
     await vi.waitFor(() => expect(written).toHaveLength(1));
     expect(written[0]).toEqual({ jsonrpc: "2.0", id: "host:1", error: { message: "Computers need AutoByteus Studio.", code: "COMPUTERS_NEED_STUDIO" } });
+  });
+
+  it("answers a worker request that failed with a target error with its typed code (autobyteus-789 reopen)", async () => {
+    const harness = createProcess();
+    const client = new ApplicationEngineClient();
+    client.attach(harness.process);
+    client.registerRequestHandler("invokeContextCapability", async () => {
+      throw new ApplicationAgentTargetError("RUN_NOT_RESTORED", "Codex isn't signed in.");
+    });
+    const written: Record<string, unknown>[] = [];
+    harness.stdin.on("data", (chunk: Buffer) => {
+      for (const line of chunk.toString("utf8").split("\n").filter(Boolean)) written.push(JSON.parse(line));
+    });
+
+    writeResponse(harness.stdout, { id: "host:1", method: "invokeContextCapability", params: {} });
+
+    await vi.waitFor(() => expect(written).toHaveLength(1));
+    expect(written[0]).toEqual({ jsonrpc: "2.0", id: "host:1", error: { message: "Codex isn't signed in.", code: "RUN_NOT_RESTORED" } });
   });
 });

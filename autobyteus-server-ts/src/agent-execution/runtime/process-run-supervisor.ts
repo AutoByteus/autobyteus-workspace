@@ -1,3 +1,4 @@
+import { findAvailableAgentRuntimesService } from "../../available-agent-runtimes/available-agent-runtimes-service.js";
 import { getActiveCollaborationRootDirectory } from "../../agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { composeAgentOrgContainers } from "../../agent-org-execution/container/compose-agent-org-containers.js";
 import { createOrgContainerDirectory } from "../../agent-org-execution/container/org-container-directory.js";
@@ -18,7 +19,7 @@ import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instanc
 import { AgentRunResourceManager } from "../services/agent-run-resource-manager.js";
 import { AgentRunActivationRegistry } from "../runtime/agent-run-activation-registry.js";
 import { backendFactoriesOf, type AgentRunExecutionProfile, type AgentRunExecutionProfileKind } from "./agent-run-execution-profile.js";
-import { createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
+import { createApplicationRunViews, createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
 import { createApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import { AgentRunProviderInputNormalizer } from "../input/agent-run-provider-input-normalizer.js";
 import { ContextFileLayout } from "../../context-files/store/context-file-layout.js";
@@ -71,10 +72,7 @@ import {
   createCollaboratorDefinitionCatalog,
   releaseProcessCollaboratorAdmission,
 } from "../../agent-collaboration/collaborators/collaborator-definition-catalog.js";
-import {
-  requireProcessRunSupervisorInput,
-  type ProcessRunSupervisorInput,
-} from "./process-run-supervisor-input.js";
+import { requireProcessRunSupervisorInput, type ProcessRunSupervisorInput } from "./process-run-supervisor-input.js";
 import { getInternalAgentVisibility } from "../../agent-definition/services/internal-agent-visibility.js";
 import { PROCESS_MODEL_ROUTING } from "../../model-routing/services/model-routing-binding.js";
 import { TeamMembershipPlanner } from "../../agent-team-execution/membership/team-membership-planner.js";
@@ -128,10 +126,14 @@ export class ProcessRunSupervisor {
     let agentRunServiceBound = false;
     // One admission coordinator over the injected definition services (no ambient definition getters).
     const collaboratorAdmission = createCollaboratorAdmission(createCollaboratorDefinitionCatalog({
-      agents: input.agentDefinitionService,
-      teams: input.agentTeamDefinitionService,
+      agents: input.agentDefinitionService, teams: input.agentTeamDefinitionService,
       visibility: getInternalAgentVisibility(),
-    }), input.modelSelectionValidator, getRuntimeAvailabilityService(), PROCESS_MODEL_ROUTING);
+    }), input.modelSelectionValidator, getRuntimeAvailabilityService(), PROCESS_MODEL_ROUTING, {
+      async read(kinds) {
+        const service = findAvailableAgentRuntimesService();
+        return service ? Promise.all(kinds.map(kind => service.readOne(kind))) : null;
+      },
+    });
     let collaboratorAdmissionBound = false;
     // The one process owner of live run file changes: it records FILE_CHANGE events and serves reads.
     const runFileChangeService = new RunFileChangeService({ workspaceManager });
@@ -355,7 +357,7 @@ export class ProcessRunSupervisor {
       this.applicationRunAccess = Object.freeze<ApplicationRunAccess>({
         agentRuns: agentRunService, teamRuns: teamRunService, agentRunReads: agentRunManager, teamRunReads: agentTeamRunManager,
         publisher: publication.publisher, projections: publication.projectionsOver(metadataService),
-        memoryLocations: memoryLocationService,
+        memoryLocations: memoryLocationService, runViews: createApplicationRunViews(memoryDir, peerRunOf),
         runRows: createApplicationRunRows({ memoryDir, tree: input.delegationIndex,
           agentCatalog: historyCatalogService, teamCatalog: teamRunHistoryCatalogService }),
         attachApplicationProfile: (profile) => processAgentRuns.attachApplicationProfile(profile),

@@ -1,0 +1,65 @@
+{
+  "header": "# CFA Sat Dec 12 22:42:29 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/cfa-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/cfa-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/cfa-merged.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions",
+  "readyStop": {
+    "status": 200,
+    "state": "stopped",
+    "lastFailure": null,
+    "containerGone": true,
+    "pageQueryWhileStopped": {
+      "status": 409,
+      "code": "APPLICATION_STOPPED"
+    },
+    "pageListWhileStopped": {
+      "status": 200,
+      "body": {
+        "computers": []
+      }
+    },
+    "entered": 200,
+    "events": [
+      {
+        "eventId": "0525d6de-d3ce-4307-8f19-f7d81729c039",
+        "family": "COMPUTER_READY",
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d622d31476b3563752532467061636b616765__636f6d70757465722d70726f6265",
+        "bindingId": "e6dc79ba-0187-42fb-8668-da06e5728312",
+        "producer": {
+          "agentRunId": "computer_agent_c92ade2d17e7437798a4a42697a29f54",
+          "displayName": null
+        },
+        "payload": {
+          "computerId": "cmp_1fbab34e2d",
+          "kind": "plain"
+        },
+        "publishedAt": "2026-12-12T21:48:44.758Z",
+        "deliveredAt": "2026-12-12T21:48:44.769Z"
+      },
+      {
+        "eventId": "c9464898-2def-4e73-b82b-80c3044feba6",
+        "family": "COMPUTER_REMOVED",
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162383038742532466366612d746d702532466366612d706b672d622d31476b3563752532467061636b616765__636f6d70757465722d70726f6265",
+        "bindingId": "e6dc79ba-0187-42fb-8668-da06e5728312",
+        "producer": {
+          "agentRunId": "computer_agent_c92ade2d17e7437798a4a42697a29f54",
+          "displayName": null
+        },
+        "payload": {
+          "computerId": "cmp_1fbab34e2d",
+          "kind": "plain",
+          "reason": "application_stopped"
+        },
+        "publishedAt": "2026-12-12T21:48:48.344Z",
+        "deliveredAt": "2026-12-12T21:48:48.495Z"
+      }
+    ]
+  },
+  "startingStop": {
+    "stateAtStop": "starting",
+    "status": 200,
+    "lastFailure": null,
+    "createResult": "not logged (the run ended first)",
+    "serverLogNamesRefusal": false,
+    "containerGone": true,
+    "entered": 200,
+    "events": []
+  }
+}

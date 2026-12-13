@@ -1,0 +1,7 @@
+autobyteus-application-backend-sdk/package.json
+autobyteus-application-devkit/package.json
+autobyteus-application-devkit/src/engine/minimum-autobyteus-version.ts
+autobyteus-application-devkit/templates/basic/package.json
+autobyteus-application-frontend-sdk/package.json
+autobyteus-application-sdk-contracts/package.json
+docs/custom-application-development.md

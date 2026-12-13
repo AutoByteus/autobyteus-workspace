@@ -7,7 +7,7 @@ import { isNeedsConnectingClose } from '~/utils/nodeCredentialRefusal';
  * The client contract of the node's desktop streams, one viewer each:
  * - the node desktop (the agent's virtual desktop inside a Docker node): `GET <rest>/node-desktop` → `{ available }`,
  *   stream `<nodeDesktopWs>?mode=view|control[&access_token=]`;
- * - a computer's screen: `GET <rest>/computers?runId=` → `{ computers }`, stream
+ * - a computer's screen (its list is `utils/computersClient.ts`'s), stream
  *   `<computerDesktopWs>?computerId=<id>&mode=view|control[&access_token=]`.
  * Only this file knows the routes, their queries and their close codes.
  */
@@ -21,9 +21,6 @@ export type DesktopViewerState = 'not-allowed' | 'unavailable' | 'gone' | 'too-m
 
 /** How a stream ended: the viewer state and the localization key of the text the viewer shows. */
 export type DesktopStreamEnd = Readonly<{ state: DesktopViewerState; messageKey: string }>;
-
-/** A computer of a run as the node lists it; only a `ready` one has a screen to connect to. */
-export type RunComputer = Readonly<{ computerId: string; state: 'starting' | 'ready' }>;
 
 export const NODE_DESKTOP_TARGET: DesktopTarget = Object.freeze({ kind: 'node' });
 
@@ -41,24 +38,6 @@ export async function fetchNodeDesktop(endpoints: NodeEndpoints): Promise<{ avai
   }
   const body = (await response.json()) as { available?: unknown };
   return { available: body.available === true };
-}
-
-const isRunComputer = (value: unknown): value is RunComputer => {
-  if (!value || typeof value !== 'object') return false;
-  const { computerId, state } = value as Record<string, unknown>;
-  return typeof computerId === 'string' && computerId.length > 0 && (state === 'starting' || state === 'ready');
-};
-
-/** The computers the run created on this node, oldest first; an unknown run has none. */
-export async function fetchRunComputers(endpoints: NodeEndpoints, runId: string): Promise<RunComputer[]> {
-  const response = await authorizedFetch(`${endpoints.rest}/computers?runId=${encodeURIComponent(runId)}`);
-  if (!response.ok) {
-    throw new Error(`The node answered ${response.status} for the run's computers.`);
-  }
-  const body = (await response.json()) as { computers?: unknown };
-  return Array.isArray(body.computers)
-    ? body.computers.filter(isRunComputer).map(({ computerId, state }) => ({ computerId, state }))
-    : [];
 }
 
 export function desktopStreamUrl(

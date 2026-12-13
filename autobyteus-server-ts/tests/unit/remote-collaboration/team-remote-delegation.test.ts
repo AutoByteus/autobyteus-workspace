@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../src/model-routing/domain/model-routing-types.js";
 import { testViewStreams } from "../../helpers/view-streams.js";
 import { teamMembershipTestCollaborators } from "../../helpers/team-membership-test-collaborators.js";
 import { DelegatedRunStarter } from "../../../src/agent-collaboration/execution/delegation/delegated-run-starter.js";
@@ -208,7 +209,7 @@ const buildNodeB = async (network: Network, memoryDir?: string, state: RuntimeSt
     isAgentHidden: () => false,
     getAgentDefinition: async (id) => agents.find((item) => item.id === id) ?? null, getTeamDefinition: async (id) => id === "studio" ? team : null,
   }, { validate: vi.fn(), validateMany: vi.fn(async (inputs: readonly { selection: unknown }[]) => inputs.map(({ selection }) => ({ kind: "valid" as const, selection }))) } as never,
-  { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) });
+  { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null });
 
   // The agent runtimes: each started member is a fake run; `busy` members prepare no quiescent termination.
   const live = new Map<string, any>();
@@ -342,7 +343,9 @@ describe("remote delegation to a shared Agent Team, in process (autobyteus-247)"
   it("AC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator", async () => {
     const { a, b } = await twoNodes();
     const outcome = await a.delegate();
-    expect(outcome).toEqual({ delegated: true, delegatedRun: { kind: "team", teamRunId: "studio_team_b", teamCoordinatorAgentRunId: LEAD.agentRunId },
+    expect(outcome).toEqual({ delegated: true,
+      launches: ["lead", "writer"].map(name => ({ name, chosenBy: "agent_default", runtime: "claude_agent_sdk", model: "opus" })),
+      delegatedRun: { kind: "team", teamRunId: "studio_team_b", teamCoordinatorAgentRunId: LEAD.agentRunId },
       node: "docker", taskId: "ad_hoc_task_1" });
 
     // B: an ordinary Team run with `delegatedFrom` on its tree; only the coordinator started, with the task notification.

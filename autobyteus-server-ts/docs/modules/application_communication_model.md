@@ -43,16 +43,41 @@ When the frontend calls `client.backend.command(name, input)`, the request flows
 `applicationClient.agentCommunication.connect(address)` is the framework-standard bidirectional path for a frontend to communicate with an application-bound agent, whole team, or selected static member. Its public address is exactly `{ bindingId, memberAddress }`: `memberAddress: null` selects the bound Agent or Team root, while a canonical rooted non-root value such as `/reviewer` selects one configured Team member. Physical Agent/Team run IDs are not public selectors. `ApplicationAgentTargetAuthorizationService` authorizes the binding and performs the sole logical-to-physical translation; input and streaming consume its private resolved target without reloading or reinterpreting the public address. The trusted desktop host supplies the fixed application-scoped endpoint. Communication owns readiness/input/network state, Streaming owns exact provider-neutral event projection and per-consumer FIFO delivery, and Orchestration owns target authorization and binding lifecycle. This path does not invoke application backend handlers.
 
 The provider-neutral application stream is intentionally narrower than native
-AgentRun/Team transport. Its `ERROR` event is exactly
-`{ type: "ERROR", message: string }`: it carries the safe original message
-after redaction and does not expose native error codes, provider status/codes,
-request IDs, details, raw exceptions, or credentials. Provider-message meaning
-is preserved; only missing API-key configuration receives the explicit local
-setup message. Native transport remains the authority for diagnostic metadata.
+AgentRun/Team transport. Each `TURN_STARTED` has exactly one end:
+`TURN_COMPLETED`, `TURN_INTERRUPTED` or `ERROR`. For both agents and team
+members, the projector maps `TURN_FAILED` to `{ type: "ERROR", message: string }`,
+not the runtime's raw `ERROR`. The subscription filters repeated failures and
+a trailing completion or interruption for the failed turn, separately for
+each producer. Do not wait for a completion after `ERROR`. A failure outside
+a turn is a run lifecycle event (`RUN_FAILED`).
+
+The message preserves the failure reason after secret redaction. Missing API-key
+configuration may use the local setup message. The projector uses the failure
+code as text if the message is blank. It does not forward a raw exception,
+credentials or a separate diagnostic record. Native transport remains the
+authority for diagnostic metadata.
+
+The stream also carries an agent's tool calls (autobyteus-789): `TOOL_STARTED { invocationId, toolName, arguments }`
+and `TOOL_FINISHED { invocationId, toolName, outcome, error }` (`SUCCEEDED`, `FAILED`, `INTERRUPTED`, `DENIED`), from
+agent and team tool events, under the tool's declared name. `arguments` is `null` when its JSON is larger than the event
+text limit and `error` is cut to it (`application-agent-tool-call-fields.ts`, shared with the conversation read). Tool
+results are not forwarded.
 
 ### 6. Backend observation and custom WebSockets are optional advanced adapters
 
 An application backend may subscribe to the same provider-neutral event contract through `context.agentExecution.subscribeEventStream(...)`. Separately, `applicationClient.backend.connectWebSocket(...)` and `webSocketRoutes` support custom realtime business protocols. Neither adapter replaces or proxies the standard frontend agent connection, and neither changes notification or artifact durability semantics.
+
+### 7. A page reads and continues its conversation (autobyteus-789)
+
+`applicationClient.agentCommunication.readConversation(address, { before })` reads the stored history of one of the
+app's bindings (any status; a team's by member) as chat entries, whole turns, oldest first: `USER_MESSAGE` (agent-to-agent
+deliveries are left out), `AGENT_TEXT`, `TOOL_CALL` (`RUNNING` only in the current turn of a working run) and
+`TURN_FAILURE`, with an opaque `earlier` cursor and the binding's `working` and `ended` facts. `reopen(address)` and
+`interrupt(address)` are the page's continuation and Stop. Routes: `GET /rest/application-pages/:app/:token/agent-conversations/:bindingId?member=&before=`,
+`POST …/reopen`, `POST …/interrupt` (the standalone host: `/_autobyteus/agent-conversations/…`); a phone's page may use
+them as it uses the page's agent WebSocket. A refusal is `409 { code, message }`. `ApplicationAgentConversationService`
+(`application-agent-communication/services/`) owns which history a page may read and the mapping; it reads history only
+through the execution scope's `history` port over `ApplicationRunAccess.runViews` and reaches the binding through the host.
 
 ## Concrete Examples
 

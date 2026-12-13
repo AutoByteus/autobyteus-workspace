@@ -1,0 +1,6 @@
+API-05B Sat Dec 12 17:47:28 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root b32b5d5bd2 (528da999bf) / 1-min load 42.91
+pnpm -C autobyteus-server-ts build
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0

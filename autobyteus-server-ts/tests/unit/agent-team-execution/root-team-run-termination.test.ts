@@ -22,6 +22,7 @@ const buildRoot = (input: {
   executeDirectAgentCommand?: ReturnType<typeof vi.fn>;
   freezeForRootTermination?: ReturnType<typeof vi.fn>;
   onTerminated?: ReturnType<typeof vi.fn>;
+  tryPrepareTerminationIfQuiescent?: ReturnType<typeof vi.fn>;
 }) => {
   const lead = testAgentNode("/lead", { agentRunId: "lead-run" });
   const config = testTeamRunConfig({
@@ -44,6 +45,7 @@ const buildRoot = (input: {
     getLeafAgentStatusSnapshots: vi.fn(() => []),
     executeDirectAgentCommand,
     freezeForRootTermination,
+    tryPrepareTerminationIfQuiescent: input.tryPrepareTerminationIfQuiescent ?? vi.fn(async () => null),
   };
   const persistence = {
     drain: vi.fn(async () => undefined),
@@ -158,5 +160,54 @@ describe("RootTeamRun termination stabilization", () => {
       "persistence-drain",
       "local-finish",
     ]);
+  });
+
+  describe("quiet shutdown in two halves (autobyteus-789: an app's idle shutdown)", () => {
+    const quietPreparation = () => {
+      const finish = vi.fn(async () => ({ accepted: true }));
+      return { prepared: { cancel: vi.fn(), commit: vi.fn(() => ({ finish })) }, finish };
+    };
+    const unusedScope = { fenceAgentRunsForRootShutdown: vi.fn(), finish: vi.fn() } as never;
+
+    it("answers null and changes nothing when a member is not quiet", async () => {
+      const { root } = buildRoot({ scope: unusedScope });
+      await expect(root.tryPrepareShutdownIfQuiet()).resolves.toBeNull();
+      expect(root.isActive()).toBe(true);
+    });
+
+    it("closes admission while prepared, and cancel makes the Team active again", async () => {
+      const { prepared } = quietPreparation();
+      const { root } = buildRoot({ scope: unusedScope, tryPrepareTerminationIfQuiescent: vi.fn(async () => prepared) });
+      const preparation = await root.tryPrepareShutdownIfQuiet();
+      expect(preparation).not.toBeNull();
+      expect(root.isActive()).toBe(false);
+      await expect(root.tryPrepareShutdownIfQuiet()).resolves.toBeNull();
+      preparation!.cancel();
+      expect(prepared.cancel).toHaveBeenCalledOnce();
+      expect(root.isActive()).toBe(true);
+    });
+
+    it("finish ends the Team as an idle shutdown with the prepared termination, fencing nothing", async () => {
+      const { prepared, finish } = quietPreparation();
+      const onTerminated = vi.fn();
+      const freezeForRootTermination = vi.fn();
+      const { root } = buildRoot({
+        scope: unusedScope, onTerminated, freezeForRootTermination,
+        tryPrepareTerminationIfQuiescent: vi.fn(async () => prepared),
+      });
+      const preparation = await root.tryPrepareShutdownIfQuiet();
+      await expect(preparation!.finish()).resolves.toEqual({ accepted: true });
+      expect(finish).toHaveBeenCalledOnce();
+      expect(freezeForRootTermination).not.toHaveBeenCalled();
+      expect(onTerminated).toHaveBeenCalledWith("idle_shutdown");
+    });
+
+    it("keeps shutDownIfQuiet's answers on the same halves", async () => {
+      const { prepared } = quietPreparation();
+      await expect(buildRoot({ scope: unusedScope }).root.shutDownIfQuiet()).resolves.toBe("not_quiet");
+      const { root } = buildRoot({ scope: unusedScope, tryPrepareTerminationIfQuiescent: vi.fn(async () => prepared) });
+      await expect(root.shutDownIfQuiet()).resolves.toBe("shut_down");
+      await expect(root.shutDownIfQuiet()).resolves.toBe("not_applicable");
+    });
   });
 });

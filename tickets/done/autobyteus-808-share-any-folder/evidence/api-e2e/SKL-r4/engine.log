@@ -1,0 +1,23 @@
+# SKL-r4 inspect engine startup | 92cd7ce4c1 macOS arm64 Node 22 2026-12-12; see Cases in execution coverage report
+2026-12-12T16:04:36.119Z install: computer-engine 1.0.0 from https://127.0.0.1:60003/computer-engine-1.0.0-39a5381e.tar.gz
+2026-12-12T16:04:36.129Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-12T16:04:36.132Z install: downloading Lima 2.3.0 from /private/tmp/ab808d/lima-2.3.0-Darwin-arm64.tar.gz
+2026-12-12T16:04:36.242Z install: downloading Ubuntu 26.04 from /private/tmp/ab808d/ubuntu-26.04-server-cloudimg-arm64-20261129.img
+2026-12-12T16:04:38.355Z install: downloading Docker Engine 29.10.1 from /private/tmp/ab808d/docker-29.10.1-linux-aarch64.tgz
+2026-12-12T16:04:38.553Z install: downloading Docker CLI 29.10.1 from /private/tmp/ab808d/docker-29.10.1-darwin-aarch64.tgz
+2026-12-12T16:04:38.994Z install: creating the virtual machine
+2026-12-12T16:07:00.240Z install: installing Docker in the virtual machine
+2026-12-12T16:07:03.998Z install: Docker 29.10.1 answers in the virtual machine
+2026-12-12T16:07:06.647Z install: the virtual machine is set up and stopped
+2026-12-12T16:07:06.701Z install: computer-engine 1.0.0 installed and turned on
+2026-12-12T16:07:07.801Z start: starting the virtual machine with 5 shared folder(s)
+2026-12-12T16:09:37.493Z start: starting the virtual machine with 6 shared folder(s)
+2026-12-12T16:09:52.807Z start: starting the virtual machine with 6 shared folder(s)
+2026-12-12T16:10:08.862Z start: starting the virtual machine with 6 shared folder(s)
+2026-12-12T16:10:24.331Z start: starting the virtual machine with 6 shared folder(s)
+2026-12-12T16:11:15.861Z start: starting the virtual machine with 6 shared folder(s)
+2026-12-12T16:11:31.347Z start: starting the virtual machine with 6 shared folder(s)
+2026-12-12T16:11:44.078Z stop: not stopped in time (timed out after 3000 ms); stopping it by force
+2026-12-12T16:11:47.821Z start: starting the virtual machine with 6 shared folder(s)
+2026-12-12T16:12:03.444Z start: starting the virtual machine with 6 shared folder(s)
+2026-12-12T16:12:19.090Z start: starting the virtual machine with 6 shared folder(s)

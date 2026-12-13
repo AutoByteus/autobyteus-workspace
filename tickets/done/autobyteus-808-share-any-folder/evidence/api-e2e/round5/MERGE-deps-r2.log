@@ -1,0 +1,22 @@
+# MERGE-deps-r2 Sat Dec 12 23:19:57 CET 2026 38db0eeebc 7990933 macOS arm64 v22.23.1 env -i HOME=/Users/normy PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/MERGE-deps-r2.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder
+23:19  up 11 days,  5:44, 9 users, load averages: 19.89 18.04 27.19
+isolated autobyteus-application-sdk-contracts/node_modules
+isolated autobyteus-application-frontend-sdk/node_modules
+isolated autobyteus-collaboration-stream-contracts/node_modules
+isolated autobyteus-team-stream-contracts/node_modules
+isolated autobyteus-application-sdk-contracts/dist
+isolated autobyteus-application-frontend-sdk/dist
+retained reviewed dist agent-presentation-contracts
+retained reviewed dist collaboration-stream-contracts
+retained reviewed dist team-stream-contracts
+nuxt resolved inside clone
+ws resolved inside clone
+playwright-core resolved inside clone
+@autobyteus/application-frontend-sdk resolved inside clone
+@autobyteus/agent-presentation-contracts resolved inside clone
+@autobyteus/team-stream-contracts resolved inside clone
+@autobyteus/collaboration-stream-contracts resolved inside clone
+@autobyteus/application-sdk-contracts resolved inside clone
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+Network access disabled by the environment; can't reach https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+exit 1

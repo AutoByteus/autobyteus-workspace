@@ -3,14 +3,21 @@ import { defineApplication } from '@autobyteus/application-backend-sdk';
 export default defineApplication({
   definitionContractVersion: '7',
   queries: {
+    // A query without input: the page calls `query('status')`.
     status: async (_input, context) => ({
       ok: true,
       applicationId: context.requestContext?.applicationId ?? null,
       storageRoot: context.storage.rootPath,
+      checkedAt: new Date(),
     }),
   },
   commands: {
-    echo: async (input) => ({ input }),
+    // A declared input types the page's call: `command('echo', { message: 'hi' })`. Types do not check the request
+    // at run time; check what you rely on.
+    echo: async (input: { message: string }) => ({
+      message: input.message,
+      length: input.message.length,
+    }),
   },
   routes: [
     {

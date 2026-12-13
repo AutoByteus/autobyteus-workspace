@@ -1,0 +1,28 @@
+{
+  "listed": {
+    "computers": [
+      {
+        "computerId": "cmp_07191e9d04",
+        "name": "Research",
+        "kind": "plain",
+        "state": "stopped",
+        "temporary": false,
+        "folders": [
+          "alpha",
+          "inputs"
+        ]
+      }
+    ]
+  },
+  "ran": {
+    "ok": true,
+    "stdout": "kept-file\n",
+    "code": null,
+    "ms": 14916
+  },
+  "state": "ready",
+  "destroyed": {
+    "code": "COMPUTER_NOT_YOURS",
+    "message": "Research is the user's computer: only the user deletes it."
+  }
+}
