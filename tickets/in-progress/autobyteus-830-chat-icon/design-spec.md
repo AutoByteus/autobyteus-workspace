@@ -2,6 +2,8 @@
 
 ## Solution And Approval Basis
 
+- **Current: `SR-005`, round 2** (section "Round 2: No Own Top Row" at the end). Round 1 below is done and released.
+
 - `SR-001a` (IR-001 DI-001: the version lives only in `package.json`; the phone scroll margin goes with the pill). `SR-001`: requirements are approved within the direction (`requirements-doc.md`); the founder is informed.
 - Authorities read:
   - `design-principles.md`;
@@ -135,3 +137,85 @@ Dependencies: none added. Lead Radar keeps depending on the published packages o
 4. The listing PR on `AutoByteus/autobyteus-applications`: `autobyteus/lead-radar` 1.2.1 with the same `requires` (contract 7). `minimumAutoByteus` stays **`1.5.16-beta.9`**, not the new beta. The field means the oldest AutoByteus that *runs* the app. The changed SDK code is bundled into Lead Radar's own page, and the frontend contract stays 7, so every contract-7 AutoByteus runs 1.2.1: beta.9 and later, including stable `v1.5.16` (`v1.5.16` has `APPLICATION_FRONTEND_SDK_CONTRACT_VERSION = "7"` and contains beta.10). The SDK table's new minimum is the devkit's *build-time* check, not a runtime need. The field never blocks an install anyway (816 C2: only `requires` decides), but it must not tell stable users they need a beta (SR-003).
 
 Delivery then verifies AC-006 and AC-007 on isolated nodes. The founder then gets "Update 1.2.1" on Lead Radar's card, and his data is kept, as with 816's in-place update.
+
+---
+
+## Round 2: No Own Top Row (SR-005)
+
+### Basis And Classification
+
+- Requirements: REQ-007..009, AC-008..010, DEC-007..010, approved by the Solution Designer within the direction (the founder informed); the release waits for his word (DEC-007).
+- Worktrees:
+  - Lead Radar `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-lead-radar-top-row`, branch `codex/autobyteus-830-top-row`, from `origin/main` @ `3725266` (`v1.2.1`);
+  - Proofline `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-proofline`, branch `codex/autobyteus-830-top-row`, from `origin/main` @ `4d543c3` (`v0.3.0`);
+  - ticket documents `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-top-row` (AutoByteus, branch `codex/autobyteus-830-top-row`, from `origin/personal` @ `b8485fcf1b`). No AutoByteus or SDK code changes.
+- `task_size` **Small**; `architectural_risk` **Low**. It changes page markup and styles in two apps; there is no contract, data, SDK or host change.
+- Design health: `No Design Issue Found`. Each app's page owns its row.
+- Host check: after 749, AutoByteus puts nothing over an entered app's page (`ApplicationFullModeHost.vue`: the side panel only opens on request). So the 88 px right padding Lead Radar kept for a floating button (API-40) goes with the row it padded.
+
+### Lead Radar (1.2.2)
+
+- `src/frontend/index.html`: remove `<header class="topbar">…</header>` (the mark and the name).
+- `src/frontend/styles.css`:
+  - remove `.topbar` (`:21`) and every rule that only styled the top row or its brand (`.brand`, `.brand-mark`, if nothing else uses them; search first);
+  - `.lead, .draft, .card { scroll-margin-top: 16px; }` (`:120`; no sticky row is left).
+  - The hero keeps its 36 px top padding, so the page needs no new spacing.
+- `tests/topbar-style.test.ts`: drop the two top-row tests. Move the remaining search-box test (API-41) into a file named for it (`tests/search-style.test.ts`).
+- The e2e tests and anything else that reads `.topbar` or the brand (search `topbar`, `brand`): update.
+- `README.md`: no mention of the top row is expected; check.
+- `package.json` 1.2.2, with the root `version` values in the lockfile in sync. `application.json` is unchanged. The SDK stays `^0.4.2`.
+
+### Proofline (0.3.1)
+
+- `src/frontend/index.html`:
+  - remove `<header class="bar">…</header>` (`:16-19`);
+  - add, as the first child of `#view-eval`: `<a id="eval-back" class="back" href="#" data-view="app">← Back to the app</a>`.
+  - The app view's footer link `Measured against baselines →` (`:157`, `data-view="eval"`) is the way to "How we measure".
+- `src/page/main.js` `showView`: remove the three `nav-view` lines (`:20-22`); the rest is unchanged. `#eval` in the address still opens the evaluation view (`:39`).
+- `src/frontend/style.css`:
+  - remove `.bar`, `.logo`, `.logo img` and `.bar nav a…` (`:13-17`, `:118`'s `.bar`, `:262-263`, `:400`). Keep `.chat-bar`, `.bar-label` and `.bar-go`: they are other elements;
+  - give `.back` the old nav link's look (`:16-17`);
+  - give `main` a top padding of 20 px (16 px at ≤699 px), so the compact hero (`padding-top: 0` on phones) does not touch the top edge.
+- `test/page.test.js` (`:119-123`, `:212`): use `#eval-back` and the footer link instead of `#nav-view`. Assert that the app view has no `.bar`, and that the evaluation view's back link returns.
+- `logo.svg` stays: it is the page's icon (`<link rel="icon">`).
+- `package.json` 0.3.1, with the lockfile in sync. `application.json` is unchanged.
+
+### Design Walk
+
+| Case | Result |
+| --- | --- |
+| Lead Radar, phone (the founder's screenshot) | AutoByteus's bar "Applications", then the hero directly |
+| Lead Radar, desktop beside the navigation, and Full screen | The hero at the top; the name is in AutoByteus's navigation (Full screen: the host's strip) |
+| Lead Radar, jump to a lead or draft | It lands 16 px from the top |
+| Proofline, app view | The hero at the top; the footer has "Measured against baselines →" |
+| Proofline, evaluation view (footer link, or `#eval`) | "← Back to the app" at its top; a click shows the app view |
+| Proofline, running dossier on the phone (compact hero) | 16 px from the top edge |
+
+### Verification
+
+- Lead Radar: `npm run typecheck`, `npm test`, `npm run build`, `npm run validate`; the ui and phone e2e on an isolated node.
+- Proofline: `npm test` (the page tests), build and validate.
+- Screenshots of both apps on the desktop (beside the navigation) and the phone (a 390×844 view and an Android emulator, in AutoByteus's phone screen):
+  - Lead Radar: the start page and a search with results;
+  - Proofline: the start page, a saved example dossier and the evaluation view.
+- One heavy job at a time.
+
+### Release Plan (only on the founder's word, DEC-007)
+
+1. Lead Radar `v1.2.2`: release file and checksum.
+2. Proofline `v0.3.1`: release file and checksum.
+3. One listing PR: `autobyteus/lead-radar` 1.2.2 and `autobyteus/proofline` 0.3.1, with the same `requires` and `minimumAutoByteus` `1.5.16-beta.9`.
+4. AC-010 on isolated stable v1.5.16 nodes.
+
+No AutoByteus beta and no SDK release (DEC-010). The real-search and real-key checks follow DEC-006's reasoning: no backend or agent changes. Delivery records it for both apps, Proofline's Nebius key included.
+
+### Change Scope
+
+- Lead Radar: `index.html`, `styles.css`, the tests named above, `package.json`, `package-lock.json`.
+- Proofline: `index.html`, `style.css`, `main.js`, `test/page.test.js`, `package.json`, `package-lock.json`.
+- Left alone:
+  - AutoByteus (its bar: DEC-008, a suggestion only);
+  - the SDK;
+  - both backends;
+  - `application.json`.
+- Follow-ups: none.

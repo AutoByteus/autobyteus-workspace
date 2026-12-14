@@ -47,3 +47,11 @@
 ### SR-004: DEC-006, the real-search release check
 
 - Delivery asked about Lead Radar `RELEASE.md:20` (one real search with a real Tavily key; no agent holds one). Decision: reuse the founder's 1.2.0 confirmation and record it as a deviation from the guide. The backend, agent and manifest are unchanged, and the SDK diff is the frontend chat files only. Low risk, decided by the Solution Designer, with the founder informed. Requirements and design are unchanged.
+
+### SR-005: Round 2, no own top row (reopened 2026-12-14)
+
+- Trigger: the PM reopened the Task on the founder's word (autobyteus-837 merged in): "we don't even need the top row … for both application".
+- Added: UC-007..009, REQ-007..009, AC-008..010, DEC-007..010.
+- Approval: the Solution Designer, within the direction; the founder is informed. The release waits for his new word (DEC-007).
+- Design: the "Round 2" section. Small / Low → implementation engineer.
+- The ticket folder moved back from `tickets/done/` to `tickets/in-progress/` on branch `codex/autobyteus-830-top-row`.
