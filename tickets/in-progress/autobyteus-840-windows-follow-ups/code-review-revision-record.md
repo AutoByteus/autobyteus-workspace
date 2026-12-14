@@ -7,6 +7,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1, of parts 2–4 (IR-005) | N/A | Pass 9.95 | CR-1 (Low, open) |
+| CRR-002 | `api-e2e-test-review-report.md` | Test-code review after API-REV-002 Pass | Pass 9.95 (CRR-001) | Not Applicable | None (CR-1 still open, Low) |
 
 ## Revision Entries
 
@@ -43,3 +44,33 @@ None.
   - Owed before the merge: the archive build, the `build-windows` build and the Server Docker build-only run.
   - Owed on the PC: AC-4, AC-7, AC-8, AC-10 and AC-11.
   - Docs impact (`electron_packaging.md`) is for delivery.
+
+### CRR-002 — Test-code review after API-REV-002: Not Applicable
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: proportional test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-002, Pass, 94.6%), commit `bc81a0aeaf`
+- Relevant solution revision IDs: SR-002…SR-007
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass 9.95 (CRR-001)
+- Current authoritative result: test review `Not Applicable`
+- What changed in the review result and why: API/E2E added, changed or removed no durable test. `git diff --stat 47bc6d250f..bc81a0aeaf -- . ':!tickets'` is empty.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-1 | Open (Low) | Open (Low) | CRR-001 | `layer/desktop-programs.mjs:1-2` unchanged at `bc81a0aeaf` |
+
+- New or remaining finding IDs: CR-1 (Low, does not block)
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - CR-1: fixing it changes the layer id, so the release bytes would differ from the validated ones; `check-archive.sh` still guards the id match.
+  - Docs sync: `electron_packaging.md`.
+  - FU-840-03 and FU-840-04.
