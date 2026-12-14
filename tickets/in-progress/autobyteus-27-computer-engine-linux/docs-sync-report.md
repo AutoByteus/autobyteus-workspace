@@ -42,6 +42,13 @@
 
 None.
 
+## DR-002: base `81bc988980`, merge `65525fdc41`
+
+- Result: `No impact`. The DR-001 updates above stand.
+- The new base brings other tickets' docs (native agent memory and pinned media, a `GLOSSARY.md` entry, a server module cleanup). It changes none of the pairing, computer or extension behavior, and no file was changed by both sides.
+- The API-REV-003 round added tests and records only; no product behavior changed since DR-001.
+- `GLOSSARY.md`, not listed in DR-001, was also checked: its Computer and Computer Engine entries name no host platform and stay accurate on Linux.
+
 ## Delivery Continuation
 
 - Result: `Pass` for docs sync.

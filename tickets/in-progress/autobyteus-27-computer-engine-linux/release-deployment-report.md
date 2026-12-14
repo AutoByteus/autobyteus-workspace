@@ -2,12 +2,12 @@
 
 ## Release / Publication / Deployment Scope
 
-None in this round. No release was requested and none is authorized.
+None. No release was requested and none is authorized.
 
 ## Project Release Guide
 
-- Release guide path and revision: `RELEASE.md` as integrated at `f5f9e4695e` (from `origin/personal` `5b7bc71aea`).
-- Deviations from the guide and why: none. The Secret Gate has not run because nothing was pushed; it is required before the first push of W's ticket branch and again on the merged state.
+- Release guide path and revision: `RELEASE.md` as integrated at `65525fdc41` (from `origin/personal` `81bc988980`).
+- Deviations from the guide and why: none. The Secret Gate has not been run by delivery because nothing was pushed; it is required before the first push of W's ticket branch and again on the merged state.
 - Proposed guide fixes: none.
 
 ## Handoff Summary
@@ -15,70 +15,75 @@ None in this round. No release was requested and none is authorized.
 - Handoff summary artifact: [handoff-summary.md](handoff-summary.md)
 - Handoff summary status: `Updated`
 - Delivery revision record: [delivery-revision-record.md](delivery-revision-record.md)
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002`
 
 ## Initial Delivery Integration Refresh
 
 - Bootstrap base reference: `origin/personal`; validated state contained `0de9c32a7c`.
-- Latest tracked remote base reference checked: `5b7bc71aea` (fetched again after the checks; unchanged).
-- Base advanced since bootstrap or previous refresh: `Yes` (92 commits)
+- Latest tracked remote base reference checked: `81bc988980` (fetched again after the merge; unchanged).
+- Base advanced since bootstrap or previous refresh: `Yes` (DR-001: 92 commits; DR-002: 33 commits)
 - New base commits integrated into the ticket branch: `Yes`
 - Local checkpoint commit result: `Not needed` (no uncommitted tracked changes)
 - Integration method: `Merge`
-- Integration result: `Completed`, `f5f9e4695e`, no conflicts. Validated head before it: `c8ebfb5982`.
+- Integration result: `Completed`. DR-001 `f5f9e4695e`; DR-002 `65525fdc41`, no conflicts. Head before the DR-002 merge: `8f9848eb46`.
 - Delivery edits started only after integrated state was current: `Yes`
 - Handoff state current with latest tracked remote base: `Yes`
 
-### Rerun plan and results (on `f5f9e4695e`)
+Environment for both rounds: `env -i`, private HOME, TMPDIR and caches under `/home/ryan-ai/hdd_drive/ab27/delivery`, Node 22.23.2, pnpm 10.28.2. Logs are copies in `evidence/DR-001/` and `evidence/DR-002/`.
 
-Environment: `env -i`, private HOME, TMPDIR and caches under `/home/ryan-ai/hdd_drive/ab27/delivery`, Node 22.23.2, pnpm 10.28.2. Logs are trimmed copies in `evidence/DR-001/`.
+### DR-002 rerun plan and results (on `65525fdc41`)
 
 | Group | Command | Result |
 | --- | --- | --- |
-| 1 Cheap gates | `pnpm -C autobyteus-server-ts typecheck` | PASS: production 0; tests 848 in 275 files = baseline ([log](evidence/DR-001/typecheck-server.log)) |
-| 1 | `pnpm -C autobyteus-web typecheck` | PASS: production 0; tests 85 in 35 files = baseline ([log](evidence/DR-001/typecheck-web.log)) |
-| 1 | `pnpm -C autobyteus-web codegen:check` (base changed GraphQL) | PASS ([log](evidence/DR-001/codegen.log)) |
-| 1 | `pnpm check:test-catalog` | PASS, 3609 files ([log](evidence/DR-001/catalog.log)) |
-| 1 | `python3 scripts/check_licensing.py`; `python3 scripts/check_repository_artifact_hygiene.py` | PASS; PASS ([logs](evidence/DR-001/hygiene.log)) |
-| 1 | `pnpm check:module-cycles` (strict; base `5b7bc71aea`, head `f5f9e4695e`) | exit 0, no new reciprocal folder pair ([log](evidence/DR-001/cycles.log)) |
+| 1 Cheap gates | `pnpm -C autobyteus-server-ts typecheck` | PASS: production 0; tests 848 in 275 files = baseline ([log](evidence/DR-002/typecheck-server.log)) |
+| 1 | `pnpm -C autobyteus-web typecheck` | PASS: production 0; tests 85 in 35 files = baseline ([log](evidence/DR-002/typecheck-web.log)) |
+| 1 | `pnpm check:test-catalog` | PASS, 3618 files ([log](evidence/DR-002/catalog.log)) |
+| 1 | `python3 scripts/check_licensing.py`; `python3 scripts/check_repository_artifact_hygiene.py` | PASS; PASS ([licensing](evidence/DR-002/licensing.log), [hygiene](evidence/DR-002/hygiene.log)) |
+| 1 | `pnpm check:module-cycles` (strict; base `81bc988980`, head `65525fdc41`) | exit 0, no new reciprocal folder pair ([log](evidence/DR-002/cycles.log)) |
 | 2 Hand-resolved files | none | — |
-| 3 Ticket tests the base reaches | `pnpm -C autobyteus-server-ts exec vitest run tests/unit/computers --no-watch` | PASS, 12 files, 158 tests ([log](evidence/DR-001/unit-computers.log)) |
-| 4 Incoming tests reaching ticket code | `computer-container-spec`, `computer-manager` unit tests | PASS, inside group 3 |
-| Not run | Gated live computer suites, including `computer-live.e2e.test.ts` (changed on both sides) | Need the live engine; API/E2E's under the execution gate |
+| 3 Ticket tests the base reaches | none | The computers, extensions and remote-collaboration code and the computers unit tests import nothing from `autobyteus-ts`; the web code is untouched by the base |
+| 4 Incoming tests reaching ticket code | none | — |
 
-- Stands: extensions package results (E base unchanged); remote-collaboration tests (base did not reach them); contract packages unchanged on both sides.
+- Not needed: `codegen:check` (no GraphQL or generated change in the new base) and a dependency install (no manifest or lockfile change).
+- Stands: the DR-001 results (below) and API-REV-003. The live relay suite ran on `dc9a0fcbaf`; the new base's changes (native agent memory and prompt rendering in `autobyteus-ts`, a Memory Sync folder exclusion, a type-only change in `node-visibility.ts`) do not meet the ticket's pairing or computer code.
 - Module-cycles review notes (2, same edge at depths 2 and 3): `computers -> remote-collaboration/domain` from `computer-pairing.ts`. Disposition: one of the two edges planned and accepted by architecture review (AR27-011) and confirmed by code review.
-- Module cycles ran with `core.excludesFile` set for that one process to ignore the untracked `autobyteus-web/test-results/` (FU-27-13). The check reads committed trees only.
-- Delivery mistake, corrected: the first offline `pnpm install` picked a new private store, began rebuilding W's `node_modules` and failed. Rerun with `--store-dir /home/ryan-ai/hdd_drive/.pnpm-store` (the store W was installed from): exit 0.
-- Scratch: `ab27/delivery` removed after the logs were copied. The pnpm store and W are on the HDD; no live start, VM, Docker or download.
+- Audit runs, outside the rerun plan: the cited tests that had no kept log. Five web specs, 40 of 40 ([log](evidence/DR-002/web-cited-specs.log)); `tests/unit/extensions/extension-manager.test.ts`, 36 of 36 ([log](evidence/DR-002/extension-manager.log)).
+- Scratch: `ab27/delivery` removed after the logs were copied. No live start, VM, Docker or download.
 - Post-integration verification result: `Passed`
+
+### DR-001 results that still stand (on `f5f9e4695e`)
+
+- Cheap gates passed, including `pnpm -C autobyteus-web codegen:check` ([log](evidence/DR-001/codegen.log)).
+- `tests/unit/computers`: 12 files, 158 tests passed ([log](evidence/DR-001/unit-computers.log)).
+- Delivery mistake in DR-001, corrected there: the first offline `pnpm install` picked a new private store, began rebuilding W's `node_modules` and failed. Rerun with `--store-dir /home/ryan-ai/hdd_drive/.pnpm-store`: exit 0.
 
 ## Verification
 
-- Evidence judged: `Insufficient` for finalization. The core behavior is directly proven on real Linux x64; the gaps are listed below.
-- Evidence relied on: execution report (API-11k/11l, 08c, 09/10, 14d, 15, CRR-008 retest), `api-e2e-coverage-investigation.md`, `evidence/API-linux/`, W `autobyteus-web/test-results/api-15-computer-engine-extensions-page/`, `ab27/harness/logs-13/rly-final-evidence/`.
+- Evidence judged: `Insufficient` for finalization. 11 of 13 acceptance criteria are proven on the Linux x64 host (live runs, plus unit and component tests for platform-independent parts); AC-006 is partial and AC-008 is outside the approved scope. QR-001 is failed and QR-003 partial.
+- Evidence relied on: API-REV-003 (Acceptance-Criteria Proof and Cases), `evidence/API-linux/RLY/rly-sr040-*`, `evidence/API-linux/API-15/`, the cited unit tests, the audit runs above, and the DR-001 spot checks of API-11l, API-08c and API-15.
 
 | Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
 | --- | --- | --- | --- |
-| AC-001 | API-11l, API-08c CEL-02 results; API-15 `evidence.json`, R2 screenshot | Install to installed and ready (about 87 s); corrupted pin gives Failed with the SHA-256 reason | `Proven`. Engine files came from a verified local folder, no network download. Report row is stale. |
-| AC-002 | API-08c CEL-03; RLY results; report rows for 09/10 and 14 | Plain computer, View/Control, time limit; paired computer relays and imports; suites 24/24 | `Proven` for the success paths. Failed engine start: unit only (`computer-engine-role.test.ts`), not cited. CMP, DSK-06/07 not run (keyless only, DEC-015). |
-| AC-003 | API-11l results | Read folder stays unwritable for guest root after remount; no cross-read | `Proven` |
-| AC-004 | API-08c, API-14d results and report | Stopped machine after last computer; kept state intact | `Proven` |
-| AC-005 | API-08c, API-15 R7 screenshot, RLY-07 | Off/Update/Remove proven; dialog names the kept computer; Remove leaves no record, peer or folder | `Not Proven` in part: cancelled or failed Remove; Off with a kept computer |
-| AC-006 | CEL-01; API-05/06 report row (86/86) | Refusals live; missing tools and lost KVM access through the scripted host | `Proven` at scripted level (no real host without them). Report row is stale. |
-| AC-007 | API-11k/11l results and report | All five 808 checks, refusals, capacity | `Proven`, with the unproven locations below |
-| AC-008 | DEC-006 | arm64 outside the x64 approval | Not in scope |
-| AC-009 | Report API-07a/b | v4 listing, platforms, licences, pins | `Proven` |
-| AC-010 | API-11l SKL-L4, API-14d SKL-05 | Server and VM side of access changes | `Not Proven` in part: card Confirm / Later / Cancel not run |
-| AC-011 | API-14d SKL-06…12; `RLY-06.json` | State survives stop, restart, rebuild; relayed turns in all three stages | `Not Proven` in part: idle stop of a kept computer; delete with engine off; leftover sweep beside foreign ones; lost folder omitted |
-| AC-012 | API-14d SKL-11; report | Real program upgrade keeps the disk and computers; partial failures scripted 86/86 | `Proven` for upgrade and failures; card for Update not run |
-| AC-013 | API-15 `evidence.json` (R1–R7 Pass), R2 and R7 screenshots | Card states and dialog, en and zh-CN per the report | `Proven` (R4 under DEC-036). Report row is stale. |
-| QR-001 | `API-08c-results.txt` | 5,613 ms running; 34,254 and 24,832 ms stopped; limit 30,000 | **Failed, no decision** |
-| QR-002, QR-004 | Report | 963,742,513 B; 2.0 s between warm starts | `Proven` |
-| QR-003 | Report | 86.7 and 87.7 s with cached inputs | `Proven` without download time |
+| AC-001 | API-11l, API-08c CEL-02; API-15 R1/R2 | Install to installed and ready (about 87 s); corrupted pin gives Failed with the SHA-256 reason (DR-001 check) | `Proven`. Engine files came from a verified local folder. |
+| AC-002 | API-08c CEL-03; `rly-sr040-evidence/RLY-01…04.json`, `rly-sr040-vitest.txt` | 7/7 cases; five create/destroy cycles with AutoByteus all ok; native turn and delegated file returned through the relay | `Proven` for the success paths. CMP provider paths not run (keyless); a forced engine-start failure not produced live. |
+| AC-003 | RLY-04/05 results; API-11l | Seven surfaces scanned, no key found; no container, peer or record left; Read folder unwritable for guest root | `Proven` |
+| AC-004 | API-08c, API-14d (unchanged) | Stopped machine after the last computer; kept state intact | `Proven` |
+| AC-005 | `extension-manager.test.ts:509`; `computer-kept.test.ts:302`; `ExtensionDialogs.spec.ts`; API-15 R7; RLY-07 | Failed Remove deletes nothing; Off leaves kept computers stopped; Cancel removes nothing; Remove names the kept computer | `Proven` |
+| AC-006 | CEL-01; API-05/06; the requirements' evidence method | Refusals live; missing tools and lost KVM access only through the scripted host; the isolated missing-tool environment was not run | `Not Proven` (partial); no `DEC-*` accepts it |
+| AC-007 | API-11k/11l (unchanged) | All five 808 checks, refusals, capacity | `Proven`, with the unproven locations below |
+| AC-008 | DEC-006 | Approval covers linux-x64 only | Not in approved scope |
+| AC-009 | API-07a/b (unchanged) | v4 listing, platforms, licences, pins | `Proven` |
+| AC-010 | API-14d SKL-05; `sharedFoldersStore.spec.ts`; `EngineRestartDialog.spec.ts` | Later kept at the store; card Confirm restarts and names what closes; Cancel restarts nothing | `Proven` |
+| AC-011 | API-14d SKL-06…12; `RLY-06.json`; `computer-kept.test.ts:142/250/293`; `computer-engine.test.ts:57`; `computer-manager.test.ts:394` | Relayed turns in all three stages on the same node; idle stop, delete with engine off, lost folder and leftover sweep asserted | `Proven`. A changed host address is outside it (DEC-038, FU-27-12). |
+| AC-012 | API-14d SKL-11; `ExtensionCard.spec.ts`; `ExtensionDialogs.spec.ts`; `managedComputersStore.spec.ts` | Real upgrade keeps disk and computers; the engine's Update opens its own card; Confirm updates, Cancel starts nothing | `Proven` |
+| AC-013 | API-15 R1–R7 | Card states, dialog and package page, en and zh-CN | `Proven` (R4 under DEC-036), in headless Chrome, not the desktop app |
+| QR-001 | API-08b/08c; DEC-040 | 34,254 and 31,929 ms from a stopped engine; limit 30,000 | **Failed; decision `Needs user`** |
+| QR-002, QR-004 | API-07b, API-11k/11l (unchanged) | Download size and warm start within limits | `Proven` |
+| QR-003 | API-11c/d, API-11k, API-08c CEL-02 | 86.7 and 87.7 s with cached inputs; download time never measured | `Not Proven` (partial); no `DEC-*` accepts it |
 
-- More evidence requested: requested through the Solution Designer (QR-001 decision; reconciled final result; the parts marked Not Proven by citation, new evidence or a `DEC-*` acceptance).
-- User check needed: `No`.
+- Two wording notes on API-REV-003, neither changes a judgement. The scorecard says API-15 ran in a "real isolated app"; its case row says headless Chrome (DEC-016), and the desktop app stays unproven (residual line). The RLY-06 text says "up to ~92 s past the node's own restart"; `elapsedMs` counts from the start of the sampling, before the first ready, so the sample after the restart was taken less than 92 s after it.
+- More evidence requested: none from API/E2E directly. The Solution Designer is asked for the QR-001 decision and for a decision on AC-006 and QR-003 (accept by `DEC-*`, or send back for more evidence).
+- User check needed: `No` (the DEC-040 question is a decision, not a check).
 
 ## Release Decision
 
@@ -88,7 +93,7 @@ Environment: `env -i`, private HOME, TMPDIR and caches under `/home/ryan-ai/hdd_
 ## Docs Sync Result
 
 - Docs sync artifact: [docs-sync-report.md](docs-sync-report.md)
-- Docs sync result: `Updated`: `remote_collaboration.md`, `computers.md`
+- Docs sync result: `Updated` in DR-001 (`remote_collaboration.md`, `computers.md`); `No impact` for the DR-002 base merge.
 
 ## Ticket State Transition
 
@@ -102,12 +107,12 @@ None.
 
 - Bootstrap context source: investigation notes and execution gate.
 - Ticket branch: `design/autobyteus-27-computer-engine-linux` (W); `feat/autobyteus-27-computer-engine-linux` (E)
-- Ticket branch commit result: local merge and DR-001 records committed; not pushed.
+- Ticket branch commit result: local merges and delivery records committed; not pushed.
 - Finalization target: W `origin/personal`; E `origin/main`.
 - Merge into target / push: not done.
 - User's checkout of the target branch: `Not updated:` nothing was merged.
 - Repository finalization status: `Blocked`
-- Blocker: no founder authorization; Mac parity check pending; verification gaps above.
+- Blocker: QR-001 undecided; no founder authorization; Mac parity check pending; AC-006 and QR-003 without a disposition.
 
 ## Release / Publication / Deployment
 
@@ -116,17 +121,17 @@ None.
 
 ## Post-Finalization Cleanup
 
-- Not started; worktrees and branches are kept. Keep W's untracked `autobyteus-web/test-results/` (API-15 evidence).
+- Not started; worktrees and branches are kept. W also holds two untracked build outputs, `autobyteus-application-backend-sdk/dist/` and `autobyteus-application-sdk-contracts/dist/`.
 
 ## Escalation / Reroute
 
-- Classification: `Unclear` (open requirement decision, incomplete validation record, missing authorization).
+- Classification: `Unclear` (open requirement decision, two criteria without a disposition, missing authorization).
 - Recommended recipient: `/solution_designer`
 - Why final handoff could not complete: see Verification and Repository Finalization.
 
 ## Release Notes Summary
 
-- Release notes artifact: [release-notes.md](release-notes.md) (draft). Linux appears to users only once the package 1.0.0 and the catalog are published.
+- Release notes artifact: [release-notes.md](release-notes.md) (draft, unchanged in DR-002). Linux appears to users only once the package 1.0.0 and the catalog are published.
 - Release notes status: `Updated`
 
 ## Environment Or Persisted-Data Transition Notes
@@ -153,5 +158,5 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 - Repository finalization complete: `No`
 - Applicable release/deployment/rollout complete or not required: `Yes` (none applicable)
 - Applicable safe cleanup complete or not required: `No` (not started)
-- Unresolved blocker: QR-001 undecided; validation record incomplete; merge/release unauthorized; Mac parity pending.
+- Unresolved blocker: QR-001 undecided (DEC-040); AC-006 and QR-003 without a disposition; merge/release unauthorized; Mac parity pending.
 - Successful terminal package eligible for return: `No`

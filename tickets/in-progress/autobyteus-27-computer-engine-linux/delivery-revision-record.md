@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | Code review CRR-009 Pass after API-REV-002 | N/A | Blocked | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, release-notes.md |
+| DR-002 | Code review CRR-010 Pass after API-REV-003 | Blocked | Blocked | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
 
 ## Revision Entries
 
@@ -22,4 +23,21 @@
 - Terminal return to the Solution Designer: `Not yet eligible`
 - Why recorded: initial integrated delivery state.
 - Next recipient/action: `/solution_designer`: decide QR-001; arrange the reconciled validation result and the open criterion parts; obtain authorization and the Mac parity check through the PTM.
+- Remaining blockers and untested scope: see the handoff summary. Residual lines are in the handoff summary and release report.
+
+### DR-002 — New base integrated; evidence gaps mostly closed; finalization still blocked
+
+- Delivery round and trigger: round 2, CRR-010 handoff.
+- Triggering upstream report: api-e2e-test-review-report.md (CRR-010 Pass) on API-REV-003 (ticket-wide `Fail`, solely QR-001).
+- Prior authoritative result: `Blocked` (DR-001)
+- Current authoritative result: `Blocked`
+- What changed since DR-001: a final ticket-wide validation result; RLY-01…07 rerun 7/7; the uncited criterion parts proven; card and relay evidence copied into the ticket; `origin/personal` `81bc988980` merged as `65525fdc41`.
+- Docs sync report: [docs-sync-report.md](docs-sync-report.md) (`No impact` this round)
+- Handoff summary: [handoff-summary.md](handoff-summary.md)
+- Release/publication/deployment report: [release-deployment-report.md](release-deployment-report.md)
+- Integration and post-integration verification: rerun plan passed (cheap gates only; the two sides do not meet).
+- Verification and finalization state: 11 of 13 criteria proven on x64; nothing pushed, merged or released.
+- Terminal return to the Solution Designer: `Not yet eligible`
+- Why recorded: second completed delivery round.
+- Next recipient/action: `/solution_designer`: the founder's answer on DEC-040; a decision on AC-006 and QR-003; the founder's merge authorization through the Mac PTM and the Mac parity check on the merged head.
 - Remaining blockers and untested scope: see the handoff summary. Residual lines are in the handoff summary and release report.
