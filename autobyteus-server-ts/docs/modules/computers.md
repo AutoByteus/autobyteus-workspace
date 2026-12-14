@@ -202,7 +202,9 @@ This is a temporary computer's creation (`create_computer`); a kept one's is in 
    code is exchanged once for an owner credential kept in memory for the creation only. Pairing under node keys,
    this node driving both sides (a grant made on the computer's node for this node, then `POST /rest/remote/pair`);
    the computer's node stores this node (`own`, named `host`), this node stores it (`own`, named the `computerId`,
-   `computer: true`). Each package folder is copied in (`docker cp`) and imported; the result lists the agents and
+   `computer: true`). A new computer's node can miss this node once: when it reaches none of this node's addresses
+   (`PAIR_ADDRESS_UNREACHABLE`) it has not used the grant, so this node asks again with the same grant, up to 3
+   attempts 2 s apart (autobyteus-27). Any other refusal fails at once; each refused attempt is logged with its number. Each package folder is copied in (`docker cp`) and imported; the result lists the agents and
    teams the imports added, as this node addresses them over the peer channel.
 6. Readiness: Chromium's debugging port answers inside.
 

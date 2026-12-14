@@ -60,6 +60,10 @@ later slices.
   a container (`server-addressing/runs-in-container.ts`).
 - Settings errors carry `extensions: {code, reason?, address?, loopbackInContainer?, host?}`; `reason` is the
   transport cause `channel/transport-failure-reason.ts` classifies from Node's `fetch` error.
+- When the other node refuses a pairing message, `PEER_PAIRING_REFUSED` also carries that node's own code as
+  `refusedCode` and, for a grant holder refused `PAIR_ADDRESS_UNREACHABLE`, `addresses: [{address, code, reason?,
+  message}]`: why each offered address did not answer, as that node saw it (autobyteus-27). Another node's details
+  are bounded and read strictly; a list this node does not understand is dropped.
 
 ## Pairing (autobyteus-661)
 
@@ -76,12 +80,14 @@ later slices.
   host alias when it listens on loopback, its interface addresses; at most 8). B checks the grant (unused, unexpired,
   `forMachine` = the caller's machine when set), asks each address's identity route at once (5 s each) and keeps the
   first, in order, that answers with A's node ID as the record's `address` (none: 409 `PAIR_ADDRESS_UNREACHABLE`, the
-  grant stays unused; the resolution both nodes did before, moved to the receiver), then stores A (`relation` from the
+  grant stays unused; the message and `addresses` say why each one did not answer, which only a grant holder learns,
+  since `pair` needs no credential; the resolution both nodes did before, moved to the receiver), then stores A (`relation` from the
   grant, named `nameForAsker` when set) and answers its own identity; A stores B (`own`). A node pairs its computer
   with AutoByteus this way ([Computers](./computers.md)).
 - **A node this app does not control.** `pairWithNode(address)` without a grant: A keeps an outstanding request and
   sends `pair` with a random `requestId` and its addresses; B resolves the address the same way and keeps it pending (`pendingPairRequests`; at most 20, one per asking node,
-  a restart drops them). B's owner Accepts (`acceptPairRequest`): B stores A as `teammate` and sends `POST
+  a restart drops them). When no address answers, this form gets a fixed 409 `PAIR_ADDRESS_UNREACHABLE` message with
+  no per-address reasons. B's owner Accepts (`acceptPairRequest`): B stores A as `teammate` and sends `POST
   /rest/remote/pair-accepted {nodeId, name, publicKey, requestId}`; A takes it only for its outstanding request,
   confirms with a signed `POST /rest/remote/pair-confirm {nodeId}` at the address it asked, which must answer with the
   same node, and only then stores B (`teammate`). When A does not take the acceptance, B removes its record again.
