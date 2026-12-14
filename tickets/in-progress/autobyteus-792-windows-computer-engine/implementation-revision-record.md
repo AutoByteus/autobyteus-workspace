@@ -120,3 +120,4 @@
 - The IR-014 note in [the coverage investigation](implementation-coverage-investigation.md), "no test catalog on this branch", was true before the merge and is superseded by the handoff's Test Impact Plan.
 - The merged code builds from a fresh clone (frozen install, SDK `verify` steps, unsigned macOS arm64 desktop; IMP-188). `others` and the picked server groups pass (IMP-189…191), except the `native-input-history` harness, which fails to load on the base too (autobyteus-823 FU-001, already sent).
 - Checks, limits and evidence: [handoff](implementation-handoff.md).
+- Review result: [CRR-017](code-review-revision-record.md) Pass 9.95 (`7def4fb3e0`), O-1 resolved, merge verified. CR-21 (Low): the picks left out `settings`; added to the handoff, citing IMP-184. No source change.

@@ -44,6 +44,7 @@ The O-1 edit was planned before the merge, when the branch had no catalog ([pre-
 | `workspaces`, `extensions` | The resolved and moved `nativeFolder` and `ExtensionsManager` specs. |
 | `file-explorer` | `sharesThisComputersFiles` (the failing spec). |
 | `build-release` | Owns the Docker starter, WSL layer and packaging tests the ticket changes. Its devkit and lockfile tests ran (IMP-188); its starter and WSL node tests stand (below). |
+| `settings` | `PortConflictPresentation.spec.ts` (`components/server/`): `ServerLoading` renders the changed `PortConflictDetails`. Ran in IMP-175 and the whole web suite, [IMP-184](evidence/IMP-184-web-whole-excerpt.log). Added after CRR-017 (CR-21). |
 | `others` | Runs on every ticket. |
 
 **Widened, with its reason:** the failure above showed a ticket change to a widely faked store property had gone unnoticed, so the **whole** web and Electron suites ran. Every group's web and Electron tests are therefore covered. The server tests of `others`, `computers`, `remote-access` and `node-access` ran too (IMP-189). **Other groups' server tests were not run:** the ticket changes no server source they own.
