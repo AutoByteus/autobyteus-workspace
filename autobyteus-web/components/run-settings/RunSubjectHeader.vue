@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
-import { initialsFor } from '~/components/chat/chatComposerMenus'
+import { initialsFor } from '~/utils/chat/chatComposerMenus'
 
 defineProps<{
   kind: 'agent' | 'team' | 'org'

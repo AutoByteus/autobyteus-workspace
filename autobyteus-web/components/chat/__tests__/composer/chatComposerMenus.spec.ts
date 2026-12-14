@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterTargets, initialsFor } from '../../chatComposerMenus'
+import { filterTargets, initialsFor } from '~/utils/chat/chatComposerMenus'
 import { detectMenuTrigger, rankSkills } from '~/utils/skills/skillTagMenu'
 
 describe('chatComposerMenus', () => {
@@ -34,7 +34,7 @@ describe('chatComposerMenus', () => {
 
 describe('filterWorkspaceOptions', () => {
   it('matches name or path case-insensitively and returns everything for a blank query', async () => {
-    const { filterWorkspaceOptions } = await import('../../chatComposerMenus')
+    const { filterWorkspaceOptions } = await import('~/utils/chat/chatComposerMenus')
     const items = [
       { name: 'autobyteus_mcps', path: '/Users/me/autobyteus_mcps' },
       { name: 'web', path: '/Users/me/MCPS-tools/web' },
