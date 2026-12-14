@@ -227,7 +227,7 @@ application or its data was touched.
 | Temporary diagnostics (scratch copy only) | Yes | Never committed; scripts kept in `API-04-diag-scripts.txt` | Done |
 | Round 2: `/private/tmp/ab830sdk.f8IrmW` (two clones, scratch `HOME`, job script, logs) | Yes | Deleted after evidence was committed | Done (folder gone; no process left; the temporary folders my failing runs left, removed by name) |
 | Round 2: worktree `autobyteus-830-sdk-fix`, branch `codex/autobyteus-830-sdk-0.4.2-test-fix` | Yes | Kept: delivery takes the commits from it | Kept |
-| Round 3: `/private/tmp/ab830r3.0dFsxe` (own AutoByteus and Lead Radar clones, scratch `HOME`, scripts, the published 1.2.0 file) | Yes | Deleted after evidence was committed | @CLEAN3@ |
+| Round 3: `/private/tmp/ab830r3.0dFsxe` (own AutoByteus and Lead Radar clones, scratch `HOME`, scripts, the published 1.2.0 file) | Yes | Deleted after evidence was committed | Done (folder gone; no process left) |
 | Round 3: branch `codex/autobyteus-830-api-e2e-round3` (in the worktree above) | Yes | Kept: holds the round's documents | Kept |
 
 ## Latest Authoritative Result
