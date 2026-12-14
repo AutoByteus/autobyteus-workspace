@@ -1,0 +1,22 @@
+# Lead Radar moves (design-spec "Lead Radar" table)
+tests/agent-instructions.test.ts	tests/agent/agent-instructions.test.ts
+tests/manifest.test.ts	tests/agent/manifest.test.ts
+tests/search-settings.test.ts	tests/start/search-settings.test.ts
+tests/search-result-service.test.ts	tests/results/search-result-service.test.ts
+tests/result-rules.test.ts	tests/results/result-rules.test.ts
+tests/quote-matcher.test.ts	tests/results/quote-matcher.test.ts
+tests/read-and-decision.test.ts	tests/results/read-and-decision.test.ts
+tests/tavily.test.ts	tests/tavily/tavily.test.ts
+tests/search-lifecycle-service.test.ts	tests/lifecycle/search-lifecycle-service.test.ts
+tests/search-chat-service.test.ts	tests/chat/search-chat-service.test.ts
+tests/page-chat.test.ts	tests/chat/page-chat.test.ts
+tests/search-deletion-service.test.ts	tests/deletion/search-deletion-service.test.ts
+tests/busy-database.test.ts	tests/database/busy-database.test.ts
+tests/migration.test.ts	tests/database/migration.test.ts
+tests/search-style.test.ts	tests/page/search-style.test.ts
+tests/secret-gate.test.ts	tests/others/secret-gate.test.ts
+tests/e2e/lead-radar.e2e.test.ts	tests/e2e/real-node/lead-radar.e2e.test.ts
+tests/e2e/lead-radar.ui.e2e.test.ts	tests/e2e/page/lead-radar.ui.e2e.test.ts
+tests/e2e/lead-radar.phone.e2e.test.ts	tests/e2e/page/lead-radar.phone.e2e.test.ts
+tests/e2e/search-deletion.e2e.test.ts	tests/e2e/deletion/search-deletion.e2e.test.ts
+tests/e2e/upgrade-from-1.1.0.e2e.test.ts	tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts

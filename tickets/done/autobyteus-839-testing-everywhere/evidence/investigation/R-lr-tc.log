@@ -1,0 +1,5 @@
+Commit: LR 93fdd25 / PL bed662f / web 5827380; macOS arm64, Node v22.23.1; 2026-12-14; see investigation-notes.md R4-R8
+
+> @autobyteus/lead-radar@1.2.2 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+

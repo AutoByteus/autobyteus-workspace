@@ -1,0 +1,40 @@
+time 2026-12-14 11:50:36
+wsl distros: 
+True  D:\Program Files\AutoByteus
+False C:\Users\happy\AppData\Local\Programs\AutoByteus
+False D:\AutoByteus\Linux
+False D:\AutoByteus\downloads
+True  C:\Users\happy\AppData\Roaming\AutoByteus
+True  C:\Users\happy\AppData\Roaming\autobyteus
+False C:\Users\happy\AppData\Roaming\AutoByteus\windows-shared-folders.json
+True  C:\Users\happy\AutoByteus-Shared
+True  C:\Users\happy\.autobyteus
+True  C:\Users\happy\AppData\Local\autobyteus-updater
+True  C:\Users\happy\.wslconfig
+False C:\Users\Public\Desktop\AutoByteus.lnk
+False C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk
+D:\AutoByteus top level: autobyteus, autobyteus-server, autobyteus-server-ts, autobyteus-ts, autobyteus-web, google-python-genai, node_modules, repository_prisma, pnpm-lock.yaml, pnpm-workspace.yaml
+firewall rule: AutoByteus True
+WSL feature: Disabled, VM platform: Enabled
+C: free 40.21 GB
+D: free 136.16 GB
+--- processes left: 0 AutoByteus
+wsl running: 
+RunOnce: 
+login items: 
+--- his old source checkout in D:\AutoByteus (files, MB)
+  autobyteus\ 16177 files 486.2 MB
+  autobyteus-server\ 35786 files 3814.7 MB
+  autobyteus-server-ts\ 971 files 39.2 MB
+  autobyteus-ts\ 2916 files 8.5 MB
+  autobyteus-web\ 57846 files 2510.2 MB
+  google-python-genai\ 345 files 49.1 MB
+  node_modules\ 64054 files 1281.8 MB
+  repository_prisma\ 118 files 36 MB
+  pnpm-lock.yaml 0.5 MB
+  pnpm-workspace.yaml 0 MB
+AutoByteus-Shared entries: 0
+--- left in the program folder
+0 files, 0 folders, 0 MB
+--- updater cache left on C:
+275 MB

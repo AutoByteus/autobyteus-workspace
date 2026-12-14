@@ -7,6 +7,7 @@
 | DR-003 | Ubuntu boot, SR-003 / IR-003 / API-REV-003 | DR-002 record protection retained | Completed, independent extensions integration | release-deployment-report.md, docs-sync-report.md, handoff-summary.md |
 | DR-004 | Part B first arrival, CRR-016 | DR-003 | Blocked, Local Fix to implementation; nothing merged or released | None changed |
 | DR-005 | Part B final package, API-REV-011, CRR-017/018 | DR-004 blocked | Verified and merged (`b6882cd23a`); beta blocked before tagging on Codex quota | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md |
+| DR-006 | Solution Designer, FU-792-11 finished | DR-005 Delivery Completed | Run records in `personal`; worktree and branches removed | release-deployment-report.md |
 
 ## DR-001 · Part A only (former 819)
 
@@ -67,3 +68,9 @@ timeout) each needed one rerun of the failed job. 30 files, the Windows Linux
 archive retrieval and the Docker tags checked; user actions put on the notes.
 Result: **Delivery Completed**. Open cleanup: the ticket worktree, in use by
 API/E2E for FU-792-11.
+
+## DR-006 · Closing records after FU-792-11 (2026-12-14)
+
+- Trigger: Solution Designer, FU-792-11 finished (API/E2E, steps 0-8).
+- Prior result: DR-005, delivered and released as v1.5.17-beta.2.
+- Result: the run's records are in `personal`; the ticket worktree and branches are removed. Details: release-deployment-report.md, DR-006.

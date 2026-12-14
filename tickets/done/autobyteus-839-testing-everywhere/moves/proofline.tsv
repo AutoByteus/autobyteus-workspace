@@ -1,0 +1,25 @@
+# Proofline moves (design-spec "Proofline" table)
+test/dossier-route.test.js	test/dossier/dossier-route.test.js
+test/event-sender.test.js	test/dossier/event-sender.test.js
+test/agent-unknown-target.test.js	test/dossier/agent-unknown-target.test.js
+test/grounding.test.js	test/dossier/grounding.test.js
+test/verify.test.js	test/dossier/verify.test.js
+test/input.test.js	test/dossier/input.test.js
+test/pubmed.test.js	test/sources/pubmed.test.js
+test/ncbi.test.js	test/sources/ncbi.test.js
+test/lru.test.js	test/sources/lru.test.js
+test/ask.test.js	test/ask-and-full-text/ask.test.js
+test/commands.test.js	test/ask-and-full-text/commands.test.js
+test/fulltext.test.js	test/ask-and-full-text/fulltext.test.js
+test/fulltext-summary.test.js	test/ask-and-full-text/fulltext-summary.test.js
+test/settings.test.js	test/model-and-settings/settings.test.js
+test/model-client.test.js	test/model-and-settings/model-client.test.js
+test/model-name.test.js	test/model-and-settings/model-name.test.js
+test/errors.test.js	test/model-and-settings/errors.test.js
+test/page.test.js	test/page/page.test.js
+test/isolation.test.js	test/page/isolation.test.js
+test/manifest.test.js	test/package/manifest.test.js
+test/release-workflow.test.js	test/package/release-workflow.test.js
+test/check-secrets.test.js	test/others/check-secrets.test.js
+test/browser-helper.test.js	test/others/browser-helper.test.js
+test/live/dossier.live.test.js	test/live/dossier/dossier.live.test.js

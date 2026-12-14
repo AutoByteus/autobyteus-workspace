@@ -1,0 +1,8 @@
+# E-08 (round 2) public history: what the new Lead Radar commit publishes, bba0c63..4e1d1e6 — 2026-12-14 12:18:29 UTC
+== lr bba0c63..4e1d1e6: 1 commits, 19 added lines, 1 file names, 0 binary entries
+  identities: AutoByteus Implementation Engineer <implementation-engineer@autobyteus.local>;
+  pattern checks: 28, with a match: 0
+== control: the same patterns find a planted path and ticket id
+2
+whole-range identities 93fdd25..4e1d1e6: AutoByteus Implementation Engineer <implementation-engineer@autobyteus.local>;
+commit message: docs(testing): name each real-node suite's inputs and run them one file at a time

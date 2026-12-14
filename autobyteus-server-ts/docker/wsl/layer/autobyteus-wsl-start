@@ -180,6 +180,9 @@ install -d -m 0700 -o vncuser -g vncuser /run/autobyteus /run/user/1000
 detach /tmp/.X11-unix
 [[ ! -L /tmp/.X11-unix ]]
 install -d -m 1777 /tmp/.X11-unix
+# No X server is left alive here: a socket or lock of display :99 is stale, and the
+# desktop's programs must wait for the new server's socket.
+rm -f -- /tmp/.X11-unix/X99 /tmp/.X99-lock
 for dir in /home/autobyteus "$data" "$packages"; do
   [[ -d $dir && ! -L $dir ]]
   chown -h vncuser:vncuser "$dir"

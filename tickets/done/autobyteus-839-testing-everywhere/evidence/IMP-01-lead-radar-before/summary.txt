@@ -1,0 +1,21 @@
+# Lead Radar fast layers and slow-suite names
+worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar; commit: 93fdd25; dirty paths: 0
+date: 2026-12-14T09:12:21Z; load: { 27.22 29.22 32.28 }; node v22.23.1
+env: env -i HOME=<temp> PATH TMPDIR=/tmp
+
+== npm run typecheck
+exit 0; 2s
+== npm test -- --reporter=default --reporter=json --outputFile.json=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-testing-everywhere/tickets/in-progress/autobyteus-839-testing-everywhere/evidence/IMP-01-lead-radar-before/unit.json
+exit 0; 3s
+ Test Files  16 passed | 5 skipped (21)
+      Tests  254 passed | 42 skipped (296)
+== RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_WEB_DIR=<temp, with dist/public/index.html> AUTOBYTEUS_SERVER_DIR=<temp> AUTOBYTEUS_BASE_SERVER_DIR=<temp> LEAD_RADAR_110_RELEASE_FILE=<temp> npx vitest list tests/e2e/ --json=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-testing-everywhere/tickets/in-progress/autobyteus-839-testing-everywhere/evidence/IMP-01-lead-radar-before/e2e-list.json
+exit 0; 2s
+listed tests 42 in files 5
+{
+  'tests/e2e/lead-radar.e2e.test.ts': 24,
+  'tests/e2e/lead-radar.phone.e2e.test.ts': 1,
+  'tests/e2e/lead-radar.ui.e2e.test.ts': 9,
+  'tests/e2e/search-deletion.e2e.test.ts': 7,
+  'tests/e2e/upgrade-from-1.1.0.e2e.test.ts': 1
+}

@@ -1,0 +1,142 @@
+# E-11 (and E-12) Proofline on Linux — throwaway Lima VM, no mounts — 2026-12-14 10:48:27 UTC
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ /etc/needrestart/restart.d/systemd-manager
+ systemctl restart multipathd.service packagekit.service polkit.service rsyslog.service systemd-fsckd.service systemd-journald.service systemd-networkd.service systemd-resolved.service systemd-timedated.service systemd-timesyncd.service systemd-udevd.service udisks2.service
+
+Service restarts being deferred:
+ systemctl restart ModemManager.service
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart systemd-logind.service
+ systemctl restart unattended-upgrades.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ normy @ user manager service: systemd[1629]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Note: switching to '81970539b70edc3b9d0dc2a9b6d2740417f9ffe7'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+== system: Ubuntu 24.04.5 LTS aarch64; node v22.24.0; tar (GNU tar) 1.35; sha256sum (GNU coreutils) 9.4; commit 8197053
+== npm ci --include=dev
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+chromium: Google Chrome for Testing 160.0.8195.19 
+== CI=true CHROME_BIN=... npm test (as ci.yml)
+exit 0
+
+-- GNU tar tests:
+-- failures:
+== node scripts/check-secrets.mjs --tree
+checked 759 repo files for key-shaped values
+no secret values found
+exit 0
+== npm run build
+> autobyteus-app pack
+
+Generated importable package at /home/normy.guest/pl/dist/importable-package
+Generated application root at /home/normy.guest/pl/dist/importable-package/applications/proofline
+exit 0
+== Node v24.24.0: npm test
+exit 0
+ℹ tests 138 ℹ pass 138 ℹ fail 0 ℹ cancelled 0 ℹ skipped 0 
+== Node v22.0.0: npm test
+exit 0
+
+
+## counts, skips and the GNU tar tests (guest_counts.sh; Node 22 writes TAP off a terminal)
+== npm-test.log
+# tests 138 # suites 0 # pass 138 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+skips: 0; not ok / ✖: 0
+== npm-test-latest-v24.x.log
+ℹ tests 138 ℹ suites 0 ℹ pass 138 ℹ fail 0 ℹ cancelled 0 ℹ skipped 0 ℹ todo 0 
+skips: 0; not ok / ✖: 0
+== npm-test-v22.0.0.log
+# tests 138 # suites 0 # pass 138 # fail 0 # cancelled 0 # skipped 0 # todo 0 
+skips: 0; not ok / ✖: 0
+== the GNU tar (release step) tests, Node 22
+7:ok 1 - validation: a good body passes; question length, sources and target are enforced
+181:ok 30 - CR-001: another configured model is named in the run status, and the start event carries its id
+199:ok 33 - AR-003: a first frame that is binary, not JSON, not a run or not a valid target ends in INVALID_INPUT, with no model call
+205:ok 34 - AR-003: only the first frame counts; later text or binary frames are ignored and start nothing
+259:ok 43 - a target is grounded only when a retrieved UniProt/Open Targets record is known by that name
+271:ok 45 - REQ-1: target must be letters, digits or dashes up to 40 characters
+421:ok 70 - a browser that starts and never opens its DevTools port: the launch fails with the reason, within a bound, and leaves nothing behind
+433:ok 72 - a browser that cannot be started at all is reported as that
+457:ok 76 - the browser starts without D-Bus and with the rest of the environment; the test process's own environment is not changed
+464:ok 77 - a first start that fails is retried and the second start is used
+470:ok 78 - a retry that recovers is reported in the run's output, with the reason the first start failed
+476:ok 79 - close() ends the browser and everything it started, and removes its profile
+614:ok 102 - a tag v* starts the release; its job needs the verify job, which is ci.yml called as a workflow; the steps run in order
+620:ok 103 - ci.yml: install with the dev dependencies, test, scan, build, validate with the engine of the named release
+626:ok 104 - ci.yml: a hung check ends as a failed job in minutes: the job and its Tests step have a time limit
+632:ok 105 - the tools check reads each tool's identity and archives nothing, so a busy folder cannot turn the step-running tests off
+638:ok 106 - the tools check names what is missing: no tar, a tar that is not GNU (macOS), no sha256sum
+644:ok 107 - on CI the step-running tests cannot be skipped: a missing tool fails here
+650:ok 108 - the GNU tar here accepts the options the package step uses (a failure is loud, never a skip)
+662:ok 110 - the package step makes proofline-<version>.tar.gz with only the application and the README, owned by 0/0, and a checksum that verifies
+668:ok 111 - the package step refuses a package that is not exactly the application and the README: a stray file, no README, no manifest
+674:ok 112 - the publish step creates the release for the tag with both assets, and marks a hyphenated version a pre-release
+711:    ok 1 - a live run: progress, steps, the dossier with its verification, each claim with the link to its source, the metrics
+== the same tests' file alone, Node 22
+v22.24.0
+✔ a tag v* starts the release; its job needs the verify job, which is ci.yml called as a workflow; the steps run in order (1.022556ms)
+✔ ci.yml: install with the dev dependencies, test, scan, build, validate with the engine of the named release (0.245378ms)
+✔ ci.yml: a hung check ends as a failed job in minutes: the job and its Tests step have a time limit (0.169169ms)
+✔ the tools check reads each tool's identity and archives nothing, so a busy folder cannot turn the step-running tests off (0.509173ms)
+✔ the tools check names what is missing: no tar, a tar that is not GNU (macOS), no sha256sum (0.281337ms)
+✔ on CI the step-running tests cannot be skipped: a missing tool fails here (0.145669ms)
+✔ the GNU tar here accepts the options the package step uses (a failure is loud, never a skip) (2.290282ms)
+✔ the tag check passes for the package version and records it; any other tag fails with a message and records nothing (40.898532ms)
+✔ the package step makes proofline-<version>.tar.gz with only the application and the README, owned by 0/0, and a checksum that verifies (14.625081ms)
+✔ the package step refuses a package that is not exactly the application and the README: a stray file, no README, no manifest (21.859682ms)
+✔ the publish step creates the release for the tag with both assets, and marks a hyphenated version a pre-release (4.690941ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.506111
+== files node --test selects with the two globs, Node 22.0.0
+v22.0.0
+node --test "test/!(live)/**/*.test.js"
+127
+0
+
+> proofline@0.3.1 test
+> node --test "test/!(live)/**/*.test.js"
+
+TAP version 13

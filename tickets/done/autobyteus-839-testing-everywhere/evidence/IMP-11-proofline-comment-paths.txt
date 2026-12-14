@@ -1,0 +1,10 @@
+# Proofline comment lines naming moved paths: python3 -I probes/replace_old_paths.py <repo> moves/proofline.tsv --apply <files>, after the moves; committed in db0b4df
+written: 2026-12-14T09:21:17Z; machine: macOS (this Mac), node v22.23.1
+
+test/model-and-settings/model-name.test.js:2
+  - // equals its DEFAULT_MODEL in test/manifest.test.js.
+  + // equals its DEFAULT_MODEL in test/package/manifest.test.js.
+test/page/harness-entry.js:2
+  - // It is bundled by test/page.test.js and driven in a headless browser.
+  + // It is bundled by test/page/page.test.js and driven in a headless browser.
+lines changed: 2; applied: True

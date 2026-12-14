@@ -1,0 +1,90 @@
+yarn run v1.22.22
+$ vitest run --reporter=default --reporter=json --outputFile.json=/tmp/ab839-w-merged/unit.json
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing
+
+ ✓ tests/server/articles/markdown-renderer.test.ts (5 tests) 481ms
+     ✓ renders headings with ids, tables, lists, quotes and highlighted code, with no table of contents  450ms
+ ✓ tests/app/articles/admin-utils.test.ts (18 tests) 100ms
+ ✓ tests/app/homepage-animation/jumping-frog-animation.test.ts (3 tests) 566ms
+ ✓ tests/others/test-catalog.test.ts (15 tests) 28ms
+stderr | tests/server/downloads/download-service.test.ts > redirect counting (AC-007) > answers 502 and counts nothing when GitHub fails
+[downloads] failed to resolve a GitHub download for autobyteus Error: HTTP 500
+    at Object.<anonymous> (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/server/downloads/download-service.test.ts:16:66)
+    at Object.Mock [as listReleases] (file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/spy/dist/index.js:332:34)
+    at DownloadService.offeredRelease (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:150:51)
+    at DownloadService.downloadForVersion (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:155:34)
+    at DownloadService.resolveRedirect (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:113:29)
+    at /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/server/downloads/download-service.test.ts:80:22
+    at file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+
+stderr | tests/server/downloads/download-service.test.ts > redirect counting (AC-007) > answers 502 and counts nothing when GitHub fails
+[downloads] failed to fetch GitHub release downloads Error: HTTP 500
+    at Object.<anonymous> (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/server/downloads/download-service.test.ts:16:66)
+    at Object.Mock [as listReleases] (file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/spy/dist/index.js:332:34)
+    at DownloadService.offeredRelease (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:150:51)
+    at DownloadService.listLatest (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:60:28)
+    at /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/server/downloads/download-service.test.ts:82:22
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | tests/server/downloads/download-service.test.ts > rate limit (AC-008) > refuses the 11th redirect in a minute from one client, not another client
+[downloads] rate limit exceeded for 198.51.100.1
+
+stderr | tests/server/downloads/download-service.test.ts > rate limit (AC-008) > opens a new window after a minute
+[downloads] rate limit exceeded for a
+[downloads] rate limit exceeded for a
+
+ ✓ tests/server/downloads/download-service.test.ts (28 tests) 42ms
+ ✓ tests/server/downloads/download-catalog.test.ts (13 tests) 16ms
+ ✓ tests/server/apps-page/application-listing-source.test.ts (8 tests) 14ms
+ ✓ tests/server/apps-page/application-listing-reader.test.ts (6 tests) 5ms
+ ✓ tests/server/articles/article-source.test.ts (15 tests) 24ms
+ ✓ tests/app/articles/article-package-shapes.test.ts (3 tests) 97ms
+ ✓ tests/server/articles/missing-image-slot.test.ts (2 tests) 496ms
+     ✓ lists each reference as written, and the rewrite replaces every one of them  482ms
+ ✓ tests/server/articles/package-paths.test.ts (5 tests) 81ms
+ ✓ tests/app/homepage-downloads/download-store.test.ts (13 tests) 12ms
+ ✓ tests/app/html-articles/html-article-import.test.ts (5 tests) 12ms
+ ✓ tests/server/html-articles/article-bundle-unpacker.test.ts (21 tests) 4600ms
+     ✓ refuses more than 500 files  330ms
+     ✓ refuses a file declared small that inflates past 10 MiB, by the bytes actually unpacked  911ms
+     ✓ refuses files declared small that inflate to more than 50 MiB in total  2811ms
+ ✓ tests/server/articles/slugs-and-image-types.test.ts (10 tests) 7ms
+ ✓ tests/app/homepage-downloads/visitor-os.test.ts (29 tests) 4ms
+ ✓ tests/server/downloads/github-release-client.test.ts (3 tests) 7ms
+ ✓ tests/server/site/trailing-slash.test.ts (4 tests) 4ms
+ ✓ tests/server/articles/article-media-store.test.ts (8 tests) 4553ms
+ ✓ tests/server/admin-auth/request-context.test.ts (4 tests) 2ms
+ ✓ tests/server/site/client-ip.test.ts (3 tests) 3ms
+ ✓ tests/server/apps-page/listing-signature.test.ts (4 tests) 5ms
+ ✓ tests/server/articles/article-service.test.ts (18 tests) 4838ms
+     ✓ derives title, excerpt, HTML (without the title) and word count from the Markdown on save  668ms
+ ✓ tests/server/articles/article-import-service.test.ts (20 tests) 4851ms
+     ✓ creates a draft, uploads only the referenced images once each, and rewrites them  742ms
+ ✓ tests/server/html-articles/html-articles.test.ts (16 tests) 5059ms
+     ✓ stores a draft HTML article from article.json, its bundle as one version and its cover as an image  474ms
+ ✓ tests/server/admin-auth/auth.test.ts (12 tests) 6738ms
+     ✓ verifies only the right password, with a scrypt v1 verifier  1216ms
+     ✓ answers false for a missing or malformed verifier  725ms
+     ✓ logs in, stores only the token hash, and sets an HttpOnly Secure SameSite=Lax cookie for 14 days  737ms
+     ✓ refuses the 6th attempt after 5 wrong passwords, even with the right password (AC-020)  3017ms
+     ✓ verifies at most 5 passwords from a parallel burst of 20 wrong guesses (CR-001)  613ms
+     ✓ treats an unknown email like a wrong password  425ms
+ ✓ tests/server/migrations/migrations.test.ts (9 tests) 16827ms
+     ✓ keeps the draft, its text, its image and its summary as the excerpt  6191ms
+     ✓ leaves the database exactly as the schema describes it  788ms
+     ✓ leaves the database exactly as the schema describes it  573ms
+     ✓ leaves every table and row as before when it fails part-way  1736ms
+     ✓ leaves every table and row as before when its second column cannot be added  2881ms
+
+ Test Files  28 passed (28)
+      Tests  300 passed (300)
+   Start at  12:06:06
+   Duration  17.28s (transform 2.96s, setup 1.64s, import 9.09s, tests 49.47s, environment 2ms)
+
+JSON report written to /tmp/ab839-w-merged/unit.json
+Done in 18.21s.

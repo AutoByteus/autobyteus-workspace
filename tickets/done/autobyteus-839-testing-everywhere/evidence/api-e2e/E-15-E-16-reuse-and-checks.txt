@@ -1,0 +1,12 @@
+# E-15 / E-16 — e15_reuse.sh — this Mac, env -i temp HOME for E-16 — 2026-12-14 10:52:15 UTC
+## E-15: files that differ between each recorded commit and today's head
+Lead-Radar-code ce91ba0..bba0c63: 0 file(s) differ, 0 outside tickets/
+Proofline 3212643..8197053: 18 file(s) differ, 0 outside tickets/
+Website 62b72bf..5705a4f: 23 file(s) differ, 0 outside tickets/
+## E-16: Lead Radar at bba0c63, fresh clone, npm ci --include=dev (check.yml order)
+STEP npm run typecheck: exit 0; 
+STEP npm run build: exit 0; 
+STEP npm run validate -- --target package: exit 0; Package is valid: /private/tmp/api839.6Qy2FV/work/lr/dist/importable-package 
+STEP npm run package:release: exit 0; 
+STEP bash scripts/check_secrets.sh: exit 0; No secret-like value in 119 files. 
+1

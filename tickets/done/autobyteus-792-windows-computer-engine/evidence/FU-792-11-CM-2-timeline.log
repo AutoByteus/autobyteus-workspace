@@ -1,0 +1,28 @@
+# FU-792-11 steps 1 and 2 on the founder's PC, v1.5.17-beta.2 — date 2026-12-14 (PC time = UTC+1)
+# command: state probe over SSH (watch.log), health and file checks; environment: Windows 11 Home 10.0.22631, DESKTOP-2SCELKI
+
+=== state changes (UTC) ===
+08:19:55Z procs=[smartscreen] installed= wslStatusExit=50 downloadMB=0 linuxDir=False distro=[] resumeAfterRestart=False boot=09:09:43
+08:21:02Z procs=[] installed= wslStatusExit=50 downloadMB=0 linuxDir=False distro=[] resumeAfterRestart=False boot=09:09:43
+08:22:07Z procs=[AutoByteus,consent,smartscreen] installed= wslStatusExit=50 downloadMB=0 linuxDir=False distro=[] resumeAfterRestart=False boot=09:09:43
+08:23:09Z procs=[AutoByteus,smartscreen] installed= wslStatusExit=1 downloadMB=0 linuxDir=False distro=[] resumeAfterRestart=True boot=09:09:43
+08:24:12Z procs=[AutoByteus,smartscreen] installed=1.5.17-beta.2 wslStatusExit=0 downloadMB=0 linuxDir=False distro=[] resumeAfterRestart=True boot=09:09:43
+08:27:15Z procs=[AutoByteus] installed=1.5.17-beta.2 wslStatusExit=0 downloadMB=0 linuxDir=False distro=[] resumeAfterRestart=True boot=09:09:43
+08:49:42Z procs=[AutoByteus] installed=1.5.17-beta.2 wslStatusExit=0 downloadMB=0 linuxDir=False distro=[] resumeAfterRestart=True boot=09:09:43
+08:56:13Z PC not reachable over SSH
+08:57:52Z procs=[smartscreen] installed=1.5.17-beta.2 wslStatusExit=0 downloadMB=0 linuxDir=False distro=[] resumeAfterRestart=False boot=09:56:23
+08:58:08Z procs=[AutoByteus,smartscreen] installed=1.5.17-beta.2 wslStatusExit=0 downloadMB=0 linuxDir=False distro=[] resumeAfterRestart=False boot=09:56:23
+09:00:00Z procs=[AutoByteus,smartscreen] installed=1.5.17-beta.2 wslStatusExit=0 downloadMB=1500 linuxDir=False distro=[] resumeAfterRestart=False boot=09:56:23
+09:00:47Z procs=[AutoByteus,smartscreen] installed=1.5.17-beta.2 wslStatusExit=0 downloadMB=2000 linuxDir=False distro=[] resumeAfterRestart=False boot=09:56:23
+09:01:35Z procs=[AutoByteus,smartscreen] installed=1.5.17-beta.2 wslStatusExit=0 downloadMB=2000 linuxDir=True distro=[AutoByteus] resumeAfterRestart=False boot=09:56:23
+09:02:07Z procs=[AutoByteus,smartscreen] installed=1.5.17-beta.2 wslStatusExit=0 downloadMB=0 linuxDir=True distro=[AutoByteus] resumeAfterRestart=False boot=09:56:23
+
+=== first healthy answer (PC time) ===
+10:02:19 {"status":"ok","message":"Server is running"} http=200
+
+=== installed (PC) ===
+all-users Start menu shortcut: True | public desktop shortcut: True
+signature: NotSigned
+D:\AutoByteus entries: autobyteus, autobyteus-server, autobyteus-server-ts, autobyteus-ts, autobyteus-web, downloads, google-python-genai, Linux, node_modules, repository_prisma, pnpm-lock.yaml, pnpm-workspace.yaml
+distro: AutoByteus at D:\AutoByteus\Linux
+C free GB 40.07 | D free GB 129.77

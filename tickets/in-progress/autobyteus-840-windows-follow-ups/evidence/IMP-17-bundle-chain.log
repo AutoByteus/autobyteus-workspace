@@ -1,0 +1,37 @@
+# IMP-17-bundle-chain: packer (release mode) -> app script -> installer, and a CRLF checkout. macOS 26.5.2 arm64, env -i
+# 2026-12-14T10:39:33Z commit 3c8e7bf626a06b10e970d021457bb6811222a05c node v22.23.1; uncommitted source: []
+packWslLayer (release build): ok
+bundle entries:
+-rwxr-xr-x autobyteus-wsl-start
+-rw-r--r-- desktop-programs.mjs
+-rwxr-xr-x install-wsl-layer.sh
+-rw-r--r-- supervisord-wsl.conf
+-rwxr-xr-x wait-for-x-wsl.sh
+-rw-r--r-- wsl.conf
+app script: set -eu; umask 077; d=$(mktemp -d /run/autobyteus-layer.XXXXXX); trap 'rm -rf -- "$d"' EXIT; tar -x --no-same-owner -f - -C "$d"; bash "$d/install-wsl-layer.sh" "$d"
+first run: LAYER installed 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2 restart
+WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+second run: LAYER unchanged 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+checkout's --id:  76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+installed mark:   76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+files left in run/: []
+start-vnc-wsl.sh against the base's start-vnc.sh:
+45c45
+<   -rfbport 5900 \
+---
+>   -rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600 \
+desktop-wsl.conf commands:
+command=/bin/bash -lc 'BUS_PATH="${XDG_RUNTIME_DIR:-/run/user/1000}/bus"; mkdir -p "$(dirn
+command=/usr/local/bin/start-vnc-wsl.sh
+command=/usr/local/bin/wait-for-x-wsl.sh /usr/bin/startxfce4
+command=/usr/local/bin/wait-for-x-wsl.sh /bin/bash -lc 'if [ "$IMAGE_VARIANT" = "zh" ]; th
+command=/usr/local/bin/wait-for-x-wsl.sh /home/vncuser/disable-screensaver.sh
+command=/usr/local/bin/wait-for-x-wsl.sh /usr/bin/copyq
+# Windows-style checkout (core.autocrlf=true, core.eol=crlf): the layer keeps LF; a file outside it does not.
+layer/autobyteus-wsl-start CR-lines=0 same-bytes=yes
+layer/desktop-programs.mjs CR-lines=0 same-bytes=yes
+layer/install-wsl-layer.sh CR-lines=0 same-bytes=yes
+layer/supervisord-wsl.conf CR-lines=0 same-bytes=yes
+layer/wait-for-x-wsl.sh CR-lines=0 same-bytes=yes
+layer/wsl.conf CR-lines=0 same-bytes=yes
+check-archive.sh CR-lines=77 same-bytes=no

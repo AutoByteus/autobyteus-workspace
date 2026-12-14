@@ -1,0 +1,30 @@
+# E-02 runner selection — e02_runners.sh — LR bba0c63, PL 8197053, WEB 5705a4f — env -i, temp HOME, Node 22.23.1 — 2026-12-14 09:59:31 UTC
+== Lead Radar
+git test files:       22; selected by npm test:       22; difference:
+  none
+  npx vitest list tests/e2e/deletion/:
+    tests/e2e/deletion/search-deletion.e2e.test.ts
+  npx vitest list tests/e2e/database/:
+    tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts
+  npx vitest list tests/e2e/page/:
+    tests/e2e/page/lead-radar.phone.e2e.test.ts
+    tests/e2e/page/lead-radar.ui.e2e.test.ts
+  npx vitest list tests/e2e/real-node/:
+    tests/e2e/real-node/lead-radar.e2e.test.ts
+== Website
+git:       42; unit:       25; built:        8; browser:        9
+selected twice:
+difference between git and the three layers together:
+  none
+  tests/browser/homepage-animation/: selects 1 of 1: tests/browser/homepage-animation/homepage-motion.test.ts 
+  tests/browser/homepage-apps/: selects 1 of 1: tests/browser/homepage-apps/homepage-apps.test.ts 
+  tests/browser/homepage-diagrams/: selects 1 of 1: tests/browser/homepage-diagrams/homepage-diagrams.test.ts 
+  tests/browser/homepage-downloads/: selects 2 of 2: tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts tests/browser/homepage-downloads/homepage-downloads.test.ts 
+  tests/browser/homepage-offers/: selects 2 of 2: tests/browser/homepage-offers/homepage-headline.test.ts tests/browser/homepage-offers/homepage-offers.test.ts 
+  tests/browser/homepage-tutorials/: selects 1 of 1: tests/browser/homepage-tutorials/homepage-carousel.test.ts 
+  tests/browser/html-articles/: selects 1 of 1: tests/browser/html-articles/article-frame.test.ts 
+== Proofline
+git:       25; test: 24; test:live: 1
+selected twice:
+difference between git and the two globs together:
+  none

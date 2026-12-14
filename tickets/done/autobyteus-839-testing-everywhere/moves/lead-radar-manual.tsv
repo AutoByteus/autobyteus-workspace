@@ -1,0 +1,2 @@
+tests/agent/manifest.test.ts	7	const root = join(import.meta.dirname, "..");	const root = join(import.meta.dirname, "../..");
+tests/others/secret-gate.test.ts	9	const GATE = resolve(__dirname, "..", "scripts", "check_secrets.sh");	const GATE = resolve(__dirname, "..", "..", "scripts", "check_secrets.sh");

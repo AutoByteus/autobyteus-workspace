@@ -1,0 +1,116 @@
+# IMP-24 — NSIS compile of the installer with the real include, and a broken control (script: IMP-24-installer-compile.sh)
+# 2026-12-14T11:02:19Z macOS 26.5.2 arm64 Node v22.23.1 electron-builder 25.1.8 electron 42.11.16
+# commit bbc6d242a3f36e12cf3e527475f2d35d205ba6ae; uncommitted source:
+# control include differs from the real one by:
+5c5
+<   ${If} ${isUpdated}
+---
+>   ${If} ${isUpdatedTypo}
+  • electron-builder  version=25.1.8 os=25.5.0
+  • loaded configuration  file=package.json ("build" field)
+  • building        target=nsis file=out/AutoByteus Setup 1.5.17-beta.4.exe archs=x64 oneClick=false perMachine=false
+  • signing with signtool.exe  path=/private/tmp/i840p3/nsis/app/resources/elevate.exe
+  • no signing info identified, signing is skipped  signHook=false cscInfo=null
+  • signing with signtool.exe  path=out/__uninstaller-nsis-autobyteus.exe
+  • no signing info identified, signing is skipped  signHook=false cscInfo=null
+  • signing with signtool.exe  path=out/AutoByteus Setup 1.5.17-beta.4.exe
+  • no signing info identified, signing is skipped  signHook=false cscInfo=null
+real exit 0
+AutoByteus Setup 1.5.17-beta.4.exe
+  • electron-builder  version=25.1.8 os=25.5.0
+  • loaded configuration  file=package.json ("build" field)
+  • building        target=nsis file=out/AutoByteus Setup 1.5.17-beta.4.exe archs=x64 oneClick=false perMachine=false
+  • signing with signtool.exe  path=/private/tmp/i840p3/nsis/app/resources/elevate.exe
+  • no signing info identified, signing is skipped  signHook=false cscInfo=null
+  • signing with signtool.exe  path=out/__uninstaller-nsis-autobyteus.exe
+  • no signing info identified, signing is skipped  signHook=false cscInfo=null
+  ⨯ /private/tmp/i840p3/nsis/cache/nsis/nsis-3.0.4.1/mac/makensis process failed ERR_ELECTRON_BUILDER_CANNOT_EXECUTE
+Exit code:
+1
+Output:
+Command line defined: "APP_ID=com.autobyteus.app"
+Command line defined: "APP_GUID=dc8484ba-e1ad-585d-a994-df4004c55b37"
+Command line defined: "UNINSTALL_APP_KEY=dc8484ba-e1ad-585d-a994-df4004c55b37"
+Command line defined: "PRODUCT_NAME=AutoByteus"
+Command line defined: "PRODUCT_FILENAME=AutoByteus"
+Command line defined: "APP_FILENAME=AutoByteus"
+Command line defined: "APP_DESCRIPTION=installer compile check"
+Command line defined: "VERSION=1.5.17-beta.4"
+Command line defined: "PROJECT_DIR=/private/tmp/i840p3/nsis/control"
+Command line defined: "BUILD_RESOURCES_DIR=/private/tmp/i840p3/nsis/control/build"
+Command line defined: "APP_PACKAGE_NAME=autobyteus"
+Command line defined: "MUI_ICON=/private/tmp/i840p3/nsis/icon.ico"
+Command line defined: "MUI_UNICON=/private/tmp/i840p3/nsis/icon.ico"
+Command line defined: "APP_64=/private/tmp/i840p3/nsis/control/out/autobyteus-1.5.17-beta.4-x64.nsis.7z"
+Command line defined: "APP_64_NAME=autobyteus-1.5.17-beta.4-x64.nsis.7z"
+Command line defined: "APP_64_HASH=1B03DA52AA9AB35ECE49F0999EEF42C77F132953D6093BF0DCBEBA5D9FB4885AF9489C8A0001B8122FF31FDF98AD0D05445D572FFF13C20FDE5BCC77587E3F84"
+Command line defined: "APP_64_UNPACKED_SIZE=106"
+Command line defined: "COMPANY_NAME=check"
+Command line defined: "APP_INSTALLER_STORE_FILE=autobyteus-updater\installer.exe"
+Command line defined: "COMPRESSION_METHOD=7z"
+Command line defined: "MULTIUSER_INSTALLMODE_ALLOW_ELEVATION"
+Command line defined: "INSTALL_MODE_PER_ALL_USERS_REQUIRED"
+Command line defined: "allowToChangeInstallationDirectory"
+Command line defined: "SHORTCUT_NAME=AutoByteus"
+Command line defined: "UNINSTALL_DISPLAY_NAME=AutoByteus 1.5.17-beta.4"
+Command line defined: "MUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+Command line defined: "MUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+Command line defined: "UNINSTALLER_ICON=/private/tmp/i840p3/nsis/icon.ico"
+Command line defined: "ESTIMATED_SIZE=105"
+Command line defined: "COMPRESS=auto"
+Command line defined: "UNINSTALLER_OUT_FILE=/private/tmp/i840p3/nsis/control/out/__uninstaller-nsis-autobyteus.exe"
+Processing script file: "<stdin>" (UTF8)
+
+Error output:
+!insertmacro: macro "_If" requires 4 parameter(s), passed 2!
+Error in macro customInit on macroline 1
+Error in script "<stdin>" on line 152 -- aborting creation process
+  failedTask=build stackTrace=Error: /private/tmp/i840p3/nsis/cache/nsis/nsis-3.0.4.1/mac/makensis process failed ERR_ELECTRON_BUILDER_CANNOT_EXECUTE
+Exit code:
+1
+Output:
+Command line defined: "APP_ID=com.autobyteus.app"
+Command line defined: "APP_GUID=dc8484ba-e1ad-585d-a994-df4004c55b37"
+Command line defined: "UNINSTALL_APP_KEY=dc8484ba-e1ad-585d-a994-df4004c55b37"
+Command line defined: "PRODUCT_NAME=AutoByteus"
+Command line defined: "PRODUCT_FILENAME=AutoByteus"
+Command line defined: "APP_FILENAME=AutoByteus"
+Command line defined: "APP_DESCRIPTION=installer compile check"
+Command line defined: "VERSION=1.5.17-beta.4"
+Command line defined: "PROJECT_DIR=/private/tmp/i840p3/nsis/control"
+Command line defined: "BUILD_RESOURCES_DIR=/private/tmp/i840p3/nsis/control/build"
+Command line defined: "APP_PACKAGE_NAME=autobyteus"
+Command line defined: "MUI_ICON=/private/tmp/i840p3/nsis/icon.ico"
+Command line defined: "MUI_UNICON=/private/tmp/i840p3/nsis/icon.ico"
+Command line defined: "APP_64=/private/tmp/i840p3/nsis/control/out/autobyteus-1.5.17-beta.4-x64.nsis.7z"
+Command line defined: "APP_64_NAME=autobyteus-1.5.17-beta.4-x64.nsis.7z"
+Command line defined: "APP_64_HASH=1B03DA52AA9AB35ECE49F0999EEF42C77F132953D6093BF0DCBEBA5D9FB4885AF9489C8A0001B8122FF31FDF98AD0D05445D572FFF13C20FDE5BCC77587E3F84"
+Command line defined: "APP_64_UNPACKED_SIZE=106"
+Command line defined: "COMPANY_NAME=check"
+Command line defined: "APP_INSTALLER_STORE_FILE=autobyteus-updater\installer.exe"
+Command line defined: "COMPRESSION_METHOD=7z"
+Command line defined: "MULTIUSER_INSTALLMODE_ALLOW_ELEVATION"
+Command line defined: "INSTALL_MODE_PER_ALL_USERS_REQUIRED"
+Command line defined: "allowToChangeInstallationDirectory"
+Command line defined: "SHORTCUT_NAME=AutoByteus"
+Command line defined: "UNINSTALL_DISPLAY_NAME=AutoByteus 1.5.17-beta.4"
+Command line defined: "MUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+Command line defined: "MUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+Command line defined: "UNINSTALLER_ICON=/private/tmp/i840p3/nsis/icon.ico"
+Command line defined: "ESTIMATED_SIZE=105"
+Command line defined: "COMPRESS=auto"
+Command line defined: "UNINSTALLER_OUT_FILE=/private/tmp/i840p3/nsis/control/out/__uninstaller-nsis-autobyteus.exe"
+Processing script file: "<stdin>" (UTF8)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               Error output:
+!insertmacro: macro "_If" requires 4 parameter(s), passed 2!
+Error in macro customInit on macroline 1
+Error in script "<stdin>" on line 152 -- aborting creation process
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   at ChildProcess.<anonymous> (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/node_modules/.pnpm/builder-util@25.1.7/node_modules/builder-util/src/util.ts:255:14)
+    at Object.onceWrapper (node:events:634:26)
+    at ChildProcess.emit (node:events:519:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at Socket.<anonymous> (node:internal/child_process:456:11)
+    at Socket.emit (node:events:519:28)
+    at Pipe.<anonymous> (node:net:347:12)
+control exit 1
+control: no installer (the installer pass failed)

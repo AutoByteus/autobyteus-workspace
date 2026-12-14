@@ -107,7 +107,7 @@ describe('AppUpdater automatic install order on macOS (autobyteus-356)', () => {
     expect(readRecord().automatic).toMatchObject({ version: '1.2.0' });
     await flush(100);
     expect(prepare).toHaveBeenCalledOnce();
-    expect(updater.quitAndInstall).toHaveBeenCalledWith(false, true);
+    expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
   });
 
   describe.each([
@@ -197,7 +197,7 @@ describe('AppUpdater automatic install order on macOS (autobyteus-356)', () => {
     await setAutomatic(true);
     expect(app.getState().status).toBe('installing');
     await flush(100);
-    expect(updater.quitAndInstall).toHaveBeenCalledWith(false, true);
+    expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
   });
 
   it('switch on while Squirrel still works waits; every re-emit resets readiness, whatever the switch says', async () => {

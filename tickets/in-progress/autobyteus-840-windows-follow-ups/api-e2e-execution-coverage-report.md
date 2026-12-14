@@ -1,83 +1,99 @@
-# API/E2E Execution Coverage Report — autobyteus-840 part 1 (FU-792-14 "Restart now")
+# API/E2E Execution Coverage Report — autobyteus-840, round 2 (parts 2, 3 and 4)
 
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-002`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 1, implementation handoff (IR-001), direct API/E2E
-- Prior round reviewed: none
-- Base merged since the prior round: No. `origin/personal` was 13 commits ahead at handoff, all under `tickets/` (implementation handoff)
-- Deviations from the plan: API-840-06 (a real restart) was added after the founder allowed the PC test; API-840-03 ran before the plan was written down
+- Round and trigger: 2, code review pass CRR-001 on parts 2–4 (IR-005)
+- Prior round reviewed: 1 (part 1, API-REV-001, Pass 95.7%; delivered)
+- Base merged since the prior round: the ticket branch, no. The build under test is the ticket head merged with `origin/personal` `76002e753d` (memory files of `autobyteus-ts`, one packaging doc, version 1.5.17-beta.3; none meets this ticket's code)
+- Deviations from the plan: API-840-15 added (the founder pressed "Restart now" on the released beta.3); API-840-12 run for both install kinds
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/tickets/in-progress/autobyteus-840-windows-follow-ups/evidence`
 
 ## Routing Classification
 
-- Task size: Small
-- Architectural risk: Low
-- Input route: Direct Low-Risk
-- Successful-output route: Delivery
-- Proportional test-code review decision: Not Required — direct low-risk route
+- Task size: Medium
+- Architectural risk: High
+- Input route: Reviewed
+- Successful-output route: Code Reviewer (proportional test-code review)
+- Proportional test-code review decision: Requested by route. API/E2E added, changed or removed **no** durable test
 
 ## Tested Builds And Environments
 
 | Env ID | Commit Tested | Platform / OS | Runtime Or App Build | Other Settings That Matter |
 | --- | --- | --- | --- | --- |
-| ENV-1 | `309b61f9e9` (source `ced93e8ea9`) | founder's PC, Windows 11 Home 10.0.22631 x64 | main-process code compiled with `tsc -p electron/tsconfig.json`, run by the installed v1.5.17-beta.2 (Electron 42.11.16) | logged-on user, not elevated; WSL just turned on by the app, restart pending |
-| ENV-2 | same | founder's Mac, macOS 26.5.2 arm64 | same compiled code in Electron 42.11.16 | scratch HOME and userData, hidden window |
+| ENV-1 | `51c036ad56` (`47bc6d250f` + base) | GitHub runners | Desktop Release `49274491169`, Server Docker Release `49274497012` (`build_only`) | temporary branch `e2e/840-parts-2-4-build`; nothing published |
+| ENV-2 | same, installer from ENV-1 | founder's PC, Windows 11 Home 10.0.22631 x64 | released 1.5.17-beta.3 (set up fresh today), then the build's installer | Your AutoByteus on D:, mirrored networking unless said; test data: one agent, one chat, a stand-in model provider, one shared folder, a marker file in `vncuser`'s home |
+| ENV-3 | same | inside Your AutoByteus on that PC | node 22.23.5, bash 5.2.21, coreutils 9.4 | user `nobody`, `/tmp` only |
+
+The build and the released beta.3 carry the same version number. The build is told apart by `resources\wsl-layer.tar` and the file time of `AutoByteus.exe` (12:33:38; released 11:23:24).
 
 ## Cases
 
 | Case ID | Use Case And Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-840-01 | UC-1 / AC-1 | real `shutdown.exe`, unelevated | installed beta.2 `run('/r /t 600')`, then the fix's, then built `act('restartNow')` with 0 s turned into 600 s; `shutdown /a` after each accepted request | ENV-1 | Pass | `API-840-01-real-pc-shutdown.log`, `API-840-01-probe.js`, `API-840-01-run.ps1` | `A installed beta.2 \| run() failed: exit 203`; `B fix, AC-1 \| run() returned: Windows accepted the restart`; `G end \| shutdown /a: exit 1116` | System log shows each request (1074) and cancellation (1075) |
-| API-840-02 | UC-1 / AC-2 | real Windows refusal in built main code | built `act('restartNow')` while a restart was already scheduled | ENV-1 | Pass | same log | `C fix, AC-2 ... RESTART_PENDING \| detail: "A system shutdown has already been scheduled.(1190)"` | |
-| API-840-03 | UC-1 / AC-2 | real IPC, preload, state publish | two refused clicks through `window.electronAPI`; same on base code | ENV-2 | Pass | `API-840-03-electron-ipc.log`, `API-840-03-electron-ipc-probe.js` | fix: `"rejected": null` twice, two published states with `detail`, `window alive: true`; control: `Error invoking remote method`, `"published": []` | only the Windows command is replaced |
-| API-840-04 | UC-1 / AC-2 | first-start screen | Reused `IMP-07`, `IMP-02` | — | Pass | — | — | same source; I opened `IMP-07-refused-en.png`: line, Restart now, Later, Copy details |
-| API-840-05 | UC-1 / AC-3 | suites and gates | Reused `IMP-02`, `IMP-03`, `IMP-04`, `IMP-05`, `IMP-06`, `IMP-08` | — | Pass | — | — | head adds only `tickets/`; no line removed from any spec; `IMP-04`'s one failure is the known load flake (FU-749-06), 3/3 alone |
-| API-840-06 | UC-1 / AC-1 | the real restart and continuation | built fix `act('restartNow')` unaltered (`/r /t 0`); the founder signs in | ENV-1 | Pass | `API-840-06-real-restart.log`, `API-840-06-restart.js`, `API-840-06-reopened-after-restart.png` | 1074 at `09:56:11`; sign-in `09:56:42`; `09:57:03 ... AutoByteus.exe" --resume-wsl=D` with parent `explorer`; screen "Welcome back. Setup continues." | replaces the button press only |
+| API-840-07 | UC-2, 3 / AC-6, AC-10 | fresh runners | `pnpm release:test --ref e2e/840-parts-2-4-build` | ENV-1 | Pass | `API-840-07-build-runs.log` | `LAYER installed 76c7a5d9… restart` in the image build; `Chromium opened the sign-in page; fixture listener closed.`; every build job `success` | the installer's first run on real Linux as root |
+| API-840-08 | AC-6 | Server Docker image | `gh workflow run release-server-docker.yml -f build_only=true` | ENV-1 | Pass | same file | `Server Docker Release … success` | |
+| API-840-09 | UC-2 / AC-10 | the built installer's bytes | `7za` unpack of the installer; `install-wsl-layer.sh --id` on its layer and on the checkout's | Mac | Pass | `API-840-09-layer-in-installer.log` | both ids `76c7a5d9…25484d2`; `no difference`; `CR bytes … 0` | the archive's mark equals the checkout's id by `check-archive.sh` (API-840-07) |
+| API-840-10 | UC-2, 3 / AC-7, AC-8 | real `wsl.exe`, root, the user's Linux | beta.3 setup with data; snapshot; update; first start; snapshot; two more starts | ENV-2 | Pass | `API-840-10-layer-on-existing-setup.log` | `layer mark: none` → `76c7a5d9…`; `Linux layer installed`, then `unchanged` twice; four `match` files; no `leftover` line | 26 of 27 data files byte-identical; the 27th, `restart-resume/running-runs.json`, is the server's own running-runs list |
+| API-840-11 | UC-2 / AC-4 | real X server and desktop | before: second start of the fresh beta.3 setup. After: 3 starts mirrored (one after `wsl --shutdown`), 1 in NAT | ENV-2 | Pass | `API-840-11-before-baseline.log`, `API-840-11-after-update.log`, `API-840-11-desktop-after-update.png` | before `xfce4-panel 134 s` with `xrdb` waiting on `127.0.0.1:6099`; after 1, 1, 2 s; NAT 1 s; picture shows the desktop and the kept chat | `.wslconfig` set aside for the NAT start and restored (same hash) |
+| API-840-12 | UC-4 / AC-11 | real NSIS installer, Windows' permission prompt | installer started as beta.3's updater starts it (`--updated --force-run`, user session, not elevated), app closed: per-user, all users with Yes, all users with No; also started by hand | ENV-2 | Pass | `API-840-12-silent-update-per-user.log`, `API-840-12-silent-update-all-users.log`, `API-840-12-declined-prompt.log`, `API-840-12-by-hand-shows-pages.jpg` | per-user: no window, back in 17 s; Yes: prompt 13:16:40, back 13:17:00, `6 AutoByteus processes: normal`; No: `task result: 1223`, exe unchanged; by hand: "Choose Installation Options" | after **No**, AutoByteus stays closed until opened (design part 4; FU-840-04) |
+| API-840-13 | AC-5, 6, 9, 12 | suites and gates | Reused `IMP-16`, `-18`, `-23`, `-24`, `-25` | — | Pass | implementation's `evidence/` | `# pass 50`; `282 passed`, `99 passed` | only ticket documents changed since `bbc6d242a3`; `git diff` shows no file under `docker/` outside `wsl/` |
+| API-840-14 | AC-5, 8, 9 | real bash and GNU tools | `node --test tests/*.test.mjs` in a copy of `docker/wsl` | ENV-3 | Pass | `API-840-14-wsl-tests-on-linux.log` | `tests 50`, `pass 50`, `fail 0` | a first run failed one file because my copy left out `check-listeners.mjs` |
+| API-840-15 | UC-1 / AC-1 (part 1) | released beta.3, the real button | WSL turned off; the founder installed beta.3 and pressed "Restart now" | ENV-2 | Pass | `API-840-15-restart-now-released-beta3.log`, `API-840-15-restart-now-screen.png` | `12:47:29 1074 … shutdown.exe … restart`; reopened by itself 12:48:51 | closes API-REV-001's residual "button not pressed on a build with the fix" |
 
 ## Acceptance-Criteria Proof
 
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
 | --- | --- | --- | --- | --- |
-| AC-1 | Yes | API-840-06, API-840-01 | Proven | The button was not pressed on a build containing the fix (none exists). Its path to `act` is API-840-03 and the component spec. The next beta's first start with WSL off presses it (FU-792-11 step 2, design spec). |
-| AC-2 | Yes | API-840-02, API-840-03, API-840-04 | Proven | — |
-| AC-3 | No | API-840-05 | Proven | — |
+| AC-4 | Yes | API-840-11 | Proven | — |
+| AC-5 | No | API-840-13, API-840-14 | Proven | — |
+| AC-6 | Yes | API-840-07, -08, -13 | Proven | — |
+| AC-7 | Yes | API-840-10 | Proven | on a setup made from beta.3's archive (not beta.2's) |
+| AC-8 | Yes | API-840-10, -14 | Proven | — |
+| AC-9 | Yes | API-840-13, -14 | Proven (by tests, the method the criterion names) | — |
+| AC-10 | Yes | API-840-09, -07 | Proven | on build-only artifacts of the release workflow |
+| AC-11 | Yes | API-840-12 | Proven, except the clause "the in-place server update follows" | that needs a different version number. The code is unchanged and was seen working on this PC today (beta.2 → beta.3, FU-792-11 step 5) |
+| AC-12 | Yes | API-840-13, -07 | Proven | — |
 
 ## Validation Confidence Scorecard
 
 | Confidence Category | Post-Repository | Final | What Supports It | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 75% | 98% | 01, 02, 03, 06 | button press on a fixed build | next beta |
-| Changed-boundary execution directness | 75% | 98% | 01, 06 | caller was a second AutoByteus.exe process in the same session, not the app's own | next beta |
-| Cross-boundary integration realism and mock gap | 75% | 95% | 03, 06 | button → IPC not run on Windows with the fix | next beta |
-| Environment, configuration, identity, and fixture fidelity | 50% | 96% | 01, 06: the founder's PC, unelevated, the one real state | one Windows PC, one edition | FU-792-11 on more PCs |
-| Failure, edge-case, lifecycle, and recovery evidence | 90% | 96% | 02, 03, 06 | a policy refusal not tried; same path | — |
-| User-surface and desktop-shell confidence | 90% | 92% | 03, 04, 06 | the new line not seen inside a Windows build | next beta |
-| Durable regression coverage quality and relevance | 95% | 95% | 05 | no test can show Windows accepts the command | — |
+| Requirement and acceptance-criteria proof | 60% | 96% | 09–12, 14 | the server-update clause of AC-11 | first update to the next beta |
+| Changed-boundary execution directness | 60% | 95% | 10–12 on the real PC | the updater's launch reproduced with its arguments, not through the release feed | next beta |
+| Cross-boundary integration realism and mock gap | 60% | 95% | installer → `wsl.exe` → root installer → desktop, unmocked | the new app's own `quitAndInstall(true, true)` not exercised on Windows | the update after next |
+| Environment, configuration, identity, and fixture fidelity | 50% | 95% | the founder's PC, per-user and all users, mirrored and NAT | one PC; data made today; no beta.2-made setup | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | No at the prompt, cold start, 14 | a failed layer update not induced on Windows (tests only) | — |
+| User-surface and desktop-shell confidence | 60% | 96% | screen watched during updates, desktop picture, by-hand pages | the app's own restart timing into the installer | next beta |
+| Durable regression coverage quality and relevance | 90% | 90% | focused tests; `check-archive.sh` runs in every release | no script or workflow runs the WSL image's tests (FU-840-03) | wire them in |
 
-- Overall post-repository confidence: 78.6%
-- Overall final confidence: **95.7%**
+- Overall post-repository confidence: 65.7%
+- Overall final confidence: **94.6%**
 - Calculation method: simple average of the seven categories
-- Every critical acceptance criterion directly proven: Yes
+- Every critical acceptance criterion directly proven: Yes, except the clause noted under AC-11 (reused)
 - Any final applicable category below 90%: No
-- Default 95% target met: Yes
-- Confidence-limiting residual risks: the button and the new line have not been used on an installed build with the fix
+- Default 95% target met: No (0.4 short). The gap is durable coverage (FU-840-03, outside this ticket) and what only a published next version can show; no further surface in this ticket closes either
+- Confidence-limiting residual risks: those two
 
 ## Broader Validation Decision
 
 - Decision: Required
-- Execution mode: Project Desktop Validation (real Windows PC) and Lifecycle (real restart); Electron probe
-- Gap addressed: unit tests fake both Windows and the IPC seam; the bug itself was one only real Windows shows
-- Browser validation needed: No new run; the screen is covered by IMP-07
+- Execution mode: build-only release runs; Project Desktop Validation and Lifecycle on the real Windows PC
+- Gap addressed: nothing had run on WSL or Windows
+- Browser validation needed: No
 
 ## Desktop Application Validation
 
-- Approach executed: as planned, plus API-840-06
-- Web-equivalent: API-840-04. Shell-specific and lifecycle: 01, 02, 03, 06
-- Effect on a running application: the founder's beta.2 app on the PC was closed by the real restart, with his approval, and reopened by itself. None on the Mac.
-- Not directly proven: see Scorecard
+- Approach executed: the `build-windows` artifact on the founder's PC; no local Mac build
+- Web-equivalent: none changed. Shell-specific and lifecycle: 09–12, 15
+- Effect on a running application: the founder's freshly set up app on the PC, with his knowledge; closed and reopened several times. None on the Mac
+- Not directly proven: see AC-11 and the Scorecard
+
+## Persisted-Data Transition Checks
+
+- Decision: Directly Usable — No Migration. Result: API-840-10, data byte-identical through the layer update
 
 ## Compatibility / Legacy Scope Check
 
@@ -93,20 +109,24 @@
 
 | Dependency | Method | Why | Confidence Limitation |
 | --- | --- | --- | --- |
-| Button press (01, 02, 06) | called `WindowsSetup.act` with the pending state set | no build with the fix | IPC proven separately |
-| `shutdown.exe` (03) | real child process printing the P-1 message, exit 203 | Mac | real refusal proven by 02 |
+| Update feed and download (12) | installer copied to the PC and started with beta.3's arguments | a build-only artifact is in no feed | see AC-11 |
+| Model provider (10) | a stand-in server inside the Linux, fixed reply | no personal key | none for this change |
 
 ## Temporary Methods And Cleanup
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
-| PC: `D:\autobyteus-test\clean792\840`, tasks `ab-840-test`, `ab-840-restart` | Yes | removed | gone; no restart left scheduled |
-| Mac scratch (compiled code, probe homes) | Yes | kept until FU-792-11 ends, then removed | — |
+| PC: `D:\autobyteus-test\clean792`, tasks `ab-clean792-*`, `ab-840-*` | Yes | removed | gone |
+| PC: test agent, chat, stand-in provider, shared folder, marker file | Yes | removed | gone; Daily Assistant untouched |
+| PC: `.wslconfig` (NAT start) | changed for one start | restored | same hash |
+| PC: app | — | left as released beta.3, all users, `D:\Program Files\AutoByteus` | **Your AutoByteus keeps the build's layer** (black screen stays fixed; a later release brings it to its own) |
+| PC: one reinstall landed in `D:\Program` (my `/D=` path was cut at the space) | Yes | silent uninstall (keeps data), empty folder removed, reinstalled | gone |
+| Remote branch `e2e/840-parts-2-4-build`, worktree `/private/tmp/ab840-build`, unpacked installer on the Mac | Yes | deleted after this report | see revision record |
 
 ## Latest Authoritative Result
 
 - Result: **Pass**
-- Criteria not proven, user-only, or accepted risk: None
+- Criteria not proven, user-only, or accepted risk: the server-update clause of AC-11 (not exercisable before the next published beta)
 - Evidence decisions requested: None
-- Next recipient: `/delivery_engineer`
-- Notes: For the release: FU-792-11 step 2 on the next beta should press "Restart now" on a PC whose WSL is off. On the founder's PC that means turning WSL off again first.
+- Next recipient: `/code_reviewer`
+- Notes: code review's CR-1 (a comment in `layer/desktop-programs.mjs`) is still open; changing it changes the layer id, which the next build carries by itself. Delivery: the first update to the next published beta should show the server update following (AC-11).

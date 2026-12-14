@@ -1,0 +1,4 @@
+Commit: LR 93fdd25 / PL bed662f / web 5827380; macOS arm64, Node v22.23.1; 2026-12-14; see investigation-notes.md R4-R8
+yarn run v1.22.22
+$ nuxt typecheck
+Done in 5.64s.

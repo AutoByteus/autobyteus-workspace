@@ -15,6 +15,7 @@ import {
   PRODUCT_LICENSE_REQUIRED_FILES,
 } from './productLicensePackaging'
 import { buildLinuxAppImage, type LinuxTargetArch } from './linuxAppImageBuild'
+import { packWslLayer, WSL_LAYER_EXTRA_RESOURCE } from './wslLayerBundle'
 
 // Load environment variables from .env.local (for Apple credentials)
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local') })
@@ -258,6 +259,7 @@ const options: Configuration = {
   // Default artifact name pattern
   artifactName: `${artifactBaseName}_\${platform}-\${version}.\${ext}`,
   win: {
+    extraResources: [WSL_LAYER_EXTRA_RESOURCE],
     target: ['nsis'],
     icon: 'build/icons/icon.ico',
     artifactName: `${artifactBaseName}_windows-\${version}.\${ext}`
@@ -443,6 +445,12 @@ async function main(): Promise<void> {
       if (!existsSync(filePath)) {
         throw new Error(`Missing required product license file for packaging: ${filePath}`)
       }
+    }
+
+    if (platform === 'WINDOWS' || platform === 'ALL') {
+      // Every release build sets CI: it packs only the committed bytes.
+      await packWslLayer(path.resolve(process.cwd(), '../autobyteus-server-ts/docker/wsl/layer'),
+        WSL_LAYER_EXTRA_RESOURCE.from, Boolean(process.env.CI))
     }
 
     if (platform !== 'WINDOWS') {
