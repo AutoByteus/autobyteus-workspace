@@ -1,0 +1,55 @@
+# IMP-12-scope | 13bcadd85f | 2026-12-14T05:22:47Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98fu1-imp-P5Tdrt4p/scope.sh 13bcadd85f1a5a6bd80336cc4c4ae4127e6f1d86
+base b8485fcf1bd67ed3160addd48419ec5e629d9bc2
+product 13bcadd85f1a5a6bd80336cc4c4ae4127e6f1d86
+--- git diff --name-status base..product -- ':!tickets'
+M	TESTING.md
+M	autobyteus-server-ts/tsconfig.tests.json
+PASS: the product diff outside tickets/ is exactly these two modified files
+--- git diff --name-status base..HEAD -- ':!tickets' (the whole branch)
+PASS: the whole branch outside tickets/ is the same two files
+--- git diff -U0 base..product -- autobyteus-server-ts/tsconfig.tests.json
+@@ -3,0 +4,2 @@
++  // The frontend SDK is the exception: the server does not depend on it or build it, and the one test that reaches it
++  // compiles it from source, so its public entries resolve to src here and the gate needs no SDK build.
+@@ -9 +11,6 @@
+-    "declarationMap": false
++    "declarationMap": false,
++    "paths": {
++      "@autobyteus/application-frontend-sdk": ["../autobyteus-application-frontend-sdk/src/index.ts"],
++      "@autobyteus/application-frontend-sdk/computer-screen": ["../autobyteus-application-frontend-sdk/src/computer-screen.ts"],
++      "@autobyteus/application-frontend-sdk/agent-chat": ["../autobyteus-application-frontend-sdk/src/agent-chat/index.ts"]
++    }
+PASS: one line removed from tsconfig.tests.json (the declarationMap line, re-added with a comma)
+PASS: three SDK path entries added
+PASS: the product file holds exactly three SDK path entries
+--- git grep -n tsconfig.tests -- ':!tickets' (at product commit)
+13bcadd85f1a5a6bd80336cc4c4ae4127e6f1d86:autobyteus-server-ts/scripts/typecheck.mjs:23:  { name: 'server tests', compiler: 'typescript/bin/tsc', config: 'tsconfig.tests.json', heapMb: SERVER_TESTS_HEA
+PASS: tsconfig.tests.json is named by typecheck.mjs only (its one reader; no doc, workflow or script names it)
+--- untouched files (git diff --quiet base..product)
+unchanged: autobyteus-server-ts/tsconfig.build.json
+unchanged: autobyteus-server-ts/tsconfig.json
+unchanged: autobyteus-server-ts/vitest.config.ts
+unchanged: autobyteus-server-ts/package.json
+unchanged: autobyteus-server-ts/scripts/typecheck.mjs
+unchanged: autobyteus-server-ts/typecheck-baseline.json
+unchanged: autobyteus-server-ts/scripts/integration-test-prerequisites.mjs
+unchanged: autobyteus-application-frontend-sdk
+unchanged: autobyteus-web/package.json
+unchanged: .github
+unchanged: autobyteus-server-ts/docker
+--- JSON check of the paths block
+{
+ "@autobyteus/application-frontend-sdk": [
+  "../autobyteus-application-frontend-sdk/src/index.ts"
+ ],
+ "@autobyteus/application-frontend-sdk/computer-screen": [
+  "../autobyteus-application-frontend-sdk/src/computer-screen.ts"
+ ],
+ "@autobyteus/application-frontend-sdk/agent-chat": [
+  "../autobyteus-application-frontend-sdk/src/agent-chat/index.ts"
+ ]
+}
+other keys: ['declaration', 'declarationMap', 'noEmit', 'rootDir'] extends: ./tsconfig.build.json
+scope result: PASS
+# exit 0

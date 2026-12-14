@@ -1,0 +1,12 @@
+# IMP-05-resolution | 51ed07d940 | 2026-12-14T05:22:08Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env D=/tmp/98fu1-imp-P5Tdrt4p sh /tmp/98fu1-imp-P5Tdrt4p/trace.sh
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+tsc exit: 0  (raw output 300798 lines, not kept)
+SDK dist present: ../autobyteus-application-frontend-sdk/dist
+--- resolution of the SDK package names (all lines naming the SDK package, resolved results only):
+      1 ======== Module name '@autobyteus/application-frontend-sdk' was successfully resolved to '/tmp/98fu1-imp-P5Tdrt4p/fresh/autobyteus-application-frontend-sdk/src/index.ts'. ========
+--- files of the program under the SDK:
+src files: 294
+dist files: 0
+/tmp/98fu1-imp-P5Tdrt4p/fresh/autobyteus-application-frontend-sdk/src/index.ts
+# exit 0

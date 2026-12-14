@@ -43,19 +43,20 @@ All runs use a **private network namespace with loopback only** and an empty scr
 
 | Check | Criterion | What it proves | Pass condition |
 | --- | --- | --- | --- |
-| IMP-01 | Reproduction (design's E1) on the **pre-change** tree (`6ba7082ce2`) | The gate fails on a clean clone before the change, so the later pass is caused by it | `production errors` 1: TS2307 at `applications/brief-studio/frontend-src/generated/graphql-client.ts`, SDK `dist` absent before and after, exit 1 |
-| IMP-02 | AC-001, UC-001, REQ-001 | Fresh clone of the ticket branch at the product commit, `pnpm install --frozen-lockfile` only, then `pnpm -C autobyteus-server-ts typecheck` | `production errors: 0`, test-file errors equal to the baseline (848 in 275), `PASS`, exit 0; `autobyteus-application-frontend-sdk/dist` absent before **and** after |
-| IMP-03 | AC-003, UC-003, REQ-002 | On that clean tree, a temporary misuse of `ApplicationClient` in `graphql-client.ts` fails the gate as a **production** error at that file | exit 1, error reported at `graphql-client.ts`, counted as a production error; then reverted (`git diff` empty in the clone) and never committed |
-| IMP-04 | AC-002, UC-002, REQ-001 | In the same clone after `pnpm --filter @autobyteus/application-frontend-sdk build` | Same `PASS`, same counts (848 in 275, production 0) |
-| IMP-05 | UC-002 (resolution, not only the count) | With the SDK `dist` present, `tsc -p tsconfig.tests.json --listFilesOnly --traceResolution` resolves the SDK package names to `src`, never to `dist` | `application-frontend-sdk` resolved to `…/autobyteus-application-frontend-sdk/src/index.ts`; no `…/application-frontend-sdk/dist/` file in the program |
-| IMP-06 | Web typecheck once (TESTING.md "Both typechecks") | The web gate is unaffected | `pnpm -C autobyteus-web typecheck` PASS at its baseline (85 in 35, production 0) |
-| IMP-07 | Gates before the release path (TESTING.md "Fresh-start build") | Licensing and hygiene scripts from the clone's root | exit 0 |
-| IMP-08 | Module cycles | No import changed | `pnpm check:module-cycles --ticket`: 0 new |
-| IMP-09 | Reach check | `server-package-contents.test.ts` still passes | exit 0 |
-| IMP-10 | AC-004, REQ-003, REQ-004 | Scope oracle: `git diff --name-status b8485fcf1b..<product commit> -- ':!tickets'` lists exactly the two files; `git grep -n tsconfig.tests -- ':!tickets'` lists only typecheck.mjs; the diff of `tsconfig.tests.json` adds `paths` with exactly the three entries and no other key | exact match |
-| IMP-11 | Secrets | `scripts/check_secrets.sh <base>..HEAD` | exit 0 |
+| IMP-01 (a install, b gate) | Reproduction (design's E1) on the **pre-change** tree (`d44b38c773`, product code of base) | The gate fails on a clean clone before the change, so the later pass is caused by it | `production errors: 1`: TS2307 at `applications/brief-studio/frontend-src/generated/graphql-client.ts`; SDK `dist` absent before and after; exit 1 |
+| IMP-02 (a install, b gate) | AC-001, UC-001, REQ-001 | Fresh clone of the ticket branch at the product commit, `pnpm install --frozen-lockfile` only, then `pnpm -C autobyteus-server-ts typecheck` | `production errors: 0`, test-file errors equal to the baseline (848 in 275), `PASS`, exit 0; `autobyteus-application-frontend-sdk/dist` absent before **and** after |
+| IMP-03 | AC-003, UC-003, REQ-002 | On that clean tree, a temporary misuse of `ApplicationClient` in `graphql-client.ts` fails the gate as a **production** error at that file | exit 1, error at `graphql-client.ts`, counted as a production error; reverted (`git diff` empty in the clone) and never committed |
+| IMP-04 (a SDK build, b gate) | AC-002, UC-002, REQ-001 | The same clone after `pnpm --filter @autobyteus/application-frontend-sdk build` | Same `PASS`, same counts (848 in 275, production 0); `dist` present before and after |
+| IMP-05 | UC-002 (resolution, not only the count) | With the SDK `dist` present, `tsc -p tsconfig.tests.json --listFilesOnly --traceResolution` resolves the SDK package name to `src`, never to `dist` | `application-frontend-sdk` resolved to `…/autobyteus-application-frontend-sdk/src/index.ts`; 0 files of the program under the SDK's `dist/` |
+| IMP-06 | DEC-003 (supplementary, not an acceptance criterion) | A temporary file importing all three entries resolves each to its `src` file, and a full check shows what reaching `/computer-screen` and `/agent-chat` costs today (the reviewer's novnc note, measured) | each name resolved to its `src` file; the full-check result is recorded as found |
+| IMP-07 | Web typecheck once (TESTING.md "Both typechecks") | The web gate is unaffected | `pnpm -C autobyteus-web typecheck` PASS at its baseline (85 in 35, production 0) |
+| IMP-08, IMP-09 | Gates before the release path (TESTING.md "Fresh-start build") | Licensing and hygiene scripts from the clone's root | exit 0 |
+| IMP-10 | Module cycles | No import changed | `pnpm check:module-cycles --base b8485fcf1b`: 0 new |
+| IMP-11 | Reach check | `server-package-contents.test.ts` still passes | exit 0 |
+| IMP-12 | AC-004, REQ-003, REQ-004 | Scope oracle: `git diff --name-status b8485fcf1b..<product commit> -- ':!tickets'` lists exactly the two files; `git grep -n tsconfig.tests -- ':!tickets'` lists only typecheck.mjs; the diff of `tsconfig.tests.json` adds `paths` with exactly the three entries and no other key; the files the design says stay unchanged are unchanged | exact match |
+| IMP-13 | Secrets | `scripts/check_secrets.sh <base>..HEAD` | exit 0 |
 
-The IDs above are the plan. The handoff's Checks Run table carries the final numbering and evidence file names.
+The handoff's Checks Run table carries each check's commit, environment and the exact lines to look for.
 
 ## 5. Gaps and what is not covered
 
