@@ -101,6 +101,22 @@ it('WSL off: only the install is elevated, Later keeps RunOnce; only Restart now
   expect(host.run.mock.calls.at(-1)).toEqual(['shutdown.exe', ['/r', '/t', '0']])
 })
 
+it('a refused restart stays pending with the error text, and Restart now tries again (FU-792-14)', async () => {
+  const { setup, host, log, publish, open, proceed } = fixture()
+  host.command.mockRejectedValueOnce(new Error('WSL off'))
+  await open()
+  await proceed()
+  const refused = 'The system could not find the environment option that was entered.(203)'
+  host.run.mockRejectedValueOnce(Object.assign(new Error('Command failed'), { stdout: '', stderr: refused + '\r\n' }))
+  await expect(setup.act('restartNow')).resolves.toMatchObject({
+    step: 'wsl', status: 'needsUser', failure: { code: 'RESTART_PENDING', detail: refused },
+  })
+  expect(publish.mock.calls.at(-1)?.[0].failure).toEqual({ code: 'RESTART_PENDING', detail: refused })
+  expect(log).toHaveBeenCalledWith(expect.stringContaining(refused))
+  await setup.act('restartNow')
+  expect(host.run.mock.calls.filter(([name]) => name === 'shutdown.exe')).toHaveLength(2)
+})
+
 it('resumes on the saved drive if it still fits', async () => {
   process.argv.push('--resume-wsl=C')
   try {

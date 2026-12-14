@@ -40,6 +40,7 @@ const windowsSetupMessages = {
   'windowsFirstStart.linux.restartLater': 'Restart your PC when you are ready. AutoByteus continues after it.',
   'windowsFirstStart.linux.alreadyOn': 'Already on',
   'windowsFirstStart.restartNow': 'Restart now',
+  'windowsFirstStart.restartFailed': 'Windows did not restart. Restart your PC from the Start menu; AutoByteus continues after you sign in.',
   'windowsFirstStart.later': 'Later',
   'windowsFirstStart.tryAgain': 'Try again',
   'windowsFirstStart.waitsForSpace': 'Waits for free space',
