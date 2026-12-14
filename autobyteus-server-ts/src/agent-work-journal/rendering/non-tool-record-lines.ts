@@ -1,4 +1,7 @@
+import { LLM_REQUEST_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/llm-request-recovery-trace.js";
+import { SYSTEM_INSTRUCTION_TRACE_TYPE } from "autobyteus-ts/memory/models/system-instruction-trace.js";
 import { OPERATION_BOUNDARY_TRACE_TYPE } from "autobyteus-ts/memory/operation-boundary-trace.js";
+import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/output-limit-recovery-trace.js";
 import type { MemoryTraceEvent } from "../../agent-memory/domain/models.js";
 import type { RuntimeTranslation } from "./runtimes/runtime-translation.js";
 import { parseTeammateMessage } from "../../agent-collaboration/execution/communication/received-message-envelope.js";
@@ -67,10 +70,10 @@ export const nonToolRecordLine = (record: MemoryTraceEvent, translation: Runtime
         : { kind: "message", label: "Notice", text: record.content ?? "", extraLines: [] };
     case OPERATION_BOUNDARY_TRACE_TYPE:
       return interruptionLine(record);
-    case "system_instruction":
+    case SYSTEM_INSTRUCTION_TRACE_TYPE:
     case "provider_compaction_boundary":
-    case "llm_request_recovery":
-    case "output_limit_recovery":
+    case LLM_REQUEST_RECOVERY_TRACE_TYPE:
+    case OUTPUT_LIMIT_RECOVERY_TRACE_TYPE:
       return { kind: "omitted", reason: RUNTIME_MACHINERY };
     case "tool_continuation":
       return { kind: "omitted", reason: "tool continuation bookkeeping" };
