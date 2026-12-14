@@ -2,9 +2,10 @@
 
 ## DR-001 · Part 1 — Windows "Restart now" (FU-792-14)
 
-**Status: verified, merging to `personal`; the new beta is not yet tagged.**
-The founder's Codex waiver for this beta is asked for
-(release-deployment-report.md DR-001).
+**Status: released.** Merged to `personal` (`f46baa9511`) and published as the
+pre-release `v1.5.17-beta.3` (`f386c171d3`). All four release pipelines
+succeeded and the 30 files were checked (release-deployment-report.md DR-001).
+The founder waived Codex for this beta.
 
 Small / Low, direct route: independent reviews not applicable. SR-001, IR-001,
 API-REV-001 (Pass, 95.7%).
@@ -18,7 +19,7 @@ file outside `tickets/` differs from the validated head `0a1df2b7b1`. Docs synce
 (docs-sync-report.md). Verified from evidence; no user check needed.
 
 **Not tested.** The button and the new line on an installed build with the fix:
-none exists until the next beta. FU-792-11 step 2 covers it on a PC with WSL off.
+v1.5.17-beta.3 is the first such build. FU-792-11 step 2 covers it on a PC with WSL off.
 
 **Accepted unverified risks.** None for this part.
 

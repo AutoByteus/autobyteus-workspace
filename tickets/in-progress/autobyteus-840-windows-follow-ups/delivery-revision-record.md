@@ -4,7 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
-| DR-001 | API/E2E Pass, part 1 (direct route) | N/A | Verified; finalization and beta in progress | docs-sync-report, handoff-summary, release-notes, release-deployment-report |
+| DR-001 | API/E2E Pass, part 1 (direct route) | N/A | Delivery Completed (part 1), v1.5.17-beta.3 | docs-sync-report, handoff-summary, release-notes, release-deployment-report |
 
 ## Revision Entries
 
@@ -16,3 +16,6 @@
 - Verification: evidence judged sufficient.
 - Release: beta, the founder's word (requirements DEC-1). The release smoke check needs a new Codex waiver.
 - Ticket stays open for parts 2 to 5.
+- Outcome (2026-12-14): the founder waived Codex (DEC-3). Merged as `f46baa9511`
+  (records `383c36b29c`), tagged `v1.5.17-beta.3` at `f386c171d3`; all four
+  pipelines succeeded first time; files checked. **Delivery Completed** for part 1.
