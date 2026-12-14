@@ -15,6 +15,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) remains 
 | CRR-007 | `code-review-report.md` | Implementation Review, round 7 / IR-006 · DI-27-pair | Pass, 10.0/10 (CRR-006, extension delta) | Fail, 9.7/10 · Design Impact | CR27-003 |
 | CRR-008 | `code-review-report.md` | Implementation Review, round 8 / IR-007 · SR-037 | Fail, 9.7/10 | Pass, 10.0/10 | CR27-003 resolved |
 | CRR-009 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 1 / API-REV-002 | N/A (first test review) | Pass | None |
+| CRR-010 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 2 / API-REV-003 (SR-040/DEC-039) | Pass (CRR-009) | Pass | None |
 
 ## Revision Entries
 
@@ -209,6 +210,26 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 None (first test-code review). Source findings CR27-001/002/003 remain resolved.
 
 - Next: /delivery_engineer. Mac parity check required before merge; no release decision by review.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### CRR-010 — proportional test-code review after API-REV-003 · 2026-12-14
+
+- /api_e2e_engineer API-REV-003 (SR-040/DEC-039, rerun at the merged base `f5f9e4695e`). Round result: Fail, solely QR-001 as measured (DEC-040 pending with the Solution Designer and the founder); every other in-scope AC is Proven (x64). → [api-e2e-test-review-report.md](api-e2e-test-review-report.md), round 2.
+- Reviewed only that round's test commits. `3666fa94c4`: an observation-only runtime-install sample in RLY-06 of `computer-engine-relay-keyless-live.e2e.test.ts`. `dc9a0fcbaf`: `ExtensionDialogs.spec.ts` and `ExtensionCard.spec.ts`, plus the new `EngineRestartDialog.spec.ts`, which together cover the AC-005 Remove Cancel, AC-010 restart card and AC-012 Update card clicks.
+- Ran `node scripts/test-catalog/check.mjs` at `c3d4a134ee`: OK (3610 files, 65 groups). I reused the API/E2E record for everything else, nothing else rerun.
+- Result **Pass**, no findings, no follow-ups added. QR-001/DEC-040 is not a test-code matter and stays outside this review.
+
+#### Prior Finding Resolution
+
+None open.
+
+- Next: /delivery_engineer. The Mac parity check is still required before merge. Review makes no release decision.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.
