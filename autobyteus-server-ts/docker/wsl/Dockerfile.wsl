@@ -13,6 +13,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
 COPY wsl.conf /etc/wsl.conf
 COPY supervisord-wsl.conf /etc/supervisor/wsl/supervisord.conf
 COPY --chmod=755 autobyteus-wsl-start /usr/local/bin/autobyteus-wsl-start
+COPY --chmod=755 wait-for-x-wsl.sh /usr/local/bin/wait-for-x-wsl.sh
 
 # Preserve the pinned desktop's checks, geometry and session setup. Fail the build
 # if the base no longer has the expected VNC invocation.

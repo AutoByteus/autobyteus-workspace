@@ -181,6 +181,18 @@ test('stop skips a reused single-digit PID but still stops the verified desktop'
   }
 })
 
+test('start removes a leftover X99 socket and lock before the desktop starts', t => {
+  const { file, read, write, run } = setup(t)
+  mkdirSync(file('/tmp/.X11-unix'), { recursive: true })
+  const [socket, lock, other] = ['/tmp/.X11-unix/X99', '/tmp/.X99-lock', '/tmp/.X11-unix/X0'].map(file)
+  for (const path of [socket, lock, other]) writeFileSync(path, '')
+  write('/usr/local/bin/supervisord', '#!/bin/bash\nfor path in ' + [socket, lock, other].join(' ') +
+    '; do [[ -e $path ]] && echo "$path"; done > ' + file('/at-desktop-start') + '\n')
+  const result = run()
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(read('/at-desktop-start'), other + '\n', 'only the other display is left for supervisor')
+})
+
 test('no launch line refuses before starting anything', t => {
   const { run, file } = setup(t)
   assert.equal(run(undefined, '').status, 3)
