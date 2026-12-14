@@ -38,6 +38,12 @@ const REFUSED_CODE_MAX = 64;
 const FAILURE_REASONS: Readonly<Record<NonNullable<PairAddressFailure["reason"]>, true>> = Object.freeze({
   refused: true, timeout: true, not_found: true, unreachable: true,
 });
+const ERROR_CODES: Readonly<Record<RemoteCollaborationSettingsErrorCode, true>> = Object.freeze({
+  PEER_URL_INVALID: true, PEER_UNREACHABLE: true, PEER_NOT_AUTOBYTEUS: true, PEER_IS_THIS_NODE: true,
+  PEER_IDENTITY_MISMATCH: true, PEER_NAME_INVALID: true, PEER_NAME_TAKEN: true, PEER_NOT_FOUND: true,
+  PEER_ADDRESS_FIXED: true, PEER_HOST_REFUSED: true, NODE_IDENTITY_NOT_MIGRATED: true, PEER_PAIRING_REFUSED: true,
+  PEER_KEY_CONFLICT: true, PAIR_REQUEST_NOT_FOUND: true, PRIVATE_NETWORK_NOT_JOINED: true,
+});
 
 /**
  * The machine and account the private network proved for the connection a message came on, and the network provider
@@ -108,7 +114,7 @@ const probeFailure = (address: string, error: unknown): PairAddressFailure => er
   ? addressFailure(address, error.code, error.message, error.details.reason)
   : addressFailure(address, "PEER_UNREACHABLE", `${address} could not be reached: ${error instanceof Error ? error.message : String(error)}.`);
 
-/** `receivePair`'s refusal when the asking node answered at none of its addresses: why, for each. */
+/** `receivePair`'s refusal to a grant holder when the asking node answered at none of its addresses: why, for each. */
 const noAddressAnswered = (failures: readonly PairAddressFailure[]): PairingResponse => Object.freeze({
   status: 409,
   answer: {
@@ -118,10 +124,12 @@ const noAddressAnswered = (failures: readonly PairAddressFailure[]): PairingResp
   },
 });
 
-type SentFailure = Readonly<{ address: string; code: string; message: string; reason?: unknown }>;
+const isErrorCode = (value: unknown): value is RemoteCollaborationSettingsErrorCode =>
+  typeof value === "string" && Object.hasOwn(ERROR_CODES, value);
+type SentFailure = Readonly<{ address: string; code: RemoteCollaborationSettingsErrorCode; message: string; reason?: unknown }>;
 const isSentFailure = (value: unknown): value is SentFailure => {
   const entry = value as Partial<SentFailure> | null;
-  return typeof entry?.address === "string" && typeof entry.code === "string" && typeof entry.message === "string";
+  return typeof entry?.address === "string" && isErrorCode(entry.code) && typeof entry.message === "string";
 };
 const isFailureReason = (value: unknown): value is NonNullable<PairAddressFailure["reason"]> =>
   typeof value === "string" && Object.hasOwn(FAILURE_REASONS, value);
@@ -131,7 +139,7 @@ const refusalDetails = (body: Readonly<Record<string, unknown>> | null): Pick<Re
   const code = body?.code;
   const sent = body?.addresses;
   const addresses = Array.isArray(sent) && sent.length <= PAIR_FAILURES_ACCEPTED_MAX && sent.every(isSentFailure)
-    ? sent.map((entry: SentFailure) => addressFailure(entry.address, entry.code as RemoteCollaborationSettingsErrorCode, entry.message,
+    ? sent.map((entry: SentFailure) => addressFailure(entry.address, entry.code, entry.message,
       isFailureReason(entry.reason) ? entry.reason : undefined))
     : null;
   return {
@@ -299,7 +307,11 @@ export class PeerPairing {
       }
       // Over the private network the asking node is reached back through this node's relay, at its machine.
       const { address, failures } = await this.answeringAddress(asker.nodeId, offered, caller);
-      if (!address) return noAddressAnswered(failures);
+      // CR27-003: this route needs no authentication. What this node saw at each address goes only to a grant holder.
+      if (!address) {
+        return withGrant ? noAddressAnswered(failures)
+          : refused(409, "PAIR_ADDRESS_UNREACHABLE", "This node reaches the asking node at none of the addresses it gave.");
+      }
       if (withGrant) {
         const grant = this.grants.get(withGrant);
         // The grant is used once: a second request with it while the first was probing finds it gone.
