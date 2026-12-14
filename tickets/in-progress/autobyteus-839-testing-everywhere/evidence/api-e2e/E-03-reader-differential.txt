@@ -1,0 +1,52 @@
+# E-03 readers against the main product's tool — node --experimental-strip-types e03_differential.mjs — LR bba0c63, PL 8197053 readers; website reader is byte-identical to Lead Radar's (cmp) — this Mac — 2026-12-14 10:03:06 UTC
+ok  unchanged                                problems   0  readers equal to main: yes
+ok  stray file at the layer root             problems   1  readers equal to main: yes
+      first: 0|test file `tests/stray.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok  stray file in a folder with no line      problems   1  readers equal to main: yes
+      first: 0|test file `tests/newfeature/x.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok  file in a sub-folder of a line           problems   0  readers equal to main: yes
+ok  line names a missing folder              problems   2  readers equal to main: yes
+      first: 0|test file `tests/start/search-settings.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok  line names a file                        problems   2  readers equal to main: yes
+      first: 0|test file `tests/start/search-settings.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok  line without the trailing slash          problems   1  readers equal to main: yes
+      first: 68|`tests/start` must end with /
+ok  line repeated in the same group          problems   1  readers equal to main: yes
+      first: 69|`tests/start/` repeats line 68
+ok  line repeated in another group           problems   1  readers equal to main: yes
+      first: 76|`tests/start/` repeats line 68
+ok  nested line                              problems   5  readers equal to main: yes
+      first: 105|`tests/e2e/deletion/` lies inside line 69 (`tests/e2e/`); lines never nest
+ok  folder with no test                      problems   1  readers equal to main: yes
+      first: 69|`tests/support/` covers no test file
+ok  group with no folder line                problems   2  readers equal to main: yes
+      first: 0|test file `tests/start/search-settings.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok  group without Proves                     problems   1  readers equal to main: yes
+      first: 63|group `start` has no "- Proves:"
+ok  group without Needed when                problems   1  readers equal to main: yes
+      first: 63|group `start` has no "- Needed when:"
+ok  group without Code                       problems   1  readers equal to main: yes
+      first: 63|group `start` has no "- Code:"
+ok  group without Folders                    problems   2  readers equal to main: yes
+      first: 0|test file `tests/start/search-settings.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok  group id defined twice                   problems   1  readers equal to main: yes
+      first: 70|group id `start` is defined twice
+ok  group id with a capital                  problems   1  readers equal to main: yes
+      first: 70|group id `Results` may hold only a-z, 0-9 and -
+ok  unreadable group heading                 problems  10  readers equal to main: yes
+      first: 0|test file `tests/results/quote-matcher.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok  folder line before any group             problems   2  readers equal to main: yes
+      first: 63|"- Folders:" belongs to no defined group
+ok  unreadable row among the folder lines    problems   1  readers equal to main: yes
+      first: 69|cannot read the folder line "  - tests/start/"; expected   - `<folder>/`
+ok  prose before the first group             problems   1  readers equal to main: yes
+      first: 63|cannot read "Some words."
+ok  prose inside a group                     problems   0  readers equal to main: yes
+ok  no Groups section                        problems  23  readers equal to main: yes
+      first: 0|test file `tests/agent/agent-instructions.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok  Windows line endings                     problems  91  readers equal to main: yes
+      first: 0|test file `tests/agent/agent-instructions.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok  empty catalog                            problems  23  readers equal to main: yes
+      first: 0|test file `tests/agent/agent-instructions.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+CASES 26; reader disagreements 0; unexpected accept/refuse 0
+exit 0

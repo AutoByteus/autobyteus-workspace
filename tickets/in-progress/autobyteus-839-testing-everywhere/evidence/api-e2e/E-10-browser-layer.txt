@@ -1,0 +1,251 @@
+# E-10 website browser layer by group folders — WEB 5705a4f, 0 changed path(s)
+# env -i, temp HOME, DATABASE_URL unset, GITHUB_API_BASE_URL=http://127.0.0.1:9 — Node v22.23.1
+# command: env -u DATABASE_URL yarn test:browser tests/browser/homepage-animation/ tests/browser/homepage-apps/ tests/browser/homepage-diagrams/ tests/browser/homepage-downloads/ tests/browser/homepage-offers/ tests/browser/homepage-tutorials/ tests/browser/html-articles/ --maxWorkers=2
+# start 2026-12-14 10:09:34 UTC; load 56.59 60.13 45.55
+yarn build exit 0
+yarn test:browser exit 0
+# end 2026-12-14 10:36:13 UTC; load 68.65 57.81 55.72
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > iPhone and iPad visitors (WebKit) > iPhone Safari 390 (AC-002): "iPhone / iPad" with the badge to the App Store and the line, no Download 3231ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > iPhone and iPad visitors (WebKit) > iPhone Chrome 390: "iPhone / iPad" with the badge to the App Store and the line, no Download 2464ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > iPhone and iPad visitors (WebKit) > iPad desktop mode 820 (AC-003): "iPhone / iPad" with the badge to the App Store and the line, no Download 2451ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > iPhone and iPad visitors (WebKit) > iPad desktop mode 1180 landscape: "iPhone / iPad" with the badge to the App Store and the line, no Download 2526ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > iPhone and iPad visitors (WebKit) > iPad mobile mode 820: "iPhone / iPad" with the badge to the App Store and the line, no Download 2448ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > iPhone and iPad visitors (WebKit) > iPhone without the app's scripts: the head script and the CSS alone show "iPhone / iPad", the badge and the line 273ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > iPhone and iPad visitors (WebKit) > iPhone (AC-013): choosing macOS Apple Silicon shows Download with its version, and "iPhone / iPad" brings the badge back 662ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > iPhone and iPad visitors (WebKit) > iPhone (AC-010): a tap on the badge follows the link to the App Store page 643ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac Safari (webkit) 1180ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac Chrome (chromium) 1656ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Windows Chrome (chromium) 495ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Linux Chrome (chromium) 526ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Android Chrome 412 (chromium) 430ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Windows Firefox (firefox) 3379ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac (chromium, AC-004): the seven options in order; "iPhone / iPad" shows the badge and the line, a desktop platform Download again 811ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac (webkit, AC-004): the seven options in order; "iPhone / iPad" shows the badge and the line, a desktop platform Download again 1358ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Android (AC-005): Download requests the Android APK through the site's download route 565ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac (AC-010, QR-003): with "iPhone / iPad" chosen, the badge link is reached by keyboard, shows its focus and opens the App Store page 717ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: iPhone Safari 390 (webkit) sees only its own platform from the first frame 1861ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: iPad desktop mode 820 (webkit) sees only its own platform from the first frame 1441ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: iPhone UA 390 (chromium) sees only its own platform from the first frame 1306ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: Mac Safari 1440 (webkit) sees only its own platform from the first frame 1469ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: Mac Chrome 1440 (chromium) sees only its own platform from the first frame 1317ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: Windows Chrome 1440 (chromium) sees only its own platform from the first frame 1312ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: Android Chrome 412 (chromium) sees only its own platform from the first frame 1375ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: iPhone Safari 390 (webkit) sees only its own platform from the first frame 1632ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: iPad desktop mode 820 (webkit) sees only its own platform from the first frame 1572ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: iPhone UA 390 (chromium) sees only its own platform from the first frame 1375ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: Mac Safari 1440 (webkit) sees only its own platform from the first frame 1624ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: Mac Chrome 1440 (chromium) sees only its own platform from the first frame 1398ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: Windows Chrome 1440 (chromium) sees only its own platform from the first frame 1434ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: Android Chrome 412 (chromium) sees only its own platform from the first frame 1386ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > the row, the badge's size, clear space and fit (AC-006) > the served badge is Apple's file, byte for byte 12ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > the row, the badge's size, clear space and fit (AC-006) > chromium, a desktop visitor who chose "iPhone / iPad": every width from 1440 to 320 px, and every label on one line 2986ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > the row, the badge's size, clear space and fit (AC-006) > firefox, a desktop visitor who chose "iPhone / iPad": every width from 1440 to 320 px, and every label on one line 8420ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > the row, the badge's size, clear space and fit (AC-006) > webkit, a desktop visitor who chose "iPhone / iPad": every width from 1440 to 320 px, and every label on one line 3089ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads.test.ts > the row, the badge's size, clear space and fit (AC-006) > webkit, an iPhone: every width from 1440 to 320 px 1861ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-102: seven slides in the tutorial series order with their names, lengths, captions and local thumbnails; nothing from YouTube 1068ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-103: a new slide every 3 s, wrapping after the last 7812ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-103: holds while hovered (the bar pauses) and resumes from where it was 5656ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-103: holds while keyboard focus is on the slide, while under half visible, and while the tab is hidden 15663ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-103: holds while the phone menu is open; the menu has no Tutorials item 1994ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-103: any control stops it for good (the bar stays full); Start resumes 8262ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-103: never moves with reduced motion (starts stopped) 329ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-104: a click plays that video in place, the first YouTube request; one player; changing the slide removes it 5556ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-105: Tab order slide → Stop/Start → Previous → Next; hidden slides inert; arrows change slides; Enter plays 409ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > chromium > AC-106: /tutorials/ arrives at the carousel, 24 px below the top, held on slide 1 until a click elsewhere 4795ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-102: seven slides in the tutorial series order with their names, lengths, captions and local thumbnails; nothing from YouTube 2152ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-103: a new slide every 3 s, wrapping after the last 12260ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-103: holds while hovered (the bar pauses) and resumes from where it was 7630ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-103: holds while keyboard focus is on the slide, while under half visible, and while the tab is hidden 22381ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-103: holds while the phone menu is open; the menu has no Tutorials item 2806ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-103: any control stops it for good (the bar stays full); Start resumes 14181ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-103: never moves with reduced motion (starts stopped) 505ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-104: a click plays that video in place, the first YouTube request; one player; changing the slide removes it 7784ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-105: Tab order slide → Stop/Start → Previous → Next; hidden slides inert; arrows change slides; Enter plays 566ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > firefox > AC-106: /tutorials/ arrives at the carousel, 24 px below the top, held on slide 1 until a click elsewhere 7030ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-102: seven slides in the tutorial series order with their names, lengths, captions and local thumbnails; nothing from YouTube 2500ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-103: a new slide every 3 s, wrapping after the last 11370ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-103: holds while hovered (the bar pauses) and resumes from where it was 7667ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-103: holds while keyboard focus is on the slide, while under half visible, and while the tab is hidden 22017ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-103: holds while the phone menu is open; the menu has no Tutorials item 2608ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-103: any control stops it for good (the bar stays full); Start resumes 12827ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-103: never moves with reduced motion (starts stopped) 522ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-104: a click plays that video in place, the first YouTube request; one player; changing the slide removes it 7460ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-105: Tab order slide → Stop/Start → Previous → Next; hidden slides inert; arrows change slides; Enter plays 1517ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > webkit > AC-106: /tutorials/ arrives at the carousel, 24 px below the top, held on slide 1 until a click elsewhere 7368ms
+ ✓ tests/browser/homepage-tutorials/homepage-carousel.test.ts > touch (Chromium) > AC-103: holds while a finger is on it; a swipe moves to the next slide and stops 4665ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > AC-001…003: below the cards, the network, then the teams, the agents and the GitHub link, with the approved text 7741ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > AC-007: the network plays once in view, step by step, and stops on its summary 31430ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > AC-007: Previous, a step dot, Play at the end and Restart (TR-004…TR-007) 27463ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > AC-007: holds off screen and in a hidden tab, and goes on from the held moment 21638ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > AC-007: holds while the phone menu is open 5301ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > AC-007: no animation frame from the diagrams before view, while paused, held or finished; frames only while playing 28286ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > AC-007: reduced motion starts on the end state; the controls still step 796ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > one height per width through every step (1440 px) 8298ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > one height per width through every step (1024 px) 7865ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > one height per width through every step (390 px) 7628ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > one height per width through every step (320 px) 7866ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > the layout follows the host width only (612 px settles narrow, 628 px wide) 4319ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > chromium > the tabs: Left/Right/Home/End select and focus; a selected team plays from step 1 in view 3350ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > AC-001…003: below the cards, the network, then the teams, the agents and the GitHub link, with the approved text 9575ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > AC-007: the network plays once in view, step by step, and stops on its summary 40904ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > AC-007: Previous, a step dot, Play at the end and Restart (TR-004…TR-007) 36413ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > AC-007: holds off screen and in a hidden tab, and goes on from the held moment 28479ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > AC-007: holds while the phone menu is open 6403ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > AC-007: no animation frame from the diagrams before view, while paused, held or finished; frames only while playing 35615ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > AC-007: reduced motion starts on the end state; the controls still step 866ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > one height per width through every step (1440 px) 9932ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > one height per width through every step (1024 px) 10352ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > one height per width through every step (390 px) 9393ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > one height per width through every step (320 px) 9309ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > the layout follows the host width only (612 px settles narrow, 628 px wide) 4502ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > firefox > the tabs: Left/Right/Home/End select and focus; a selected team plays from step 1 in view 4035ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > AC-001…003: below the cards, the network, then the teams, the agents and the GitHub link, with the approved text 11042ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > AC-007: the network plays once in view, step by step, and stops on its summary 47991ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > AC-007: Previous, a step dot, Play at the end and Restart (TR-004…TR-007) 42475ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > AC-007: holds off screen and in a hidden tab, and goes on from the held moment 32208ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > AC-007: holds while the phone menu is open 8043ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > AC-007: no animation frame from the diagrams before view, while paused, held or finished; frames only while playing 43261ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > AC-007: reduced motion starts on the end state; the controls still step 1061ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > one height per width through every step (1440 px) 11162ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > one height per width through every step (1024 px) 11145ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > one height per width through every step (390 px) 11285ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > one height per width through every step (320 px) 10729ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > the layout follows the host width only (612 px settles narrow, 628 px wide) 4604ms
+ ✓ tests/browser/homepage-diagrams/homepage-diagrams.test.ts > webkit > the tabs: Left/Right/Home/End select and focus; a selected team plays from step 1 in view 4726ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > chromium > TR-009: arriving at /#proofline stops on Proofline; /#lead-radar on Lead Radar; /#sdk and an unknown fragment select nothing 15786ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > chromium > TR-009: a changed fragment selects and stops; the hero link to the fragment already in the address selects again 1991ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > chromium > TR-010/004: in view, a new screen every 7 s with the wrap; holds off screen and while the screen is hovered, not the controls 25561ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > chromium > TR-011/012: Previous, Next, the bars and the arrow keys wrap and stop, keeping focus; Start gives a full interval; Stop stays 17512ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > chromium > TR-013/016, AC-004: reduced motion starts stopped; the full screen loads at its own size; no visible position; Tab order Stop/Start → Previous → Next → SDK guide 963ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > chromium > AC-004: a screen that fails to load keeps its text alternative and caption 692ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > chromium > TR-014/015: Build your own jumps to the SDK guide, which opens alone in a new tab; this page stays 733ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > firefox > TR-009: arriving at /#proofline stops on Proofline; /#lead-radar on Lead Radar; /#sdk and an unknown fragment select nothing 21736ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > firefox > TR-009: a changed fragment selects and stops; the hero link to the fragment already in the address selects again 2337ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > firefox > TR-010/004: in view, a new screen every 7 s with the wrap; holds off screen and while the screen is hovered, not the controls 34891ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > firefox > TR-011/012: Previous, Next, the bars and the arrow keys wrap and stop, keeping focus; Start gives a full interval; Stop stays 24961ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > firefox > TR-013/016, AC-004: reduced motion starts stopped; the full screen loads at its own size; no visible position; Tab order Stop/Start → Previous → Next → SDK guide 1380ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > firefox > AC-004: a screen that fails to load keeps its text alternative and caption 790ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > firefox > TR-014/015: Build your own jumps to the SDK guide, which opens alone in a new tab; this page stays 1011ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > webkit > TR-009: arriving at /#proofline stops on Proofline; /#lead-radar on Lead Radar; /#sdk and an unknown fragment select nothing 25643ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > webkit > TR-009: a changed fragment selects and stops; the hero link to the fragment already in the address selects again 2148ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > webkit > TR-010/004: in view, a new screen every 7 s with the wrap; holds off screen and while the screen is hovered, not the controls 37483ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > webkit > TR-011/012: Previous, Next, the bars and the arrow keys wrap and stop, keeping focus; Start gives a full interval; Stop stays 26634ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > webkit > TR-013/016, AC-004: reduced motion starts stopped; the full screen loads at its own size; no visible position; Tab order Stop/Start → Previous → Next → SDK guide 1630ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > webkit > AC-004: a screen that fails to load keeps its text alternative and caption 864ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > webkit > TR-014/015: Build your own jumps to the SDK guide, which opens alone in a new tab; this page stays 1222ms
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts > touch (Chromium) > TR-011: a swipe on the screen moves to the next app and stops 1220ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > chromium > TR-001: teams first, then apps after 3 s of active time, and back; the messages are not announced while rotating 5562ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > chromium > TR-004: holds while hovered and while the tab is hidden, then resumes the time left 10777ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > chromium > TR-002/005: keyboard focus holds; Enter, Right and Left switch and keep focus on the incoming heading; P stops (a repeat is ignored) and P resumes after focus leaves 16947ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > chromium > TR-003: a tap on the prose gives the shown offer a fresh interval; a click on the heading switches 3037ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > chromium > AC-002: Tab order header → heading → the shown links → download; the hidden offer is unreachable 439ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > chromium > TR-016: reduced motion starts stopped without a fade; the heading still switches; turning it on later stops the rotation 1502ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > chromium > TR-004: holds while the phone menu is open 1966ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > firefox > TR-001: teams first, then apps after 3 s of active time, and back; the messages are not announced while rotating 8076ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > firefox > TR-004: holds while hovered and while the tab is hidden, then resumes the time left 15487ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > firefox > TR-002/005: keyboard focus holds; Enter, Right and Left switch and keep focus on the incoming heading; P stops (a repeat is ignored) and P resumes after focus leaves 24833ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > firefox > TR-003: a tap on the prose gives the shown offer a fresh interval; a click on the heading switches 5873ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > firefox > AC-002: Tab order header → heading → the shown links → download; the hidden offer is unreachable 919ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > firefox > TR-016: reduced motion starts stopped without a fade; the heading still switches; turning it on later stops the rotation 2643ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > firefox > TR-004: holds while the phone menu is open 3987ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > webkit > TR-001: teams first, then apps after 3 s of active time, and back; the messages are not announced while rotating 8425ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > webkit > TR-004: holds while hovered and while the tab is hidden, then resumes the time left 14365ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > webkit > TR-002/005: keyboard focus holds; Enter, Right and Left switch and keep focus on the incoming heading; P stops (a repeat is ignored) and P resumes after focus leaves 23688ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > webkit > TR-003: a tap on the prose gives the shown offer a fresh interval; a click on the heading switches 3721ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > webkit > AC-002: Tab order header → heading → the shown links → download; the hidden offer is unreachable 941ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > webkit > TR-016: reduced motion starts stopped without a fade; the heading still switches; turning it on later stops the rotation 1973ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > webkit > TR-004: holds while the phone menu is open 2692ms
+ ✓ tests/browser/homepage-offers/homepage-offers.test.ts > touch (Chromium) > TR-002: a horizontal swipe switches once, even when it starts on a link, which is not followed 1016ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: paced > iPhone Safari 390 6847ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: paced > iPhone UA 390 6003ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: paced > iPad desktop mode 820 8014ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: paced > Mac Safari 1440 (control) 7625ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: paced > Android Chrome 412 (control) 5924ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the area > iPhone Safari 390 7410ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the area > iPhone UA 390 7106ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the area > iPad desktop mode 820 8360ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the area > Mac Safari 1440 (control) 8325ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the area > Android Chrome 412 (control) 7133ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the action slot > iPhone Safari 390 8208ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the action slot > iPhone UA 390 7113ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the action slot > iPad desktop mode 820 8353ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the action slot > Mac Safari 1440 (control) 8317ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the action slot > Android Chrome 412 (control) 7113ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the honest line > iPhone Safari 390 7367ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the honest line > iPhone UA 390 7122ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the honest line > iPad desktop mode 820 8307ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the honest line > Mac Safari 1440 (control) 8824ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall before the honest line > Android Chrome 412 (control) 7136ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall inside the honest line's first words > iPhone Safari 390 7521ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall inside the honest line's first words > iPhone UA 390 7122ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall inside the honest line's first words > iPad desktop mode 820 8290ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall inside the honest line's first words > Mac Safari 1440 (control) 8304ms
+ ✓ tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts > the download area while the HTML streams in: stall inside the honest line's first words > Android Chrome 412 (control) 7154ms
+ ✓ tests/browser/homepage-animation/homepage-motion.test.ts > homepage animation on a phone (Chromium, CPU ×4) > AC-004: the canvas backing store is at most 1.5× its CSS size 860ms
+ ✓ tests/browser/homepage-animation/homepage-motion.test.ts > homepage animation on a phone (Chromium, CPU ×4) > AC-001: no frames while the menu is open; frames again after it closes 2537ms
+ ✓ tests/browser/homepage-animation/homepage-motion.test.ts > homepage animation on a phone (Chromium, CPU ×4) > AC-002: tapping "Articles" in the menu draws no frame before the homepage is gone 1367ms
+ ✓ tests/browser/homepage-animation/homepage-motion.test.ts > homepage animation on a phone (Chromium, CPU ×4) > AC-005: a resize event with an unchanged size keeps the scene (no new backing store) 985ms
+ ✓ tests/browser/homepage-animation/homepage-motion.test.ts > homepage animation on a phone (Chromium, CPU ×4) > back on the homepage after leaving through the menu: the animation runs and the page scrolls 1742ms
+ ✓ tests/browser/homepage-animation/homepage-motion.test.ts > homepage animation on a phone (Chromium, CPU ×4) > rotation to landscape rebuilds the scene at the new size, still at most 1.5× 1570ms
+ ✓ tests/browser/homepage-animation/homepage-motion.test.ts > homepage animation on a phone (Chromium, CPU ×4) > reduced motion (preserved): one still frame, no animation 1787ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > 'desktop' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page 1156ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > 'desktop' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page 1514ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > 'desktop' > AC-005: a bundle that never reports gets one screen and scrolls inside 1051ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > 'desktop' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside 1043ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > 'phone' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page 1022ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > 'phone' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page 1483ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > 'phone' > AC-005: a bundle that never reports gets one screen and scrolls inside 1015ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > 'phone' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside 1009ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > AC-001 (touch): a finger drag over a frame shorter than its content scrolls the page, not the frame 1297ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > AC-005 (touch): a finger drag over a frame without a report scrolls the frame 1294ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > AC-004: a contract bundle fits at 1280, 390 and again 1280 px (the frame shrinks back) 1685ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > chromium > REQ-002: when its src changes (Unpublish on the admin page), the frame scrolls until the new bundle reports, then fits and stops scrolling 1264ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > 'desktop' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page 1832ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > 'desktop' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page 1711ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > 'desktop' > AC-005: a bundle that never reports gets one screen and scrolls inside 1212ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > 'desktop' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside 1225ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > 'phone' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page 1198ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > 'phone' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page 1783ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > 'phone' > AC-005: a bundle that never reports gets one screen and scrolls inside 1187ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > 'phone' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside 1232ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > AC-004: a contract bundle fits at 1280, 390 and again 1280 px (the frame shrinks back) 1925ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > firefox > REQ-002: when its src changes (Unpublish on the admin page), the frame scrolls until the new bundle reports, then fits and stops scrolling 1453ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > 'desktop' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page 2215ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > 'desktop' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page 2179ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > 'desktop' > AC-005: a bundle that never reports gets one screen and scrolls inside 1073ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > 'desktop' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside 1057ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > 'phone' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page 1056ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > 'phone' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page 1527ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > 'phone' > AC-005: a bundle that never reports gets one screen and scrolls inside 1068ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > 'phone' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside 1095ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > AC-004: a contract bundle fits at 1280, 390 and again 1280 px (the frame shrinks back) 1701ms
+ ✓ tests/browser/html-articles/article-frame.test.ts > webkit > REQ-002: when its src changes (Unpublish on the admin page), the frame scrolls until the new bundle reports, then fits and stops scrolling 1383ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > chromium > 1440 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 270ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > chromium > 1024 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 132ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > chromium > 768 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 128ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > chromium > 390 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 135ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > chromium > 375 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 151ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > chromium > 360 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 127ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > chromium > 320 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 127ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > firefox > 1440 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 754ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > firefox > 1024 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 275ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > firefox > 768 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 382ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > firefox > 390 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 352ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > firefox > 375 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 348ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > firefox > 360 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 346ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > firefox > 320 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 267ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > webkit > 1440 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 499ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > webkit > 1024 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 263ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > webkit > 768 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 244ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > webkit > 390 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 244ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > webkit > 375 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 237ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > webkit > 360 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 250ms
+ ✓ tests/browser/homepage-offers/homepage-headline.test.ts > webkit > 320 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell 272ms
+ Test Files  9 passed (9)
+      Tests  236 passed (236)
+   Duration  1585.57s (transform 198ms, setup 0ms, import 2.65s, tests 1581.85s, environment 0ms)
+ Test Files  9 passed (9)
+      Tests  236 passed (236)
+   Duration  1585.57s (transform 198ms, setup 0ms, import 2.65s, tests 1581.85s, environment 0ms)
+## names and statuses against the base list (e10_compare.mjs)
+base list 236; ran at head 236; statuses {"passed":236}; missing 0; extra 0
