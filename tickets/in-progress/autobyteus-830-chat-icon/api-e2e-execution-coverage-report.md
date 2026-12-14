@@ -49,7 +49,7 @@ Load was high throughout (14 to 280 on this machine); no wait was made for it.
 | API-09 | AC-005 (release) | The durable check itself | Guard without the test fix on the pre-release tree (`pnpm -C autobyteus-application-devkit test`); a fixed `1.5.17` installation put into one spawned-CLI case of each file, with and without the guard | scratch clone | Pass | `API-09-guard-on-pre-release-tree.log`, `API-09-mutation-probes.log` | `needs AutoByteus 98.0.0 or later`, `# pass 115`, `# fail 2`; both CLI cases pass without the guard and fail with it; without the `NODE_OPTIONS` line the config one passes again | Temporary edits, not committed |
 | API-10 | AC-005 (release) | The SDK release job on the fix | All seven steps of the `verify` job | ENV-6 | Pass | `API-10-verify-job-at-8387649a94.log`, `API-10-pnpm-corepack-shim.log` | `07-publish-dry-run exit=0`; `# pass 117`, `# fail 0`; four `+ @autobyteus/…@0.4.2` | Step 6 first stopped on this machine's corepack shim (`Cannot find module … pnpm/12.29.0/bin/pnpm.cjs`), reproduced with no repository; rerun with the runner's kind of pnpm. FU-004 |
 | API-11 | AC-005 (release) | The next release's version step | `pnpm application-sdk:version 9.9.9`, build, four suites, release script test, `application-sdk:verify` | ENV-6 | Pass | `API-11-next-release-version-step.log` | `are at 9.9.9`; `# pass 15`, `48`, `117`, `13`; `versions are consistent` | Restored afterwards |
-| API-12 | — | Repository gates | `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py` in a clean checkout of the branch | ENV-6 | @GATES@ | `API-12-repository-gates.log` | exit 0 for both | The workflow has no such step; `TESTING.md` asks for them on a release |
+| API-12 | — | Repository gates | `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py` in a clean checkout of the branch | ENV-6 | Pass | `API-12-repository-gates.log` | exit 0 for both | The workflow has no such step; `TESTING.md` asks for them on a release |
 
 ### Round 2: the SDK 0.4.2 dry run failure
 
@@ -189,7 +189,7 @@ application or its data was touched.
 | Android AVD `a830` (inside the scratch folder), emulator-5580 | Yes | Emulator stopped; deleted with the scratch folder | Done (no device listed) |
 | Probe server on 127.0.0.1:48830, background tasks | Yes | Stopped | Done (no process or listening port left) |
 | Temporary diagnostics (scratch copy only) | Yes | Never committed; scripts kept in `API-04-diag-scripts.txt` | Done |
-| Round 2: `/private/tmp/ab830sdk.f8IrmW` (two clones, scratch `HOME`, job script, logs) | Yes | Deleted after evidence was committed | @CLEAN@ |
+| Round 2: `/private/tmp/ab830sdk.f8IrmW` (two clones, scratch `HOME`, job script, logs) | Yes | Deleted after evidence was committed | Done (folder gone; no process left; the temporary folders my failing runs left, removed by name) |
 | Round 2: worktree `autobyteus-830-sdk-fix`, branch `codex/autobyteus-830-sdk-0.4.2-test-fix` | Yes | Kept: delivery takes the commits from it | Kept |
 
 ## Latest Authoritative Result
