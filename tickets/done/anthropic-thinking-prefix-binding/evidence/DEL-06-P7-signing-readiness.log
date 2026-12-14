@@ -1,0 +1,14 @@
+Mon Dec 14 09:04:14 PM UTC 2026
+3cf1b29c90ea0deed4da08154f29e3be33fe211f
+# node scripts/desktop-package/check-release-trust.mjs
+Desktop signing code to tag: 2be8978256
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.17-beta.5',
+  sha: 'f9183fc90b4006153dcf46ad906de2b14b4f1f4d',
+  runId: 49349052510,
+  attempt: 2,
+  signingCode: '2be8978256'
+}
+# exit 0
+Mon Dec 14 09:04:34 PM UTC 2026

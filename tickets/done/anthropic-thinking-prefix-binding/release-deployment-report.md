@@ -2,7 +2,7 @@
 
 Ticket `anthropic-thinking-prefix-binding` (Project Task autobyteus-102). `task_size` `Medium`, `architectural_risk` `High`, route `Reviewed` (source review `CRR-001` Pass, API/E2E `API-REV-002` Pass at 95.2%, test-code review `CRR-003` Pass). Delivery round `DR-001`.
 
-This report is written in two steps: the part up to "Repository Finalization" before the archive commit, and the rest (finalization state, beta release, cleanup) in the records commits that follow it. Each section says which.
+This report is written in steps: the part up to "Docs Sync Result" before the archive commit, and the rest (finalization state, beta release, cleanup) in the records commits that follow the merge. The sections say which.
 
 ## Release / Publication / Deployment Scope
 
@@ -96,20 +96,60 @@ This report is written in two steps: the part up to "Repository Finalization" be
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/<ticket-name>`: set in the archive commit (see Repository Finalization)
+- Ticket moved to `tickets/done/<ticket-name>`: `Yes`, commit `1fe17c7a7297f4fdf99a7a270dccf359b6da4eec` (119 renames, no content change), before the final merge
 - Archived ticket path: `tickets/done/anthropic-thinking-prefix-binding/`
 
 ## Version / Tag / Release Commit
 
-Written after the merge (see "Release / Publication / Deployment").
+- Next beta: `v1.5.17-beta.6`. The local tag list lacked `v1.5.17-beta.5` (`python3 scripts/release_versions.py next-beta` printed `1.5.17-beta.5` before the tags were fetched); after `git fetch origin 'refs/tags/*:refs/tags/*'` the highest tag is `v1.5.17-beta.5` and the helper prints `1.5.17-beta.6`.
+- Tag and release commit: not created yet; see "Release / Publication / Deployment" (state: waiting for the user's decision on the Codex smoke).
 
 ## Repository Finalization
 
-Written after the merge push, in the records commit.
+- Bootstrap context source: the worktree's recorded bootstrap (base `origin/personal` `2a697882e3`, branch `codex/anthropic-thinking-prefix-binding`), and RELEASE.md "Finalization Target" (`origin`, `personal`).
+- Ticket branch: `codex/anthropic-thinking-prefix-binding`, tip `1fe17c7a7297f4fdf99a7a270dccf359b6da4eec` (17 commits ahead of `origin/personal` `5b7bc71aea`: 14 ticket commits, the base merge `98c9fdcead`, delivery `2b9d0708d4`, the archive commit).
+- Ticket branch commit result: `Completed` (delivery documents `2b9d0708d4`, archive `1fe17c7a72`).
+- Ticket branch push result: `Not pushed` on purpose: no application SDK package changed (own set has 0 files under `autobyteus-application-*`), so RELEASE.md's SDK dry run does not apply; the Secret Gate ran locally over `origin/personal..HEAD` and passed before and after the merge. There is no remote ticket branch to delete.
+- Finalization target remote: `origin`
+- Finalization target branch: `personal`
+- Target advanced after verification / acceptance: `No`: `git fetch origin personal` at 20:41 (before the merge), 20:56 (before the final merge) and 20:57:19 (right before the push) all printed `5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2`
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/anthropic-thinking-prefix-binding` created from `origin/personal` `5b7bc71aea`
+- Merge into target result: `Completed`: `git merge --no-ff -F <message> codex/anthropic-thinking-prefix-binding`, merge commit `3cf1b29c90ea0deed4da08154f29e3be33fe211f` (`HEAD^1` = `5b7bc71aea`, `HEAD^2` = `1fe17c7a72`; the tree equals the ticket tip's tree, because the ticket branch already contained the base). Gates on the merge: strict `check:module-cycles` (`no new reciprocal folder pair`, candidate `3cf1b29c90`), Secret Gate (18 commits, pass), licensing, artifact hygiene, `check:test-catalog` (`OK`, 3614 files in 65 groups), `git diff --check` (evidence folder excluded: other roles' logs keep the network-namespace header's trailing space). `evidence/DEL-05-*.log`
+- Push target branch result: `Completed`: `5b7bc71aea..3cf1b29c90  HEAD -> personal` at 2026-12-14 20:57 UTC; `git ls-remote origin refs/heads/personal` = `3cf1b29c90ea0deed4da08154f29e3be33fe211f`. A push touching only these paths starts no workflow (the release workflows run on `v*` tags; the SDK workflow's path filter excludes this change)
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): `Updated to 3cf1b29c90ea0deed4da08154f29e3be33fe211f` (`git merge --ff-only --no-stat origin/personal`, 5b7bc71aea to 3cf1b29c90, 18 commits; it was on `personal` with no local commits and no `index.lock`; its untracked folders `.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/`, `web-ui-sites/` were not touched). `evidence/DEL-05-FF-users-checkout.log`
+- Repository finalization status: `Completed`
+- Blocker (if applicable): None
 
 ## Release / Publication / Deployment
 
-Written after the beta tag.
+- Applicable: `Yes` (beta, REQ-009 / AC-010)
+- Method: `Release Script` (`scripts/desktop-release.sh beta --branch finalize/anthropic-thinking-prefix-binding --no-push`, then pushes), following RELEASE.md "Cutting The Release" and "Watching The Rollout"
+- State when this section was written: **not tagged; waiting for the user's decision on the Codex smoke rows.**
+
+Checks before tagging, on the merged commit `3cf1b29c90` (the finalize branch equals `origin/personal` at that commit):
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Desktop signing readiness | Pass. Witness `v1.5.17-beta.5` (sha `f9183fc90b`, run 49349052510, attempt 2, signing code `2be8978256`); `gh` login `ryan-zheng-teki` has admin (`gh api repos/AutoByteus/autobyteus-workspace --jq .permissions` = admin true). The release script runs it again before it tags | `DEL-06-P7-signing-readiness.log` |
+| `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py` | Pass (on the merge) | `DEL-05-merge-gates-and-push.log` |
+| Secret Gate `v1.5.17-beta.5..HEAD` | Pass (36 commits) | `DEL-06-P1-secret-gate-v1.5.17-beta.5-to-HEAD.log` |
+| Release smoke (`python3 scripts/release_smoke.py`, after `pnpm install --frozen-lockfile --offline` and `pnpm -C autobyteus-server-ts prebuild`, both exit 0) | **Exit 1.** claude 3/3 PASS, grok 3/3 PASS, antigravity 2/2 PASS, autobyteus 2/2 PASS, **codex 0/3 FAIL**: every case "You've hit your usage limit ... try again at Dec 19th, 2026 10:26 AM". Models `{"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}`; duration live 82 s | `DEL-06-P4-release-smoke.log` and the three per-suite logs |
+| Extensions catalog | Pass: built-in key equals `catalog-public-key.pem`; release `catalog` holds `extensions-catalog.json` and `.sig`; the catalog lists `voice-input` | `DEL-06-P6-extensions-catalog-check.log` |
+| Applications listing | Pass: key equals `listing-public-key.pem`; release `listing` holds the json and `.sig`; a built node (server build of the merged tree) verifies the released listing with no override: `status: verified entries: 2` | `DEL-06-P5-applications-listing-check.log` |
+
+- Triage of the one failed check (RELEASE.md "Triage every pipeline failure first"): the Codex smoke rows fail on the account's usage limit. Classification **Platform** (a quota refusal, not our code; the same refusal ended beta.5's smoke). This ticket changes only the native runtime; Codex code is untouched. Action: RELEASE.md allows the tag only after the reset or the user's explicit waiver of the named runtime for this release; the earlier waiver (for `v1.5.17-beta.5` only) does not carry over. The decision was requested from the Solution Designer at about 21:05 UTC (a message to the Solution Designer with the smoke log attached). No tag has been pushed.
+- Pipelines triggered and their results: none yet.
+
+| Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
+| --- | --- | --- | --- | --- |
+| Release smoke, live suite, `codex` x3 (a local check, not a pipeline) | Platform | `You've hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.` | Waiver or wait, the user's decision through the Solution Designer | Pending |
+
+- Published artifacts checked against what the release should produce: not yet.
+- Release/publication/deployment result: `Blocked` (waiting for the user's decision; no code or evidence problem)
+- Release notes handoff result: `Not required` for a beta (generated notes). The user-action sections of tickets in the release: none (`git diff --name-only v1.5.17-beta.5 HEAD -- 'tickets/done/*/release-notes.md'` lists no file with a "What you need to do" heading). If the Codex row is waived, the published notes get a short "known gap" paragraph for it, as the guide requires.
+- Blocker (if applicable): the user's decision on the Codex smoke rows.
 
 ## Environment Or Persisted-Data Transition Notes
 
