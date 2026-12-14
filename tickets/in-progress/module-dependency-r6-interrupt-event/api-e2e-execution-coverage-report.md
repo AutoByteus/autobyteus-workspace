@@ -161,4 +161,4 @@ Not applicable: result is `Pass`.
   - The code reviewer's FU-001 (the journal reads a runtime-stopped native call as `failed: runtime_stop` while replay reads Stopped) is visible in API-08 exactly as before and after: the same output with the candidate and the base rule. Pre-existing, not urgent, the Solution Designer sends it at the ticket's exit.
   - The code review CRR-001 (Pass 10/10, no findings, review commit `7c57d3bb8e`) ran in parallel (the user's DEC-004 rule); the product tree is the same in all three commits I name in ENV-1, so my results hold for the reviewed tree.
   - For delivery: the strict module-cycles check on the integrated commit (API-10 ran the `--ticket` scope on this branch), then finalize under DEC-005 (archive, `--no-ff` merge after re-fetching, push to `personal`, update the user's checkout, cleanup; tell the Project Task Manager the merge commit); no release.
-  - API-14 (secrets) passed on the range `64ff07346d..<my reports commit>` and on the ticket folder; the log is committed after it.
+  - API-14 (secrets) passed on the range `64ff07346d..c3b686476e` (my reports commit) and on the ticket folder; the log is committed after it.
