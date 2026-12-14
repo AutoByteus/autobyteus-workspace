@@ -4,7 +4,7 @@
 
 - Status: **Approved** by the Solution Designer within the direction (the Task and the PM's message: "do not put design questions to him that you can decide from the two screenshots"). The founder is informed in the Solution Designer's conversation on 2026-12-13. No `Needs user` decision.
 - Requested by: Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`, on the founder's word.
-- Current solution revision: `SR-001`.
+- Current solution revision: `SR-002` (DEC-005: the releases are in scope, at the founder's word).
 - Authorities read: see `investigation-notes.md` (Investigation Meta).
 
 ## Problem And Desired Outcome
@@ -35,11 +35,11 @@ The founder finds Lead Radar's chat button too wordy ("Chat with the agent"), an
 - The SDK chat panel's launcher (icon-only, its name and tooltip, the working and unseen states) and its input hint (one line).
 - Lead Radar: the grey line removed, the hint shortened, the redundant `launcherLabel` dropped, the README's naming of the button, and the version 1.2.1 built on the new SDK.
 - Screenshots on desktop and phone from an isolated node, with Lead Radar built against the changed SDK before anything is published.
-- The list of what must be published.
+- **The releases** (DEC-005), in the design's Release Plan order: the AutoByteus beta, SDK 0.4.2, Lead Radar 1.2.1 and the listing entry, then verifying the update on an isolated node.
 
 ### Out Of Scope
 
-- Publishing or releasing anything: the AutoByteus beta, the SDK npm packages, the Lead Radar release and the listing PR. Each needs the founder's word through the PM.
+- A stable AutoByteus release.
 - Any other change to the chat panel or Lead Radar's layout.
 
 ### Non-Goals
@@ -79,6 +79,7 @@ The founder's two screenshots and words; the Solution Designer's decisions below
 | AC-002 | REQ-002 | UC-001..003 | The launcher in its three states | Accessible name / `title`: "Chat with the agent"; "Agent working…"; "Chat with the agent, new reply". It has no visible text | — | SDK controller/view tests |
 | AC-003 | REQ-003 | UC-002 | The agent works with the chat closed | The round button shows the spinner on white; when the turn ends, the icon returns | — | SDK test; e2e screenshot |
 | AC-004 | REQ-004 | UC-005 | The chat opened on a phone, input empty | The hint "Ask about these leads" shows in full on one line. A long hint (test) stays one line | — | Screenshot; CSS check in the SDK tests |
+| AC-006 | DEC-005 | UC-001, UC-004 | After the four releases, an isolated node on the new beta, with Lead Radar 1.2.0 installed from the listing | The card offers Update 1.2.1; after it, the icon-only button and no grey line, with the searches kept | — | Delivery, on an isolated node; never the founder's |
 | AC-005 | — | UC-006 | Lead Radar's existing tests | Lead Radar unit, ui e2e and phone e2e pass; the SDK's tests pass | — | Test runs |
 
 ## Data Continuity And Acceptable Loss
@@ -99,6 +100,7 @@ No stored data changes.
 | DEC-001 | Change the SDK launcher, or only Lead Radar? | (a) The SDK launcher becomes icon-only. (b) Lead Radar hides the SDK's words with its own CSS. (c) Lead Radar hides the launcher and draws its own button | The launcher belongs to the SDK, and Lead Radar is its only user. (b) reaches into the SDK's internal markup, and (c) copies the working and unseen states. An icon-only chat button is the common pattern. **(a)**. Cost: the SDK change must ship in an AutoByteus beta and an SDK release before Lead Radar can use it | Solution Designer | Decided |
 | DEC-002 | Working and unseen states without words | The spinner replaces the icon on a white round button (as the white pill today); the dot sits on the edge; the label moves to `aria-label` and `title` | Keeps both states visible, with names for screen readers and a desktop tooltip | Solution Designer | Decided |
 | DEC-003 | The cut-off hint | Shorten Lead Radar's hint; keep the SDK hint to one line | "Ask about these leads" fits a phone's width. The SDK rule stops vertical clipping for any hint (probe) | Solution Designer | Decided |
+| DEC-005 | Release? | The founder, 2026-12-14, to the Solution Designer: "This ticket should release thanks" | The releases are in scope: the AutoByteus beta, SDK 0.4.2, Lead Radar 1.2.1 and the listing entry (design Release Plan) | Founder | Decided |
 | DEC-004 | Version | Lead Radar 1.2.1 (a look-only change); SDK 0.4.2 (no contract change) | Patch versions, by both repositories' rules | Solution Designer | Decided |
 
 ## Traceability

@@ -127,11 +127,11 @@ Dependencies: none added. Lead Radar keeps depending on the published packages o
   - the title bar.
 - Under the machine-load rule: one heavy run at a time.
 
-## Release Plan (for the PM; nothing without the founder's word)
+## Release Plan (in scope: DEC-005, the founder's word of 2026-12-14)
 
 1. An AutoByteus beta (the next free `v1.5.16-beta.N`) carrying the SDK change (`RELEASE.md`: the SDK's minimum AutoByteus).
 2. SDK `application-sdk-v0.4.2` (the four packages), with its row in the compatibility table.
 3. Lead Radar 1.2.1, built on `^0.4.2`, release file `lead-radar-1.2.1.tar.gz`.
 4. The listing PR on `AutoByteus/autobyteus-applications`: `autobyteus/lead-radar` 1.2.1 with the same `requires` (contract 7). `minimumAutoByteus` comes from the SDK compatibility table, per the 816 listing rule.
 
-The founder then gets "Update 1.2.1" on Lead Radar's card, and his data is kept, as with 816's in-place update.
+Delivery then verifies AC-006 on an isolated node. The founder then gets "Update 1.2.1" on Lead Radar's card, and his data is kept, as with 816's in-place update.
