@@ -1,7 +1,5 @@
+import type { PortConflictDiagnostic } from '../../types/serverStatus'
 import type { WslHost } from './wslHost'
-
-export type WindowsPortOwner = { pid: number; executable?: string }
-export type WindowsPortHolders = { owners: WindowsPortOwner[]; readFailure?: string }
 
 /** WSL's own Windows processes, such as the NAT `localhost` relay: they stand for the node itself. */
 const WSL_PROCESSES = new Set(['wslrelay.exe', 'wslservice.exe', 'wslhost.exe'])
@@ -25,7 +23,9 @@ async function imageName(host: Pick<WslHost, 'run'>, pid: number) {
 }
 
 /** The Windows programs, other than WSL's, that listen on the port. A failed read finds nothing. */
-export async function readWindowsPortHolders(host: Pick<WslHost, 'run'>, port: number): Promise<WindowsPortHolders> {
+export async function readWindowsPortHolders(host: Pick<WslHost, 'run'>, port: number): Promise<
+  { owners: PortConflictDiagnostic['owners']; readFailure?: string }
+> {
   const reads = await Promise.allSettled(['TCP', 'TCPv6'].map(protocol =>
     host.run('netstat.exe', ['-ano', '-p', protocol], READ_LIMIT_MS)))
   const pids = new Set(reads.flatMap(read => read.status === 'fulfilled' ? listeningPids(read.value, port) : []))
