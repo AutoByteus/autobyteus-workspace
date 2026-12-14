@@ -2,7 +2,7 @@
 
 ## Solution and approval basis
 
-- **SR-037 · Design Impact (CRR-007 CR27-003, C2)**: revision inside the SR-036 section. Per-address pairing reasons go only to a grant holder; the request-ID form keeps the fixed text; a peer's entry `code` is checked against the known codes. For architecture review. Approved intent unchanged.
+- **SR-037 · Design Impact (CRR-007 CR27-003, C2)**: revision inside the SR-036 section. Per-address pairing reasons go only to a grant holder; the request-ID form keeps the fixed text; a peer's entry `code` is checked against the known codes. **ARCH-REV-010 Pass 10.0** (2026-12-14), now with implementation. Approved intent unchanged.
 - **SR-036 · Design Impact DI-27-pair**: see the section below. Revised for ARCH-REV-008 Fail (AR27-009/010/011); for re-review. Unchanged approved SR-012 intent (AC-002: a computer With AutoByteus starts paired).
 - **SR-027 · Design Impact DI-27-probe · ARCH-REV-007 Pass.** Unchanged Approved SR-012. L36. No further live execution under DEC-026.
 - **SR-019 · Design Impact DI-27-boot · ARCH-REV-006 Pass** (2026-12-13). L28, DEC-020. SR-012 x64 intent unchanged. The SR-013 architecture stands except for the VM description, integration order and proof updated here. E19 = Linux 93885237a9 on corrected main 331725ecd9. W19 = API-11b checkout 83ff948238, paused evidence ebd7337685. Mac -792 Part A2 owns the shared Ubuntu setting. SR-020 receipt [L29](investigation-notes.md): A2 c279b6aa56 verified and rebased to Linux 612257306e. Exact root setting after ssh; no second edit. Review covers the design, not the rebased source. No old-build retry. See [execution gate](handoff-execution-gate.md).

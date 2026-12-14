@@ -1,347 +1,219 @@
-# Design Review Report — autobyteus-27 Computer Engine on Linux hosts
+# Design Review Report — autobyteus-27 / Mac -800 · Linux x64
+
+**ARCH-REV-010 · SR-037 (revision of SR-036 DI-27-pair for CRR-007) · Pass · 10.0/10.**
+
+- `receivePair` now makes one explicit decision by entry form. A grant holder that this node's owner authorized gets per-address reasons. The open request-ID form gets exactly the answer it got before SR-036.
+- The asking side checks each received entry `code` against a complete known-code record instead of casting it.
+- The computer retry is unaffected: it reads only `refusedCode`, which both forms carry, and computer pairing always uses the grant form.
+- ARCH-REV-008/009 missed the open entry form. That miss is recorded under Review Round Meta.
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-004 basis, approved for linux-x64; DEC-006 open)
-- Upstream Investigation Notes: `investigation-notes.md`
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-006)
-- Reviewed Design Spec: `design-spec.md` at branch `design/autobyteus-27-computer-engine-linux` @ `76e7ef5492` (SR-008)
-- Supplemental Task Artifacts Reviewed: `evidence/P-2/readonly-probes.md` (cited), `evidence/P-2b/summary.md`, `evidence/P-2c/summary.md`, `folder-sharing-handoff-to-mac.md`, `phase1-recommendation.md` §3a (the `QEMU_STEP` source), `probes/p2b/engine-part-linux.mjs`
-- Relevant Solution Revision IDs: SR-004, SR-005, SR-006, SR-007, SR-008
-- Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: `3`
-- Trigger: SR-008. Implementation raised a Design Impact: `server/index.mjs` will pass the 500-line rule, and the design records a deviation.
-- Prior Review Round Reviewed: `2` (`ARCH-REV-002`, Pass)
-- Latest Authoritative Round: `3`
-- Current-State Evidence Basis:
-  - package `AutoByteus/autobyteus-extensions` `computer-engine/` @ `ac4ed3d` (read-only clone `/tmp/ab27-ro/ext`);
-  - core at `origin/personal` `a8d348cd22` (the ticket worktree): `computer-engine-role.ts`, `extension-manager.ts`, `server-part-host.ts`, `computer-images.ts`, the live suites and `test-engine-host.mjs`;
-  - a registry query for the computer images' platforms (below).
+- Round 10, 2026-12-14. Trigger: Solution Designer [handoff](handoff-architecture-sr037.md), W `b1ce433456`. The cause was CRR-007 ([code-review-report.md](code-review-report.md)), Fail Design Impact: CR27-003 High and C2.
+- Basis:
+  - [R](requirements-doc.md): SR-012 intent unchanged (AC-002), header SR-037.
+  - [D](design-spec.md) §SR-036 including "SR-037 revision" at D:29–60, D:91, D:105–132.
+  - [N](investigation-notes.md) L52.
+  - [follow-ups](follow-ups.md) FU-27-07.
+  - Design case 54 in W docs/design-cases.md:735–742.
+- Prior authoritative result: [ARCH-REV-009](architecture-review-revision-record.md), Pass on SR-036 with AR27-012 Low.
+- Abbreviations: A = W/autobyteus-server-ts; PP = A/src/remote-collaboration/pairing/peer-pairing.ts, at the implemented source `ba5ed1d174`; CP = A/src/computers/computer-pairing.ts; NRP = A/src/api/security/node-route-permissions.ts.
+- Static review only. I read the current code at the cited lines and the pre-SR-036 text in de78c96233 PP:248–251. I did not run, build or test anything. The import graph is unchanged: SR-037 adds no edge.
+- **Reviewer's own miss.** ARCH-REV-008 and ARCH-REV-009 judged the 409 detail by its readers and its compatibility. Neither asked who may call each entry form of the exempt route (NRP:61–65). CRR-007 caught it. From now on, when a design adds detail to an answer, error or log, this review lists every entry form that reaches it and how each is authenticated (Principle 1, several entry forms; design case 54).
 
 ## Routing Classification Review
 
-- Task size: `Medium`.
-- Architectural risk: `High`.
-- Classification rationale reviewed: the change touches one package module, its description and tests, plus core's live-suite gates and docs; no core source changes. Risk is High because the change adds a platform to the isolation boundary (on Linux, QEMU 9p enforces read-only on the host instead of vz), adds a host check that decides whether the engine may run, shares a module and text with 808, and adds a `platforms` value to a signed catalog.
-- Independent Architecture Review required by the classification: `Yes`.
-- Classification evidence or correction required: none. User approval of the design is `Not required`, not `Pending`.
+**Justified.** Small: one source file and its tests this round, inside the four-file SR-036 change. Risk is High: it decides what an exempt, unauthenticated route discloses. The approved intent is unchanged. Per-address reasons were a design choice, not a requirement, so narrowing them needs no renewed approval.
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: `Confirmed`.
-- Approved requirements and intended behavior: computers on Linux x86_64 hosts that are not in a container, as on the Mac:
-  - Install refuses, before any download, when KVM, QEMU or the `ssh` client is missing, and names one administrator command (REQ-002);
-  - the same check runs at start and in status (REQ-003);
-  - isolation is not weaker than on the Mac (REQ-004);
-  - 808's folder behavior works unchanged on Linux (REQ-005).
-- Existing behavior confirmed in the code:
-  - the package is darwin-only: `PLATFORM` `index.mjs:55`, `PINS` `:31-52`, `vmYaml` literals `:166-193`, `UNIX_PATH_MAX` `:64`, the refusal `:441`;
-  - the part is one leaf module with Node built-ins only;
-  - `ctx.platform` is set once for every server-part call (`server-part-host.ts:137`);
-  - a thrown `start` error becomes `COMPUTER_START_FAILED` "The Computer Engine could not start: <message>" (`computer-engine-role.ts:23,113`);
-  - `status.ready` only feeds the card (`extension-manager.ts:357`). `enabledProvider` ignores it (`:229-237`), so `status` returning `ready: false` with the step does not change the refusal path of UC-003.
-- Scope guardrail confirmed: in scope are the package's Linux build, the host check, 9p, the texts, the live gates and the docs. Out of scope: `computer-folders.ts`, C-2's folder change, the folder rule and bind translation (all 808), Windows, arm64 (until DEC-006), and the project documents.
-- Approved change, preserved behavior and outside scope: understood. The preserved behavior is UC-006 and every macOS behavior of 770. The only Mac-visible changes are listed in the Mac delta list, and the Mac reruns its checks before the merge.
-- Every prospective blocking `Design Impact` finding traces to approved IDs: `Yes`. No blocking finding remains.
-- Remaining material ambiguity: none in the requirements. 808's C-2 is planned, not final, and the design gates on it explicitly (status, escalation trigger, change sequence step 1).
-- Use cases missing from the design: none.
-  - Checked the side paths: Update re-runs `install` with its check; Remove; the lifecycle stop; status while the VM is stopped or running.
-  - Checked one supported path the design does not mention: the computer images on an x86_64 VM. Both images are multi-arch:
-    - the plain image `autobyteus/chrome-vnc@sha256:665ba198…` is an OCI index with `linux/amd64` and `linux/arm64` (registry query, 2026-12-12);
-    - `autobyteus/autobyteus-server:latest` is an index with amd64 and arm64.
-  - So UC-003 holds on linux-x64. This is not a finding.
-- Statements about existing code, opened at their cited lines: all held. That covers the `index.mjs` lines, `extension-description.ts:133`, the live-suite gates (`computer-engine-live:103-104, :336, :477`) and `test-engine-host.mjs` (it passes `platform: ${process.platform}-${process.arch}`).
+**Confirmed.** These entry forms are now traced separately (D:33–37):
 
-| UC ID | UC Status | Alignment With Intent | Trigger / Current-State Evidence | Spines; Outcome / Path Coherence | Review Status | Required Action |
-| --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | New | Pass | Pass (`index.mjs:440-459`) | Pass (DS-001, DS-004) | Confirmed | — |
-| UC-002 | New | Pass | Pass (P-2b log 01) | Pass: every REQ-002 outcome has its designed text in § The host check's steps (SR-007) | Confirmed | — |
-| UC-003 | New | Pass | Pass (`computer-engine-role.ts:105-113`; images are multi-arch) | Pass (DS-002, DS-004) | Confirmed | — |
-| UC-004 | New (808's rule; the VM side here) | Pass | Pass (P-2b run 2; SR-006 planned C-2) | Pass: core's `vmPathOf` owns the place, and the package reads `mountPoint` through `mountPointOf` | Confirmed (gated on 808) | — |
-| UC-005 | New | Pass | Pass (`index.mjs:309-330, 473-518`; P-2b) | Pass (DS-003, unchanged) | Confirmed | — |
-| UC-006 | Passing through | Pass | Pass (770 C-3, `computer-engine-role.ts:33-47`) | Pass | Confirmed | — |
+- **Grant form, PP:290–296.** The grant is an owner-issued secret, one use, 10 minutes. It is bound to `forNodeId` and to `forMachine` where set, and checked before any probe. Computer pairing (CP:156–166) and one-click own-node pairing use it.
+- **Request-ID form, PP:297–298.** Anyone who reaches the node can use it (NRP:63). Only syntax is checked.
+
+Every use case served by SR-036 still holds: AC-002, and the UC-003/008 retry with diagnostics. Pairing with a node this app does not control goes back to its pre-SR-036 answer (D:111).
 
 ## Supplemental Artifact Coherence Verdict
 
-| Artifact | Purpose / Scope Clear | Linked | Internally Complete | Consistent | Status / Approval Clear | Required Action |
-| --- | --- | --- | --- | --- | --- | --- |
-| `evidence/P-2b/summary.md` | Pass | Pass | Pass | Pass | Pass | — |
-| `evidence/P-2c/summary.md` | Pass | Pass | Pass | Pass (DEC-009) | Pass | — |
-| `folder-sharing-handoff-to-mac.md` | Pass | Pass | Pass | Pass (superseded in part by SR-006's core-owned `mountPoint`; the design is consistent with SR-006) | Pass | — |
-| `phase1-recommendation.md` §3a | Pass (marked superseded for the step texts by the design spec, SR-007) | Pass | N/A (superseded) | Pass | Pass | — |
-| `probes/p2b/engine-part-linux.mjs` | Pass (a draft, "not code to copy") | Pass | N/A | Pass | Pass | — |
+**Coherent.**
+
+- L52, SR-037, the handoff, D:29–60, the updated Change 1 sentence (D:91), the walk (D:105–113) and the tests (D:121–124) agree.
+- FU-27-07 correctly records the pre-existing blind probe and its timing channel (PP:297–302; de78c96233:248–250) as outside this ticket. SR-037 neither causes nor widens it.
 
 ## Task Design Health Assessment Verdict
 
-| Assessment Area | Result | Evidence | Required Action |
-| --- | --- | --- | --- |
-| Assessment present | Pass | design-spec § Task Design Health | — |
-| Root cause explicit and evidence-backed | Pass | platform facts scattered (`index.mjs:31-64, 166-193, 441`) | — |
-| Refactor decision explicit | Pass | local: `BUILDS` + `buildFor`, done first as a pure refactor (sequence step 2) | — |
-| Supported by the design sections | Pass | build table, ownership map, tests 1–7 | — |
+**Sound.** This is a narrowing fix at the one decision point, PP:302. No refactor is needed.
 
 ## Data Contract Verdict
 
-| Record / Message | Field Meaning / Writer / Reader | Identities / Lifecycle | Flows Walked With Examples | Checked Against Real Data / Dependencies | Layers Follow It | Verdict |
-| --- | --- | --- | --- | --- | --- | --- |
-| C-2 `start {hostFolders}` (808 adds `mountPoint`; this ticket only reads it) | Pass: core's `vmPathOf` writes it; the package's `vmYaml` reads it through `mountPointOf` | Pass | Pass (P-2b run 2 with the `/host<path>` layout) | Pass (P-2b, P-2c) | Pass: no recomputation in the package (SR-006) | Pass |
-| stamp `engine.json {pins}` | Pass: four names; on Linux `engine` = `cli` SHA. `samePins` (`index.mjs:233`) reads it unchanged | Pass | Pass | Pass: the Mac stamp is unchanged because the darwin pins are unchanged | Pass | Pass |
-| `extension.json` `platforms` (a value added) | Pass: core's refusal rule reads it; the test ties it to the `BUILDS` keys | Pass | Pass (UC-006) | Pass (`scripts/lib/extension-package.mjs:18`) | Pass | Pass |
+**Pass.**
+
+- **Grant-form 409:** `{code, message, addresses}`, as reviewed in ARCH-REV-009.
+- **Request-ID-form 409:** `{code, message}`, identical to de78c96233 PP:250 (verified).
+- **C2:** each received entry `code` must be a key of a complete `Readonly<Record<RemoteCollaborationSettingsErrorCode, true>>`. The compiler then rejects a missing or extra key, so the code list cannot drift from the union. An unknown code drops the whole `addresses` field, matching the all-or-nothing rule already applied to count and field types (PP:133). `refusedCode` and `message` are kept, so the retry and the user's message are unaffected.
+- **All codes an answering node puts in entries are in the union:** `PEER_UNREACHABLE`, `PEER_NOT_AUTOBYTEUS`, `PEER_HOST_REFUSED`, `NODE_IDENTITY_NOT_MIGRATED` and `PEER_IDENTITY_MISMATCH`.
 
 ## Persisted-Data Transition Verdict (When Applicable)
 
-| Area | Decision | Evidence Sufficient | Proportionate | Migration Safety | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| stamp, `ctx.dir`, `ctx.shortDir` | Not Affected | Pass: same names and pins on darwin; Linux installs are new | Pass | N/A | Pass | A kept Mac VM keeps its stamp; `isSetUp` stays true. |
+**N/A.** No stored shape changes.
 
 ## Spine Inventory Verdict
 
-| Spine ID | Scope | Readable | Narrative | Facade vs Owner | Naming | One Owner Per Node, Call Order | Off-Spine Off Main Line | Attached | Verdict |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary (UC-001, UC-002) | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
-| DS-002 | Primary (UC-003, UC-004) | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
-| DS-003 | Primary (UC-005) | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
-| DS-004 | Bounded local (`hostCheck`) | Pass | Pass | N/A | Pass | Pass | Pass | Pass: DS-001 `install`, DS-002 `start`, `status` | Pass |
+**Pass.**
+
+- `receivePair` is the owner, and PP:302 is its decision point: grant form → `noAddressAnswered(failures)`, request-ID form → the fixed `refused(409, …)`.
+- The bounded retry spine at `ComputerPairing.pair` is unchanged from ARCH-REV-009.
 
 ## Boundary Encapsulation Verdict
 
-| Boundary / Owner | Public Entry Clear | Internals Internal | Bypass Controlled | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| the part (default export: `install`, `status`, `stop`, `actions`) | Pass | Pass (`BUILDS`, `hostCheck`, the probe, `vmYaml`) | Pass: core never reads `BUILDS` or checks KVM itself | Pass | The test exports (`BUILDS`, `TEXT`, `QEMU_STEP`, the factory) follow today's pattern (`PINS`, `TEXT`). |
+**Pass, unchanged.**
 
 ## Existing Capability / Subsystem Reuse Verdict
 
-| Need | Checked | Decision Sound | New Piece Justified | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| platform of this computer | Pass | Pass (`ctx.platform`) | N/A | Pass | — |
-| program runner for `qemu --version` | Pass | Pass (`run`, `index.mjs:128`) | N/A | Pass | — |
-| host check (`HOST_STEPS`) | Pass | Pass | Pass | Pass | I searched `kvm`, `qemu`, `os-release` and `prerequisite` in core and the extensions repo. Nothing in either checks host prerequisites today. |
-| folder's place in the VM | Pass | Pass (core `vmPathOf`, 808) | N/A | Pass | — |
+**Pass.** The fix reuses the existing `refused` helper (PP:96) and the `FAILURE_REASONS` pattern (PP:38).
 
 ## Ownership Overlap Verdict
 
-| Item | Owners | Design's Verdict | Holds Against The Code | Problem |
-| --- | --- | --- | --- | --- |
-| platform list | `extension.json` `platforms`; `BUILDS` keys | One owner (the description), test asserts equality | Pass: the reason for not reading `extension.json` at runtime holds (frozen contract data, one-module part) | — |
-| folder's place in the VM | core `vmPathOf` (808); package `mountPointOf` (reads) | One owner: core | Pass: SR-006 removes the second computation the SR-005 form implied. Core uses the same place for the bind source. | — |
-| step text | `hostCheck`; card | One owner: `hostCheck` | Pass: the card shows `failureMessage` as is (`extension-manager.ts:335-336`) | — |
-| KVM readiness at boot | `hostCheck`; Lima (silent TCG fallback) | One owner: `hostCheck`, before every boot | Pass | — |
-| tool lookup path | `hostCheck` (`TOOL_PATH`); `limactl` env (`index.mjs:259`) | (implicit) one constant `TOOL_PATH` | Pass: both read the same constant, so the check and Lima find the same programs | — |
+**Pass.**
+
+- The disclosure decision has one owner: `receivePair`. It is the only place that has checked the grant.
+- The known-code record sits beside `FAILURE_REASONS` in PP. Its keys are type-checked against the union owned by `remote-collaboration-settings-error.ts`, so the code list keeps one owner.
 
 ## Dependency Graph Verdict
 
-**Module graph of the current code.** Built with the TypeScript parser (`ts.createSourceFile`, imports, exports and dynamic `import()`), over the package @ `ac4ed3d` and core @ `a8d348cd22`, for every file in the change inventory:
-
-- `computer-engine/server/index.mjs` imports Node built-ins only, so it is a leaf;
-- `tests/computer-engine.test.mjs` → `index.mjs`, `scripts/lib/extension-package.mjs` and, dynamically, `scripts/pack.mjs` and `scripts/lib/tar-gz.mjs`;
-- `test-engine-host.mjs` loads `<package>/server/index.mjs` through a computed `import()`. This is the plugin-host shape: it loads the part as a node would.
-- the seven live suites import `./helpers/test-engine.js` and their existing harnesses.
-
-No module pair imports each other in the area. The design adds no edge.
-
-The planned graph is explicit: `Pass`.
-- Inside the part there are no imports, and the call direction is stated.
-- The forbidden calls are named: `hostCheck` → `limactl`, and any read of `process.platform`.
-- Core adds no edge.
-- Collaborators come in through `createComputerEngine({ builds, env, host })`, the existing pattern. No process-wide lookup is added.
-
-| Common Dependency Break | Added Or Extended? | Evidence | Ownership Cause / Move | Verdict |
-| --- | --- | --- | --- | --- |
-| Cycle | No | leaf part; no new edges | — | Pass |
-| Back edge against a spine | No | — | — | Pass |
-| Lower module on higher | No | — | — | Pass |
-| Boundary bypass | No | core reaches the part only through C-2 actions | — | Pass |
-| Hidden dependency | No | the host probe is passed in, with the real host as the default | — | Pass |
-| Unused or missing edge | No | — | — | Pass |
-
-Import claims ("one module, Node built-ins only"; "live suites import `helpers/test-engine.ts` as today"), checked with the parser: `Pass`.
+**Pass.** No new edges. The planned graph (D:126) is as reviewed in ARCH-REV-009.
 
 ## Interface Boundary Verdict
 
-| Interface | Subject | Singular | Identity Explicit | Generic Risk | Verdict |
-| --- | --- | --- | --- | --- | --- |
-| `buildFor(platform)` | build | Pass | Pass (`<os>-<cpu>`) | Low | Pass |
-| `hostCheck(host)` | host prerequisites | Pass | Pass | Low | Pass |
-| host probe `{ openKvm, findProgram, qemuVersion, osRelease }` | host facts | Pass | Pass | Low | Pass |
-| `mountPointOf(folder)` (808's) | a folder's VM place, read from C-2 | Pass | Pass | Low | Pass |
-
-Empty indirection check: `Pass`. The host probe sits at a real I/O boundary, with two implementations (the real host and a scripted one).
+**Pass.** The HTTP answer of `POST /rest/remote/pair` now depends on the entry form, which is an explicit field of the request. `ComputerPairing.pair(session, peerName, signal?)` is unchanged.
 
 ## Subsystem / Capability-Area Allocation Verdict
 
-| Area | Allocation Clear | Decision Sound | Supports Spine Owners | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| extensions `computer-engine/` | Pass | Pass (extend) | Pass | Pass | — |
-| core `tests/e2e/computers/`, docs | Pass | Pass | Pass | Pass | — |
+**Pass, unchanged.**
 
 ## Reusable Owned Structures Verdict
 
-| Structure | Extraction Evaluated | Shared File Sound | Ownership Clear | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| build (`BUILDS` row) | Pass | Pass (in the one module) | Pass | Pass | — |
+**Pass, unchanged.**
 
 ## Shared Structure Tightness Verdict
 
-| Structure | One Meaning Per Field | Redundant Removed | Overlap Controlled | Core vs Variant | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| build `{ pins, vm, socketLimit, hostCheck }` | Pass | Pass | Pass | Pass: optional `ninePCache` and `legacyBIOS` are real per-build facts, not OS flags read by branches | Pass | — |
-
-- Derived consumers: `Pass`. `platforms` feeds the catalog entry and core's refusal rule, and the description feeds the card in both languages.
-- Vocabulary: `Pass` (build, host check, step).
+**Pass.** `addresses` exists only where a reader is entitled to it.
 
 ## File Responsibility Mapping Verdict
 
-| File | Singular | Matches Owner | Re-Tightened | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `computer-engine/server/index.mjs` | Pass — deviation recorded, reason holds (SR-008; design-spec § Task Design Health) | Pass | N/A | Pass | About 600–620 non-empty lines, above the 500-line rule. The contract fixes the package to one `server/index.mjs` (`docs/modules/extensions.md:59`, §2), and `packageFiles` ships only that file (`scripts/lib/extension-package.mjs:39-42`). A source split bundled at pack time would add a build step and ship the same one file. The module still holds one owner (the part), in fixed, headed sections. One citation is wrong; see AR27-003 (Low). |
-| `computer-engine/extension.json` | Pass | Pass | N/A | Pass | — |
-| `tests/computer-engine.test.mjs` | Pass | Pass | N/A | Pass | — |
-| core live suites and `test-engine-host.mjs` | Pass | Pass | N/A | Pass | Inventoried line by line, split between 808 and this ticket (SR-007). Every cited line matches the code at `a8d348cd22`. |
+**Pass.** Only PP and its tests change this round (D:117).
 
 ## Subsystem / Folder / File Placement Verdict
 
-| Path | Placement Clear | Folder Matches Boundary | Risk | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| all inventory paths | Pass | Pass | Low | Pass | — |
+**Pass.** No new files.
 
 ## Removal / Decommission Completeness Verdict
 
-| Item | Named | Replacement Clear | Scope Explicit | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `PLATFORM`, `PINS`, `UNIX_PATH_MAX`, `vmYaml` literals | Pass | Pass (`BUILDS`, `buildFor`, `socketLimit`) | Pass | Pass | The only importer of `PINS` and `UNIX_PATH_MAX` is `tests/computer-engine.test.mjs:14` (parser). The design moves it to `BUILDS`. |
-| "No administrator password." for every platform | Pass | Pass (the two-OS sentence) | Pass | Pass | — |
+**Pass.** The unchecked cast at PP:134 is removed. The request-ID branch's use of `noAddressAnswered` is removed.
 
 ## Legacy / Backward-Compatibility Verdict
 
-| Area | Compatibility Kept | Clean Cut Explicit | Verdict | Notes |
-| --- | --- | --- | --- | --- |
-| package exports | No | Pass (rejection log) | Pass | — |
+**Pass.**
+
+- An asking node of any version gets the pre-SR-036 body on the request-ID form.
+- An older asking node ignores `addresses` on the grant form.
+- An answering node that sends an unknown code loses only `addresses`.
+- No dual path is added.
 
 ## Change / Refactor Safety Verdict
 
-| Area | Realistic | Temporary Seams | Cleanup | Verdict |
-| --- | --- | --- | --- | --- |
-| 808 first → pure refactor → Linux row → core gates/docs → Phase 2 → Mac rerun → release on the founder's word | Pass | Pass (none) | Pass | Pass |
+**Pass.** The change is confined to one branch at PP:302 and one validation at PP:134. The retry, the cancellation and the grant consumption (PP:303–306) are unchanged.
 
 ## Example Adequacy Verdict
 
-| Topic | Needed | Present | Bad Shape | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| build table, step text | Yes | Pass (six exact step texts) | Pass | Pass | — |
+**Pass.** D:49–60 gives both forms' bodies side by side.
 
 ## Design Walk Verdict
 
-`Pass`. I repeated the walk of UC-002 through DS-004 against § The host check's steps (SR-007), combination by combination:
+**Pass.** I repeated the walk at D:105–113 against the code:
 
-| Host state | Text the design gives |
+| Walk | Reviewer result |
 | --- | --- |
-| KVM absent | part a (firmware); `denied` cannot be known then |
-| KVM denied | part d (`usermod`), followed by ", then log out and back in" |
-| QEMU or `qemu-img` missing | the family's packages in part c |
-| QEMU too old | part b (update the distribution), with the version found and the 6.2 minimum; a version that cannot be read counts as `ok`, and Lima then fails the boot with its own message, which reaches `COMPUTER_START_FAILED`; KVM is still checked first, so this never falls back to emulation |
-| `ssh` missing | the family's `ssh` package, after QEMU's, in the same command |
-| family `other` | the install phrase instead of a command |
-
-Parts c and d form one `run: … && …`, so there is at most one administrator line (REQ-002). Examples 1–6 follow from these rules. I also derived the cases the examples leave out and found no gap:
-
-- QEMU too old with `ssh` missing: part b, then `run:` with the `ssh` package;
-- family `other` with KVM denied: the install phrase, then `run:` with `usermod`.
-
-The other walks pass:
-- UC-001, UC-003 (the version probe has a 1 s bound), UC-004 (gated on 808), UC-005 and UC-006;
-- status, and Update through `install`.
-
-The change inventory now covers the live suite line by line. I checked every cited line at `a8d348cd22`:
-
-- `:19`, `:558`, `:796`, `:868`: Lima's cache folder;
-- `:21`, `:594`, `:624-626`: CEL-03's folder layout;
-- `:49-55` and `:568`: the 65-byte data-root limit. The Linux limit of 69 is 108 − 39, the same margin as 104 − 39 = 65;
-- `:297`, `:336`, `:477`;
-- `:404-405`, `:407-410`;
-- `:479-484`, `:500`;
-- `:570`, `:585`;
-- `:616`, `:636`.
+| Computer (grant) attempt 1 misses, attempt 2 answers | ✓ Grant valid (PP:291–296), 409 with `addresses`, retry on `refusedCode`, grant deleted once (PP:303–306). |
+| Three misses | ✓ `COMPUTER_START_FAILED` with reasons. |
+| Kept cancel / temporary removal | ✓ Unchanged from ARCH-REV-009. |
+| One-click own-node pairing (grant) | ✓ Reasons are given. The owner issued the grant. |
+| Request-ID pairing, or any party posting one | ✓ The exact fixed body, with no `addresses`, no reasons and no per-address log. The probe and its timing are pre-existing (FU-27-07). |
+| Invalid, expired or other-node/machine grant | ✓ 403 at PP:294–295 before any probe. |
+| Malformed or unknown-code entries | ✓ `addresses` is dropped; `refusedCode` and `message` are kept. |
 
 ## Material Premise Validation (Only When Needed)
 
-None. REQ-002 itself names every refusal outcome.
+### MP-27-16 — an unauthenticated party uses the request-ID form to learn about the node's internal addresses
+
+- Basis: Contract. NRP:61–65 exempts `/rest/remote/pair` because "a grant or an outstanding request decides". The node's security posture does not grant open callers knowledge of the node's network.
+- Path: any reachable caller → `POST /rest/remote/pair` with a well-formed identity and request ID → PP:297 → probe of up to 8 caller-chosen addresses → 409. At `ba5ed1d174` that 409 carries per-address reasons.
+- Reachability: **Reachable** (CRR-007, by reading).
+- Response: SR-037 removes the new disclosure. The pre-existing probe and its timing stay out of scope (FU-27-07).
+
+MP-27-14 and MP-27-15 are carried from ARCH-REV-009.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
-| Item | Why It Matters | Required Action | Status |
-| --- | --- | --- | --- |
-| 808's C-2 folder change (planned, not final) | UC-004 | The design already gates on it: if more than the `mountPointOf` call changes, the design comes back here | Tracked by the design; not a finding |
-| DEC-006 (linux-arm64) | AC-008 | The arm64 row is a design revision when the founder decides | Open with the founder; not a finding |
+None.
 
 ## Review Decision
 
-`Pass`. One `Low` finding (AR27-003) is open in category 9; every other category is at 10.
+**Pass.**
 
 ## Findings
 
-AR27-001 and AR27-002 are resolved in SR-007 (ARCH-REV-002).
+None open.
 
-### AR27-003 — The size deviation cites the wrong contract section
-
-- Type: Design Impact (how the design is written).
-- Severity: `Low`. It lowers category 9 (`Owner-To-File Mapping`).
-- Protects: the recorded deviation that code review checks the file against (REQ-001: the part as the contract defines it).
-- Scope status: Within Approved Scope. Changes approved behavior: No.
-- Problem: the deviation quotes "contract §4 … one self-contained ES module, Node built-ins only".
-  - The words "one self-contained ES module" are in §2 (The package, `docs/modules/extensions.md:59`).
-  - §4 (`:75`) is the server part's interface.
-  - "Node built-ins only" comes from the module's own header (`index.mjs:9`).
-
-  The reason still holds; only the citation is off.
-- Required update: cite §2 (`extensions.md:59`) and `packageFiles` (`scripts/lib/extension-package.mjs:39-42`) as the basis. Name the header comment as the source of "Node built-ins only".
-- Why proportionate: a one-line correction, so the exception code review checks against points at the right rule.
-- Recommended recipient: Solution Designer, in passing. It does not block implementation.
+- AR27-012 is resolved: D:132 now reads "four source files".
+- AR27-008…011 remain resolved.
 
 ## Review Scorecard
 
-| # | Category | Score | Open finding IDs |
-| --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 (carried from ARCH-REV-001; UC-002 rechecked) | — |
-| 2 | `Data Contract And Persisted Data` | 10 (carried from ARCH-REV-001) | — |
-| 3 | `Data-Flow Spines` | 10 (carried; DS-004 rechecked) | — |
-| 4 | `Boundary Encapsulation` | 10 (carried) | — |
-| 5 | `Ownership Overlap And Reuse` | 10 (`HOST_STEPS` held by `hostCheck` alone; it replaces `QEMU_STEP`) | — |
-| 6 | `Dependency Graph` | 10 (carried; no edge added) | — |
-| 7 | `Interface Boundaries` | 10 (carried) | — |
-| 8 | `Shared Structures` | 10 (carried) | — |
-| 9 | `Owner-To-File Mapping` | 9.5 (SR-008 deviation accepted; citation wrong) | AR27-003 (Low) |
-| 10 | `Removal And Legacy` | 10 (`QEMU_STEP` → `HOST_STEPS`; §3a marked superseded) | — |
-| 11 | `Design Walk` | 10 (AR27-001 resolved) | — |
+The categories the revision touches were re-scored (1, 2, 3, 7, 10, 11). The others are carried from ARCH-REV-009 at 10.
 
-Overall: 10.0 / 10 (9.95). Pass bar met: every category is at 9.5 or above.
+| # | Category | Score | Open finding IDs |
+| --- | --- | ---: | --- |
+| 1 | Use Cases And Behavior Basis | 10 | — |
+| 2 | Data Contract And Persisted Data | 10 | — |
+| 3 | Data-Flow Spines | 10 | — |
+| 4 | Boundary Encapsulation | 10 (carried) | — |
+| 5 | Ownership Overlap And Reuse | 10 | — |
+| 6 | Dependency Graph | 10 (carried) | — |
+| 7 | Interface Boundaries | 10 | — |
+| 8 | Shared Structures | 10 (carried) | — |
+| 9 | Owner-To-File Mapping | 10 | — |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 10 | — |
+
+**110/11 = 10.0/10.**
 
 ## Classification
 
-N/A (Pass).
+Pass; no failure classification. This round is Small and High risk, inside the Medium / High package.
 
 ## Recommended Recipient
 
-Implementation Engineer (`/implementation_engineer`). The Solution Designer gets the informational pass notification.
+The Implementation Engineer, through the pass route. Scope: PP and its tests only. Then a targeted code review of CR27-003 and C2, then the API/E2E retest. The Solution Designer gets an informational notice.
 
 ## Residual Risks
 
-- **Status time budget.** `vmState` may use up to 4 s (`LIMITS.list`), and the version probe now has a 1 s bound. Only a worst case of both together reaches core's 5 s (`server-part-host.ts:9`).
-- **Family matching.** "`ID_LIKE` contains `arch`" and similar rules should match whole tokens of the space-separated list, not substrings. This is implementation care; tests 3 (Mint, Manjaro, CentOS) cover it.
-- **Untested distribution commands (R-L4).** Only the Debian/Ubuntu command is proven on a real host. The Fedora and Arch commands come from package indexes. RHEL-like systems get the generic phrase, and QEMU under `/usr/libexec` stays unsupported there, as the requirements' non-goals allow.
-- **`mountPointOf` checks the value core sent (808).** Its check should validate shape only and should not re-encode the `/host` rule. This is for 808's review.
-- **AC-007's "another drive under `/home` or `/mnt`".** The live suite's R-F folder lives under `os.tmpdir()` (tmpfs on this machine). The HDD-under-`/home` case is AC-007's own live check after the rebase (808's folder checks on Linux), which the API/E2E plan should cover explicitly.
-- **linux-arm64 (DEC-006).** Adding the row brings the UEFI firmware check and the aarch64 step lines. If the founder chooses A, route that row back through review.
-- **Computer images.** Both are multi-arch today (verified).
-- **Resolved since round 1.** The Mac CLI archive holds only `docker/docker`; the Solution Designer checked it with `tar -tzvf` on 2026-12-12.
+- FU-27-07 is pre-existing and recorded by the Solution Designer. An unauthenticated request-ID pair still makes the node probe up to 8 chosen addresses, and the answer's timing separates filtered from closed. It is sent at ticket exit.
+- A 409 does not consume the grant (PP:303–306). The grant holder, which is owner-authorized, can therefore repeat probes for up to 10 minutes. This is accepted: the reasons go only to a party the owner trusted.
+- The cause of RLY-02 is still unknown. The API/E2E plan is unchanged: rebuilt node images, RLY-02 at least five times with attempts and reasons recorded, then RLY-03…07.
+- Delivery's doc sync should describe the form difference in remote_collaboration.md and computers.md.
+- No live execution, merge or release is authorized here. The Mac parity check before merge stays in force. QR-001, the partial ACs and FU-27-01…07 stay open, as the handoff says.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`.
-- Material-Premise Gate: `Pass`.
-- Score: overall 10.0 / 10. Below 10: category 9 `Owner-To-File Mapping` 9.5 (AR27-003, Low).
-- Notes:
-  - SR-008: the file-size deviation is accepted. Code review should check the part against the recorded section order and headers.
-  - Implementation follows the design's own change sequence: 808 merges first, then the rebase.
-  - Nothing merges into `personal` before 808, the PTM's check with the Mac PTM, and the Mac's rerun with the founder's word.
-  - Nothing is released without the founder's word.
+- Review Decision: Linux **ARCH-REV-010 / SR-037 · Pass**. This round is Small and High risk, inside the Medium / High package.
+- Material-Premise Gate: **Pass**. MP-27-16 is Reachable and addressed; MP-27-14 and MP-27-15 are carried.
+- Score: **10.0/10**, all categories 10. No open findings. AR27-012 is resolved.
