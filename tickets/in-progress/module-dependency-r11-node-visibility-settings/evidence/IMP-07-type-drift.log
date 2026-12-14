@@ -1,0 +1,24 @@
+# IMP-07 type drift probes | HEAD e846f0ec03 | 2026-12-14T20:26:34Z | env -i, private network namespace (loopback only)
+# each probe edits the narrow type in node-visibility.ts, runs tsc on the server src project (and, for D3, the tests project), then `git checkout --` of the file
+## control (the shipped type): src project exit 0, 0 errors
+## D1 setBooleanSetting returns Promise<void> in the narrow type (the service returns void)
+   src project: exit 2, 1 errors; at the composition: 1
+   src/compositions/private-network-composition.ts(142,43): error TS2322: Type 'ServerSettingsService' is not assignable to type 'Readonly<{ getBooleanSetting(key: string): boolean | null; setBooleanSetting(key: string, enabled: boolean): Promise<void>; }>'.
+   drift caught: True
+   reverted: clean
+## D2 getBooleanSetting returns boolean (the service returns boolean | null)
+   src project: exit 2, 1 errors; at the composition: 1
+   src/compositions/private-network-composition.ts(142,43): error TS2322: Type 'ServerSettingsService' is not assignable to type 'Readonly<{ getBooleanSetting(key: string): boolean; setBooleanSetting(key: string, enabled: boolean): void; }>'.
+   drift caught: True
+   reverted: clean
+## D3 a third method the service does not have is added to the narrow type
+   src project: exit 2, 1 errors; at the composition: 1
+   src/compositions/private-network-composition.ts(142,43): error TS2741: Property 'flushSetting' is missing in type 'ServerSettingsService' but required in type 'Readonly<{ getBooleanSetting(key: string): boolean | null; setBooleanSetting(key: string, enabled: b
+   tests project: exit 2, 857 errors (baseline 848); in tests/unit/private-network: 8
+   tests/unit/private-network/local-network.test.ts(52,45): error TS2741: Property 'flushSetting' is missing in type '{ getBooleanSetting: (key: string) => boolean | null; setBooleanSetting: (key: string, on: boolean) => void; }' but required in type 'Readonly<{ 
+   tests/unit/private-network/local-network.test.ts(170,45): error TS2741: Property 'flushSetting' is missing in type '{ getBooleanSetting: (key: string) => boolean | null; setBooleanSetting: (key: string, on: boolean) => void; }' but required in type 'Readonly<{
+   tests/unit/private-network/node-info.test.ts(37,45): error TS2741: Property 'flushSetting' is missing in type '{ getBooleanSetting: (key: string) => boolean | null; setBooleanSetting: (key: string, on: boolean) => void; }' but required in type 'Readonly<{ getB
+   tests/unit/private-network/node-info.test.ts(46,45): error TS2741: Property 'flushSetting' is missing in type '{ getBooleanSetting: (key: string) => boolean | null; setBooleanSetting: (key: string, on: boolean) => void; }' but required in type 'Readonly<{ getB
+   drift caught: True
+   reverted: clean
+## probes not caught: none (of 3)

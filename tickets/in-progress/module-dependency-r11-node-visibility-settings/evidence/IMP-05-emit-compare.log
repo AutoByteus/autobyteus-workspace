@@ -1,0 +1,8 @@
+# IMP-05-emit-compare | e846f0ec03 | 2026-12-14T20:26:04Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: bash -c cd /tmp/98r11-imp-vvjN; echo 'files hashed before: '$(wc -l < emit-before.sha)', after: '$(wc -l < emit-after.sha); echo 'JavaScript files that differ: '$(diff <(grep '\.js$' emit-before.sha) <(grep '\.js$' emit-after.sha) | grep -c '^<'); echo 'declaration files that differ:'; diff <(grep '\.d\.ts$' emit-before.sha) <(grep '\.d\.ts$' emit-after.sha) | grep '^[<>]' | sed -E 's/^([<>]) [0-9a-f]+ /\1 /'
+files hashed before: 4756, after: 4756
+JavaScript files that differ: 0
+declaration files that differ:
+<  ./private-network/node-visibility.d.ts
+>  ./private-network/node-visibility.d.ts
+# exit 0
