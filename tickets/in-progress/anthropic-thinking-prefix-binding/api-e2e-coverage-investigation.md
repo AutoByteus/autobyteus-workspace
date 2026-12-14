@@ -18,10 +18,10 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Delivery Revision Record (delivery re-entry only): `N/A`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001` (written with the first result)
-- Current Investigation Round: 1
-- Trigger: code review `Pass` (CRR-001) sent by `/code_reviewer`; route `Code Review` (Medium + High)
-- Prior Investigation Reviewed: `N/A` (first round)
+- Current API/E2E Revision ID: `API-REV-002` (round 2, test-code review `CRR-002` finding `TR-001`); `API-REV-001` is the round-1 baseline
+- Current Investigation Round: 2
+- Trigger: round 1 was the code review `Pass` (CRR-001) sent by `/code_reviewer`; route `Code Review` (Medium + High). Round 2: the proportional test-code review of the new durable file (`CRR-002`, `Fail`, one Local Fix `TR-001`, owner API/E2E): the live cases did not skip with a reason when the vault lacks `provider.anthropic.api-key` (TESTING.md, Test vault)
+- Prior Investigation Reviewed: round 1 (`API-REV-001`, `Pass`, 95.2%)
 - Latest Authoritative Investigation: this file
 - Code under test: commit `4f386fb71d`. Worktree HEAD `99e6201a5e` differs from it only in `tickets/` (`git diff --name-only 4f386fb71d HEAD -- . ':!tickets'` is empty), so every implementation check that ran on `4f386fb71d` still holds (see Reused cases).
 
@@ -178,6 +178,7 @@ Narrowest first; the order follows the behaviour (the ticket's point is that an 
 | API-06 | AC-007, AC-009 | Server e2e of picked groups: `memory-sync` (`memory-sync-api`, `memory-sync-large-files`, `memory-sync-multiprocess`), `memory` (`memory-view-graphql`, `memory-explorer-graphql`, `memory-collaboration-graphql`), `run-history` (`stopped-run-model-config-graphql`, `removed-remote-provider-saved-selection-graphql`), `restart-resume` (the folder's files), `runtime-switch` (native in/out) | Existing Test | `vitest run <file>` under `env -i`, one file at a time; the exact list is fixed in the report after `pnpm test-catalog:files` and a grep for files that read run folders | Run folders and the scanner/loader are where a new subfolder can surface |
 | API-07 | AC-009 | Server integration folders of the picked groups, not already run by IMP-12 | Existing Test | `pnpm -C autobyteus-server-ts test:integration:prepare`, then `vitest run <files>` | `TESTING.md`: `test:integration` is a kept-green suite; IMP-12 ran only four files |
 | API-08 | UC-009, AC-009 | Renderers of other providers | Reused | IMP-03 (renderer suites) plus API-01 | The sync `await` change in four renderers and the sanitizer |
+| API-10 | round 2, `TR-001`: a missing Anthropic key in the test vault is a skip with its reason (strict mode: a failure) in the live describe; the live acceptance proof is unchanged | the live describe of the durable file; test vault selection (`live-server-vault`); no provider call for the skip | Existing Test (gated, edited) plus Temporary Probe (a throwaway key-less vault) | Edit the live describe (open and close the vault, `requireLiveCapability` before each case). Run the gated file under `env -i` with a throwaway test vault that holds only a synthetic `provider.openai.api-key`: 002 and 003 must skip with `missing capability provider.anthropic.api-key (test vault <dir>)`, 001 passes; once more with `AUTOBYTEUS_LIVE_STRICT=1`: they fail with `LIVE_PROVIDER_UNAVAILABLE`. Then one run with the real vault to see the key-present path unchanged | The reviewer's required action; the acceptance runs of round 1 ran with the key present, so they are not repeated for the acceptance proof; the key-present run only shows the edit did not break the live path |
 | API-09 | repository hygiene for the new durable file | typecheck, catalog placement, licensing, artifact hygiene (added in round 1: the new test file is new code) | Existing Test (gates) | `pnpm -C autobyteus-server-ts typecheck` (no built-server run active), `pnpm check:test-catalog`, `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py` | IMP-05..IMP-09 ran before the new file existed |
 
 - Test progress log needed (more than one case, or a long case): `Yes` (`api-e2e-test-progress.md`)
@@ -190,7 +191,9 @@ Narrowest first; the order follows the behaviour (the ticket's point is that an 
 
 ## Durable Coverage To Update
 
-None planned.
+| Case ID | Test Path | Update | Why |
+| --- | --- | --- | --- |
+| API-10 | `autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts` (live describe) | Open the vault in `beforeAll`, call `requireLiveCapability(context, "provider.anthropic.api-key")` in `beforeEach`, close the vault in `afterAll` (the sibling `autobyteus-anthropic-prompt-caching-live` pattern). In PM102-E2E-003, replace the model-dependent counts ("exactly one refused request", "only the new image is pinned", "one trace") with per-refusal assertions (see the report's Round 2 deviation 2) | `TR-001`; and the live reruns of round 2 showed that 003 failed in 2 of 7 runs because the model sometimes takes extra steps |
 
 ## Durable Coverage To Remove
 
@@ -225,7 +228,8 @@ None. No stale test found by the removed-name search (API-00 repeats it).
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
-- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (added: one built-server e2e file; no update, no removal)
+- Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (round 1: added one built-server e2e file; round 2: updated that file for `TR-001` and the 003 hardening; no removal)
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
 - Notes: the plan is revised in place if a case's evidence changes a decision. Revisions made during round 1 (each is in the tables above and in the execution report's Deviations): the live default model is `claude-haiku-5-5` (Sonnet 5.5 keeps no thinking on the synthetic overwrite workload); the API-04 scratch folder is under `tests/.tmp/` and its copy includes the team message log; API-05 gained three same-group neighbours (`autobyteus-native-output-limit-live`, `autobyteus-native-output-limit-recovery-live`, `autobyteus-claude-5-5-live`); API-06's list is fixed at 22 files and its 7 gated files are run with their documented gates; API-07's list is fixed at 6 files; API-09 (the new file's typecheck, catalog, licensing, hygiene gates) was added. Existing tests that fail the same way on the base commit are follow-ups (`follow-ups.md`), not failures of this ticket.
+  Round 2 (`TR-001`): added API-10 above; the plan otherwise stands. The fix is the vault open/close plus the per-case key check; a second change to the same file (003's count-free assertions) came from the live reruns, not from the review (report, Round 2 deviation 2).

@@ -27,14 +27,16 @@
  *   PM102-E2E-003 (AC-003 live, AC-008, REQ-004, REQ-007, UC-002, UC-003; live Anthropic) a run whose history was written before the
  *                 upgrade (its image strings name the original workspace file, no media folder) is restored by a server restart and
  *                 told to overwrite that file under fresh thinking. Anthropic refuses the next request with the real "bound to a
- *                 different conversation" 400; the runtime removes the kept thinking once, records one `LlmPhase.reasoningRefused`
- *                 trace and sends again in the same turn; the turn completes with no error; the old message still names the
+ *                 different conversation" 400; the runtime removes the kept thinking, records one `LlmPhase.reasoningRefused`
+ *                 trace and sends again in the same turn (the old message keeps naming the original path, so each further overwrite of it
+ *                 under fresh thinking is refused and recovered the same way; the model decides how many steps it takes); the turn completes with no error; the old message still names the
  *                 original path. When the model keeps no thinking before the overwrite the scenario did not happen: the case is
  *                 skipped with that reason, never passed.
  *
  * Gates: PM102-E2E-001 needs only a built server (`pnpm -C autobyteus-server-ts build`). PM102-E2E-002 and -003 need
  * RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1 and `provider.anthropic.api-key` in the test vault (AUTOBYTEUS_TEST_VAULT,
- * TESTING.md#test-vault; a missing key is reported as a skip, never a pass). From `autobyteus-server-ts`, in a clean environment:
+ * TESTING.md#test-vault; a missing key is reported as a skip with its reason `missing capability provider.anthropic.api-key (test vault <dir>)`,
+ * never a pass; AUTOBYTEUS_LIVE_STRICT=1 turns it into a failure). From `autobyteus-server-ts`, in a clean environment:
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" NODE_ENV=development \
  *     ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts --no-watch
  *   (live cases: add AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1 after `env -i`)
@@ -50,13 +52,14 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
 import WebSocket from "ws";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../../test-support/test-vault/live-server-vault.js";
 import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
@@ -414,11 +417,22 @@ describe.runIf(LIVE)("pinned media and reasoning-refusal recovery on the built s
   // The Claude row's thinking switch on with high effort, as a user sets it in the run's model settings.
   const THINKING = { thinking_enabled: true, reasoning_effort: "high" };
 
+  // The vault is opened here only to ask it whether the key exists; the servers the cases start read the same test vault themselves.
+  beforeAll(async () => {
+    await initializeLiveServerVault();
+  }, 60_000);
+
+  // A missing key is reported as a skip with its reason, never a pass (TESTING.md#test-vault).
+  beforeEach(async (context) => {
+    await requireLiveCapability(context, "provider.anthropic.api-key");
+  });
+
   afterAll(async () => {
     closeSockets();
     await writeReceipts();
     for (const running of started.reverse()) await running.stop().catch(() => undefined);
     await removeOwnedTestRuntime(runtimeRoot);
+    await closeLiveServerVault();
   }, 120_000);
 
   it("PM102-E2E-002: Anthropic accepts every request of an overwrite workload with kept thinking, and each request carries the panels as first seen", async (context) => {
@@ -511,25 +525,36 @@ describe.runIf(LIVE)("pinned media and reasoning-refusal recovery on the built s
       // The scenario needs kept thinking behind the overwrite; a model that did not think before its first tool call did not produce it.
       context.skip(`the model kept no thinking before the overwrite (requests: ${JSON.stringify(calls.map((call) => ({ index: call.index, status: call.status, thinking: thinkingBlocksIn(call.body) })))}); nothing was refused, so recovery was not exercised`);
     }
-    // The real refusal, on the real wording the classifier keys on.
-    expect(refused.length, `exactly one refused request: ${refused.map((call) => call.errorBody).join(" | ")}`).toBe(1);
-    expect(String(refused[0]!.errorBody), "the provider's binding refusal").toMatch(/thinking/i);
-    expect(String(refused[0]!.errorBody)).toContain("bound to a different conversation");
-    expect(thinkingBlocksIn(refused[0]!.body), "the refused request carried kept thinking").toBeGreaterThan(0);
-    // One recovery: the next request is the same history with no kept thinking, and it is accepted.
-    const resend = calls.find((call) => call.index > refused[0]!.index)!;
-    expect(resend, "a request after the refusal").toBeDefined();
-    expect(thinkingBlocksIn(resend.body), "all kept thinking removed").toBe(0);
-    expect(resend.status, `the resend: ${resend.errorBody}`).toBe(200);
-    // Same turn, no error, one recovery trace, the run continues to its answer.
+    // The real refusal, on the real wording the classifier keys on. The model decides how many steps it takes, so no count of requests or
+    // refusals is asserted. The message written before the upgrade names the original path, so every further overwrite of that path under
+    // fresh thinking is refused once more (REQ-007: nothing was migrated) and has to be recovered once more. What must hold for every
+    // refusal: it is the provider's binding refusal, it follows a real change before the thinking (the old path holds other bytes than in
+    // the request before), and the next request is the same history with no kept thinking and is accepted.
+    for (const [position, call] of refused.entries()) {
+      const which = `refusal ${position + 1} (request ${call.index})`;
+      expect(String(call.errorBody), `${which}: the provider's binding refusal`).toMatch(/thinking/i);
+      expect(String(call.errorBody), `${which}: the real wording`).toContain("bound to a different conversation");
+      expect(thinkingBlocksIn(call.body), `${which}: the refused request carried kept thinking`).toBeGreaterThan(0);
+      const before = calls.find((other) => other.index === call.index - 1);
+      expect(before, `${which}: a request before it`).toBeDefined();
+      expect(panelIndexOf(imagesOf(call.body)[0] ?? Buffer.alloc(0)), `${which}: the old path holds other bytes than in the request before`).not.toBe(panelIndexOf(imagesOf(before!.body)[0] ?? Buffer.alloc(0)));
+      const resend = calls.find((other) => other.index === call.index + 1);
+      expect(resend, `${which}: a request after the refusal`).toBeDefined();
+      expect(thinkingBlocksIn(resend!.body), `${which}: all kept thinking removed`).toBe(0);
+      expect(resend!.status, `${which}: the resend: ${resend!.errorBody}`).toBe(200);
+    }
+    // Same turn, no error, one recovery trace per refusal, the run continues to its answer.
     expect(framesB.filter((frame) => frame.type === "ERROR").map((frame) => frame.payload), "no error reached the user").toEqual([]);
     expect(framesB.filter((frame) => frame.type === "TURN_STARTED").length, "one turn").toBe(1);
     expect(framesB.some((frame) => frame.type === "TURN_COMPLETED"), "the turn completed").toBe(true);
-    expect(traces.length, "one recovery trace").toBe(1);
+    expect(traces.length, "one recovery trace per refusal").toBe(refused.length);
     // REQ-007: the old message still names the original path; the new image from this turn is pinned.
     const stringsAfter = mediaStringsOf(snapshotAfter);
     expect(stringsAfter[0], "the pre-upgrade message is unchanged").toBe(originalPath);
     expect(stringsAfter.slice(1).every((entry) => entry.includes(PINNED_FOLDER)), "images taken in after the upgrade are pinned").toBe(true);
-    expect(await pinnedFiles(runFolder), "only the new image is pinned").toEqual([`${sha(PANELS[1]!.bytes)}.png`]);
+    // Every image taken in after the upgrade is pinned (once per distinct image, whatever the number the model read), the old one is not.
+    const pinnedNames = stringsAfter.slice(1).map((entry) => path.basename(entry));
+    expect(await pinnedFiles(runFolder), "one pinned file per image taken in after the upgrade, none for the old one").toEqual([...new Set(pinnedNames)].sort());
+    expect(pinnedNames, "the panel read after the overwrite is pinned").toContain(`${sha(PANELS[1]!.bytes)}.png`);
   }, 4 * STEP_MS);
 });
