@@ -5,16 +5,16 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  closeWithinTimeout,
-  ProcessShutdownTimeoutError,
-} from '../dist/development/development-process-lifetime.js';
 import { resolveAutoByteusInstallation } from '../dist/engine/autobyteus-installation.js';
 import {
   checkMinimumAutobyteusVersion,
   startEngineHost,
   validateWithEngine,
 } from '../dist/engine/autobyteus-engine-controller.js';
+import {
+  closeWithinTimeout,
+  ProcessShutdownTimeoutError,
+} from '../dist/engine/close-within-timeout.js';
 import {
   createFakeInstallation,
   createFakeServerFolder,
