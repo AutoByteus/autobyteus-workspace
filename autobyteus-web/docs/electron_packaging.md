@@ -240,12 +240,15 @@ folders list. macOS and Linux are unchanged.
 
 **What the Linux is.** The release's WSL archive: the server Docker image built
 from the same commit, with the WSL layer
-(`autobyteus-server-ts/docker/wsl/`), exported as `tar.gz`. It runs like a Docker
+(`autobyteus-server-ts/docker/wsl/layer/`), exported as `tar.gz`. It runs like a Docker
 node: a root start script (`/usr/local/bin/autobyteus-wsl-start`) mounts only the
 recorded folders, starts the node desktop (TigerVNC on a private Unix socket,
 Xfce, Chromium) and runs the node starter as `vncuser`, which is not a sudoer.
 WSL's Windows drive automount, `fstab` mounts and Windows interop are off
-(`wsl.conf`).
+(`wsl.conf`). The desktop's programs wait for their screen server before they
+start (`wait-for-x-wsl.sh`, at most 30 seconds): a program started earlier falls
+back to loopback TCP, and WSL's mirrored networking does not refuse a closed
+127.0.0.1 port, so it waited about two minutes and the desktop stayed black.
 
 **First start** (`electron/windows/windowsSetup.ts`):
 
@@ -275,8 +278,26 @@ AutoByteus → Restart** restarts the server; the Wi-Fi setup's restart button a
 runs `wsl --shutdown`, which stops every WSL Linux on the PC, Docker Desktop's
 included.
 
+**The layer follows the app** (`electron/windows/wslLayer.ts`). The files the
+WSL build writes on top of the base image (`docker/wsl/layer/`) ship in the
+Windows app as `resources/wsl-layer.tar`. Before each start the app pipes that
+tar into the Linux and runs `install-wsl-layer.sh` as root; the image build runs
+the same script. When the Linux already holds the layer's id
+(`/etc/autobyteus/wsl-layer-id`) it changes nothing. Otherwise it makes and checks
+every file first, then replaces them and writes the id last. A failure is logged
+and the Linux starts with its earlier files; the next start tries again. When
+`wsl.conf` changed, the app terminates the distribution before starting it.
+
+- A layer file may use only what every released archive already has. A change
+  that needs a new package, base image or starter cannot go this way: it needs
+  the base replaced, which the app cannot do yet.
+- The id is a hash of the files' bytes, and the archive is built on Linux but the
+  app on Windows: `.gitattributes` checks the layer out with LF, and the Windows
+  build fails on a carriage return or, in CI, on a file that differs from `HEAD`.
+
 **Updates.** The archive is used only to set the Linux up. After a desktop
-update, the app asks the node to switch to the app's own version before the
+update, the layer is brought to the app's version before the start (above), and
+the app asks the node to switch to the app's own version before the
 window uses it, with the same signed server packages (`linux-x64`) and the same
 starter rollback as a Docker node
 (`windowsServerManager.ts`, `afterHealth`).
@@ -293,6 +314,14 @@ hold sign-in keys and AutoByteus's own folder (`windowsSharedFolders.ts`,
 node, so the app offers the two `.wslconfig` lines for mirrored networking, the
 Hyper-V firewall command and a WSL restart. It changes neither file nor firewall
 itself.
+
+**Installing an update.** The update installs without the installer's pages and
+reopens the app: the app calls `quitAndInstall(true, true)`, and the installer
+also makes itself silent when `electron-updater` starts it (`customInit` in
+`build/windows/uninstall.nsh`), because the arguments come from the version
+already installed. An install for all users still shows Windows' permission
+prompt; if the user declines it, nothing is installed and the app stays closed
+until it is opened again.
 
 **Uninstall** (`build/windows/uninstall.nsh`). An interactive uninstall asks
 whether to remove **Your AutoByteus** and all its data; the default is to keep
