@@ -1,0 +1,36 @@
+# API-08a-wiring-mutations | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:48:47Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/wiring.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== control (unmutated)
+   result: # tests 37 # pass 37 # fail 0 # skipped 0 
+   NO CASE FAILED (the mutation is not caught by these two files)
+
+=== W1: development file gets its own copy of the error class (class identity split: instanceof is false for the real error)
+   diff: -import { closeWithinTimeout, ProcessShutdownTimeoutError } from '../engine/close-within-timeout.js'; +import { closeWithinTimeout } from '../engine/close-within-timeout.js'; +class ProcessShutdownTimeoutError extends Error {} 
+   result: # tests 37 # pass 37 # fail 0 # skipped 0 
+   NO CASE FAILED (the mutation is not caught by these two files)
+   reverted; tracked changes: 0
+
+=== W2: controller imports the module from the old development folder (stale importer)
+   diff: -} from './close-within-timeout.js'; +} from '../development/close-within-timeout.js'; 
+   BUILD FAILED (2): src/engine/autobyteus-engine-controller.ts(7,8): error TS2307: Cannot find module '../development/close-within-timeout.js' or its corresponding type declarations.
+src/engine/autobyteus-engine-controller.ts(266,24): error TS18046: 'error' is of type 'unknown'.
+   reverted; tracked changes: 0
+
+=== W3: controller's instanceof inverted (force-stop path)
+   diff: -      if (!(error instanceof ProcessShutdownTimeoutError)) { +      if (error instanceof ProcessShutdownTimeoutError) { 
+   BUILD FAILED (2): src/engine/autobyteus-engine-controller.ts(266,24): error TS18046: 'error' is of type 'unknown'.
+   reverted; tracked changes: 0
+
+=== W4: development timeout branch exits 0 instead of 1
+   diff: -        process.exit(1); +        process.exit(0); 
+   result: # tests 37 # pass 37 # fail 0 # skipped 0 
+   NO CASE FAILED (the mutation is not caught by these two files)
+   reverted; tracked changes: 0
+
+=== restore + control
+   result: # tests 37 # pass 37 # fail 0 # skipped 0 
+   NO CASE FAILED (the mutation is not caught by these two files)
+final: HEAD 62483d16e6d972849215e1e9ce6f0de3f208a626; tracked changes 0
+# exit 0  (2026-12-14T13:51:13Z)

@@ -1,0 +1,73 @@
+# API-07-mutations-of-the-moved-module | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:47:23Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/mutations.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== control: unmutated, same command
+   result: # tests 5 # pass 5 # fail 0 
+   SURVIVED (no case failed)
+
+=== MUT-A: the timeout resolves instead of rejecting
+   diff: -      new Promise<never>((_resolve, reject) => { +      new Promise<never>((resolve, _reject) => { -          () => reject(new ProcessShutdownTimeoutError(label, timeoutMs)), +          () => resolve(undefined as never), 
+   result: # tests 5 # pass 2 # fail 3 
+   KILLED BY: an engine that never finishes closing is force-killed after the stop timeout
+   KILLED BY: closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+   KILLED BY: closeWithinTimeout: without a budget the close gets 15000 ms
+   reverted; tracked changes: 0
+
+=== MUT-B: default budget 15000 -> 1500
+   diff: -  timeoutMs = 15_000, +  timeoutMs = 1_500, 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: closeWithinTimeout: without a budget the close gets 15000 ms
+   reverted; tracked changes: 0
+
+=== MUT-C: message says 'finish' instead of 'close'
+   diff: -    super(`${label} did not close within ${timeoutMs}ms.`); +    super(`${label} did not finish within ${timeoutMs}ms.`); 
+   result: # tests 5 # pass 2 # fail 3 
+   KILLED BY: an engine that never finishes closing is force-killed after the stop timeout
+   KILLED BY: closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+   KILLED BY: closeWithinTimeout: without a budget the close gets 15000 ms
+   reverted; tracked changes: 0
+
+=== MUT-D: the timer never fires (no timeout at all)
+   diff: -          () => reject(new ProcessShutdownTimeoutError(label, timeoutMs)), +          () => undefined, 
+   result: # tests 5 # pass 1 # fail 1 
+   KILLED BY: an engine that never finishes closing is force-killed after the stop timeout
+   KILLED BY: closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+   KILLED BY: closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+   KILLED BY: closeWithinTimeout: without a budget the close gets 15000 ms
+   reverted; tracked changes: 0
+
+=== MUT-E: other close errors are swallowed
+   diff: -      close(), +      close().catch(() => undefined), 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+   reverted; tracked changes: 0
+
+=== MUT-F: the timer is not cleared after a close
+   diff: -    if (timeout) clearTimeout(timeout); +    if (timeout && timeoutMs < 0) clearTimeout(timeout); 
+   result: # tests 6 # pass 3 # fail 2 
+   KILLED BY: closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+   KILLED BY: closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+   KILLED BY: tests/autobyteus-engine.test.mjs
+   reverted; tracked changes: 0
+
+=== MUT-G: error name left as Error
+   diff: -    this.name = 'ProcessShutdownTimeoutError'; +    this.name = 'Error'; 
+   result: # tests 5 # pass 3 # fail 2 
+   KILLED BY: closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+   KILLED BY: closeWithinTimeout: without a budget the close gets 15000 ms
+   reverted; tracked changes: 0
+
+=== MUT-H: message budget off by one
+   diff: -          () => reject(new ProcessShutdownTimeoutError(label, timeoutMs)), +          () => reject(new ProcessShutdownTimeoutError(label, timeoutMs + 1)), 
+   result: # tests 5 # pass 2 # fail 3 
+   KILLED BY: an engine that never finishes closing is force-killed after the stop timeout
+   KILLED BY: closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+   KILLED BY: closeWithinTimeout: without a budget the close gets 15000 ms
+   reverted; tracked changes: 0
+
+=== restore: rebuild at HEAD and rerun the same command (control)
+   result: # tests 5 # pass 5 # fail 0 
+   SURVIVED (no case failed)
+final: HEAD 62483d16e6d972849215e1e9ce6f0de3f208a626; tracked changes 0
+# exit 0  (2026-12-14T13:48:29Z)

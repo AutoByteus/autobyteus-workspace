@@ -4,7 +4,7 @@ import semver from 'semver';
 import {
   closeWithinTimeout,
   ProcessShutdownTimeoutError,
-} from '../development/development-process-lifetime.js';
+} from './close-within-timeout.js';
 import type { AutoByteusInstallation } from './autobyteus-installation.js';
 import type {
   EngineConfigureRequest,

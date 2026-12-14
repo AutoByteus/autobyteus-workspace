@@ -1,0 +1,50 @@
+# API-05a-job-build-four-packages | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:43:27Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/job-build.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+== the verify job's step: Build the four packages (order as in .github/workflows/release-application-sdk.yml)
+
+> @autobyteus/application-sdk-contracts@0.4.2 build /tmp/api101r8/gate/clone/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-frontend-sdk@0.4.2 build /tmp/api101r8/gate/clone/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-backend-sdk@0.4.2 build /tmp/api101r8/gate/clone/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-devkit@0.4.2 build /tmp/api101r8/gate/clone/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+== built output of the new module:
+-rw-r--r-- 1 nobody nogroup 291 Dec 14 13:43 autobyteus-application-devkit/dist/engine/close-within-timeout.d.ts
+-rw-r--r-- 1 nobody nogroup 336 Dec 14 13:43 autobyteus-application-devkit/dist/engine/close-within-timeout.d.ts.map
+-rw-r--r-- 1 nobody nogroup 703 Dec 14 13:43 autobyteus-application-devkit/dist/engine/close-within-timeout.js
+-rw-r--r-- 1 nobody nogroup 778 Dec 14 13:43 autobyteus-application-devkit/dist/engine/close-within-timeout.js.map
+== dist/engine/close-within-timeout.js:
+export class ProcessShutdownTimeoutError extends Error {
+    constructor(label, timeoutMs) {
+        super(`${label} did not close within ${timeoutMs}ms.`);
+        this.name = 'ProcessShutdownTimeoutError';
+    }
+}
+export const closeWithinTimeout = async (close, label, timeoutMs = 15_000) => {
+    let timeout = null;
+    try {
+        await Promise.race([
+            close(),
+            new Promise((_resolve, reject) => {
+                timeout = setTimeout(() => reject(new ProcessShutdownTimeoutError(label, timeoutMs)), timeoutMs);
+            }),
+        ]);
+    }
+    finally {
+        if (timeout)
+            clearTimeout(timeout);
+    }
+};
+//# sourceMappingURL=close-within-timeout.js.map== git status (tracked changes): 0
+# exit 0  (2026-12-14T13:43:32Z)

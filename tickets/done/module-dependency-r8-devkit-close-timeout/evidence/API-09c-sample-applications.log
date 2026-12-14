@@ -1,0 +1,91 @@
+# API-09c-sample-applications | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:56:58Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/apps.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== pnpm install --frozen-lockfile --offline   (links the autobyteus-app bin after the devkit build)
+install exit 0
+│                                                                              │
+╰────────────────────────────────────────────────────�
+Done in 1.6s using pnpm v10.28.2
+server built: yes; devkit dist/cli.js: yes
+
+################ applications/brief-studio
+=== pnpm -C applications/brief-studio typecheck
+   exit 0; last lines:
+   | > @autobyteus-example/brief-studio-authoring@ typecheck /tmp/api101r8/gate/clone/applications/brief-studio
+   | > autobyteus-app typecheck
+   | 
+   | Type check passed.
+=== pnpm -C applications/brief-studio test
+   exit 0; last lines:
+   |       Tests  1 passed (1)
+   |    Start at  13:57:01
+   |    Duration  182ms (transform 63ms, setup 0ms, import 73ms, tests 17ms, environment 0ms)
+   | 
+=== pnpm -C applications/brief-studio build
+   exit 0; last lines:
+   | > autobyteus-app pack
+   | 
+   | Generated importable package at /tmp/api101r8/gate/clone/applications/brief-studio/dist/importable-package
+   | Generated application root at /tmp/api101r8/gate/clone/applications/brief-studio/dist/importable-package/applications/brief-studio
+=== pnpm -C applications/brief-studio validate
+   exit 0; last lines:
+   | AgentFactory (Singleton) initialized.
+   | (node:14542) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+   | (Use `node --trace-warnings ...` to show where the warning was created)
+   | Package is valid: /tmp/api101r8/gate/clone/applications/brief-studio/dist/importable-package
+
+################ applications/socratic-math-teacher
+=== pnpm -C applications/socratic-math-teacher typecheck
+   exit 0; last lines:
+   | > @autobyteus-example/socratic-math-teacher-authoring@ typecheck /tmp/api101r8/gate/clone/applications/socratic-math-teacher
+   | > autobyteus-app typecheck
+   | 
+   | Type check passed.
+=== pnpm -C applications/socratic-math-teacher test
+   exit 0; last lines:
+   |       Tests  27 passed (27)
+   |    Start at  13:57:06
+   |    Duration  1.95s (transform 689ms, setup 0ms, import 766ms, tests 1.49s, environment 871ms)
+   | 
+=== pnpm -C applications/socratic-math-teacher build
+   exit 0; last lines:
+   | > autobyteus-app pack
+   | 
+   | Generated importable package at /tmp/api101r8/gate/clone/applications/socratic-math-teacher/dist/importable-package
+   | Generated application root at /tmp/api101r8/gate/clone/applications/socratic-math-teacher/dist/importable-package/applications/socratic-math-teacher
+=== pnpm -C applications/socratic-math-teacher validate
+   exit 0; last lines:
+   | AgentFactory (Singleton) initialized.
+   | (node:14790) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+   | (Use `node --trace-warnings ...` to show where the warning was created)
+   | Package is valid: /tmp/api101r8/gate/clone/applications/socratic-math-teacher/dist/importable-package
+
+################ applications/computer-desk
+=== pnpm -C applications/computer-desk typecheck
+   exit 0; last lines:
+   | > @autobyteus-example/computer-desk-authoring@ typecheck /tmp/api101r8/gate/clone/applications/computer-desk
+   | > autobyteus-app typecheck
+   | 
+   | Type check passed.
+=== pnpm -C applications/computer-desk test
+   exit 0; last lines:
+   |       Tests  3 passed (3)
+   |    Start at  13:57:13
+   |    Duration  259ms (transform 142ms, setup 0ms, import 171ms, tests 10ms, environment 0ms)
+   | 
+=== pnpm -C applications/computer-desk build
+   exit 0; last lines:
+   | > autobyteus-app pack
+   | 
+   | Generated importable package at /tmp/api101r8/gate/clone/applications/computer-desk/dist/importable-package
+   | Generated application root at /tmp/api101r8/gate/clone/applications/computer-desk/dist/importable-package/applications/computer-desk
+=== pnpm -C applications/computer-desk validate
+   exit 0; last lines:
+   | AgentFactory (Singleton) initialized.
+   | (node:14993) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+   | (Use `node --trace-warnings ...` to show where the warning was created)
+   | Package is valid: /tmp/api101r8/gate/clone/applications/computer-desk/dist/importable-package
+
+tracked changes after the runs: 0
+# exit 0  (2026-12-14T13:57:17Z)
