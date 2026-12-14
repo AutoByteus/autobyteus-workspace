@@ -23,7 +23,7 @@ const GOOGLE = 'https://generativelanguage.googleapis.com';
 const messages = [new Message(MessageRole.USER, { content: 'Synthetic fixture only.' })];
 
 const llmWith = (endpoint?: { baseUrl: string }) => new GeminiLLM(
-  new LLMModel({ name: 'fixture', value: 'fixture', provider: LLMProvider.GEMINI }),
+  new LLMModel({ name: 'fixture', value: 'fixture', canonicalName: 'fixture', provider: LLMProvider.GEMINI }),
   new LLMConfig({ maxTokens: 50 }),
   providerApiKeyResolver(),
   geminiRuntimeResolver(),
