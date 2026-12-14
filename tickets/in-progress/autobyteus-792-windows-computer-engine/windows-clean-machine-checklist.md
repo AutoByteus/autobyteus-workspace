@@ -19,6 +19,13 @@ Date and time, the build version, a screenshot of each screen, the step's time, 
 
 ## Steps
 
+0. **Make the PC look new to AutoByteus (DEC-030; the founder's own PC).**
+   - **Back up first; these deletions cannot be undone.** `wsl --export Ubuntu D:\backup\ubuntu.tar` for Ubuntu. Removing `docker-desktop` or uninstalling Docker Desktop deletes **every Docker image, container and volume, including the Docker nodes' data**: keep Docker Desktop and its data unless they are not needed. Back up `%USERPROFILE%\.autobyteus` (the old native AutoByteus data).
+   - Uninstall the old AutoByteus app (Apps → AutoByteus).
+   - In an administrator terminal: `wsl --shutdown`; `dism.exe /online /disable-feature /featurename:VirtualMachinePlatform /norestart`; `dism.exe /online /disable-feature /featurename:Microsoft-Windows-Subsystem-Linux /norestart`; uninstall the "Windows Subsystem for Linux" app (Apps); restart the PC.
+   - Check: `wsl --status` fails or says WSL is not installed. Other Linux distributions need not be removed: AutoByteus never uses them.
+   - The team's test distributions `autobyteus-proto` and `autobyteus-test` were already removed (2026-12-14).
+
 1. **Install the beta.** Download `AutoByteus-…-windows-x64.exe` from the beta release **with the browser on that machine** (a copied file skips SmartScreen). Expected: the installer runs without administrator rights; a Start menu and desktop shortcut exist. **The installer is not code-signed today** (API/E2E: empty certificate table in v1.5.16 and v1.5.17-beta.1): record SmartScreen's "unknown publisher" warning and, if Smart App Control is on, that it blocks the app. If signing is added first (its own Task), expect the publisher's name instead.
 2. **First start with WSL off (AC-B2).** Open AutoByteus. Expected: the setup checks pass (Windows 11, x64, virtualization); the drive choice; "Turn on WSL (Windows Subsystem for Linux)" with its line; Windows' own permission prompt; answer **No** to the prompt once and check the screen, then Try again and Yes; "Restart now"; after sign-in AutoByteus continues by itself (or on opening it again) and downloads and sets up; it ends at Settings → Extensions → Computer Engine with Your AutoByteus Running on the chosen drive (AC-B1). C: changes by less than 1 GB.
 3. **Normal use (AC-B5, AC-B13, AC-B14).** Create an agent and send a message (a test key or the scripted runtime; no personal key). Open a file in Files. Add a shared folder and pick a workspace inside it; a folder outside is refused with the "share it first" line. Drop a file on the chat. Open Your AutoByteus's screen in Computers. Quit, then reopen: it answers in about 15 s, with the data kept. Restart (Your AutoByteus ⋯ → Restart).
