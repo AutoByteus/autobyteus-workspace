@@ -1,0 +1,12 @@
+Check: IMP-10 — the server started through a symlinked path does nothing (follow-up FU-001)
+Commit: 59ebf48f17 (server source as cc354be40b)
+Environment: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2; scratch clones under $D (a new empty folder), env -i, HOME and TMPDIR inside $D; the Mac is shared, load average at each run is quoted
+Date: 2026-12-13
+
+--- entry-symlink.log | Sun Dec 13 20:02:20 CET 2026 | load 33.41 38.36 38.47 | commit 59ebf48f17
+$ env D=$D bash -c out=$(perl -e "alarm 20; exec @ARGV" node /tmp/imp830.V0F2a5/ab/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 0 --data-dir "$D/tmp/entry-probe" 2>&1); code=$?; echo "symlinked path: exit=$code output_bytes=${#out}"; node -p "require(\"fs\").realpathSync(\"/tmp\")"; grep -n -A1 "const modulePath = pathToFileURL" autobyteus-server-ts/src/app.ts; git log -1 --format="last change of app.ts: %h %as %s" -- autobyteus-server-ts/src/app.ts
+symlinked path: exit=0 output_bytes=0
+/private/tmp
+89:const modulePath = pathToFileURL(process.argv[1] ?? "").href;
+90-if (import.meta.url === modulePath) {
+last change of app.ts: 2f9cafffb8 2026-12-11 fix(server): take the test-vault edit setting from the launch environment only

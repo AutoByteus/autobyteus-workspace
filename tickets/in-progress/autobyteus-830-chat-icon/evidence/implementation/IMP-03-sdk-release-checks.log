@@ -1,0 +1,39 @@
+Check: IMP-03 — SDK release gates; nothing published
+Commit: AutoByteus 716f3eb46c (SDK source; unchanged by the later test-only commit 59ebf48f17)
+Environment: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2; scratch clones under $D (a new empty folder), env -i, HOME and TMPDIR inside $D; the Mac is shared, load average at each run is quoted
+Date: 2026-12-13
+Note: dry.log is npm publish --dry-run: it publishes nothing
+
+--- release-test.log | Sun Dec 13 19:35:17 CET 2026 | load 41.16 43.57 32.15 | commit 716f3eb46c
+$ node --test scripts/application-sdk/application-sdk-release.test.mjs
+# tests 13
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+
+--- workflow.log | Sun Dec 13 19:33:42 CET 2026 | load 41.03 39.77 29.28 | commit 716f3eb46c
+$ python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+Ran 11 tests in 6.516s
+OK
+
+--- npm11.log | Sun Dec 13 19:33:49 CET 2026 | load 47.43 41.14 29.89 | commit 716f3eb46c
+$ bash -ec npm install --prefix "$D/npm11" --no-audit --no-fund npm@^11.5.1; export PATH=…:$PATH npm --version; python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+11.21.3
+Ran 11 tests in 6.864s
+OK
+
+--- verify.log | Sun Dec 13 19:35:20 CET 2026 | load 41.16 43.57 32.15 | commit 716f3eb46c
+$ pnpm application-sdk:verify
+Application SDK versions are consistent.
+
+--- packed.log | Sun Dec 13 19:35:21 CET 2026 | load 41.16 43.57 32.15 | commit 716f3eb46c
+$ pnpm application-sdk:verify-packed --keep /tmp/imp830.V0F2a5/tarballs
+[verify-packed] the packed packages at 0.4.1 install, create a starter, typecheck, test, pack, validate and release
+
+--- dry.log | Sun Dec 13 19:36:14 CET 2026 | load 32.62 40.97 31.92 | commit 716f3eb46c
+$ bash -ec for t in "$D"/tarballs/*.tgz; do npm publish "$t" --access public --dry-run; done
++ @autobyteus/application-backend-sdk@0.4.1
++ @autobyteus/application-devkit@0.4.1
++ @autobyteus/application-frontend-sdk@0.4.1
++ @autobyteus/application-sdk-contracts@0.4.1
