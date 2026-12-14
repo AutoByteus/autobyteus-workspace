@@ -17,7 +17,7 @@
         </template>
         <div v-else-if="conflict" class="mt-2 break-words text-sm leading-6 text-slate-600" data-testid="windows-port-conflict">
           <p class="mb-3">{{ t('server.conflict.summary', { port: conflict.port }) }}</p>
-          <PortConflictDetails :conflict="conflict" />
+          <PortConflictDetails :conflict="conflict" :button-label="t('windowsSetup.notAnswering.restart')" />
         </div>
         <p v-else class="mt-2 text-sm leading-6 text-slate-600">{{ t('windowsSetup.notAnswering.body') }}</p>
         <div v-if="showDetails" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3" data-testid="windows-details">

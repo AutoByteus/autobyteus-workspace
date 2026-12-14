@@ -6,6 +6,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { useServerStore } from '~/stores/serverStore'
 import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
 import { useFirstStartEngineInstall } from '~/composables/useFirstStartEngineInstall'
+import { useLocalization } from '~/composables/useLocalization'
 import { ServerStatus } from '~/types/serverStatus'
 import type { WindowsSetupState } from '~/shared/windows'
 import WindowsSetup from '../WindowsSetup.vue'
@@ -233,7 +234,8 @@ it('names the Windows program that holds the port, as Mac and Linux do (CR-17)',
   const card = view.get('[data-testid="windows-not-answering"]')
   expect(card.get('[data-testid="windows-port-conflict"]').text()).toContain('Backend port 42817 is already in use.')
   expect(card.findAll('li').map(line => line.text())).toEqual(['node.exe (PID 912)', 'Unknown application (PID 4)'])
-  expect(card.text()).toContain('stop or reconfigure it, then retry')
+  expect(card.text()).toContain('stop or reconfigure it, then click Restart AutoByteus.')
+  expect(card.text()).not.toContain('Restart Server')
   expect(card.text()).not.toContain('Restarting it usually helps')
   expect(card.text()).not.toMatch(/Reset/)
   await card.get('[data-testid="windows-restart"]').trigger('click')
@@ -262,7 +264,8 @@ it('names the program that holds the port on a first install too (CR-20)', async
   expect(step.text()).toContain("Your AutoByteus didn't start.")
   expect(step.get('[data-testid="windows-port-conflict"]').text()).toContain('Backend port 42817 is already in use.')
   expect(step.findAll('li').map(line => line.text())).toEqual(['node.exe (PID 912)'])
-  expect(step.text()).toContain('stop or reconfigure it, then retry')
+  expect(step.text()).toContain('stop or reconfigure it, then click Try again.')
+  expect(step.text()).not.toContain('Restart Server')
   expect(step.find('[data-testid="windows-try-again"]').exists()).toBe(true)
   expect(view.find('[data-testid="windows-not-answering"]').exists()).toBe(false)
 })
@@ -271,4 +274,22 @@ it('adds nothing to a first install that failed for another reason (CR-20)', asy
   const step = await firstStartFailed()
   expect(step.text()).toContain("Your AutoByteus didn't start.")
   expect(view.find('[data-testid="windows-port-conflict"]').exists()).toBe(false)
+})
+
+it('names the button each Windows screen has, in Chinese too (O-1)', async () => {
+  const conflict = { kind: 'port-conflict', port: 42817, inspection: 'available', observedAt: 'now', owners: [{ pid: 912 }] }
+  const { setPreference } = useLocalization()
+  await setPreference('zh-CN')
+  try {
+    const step = await firstStartFailed(conflict)
+    expect(step.get('[data-testid="windows-port-conflict"]').text()).toContain('然后点击“重试”。')
+    expect(step.get('[data-testid="windows-try-again"]').text()).toBe('重试')
+    view.unmount()
+    setActivePinia(createPinia())
+    const server = await openedWindow(ServerStatus.STARTING)
+    server.updateServerStatus({ status: ServerStatus.ERROR, message: 'x', diagnostic: conflict } as any)
+    await flushPromises()
+    expect(view.get('[data-testid="windows-port-conflict"]').text()).toContain('然后点击“重启 AutoByteus”。')
+    expect(view.get('[data-testid="windows-restart"]').text()).toBe('重启 AutoByteus')
+  } finally { await setPreference('en') }
 })

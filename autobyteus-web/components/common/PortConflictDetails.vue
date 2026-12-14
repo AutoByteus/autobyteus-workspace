@@ -5,14 +5,15 @@
     </li>
   </ul>
   <p v-else>{{ t('server.conflict.unavailable') }}</p>
-  <p class="mt-3">{{ t('server.conflict.guidance') }}</p>
+  <p class="mt-3">{{ buttonLabel ? t('server.conflict.guidanceWindows', { button: buttonLabel }) : t('server.conflict.guidance') }}</p>
 </template>
 
 <script setup lang="ts">
 import { useLocalization } from '~/composables/useLocalization'
 import type { PortConflictDiagnostic } from '~/types/serverStatus'
 
-/** Who holds the node's port and what to do about it, on every screen that refuses a start for it. */
-defineProps<{ conflict: PortConflictDiagnostic }>()
+/** Who holds the node's port and what to do about it, on every screen that refuses a start for it.
+ * The Windows screens have no Restart Server, so they pass the label of their own retry button. */
+defineProps<{ conflict: PortConflictDiagnostic; buttonLabel?: string }>()
 const { t } = useLocalization()
 </script>
