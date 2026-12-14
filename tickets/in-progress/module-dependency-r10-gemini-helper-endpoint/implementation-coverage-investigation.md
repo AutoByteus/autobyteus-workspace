@@ -49,7 +49,7 @@ Other consumers searched (`git grep -n "initializeGeminiClientWithRuntime\|gemin
 | `others` (always) | Picked | `pnpm check:test-catalog` (one test case is added to existing files, no file added or moved), licensing and hygiene gates, the module-cycle tool |
 | `llm-providers` (server and web provider UI), `ts-tools`, `ts-agent`, `ts-memory`, every other server and web group | Not picked | None calls the helper or passes an endpoint option (`git grep` over `autobyteus-server-ts` and `autobyteus-web` finds no `initializeGeminiClientWithRuntime`); they use `LLMFactory` through its unchanged signature |
 
-The exact file list is `pnpm test-catalog:files ts-llm ts-other` (161 files); live-provider tests in it stay skipped without their gate. The whole picked list runs once after the change (`IMP-05`).
+The exact file list is `pnpm test-catalog:files ts-llm ts-other` (155 files at the base: 108 + 47; 156 with the one test file this ticket adds); live-provider tests in it stay skipped without their gate. The whole picked list runs once after the change (`IMP-05`).
 
 ## 5. Candidate tests and decisions
 
@@ -86,13 +86,22 @@ No test is removed or replaced. The new helper cases are written first against t
 | IMP-02 | `pnpm check:module-cycles --ticket` at the base (expect core 11/30/3, 64/299/42, 78/348/47; totals 92/227/261) | AC-002 baseline |
 | IMP-03 | `pnpm -C autobyteus-ts build` at the base; named Gemini tests at the base (helper test, endpoint requests, gemini-llm, single-attempt transport, vault graph, the six multimedia tests) | baseline, AC-003 existing |
 | IMP-04 | Commit 1 (tests only): the new cases against the base helper with the OLD `endpoint` option, plus the whole files | AC-003 base parity |
-| IMP-05 | Commit 2 (source + option rename in the tests): the same named tests, then the whole picked list `ts-llm` + `ts-other` (161 files) | AC-003 after, AC-001 behavior |
+| IMP-05 | Commit 2 (source + option rename in the tests): the same named tests, then the whole picked list `ts-llm` + `ts-other` (155 files at the base, 156 with the seam test added in §8) | AC-003 after, AC-001 behavior |
 | IMP-06 | Mutations M1–M12 (presence vs truthiness twice, refusal after key resolution, refusal dropped (Vertex Project / unconfigured / all), AI Studio ignores the base, single attempt dropped with a base, GeminiLLM passes no base, raw untrimmed base, base always passed (Google URL without an endpoint), single attempt dropped without a base) each caught by a named case | the new cases can fail |
 | IMP-07 | After-state inventory and `pnpm -C autobyteus-ts build` | AC-001 after, build |
 | IMP-08 | `pnpm check:module-cycles --ticket` after (must equal SD-01: 11/29/2, 64/298/41, 78/347/46; totals 91/226/260; `llm ↔ utils` gone, 0 new) | AC-002 |
 | IMP-09 | `pnpm -C autobyteus-server-ts typecheck`, `pnpm -C autobyteus-web typecheck` | AC-004 / TESTING.md:206 |
 | IMP-10 | `pnpm check:test-catalog`, `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py` | gates |
 | IMP-11 | Scope oracle (`git diff --stat` under `autobyteus-ts/src` is exactly the two files; four files in the product diff; no `package.json`, `llm-endpoint.ts`, multimedia, docs or rule-file change; no `endpoint` helper option left) | AC-001, AC-004 |
-| IMP-12 | Secret gate `bash scripts/check_secrets.sh <base>..HEAD` | hygiene |
+| IMP-12 | `tsc -p tsconfig.json --noEmit` error lists at the base and at HEAD (core's test-config baseline, 202 errors); unused locals/parameters sweep over the two touched src files | no new type error; no dead name left in a touched file |
+| IMP-13 | Secret gate `bash scripts/check_secrets.sh <base>..HEAD` | hygiene |
 
 Not planned and not run: any real provider call or live-gated test (no vault), the whole server and web suites (neither changes and no caller of the helper exists there), `check:module-cycles --strict` on the integrated merge (delivery's), release, publish, version or tag.
+
+## 8. Execution notes (added after the checks; the sections above were written before any check)
+
+1. **The design's trailing-slash GeminiLLM case cannot tell `providerAddressThrough` from the raw base.** I added it as designed (`llm-endpoint-requests.test.ts`, request-level: same origin, path and header), then mutated GeminiLLM to pass `this.endpoint.baseUrl` untouched (M12). The mutant **survived** all four existing/added files (`IMP-06-M12-without-seam-test.log`): the `@google/genai` SDK drops the trailing slash itself, so the request URL is identical either way. The case still pins the user-visible outcome (same URL with a trailing slash), but it does not prove where the address is computed. I added one small test file, `tests/unit/llm/api/gemini-llm-helper-transport.test.ts` (66 lines, four cases, the helper doubled by name as the six multimedia tests do), that reads the transport GeminiLLM hands the helper: trimmed relay address, single-attempt flag, an empty base as given, no base (not Google's own address) without an endpoint. With it all 14 mutants die (`IMP-06-mutations.log`). This departs from DEC-003 only in placement (a new file in the same catalog folder instead of a case in the existing file; the request-level case stays in `llm-endpoint-requests.test.ts`). It is test-only and changes no source, scope or behavior, so I record it as an evidence refinement, not a design impact.
+2. **Unused import removed from a touched file.** The unused-names sweep (`IMP-12`) reports `src/llm/api/gemini-llm.ts(4,1): 'LLMProvider' is declared but its value is never read`, also at the base. The file is in scope, so I removed the one import (Core Principle 17); the src diff stays the same two files (+10 −9 under `autobyteus-ts/src`).
+3. **The new seam test first added one `tsc` error** (`canonicalName` is a required `LLMModelOptions` field). Fixed in the next commit; the core's `tsc -p tsconfig.json` error list is identical to the base's (202 lines, `IMP-12`).
+4. **Presence test, not the experiment's truthiness.** SD-01 measured the graph with `transport.baseUrl &&`; the shipped helper uses `!== undefined` as the design and the architecture review require. The graph does not depend on it: `IMP-08` equals SD-01's counts block byte for byte.
+5. **No source change besides the design's.** The `gemini-llm.ts` hunk the design measured (import and `initializeClient`) is the experiment's hunk; the third `gemini-llm.ts` line change is the unused import.

@@ -1,0 +1,8 @@
+# IMP-06 mutations | base-commit 735c89f767 | 2026-12-14T19:04:44Z | env -i, private network namespace (loopback only)
+# each mutant: one exact-once source edit, the four named test files, the failing tests, then `git checkout --` of the file
+## control (unmutated): exit 0; Test Files  4 passed (4) / Tests  94 passed (94)
+## M12 GeminiLLM passes the raw base URL (no trailing-slash handling) [gemini-llm.ts]
+   exit 0; Test Files  4 passed (4) / Tests  94 passed (94)
+   expected case caught: False
+   reverted: clean
+## survivors: ['M12'] (of 1 mutants)

@@ -1,0 +1,223 @@
+# IMP-05-named-tests-after | 735c89f767 | 2026-12-14T19:01:45Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: iso pnpm -C autobyteus-ts exec vitest run tests/unit/utils/gemini-helper.test.ts tests/unit/llm/api/llm-endpoint-requests.test.ts tests/unit/llm/api/gemini-llm.test.ts tests/unit/llm/api/compaction-single-attempt-transport.test.ts tests/unit/llm/api/gemini-llm-helper-transport.test.ts tests/unit/secrets/vault-module-graph.test.ts tests/unit/multimedia/audio/api/gemini-audio-client.test.ts tests/unit/multimedia/audio/audio-client-factory.test.ts tests/unit/multimedia/image/api/gemini-image-client.test.ts tests/unit/multimedia/image/image-client-factory.test.ts tests/unit/multimedia/video/api/gemini-video-client.test.ts tests/unit/multimedia/video/video-client-factory.test.ts --no-watch --reporter=verbose
+Private net: loopback only
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/module-dependency-r10-gemini-helper-endpoint/autobyteus-ts
+
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > sends text-to-video interactions request and returns inline video data URI 4ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > sends image-to-video image parts followed by a text part 1ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > passes reference-to-video task through provider video config 1ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > polls and downloads URI-delivered videos through the files API, then cleanup removes the temp file 4ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > normalizes full file URIs with dashed IDs before polling 4ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts > autobyteus-ts vault module graph > loads no vault module and no node:sqlite statically from index.ts 386ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > serializes turn metadata and nested voice config through the installed SDK 18ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > sends verbatim styled text to gemini-3.8-flash-tts and writes a valid WAV 3ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > sends verbatim styled text to gemini-3.8-flash-lite-tts and writes a valid WAV 2ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > forwards single-speaker voice ID unchanged: ar-001-advisor-1 1ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > forwards single-speaker voice ID unchanged: achernar 1ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > forwards single-speaker voice ID unchanged: unverified-provider-id 1ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > forwards single-speaker voice ID unchanged: Kore 1ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid supplied voice shape before initialization: "" 1ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid supplied voice shape before initialization: " " 1ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid supplied voice shape before initialization: " Kore" 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid supplied voice shape before initialization: "Kore " 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid supplied voice shape before initialization: 7 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid supplied voice shape before initialization: null 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid supplied voice shape before initialization: {} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid supplied voice shape before initialization: undefined 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > inherits the trimmed global style for blank/null turn entries: null 1ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > inherits the trimmed global style for blank/null turn entries: "" 2ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > omits absent style metadata and preserves inactive voice/mapping fields 3ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":null} 1ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":"whisper"} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":{}} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":[]} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":["one"]} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":["one","two","three"]} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":[1,null]} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":[null,false]} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":[null,""]} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects wrong turn style shape/count before initialization: {"turn_styles":[null,null]} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects supplied turn_styles in single mode: {"turn_styles":[]} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects supplied turn_styles in single mode: {"turn_styles":["whisper"]} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects supplied turn_styles in single mode: {"turn_styles":null} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects supplied turn_styles in single mode: {} 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > uses model config values and call overrides through the same current ID/style path 7ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > maps ordered dialogue turns to two voices without speaking labels 4ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid dialogue or mapping: Joe Hi 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid dialogue or mapping: Joe: Hi 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid dialogue or mapping: Joe: Hi 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid dialogue or mapping: Joe: Hi 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid dialogue or mapping: Joe: Hi 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid dialogue or mapping: Joe: Hi 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects invalid dialogue or mapping: Joe: Hi 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > wraps only explicitly described PCM 2ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects malformed WAV: non-PCM format 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects malformed WAV: zero channels 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects malformed WAV: zero sample rate 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects malformed WAV: unsupported bit depth 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects malformed WAV: incorrect block alignment 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects malformed WAV: incorrect byte rate 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects malformed WAV: non-frame-aligned data 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects missing, malformed or empty audio 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects missing, malformed or empty audio 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects missing, malformed or empty audio 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > rejects missing, malformed or empty audio 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > uses only the configured Vertex Express credential and forwards the extra ID through the real SDK 5ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > sanitizes actual SDK HTTP 404 bodies without logs, causes or success files 6ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > sanitizes actual SDK HTTP 429 bodies without logs, causes or success files 1ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > sanitizes arbitrary external messages and causes instead of coercing them to text 0ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts > GeminiAudioClient 3.8 speech contract > reports a fixed configured-runtime category without leaking resolver failure 0ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts > autobyteus-ts vault module graph > loads no vault module and no node:sqlite statically from llm/llm-factory.ts 79ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts > autobyteus-ts vault module graph > loads no vault module and no node:sqlite statically from llm/api/deepseek-llm.ts 26ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > lists available models 2ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > keeps model definitions credential-independent 1ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > exposes ID-capable single voice and optional nullable turn styles for gemini-3.8-flash-tts 2ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > exposes ID-capable single voice and optional nullable turn styles for gemini-3.8-flash-lite-tts 1ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > keeps tested-addition provenance separate from featured dialogue and OpenAI schemas 0ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > serializes the model-derived nullable style schema in the installed SDK (vertexai=false) 14ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > serializes the model-derived nullable style schema in the installed SDK (vertexai=true) 2ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > creates audio client for valid identifier 0ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > creates Gemini audio clients with user-facing identifiers and API values 2ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts > AudioClientFactory > throws for invalid identifier 1ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > lists available models 3ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > creates image client for valid identifier 1ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > creates OpenAI gpt-image-2 client with flexible image defaults 1ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > exposes the documented schema for 'gemini-2.5-flash-image' 1ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > exposes the documented schema for 'gemini-3.1-flash-lite-image' 0ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > exposes the documented schema for 'gemini-3.1-flash-image' 0ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > exposes the documented schema for 'gemini-3-pro-image' 0ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > does not expose the Gemini schema on the separate Imagen catalog entry 0ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > registers gemini-3.1-flash-lite-image with exact provider model id and Gemini client 1ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > registers gemini-3.1-flash-image with exact provider model id and Gemini client 0ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > registers gemini-3-pro-image with exact provider model id and Gemini client 0ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > keeps model definitions credential-independent 0ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts > ImageClientFactory > throws for invalid identifier 0ms
+ ✓ tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slashes dropped 3ms
+ ✓ tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address 1ms
+ ✓ tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent) 0ms
+ ✓ tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes no base URL without an endpoint, not Google's own address 0ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts > autobyteus-ts vault module graph > loads no vault module and no node:sqlite statically from llm/api/gemini-llm.ts 26ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts > autobyteus-ts vault module graph > loads no vault module and no node:sqlite statically from multimedia/image/image-client-factory.ts 14ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts > autobyteus-ts vault module graph > loads no vault module and no node:sqlite statically from secrets/index.ts 5ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts > autobyteus-ts vault module graph > reaches the vault only through the environment default dynamic import 385ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > continues polling object-shaped PROCESSING states until ACTIVE before download 1007ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > throws on object-shaped FAILED states without downloading 1ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > throws clear errors for invalid generation config values 0ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > requires input_images for image_to_video task 1ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > requires input_images for reference_to_video task 0ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts > GeminiVideoClient > throws a clear error for unsupported non-edit video tasks 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > uses exact 3.8 identity and default medium thinking through api_key (AI Studio) 3ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > uses exact 3.8 identity and default medium thinking through vertex (Vertex Express) 1ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > uses exact 3.8 identity and default medium thinking through vertex (Vertex Project) 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > emits supported lower-case thinking level low as low 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > emits supported lower-case thinking level medium as medium 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > emits supported lower-case thinking level high as high 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > emits supported lower-case thinking level minimal as medium 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > omits forbidden common and extra fields while retaining adapter-owned fields 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > surfaces provider thought summaries only when the provider returns them 1ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > uses the same 3.8 policy for streaming requests 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM Gemini 3.8 request configuration > preserves the Gemini 3.1 Pro budget and sampling request shape 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.8-flash via api_key (sync): the leading SYSTEM messages, joined with a newline, become systemInstruction 1ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.8-flash via api_key (stream): the leading SYSTEM messages, joined with a newline, become systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.8-flash via vertex (sync): the leading SYSTEM messages, joined with a newline, become systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.8-flash via vertex (stream): the leading SYSTEM messages, joined with a newline, become systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.1-pro-preview via api_key (sync): the leading SYSTEM messages, joined with a newline, become systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.1-pro-preview via api_key (stream): the leading SYSTEM messages, joined with a newline, become systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.1-pro-preview via vertex (sync): the leading SYSTEM messages, joined with a newline, become systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.1-pro-preview via vertex (stream): the leading SYSTEM messages, joined with a newline, become systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.8-flash via api_key (sync): no leading SYSTEM message sends no systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.8-flash via api_key (stream): no leading SYSTEM message sends no systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.8-flash via vertex (sync): no leading SYSTEM message sends no systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.8-flash via vertex (stream): no leading SYSTEM message sends no systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.1-pro-preview via api_key (sync): no leading SYSTEM message sends no systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.1-pro-preview via api_key (stream): no leading SYSTEM message sends no systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.1-pro-preview via vertex (sync): no leading SYSTEM message sends no systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > gemini-3.1-pro-preview via vertex (stream): no leading SYSTEM message sends no systemInstruction 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > a normal agent request keeps the same systemInstruction text as the configured system prompt (sync) 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > a normal agent request keeps the same systemInstruction text as the configured system prompt (stream) 0ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > the transcript fallback request carries COMPACTION_SUMMARY_PROMPT as systemInstruction via api_key 1ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts > GeminiLLM systemInstruction from the request (REQ-008, AC-010) > the transcript fallback request carries COMPACTION_SUMMARY_PROMPT as systemInstruction via vertex 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini runtime selection and SDK construction > constructs exact AI Studio options and resolves only its selected slot 2ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini runtime selection and SDK construction > constructs exact Vertex Express options and resolves only its selected slot 1ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini runtime selection and SDK construction > constructs exact Vertex Project options without resolving any key 1ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini runtime selection and SDK construction > does not consult ambient Gemini credential aliases 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini runtime selection and SDK construction > fails unconfigured without resolving or constructing a client 1ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sends AI Studio calls to the base URL and resolves only its slot 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolving a key or constructing a client 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Project before resolving a key or constructing a client 1ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on an unconfigured runtime before resolving a key or constructing a client 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on AI Studio without a base URL 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Express without a base URL 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Project without a base URL 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > treats an explicit single attempt of false and no base URL as no transport 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on 0ms
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it 0ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts > autobyteus-ts vault module graph > detects the vault when the dynamic import is followed (control) 344ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts > autobyteus-ts vault module graph > keeps the vault free of server and test-support code 10ms
+ ✓ tests/unit/multimedia/video/video-client-factory.test.ts > VideoClientFactory > lists Gemini Omni Flash Preview video model with default schema values 2ms
+ ✓ tests/unit/multimedia/video/video-client-factory.test.ts > VideoClientFactory > creates GeminiVideoClient for Gemini Omni Flash Preview 1ms
+ ✓ tests/unit/multimedia/video/video-client-factory.test.ts > VideoClientFactory > keeps model definitions credential-independent 0ms
+ ✓ tests/unit/multimedia/video/video-client-factory.test.ts > VideoClientFactory > throws for invalid identifier 1ms
+ ✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts > GeminiImageClient > returns data URIs from inline image data 3ms
+ ✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts > GeminiImageClient > translates supported image controls into the SDK image config 1ms
+ ✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts > GeminiImageClient > uses the same image-control translation for editing references 0ms
+ ✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts > GeminiImageClient > preserves unrelated config fields while applying per-call controls 0ms
+ ✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts > GeminiImageClient > rejects image control values outside the selected model schema 1ms
+ ✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts > GeminiImageClient > serializes the supported SDK image config into the raw Generate Content request 4ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'openai' status 401 makes one SDK fetch 8ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'openai' status 429 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'openai' status 503 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'responses' status 401 makes one SDK fetch 2ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'responses' status 429 makes one SDK fetch 2ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'responses' status 503 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'deepseek' status 401 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'deepseek' status 429 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'deepseek' status 503 makes one SDK fetch 3ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'anthropic' status 401 makes one SDK fetch 4ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'anthropic' status 429 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'anthropic' status 503 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiAiStudio' status 401 makes one SDK fetch 3ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiAiStudio' status 429 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiAiStudio' status 503 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 401 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 429 makes one SDK fetch 0ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 503 makes one SDK fetch 0ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiProject' status 401 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiProject' status 429 makes one SDK fetch 0ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiProject' status 503 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'mistral' status 401 makes one SDK fetch 5ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'mistral' status 429 makes one SDK fetch 2ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'mistral' status 503 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'ollama' status 401 makes one SDK fetch 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'ollama' status 429 makes one SDK fetch 0ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'ollama' status 503 makes one SDK fetch 0ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > preserves parent OpenAI SDK retry defaults on the same adapter 10ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > openai transport timeout does not amplify one invocation 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > responses transport timeout does not amplify one invocation 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > deepseek transport timeout does not amplify one invocation 0ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > anthropic transport timeout does not amplify one invocation 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > mistral transport timeout does not amplify one invocation 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > geminiAiStudio transport timeout does not amplify one invocation 1ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > ollama transport timeout does not amplify one invocation 0ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > sets Gemini retries on its isolated client after user extras, leaving the parent client unchanged 1ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > providerAddressThrough > replaces only the origin and keeps the provider path 1ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'OpenAI (Responses)' calls the endpoint under its own path with the resolver value 7ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Anthropic' calls the endpoint under its own path with the resolver value 5ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'DeepSeek' calls the endpoint under its own path with the resolver value 2ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Grok' calls the endpoint under its own path with the resolver value 2ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'GLM' calls the endpoint under its own path with the resolver value 2ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Mistral' calls the endpoint under its own path with the resolver value 5ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio)' calls the endpoint under its own path with the resolver value 4ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the resolver value 1ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > Gemini refuses an endpoint on Vertex (the relay serves AI Studio only) 1ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > the factory refuses an endpoint for a provider without one (local models) 1ms
+
+ Test Files  12 passed (12)
+      Tests  210 passed (210)
+   Start at  19:01:46
+   Duration  3.46s (transform 3.88s, setup 1.77s, import 11.94s, tests 2.54s, environment 1ms)
+
+# exit 0
