@@ -1,0 +1,82 @@
+# B-NET-010-mirrored-holder | 2026-12-14T04:04:41Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | mirrored, VM held; app quit, port-holder-792.exe takes 0.0.0.0:42817 on Windows, app opened again
+Mon Dec 14 04:04:41 UTC 2026
+"window close requested 2026-12-14T04:04:42.073Z"
+UTC=2026-12-14T04:04:45.4185578Z app 14716 exited=True
+2026-12-14T04:04:45.274Z 19354 app exit 0 null Cfree=19505692672
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-876a0cd48c17237bba45    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Mon Dec 14 04:04:50 UTC 2026
+UTC=2026-12-14T04:04:51.0893109Z
+exit=0
+Mon Dec 14 04:04:57 UTC 2026
+UTC=2026-12-14T04:07:49.1876880Z waited 171 s; listener:
+exit=0
+observed: with the app quit and the VM held up (mirrored), a Windows program retrying 0.0.0.0:42817 every 10 ms got no bind for 171 s; the case is therefore set up as it can arise: the program takes the port while WSL is not running
+Mon Dec 14 04:08:00 UTC 2026
+UTC=2026-12-14T04:08:01.8024708Z stopping holder pid=8528
+holders left=0
+exit=0
+Mon Dec 14 04:08:02 UTC 2026
+exit=1
+Mon Dec 14 04:08:09 UTC 2026
+UTC=2026-12-14T04:08:11.8064573Z WSL shut down; running=[]; listeners on 42817=0
+exit=0
+Mon Dec 14 04:08:16 UTC 2026
+UTC=2026-12-14T04:08:17.7378714Z waited 0 s; listener: 0.0.0.0 pid=1896 port-holder-792
+exit=0
+Mon Dec 14 04:08:21 UTC 2026
+program on 42817 before launch: pid=1896 address=0.0.0.0
+UTC=2026-12-14T04:08:23.5217591Z before-launch Cfree=19539611648 Dfree=116962271232 entries42817=1
+SUCCESS: Attempted to run the scheduled task "ab-api792r10".
+2026-12-14T04:08:24.120Z 124 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T04:08:24.143Z 147 app PID 15072
+exit=0
+Mon Dec 14 04:08:24 UTC 2026
+04:08:25.3Z "error ;  ; FAILED-SCREEN ; port-conflict ; Backend port 42817 is in use"
+watched 0 s
+exit=0
+Mon Dec 14 04:08:25 UTC 2026
+UTC=2026-12-14T04:08:26.1198212Z
+{"status":"error","diagnostic":{"kind":"port-conflict","port":42817,"inspection":"available","owners":[{"pid":1896,"executable":"port-holder-792.exe"}]},"screen":"AutoByteus isn’t responding\n\nBackend port 42817 is already in use.\n\nport-holder-792.exe (PID 1896)\n\nRestart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process.\n\nShow details\nRestart AutoByteus","conflictBlock":true,"firstStart":false,"tryAgain":false,"restartButton":true,"note":null}
+netstat rows for local port 42817:
+  TCP 0.0.0.0:42817 LISTENING pid=1896 port-holder-792
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 FIN_WAIT_2 pid=1896 port-holder-792
+exit=0
+Mon Dec 14 04:08:26 UTC 2026
+app.log lines=69 from=0
+[2026-12-14T04:08:25.063Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+[2026-12-14T04:08:25.279Z] [INFO] [electron] Windows listeners on port 42817: port-holder-792.exe (pid 1896)
+[2026-12-14T04:08:25.280Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+exit=0
+Mon Dec 14 04:08:31 UTC 2026
+UTC=2026-12-14T04:08:36.0717721Z stopping holder pid=1896
+holders left=0
+exit=0
+Mon Dec 14 04:08:36 UTC 2026
+{"clicked":"[data-testid=windows-restart]","label":"Restart AutoByteus"}
+exit=0
+# resumed 2026-12-14T04:11:14Z after the application restart at 04:10 UTC interrupted the watcher; the holder was already stopped and Restart AutoByteus clicked (above)
+Mon Dec 14 04:11:14 UTC 2026
+UTC=2026-12-14T04:11:15.4492202Z
+{"status":"running","diagnostic":null,"screen":"","conflictBlock":false,"firstStart":false,"tryAgain":false,"restartButton":false,"note":null}
+netstat rows for local port 42817:
+exit=0
+Mon Dec 14 04:11:15 UTC 2026
+app.log lines=294 from=60
+[2026-12-14T04:08:37.285Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T04:08:37.324Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T04:08:40.129Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T04:08:40.136Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":299990}
+[2026-12-14T04:10:17.348Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T04:10:25.801Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T04:10:25.801Z","starter":"server-started","pid":77,"version":"1.5.16","source":"builtIn"}
+exit=0

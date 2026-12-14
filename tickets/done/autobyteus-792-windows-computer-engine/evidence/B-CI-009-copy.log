@@ -1,0 +1,30 @@
+Sun Dec 13 18:49:17 UTC 2026
+# B-CI-009-copy | 110d5077873a03486ddc71da9f6c64a73399a9c6 | Darwin arm64: NSIS 7z payload extracted without running the installer; asar test copy per DEC-022 (only edit: release base URL -> loopback); nothing executed
+NSIS windows-x64/AutoByteus_personal_windows-1.5.16.exe 144277719 verified latest.yml SHA512 2bQH05qwUzTS/8iu2ybgsQgtUNUZj5/QQLJaw3H04+KQ/xots76EpLtl2MIWCyE90WrkhD4RzbmNSUP3ydD4Gg==
+payload 143436921 unpacked 737995790 resources/server absent
+node:internal/modules/cjs/loader:1522
+    throw new ERR_INVALID_ARG_VALUE('id', id,
+    ^
+
+TypeError [ERR_INVALID_ARG_VALUE]: The argument 'id' must be a non-empty string. Received ''
+    at Module.require (node:internal/modules/cjs/loader:1522:11)
+    at require (node:internal/modules/helpers:147:16)
+    at Object.<anonymous> (/private/tmp/ab792r9.Q7Bc4o/fixture.cjs:1:101)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'ERR_INVALID_ARG_VALUE'
+}
+
+Node.js v22.23.1
+exit=1
+# rerun from the asar step: the first attempt stopped on an unset variable in the validation shell, before touching copy/
+unmodified WslArchive SHA-256 5960f52ec6785d9df78083d6b23eecf5d663d5ac61c489b1ad9290df886bd17a
+confirmed r+ exclusive wx+ and positional write loop
+1.5.16 isolatedLaunchContract=2; only application edit: WslArchive URL -> http://127.0.0.1:42819/
+ed043198a18686dbbc78644b47d951b93682bd6f0b5ae292d4d2b601d04756c8  copy.tgz
+exit=0

@@ -109,19 +109,25 @@ export class PrivateNetworkProxy {
   }
 }
 
+export type EmbeddedNetworkNode = Readonly<{
+  baseUrl: string
+  credential: string | null
+  /** The embedded node is reached directly, before any private route is set. */
+  fetch?(url: string, init: {
+    headers: Record<string, string>; signal: AbortSignal; method?: 'POST'; body?: string
+  }): Promise<{ ok: boolean; json(): Promise<unknown> }>
+}>
+
 /**
  * Reads the embedded node's private network with its launch credential: `privateNetwork` (owner GraphQL) and, while
  * joined, the relay (`GET /rest/private-network/relay`, owner). `null` when the node does not answer.
  */
-export const readEmbeddedPrivateNetwork = async (input: Readonly<{
-  baseUrl: string
-  credential: string | null
-  fetch: typeof fetch
-}>): Promise<PrivateNetworkSnapshot | null> => {
+export const readEmbeddedPrivateNetwork = async (input: EmbeddedNetworkNode): Promise<PrivateNetworkSnapshot | null> => {
   if (!input.credential) return null
+  const request = input.fetch ?? globalThis.fetch
   const headers = { authorization: `Bearer ${input.credential}`, 'content-type': 'application/json' }
   const signal = AbortSignal.timeout(10_000)
-  const answer = await input.fetch(`${input.baseUrl}/graphql`, {
+  const answer = await request(`${input.baseUrl}/graphql`, {
     method: 'POST', headers, signal,
     body: JSON.stringify({ query: '{ privateNetwork { state machines { ip } } }' }),
   })
@@ -132,7 +138,7 @@ export const readEmbeddedPrivateNetwork = async (input: Readonly<{
   const joined = network.state === 'joined'
   const addresses = (network.machines ?? []).map((machine) => machine.ip).filter((ip): ip is string => typeof ip === 'string')
   if (!joined) return { joined, addresses, relay: null }
-  const relayAnswer = await input.fetch(`${input.baseUrl}/rest/private-network/relay`, { headers: { authorization: headers.authorization }, signal })
+  const relayAnswer = await request(`${input.baseUrl}/rest/private-network/relay`, { headers: { authorization: headers.authorization }, signal })
   if (!relayAnswer.ok) return { joined, addresses, relay: null }
   const relay = await relayAnswer.json() as { port?: unknown; credential?: unknown }
   return Number.isInteger(relay.port) && typeof relay.credential === 'string' && relay.credential
@@ -154,13 +160,13 @@ type LoginEventApp = Readonly<{
 export const installPrivateNetworkProxy = (input: Readonly<{
   app: LoginEventApp
   sessions: readonly ProxySession[]
-  embedded(): Readonly<{ baseUrl: string; credential: string | null }>
+  embedded(): EmbeddedNetworkNode
   onNodeRestarted(listener: () => void): void
   log?(message: string): void
 }>): PrivateNetworkProxy => {
   const proxy = new PrivateNetworkProxy({
     sessions: input.sessions,
-    read: () => readEmbeddedPrivateNetwork({ ...input.embedded(), fetch: globalThis.fetch }),
+    read: () => readEmbeddedPrivateNetwork(input.embedded()),
     log: input.log,
   })
   input.app.on('login', (event, _webContents, _details, authInfo, callback) => {

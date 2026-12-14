@@ -1,0 +1,52 @@
+# IMP-68-handler 2026-12-13T11:44:50Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 64570e351e811a4b3bc4c3d557d38aa8f414ee18; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm test:electron --run --maxWorkers=1 windowsIpc.spec.ts wslHost.spec.ts
+
+> autobyteus@1.5.16-beta.11 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 windowsIpc.spec.ts wslHost.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ application/__tests__/windowsIpc.spec.ts (5 tests) 6ms
+ ❯ windows/__tests__/wslHost.spec.ts (3 tests | 1 failed) 8ms
+   ✓ crosses WSLENV by exact name, without parent secrets, Node mode, or bridge 2ms
+   ✓ imports into the selected folder; only the setup-owned registry location is a later opening 1ms
+   × isolates every distribution-specific action and re-enters the test profile on RunOnce 5ms
+     → expected last "command" call to have been called with [ [ '-d', …(6) ] ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  windows/__tests__/wslHost.spec.ts > isolates every distribution-specific action and re-enters the test profile on RunOnce
+AssertionError: expected last "command" call to have been called with [ [ '-d', …(6) ] ]
+
+- Expected
++ Received
+
+@@ -6,6 +6,7 @@
+      "root",
+      "--exec",
+      "/usr/local/bin/autobyteus-wsl-start",
+      "--stop",
+    ],
++   undefined,
+  ]
+
+ ❯ windows/__tests__/wslHost.spec.ts:50:19
+     48|   host.hold([], { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SE…
+     49|   await host.asRoot(['--stop'])
+     50|   expect(command).toHaveBeenLastCalledWith(['-d', target.name, '-u', '…
+       |                   ^
+     51|   expect(spawn.mock.calls[0][1].at(-1)).toBe('--start')
+     52|   await host.terminate()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 7 passed (8)
+   Start at  12:44:51
+   Duration  430ms (transform 81ms, setup 0ms, collect 97ms, tests 14ms, environment 0ms, prepare 87ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

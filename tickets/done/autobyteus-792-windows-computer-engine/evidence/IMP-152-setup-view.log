@@ -1,0 +1,36 @@
+# IMP-152-setup-view 2026-12-14T02:55:43Z macOS 26.5.2 arm64 Node v22.23.1 load { 9.67 10.64 7.84 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ cd autobyteus-web && node ../tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-152-setup-view.mjs IMP-152
+PASS [
+  'starting-en',
+  'starting-delayed-en',
+  'restarting-en',
+  'restarting-delayed-en',
+  'restart-wsl-en',
+  'restart-wsl-delayed-en',
+  'updating-en',
+  'error-en',
+  'port refusal shown under details',
+  'restart-wsl-zh',
+  'restarting-delayed-zh',
+  'overlay gone when running'
+]
+{
+  checks: [
+    'starting-en',
+    'starting-delayed-en',
+    'restarting-en',
+    'restarting-delayed-en',
+    'restart-wsl-en',
+    'restart-wsl-delayed-en',
+    'updating-en',
+    'error-en',
+    'port refusal shown under details',
+    'restart-wsl-zh',
+    'restarting-delayed-zh',
+    'overlay gone when running'
+  ],
+  errors: [],
+  cleanup: { scratchRemoved: true, browserClosed: true }
+}
+# exit 0

@@ -1,0 +1,24 @@
+# B-CI-009-docker | 2026-12-13 | 110d5077873a03486ddc71da9f6c64a73399a9c6 | GitHub Actions Server Docker build_only run 49147715603; gh api run and jobs
+build_only pushes the two platform images untagged by digest (RELEASE.md, Build-only release run); no tag, beta pointer or release asset.
+run 49147715603 head 110d5077873a03486ddc71da9f6c64a73399a9c6 completed success
+== Resolve Release Metadata job 151187192765 success
+== Build Server Image (linux/arm64) job 151187217974 success
+  success	Build and push the image
+  success	Post Build and push the image
+== Build Server Image (linux/amd64) job 151187217988 success
+  success	Build and push the image
+  success	Post Build and push the image
+== Publish Server Image job 151190061461 success
+  success	Create and check the multi-arch image
+  skipped	Checkout tags for the beta decision
+  skipped	Move beta tag
+== Publish Server Package (linux/arm64) job 151190209681 success
+  success	Archive, describe and sign the server package
+  skipped	Wait for the GitHub release
+  skipped	Upload the server package to the release
+  success	Summarize the build-only server package
+== Publish Server Package (linux/amd64) job 151190209741 success
+  success	Archive, describe and sign the server package
+  skipped	Wait for the GitHub release
+  skipped	Upload the server package to the release
+  success	Summarize the build-only server package

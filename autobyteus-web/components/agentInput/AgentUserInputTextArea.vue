@@ -129,7 +129,8 @@ const props = defineProps<{
 
 const { t } = useLocalization();
 const contextFileUploadStore = useContextFileUploadStore();
-const { resolveDroppedFilePaths } = useComposerFilePathDrop();
+const emit = defineEmits<{ attachFiles: [files: File[]] }>();
+const { resolveDroppedFilePaths } = useComposerFilePathDrop(files => emit('attachFiles', files));
 const internalRequirement = ref('');
 
 const targetContext = computed<AgentContext | null>(() => props.target?.context ?? null);

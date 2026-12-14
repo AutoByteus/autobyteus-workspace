@@ -1,0 +1,17 @@
+# B-API • excerpts in order, raw exit 1
+Sun Dec 13 12:09:36 UTC 2026
+13:09  up  5:58, 8 users, load averages: 44.60 39.02 36.87
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD 12597c6080e5b668f8a4c23c5b4fd8fc4c30b5b6
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir bash /private/tmp/b792-ylSiU9/api
++ test -f autobyteus-server-ts/dist/app.js
++ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.3s
+[typecheck] server tests (tsconfig.tests.json): 849 errors, exit 2, 34.0s
+Production files must have no type errors:
+../applications/brief-studio/frontend-src/generated/graphql-client.ts(1,40): error TS2307: Cannot find module '@autobyteus/application-frontend-sdk' or its corresponding type declarations.
+[typecheck] production errors: 1; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

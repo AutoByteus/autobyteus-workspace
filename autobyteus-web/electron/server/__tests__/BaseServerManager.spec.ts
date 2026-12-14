@@ -1,3 +1,4 @@
+import { NativeServerManager } from '../nativeServerManager'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import * as fs from 'fs'
 import * as path from 'path'
@@ -5,7 +6,6 @@ import * as os from 'os'
 import { EventEmitter } from 'events'
 import { PassThrough } from 'stream'
 import type { ChildProcess } from 'child_process'
-import { BaseServerManager } from '../baseServerManager'
 import { EMBEDDED_SERVER_PLATFORM_FATAL_PROTOCOL } from '../embeddedServerPlatformFatal'
 import { createEmbeddedServerClientEndpoint } from '../../../shared/embeddedServerClientEndpoint'
 import type { EmbeddedServerLaunchConfig } from '../embeddedServerLaunchConfig'
@@ -64,7 +64,7 @@ const launchConfig: EmbeddedServerLaunchConfig = {
   developmentRendererOrigin: null, releaseVersion: '1.5.15-test',
 }
 
-class TestServerManager extends BaseServerManager {
+class TestServerManager extends NativeServerManager {
   protected async launchServerProcess(): Promise<void> {
     return
   }
@@ -88,7 +88,7 @@ const createChild = (): ChildProcess => {
   return child
 }
 
-class LifecycleServerManager extends BaseServerManager {
+class LifecycleServerManager extends NativeServerManager {
   readonly child = createChild()
 
   protected async launchServerProcess(): Promise<void> {

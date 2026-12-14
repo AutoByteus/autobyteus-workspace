@@ -11,7 +11,7 @@ const { apolloClientMock, determineFileTypeMock, windowNodeContextStoreMock, tra
   },
   determineFileTypeMock: vi.fn(),
   windowNodeContextStoreMock: {
-    isEmbeddedWindow: false,
+    sharesThisComputersFiles: false,
     getBoundEndpoints: () => ({
       rest: 'https://node.example/rest',
     }),
@@ -48,7 +48,7 @@ describe('fileExplorerStore node routing behavior', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
-    windowNodeContextStoreMock.isEmbeddedWindow = false;
+    windowNodeContextStoreMock.sharesThisComputersFiles = false;
     transport.fetch.mockReset();
     let objectUrl = 0;
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:node/${++objectUrl}`);
@@ -191,7 +191,7 @@ describe('fileExplorerStore node routing behavior', () => {
   });
 
   it('uses local-file protocol for embedded window local media paths', async () => {
-    windowNodeContextStoreMock.isEmbeddedWindow = true;
+    windowNodeContextStoreMock.sharesThisComputersFiles = true;
     determineFileTypeMock.mockResolvedValue('Image');
     const store = useFileExplorerStore();
 
@@ -203,7 +203,7 @@ describe('fileExplorerStore node routing behavior', () => {
   });
 
   it('opens an absolute path as a node file in an embedded window without the desktop app (no local file capability)', async () => {
-    windowNodeContextStoreMock.isEmbeddedWindow = true;
+    windowNodeContextStoreMock.sharesThisComputersFiles = true;
     Object.defineProperty(window, 'electronAPI', {
       configurable: true,
       writable: true,
@@ -234,7 +234,7 @@ describe('fileExplorerStore node routing behavior', () => {
   });
 
   it('does not read, construct a URL, or fetch workspace content for Unsupported files', async () => {
-    windowNodeContextStoreMock.isEmbeddedWindow = true;
+    windowNodeContextStoreMock.sharesThisComputersFiles = true;
     determineFileTypeMock.mockResolvedValue('Unsupported');
     const store = useFileExplorerStore();
 
@@ -248,7 +248,7 @@ describe('fileExplorerStore node routing behavior', () => {
   });
 
   it('routes supported Lua code through the text reader instead of Unsupported', async () => {
-    windowNodeContextStoreMock.isEmbeddedWindow = true;
+    windowNodeContextStoreMock.sharesThisComputersFiles = true;
     determineFileTypeMock.mockResolvedValue('Text');
     const store = useFileExplorerStore();
 

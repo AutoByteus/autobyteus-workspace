@@ -8,7 +8,7 @@ import { useEventMonitorFilePreview } from '../../useEventMonitorFilePreview';
 const mocks = vi.hoisted(() => ({
   activeContext: { activeWorkspaceTarget: null as any, resolveWorkspaceMetadataForTarget: vi.fn() },
   fileExplorer: { openFilePreview: vi.fn() },
-  windowNode: { isEmbeddedWindow: false, bindingRevision: 0 },
+  windowNode: { sharesThisComputersFiles: false, bindingRevision: 0 },
   workspace: { activeWorkspaceMetadata: null, activeWorkspace: null },
   isPhone: vi.fn(() => false),
   peerRunOf: vi.fn((_runId?: string | null): { nodeName: string } | null => null),

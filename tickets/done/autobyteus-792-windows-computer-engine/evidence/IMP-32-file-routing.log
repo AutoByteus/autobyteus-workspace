@@ -1,0 +1,411 @@
+# IMP-32-file-routing 2026-12-13T10:16:19Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web e2def35ba78496343eb8cead6d8281e4a87e120c; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm test:nuxt --run --maxWorkers=1 fileExplorerNodeRouting.spec.ts useEventMonitorFilePreview.spec.ts useEventMonitorFilePreview.runRelative.spec.ts ContextFilePathInputArea.spec.ts UserMessage.spec.ts
+
+> autobyteus@1.5.16-beta.9 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 fileExplorerNodeRouting.spec.ts useEventMonitorFilePreview.spec.ts useEventMonitorFilePreview.runRelative.spec.ts ContextFilePathInputArea.spec.ts UserMessage.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/agentInput/__tests__/ContextFilePathInputArea.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/agentInput/__tests__/ContextFilePathInputArea.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/agentInput/__tests__/ContextFilePathInputArea.spec.ts (29 tests) 413ms
+stderr | composables/__tests__/useEventMonitorFilePreview.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useEventMonitorFilePreview.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useEventMonitorFilePreview.spec.ts (25 tests) 22ms
+stderr | stores/__tests__/fileExplorerNodeRouting.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute media path in a node window as a node file: fetched once, shown from an object URL (autobyteus-471)
+[FileExplorer] Opening file: /tmp/diagram.SVG
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute media path in a node window as a node file: fetched once, shown from an object URL (autobyteus-471)
+[FileExplorer] Determined file type for "/tmp/diagram.SVG": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/diagram.SVG'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an attached text file by its context-file URL with its text, read with the credential (autobyteus-101)
+[FileExplorer] Opening file: https://node.example/rest/runs/run-1/context-files/ctx_a1__app.log
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an attached text file by its context-file URL with its text, read with the credential (autobyteus-101)
+[FileExplorer] Determined file type for "https://node.example/rest/runs/run-1/context-files/ctx_a1__app.log": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'https://node.example/rest/runs/run-1/context-files/ctx_a1__app.log'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'context-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > says an attached text file could not be read when its context-file URL refuses (autobyteus-101)
+[FileExplorer] Opening file: https://node.example/rest/runs/run-1/context-files/ctx_b2__gone.log
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > says an attached text file could not be read when its context-file URL refuses (autobyteus-101)
+[FileExplorer] Determined file type for "https://node.example/rest/runs/run-1/context-files/ctx_b2__gone.log": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'https://node.example/rest/runs/run-1/context-files/ctx_b2__gone.log'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'context-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFilePreview with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFilePreview with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Determined file type for "/srv/notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/srv/notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFilePreview with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFile with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFile with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Determined file type for "/srv/notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/srv/notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a node file is read-only whoever opens it: openFile with no intent (autobyteus-471 REQ-001, CR-003)
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a caller's own read-only intent is kept for a node file; a workspace file without one stays editable
+[FileExplorer] Opening file: /srv/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a caller's own read-only intent is kept for a node file; a workspace file without one stays editable
+[FileExplorer] Determined file type for "/srv/notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/srv/notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a caller's own read-only intent is kept for a node file; a workspace file without one stays editable
+[FileExplorer] Opening file: docs/plan.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > a caller's own read-only intent is kept for a node file; a workspace file without one stays editable
+[FileExplorer] Determined file type for "docs/plan.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'docs/plan.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Fetching text content for "docs/plan.md" via GraphQL.
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Opening file: /w/data-contract.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Determined file type for "/w/data-contract.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/data-contract.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Opening file: /w/node-file-preview:not-found.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Determined file type for "/w/node-file-preview:not-found.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/node-file-preview:not-found.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Opening file: /w/node-file-preview:folder.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Determined file type for "/w/node-file-preview:folder.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/node-file-preview:folder.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Opening file: /w/node-file-preview:failed.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute text path in a node window as a node file's content; a refusal is the plain reason
+[FileExplorer] Determined file type for "/w/node-file-preview:failed.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/node-file-preview:failed.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'event-monitor'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > reads a node file again on an explicit open, and revokes its object URLs when read again and when closed
+[FileExplorer] Opening file: /w/a.png
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > reads a node file again on an explicit open, and revokes its object URLs when read again and when closed
+[FileExplorer] Determined file type for "/w/a.png": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/a.png'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > reads a node file again on an explicit open, and revokes its object URLs when read again and when closed
+[FileExplorer] Opening file: /w/a.png
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > keeps no object URL for a node file closed while it was read
+[FileExplorer] Opening file: /w/b.png
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > keeps no object URL for a node file closed while it was read
+[FileExplorer] Determined file type for "/w/b.png": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/w/b.png'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > uses local-file protocol for embedded window local media paths
+[FileExplorer] Opening file: /tmp/diagram.svg
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > uses local-file protocol for embedded window local media paths
+[FileExplorer] Determined file type for "/tmp/diagram.svg": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/diagram.svg'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+[FileExplorer] Constructed local media URL: local-file://local/tmp/diagram.svg
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute path as a node file in an embedded window without the desktop app (no local file capability)
+[FileExplorer] Opening file: /tmp/notes.md
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > opens an absolute path as a node file in an embedded window without the desktop app (no local file capability)
+[FileExplorer] Determined file type for "/tmp/notes.md": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/notes.md'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'preview'[39m,
+  accessIntent: { source: [32m'node-file'[39m, readOnly: [33mtrue[39m },
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > keeps a relative path a workspace file in a node window
+[FileExplorer] Opening file: docs/diagram.svg
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > keeps a relative path a workspace file in a node window
+[FileExplorer] Determined file type for "docs/diagram.svg": Image
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'docs/diagram.svg'[39m,
+  type: [32m'Image'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a workspace path.
+[FileExplorer] Constructed absolute media URL for "docs/diagram.svg": https://node.example/rest/workspaces/ws-1/content?path=docs%2Fdiagram.svg
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > does not read, construct a URL, or fetch workspace content for Unsupported files
+[FileExplorer] Opening file: /tmp/archive.zip
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > does not read, construct a URL, or fetch workspace content for Unsupported files
+[FileExplorer] Determined file type for "/tmp/archive.zip": Unsupported
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/archive.zip'[39m,
+  type: [32m'Unsupported'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+stderr | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > does not read, construct a URL, or fetch workspace content for Unsupported files
+[FileExplorer] Unsupported local file type "Unsupported" for "/tmp/archive.zip".
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > routes supported Lua code through the text reader instead of Unsupported
+[FileExplorer] Opening file: /tmp/script.lua
+
+stdout | stores/__tests__/fileExplorerNodeRouting.spec.ts > fileExplorerStore node routing behavior > routes supported Lua code through the text reader instead of Unsupported
+[FileExplorer] Determined file type for "/tmp/script.lua": Text
+[FileExplorer] Pushed new initial file state: {
+  path: [32m'/tmp/script.lua'[39m,
+  type: [32m'Text'[39m,
+  mode: [32m'edit'[39m,
+  accessIntent: [1mnull[22m,
+  content: [1mnull[22m,
+  url: [1mnull[22m,
+  contentRevision: [33m0[39m,
+  relativeResourceContext: [1mnull[22m,
+  isLoading: [33mtrue[39m,
+  error: [1mnull[22m
+}
+[FileExplorer] Handling as a local absolute path in Electron.
+
+ ✓ stores/__tests__/fileExplorerNodeRouting.spec.ts (14 tests) 225ms
+stderr | components/conversation/__tests__/UserMessage.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/UserMessage.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/UserMessage.spec.ts (13 tests) 38ms
+stderr | composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts (9 tests) 6ms
+
+ Test Files  5 passed (5)
+      Tests  90 passed (90)
+   Start at  11:16:22
+   Duration  14.06s (transform 3.93s, setup 11.22s, collect 371ms, tests 704ms, environment 710ms, prepare 418ms)
+
+# exit 0

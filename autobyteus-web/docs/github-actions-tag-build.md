@@ -69,7 +69,8 @@ This workflow currently builds and publishes:
 - macOS Intel x64 on `macos-15` (cross-built on Apple Silicon)
 - Linux x64 AppImage on `ubuntu-22.04`
 - Linux ARM64 AppImage on `ubuntu-24.04-arm`
-- Windows x64 installer on `windows-2022`
+- Windows x64 installer on `windows-2022` (it carries no server)
+- the Windows app's WSL archive (`build-wsl`, on `ubuntu-latest`): the server image of the same commit with the WSL layer, exported, split and described (`scripts/release/build-wsl-archive.sh`)
 
 CI build behavior:
 
@@ -107,6 +108,7 @@ Binaries (step 7):
 - `**/*.zip`
 - `**/*.zip.blockmap`
 - `**/*.exe`
+- `wsl-x64/autobyteus-wsl-*-x64.json` and `wsl-x64/autobyteus-wsl-*-x64.tar.gz.*`
 - `**/*.AppImage`
 
 Updater files (step 9): `release-artifacts/latest-mac.yml`,

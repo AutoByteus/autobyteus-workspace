@@ -1,0 +1,17 @@
+# B-ENGINE • excerpts in order, raw exit 0
+Sun Dec 13 12:22:45 UTC 2026
+13:22  up  6:11, 8 users, load averages: 44.02 37.13 36.48
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/s/autobyteus-application-devkit HEAD f8e930896dab0849a30409a98e5d4c4925f1efad
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir node /private/tmp/b792-ylSiU9/engine.mjs /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+Packed /private/tmp/b792-ylSiU9/s/autobyteus-application-devkit/.tmp-tests/b792-94001/sample-app
+Using AutoByteus 1.5.16-beta.11 at /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+Package is valid: /private/tmp/b792-ylSiU9/s/autobyteus-application-devkit/.tmp-tests/b792-94001/sample-app/dist/importable-package
+node /private/tmp/b792-ylSiU9/s/autobyteus-application-devkit/dist/cli.js start --host 127.0.0.1 --autobyteus /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app --port 0
+ready on loopback; GET 200 text/html
+start exit [ 0, null ]
+node /private/tmp/b792-ylSiU9/s/autobyteus-application-devkit/dist/cli.js dev --no-open --autobyteus /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app --port 0
+ready on loopback; GET 200 text/html
+dev exit [ 0, null ]
+# exit 0

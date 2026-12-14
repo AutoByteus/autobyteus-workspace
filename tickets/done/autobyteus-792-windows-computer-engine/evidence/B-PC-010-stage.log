@@ -1,0 +1,32 @@
+# B-PC-010-stage | 2026-12-14T03:38:30Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | create the owned test root and upload the harness
+{"interactive":true,"sameUser":true,"time":"2026-12-14T03:38:32.0176718Z"}
+[{"Name":"C","Free":19556323328},{"Name":"D","Free":126672322560}]
+{"newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeVersion":"v24.13.0","busyPorts":0}
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+Owner=ab74281aebd4dc53683c52a84272fba3e3a69165 Created=D:\autobyteus-test\api792r10
+exit=0
+Mon Dec 14 03:48:32 UTC 2026
+copy.tgz SHA256=b3b75dec6c636ff4c31c2b053784b9d0be134f55df907917fb985838c8601a33 verified
+launch.cjs SHA256=ba6534252f7b9b1e53f1da9c3789b0430c29b528d6aba3924b150512893049ec verified
+choose.txt SHA256=603d622d1e0c4a17438f989f1464c2007c2518b4bf1a76474e2b4f7d09f6d233 verified
+view.mjs SHA256=61f0f1f98fd041135915d3f583bf8e2c0bb663c5c956cdef45eec27964342996 verified
+wsl-x64\autobyteus-wsl-1.5.16-x64.json SHA256=25dbad50b0fe370285e5202e54d37a7f22ae5b062cd255262e7b2f8bb2ba9e90 verified
+wsl-x64\autobyteus-wsl-1.5.16-x64.tar.gz.001 1900000000 SHA256=91192412f4588e098182eb0bdd59386b236096f27b7518520d6c2f5acca4d960 verified
+wsl-x64\autobyteus-wsl-1.5.16-x64.tar.gz.002 533233454 SHA256=c02e7d20340416015595419b81636c16b0ba4e90c877cbf92d8170a08360614e verified
+contract 2, clean profile, version=1.5.16, Cfree=19555278848 Dfree=123185328128
+exit=0
+Mon Dec 14 03:48:50 UTC 2026
+SUCCESS: The scheduled task "ab-api792r10" has successfully been created.
+{"LogonType":3,"RunLevel":0,"State":"Ready","Action":"/d /c D:\\autobyteus-test\\api792r10\\run.cmd"}
+exit=0
+Mon Dec 14 03:48:53 UTC 2026
+holder ready
+exit=0

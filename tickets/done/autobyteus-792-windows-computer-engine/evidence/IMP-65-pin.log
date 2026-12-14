@@ -1,0 +1,86 @@
+# IMP-65-pin 2026-12-13T11:41:57Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl 9cb6fbe4bf6866cbb4ec8f7f566aa3b55dea5782; env -i PATH=... HOME=TMPDIR=<scratch>
+# bash -n autobyteus-wsl-start && node --test tests/start.test.mjs
+TAP version 13
+# Subtest: no launch line refuses before starting anything
+ok 1 - no launch line refuses before starting anything
+  ---
+  duration_ms: 11.642958
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 2 - running mode: echo " mirrored "
+  ---
+  duration_ms: 595.054834
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 3 - running mode: echo nat
+  ---
+  duration_ms: 723.739417
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 4 - running mode: return 127
+  ---
+  duration_ms: 707.792792
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 5 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 713.450167
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 6 - running mode: echo mirrored-other
+  ---
+  duration_ms: 529.730958
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 7 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 632.593958
+  type: 'test'
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 8 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 27.680916
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 9 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 544.360958
+  type: 'test'
+  ...
+# Subtest: links and non-root implicit targets are not mounted or repaired through the user path
+ok 10 - links and non-root implicit targets are not mounted or repaired through the user path
+  ---
+  duration_ms: 664.160125
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 11 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 554.585167
+  type: 'test'
+  ...
+# Subtest: failed implicit mount removes the empty mount point it made
+ok 12 - failed implicit mount removes the empty mount point it made
+  ---
+  duration_ms: 605.605459
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6361.501167
+# exit 0

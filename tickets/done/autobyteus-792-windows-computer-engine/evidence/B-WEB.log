@@ -1,0 +1,20 @@
+# B-WEB • excerpts in order, raw exit 0
+Sun Dec 13 12:14:57 UTC 2026
+13:14  up  6:03, 8 users, load averages: 34.35 36.80 36.59
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD 5c6eef640a44f32cc4a4c87bb4c7f2a0b86b8e3b
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir bash /private/tmp/b792-ylSiU9/gates
++ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.1s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 33.7s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
++ pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 44.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 29.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0

@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { EventEmitter } from 'events'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BaseServerManager } from '../baseServerManager'
@@ -19,11 +18,10 @@ const { mockScopedLogger } = vi.hoisted(() => {
   return { mockScopedLogger: logger }
 })
 
-vi.mock('axios', () => ({ default: { get: vi.fn() } }))
-
 vi.mock('../../logger', () => ({ logger: mockScopedLogger }))
 
 type FakeManager = EventEmitter & {
+  requestHealth: ReturnType<typeof vi.fn>
   startServer: ReturnType<typeof vi.fn>
   stopServer: ReturnType<typeof vi.fn>
   isRunning: ReturnType<typeof vi.fn>
@@ -32,6 +30,7 @@ type FakeManager = EventEmitter & {
 }
 
 const createManager = (): FakeManager => Object.assign(new EventEmitter(), {
+  requestHealth: vi.fn().mockResolvedValue({ status: 200, data: { status: 'ok' } }),
   startServer: vi.fn(),
   stopServer: vi.fn(async () => undefined),
   isRunning: vi.fn(() => false),
@@ -117,8 +116,9 @@ it('does not republish running from a diagnostic health response after a genuine
   const bridge = new ServerStatusManager(manager as unknown as BaseServerManager)
   manager.emit('ready')
   let resolve!: (value: any) => void
-  vi.mocked(axios.get).mockReturnValue(new Promise(r => { resolve = r }))
+  manager.requestHealth.mockReturnValue(new Promise(r => { resolve = r }))
   const checking = bridge.checkServerHealth()
+  expect(manager.requestHealth).toHaveBeenCalledWith(5000)
   manager.isRunning.mockReturnValue(false)
   manager.emit('error', new Error('current startup failed'))
   resolve({ status: 200, data: { status: 'ok' } })

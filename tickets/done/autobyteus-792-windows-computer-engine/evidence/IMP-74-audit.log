@@ -1,0 +1,25 @@
+# IMP-74-audit 2026-12-13T11:48:38Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 4d4c1aaff96e513aaf2c128f47cdba9616667f24; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+node --check tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/windows-view.mjs
+dir=autobyteus-web/components
+cmp "$dir/folderPicker/WindowsFolderRefusal.vue" <(git show "9cb6fbe4bf:$dir/windowsSetup/WindowsFolderRefusal.vue")
+test ! -e "$dir/windowsSetup/WindowsFolderRefusal.vue"
+test "$(git grep -l 'components/folderPicker/WindowsFolderRefusal.vue' -- "$dir" | wc -l)" -eq 5
+echo '5 picker imports; identical component, old file gone'
+if git grep -nE 'windowsSetup/WindowsFolderRefusal|WINDOWS_EXECUTABLE_NAME|Windows install folder' -- "$dir" autobyteus-application-devkit/src; then exit 1; fi
+if grep -nE 'wslArchive|wslHost|windowsDistribution|launch-profile|new Windows|/server/' autobyteus-web/electron/windows/windowsIpc.ts; then exit 1; fi
+echo 'No stale executable/location or UI imports and no IPC construction/process/server edges'
+git diff --check 9cb6fbe4bf HEAD -- . ':!tickets'
+git diff --check 0c5c22e231 HEAD -- . ':!tickets'
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+5 picker imports; identical component, old file gone
+No stale executable/location or UI imports and no IPC construction/process/server edges
+Licensing is consistent.
+Tracked files scanned: 9855
+Repository artifact hygiene check passed.
+Tracked files scanned: 119716
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0

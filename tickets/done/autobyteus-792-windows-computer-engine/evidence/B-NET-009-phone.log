@@ -1,0 +1,441 @@
+# B-NET-009-phone | 2026-12-13T19:06:12Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | Windows 11 x64 WSL2 mirrored, Mac 192.168.2.158 as paired Phone access client | Phone access on, pair by QR, poll one kept-alive connection, restart the node from Settings (reviewer priority 4)
+Sun Dec 13 19:06:12 UTC 2026
+{"state":"Off","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-way-status","phone-wifi-question","phone-show-qr","phone-how-it-works","phone-how-toggle","phone-how-body","connected-phones","phones-empty"],"addr":[]}
+exit=0
+Sun Dec 13 19:06:17 UTC 2026
+{"clicked":"[data-testid=phone-access-switch]","label":""}
+exit=0
+Sun Dec 13 19:06:18 UTC 2026
+{"clicked":"[data-testid=phone-show-qr]","label":"Allow and show QR code"}
+exit=0
+Sun Dec 13 19:06:19 UTC 2026
+{"state":"On","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-wifi-allowed","phone-wifi-switch","phone-code","phone-qr-image","phone-code-line","phone-code-timer","phone-code-close","phone-code-footnote","phone-firewall-help","phone-firewall-command","phone-firewall-copy","phone-about-code-toggle","phone-how-it-works","phone-how-toggle","connected-phones","phones-empty"],"addr":[]}
+exit=0
+Traceback (most recent call last):
+  File "/private/tmp/ab792r9.Q7Bc4o/client/pair-poll.py", line 99, in <module>
+    poll(pair(), sys.argv[1], int(sys.argv[2]))
+  File "/private/tmp/ab792r9.Q7Bc4o/client/pair-poll.py", line 50, in pair
+    assert url.startswith(ADDR + '/mobile?pairing=')
+AssertionError
+19:06:40.232Z QR decode length 0 address :// query keys [] image (1280, 1280)
+Traceback (most recent call last):
+  File "/private/tmp/ab792r9.Q7Bc4o/client/pair-poll.py", line 102, in <module>
+    poll(pair(), sys.argv[1], int(sys.argv[2]))
+  File "/private/tmp/ab792r9.Q7Bc4o/client/pair-poll.py", line 53, in pair
+    assert url.startswith(ADDR + '/mobile?pairing=')
+AssertionError
+Sun Dec 13 19:06:47 UTC 2026
+{"tag":"IMG","w":150,"h":150,"complete":true,"src":"data:image/svg+xml;cha","client":[186,186],"kids":0,"timer":"Valid for 4:32"}
+exit=0
+19:06:57.675Z QR decode length 0 address :// query keys [] image (1280, 1280)
+Traceback (most recent call last):
+  File "/private/tmp/ab792r9.Q7Bc4o/client/pair-poll.py", line 107, in <module>
+    poll(pair(), sys.argv[1], int(sys.argv[2]))
+  File "/private/tmp/ab792r9.Q7Bc4o/client/pair-poll.py", line 58, in pair
+    assert url.startswith(ADDR + '/mobile?pairing=')
+AssertionError
+19:07:29.608Z QR decode length 268 address http://192.168.2.137:42817/mobile query keys ['pairing'] image (600, 600)
+19:07:29.608Z QR decoded; PC address and port match; pairing data withheld
+19:07:29.661Z /graphql without credential 401 NODE_CREDENTIAL_REQUIRED
+19:07:29.692Z paired as Mac-792-r9, status 201 ; credential held in process only
+19:07:29.712Z new connection from local port 52876
+19:07:29.712Z status 200 (sample 1)
+Sun Dec 13 19:07:50 UTC 2026
+"clicked Settings"
+exit=0
+Sun Dec 13 19:07:51 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Sun Dec 13 19:07:53 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Sun Dec 13 19:07:54 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Sun Dec 13 19:08:00 UTC 2026
+app.log lines=1158 from=0
+exit=0
+Sun Dec 13 19:08:00 UTC 2026
+UTC=2026-12-13T19:08:01.9546630Z
+Established 127.0.0.1:54445->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:55397->127.0.0.1:42817 AutoByteus.exe(main) pid=4788
+Established 127.0.0.1:56601->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:58960->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:59256->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:60566->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:61227->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:62023->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:63654->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+exit=0
+Sun Dec 13 19:08:02 UTC 2026
+UTC=2026-12-13T19:08:03.3310006Z
+mirrored
+tcp42817:      10 ESTAB       1 LISTEN
+LISTEN 0.0.0.0:42817 users:(("node",pid=77,fd=35))
+    6     5  1000     349 node            /usr/bin/node /opt/autobyteus/starter/starter.mjs --launch-credential-from-env
+   32     5     0     349 supervisord     /opt/browser-tools/bin/python /usr/local/bin/supervisord -c /etc/supervisor/wsl/supervisord.conf
+   43    32  1000     348 Xvnc            /usr/bin/Xvnc :99 -geometry 1920x1080 -depth 24 -rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600 -SecurityTypes=None -localhost no -AlwaysS
+   77     6  1000     234 node            /usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 0.0.0.0 --port 42817 --data-dir /home/autobyteus/data
+exit=0
+Sun Dec 13 19:08:03 UTC 2026
+"sampler from 2026-12-13T19:08:04.401Z"
+exit=0
+19:08:10.444Z error RemoteDisconnected (sample 41)
+19:08:11.506Z error ConnectionRefusedError (sample 42)
+Sun Dec 13 19:08:08 UTC 2026
+UTC=2026-12-13T19:08:09.8711578Z before-click
+{"clicked":"server-monitor-restart-button","label":"Restart Server","at":"2026-12-13T19:08:09.996Z"}
+UTC=2026-12-13T19:08:10.0126380Z after-click
+exit=0
+Sun Dec 13 19:08:43 UTC 2026
+app.log lines=1217 from=1158
+[2026-12-13T19:08:09.997Z] [INFO] [electron] ServerStatusManager: Restarting server
+[2026-12-13T19:08:09.998Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T19:08:10.080Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:08:10.077Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:08:10.130Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:08:10.127Z","starter":"server-exited","pid":77,"version":"1.5.16","code":0,"signal":null}
+    at async ServerStatusManager.restartServer (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\serverStatusManager.js:83:13)
+    at async ServerStatusManager.restartServer (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\serverStatusManager.js:83:13)
+[2026-12-13T19:08:24.039Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-13T19:08:24.039Z] [ERROR] [electron] ServerStatusManager: Restart failed: PortConflictError: Backend port 42817 is in use
+    at async ServerStatusManager.restartServer (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\serverStatusManager.js:83:13)
+exit=0
+Sun Dec 13 19:08:43 UTC 2026
+{"now":"2026-12-13T19:08:44.965Z","samples":["19:08:04.616 running | Healthy | ","19:08:10.002 restarting | Healthy | Restarting AutoByteus…","19:08:24.204 error | Healthy | AutoByteus isn’t responding Restarting it usually helps. You"]}
+exit=0
+Sun Dec 13 19:08:58 UTC 2026
+UTC=2026-12-13T19:08:59.3027368Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+windows42817=TimeWait:6
+wslconfig=True
+exit=0
+Sun Dec 13 19:08:59 UTC 2026
+UTC=2026-12-13T19:09:00.5590717Z
+TimeWait 127.0.0.1:54445->127.0.0.1:42817 -
+TimeWait 127.0.0.1:55397->127.0.0.1:42817 -
+TimeWait 127.0.0.1:56601->127.0.0.1:42817 -
+TimeWait 127.0.0.1:60566->127.0.0.1:42817 -
+TimeWait 127.0.0.1:62023->127.0.0.1:42817 -
+TimeWait 127.0.0.1:63654->127.0.0.1:42817 -
+exit=0
+Sun Dec 13 19:09:10 UTC 2026
+app.log lines=1217 from=1158
+[2026-12-13T19:08:03.968Z] [ERROR] [electron.embedded-server.stderr] Could not connect to LM Studio at http://localhost:1234. Ensure the server is running. fetch failed
+[2026-12-13T19:08:03.970Z] [ERROR] [electron.embedded-server.stderr] Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+[2026-12-13T19:08:09.997Z] [INFO] [electron] ServerStatusManager: Restarting server
+[2026-12-13T19:08:09.998Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T19:08:10.080Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:08:10.077Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:08:10.130Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:08:10.127Z","starter":"server-exited","pid":77,"version":"1.5.16","code":0,"signal":null}
+[2026-12-13T19:08:10.142Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:08:18.771Z] [INFO] [electron] Ending remaining vncuser processes:
+153 at-spi-bus-laun
+159 dbus-daemon
+178 ssh-agent
+183 gpg-agent
+250 xiccd
+[2026-12-13T19:08:24.033Z] [ERROR] [electron.server.base-server-manager] Failed to start server: PortConflictError: Backend port 42817 is in use
+    at waitForBackendPort (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\backendPortAvailability.js:82:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async WindowsServerManager.waitForPortToBeFree (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\baseServerManager.js:68:9)
+    at async WindowsServerManager.startAttempt (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\baseServerManager.js:118:13)
+    at async ServerStatusManager.restartServer (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\serverStatusManager.js:83:13)
+    at async Session.<anonymous> (node:electron/js2c/browser_init:2:117721) {
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    owners: [],
+    inspection: 'unavailable',
+    observedAt: '2026-12-13T19:08:24.033Z'
+  }
+}
+[2026-12-13T19:08:24.039Z] [ERROR] [electron] ServerStatusManager: Server error: PortConflictError: Backend port 42817 is in use
+    at waitForBackendPort (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\backendPortAvailability.js:82:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async WindowsServerManager.waitForPortToBeFree (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\baseServerManager.js:68:9)
+    at async WindowsServerManager.startAttempt (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\baseServerManager.js:118:13)
+    at async ServerStatusManager.restartServer (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\serverStatusManager.js:83:13)
+    at async Session.<anonymous> (node:electron/js2c/browser_init:2:117721) {
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    owners: [],
+    inspection: 'unavailable',
+    observedAt: '2026-12-13T19:08:24.033Z'
+  }
+}
+[2026-12-13T19:08:24.039Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-13T19:08:24.039Z] [ERROR] [electron] ServerStatusManager: Restart failed: PortConflictError: Backend port 42817 is in use
+    at waitForBackendPort (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\backendPortAvailability.js:82:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async WindowsServerManager.waitForPortToBeFree (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\baseServerManager.js:68:9)
+    at async WindowsServerManager.startAttempt (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\baseServerManager.js:118:13)
+    at async ServerStatusManager.restartServer (D:\autobyteus-test\api792r9\copy\resources\app\dist\electron\server\serverStatusManager.js:83:13)
+    at async Session.<anonymous> (node:electron/js2c/browser_init:2:117721) {
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    owners: [],
+    inspection: 'unavailable',
+    observedAt: '2026-12-13T19:08:24.033Z'
+  }
+}
+exit=0
+Sun Dec 13 19:09:21 UTC 2026
+B-NET-009-restart-failed 26900
+exit=0
+Sun Dec 13 19:09:30 UTC 2026
+app.log lines=1217 from=0
+exit=0
+19:09:37.600Z error timeout (sample 119)
+Sun Dec 13 19:09:31 UTC 2026
+UTC=2026-12-13T19:09:32.9843913Z before-click
+{"clicked":"windows-restart","at":"2026-12-13T19:09:33.101Z"}
+UTC=2026-12-13T19:09:33.1114832Z after-click
+exit=0
+19:09:38.677Z error ConnectionRefusedError (sample 120)
+19:09:42.931Z new connection from local port 53546
+19:09:42.931Z status 200 (sample 124)
+# Repeat without any remote client (Mac polling stopped): are the app's own connections enough?
+19:10:08.387Z poll ended after 148 samples
+Sun Dec 13 19:10:07 UTC 2026
+UTC=2026-12-13T19:10:08.5699587Z
+{"status":"running","health":"Healthy","message":"","screen":""}
+exit=0
+Sun Dec 13 19:10:13 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Sun Dec 13 19:10:15 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Sun Dec 13 19:10:16 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Sun Dec 13 19:10:17 UTC 2026
+UTC=2026-12-13T19:10:18.3628802Z
+Established 127.0.0.1:51142->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:57136->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:57657->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:57836->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:58960->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:58962->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:60740->127.0.0.1:42817 AutoByteus.exe(main) pid=4788
+Established 127.0.0.1:64312->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:64402->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:64826->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+exit=0
+Sun Dec 13 19:10:18 UTC 2026
+app.log lines=1348 from=0
+exit=0
+Sun Dec 13 19:10:23 UTC 2026
+UTC=2026-12-13T19:10:25.3001089Z before-click
+{"clicked":"server-monitor-restart-button","at":"2026-12-13T19:10:25.421Z"}
+UTC=2026-12-13T19:10:25.4390096Z after-click
+exit=0
+Sun Dec 13 19:10:44 UTC 2026
+app.log lines=1481 from=1348
+[2026-12-13T19:10:25.419Z] [INFO] [electron] ServerStatusManager: Restarting server
+[2026-12-13T19:10:25.500Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:10:25.502Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:10:25.569Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:10:25.572Z","starter":"server-exited","pid":42,"version":"1.5.16","code":0,"signal":null}
+[2026-12-13T19:10:29.012Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:10:29.014Z","starter":"server-started","pid":226,"version":"1.5.16","source":"builtIn"}
+exit=0
+# Repeat 2 with a paired client connected again
+Sun Dec 13 19:10:52 UTC 2026
+"clicked Back to Workspace"
+exit=0
+Sun Dec 13 19:10:53 UTC 2026
+"clicked Nodes"
+exit=0
+Sun Dec 13 19:10:54 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:10:54 UTC 2026
+{"state":"On","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-way-status","phone-wifi-allowed","phone-wifi-switch","phone-show-qr","phone-how-it-works","phone-how-toggle","connected-phones","phones-revoke-all","phones-active-list","phones-active-row","phones-revoke"],"addr":[]}
+exit=0
+Sun Dec 13 19:10:59 UTC 2026
+{"clicked":"[data-testid=phone-show-qr]","label":"Show QR code"}
+exit=0
+19:11:03.293Z QR decode length 268 address http://192.168.2.137:42817/mobile query keys ['pairing'] image (600, 600)
+19:11:03.293Z QR decoded; PC address and port match; pairing data withheld
+19:11:03.321Z /graphql without credential 401 NODE_CREDENTIAL_REQUIRED
+19:11:03.352Z paired as Mac-792-r9, status 201 ; credential held in process only
+19:11:03.370Z new connection from local port 53824
+19:11:03.370Z status 200 (sample 1)
+Sun Dec 13 19:11:09 UTC 2026
+"clicked Settings"
+exit=0
+Sun Dec 13 19:11:09 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Sun Dec 13 19:11:11 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Sun Dec 13 19:11:12 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Sun Dec 13 19:11:13 UTC 2026
+app.log lines=1495 from=0
+exit=0
+19:11:19.628Z error RemoteDisconnected (sample 17)
+Sun Dec 13 19:11:17 UTC 2026
+UTC=2026-12-13T19:11:19.0393488Z before-click
+{"clicked":"server-monitor-restart-button","at":"2026-12-13T19:11:19.162Z"}
+UTC=2026-12-13T19:11:19.1798349Z after-click
+exit=0
+19:11:23.632Z error timeout (sample 18)
+19:11:25.689Z new connection from local port 53921
+19:11:25.689Z status 200 (sample 19)
+Sun Dec 13 19:11:35 UTC 2026
+app.log lines=1627 from=1495
+[2026-12-13T19:11:19.163Z] [INFO] [electron] ServerStatusManager: Restarting server
+[2026-12-13T19:11:19.246Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:11:19.244Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:11:19.313Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:11:19.312Z","starter":"server-exited","pid":226,"version":"1.5.16","code":0,"signal":null}
+[2026-12-13T19:11:19.325Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:11:22.545Z] [INFO] [electron] Ending remaining vncuser processes:
+247 xrdb
+[2026-12-13T19:11:22.829Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:11:22.827Z","starter":"server-started","pid":413,"version":"1.5.16","source":"builtIn"}
+exit=0
+Sun Dec 13 19:12:25 UTC 2026
+UTC=2026-12-13T19:12:26.1039575Z
+Established 127.0.0.1:51290->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:52635->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:52665->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:55432->127.0.0.1:42817 AutoByteus.exe(main) pid=4788
+Established 127.0.0.1:57498->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:60325->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:61855->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:63056->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:63507->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:64667->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+TimeWait 127.0.0.1:54047->127.0.0.1:42817 -
+TimeWait 127.0.0.1:54349->127.0.0.1:42817 -
+TimeWait 127.0.0.1:56716->127.0.0.1:42817 -
+TimeWait 127.0.0.1:58046->127.0.0.1:42817 -
+TimeWait 127.0.0.1:64175->127.0.0.1:42817 -
+TimeWait 127.0.0.1:65428->127.0.0.1:42817 -
+TimeWait 127.0.0.1:65432->127.0.0.1:42817 -
+exit=0
+# Summary of Settings restarts so far (mirrored; times UTC from app.log):
+# R1 19:08:10 paired client polling, session ~6 min old: server exit .13, desktop stop done 19:08:18.8 (at-spi, dbus, ssh-agent, gpg-agent, xiccd), FAILED 19:08:24.0 PortConflictError (desktop 5 s pre-launch check, owners [])
+# retry 19:09:33 via "Restart AutoByteus": running 19:09:42.5
+# R2 19:10:25 no remote client, session young: running 19:10:32 (ok)
+# R3 19:11:19 paired client polling, session young (xrdb only): running 19:11:25.9 (ok)
+# R4: same restart after the session settled (19:15:05), with a Windows bind watch
+Sun Dec 13 19:15:05 UTC 2026
+UTC=2026-12-13T19:15:07.0479602Z
+vncuser processes: at-spi2-registr x1, at-spi-bus-laun x1, copyq x3, dbus-daemon x2, dconf-service x1, gpg-agent x1, gvfs-afc-volume x1, gvfsd x1, gvfsd-metadata x1, gvfsd-trash x1, gvfs-goa-volume x1, gvfs-gphoto2-vo x1, gvfs-mtp-volume x1, gvfs-udisks2-vo x1, nm-applet x1, node x2, panel-10-notifi x1, panel-14-action x1, panel-6-systray x1, panel-8-pulseau x1, sleep x1, ssh-agent x1, Thunar x1, tumblerd x1, xfce4-notifyd x1, xfce4-panel x1, xfce4-session x1, xfconfd x1, xfdesktop x1, xfsettingsd x1, xfwm4 x1, xiccd x1, Xvnc x1,
+exit=0
+Sun Dec 13 19:15:16 UTC 2026
+app.log lines=1627 from=0
+exit=0
+Sun Dec 13 19:15:29 UTC 2026
+UTC=2026-12-13T19:15:31.0108327Z before-click
+exit=1
+Sun Dec 13 19:15:25 UTC 2026
+2026-12-13T19:15:26.246Z watch start
+2026-12-13T19:15:26.264Z bind 127.0.0.1 EADDRINUSE
+2026-12-13T19:15:26.266Z bind 0.0.0.0 EADDRINUSE
+2026-12-13T19:16:26.424Z watch end
+exit=0
+Sun Dec 13 19:16:39 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Sun Dec 13 19:16:41 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Sun Dec 13 19:16:42 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Sun Dec 13 19:16:43 UTC 2026
+{"present":true,"disabled":false,"label":"Restart Server"}
+exit=0
+Sun Dec 13 19:16:44 UTC 2026
+UTC=2026-12-13T19:16:45.3655942Z
+vncuser processes: at-spi2-registr x1, at-spi-bus-laun x1, copyq x3, dbus-daemon x2, dconf-service x1, gpg-agent x1, gvfs-afc-volume x1, gvfsd x1, gvfsd-metadata x1, gvfsd-trash x1, gvfs-goa-volume x1, gvfs-gphoto2-vo x1, gvfs-mtp-volume x1, gvfs-udisks2-vo x1, nm-applet x1, node x2, panel-10-notifi x1, panel-14-action x1, panel-6-systray x1, panel-8-pulseau x1, sleep x1, ssh-agent x1, Thunar x1, tumblerd x1, xfce4-notifyd x1, xfce4-panel x1, xfce4-session x1, xfconfd x1, xfdesktop x1, xfsettingsd x1, xfwm4 x1, xiccd x1, Xvnc x1,
+exit=0
+Sun Dec 13 19:16:50 UTC 2026
+app.log lines=1631 from=0
+exit=0
+19:16:56.799Z error RemoteDisconnected (sample 343)
+Sun Dec 13 19:16:55 UTC 2026
+UTC=2026-12-13T19:16:56.4524644Z before-click
+{"clicked":"server-monitor-restart-button","at":"2026-12-13T19:16:56.580Z"}
+UTC=2026-12-13T19:16:56.5979176Z after-click
+exit=0
+19:17:00.805Z error timeout (sample 344)
+19:17:05.870Z error ConnectionRefusedError (sample 346)
+19:17:09.000Z new connection from local port 55024
+19:17:09.000Z status 200 (sample 349)
+Sun Dec 13 19:16:51 UTC 2026
+2026-12-13T19:16:52.099Z watch start
+2026-12-13T19:16:52.112Z bind 127.0.0.1 EADDRINUSE
+2026-12-13T19:16:52.114Z bind 0.0.0.0 EADDRINUSE
+2026-12-13T19:16:57.273Z bind 127.0.0.1 free
+2026-12-13T19:16:57.274Z bind 0.0.0.0 free
+2026-12-13T19:17:05.798Z bind 127.0.0.1 EADDRINUSE
+2026-12-13T19:17:05.798Z bind 0.0.0.0 EADDRINUSE
+2026-12-13T19:17:52.138Z watch end
+exit=0
+Sun Dec 13 19:17:56 UTC 2026
+app.log lines=1767 from=1631
+[2026-12-13T19:16:56.581Z] [INFO] [electron] ServerStatusManager: Restarting server
+[2026-12-13T19:16:56.581Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T19:16:56.660Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:16:56.660Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:16:56.714Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:16:56.714Z","starter":"server-exited","pid":413,"version":"1.5.16","code":0,"signal":null}
+[2026-12-13T19:16:56.725Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:17:05.277Z] [INFO] [electron] Ending remaining vncuser processes:
+598 at-spi-bus-laun
+604 dbus-daemon
+623 ssh-agent
+628 gpg-agent
+696 xiccd
+[2026-12-13T19:17:05.572Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:17:05.571Z","starter":"server-started","pid":1025,"version":"1.5.16","source":"builtIn"}
+[2026-12-13T19:17:08.630Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T19:17:08.979Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+exit=0
+19:18:43.260Z error RemoteDisconnected (sample 442)
+19:18:47.266Z error timeout (sample 443)
+19:18:53.268Z error ConnectionRefusedError (sample 445)
+19:18:54.289Z new connection from local port 55564
+19:18:54.289Z status 200 (sample 446)
+19:19:21.633Z error RemoteDisconnected (sample 473)
+19:19:25.635Z error timeout (sample 474)
+19:20:54.926Z error ConnectionRefusedError (sample 497)
+19:20:58.044Z new connection from local port 55974
+19:20:58.044Z status 200 (sample 500)
+19:21:15.317Z poll ended after 516 samples
+# Repeat (R5) pairing below; restart results in B-NET-009-repeat.log
+19:24:51.283Z QR decode length 268 address http://192.168.2.137:42817/mobile query keys ['pairing'] image (600, 600)
+19:24:51.283Z QR decoded; PC address and port match; pairing data withheld
+19:24:51.403Z /graphql without credential 401 NODE_CREDENTIAL_REQUIRED
+19:24:51.419Z paired as Mac-792-r9, status 201 ; credential held in process only
+19:24:51.431Z new connection from local port 56681
+19:24:51.432Z status 200 (sample 1)
+19:25:14.799Z error RemoteDisconnected (sample 24)
+19:25:15.836Z error ConnectionRefusedError (sample 25)
+19:26:40.321Z error timeout (sample 102)
+19:27:05.483Z error ConnectionRefusedError (sample 109)
+19:27:10.739Z new connection from local port 57585
+19:27:10.739Z status 200 (sample 114)
+19:27:19.850Z poll ended after 122 samples
+# Fresh-VM pairing below; restart results in B-NET-009-fresh.log
+19:29:07.633Z QR decode length 268 address http://192.168.2.137:42817/mobile query keys ['pairing'] image (600, 600)
+19:29:07.633Z QR decoded; PC address and port match; pairing data withheld
+19:29:07.714Z /graphql without credential 401 NODE_CREDENTIAL_REQUIRED
+19:29:07.753Z paired as Mac-792-r9, status 201 ; credential held in process only
+19:29:07.769Z new connection from local port 58192
+19:29:07.769Z status 200 (sample 1)
+19:31:30.337Z error ConnectionResetError (sample 141)
+19:31:34.343Z error timeout (sample 142)
+19:31:39.403Z error ConnectionRefusedError (sample 144)
+19:31:42.541Z new connection from local port 58633
+19:31:42.541Z status 200 (sample 147)
+19:32:59.882Z poll ended after 222 samples

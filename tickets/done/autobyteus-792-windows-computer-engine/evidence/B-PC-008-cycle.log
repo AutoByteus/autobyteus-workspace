@@ -1,0 +1,51 @@
+# B-PC-008-cycle | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Compare desktop process counts through actual row Restart, no residual agents; check both mounts.
+Sun Dec 13 17:37:31 UTC 2026
+    0    19    18 S    Relay(20)            34
+ 1000    20    19 Ssl+ node                 34
+    0    54    19 Ss   supervisord          34
+ 1000    64    20 Ssl  node                 33
+ 1000    73    54 Sl   xfce4-session        33
+ 1000   129    19 Ss   ssh-agent            32
+ 1000   134    19 Ss   gpg-agent            32
+ 1000   206    73 Sl   xiccd                31
+    0   450   449 S    Relay(451)            0
+nat
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:42003 0.0.0.0:* users:(("node",pid=64,fd=33))
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=64,fd=35))
+LISTEN 0      511         127.0.0.1:41207 0.0.0.0:* users:(("node",pid=64,fd=32))
+Sun Dec 13 17:37:32 UTC 2026
+{"clicked":"[data-testid=\"computer-own-more\"]","label":""}
+Sun Dec 13 17:37:34 UTC 2026
+{"clicked":"[data-testid=\"computer-own-restart\"]","label":"Restart"}
+Sun Dec 13 17:37:35 UTC 2026
+[{"now":"restarting/Healthy","ms":247},{"now":"running/Healthy","ms":6792}]
+Sun Dec 13 17:37:43 UTC 2026
+{"info":{"drive":"D","diskBytes":6119489536,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false},"status":"running","health":"Healthy"}
+Sun Dec 13 17:37:44 UTC 2026
+    0   495   494 S    Relay(496)            6
+ 1000   496   495 Ssl+ node                  6
+    0   533   495 Ss   supervisord           6
+ 1000   543   496 Ssl  node                  6
+ 1000   553   533 Sl   xfce4-session         5
+ 1000   613   495 Ss   ssh-agent             5
+ 1000   619   495 Ss   gpg-agent             5
+ 1000   679   553 Sl   xiccd                 5
+    0   876   875 S    Relay(877)            0
+nat
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:40831 0.0.0.0:* users:(("node",pid=543,fd=33))
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=543,fd=35))
+LISTEN 0      511         127.0.0.1:37395 0.0.0.0:* users:(("node",pid=543,fd=34))
+Sun Dec 13 17:37:51 UTC 2026
+2026-12-13T17:37:53.338Z 55905 dialog /home/vncuser/AutoByteus-Shared D:\x5cautobyteus-test\x5capi792r8\x5cprofile\x5cAutoByteus-Shared 9p
+test markers intact; implicit mount and read grant present
+exit=0
+Sun Dec 13 17:37:54 UTC 2026
+{"status":200,"sharedRoot":{"path":"/home/vncuser/AutoByteus-Shared","missing":false,"writable":false,"canBeWritable":true},"added":[{"name":"readonly","path":"/mnt/d/autobyteus-test/api792r8/readonly","writable":false,"canBeWritable":true,"missing":false,"waiting":null}],"maxAdded":10}
+Sun Dec 13 17:37:55 UTC 2026
+[2026-12-13T17:37:36.845Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:37:38.954Z] [INFO] [electron] Ending remaining vncuser processes:
+129 ssh-agent
+134 gpg-agent
+206 xiccd

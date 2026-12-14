@@ -19,6 +19,7 @@ import { registerNodeDesktopRoutes } from "../../../src/api/rest/node-desktop.js
 import { registerRemoteAccessRoutes } from "../../../src/api/rest/remote-access.js";
 import { registerNodeDesktopWebsocket } from "../../../src/api/websocket/node-desktop.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { resolveNodeDesktop } from "../../../src/node-desktop/node-desktop-availability.js";
 import { STARTER_SOCKET_ENV } from "../../../src/node-update/starter-client.js";
 import type { CreatePairingSessionResult, PairingExchangeResult } from "../../../src/remote-access/domain/models.js";
 import { PhoneCredentialVerifier } from "../../../src/remote-access/services/phone-credential-verifier.js";
@@ -50,7 +51,7 @@ describe("node desktop routes", () => {
   let baseUrl: string;
   let desktop: net.Server;
   let desktopConnections: number;
-  let nodeHasDesktop: boolean;
+  let desktopTarget: () => ReturnType<typeof resolveNodeDesktop>;
   let detachOwner: () => void = () => undefined;
 
   beforeEach(async () => {
@@ -70,7 +71,7 @@ describe("node desktop routes", () => {
     });
     await new Promise<void>((resolve) => desktop.listen(0, "127.0.0.1", resolve));
     const desktopPort = (desktop.address() as AddressInfo).port;
-    nodeHasDesktop = true;
+    desktopTarget = () => ({ host: "127.0.0.1", port: desktopPort });
 
     app = fastify();
     await app.register(websocket);
@@ -80,7 +81,7 @@ describe("node desktop routes", () => {
       await registerRemoteAccessRoutes(restApp);
       await registerNodeDesktopRoutes(restApp);
     }, { prefix: "/rest" });
-    await registerNodeDesktopWebsocket(app, { viewers: new DesktopViewers(), resolveTarget: () => (nodeHasDesktop ? { host: "127.0.0.1", port: desktopPort } : null) });
+    await registerNodeDesktopWebsocket(app, { viewers: new DesktopViewers(), resolveTarget: () => desktopTarget() });
     await app.listen({ host: "127.0.0.1", port: 0 });
     baseUrl = `ws://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
     detachOwner = attachOwnerCredential(baseUrl.replace(/^ws/, "http"), OWNER);
@@ -89,7 +90,7 @@ describe("node desktop routes", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     detachOwner();
-    delete process.env[STARTER_SOCKET_ENV];
+    vi.unstubAllEnvs();
     await app.close();
     await new Promise<void>((resolve) => desktop.close(() => resolve()));
     // A phone's last-seen is written in the background (at most once a minute); retry while it finishes.
@@ -121,14 +122,38 @@ describe("node desktop routes", () => {
       });
     });
 
-  it("GET /rest/node-desktop reports a node desktop exactly on a Docker node", async () => {
+  it("GET /rest/node-desktop requires a starter to report a node desktop", async () => {
     const withoutStarter = await inject("GET", "/rest/node-desktop");
     expect(withoutStarter.statusCode).toBe(200);
     expect(withoutStarter.json()).toEqual({ available: false });
 
-    process.env[STARTER_SOCKET_ENV] = "/run/autobyteus/starter.sock";
+    vi.stubEnv(STARTER_SOCKET_ENV, "/run/autobyteus/starter.sock");
     const withStarter = await inject("GET", "/rest/node-desktop");
     expect(withStarter.json()).toEqual({ available: true });
+  });
+
+  it.skipIf(process.platform === "win32")("streams the WSL starter desktop over its private socket (AC-B14)", async () => {
+    // Relisten without TCP, so a connection to a loopback port cannot satisfy the assertion.
+    await new Promise<void>((resolve) => desktop.close(() => resolve()));
+    const socketPath = path.join(appDataDir, "rfb.sock");
+    await new Promise<void>((resolve, reject) => {
+      desktop.once("error", reject);
+      desktop.listen(socketPath, resolve);
+    });
+    desktopTarget = () => resolveNodeDesktop(process.env);
+    vi.stubEnv("AUTOBYTEUS_NODE_DESKTOP_SOCKET", socketPath);
+    expect((await inject("GET", "/rest/node-desktop")).json()).toEqual({ available: false });
+    expect(await connect("/ws/node-desktop?mode=view")).toMatchObject({ code: 4404 });
+    expect(desktopConnections).toBe(0);
+
+    vi.stubEnv(STARTER_SOCKET_ENV, path.join(appDataDir, "starter.sock"));
+    expect((await inject("GET", "/rest/node-desktop")).json()).toEqual({ available: true });
+    for (const mode of ["view", "control"]) {
+      expect(await connect(`/ws/node-desktop?mode=${mode}`)).toMatchObject({
+        kind: "open-then-closed", code: 1000, firstMessage: RFB_VERSION,
+      });
+    }
+    expect(desktopConnections).toBe(2);
   });
 
   it("NAS-01 streams the node desktop to the owner's desktop in either mode", async () => {
@@ -170,7 +195,7 @@ describe("node desktop routes", () => {
   });
 
   it("answers 4404 NODE_DESKTOP_UNAVAILABLE on a node without a node desktop", async () => {
-    nodeHasDesktop = false;
+    desktopTarget = () => null;
     expect(await connect("/ws/node-desktop?mode=view")).toEqual({
       kind: "open-then-closed",
       firstMessage: null,

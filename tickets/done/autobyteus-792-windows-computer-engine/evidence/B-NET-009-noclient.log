@@ -1,0 +1,167 @@
+# B-NET-009-noclient | 2026-12-13T19:55:55Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | NAT -> mirrored via Phone Setup, Phone access left off, no other device; Settings restart with Windows bind watch; if it fails, immediate retry
+Sun Dec 13 19:55:55 UTC 2026
+UTC=2026-12-13T19:55:57.7397590Z before-launch Cfree=19578363904 Dfree=116971442176 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+2026-12-13T19:55:58.334Z 122 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19578519552
+2026-12-13T19:55:58.360Z 147 app PID 12260
+2026-12-13T19:55:58.920Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19578519552
+2026-12-13T19:55:59.326Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19578519552
+2026-12-13T19:56:06.562Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19577991168
+exit=0
+Sun Dec 13 19:56:06 UTC 2026
+"clicked Nodes"
+exit=0
+Sun Dec 13 19:56:07 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:56:08 UTC 2026
+UTC=2026-12-13T19:56:10.4394968Z config bytes=33 rule count=1 ports=42817
+exit=0
+Sun Dec 13 19:56:16 UTC 2026
+"clicked Manage Nodes"
+exit=0
+Sun Dec 13 19:56:17 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:56:18 UTC 2026
+{"state":"Off","card":"Let other devices reach Your AutoByteus\n\nFor now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.\n\n1\n\nAdd these two lines to %USERPROFILE%\\.wslconfig:\n\n[wsl2]\nnetworkingMode=mirrored\nCopy\n\nThis changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.\n\n2\n\nAllow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:\n\nNew-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\n\nSaved. WSL needs a restart to us","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","wsl-setup-card","wsl-setup-step-1","wsl-setup-wslconfig","wsl-setup-copy-wslconfig","wsl-setup-warning","wsl-setup-step-2","wsl-setup-firewall","wsl-setup-copy-firewall","wsl-setup-step-3","wsl-setup-state","wsl-setup-restart","connected-phones","phones-revoke-all","phones-active-list","phones-active-row","phones-revoke","phones-active-row","phones-revoke","phones-active-row","phones-revoke","phones-active-row","phones-revoke"],"addr":[]}
+exit=0
+Sun Dec 13 19:56:19 UTC 2026
+UTC=2026-12-13T19:56:20.9896784Z before-click
+{"confirmed":true,"at":"2026-12-13T19:56:22.023Z"}
+UTC=2026-12-13T19:56:22.0454992Z after-click
+19:56:22.547Z windows local-port-42817 TimeWait:4
+exit=0
+Sun Dec 13 19:58:25 UTC 2026
+app.log lines=804 from=0
+[2026-12-13T19:57:55.452Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:57:55.452Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":62755}
+[2026-12-13T19:58:00.586Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:58:00.588Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":57619}
+[2026-12-13T19:58:05.394Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T19:58:05.725Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:58:05.726Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":52481}
+[2026-12-13T19:58:10.864Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:58:10.865Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":47342}
+[2026-12-13T19:58:15.999Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:58:16.000Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":42208}
+[2026-12-13T19:58:21.111Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:58:21.112Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":37095}
+[2026-12-13T19:58:21.636Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:58:21.636Z","starter":"server-started","pid":77,"version":"1.5.16","source":"builtIn"}
+exit=0
+Sun Dec 13 19:58:36 UTC 2026
+"clicked Settings"
+exit=0
+Sun Dec 13 19:58:37 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Sun Dec 13 19:58:40 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Sun Dec 13 19:58:41 UTC 2026
+exit=1
+Sun Dec 13 19:58:42 UTC 2026
+{"restartButton":false,"at":"2026-12-13T19:58:44.081Z"}
+exit=0
+Sun Dec 13 19:58:44 UTC 2026
+UTC=2026-12-13T19:58:44.8644252Z
+Established 127.0.0.1:51017->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9916
+Established 127.0.0.1:51938->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9916
+Established 127.0.0.1:53393->127.0.0.1:42817 AutoByteus.exe(main) pid=12260
+Established 127.0.0.1:55719->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9916
+Established 127.0.0.1:57436->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9916
+Established 127.0.0.1:61192->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9916
+Established 127.0.0.1:61731->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9916
+Established 127.0.0.1:64411->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9916
+Established 127.0.0.1:65441->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9916
+exit=0
+Sun Dec 13 19:58:48 UTC 2026
+{"url":"#/settings","buttons":["Back to Workspace","Profile","API Keys","Agent Runtimes","Model Routing","Token Statistics","Display","Language","Local Tools","MCP Servers","Agent Packages","Server Settings","Basics","Embedding","Advanced","Migrations","Extensions","Updates","All Settings","Server Status & Logs","Save"]}
+exit=0
+Sun Dec 13 19:58:53 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Sun Dec 13 19:58:54 UTC 2026
+{"restartButton":true,"at":"2026-12-13T19:58:55.636Z"}
+exit=0
+Sun Dec 13 19:59:05 UTC 2026
+UTC=2026-12-13T19:59:06.7260751Z before-click
+{"clicked":"server-monitor-restart-button","at":"2026-12-13T19:59:06.848Z"}
+UTC=2026-12-13T19:59:06.8613258Z after-click
+exit=0
+Sun Dec 13 19:59:01 UTC 2026
+2026-12-13T19:59:02.320Z watch start
+2026-12-13T19:59:02.333Z bind 127.0.0.1 EADDRINUSE
+2026-12-13T19:59:02.335Z bind 0.0.0.0 EADDRINUSE
+2026-12-13T20:00:17.385Z watch end
+exit=0
+Sun Dec 13 20:00:24 UTC 2026
+{"clicked":"[data-testid=windows-restart]","label":"Restart AutoByteus"}
+exit=0
+Sun Dec 13 20:00:39 UTC 2026
+UTC=2026-12-13T20:00:40.3446637Z
+{"status":"running","health":"Healthy","message":"","screen":""}
+exit=0
+Sun Dec 13 20:00:40 UTC 2026
+app.log lines=1113 from=0
+[2026-12-13T20:00:25.031Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T20:00:32.986Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T20:00:32.984Z","starter":"server-started","pid":42,"version":"1.5.16","source":"builtIn"}
+[2026-12-13T20:00:38.505Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T20:00:38.841Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+exit=0
+Sun Dec 13 20:00:49 UTC 2026
+"window close requested 2026-12-13T20:00:50.775Z"
+UTC=2026-12-13T20:00:54.7770384Z app 12260 exited=True
+2026-12-13T20:00:54.657Z 296444 app exit 0 null Cfree=19568189440
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 20:00:55 UTC 2026
+20:00:56.6Z running=[AutoByteus-E2E-5338212bb0dad3229e5b] vm=True
+20:01:11.1Z running=[] vm=True
+20:02:11.1Z running=[] vm=False
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 20:02:16 UTC 2026
+after restoration: config=False; rule count=0
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 20:02:18 UTC 2026
+exit=1
+Sun Dec 13 20:02:26 UTC 2026
+UTC=2026-12-13T20:02:28.9537315Z config=False rule=0 running=[]
+exit=0
+Sun Dec 13 20:05:33 UTC 2026
+UTC=2026-12-13T20:05:35.9015737Z
+WSL version: 2.6.3.0
+Kernel version: 6.6.87.2-1
+WSLg version: 1.0.71
+MSRDC version: 1.2.6353
+Direct3D version: 1.611.1-81528511
+DXCore version: 10.0.26100.1-240331-1435.ge-release
+Windows version: 10.0.22631.6199
+Microsoft Windows 11 Home 10.0.22631
+exit=0

@@ -1,0 +1,267 @@
+# IMP-174-guidance-red 2026-12-14T04:33:01Z macOS 26.5.2 arm64 Node v22.23.1 load { 47.50 55.83 46.23 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine f34dbbd224d2ce7b3374dfae7886edab6210a044; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes:  M autobyteus-web/components/server/__tests__/PortConflictPresentation.spec.ts  M autobyteus-web/components/windowsSetup/__tests__/WindowsSetup.spec.ts 
+$ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/windowsSetup/ components/server/__tests__/PortConflictPresentation.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.16 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/windowsSetup/ components/server/__tests__/PortConflictPresentation.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > says from the start that restarting WSL can take about two minutes (CR-18)
+serverStore: Updating server status with: {
+  status: 'restarting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'starting' }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: 'starting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'error', message: 'Backend port 42817 is in use' }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'restarting' }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: 'restarting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'error', message: 'Backend port 42817 is in use' }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > shows no slow-start line while an update runs
+serverStore: Updating server status with: {
+  status: 'starting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+serverStore: Updating server status with: { status: 'updating', targetVersion: '1.6.1' }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > names the Windows program that holds the port, as Mac and Linux do (CR-17)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object], [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > names the program that holds the port on a first install too (CR-20)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds nothing to a first install that failed for another reason (CR-20)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: undefined
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > names the button each Windows screen has, in Chinese too (O-1)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts (26 tests | 3 failed) 82ms
+   ✓ pauses while choosing; one action when the drive panel closes 13ms
+   ✓ shows NOT_X64 instead of starting any step 1ms
+   ✓ shows WINDOWS_TOO_OLD instead of starting any step 2ms
+   ✓ shows VIRTUALIZATION_OFF instead of starting any step 1ms
+   ✓ offers a retry on the failed wsl step for WSL_PROMPT_REFUSED (AC-B9) 2ms
+   ✓ offers a retry on the failed download step for DOWNLOAD_FAILED (AC-B9) 2ms
+   ✓ offers a retry on the failed download step for ARCHIVE_MISMATCH (AC-B9) 3ms
+   ✓ offers a retry on the failed setUp step for C_BELOW_5_GB (AC-B9) 2ms
+   ✓ waits for Check again when neither drive fits (AC-B4) 2ms
+   ✓ shows BIOS guidance and copies WSL text on setUp 2ms
+   ✓ shows BIOS guidance and copies WSL text on start 1ms
+   ✓ later opening, update and rollback remain distinct from initial setup and never offer reset 3ms
+   ✓ offers first install once: notInstalled 0ms
+   ✓ offers first install once: installed 0ms
+   ✓ offers first install once: notAvailableHere 0ms
+   ✓ offers first install once: failed 0ms
+   ✓ uses the fixed port and warns before an explicit WSL restart, then shows the NAT fallback 7ms
+   ✓ explains Docker discovery instead of declaring its published port unreachable; re-reads on focus 4ms
+   ✓ says from the start that restarting WSL can take about two minutes (CR-18) 3ms
+   ✓ adds a line once a starting is reported slow, and drops it when it ends 5ms
+   ✓ adds a line once a restarting is reported slow, and drops it when it ends 2ms
+   ✓ shows no slow-start line while an update runs 2ms
+   × names the Windows program that holds the port, as Mac and Linux do (CR-17) 7ms
+     → expected 'AutoByteus isn’t respondingBackend po…' to contain 'stop or reconfigure it, then click Re…'
+   × names the program that holds the port on a first install too (CR-20) 5ms
+     → expected '4Start your AutoByteusYour AutoByteus…' to contain 'stop or reconfigure it, then click Tr…'
+   ✓ adds nothing to a first install that failed for another reason (CR-20) 3ms
+   × names the button each Windows screen has, in Chinese too (O-1) 7ms
+     → expected '后端端口 42817 已被占用。未知应用（进程 ID：912）“重启服务器…' to contain '然后点击“重试”。'
+stderr | components/server/__tests__/PortConflictPresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/server/__tests__/PortConflictPresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/server/__tests__/PortConflictPresentation.spec.ts > shows safe conflict guidance in en without details/reset and supplies derived monitor summary
+serverStore: Updating server status with: {
+  status: 'error',
+  baseUrl: 'http://127.0.0.1:54321',
+  urls: { graphql: '', rest: '', graphqlWs: '', terminalWs: '', health: '' },
+  healthCheckStatus: '',
+  message: 'old timeout error',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 54321,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+ServerLoading: Component mounted with status: error
+ServerMonitor: Component mounted with status: error
+
+stdout | components/server/__tests__/PortConflictPresentation.spec.ts > shows safe conflict guidance in en without details/reset and supplies derived monitor summary
+serverStore: Updating server status with: {
+  status: 'running',
+  baseUrl: 'http://127.0.0.1:54321',
+  urls: { graphql: '', rest: '', graphqlWs: '', terminalWs: '', health: '' },
+  healthCheckStatus: '',
+  message: 'old timeout error',
+  diagnostic: undefined
+}
+ServerLoading: Status changed from error to running
+
+stdout | components/server/__tests__/PortConflictPresentation.spec.ts > shows safe conflict guidance in zh-CN without details/reset and supplies derived monitor summary
+serverStore: Updating server status with: {
+  status: 'error',
+  baseUrl: 'http://127.0.0.1:54321',
+  urls: { graphql: '', rest: '', graphqlWs: '', terminalWs: '', health: '' },
+  healthCheckStatus: '',
+  message: 'old timeout error',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 54321,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+ServerLoading: Component mounted with status: error
+ServerMonitor: Component mounted with status: error
+
+stdout | components/server/__tests__/PortConflictPresentation.spec.ts > shows safe conflict guidance in zh-CN without details/reset and supplies derived monitor summary
+serverStore: Updating server status with: {
+  status: 'running',
+  baseUrl: 'http://127.0.0.1:54321',
+  urls: { graphql: '', rest: '', graphqlWs: '', terminalWs: '', health: '' },
+  healthCheckStatus: '',
+  message: 'old timeout error',
+  diagnostic: undefined
+}
+ServerLoading: Status changed from error to running
+
+ ✓ components/server/__tests__/PortConflictPresentation.spec.ts (2 tests) 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/windowsSetup/__tests__/WindowsSetup.spec.ts > names the Windows program that holds the port, as Mac and Linux do (CR-17)
+AssertionError: expected 'AutoByteus isn’t respondingBackend po…' to contain 'stop or reconfigure it, then click Re…'
+
+Expected: "stop or reconfigure it, then click Restart AutoByteus."
+Received: "AutoByteus isn’t respondingBackend port 42817 is already in use.node.exe (PID 912)Unknown application (PID 4)Restart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process.Show detailsRestart AutoByteus"
+
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts:237:23
+    235|   expect(card.get('[data-testid="windows-port-conflict"]').text()).toC…
+    236|   expect(card.findAll('li').map(line => line.text())).toEqual(['node.e…
+    237|   expect(card.text()).toContain('stop or reconfigure it, then click Re…
+       |                       ^
+    238|   expect(card.text()).not.toContain('Restart Server')
+    239|   expect(card.text()).not.toContain('Restarting it usually helps')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  components/windowsSetup/__tests__/WindowsSetup.spec.ts > names the program that holds the port on a first install too (CR-20)
+AssertionError: expected '4Start your AutoByteusYour AutoByteus…' to contain 'stop or reconfigure it, then click Tr…'
+
+Expected: "stop or reconfigure it, then click Try again."
+Received: "4Start your AutoByteusYour AutoByteus didn't start.Backend port 42817 is already in use.node.exe (PID 912)Restart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process.Try againCopy details"
+
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts:267:23
+    265|   expect(step.get('[data-testid="windows-port-conflict"]').text()).toC…
+    266|   expect(step.findAll('li').map(line => line.text())).toEqual(['node.e…
+    267|   expect(step.text()).toContain('stop or reconfigure it, then click Tr…
+       |                       ^
+    268|   expect(step.text()).not.toContain('Restart Server')
+    269|   expect(step.find('[data-testid="windows-try-again"]').exists()).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  components/windowsSetup/__tests__/WindowsSetup.spec.ts > names the button each Windows screen has, in Chinese too (O-1)
+AssertionError: expected '后端端口 42817 已被占用。未知应用（进程 ID：912）“重启服务器…' to contain '然后点击“重试”。'
+
+Expected: "然后点击“重试”。"
+Received: "后端端口 42817 已被占用。未知应用（进程 ID：912）“重启服务器”仅控制本应用管理的后端，无法停止其他应用的监听进程。请先确认占用端口的应用，停止该应用或更改其配置，然后重试。这里显示的身份信息只是当前快照，请勿据此停止不熟悉的进程。"
+
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts:285:70
+    283|   try {
+    284|     const step = await firstStartFailed(conflict)
+    285|     expect(step.get('[data-testid="windows-port-conflict"]').text()).t…
+       |                                                                      ^
+    286|     expect(step.get('[data-testid="windows-try-again"]').text()).toBe(…
+    287|     view.unmount()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 25 passed (28)
+   Start at  05:33:04
+   Duration  8.51s (transform 4.06s, setup 7.45s, collect 218ms, tests 105ms, environment 280ms, prepare 183ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

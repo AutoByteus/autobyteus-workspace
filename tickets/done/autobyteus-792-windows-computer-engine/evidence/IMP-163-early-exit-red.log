@@ -1,0 +1,92 @@
+# IMP-163-early-exit-red 2026-12-14T03:14:16Z macOS 26.5.2 arm64 Node v22.23.1 load { 33.40 32.72 26.68 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine fb90605aa648e417aa7bbced179e43a80640f2ab; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes:  M autobyteus-web/electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts 
+$ pnpm -C autobyteus-web test:electron --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts (10 tests | 4 failed) 283ms
+   ✓ starts a WSL node although Windows refuses the bind, when only WSL itself listens 4ms
+   ✓ refuses, naming the Windows program that listens on 127.0.0.1 2ms
+   ✓ refuses, naming the Windows program that listens on [::1] 1ms
+   ✓ lets the Linux decide when netstat cannot be read 1ms
+   ✓ runs the same check on Restart Server and on restart-wsl 2ms
+   × keeps the node's own error when it exits before health and nothing listens on Windows (CR-19) 59ms
+     → expected [Function] to throw error including 'exited before health was available (c…' but got 'Backend port 54321 is in use'
+   × keeps the node's own error when it exits before health and only WSL's relay listens (CR-19) 54ms
+     → expected [Function] to throw error including 'exited before health was available (c…' but got 'Backend port 54321 is in use'
+   × keeps the node's own error when it exits before health and netstat cannot be read (CR-19) 54ms
+     → expected [Function] to throw error including 'exited before health was available (c…' but got 'Backend port 54321 is in use'
+   × blames the port, with its owner, when a Windows program took it and the node exits before health (CR-19) 53ms
+     → expected { status: 'error', …(5) } to match object { status: 'error', …(2) }
+(9 matching properties omitted from actual)
+   ✓ raises nothing for a start that was stopped while the port was read 54ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > keeps the node's own error when it exits before health and nothing listens on Windows (CR-19)
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > keeps the node's own error when it exits before health and only WSL's relay listens (CR-19)
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > keeps the node's own error when it exits before health and netstat cannot be read (CR-19)
+AssertionError: expected [Function] to throw error including 'exited before health was available (c…' but got 'Backend port 54321 is in use'
+
+Expected: "exited before health was available (code 1)"
+Received: "Backend port 54321 is in use"
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:137:3
+    135|   arrange(node)
+    136|   await node.die('the server could not open its database')
+    137|   await start
+       |   ^
+    138|   expect(node.bridge.getStatus()).toMatchObject({ status: ServerStatus…
+    139|   expect(node.bridge.getStatus().diagnostic).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > blames the port, with its owner, when a Windows program took it and the node exits before health (CR-19)
+AssertionError: expected { status: 'error', …(5) } to match object { status: 'error', …(2) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "diagnostic": {
+-     "inspection": "available",
++     "inspection": "unavailable",
+      "kind": "port-conflict",
+-     "owners": [
+-       {
+-         "executable": "node.exe",
+-         "pid": 912,
+-       },
+-     ],
++     "owners": [],
+      "port": 54321,
+    },
+    "message": "Backend port 54321 is in use",
+    "status": "error",
+  }
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:151:30
+    149|   await die('EADDRINUSE')
+    150|   await start
+    151|   expect(bridge.getStatus()).toMatchObject({
+       |                              ^
+    152|     status: ServerStatus.ERROR, message: 'Backend port 54321 is in use…
+    153|     diagnostic: { kind: 'port-conflict', port: 54321, owners: [{ pid: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 6 passed (10)
+   Start at  04:14:17
+   Duration  548ms (transform 85ms, setup 0ms, collect 105ms, tests 283ms, environment 0ms, prepare 37ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

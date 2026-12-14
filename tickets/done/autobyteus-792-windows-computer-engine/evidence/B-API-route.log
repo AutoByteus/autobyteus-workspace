@@ -1,0 +1,32 @@
+# B-API-route • excerpts in order, raw exit 0
+Sun Dec 13 12:12:31 UTC 2026
+13:12  up  6:01, 8 users, load averages: 39.65 38.29 36.94
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD 12597c6080e5b668f8a4c23c5b4fd8fc4c30b5b6
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir bash /private/tmp/b792-ylSiU9/route 5c6eef640a44f32cc4a4c87bb4c7f2a0b86b8e3b
++ git fetch --depth=3 --no-tags origin 5c6eef640a44f32cc4a4c87bb4c7f2a0b86b8e3b
+From /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine
++ git checkout --detach 5c6eef640a44f32cc4a4c87bb4c7f2a0b86b8e3b
+HEAD is now at 5c6eef640 test(792): require the additive WSL mode and NAT suppression on the network route
++ git rev-parse HEAD
+5c6eef640a44f32cc4a4c87bb4c7f2a0b86b8e3b
++ pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts --reporter=verbose --no-watch --maxWorkers=1
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (nat) only outside containers (AC-B15)
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (nat) only outside containers (AC-B15)
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (mirrored) only outside containers (AC-B15)
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (mirrored) only outside containers (AC-B15)
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy 435ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential 30ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (nat) only outside containers (AC-B15) 18ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (mirrored) only outside containers (AC-B15) 16ms
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way 94ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  13:12:33
+   Duration  1.45s (transform 222ms, setup 117ms, import 239ms, tests 594ms, environment 0ms)
+# exit 0

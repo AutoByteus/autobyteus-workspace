@@ -1,0 +1,12 @@
+# IMP-121-panels 2026-12-13T16:55:17Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine ec3edef2013b50043860259dc5fc0bbe40349bda; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 SharedRoot.spec.ts ExtensionsManager.spec.ts SharedFolderRow.spec.ts sharedFoldersStore.spec.ts windowsSharedFoldersStore.spec.ts managedComputersStore.spec.ts
+ ✓ stores/__tests__/managedComputersStore.spec.ts (13 tests) 12ms
+ ✓ stores/__tests__/sharedFoldersStore.spec.ts (7 tests) 7ms
+ ✓ stores/__tests__/windowsSharedFoldersStore.spec.ts (20 tests) 11ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts (16 tests) 103ms
+ ✓ components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts (2 tests) 20ms
+ ✓ components/settings/sharedFolders/__tests__/SharedRoot.spec.ts (3 tests) 30ms
+ Test Files  6 passed (6)
+      Tests  61 passed (61)
+# exit 0

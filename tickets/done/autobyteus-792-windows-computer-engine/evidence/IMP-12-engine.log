@@ -1,0 +1,328 @@
+# IMP-12-engine 2026-12-13T06:18:11Z 26.5.2 Darwin arm64 Node v22.23.1 uid 501
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-netplan @ 8b1482dc2be817ffb62d5efb911100964f44d036
+# env -i PATH="$PATH" HOME=<temp> TMPDIR=<temp> TEST_LIMACTL=<temp>/lima/bin/limactl node --test --test-name-pattern="^(?!.*AC-A5)" tests/computer-engine.test.mjs
+# archive from PINS.lima.url verified before extraction; SHA-256:
+79d2b6c357cfd1c4a93ead440d7f545c5b5e159d1c2090c4a2b418cfa4198bc1  /private/tmp/np792.dmH17ov9/lima.tgz
+limactl version 2.3.1
+TAP version 13
+# Subtest: the description: contract version 4, provides computer-engine, every node, Apple silicon Macs only
+ok 1 - the description: contract version 4, provides computer-engine, every node, Apple silicon Macs only
+  ---
+  duration_ms: 95.378459
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout; every pin is an https URL with a SHA-256
+ok 2 - the package packs with the contract layout; every pin is an https URL with a SHA-256
+  ---
+  duration_ms: 14.957083
+  type: 'test'
+  ...
+# Subtest: install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+ok 3 - install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+  ---
+  duration_ms: 388.611167
+  type: 'test'
+  ...
+# time="2026-12-13T07:18:13+01:00" level=info msg="`/tmp/ce-oe6rl2/case-2/data/vm.yaml`: OK"
+# time="2026-12-13T07:18:13+01:00" level=info msg="`/tmp/ce-oe6rl2/case-2/vm/a1b2c3/c/lima.yaml`: OK"
+# Subtest: 792 AC-A5: Ubuntu networking is optional for first setup and in-place update boots
+ok 4 - 792 AC-A5: Ubuntu networking is optional for first setup and in-place update boots
+  ---
+  duration_ms: 550.645
+  type: 'test'
+  ...
+# limactl validate vm.yaml passed
+# limactl validate lima.yaml passed
+# Subtest: a download that does not match its pin: refused, nothing created, no partial file
+ok 5 - a download that does not match its pin: refused, nothing created, no partial file
+  ---
+  duration_ms: 3.4735
+  type: 'test'
+  ...
+# Subtest: a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+ok 6 - a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+  ---
+  duration_ms: 979.548166
+  type: 'test'
+  ...
+# Subtest: an Update whose download fails leaves the old machine and stamp; the old version still starts
+ok 7 - an Update whose download fails leaves the old machine and stamp; the old version still starts
+  ---
+  duration_ms: 394.83075
+  type: 'test'
+  ...
+# Subtest: DS-015: an Update with new programs replaces them in place; the machine and its image are kept, the stamp last
+ok 8 - DS-015: an Update with new programs replaces them in place; the machine and its image are kept, the stamp last
+  ---
+  duration_ms: 996.073167
+  type: 'test'
+  ...
+# Subtest: an Update with only a new Lima swaps it without starting the machine; a new image alone changes nothing
+ok 9 - an Update with only a new Lima swaps it without starting the machine; a new image alone changes nothing
+  ---
+  duration_ms: 377.786375
+  type: 'test'
+  ...
+# Subtest: an Update whose Docker step fails: the machine stopped by force and kept, the stamp marks what it replaced; the next Update finishes it
+ok 10 - an Update whose Docker step fails: the machine stopped by force and kept, the stamp marks what it replaced; the next Update finishes it
+  ---
+  duration_ms: 887.820708
+  type: 'test'
+  ...
+# Subtest: SR-025: an Update cut short inside a program's replacement: the stamp already marks both programs; the retry keeps the machine and finishes
+ok 11 - SR-025: an Update cut short inside a program's replacement: the stamp already marks both programs; the retry keeps the machine and finishes
+  ---
+  duration_ms: 517.920125
+  type: 'test'
+  ...
+# Subtest: SR-025: a new engine alone: the stamp is marked before the machine boots; a machine that does not boot is kept, and the retry boots it and finishes
+ok 12 - SR-025: a new engine alone: the stamp is marked before the machine boots; a machine that does not boot is kept, and the retry boots it and finishes
+  ---
+  duration_ms: 432.945833
+  type: 'test'
+  ...
+# Subtest: SR-025: the stamp is replaced by a rename, never written in place; a write cut short leaves the earlier stamp
+ok 13 - SR-025: the stamp is replaced by a rename, never written in place; a write cut short leaves the earlier stamp
+  ---
+  duration_ms: 549.334
+  type: 'test'
+  ...
+# Subtest: 792 AC-A2: the genuine 770 record with four hashes is cleared and set up again
+ok 14 - 792 AC-A2: the genuine 770 record with four hashes is cleared and set up again
+  ---
+  duration_ms: 856.763084
+  type: 'test'
+  ...
+# Subtest: 792 REQ-A1: an unreadable setup record blocks install, status and start without touching the machine
+    # Subtest: EIO on the record only
+    ok 1 - EIO on the record only
+      ---
+      duration_ms: 1.526875
+      type: 'test'
+      ...
+    # Subtest: EACCES
+    ok 2 - EACCES
+      ---
+      duration_ms: 1.89175
+      type: 'test'
+      ...
+    # Subtest: EISDIR
+    ok 3 - EISDIR
+      ---
+      duration_ms: 2.804209
+      type: 'test'
+      ...
+    # Subtest: invalid JSON
+    ok 4 - invalid JSON
+      ---
+      duration_ms: 1.838042
+      type: 'test'
+      ...
+    # Subtest: null
+    ok 5 - null
+      ---
+      duration_ms: 2.270208
+      type: 'test'
+      ...
+    # Subtest: null pins
+    ok 6 - null pins
+      ---
+      duration_ms: 2.199708
+      type: 'test'
+      ...
+    # Subtest: array pins
+    ok 7 - array pins
+      ---
+      duration_ms: 1.453792
+      type: 'test'
+      ...
+    # Subtest: bad image fields
+    ok 8 - bad image fields
+      ---
+      duration_ms: 1.308208
+      type: 'test'
+      ...
+    # Subtest: null top-level image
+    ok 9 - null top-level image
+      ---
+      duration_ms: 2.121959
+      type: 'test'
+      ...
+    # Subtest: missing programs with image
+    ok 10 - missing programs with image
+      ---
+      duration_ms: 1.140542
+      type: 'test'
+      ...
+    # Subtest: empty pins
+    ok 11 - empty pins
+      ---
+      duration_ms: 1.263916
+      type: 'test'
+      ...
+    # Subtest: three pins without image
+    ok 12 - three pins without image
+      ---
+      duration_ms: 1.176125
+      type: 'test'
+      ...
+    # Subtest: three pins with replacing but no image
+    ok 13 - three pins with replacing but no image
+      ---
+      duration_ms: 2.262125
+      type: 'test'
+      ...
+    # Subtest: wrong fourth key
+    ok 14 - wrong fourth key
+      ---
+      duration_ms: 1.492917
+      type: 'test'
+      ...
+    # Subtest: null image pin
+    ok 15 - null image pin
+      ---
+      duration_ms: 1.553416
+      type: 'test'
+      ...
+    # Subtest: extra pin
+    ok 16 - extra pin
+      ---
+      duration_ms: 1.379208
+      type: 'test'
+      ...
+    # Subtest: replacing instead of hash
+    ok 17 - replacing instead of hash
+      ---
+      duration_ms: 1.563833
+      type: 'test'
+      ...
+    # Subtest: uppercase hash
+    ok 18 - uppercase hash
+      ---
+      duration_ms: 1.228292
+      type: 'test'
+      ...
+    # Subtest: short hash
+    ok 19 - short hash
+      ---
+      duration_ms: 1.638834
+      type: 'test'
+      ...
+    # Subtest: array instead of hash
+    ok 20 - array instead of hash
+      ---
+      duration_ms: 1.711125
+      type: 'test'
+      ...
+    # Subtest: extra top-level key
+    ok 21 - extra top-level key
+      ---
+      duration_ms: 1.923209
+      type: 'test'
+      ...
+    1..21
+ok 15 - 792 REQ-A1: an unreadable setup record blocks install, status and start without touching the machine
+  ---
+  duration_ms: 383.089834
+  type: 'test'
+  ...
+# Subtest: 792 REQ-A1: status still propagates a machine query failure after reading a valid record
+ok 16 - 792 REQ-A1: status still propagates a machine query failure after reading a valid record
+  ---
+  duration_ms: 347.880375
+  type: 'test'
+  ...
+# Subtest: 792 REQ-A2: an Update downloads only changed programs, even when unchanged archives are missing
+ok 17 - 792 REQ-A2: an Update downloads only changed programs, even when unchanged archives are missing
+  ---
+  duration_ms: 505.062084
+  type: 'test'
+  ...
+# Subtest: start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+ok 18 - start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+  ---
+  duration_ms: 582.006417
+  type: 'test'
+  ...
+# Subtest: CRR-003 CR-6: a running machine with other folders stops, gets its new lima.yaml and boots; with the same folders it answers at once
+ok 19 - CRR-003 CR-6: a running machine with other folders stops, gets its new lima.yaml and boots; with the same folders it answers at once
+  ---
+  duration_ms: 579.426
+  type: 'test'
+  ...
+# Subtest: C-2: a mount point that is not a normalized path under /host/r/ or /host/w/ refuses the start before the machine starts
+ok 20 - C-2: a mount point that is not a normalized path under /host/r/ or /host/w/ refuses the start before the machine starts
+  ---
+  duration_ms: 401.686084
+  type: 'test'
+  ...
+# Subtest: a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+ok 21 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+  ---
+  duration_ms: 467.833291
+  type: 'test'
+  ...
+# Subtest: a stop while the start waits for Docker in the machine ends the wait at once
+ok 22 - a stop while the start waits for Docker in the machine ends the wait at once
+  ---
+  duration_ms: 380.3445
+  type: 'test'
+  ...
+# Subtest: the lifecycle stop during a start cancels it within the bound, behind no action
+ok 23 - the lifecycle stop during a start cancels it within the bound, behind no action
+  ---
+  duration_ms: 392.17625
+  type: 'test'
+  ...
+# Subtest: the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)
+ok 24 - the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)
+  ---
+  duration_ms: 762.781667
+  type: 'test'
+  ...
+# Subtest: start and stop otherwise run in call order: a start after a stop waits for it
+ok 25 - start and stop otherwise run in call order: a start after a stop waits for it
+  ---
+  duration_ms: 417.802208
+  type: 'test'
+  ...
+# Subtest: the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+ok 26 - the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+  ---
+  duration_ms: 3451.5115
+  type: 'test'
+  ...
+# Subtest: a start that fails says why; another platform is refused at install
+ok 27 - a start that fails says why; another platform is refused at install
+  ---
+  duration_ms: 573.877334
+  type: 'test'
+  ...
+# Subtest: SR-007: the machine is in ctx.shortDir, so a long ctx.dir installs; nothing of it is in ctx.dir
+ok 28 - SR-007: the machine is in ctx.shortDir, so a long ctx.dir installs; nothing of it is in ctx.dir
+  ---
+  duration_ms: 363.621583
+  type: 'test'
+  ...
+# Subtest: a short folder whose socket paths reach macOS's limit: Install refused before any download, start refused too (CRR-001 F-1)
+ok 29 - a short folder whose socket paths reach macOS's limit: Install refused before any download, start refused too (CRR-001 F-1)
+  ---
+  duration_ms: 425.216208
+  type: 'test'
+  ...
+# Subtest: an AutoByteus that gives no ctx.shortDir: refused with what to do
+ok 30 - an AutoByteus that gives no ctx.shortDir: refused with what to do
+  ---
+  duration_ms: 0.438666
+  type: 'test'
+  ...
+1..30
+# tests 51
+# suites 0
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17177.022334
+# exit 0

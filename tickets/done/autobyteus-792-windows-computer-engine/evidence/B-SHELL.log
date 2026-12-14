@@ -1,0 +1,13 @@
+# B-SHELL; B-MAC application 24b90c1b32, readiness adapter and owned cleanup
+Sun Dec 13 12:22:33 UTC 2026
+13:22  up  6:11, 8 users, load averages: 35.16 35.30 35.84
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD f8e930896dab0849a30409a98e5d4c4925f1efad
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir pnpm -C autobyteus-web test:e2e:electron --adapter playwright --skip-build --executable /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus
+
+> autobyteus@1.5.16-beta.11 test:e2e:electron /private/tmp/b792-ylSiU9/w/autobyteus-web
+> node scripts/run-electron-e2e.mjs --adapter playwright --skip-build --executable /private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus
+{"type": "electron-e2e-ready", "executablePath": "/private/tmp/b792-ylSiU9/w/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus", "port": 53323, "dataRoot": "/private/tmp/b792-ylSiU9/tmp/autobyteus-e2e-jcnpcy"}
+rootRemoved True
+exit 0

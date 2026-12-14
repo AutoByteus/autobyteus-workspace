@@ -1,0 +1,128 @@
+# B-CI, gh api repos/AutoByteus/autobyteus-workspace/actions/runs/{id}, /jobs and desktop /artifacts; decision DEC-023(a). Times UTC.
+Sun Dec 13 13:23:28 UTC 2026
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49112241661 Desktop Release 2026-12-13T12:56:11Z workflow_dispatch ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66 failure
+151074472151 Resolve Release Metadata success -
+151074880880 Build Linux x64 failure Check native and signed-record units
+151074880907 Build macOS ARM64 success -
+151074880913 Build macOS Intel x64 success -
+151074880923 Build Windows x64 success -
+151074880941 Build Linux ARM64 failure Check native and signed-record units
+151074880961 Build and verify Windows Linux archive success -
+151075507452 Sign authenticated Linux desktop releases skipped -
+151082952391 Publish GitHub Release skipped -
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49112254036 Server Docker Release 2026-12-13T12:56:19Z workflow_dispatch ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66 success
+151074510917 Resolve Release Metadata success -
+151074538822 Build Server Image (linux/arm64) success -
+151074538860 Build Server Image (linux/amd64) success -
+151076747028 Publish Server Image success -
+151076854370 Publish Server Package (linux/arm64) success -
+151076854407 Publish Server Package (linux/amd64) success -
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49112239201 Application SDK Release 2026-12-13T12:56:10Z push ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66 success
+151074460077 Verify the four packages success -
+151075457718 Publish to npm skipped -
+16676577213	macos-arm64	791525893	sha256:14938f90356389b774f2e9a8496276bf3301f9d7c127eba5f075240eaca0ae4c
+16676337989	macos-x64	839709630	sha256:ed9409611961ff90234108286b28aaa4aa0c0875456308c5e0e48fc3f941b283
+16675887517	wsl-x64	2433232632	sha256:402f9e6750e9d1e09d55688e1fc3e22852997df586fe81d395e9e33b39ac54bc
+16675164082	windows-x64	144001755	sha256:7d89e050ecc78792979896aaaa3afa5e13a5a9e1ab355c614c70d7fdee029de0
+151076747028 Publish Server Image
+Download the image digests=success
+Login to Docker Hub=success
+Create and check the multi-arch image=success
+Publish summary=success
+Checkout tags for the beta decision=skipped
+Move beta tag=skipped
+151076854370 Publish Server Package (linux/arm64)
+Checkout the package scripts=success
+Free runner disk space when low=success
+Extract the built-in server package=success
+Archive, describe and sign the server package=success
+Wait for the GitHub release=skipped
+Upload the server package to the release=skipped
+Summarize the build-only server package=success
+151076854407 Publish Server Package (linux/amd64)
+Checkout the package scripts=success
+Free runner disk space when low=success
+Extract the built-in server package=success
+Archive, describe and sign the server package=success
+Wait for the GitHub release=skipped
+Upload the server package to the release=skipped
+Summarize the build-only server package=success
+151074460077 Verify the four packages
+Setup pnpm=success
+Setup Node=success
+Test the publish step with the real npm=success
+Install dependencies=success
+Build the four packages=success
+Test the four packages=success
+Check the versions and, for a tag, the tag and the minimum AutoByteus version=success
+Pack, inspect and install the packed packages from an empty folder=success
+Dry-run npm publish for each tarball=success
+Keep the verified tarballs=success
+151075457718 Publish to npm
+151074880880 Build Linux x64
+Checkout workspace + submodules=success
+Setup pnpm=success
+Setup Node=success
+Install Linux build deps=success
+Install workspace dependencies=success
+Setup pinned native toolchain=success
+Prepare desktop public trust or disposable build-only identity=success
+Check native and signed-record units=failure
+Build Electron Linux x64=skipped
+Sign build-only final bytes with disposable trust=skipped
+Verify Linux x64 AppImage and updater metadata=skipped
+Verify Linux x64 AppImage runs in a clean Ubuntu image=skipped
+Verify Linux x64 Prisma engines=skipped
+Verify Linux x64 packaged server startup=skipped
+Upload Linux x64 artifacts=skipped
+151074880907 Build macOS ARM64
+Checkout workspace + submodules=success
+Setup pnpm=success
+Setup Node=success
+Install workspace dependencies=success
+Install Python setuptools for node-gyp=success
+Import Apple code signing certificate=success
+Build Electron macOS ARM64=success
+Verify bundled Prisma ARM64 engine target=success
+Verify packaged terminal runtime ARM64=success
+Verify macOS signing policy ARM64=success
+Upload macOS artifacts=success
+151074880913 Build macOS Intel x64
+Checkout workspace + submodules=success
+Setup pnpm=success
+Setup Node=success
+Install workspace dependencies=success
+Install Python setuptools for node-gyp=success
+Import Apple code signing certificate=success
+Build Electron macOS Intel x64=success
+Verify bundled Prisma x64 engine target=success
+Verify packaged terminal runtime x64=success
+Verify macOS signing policy x64=success
+Upload macOS Intel artifacts=success
+151074880923 Build Windows x64
+Checkout workspace + submodules=success
+Setup pnpm=success
+Setup Node=success
+Install workspace dependencies=success
+Install Python setuptools for node-gyp=success
+Build Electron Windows x64=success
+Upload Windows artifacts=success
+151074880941 Build Linux ARM64
+Checkout workspace + submodules=success
+Setup pnpm=success
+Setup Node=success
+Install Linux build deps=success
+Install workspace dependencies=success
+Setup pinned native toolchain=success
+Prepare desktop public trust or disposable build-only identity=success
+Check native and signed-record units=failure
+Build Electron Linux ARM64=skipped
+Sign build-only final bytes with disposable trust=skipped
+Verify Linux ARM64 AppImage and updater metadata=skipped
+Verify Linux ARM64 AppImage runs in a clean Ubuntu image=skipped
+Verify Linux ARM64 Prisma engines=skipped
+Verify Linux ARM64 packaged server startup=skipped
+Upload Linux ARM64 artifacts=skipped
+151074880961 Build and verify Windows Linux archive
+Build the release image, export it for WSL and check the rejoined archive=success
+151082952391 Publish GitHub Release

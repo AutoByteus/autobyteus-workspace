@@ -1,0 +1,20 @@
+# IMP-172-stop-during-diagnosis 2026-12-14T03:19:42Z macOS 26.5.2 arm64 Node v22.23.1 load { 26.52 28.46 26.35 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 0a0ad3e5bd1fbedb5d1b8653e230197c695b0462; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes:  M autobyteus-web/electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts 
+$ pnpm -C autobyteus-web test:electron --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (11 tests) 333ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  04:19:43
+   Duration  603ms (transform 84ms, setup 0ms, collect 101ms, tests 333ms, environment 0ms, prepare 36ms)
+
+# exit 0

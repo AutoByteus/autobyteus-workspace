@@ -6,6 +6,9 @@
  * Run: pnpm -C autobyteus-server-ts exec vitest run tests/integration/desktop-streams --no-watch
  */
 import net from "node:net";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import WebSocket, { WebSocketServer } from "ws";
@@ -62,7 +65,7 @@ type FakeDesktop = {
 };
 
 /** A fake Xvnc: sends the RFB version on connect and records what it receives. */
-const startFakeDesktop = async (onConnection?: (socket: net.Socket) => void): Promise<FakeDesktop> => {
+const startFakeDesktop = async (onConnection?: (socket: net.Socket) => void, socketPath?: string): Promise<FakeDesktop> => {
   const chunks: Buffer[] = [];
   const connections: net.Socket[] = [];
   const closedAt: number[] = [];
@@ -74,7 +77,7 @@ const startFakeDesktop = async (onConnection?: (socket: net.Socket) => void): Pr
     socket.write(RFB_VERSION);
     onConnection?.(socket);
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => socketPath ? server.listen(socketPath, resolve) : server.listen(0, "127.0.0.1", resolve));
   return {
     port: (server.address() as AddressInfo).port,
     received: () => Buffer.concat(chunks),
@@ -104,7 +107,7 @@ afterEach(async () => {
 });
 
 /** A WebSocket server whose every connection becomes a DesktopStream to `targetPort`, with a route's options. */
-const openViewer = async (targetPort: number, mode: DesktopMode, route: RouteOptions = NODE_ROUTE): Promise<Viewer> => {
+const openViewer = async (targetPort: number | string, mode: DesktopMode, route: RouteOptions = NODE_ROUTE): Promise<Viewer> => {
   const wss = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   await new Promise<void>((resolve) => wss.once("listening", () => resolve()));
   let peak = 0;
@@ -122,7 +125,7 @@ const openViewer = async (targetPort: number, mode: DesktopMode, route: RouteOpt
       resume: () => socket.resume(),
       on: ((event: string, listener: (...args: any[]) => void) => socket.on(event, listener)) as DesktopViewerSocket["on"],
     };
-    new DesktopStream({ socket: measured, target: { host: "127.0.0.1", port: targetPort }, mode, viewerKind: "trusted_network", ...route }).start();
+    new DesktopStream({ socket: measured, target: typeof targetPort === "string" ? { path: targetPort } : { host: "127.0.0.1", port: targetPort }, mode, viewerKind: "trusted_network", ...route }).start();
   });
   const client = new WebSocket(`ws://127.0.0.1:${(wss.address() as AddressInfo).port}`);
   const chunks: Buffer[] = [];
@@ -166,10 +169,13 @@ describe("DesktopStream", () => {
     await waitFor(() => desktop.received().equals(expected), 3_000, "control bytes at the desktop");
   });
 
-  it("delivers no View only input to the desktop", async () => {
-    const desktop = await startFakeDesktop();
+  it.each(process.platform === "win32" ? ["TCP"] : ["TCP", "Unix"])("filters View only input over %s", async (transport) => {
+    const dir = await mkdtemp(join(tmpdir(), "rfb-"));
+    cleanups.push(() => rm(dir, { recursive: true, force: true }));
+    const socketPath = transport === "Unix" ? join(dir, "vnc.sock") : undefined;
+    const desktop = await startFakeDesktop(undefined, socketPath);
     cleanups.push(() => desktop.close());
-    const viewer = await openViewer(desktop.port, "view");
+    const viewer = await openViewer(socketPath ?? desktop.port, "view");
 
     await waitFor(() => viewer.received().length > 0, 3_000, "RFB version at the viewer");
     viewer.client.send(Buffer.concat([HANDSHAKE, POINTER_EVENT, Buffer.from([4, 1, 0, 0, 0, 0, 0, 0x61]), UPDATE_REQUEST]));

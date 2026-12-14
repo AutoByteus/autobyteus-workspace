@@ -23,7 +23,7 @@ vi.mock('~/stores/nodeStore', () => ({
 }));
 
 const desktopNetwork = (overrides: Partial<NodeNetwork> = {}): NodeNetwork => ({
-  computerName: 'Test Computer',
+  computerName: 'Test Computer', wslNetworking: null,
   runsInContainer: false,
   configuredBaseUrl: null,
   tailscale: { address: '100.101.102.103', dnsName: 'desktop.example-tailnet.ts.net' },
@@ -33,7 +33,7 @@ const desktopNetwork = (overrides: Partial<NodeNetwork> = {}): NodeNetwork => ({
 });
 
 const dockerNetwork: NodeNetwork = {
-  computerName: 'container',
+  computerName: 'container', wslNetworking: null,
   runsInContainer: true,
   configuredBaseUrl: null,
   tailscale: null,
@@ -425,7 +425,7 @@ describe('phoneAccessStore — remote node, Wi-Fi/LAN network refused (D-6, REQ-
   const REMOTE_BASE_URL = 'http://192.168.9.50:29695';
 
   const remoteNetwork = (overrides: Partial<NodeNetwork> = {}): NodeNetwork => ({
-    computerName: 'Remote Computer',
+    computerName: 'Remote Computer', wslNetworking: null,
     runsInContainer: false,
     configuredBaseUrl: null,
     tailscale: null,
@@ -596,5 +596,63 @@ describe('phoneAccessStore — remote node, Wi-Fi/LAN network refused (D-6, REQ-
     expect(store.code).toBeNull();
     expect(store.codePhase).toBe('none');
     expect(store.codeError).toContain('take-back failed');
+  });
+});
+
+describe('792 Windows Phone access', () => {
+  const nat = desktopNetwork({ wslNetworking: 'nat', localNetwork: null, tailscale: null });
+  const networkId = 'gw_0123456789abcdef';
+  const mirrored = (allowed: boolean) => desktopNetwork({
+    wslNetworking: 'mirrored', tailscale: null, localNetwork: { addresses: ['192.168.1.20'], networkId, allowed },
+  });
+  const prior = window.electronAPI;
+  afterEach(() => { window.electronAPI = prior; });
+
+  it('uses the setup card on the NAT embedded node', async () => {
+    mockWindowNode({ network: nat, nodeId: DESKTOP_NODE_ID });
+    const store = usePhoneAccessStore();
+    await store.load();
+    expect(store.wslNetworking).toBe('nat');
+    expect(store.wslPort).toBe(29695);
+    expect(store.localNetworkAllowable).toBe(false);
+  });
+
+  it.each([true, false])('mirrored embedded readiness follows admission, no self probe (allowed=%s)', async allowed => {
+    mockWindowNode({ network: mirrored(allowed), nodeId: DESKTOP_NODE_ID });
+    const store = usePhoneAccessStore();
+    await store.load();
+    expect(store.readiness.local_network.ready).toBe(allowed);
+    expect(store.localNetworkAllowable).toBe(!allowed);
+    expect(store.selectedWay).toBe('local_network');
+    await store.showCode();
+    expect(store.codePhase).toBe('shown');
+    if (!allowed) expect(apiServiceMock.put).toHaveBeenCalledWith('/remote-access/network/local-networks/' + networkId, { allowed: true });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([['192.168.1.20', true], ['100.101.102.103', true], ['localhost', true], ['192.168.1.35', false]] as const)(
+    'compares Docker at %s with Windows addresses, but never advertises them under NAT', async (host, local) => {
+      Object.assign(windowContext, { entryId: 'docker-1', isEmbeddedWindow: false, nodeBaseUrl: 'http://' + host + ':8001' });
+      nodeEntries[1].baseUrl = windowContext.nodeBaseUrl;
+      window.electronAPI = { getThisComputerAddresses: async () => ({ addresses: ['192.168.1.20', '100.101.102.103'] }) } as any;
+      fetchAnswers['http://127.0.0.1:29695/rest/remote-access/network'] = { body: { network: nat } };
+      mockWindowNode({ network: dockerNetwork, nodeId: DOCKER_NODE_ID });
+      const store = usePhoneAccessStore();
+      await store.load();
+      expect(store.kind).toBe(local ? 'local_container' : 'remote');
+      expect(store.wslNetworking).toBe(local ? 'nat' : null);
+      if (local) expect(store.wslPort).toBe(29695); // never the Docker node's port (8001)
+      expect(store.recommendedWay).toBeNull();
+    });
+
+  it('keeps the identity probe for a remote mirrored node (AR-018)', async () => {
+    Object.assign(windowContext, { entryId: 'docker-1', isEmbeddedWindow: false, nodeBaseUrl: 'http://192.168.1.20:8001' });
+    nodeEntries[1].baseUrl = windowContext.nodeBaseUrl;
+    mockWindowNode({ network: mirrored(true), nodeId: DOCKER_NODE_ID });
+    const store = usePhoneAccessStore();
+    await store.load();
+    expect(store.kind).toBe('remote');
+    expect(store.readiness.local_network.ready).toBe(false);
+    expect(fetchMock).toHaveBeenCalled();
   });
 });

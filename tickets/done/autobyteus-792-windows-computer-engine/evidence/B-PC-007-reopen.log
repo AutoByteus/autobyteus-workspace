@@ -1,0 +1,40 @@
+# B-PC-007-reopen | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | reopen existing LIMITED profile
+# B-PC 007 05604f6fe0: reopen via same LIMITED task on original profile after held exit 0. No manual WSL start/stop.
+Sun Dec 13 16:00:12 UTC 2026
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+server port listens=0
+Sun Dec 13 16:00:17 UTC 2026
+UTC=2026-12-13T16:00:19.7892532Z before-launch Cfree=20099842048 Dfree=117060562944
+SUCCESS: Attempted to run the scheduled task "ab-api792r7".
+2026-12-13T16:00:20.393Z 136 integrity=medium profile=e2e distribution=AutoByteus-E2E-01d6d18a9818ddf73de0 contract=2 Cfree=20099821568
+2026-12-13T16:00:20.422Z 164 app PID 5756
+2026-12-13T16:00:21.054Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=20099821568
+2026-12-13T16:00:21.476Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=20099821568
+2026-12-13T16:00:25.827Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=20063248384
+Sun Dec 13 16:00:30 UTC 2026
+AB792R7_PC
+/home/vncuser/AutoByteus-Shared 9p rw,relatime
+    5     1 Relay(6)              03:23
+  106     5 ssh-agent             03:21
+  167     5 xiccd                 03:19
+  817   816 Relay(818)            00:10
+  818   817 node                  00:10
+  841   817 supervisord           00:10
+  851   818 node                  00:10
+  921   817 ssh-agent             00:09
+  928   817 gpg-agent             00:09
+  989   861 xiccd                 00:08
+ 1214  1213 Relay(1215)           00:00
+{"status":"ok","message":"Server is running"}
+Sun Dec 13 16:00:31 UTC 2026
+{"info":{"drive":"D","diskBytes":6119489536,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false},"status":{"status":"running","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"},"targets":["BUTTON"]}

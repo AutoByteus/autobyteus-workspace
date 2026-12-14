@@ -226,7 +226,7 @@ const workspaceId = computed(
     null,
 );
 const isEmbeddedElectronRuntime = computed(
-  () => windowNodeContextStore.isEmbeddedWindow && typeof window !== 'undefined' && Boolean(window.electronAPI),
+  () => windowNodeContextStore.sharesThisComputersFiles && typeof window !== 'undefined' && Boolean(window.electronAPI),
 );
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -349,23 +349,21 @@ const triggerFileInput = (): void => {
   }
 };
 
+const attachFiles: typeof uploadFiles = (files, target) => {
+  isContextListExpanded.value = true;
+  return uploadFiles(files, target);
+};
+defineExpose({ attachFiles });
+
 const onFileSelect = async (event: Event): Promise<void> => {
   const input = event.target as HTMLInputElement;
   const files = input.files ? Array.from(input.files) : [];
-  if (files.length > 0) {
-    isContextListExpanded.value = true;
-    await uploadFiles(files);
-  }
+  if (files.length > 0) await attachFiles(files);
   input.value = '';
 };
 
 const onFileDrop = async (event: DragEvent): Promise<void> => {
-  const targetContext = activeContext.value;
-  if (!targetContext) {
-    return;
-  }
-
-  const target = getTargetForContext(targetContext);
+  const target = getTargetForContext(activeContext.value);
   if (!target) {
     return;
   }
@@ -387,7 +385,7 @@ const onFileDrop = async (event: DragEvent): Promise<void> => {
     return;
   }
 
-  if (windowNodeContextStore.isEmbeddedWindow && dataTransfer.files.length > 0 && window.electronAPI) {
+  if (windowNodeContextStore.sharesThisComputersFiles && dataTransfer.files.length > 0 && window.electronAPI) {
     const nativePaths = (
       await Promise.all(Array.from(dataTransfer.files).map((file) => window.electronAPI.getPathForFile(file)))
     ).filter((value): value is string => Boolean(value));
@@ -397,8 +395,7 @@ const onFileDrop = async (event: DragEvent): Promise<void> => {
   }
 
   if (dataTransfer.files.length > 0) {
-    isContextListExpanded.value = true;
-    await uploadFiles(Array.from(dataTransfer.files), target);
+    await attachFiles(Array.from(dataTransfer.files), target);
   }
 };
 
@@ -421,8 +418,7 @@ const onPaste = async (event: ClipboardEvent): Promise<void> => {
 
   if (fileLikes.length > 0) {
     event.preventDefault();
-    isContextListExpanded.value = true;
-    await uploadFiles(fileLikes, target);
+    await attachFiles(fileLikes, target);
     return;
   }
 

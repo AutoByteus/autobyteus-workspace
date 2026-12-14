@@ -1,0 +1,18 @@
+# B-CI-009-jobs | 2026-12-13T19:12:31Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | gh api run and job states for Desktop 49147711947 and Server Docker 49147715603 (build_only)
+49147711947	110d507787	workflow_dispatch	completed	success	1
+151187183053	Resolve Release Metadata	completed	success
+151187696557	Build Linux ARM64	completed	success
+151187696571	Build macOS Intel x64	completed	success
+151187696574	Build Windows x64	completed	success
+151187696589	Build Linux x64	completed	success
+151187696600	Build and verify Windows Linux archive	completed	success
+151187696613	Build macOS ARM64	completed	success
+151190547715	Sign authenticated Linux desktop releases	completed	skipped
+151198875407	Publish GitHub Release	completed	skipped
+49147715603	110d507787	workflow_dispatch	completed	success	1
+151187192765	Resolve Release Metadata	completed	success
+151187217974	Build Server Image (linux/arm64)	completed	success
+151187217988	Build Server Image (linux/amd64)	completed	success
+151190061461	Publish Server Image	completed	success
+151190209681	Publish Server Package (linux/arm64)	completed	success
+151190209741	Publish Server Package (linux/amd64)	completed	success

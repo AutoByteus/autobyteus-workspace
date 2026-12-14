@@ -1,0 +1,26 @@
+# B-SHELL-009 | 2026-12-13T19:14:30Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | Darwin 25.5.0 arm64, run 49147711947 macos-arm64 app, isolated e2e profile, env -i HOME/TMPDIR in scratch | node mac-launch.mjs (from autobyteus-web)
+2026-12-13T19:14:30.879Z contract 2 isolated e2e {
+  executablePath: '/private/tmp/ab792r9.Q7Bc4o/mac/AutoByteus.app/Contents/MacOS/AutoByteus',
+  port: 54380,
+  dataRoot: '/private/tmp/ab792r9.Q7Bc4o/mac-tmp/autobyteus-e2e-ImRIFf',
+  ownsDataRoot: true,
+  clientBaseUrl: 'http://127.0.0.1:54380',
+  healthUrl: 'http://127.0.0.1:54380/rest/health'
+}
+2026-12-13T19:14:36.090Z isolated desktop pid 31419
+2026-12-13T19:14:40.055Z original status [ 'running', '' ] diagnostic ok GET 200 ok listen [ 31807 ]
+2026-12-13T19:14:40.275Z click Nodes
+2026-12-13T19:14:40.643Z click node-manager-tab-phoneSetup
+2026-12-13T19:14:40.665Z Phone Setup Off network { code: 200, mode: null, container: false }
+2026-12-13T19:14:40.775Z click Settings
+2026-12-13T19:14:41.150Z click settings-nav-server-settings
+2026-12-13T19:14:41.216Z click settings-nav-server-settings-advanced
+2026-12-13T19:14:41.237Z click Server Status & Logs
+2026-12-13T19:14:41.262Z click server-monitor-refresh-button
+2026-12-13T19:14:41.478Z click server-monitor-restart-button
+2026-12-13T19:14:41.721Z transition restarting 459
+2026-12-13T19:14:43.666Z transition running 2404
+2026-12-13T19:14:44.169Z restarted status [ 'running', 'Healthy' ] diagnostic ok GET 200 ok listen [ 32304 ]
+2026-12-13T19:14:44.174Z old server gone; same port, different child
+2026-12-13T19:14:45.389Z closed complete forced false desktop exit 0 signal null port available listeners [] root gone true child pids gone true
+exit=0

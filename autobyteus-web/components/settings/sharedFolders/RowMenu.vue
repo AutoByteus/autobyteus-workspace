@@ -33,6 +33,7 @@
       >
         {{ item.label }}
       </button>
+      <p v-if="footnote" class="border-t border-slate-100 px-3 pt-2 text-xs leading-5 text-slate-500">{{ footnote }}</p>
     </div>
   </div>
 </template>
@@ -40,7 +41,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-defineProps<{ label: string; testid: string; items: { id: string; label: string; run: () => void; danger?: boolean }[]; note?: string }>()
+defineProps<{ label: string; testid: string; items: { id: string; label: string; run: () => void; danger?: boolean }[]; note?: string; footnote?: string }>()
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 const outside = (event: MouseEvent) => { if (!root.value?.contains(event.target as Node)) open.value = false }

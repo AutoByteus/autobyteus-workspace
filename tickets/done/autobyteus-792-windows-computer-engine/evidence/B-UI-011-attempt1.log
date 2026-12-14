@@ -1,0 +1,40 @@
+# B-UI-011 | 2026-12-14T06:34:39Z | renderer from the Windows installer of Desktop run 49225904656 (7def4fb3e0), app.asar dist/renderer loaded as file://, headless Chrome on macOS, preload bridge stubbed
+# env -i HOME/TMPDIR=<scratch>: node B-UI-011-harness.mjs <renderer> <evidence> <autobyteus-web>; renderer index.html SHA-256 2f62cc8955bf4ea741e1c366916035a5d9d07ea32503055cafa07f97f15f3c0f
+FAIL first-en: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 Browser server configuration cannot select an Electron endpoint Go back home
+  pageErrors: []
+FAIL first-zh-CN: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 Browser server configuration cannot select an Electron endpoint Go back home
+  pageErrors: []
+FAIL card-en: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 Browser server configuration cannot select an Electron endpoint Go back home
+  pageErrors: []
+FAIL card-zh-CN: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 Browser server configuration cannot select an Electron endpoint Go back home
+  pageErrors: []
+FAIL mac-en: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 Browser server configuration cannot select an Electron endpoint Go back home
+  pageErrors: []
+FAIL mac-zh-CN: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 Browser server configuration cannot select an Electron endpoint Go back home
+  pageErrors: []
+6 of 6 FAILED
+# exit 1

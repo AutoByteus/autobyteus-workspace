@@ -1,0 +1,10 @@
+# A-ART (API-REV-002) Sun Dec 13 05:23:30 CET 2026 Darwin arm64 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine @ 892fed71580a166077211318ace0305106ff8655 + staged ticket paths
+# env -i PATH="$PATH" HOME=<temp> TMPDIR=<temp> sh -c "python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py"
+Licensing is consistent.
+Tracked files scanned: 9795
+Repository artifact hygiene check passed.
+Tracked files scanned: 119194
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exact private HOME/TMPDIR removed from active path
+# exit 0

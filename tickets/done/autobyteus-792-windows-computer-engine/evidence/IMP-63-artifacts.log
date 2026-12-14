@@ -1,0 +1,10 @@
+# IMP-63-artifacts 2026-12-13T11:16:18Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine e490067c626ae1df1be5634bbe205636bbdde5cb; env -i PATH=... HOME=TMPDIR=<scratch>
+# git diff --cached --check && git diff --check 0c5c22e231 HEAD -- . ':!tickets' && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py
+Licensing is consistent.
+Tracked files scanned: 9853
+Repository artifact hygiene check passed.
+Tracked files scanned: 119711
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0

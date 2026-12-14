@@ -13,6 +13,9 @@ import {
   type ResolvedSafeE2EDataRoot,
 } from './e2eDataRootSafety'
 
+const forDesktop = (endpoint: EmbeddedServerClientEndpoint): EmbeddedServerClientEndpoint =>
+  process.platform === 'win32' ? Object.freeze({ ...endpoint, host: 'localhost' }) : endpoint
+
 export const ELECTRON_LAUNCH_PROFILE_ENV = 'AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE'
 export const ELECTRON_SERVER_PORT_ENV = 'AUTOBYTEUS_ELECTRON_SERVER_PORT'
 export const ELECTRON_DATA_ROOT_ENV = 'AUTOBYTEUS_ELECTRON_DATA_ROOT'
@@ -137,7 +140,7 @@ export function resolveElectronLaunchProfile({
     return Object.freeze({
       name: 'production' as const,
       updaterEnabled: true as const,
-      clientEndpoint: PRODUCTION_EMBEDDED_SERVER_CLIENT_ENDPOINT,
+      clientEndpoint: forDesktop(PRODUCTION_EMBEDDED_SERVER_CLIENT_ENDPOINT),
       baseDataRoot: productionBaseDataRoot,
     })
   }
@@ -164,7 +167,7 @@ export function resolveElectronLaunchProfile({
     name: 'e2e' as const,
     updaterEnabled: false as const,
     testUpdateFeedUrl,
-    clientEndpoint: createEmbeddedServerClientEndpoint(port),
+    clientEndpoint: forDesktop(createEmbeddedServerClientEndpoint(port)),
     baseDataRoot: paths.baseDataRoot,
     safeDataRoot,
     paths,

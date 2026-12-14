@@ -1,0 +1,21 @@
+# IMP-168-setup-view 2026-12-14T03:16:21Z macOS 26.5.2 arm64 Node v22.23.1 load { 24.74 28.75 25.83 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine fb90605aa648e417aa7bbced179e43a80640f2ab; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes:  M autobyteus-web/components/windowsSetup/WindowsFirstStartView.vue  M autobyteus-web/components/windowsSetup/WindowsSetup.vue  M autobyteus-web/components/windowsSetup/__tests__/WindowsSetup.spec.ts  M autobyteus-web/electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts  M autobyteus-web/electron/server/__tests__/WindowsServerManagerShutdown.spec.ts  M autobyteus-web/electron/server/baseServerManager.ts  M autobyteus-web/electron/server/windowsServerManager.ts 
+$ cd autobyteus-web && node ../tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-168-setup-view.mjs IMP-168
+PASS [
+  'first-other-failure-en',
+  'first-conflict-en',
+  'first-conflict-zh',
+  'block gone on the next start'
+]
+{
+  checks: [
+    'first-other-failure-en',
+    'first-conflict-en',
+    'first-conflict-zh',
+    'block gone on the next start'
+  ],
+  errors: [],
+  cleanup: { scratchRemoved: true, browserClosed: true }
+}
+# exit 0

@@ -1,0 +1,14 @@
+# B-PC-007-transfer | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | artifact and guest disk checks
+Sun Dec 13 15:55:35 UTC 2026
+2026-12-13T15:55:19.168Z 134 integrity=medium profile=e2e distribution=AutoByteus-E2E-01d6d18a9818ddf73de0 contract=2 Cfree=20174876672
+2026-12-13T15:55:19.274Z 239 app PID 10056
+2026-12-13T15:55:26.090Z 7055 fixture GET autobyteus-wsl-1.5.16-x64.json 552
+2026-12-13T15:55:26.097Z 7062 fixture done autobyteus-wsl-1.5.16-x64.json
+2026-12-13T15:55:28.665Z 9630 fixture GET autobyteus-wsl-1.5.16-x64.tar.gz.001 1900000000
+20174278656
+Sun Dec 13 15:57:23 UTC 2026
+2026-12-13T15:55:28.665Z 9630 fixture GET autobyteus-wsl-1.5.16-x64.tar.gz.001 1900000000
+2026-12-13T15:55:45.202Z 26167 fixture done autobyteus-wsl-1.5.16-x64.tar.gz.001
+2026-12-13T15:55:45.214Z 26179 fixture GET autobyteus-wsl-1.5.16-x64.tar.gz.002 533241970
+2026-12-13T15:55:49.610Z 30575 fixture done autobyteus-wsl-1.5.16-x64.tar.gz.002
+{"status":"ok","message":"Server is running"}disk=6119489536

@@ -271,9 +271,9 @@ is a separate external-client surface.
 
 1. `--autobyteus <path>`
 2. the `AUTOBYTEUS_INSTALLATION` environment variable
-3. the desktop app at its standard install location: macOS `/Applications/AutoByteus.app` or `~/Applications/AutoByteus.app`; Windows `%LOCALAPPDATA%\Programs\AutoByteus`
+3. the desktop app at its standard install location: macOS `/Applications/AutoByteus.app` or `~/Applications/AutoByteus.app`
 
-`<path>` is an installed desktop app (the macOS `AutoByteus.app`, the Windows install folder, or its executable), an **extracted** Linux AppImage folder, or a built `autobyteus-server-ts` folder (a repository checkout). Linux has no standard location, and a packed `.AppImage` is refused: extract it first (`chmod +x <file>.AppImage && ./<file>.AppImage --appimage-extract`, which needs no FUSE) and pass the `squashfs-root` folder it creates. An explicit location that is wrong is an error; the devkit does not fall back to another one. Without any installation, the command exits with code 1 and a message that says how to install AutoByteus or point to one.
+`<path>` is an installed desktop app (the macOS `AutoByteus.app`, or its executable), an **extracted** Linux AppImage folder, or a built `autobyteus-server-ts` folder (a repository checkout). AutoByteus for Windows has no engine for the devkit (it runs in its own Linux), so on Windows only a built `autobyteus-server-ts` folder works. Linux has no standard location, and a packed `.AppImage` is refused: extract it first (`chmod +x <file>.AppImage && ./<file>.AppImage --appimage-extract`, which needs no FUSE) and pass the `squashfs-root` folder it creates. An explicit location that is wrong is an error; the devkit does not fall back to another one. Without any installation, the command exits with code 1 and a message that says how to install AutoByteus or point to one.
 
 Applications inside the AutoByteus repository name the repository's server in their scripts (`autobyteus-app dev --autobyteus ../../autobyteus-server-ts`), which needs the server built (`pnpm -C autobyteus-server-ts build`). A built server folder runs on your own Node: use Node.js ≥ 22.16 for it, so a running host and `config` wait for each other's database writes (up to 5 s) instead of refusing them as busy; an installed AutoByteus brings its own runtime.
 

@@ -49,7 +49,9 @@ The generated source project uses editable `src/frontend` and `src/backend` inpu
 
 ## The AutoByteus installation
 
-`validate` (standalone check), `dev` (standalone), `start` and `config` run the engine of an AutoByteus installation, in a separate process; the devkit contains no AutoByteus server code. They find the installation from `--autobyteus <path>`, then the `AUTOBYTEUS_INSTALLATION` environment variable, then the desktop app's standard location (macOS `/Applications/AutoByteus.app` or `~/Applications/AutoByteus.app`; Windows `%LOCALAPPDATA%\Programs\AutoByteus`). `<path>` is an installed app, an extracted Linux AppImage folder (`<file>.AppImage --appimage-extract`, then `squashfs-root`), or a built `autobyteus-server-ts` folder.
+`validate` (standalone check), `dev` (standalone), `start` and `config` run the engine of an AutoByteus installation, in a separate process; the devkit contains no AutoByteus server code. They find the installation from `--autobyteus <path>`, then the `AUTOBYTEUS_INSTALLATION` environment variable, then the desktop app's standard location (macOS `/Applications/AutoByteus.app` or `~/Applications/AutoByteus.app`). `<path>` is an installed app, an extracted Linux AppImage folder (`<file>.AppImage --appimage-extract`, then `squashfs-root`), or a built `autobyteus-server-ts` folder.
+
+AutoByteus for Windows has no engine for the devkit: it runs in its own Linux. On Windows the devkit accepts only a built `autobyteus-server-ts` folder; otherwise use an AutoByteus on macOS or Linux.
 
 Each of these commands prints the installation and its AutoByteus version. Each devkit version records the oldest AutoByteus it works with; an older installation is refused before any engine work, with a message that says to update AutoByteus.
 

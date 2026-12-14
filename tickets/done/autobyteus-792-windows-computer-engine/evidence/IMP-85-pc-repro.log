@@ -1,0 +1,20 @@
+# IMP-85-pc-repro 2026-12-13T13:34:25Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 65dccd40aeba409bfb640ec593d489050f5fd8ae; env -i PATH=... HOME=TMPDIR=<scratch>
+# Windows x64 via SSH; step summary and complete result (command transport omitted).
+# DEC-023b. Recheck preconditions and owner.txt, reject links, unexpected files or checksum mismatch. Temporary manual task ab-imp792ir7-7e5824ad1e, interactive limited, no triggers. node imp-run.cjs checks medium integrity and C: free >=6 GB; runs node B-PC-repro.mjs in D: scratch with system-only env and scratch HOME/TEMP. B-PC-original.cjs is the fixed module under the reproduction's expected filename, see IMP-84.
+B-PC-original.cjs 5960F52EC6785D9DF78083D6B23EECF5D663D5AC61C489B1AD9290DF886BD17A
+imp-run.cjs C6649FBFA33C06048BCE745659441A547F5B9BA9045C63628AF2A98E1A19A57C
+B-PC-repro.mjs A33D821EBD55F93DAEA94AAEA2B4948FCE151FFB1796B4A399F9FC02138B4D46
+task=ab-imp792ir7-7e5824ad1e interactive limited; no triggers
+LastTaskResult=0
+medium integrity verified
+platform win32 x64 v24.13.0 cwd D:\autobyteus-test\imp792ir7-7e5824ad1e
+original module SHA256 5960f52ec6785d9df78083d6b23eecf5d663d5ac61c489b1ad9290df886bd17a
+control open a+ truncate(0) EPERM ftruncate errno -4048
+control open r+ truncate(0) ok
+fresh PASS part requests 1
+partial PASS part requests 1
+complete PASS part requests 0
+failed scenarios 0
+
+# exit 0

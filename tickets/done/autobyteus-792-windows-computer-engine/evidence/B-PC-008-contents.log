@@ -1,0 +1,84 @@
+# B-PC-008-contents | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Occupied and empty mount names as vncuser; prove contents preserved, real host folder and rights.
+Sun Dec 13 17:50:52 UTC 2026
+0:755 underlying /home/vncuser/AutoByteus-Shared
+vncuser-owned empty point placed
+vncuser-owned marker added to nonempty point
+Sun Dec 13 17:50:57 UTC 2026
+UTC=2026-12-13T17:50:59.7600830Z before-launch Cfree=19767459840 Dfree=117028978688
+SUCCESS: Attempted to run the scheduled task "ab-api792r8".
+2026-12-13T17:51:00.349Z 139 integrity=medium profile=e2e distribution=AutoByteus-E2E-7c09fc1c38999e6a8ef3 contract=2 Cfree=19766935552
+2026-12-13T17:51:00.377Z 166 app PID 14012
+2026-12-13T17:51:00.999Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19766935552
+2026-12-13T17:51:01.450Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19766935552
+2026-12-13T17:51:08.321Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19766784000
+Sun Dec 13 17:51:07 UTC 2026
+2026-12-13T17:48:48.258Z 1051 isolated test: moved newly created empty Windows source out of the way
+Windows test source present=True
+[2026-12-13T17:51:01.708Z] [INFO] [electron.embedded-server.stdout] {"share":"D:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared","movedAside":"AutoByteus-Shared.moved-20261213T175101Z"}
+Sun Dec 13 17:51:08 UTC 2026
+"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen"
+Sun Dec 13 17:51:11 UTC 2026
+{"status":200,"sharedRoot":{"path":"/home/vncuser/AutoByteus-Shared","missing":false,"writable":false,"canBeWritable":true},"added":[{"name":"readonly","path":"/mnt/d/autobyteus-test/api792r8/readonly","writable":false,"canBeWritable":true,"missing":false,"waiting":null}],"maxAdded":10}
+Sun Dec 13 17:51:12 UTC 2026
+{"text":"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen","hint":true,"access":true,"open":true,"added":"readonly\n\nD:\\autobyteus-test\\api792r8\\readonly\n\nRead\nOpen"}
+Sun Dec 13 17:51:14 UTC 2026
+2026-12-13T17:51:15.931Z 15720 dialog preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T173658Z -> /home/vncuser/r8-link-test, target intact
+preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T174848Z -> /home/vncuser/r8-link-test, target intact
+/home/vncuser/AutoByteus-Shared.moved-20261213T175101Z: pre-existing directory and content preserved
+/home/vncuser/AutoByteus-Shared D:\x5cautobyteus-test\x5capi792r8\x5cprofile\x5cAutoByteus-Shared 9p
+test markers intact; implicit mount and read grant present
+all preserved, displaced entries: 3
+exit=0
+Sun Dec 13 17:51:18 UTC 2026
+"test window close requested"
+Close request 2026-12-13T17:51:21.0468247Z
+Elapsed=3.5958636 Task=Ready result=0 Cfree=19766423552
+exit=0
+2026-12-13T17:51:24.028Z 23817 app exit 0 null Cfree=19766423552
+[2026-12-13T17:51:21.583Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:51:23.902Z] [INFO] [electron] Ending remaining vncuser processes:
+139 ssh-agent
+144 gpg-agent
+214 xiccd
+wait=10.0957608 s after task Ready, running=True
+wait=14.7386247 s after task Ready, running=False
+2026-12-13T17:51:39.5417533Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 17:51:41 UTC 2026
+0:755 underlying /home/vncuser/AutoByteus-Shared
+vncuser-owned empty point placed
+Sun Dec 13 17:51:44 UTC 2026
+UTC=2026-12-13T17:51:46.8454810Z before-launch Cfree=19763482624 Dfree=117028974592
+SUCCESS: Attempted to run the scheduled task "ab-api792r8".
+2026-12-13T17:51:47.394Z 119 integrity=medium profile=e2e distribution=AutoByteus-E2E-7c09fc1c38999e6a8ef3 contract=2 Cfree=19763638272
+2026-12-13T17:51:47.420Z 144 app PID 10728
+2026-12-13T17:51:47.989Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19763638272
+2026-12-13T17:51:48.452Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19763638272
+2026-12-13T17:51:55.341Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19762958336
+Sun Dec 13 17:51:54 UTC 2026
+2026-12-13T17:48:48.258Z 1051 isolated test: moved newly created empty Windows source out of the way
+Windows test source present=True
+Sun Dec 13 17:51:55 UTC 2026
+"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen"
+Sun Dec 13 17:51:58 UTC 2026
+{"status":200,"sharedRoot":{"path":"/home/vncuser/AutoByteus-Shared","missing":false,"writable":false,"canBeWritable":true},"added":[{"name":"readonly","path":"/mnt/d/autobyteus-test/api792r8/readonly","writable":false,"canBeWritable":true,"missing":false,"waiting":null}],"maxAdded":10}
+Sun Dec 13 17:51:59 UTC 2026
+{"text":"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen","hint":true,"access":true,"open":true,"added":"readonly\n\nD:\\autobyteus-test\\api792r8\\readonly\n\nRead\nOpen"}
+Sun Dec 13 17:52:01 UTC 2026
+2026-12-13T17:52:03.058Z 15782 dialog preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T173658Z -> /home/vncuser/r8-link-test, target intact
+preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T174848Z -> /home/vncuser/r8-link-test, target intact
+/home/vncuser/AutoByteus-Shared.moved-20261213T175101Z: pre-existing directory and content preserved
+/home/vncuser/AutoByteus-Shared D:\x5cautobyteus-test\x5capi792r8\x5cprofile\x5cAutoByteus-Shared 9p
+test markers intact; implicit mount and read grant present
+all preserved, displaced entries: 3
+exit=0

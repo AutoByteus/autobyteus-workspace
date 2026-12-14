@@ -1,0 +1,44 @@
+# B-NET-008-retry | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Recovery through the real Restart AutoByteus button after setup failed.
+Sun Dec 13 17:53:32 UTC 2026
+2026-12-13T17:53:34.1385164Z
+State=CloseWait test-port-local=False count=6 owner=5980 who=test-AutoByteus
+State=TimeWait test-port-local=False count=8 owner=0 who=other/exited
+State=FinWait2 test-port-local=True count=6 owner=7320 who=other/exited
+check complete
+Sun Dec 13 17:53:34 UTC 2026
+"clicked Restart AutoByteus"
+Sun Dec 13 17:53:39 UTC 2026
+2026-12-13T17:53:40.6739975Z
+State=CloseWait test-port-local=False count=6 owner=5980 who=test-AutoByteus
+State=TimeWait test-port-local=False count=8 owner=0 who=other/exited
+State=FinWait2 test-port-local=True count=6 owner=7320 who=other/exited
+check complete
+[2026-12-13T17:52:45.210Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:52:45.212Z","starter":"server-started","pid":76,"version":"1.5.16","source":"builtIn"}
+[2026-12-13T17:52:50.537Z] [ERROR] [electron.embedded-server.stderr] [2026-12-13T17:52:50.537Z] [ERROR] [server.runtime] Failed to initialize HTTP server: Error: listen EADDRINUSE: address already in use 0.0.0.0:42817
+[2026-12-13T17:52:50.571Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:52:50.571Z","starter":"server-exited","pid":76,"version":"1.5.16","code":1,"signal":null}
+[2026-12-13T17:52:50.582Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+[2026-12-13T17:52:50.585Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-13T17:53:35.940Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T17:53:40.036Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:53:40.035Z","starter":"server-started","pid":271,"version":"1.5.16","source":"builtIn"}
+Sun Dec 13 17:53:40 UTC 2026
+{"info":{"drive":"D","diskBytes":6180306944,"version":"1.5.16","wslNetworkingRequested":"mirrored","wslConfigNewerThanVm":false},"status":"restarting","health":"Healthy"}
+Sun Dec 13 17:53:44 UTC 2026
+{"info":{"drive":"D","diskBytes":6180306944,"version":"1.5.16","wslNetworkingRequested":"mirrored","wslConfigNewerThanVm":false},"status":"error","health":"Healthy"}
+Sun Dec 13 17:53:45 UTC 2026
+2026-12-13T17:53:47.1457404Z
+State=CloseWait test-port-local=False count=6 owner=5980 who=test-AutoByteus
+State=TimeWait test-port-local=False count=8 owner=0 who=other/exited
+State=FinWait2 test-port-local=True count=6 owner=7320 who=other/exited
+check complete
+[2026-12-13T17:53:35.940Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T17:53:40.036Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:53:40.035Z","starter":"server-started","pid":271,"version":"1.5.16","source":"builtIn"}
+[2026-12-13T17:53:43.334Z] [ERROR] [electron.embedded-server.stderr] [2026-12-13T17:53:43.333Z] [ERROR] [server.runtime] Failed to initialize HTTP server: Error: listen EADDRINUSE: address already in use 0.0.0.0:42817
+[2026-12-13T17:53:43.375Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:53:43.375Z","starter":"server-exited","pid":271,"version":"1.5.16","code":1,"signal":null}
+[2026-12-13T17:53:43.390Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+[2026-12-13T17:53:43.392Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+Sun Dec 13 17:53:47 UTC 2026
+    0   170     1 S    Relay(171)           13
+    0   239   170 Ss   supervisord          10
+    0   360   359 S    Relay(361)            0
+mirrored
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*

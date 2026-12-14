@@ -104,7 +104,8 @@
       <!-- the runtime's own sign-in, finished in the browser -->
       <div v-if="canSignInHere(nodeAccess) && (signingIn || signInDidNotFinish)" class="agent-runtime-outcome" :data-testid="`runtime-${id}-signin-outcome`">
         <div v-if="signingIn" class="flex flex-wrap items-center gap-x-3 text-sm text-gray-600" role="status">
-          <span :data-testid="`runtime-${id}-signin-waiting`">{{ ownNode ? t('settings.agentRuntimes.signIn.waiting', { name }) : t('settings.agentRuntimes.signIn.waitingOnNode', { name }) }}</span>
+          <span :data-testid="`runtime-${id}-signin-waiting`">{{ openScreen ? t('settings.agentRuntimes.signIn.waitingYourAutoByteus', { name }) : ownNode ? t('settings.agentRuntimes.signIn.waiting', { name }) : t('settings.agentRuntimes.signIn.waitingOnNode', { name }) }}</span>
+          <button v-if="openScreen" type="button" class="rounded-md px-2 py-1 font-medium text-blue-700 hover:bg-blue-50" @click="openScreen">{{ t('settings.agentRuntimes.signIn.openScreen') }}</button>
           <button type="button" class="rounded-md px-2 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`runtime-${id}-signin-cancel`" @click="emit('cancel-sign-in')">{{ t('settings.agentRuntimes.signIn.cancel') }}</button>
         </div>
         <p v-else class="text-sm text-red-700" role="alert" :data-testid="`runtime-${id}-signin-failed`">{{ t('settings.agentRuntimes.signIn.failed') }}</p>
@@ -132,6 +133,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { useOpenNodeDesktop } from '~/composables/useOpenNodeDesktop'
 import { Icon } from '@iconify/vue'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type { AgentRuntime } from '~/types/agentRuntimes'
@@ -150,6 +153,7 @@ const primaryButton = 'inline-flex min-h-9 items-center justify-center whitespac
 const id = computed(() => props.runtime.runtimeKind)
 const name = computed(() => agentRuntimeName(props.runtime.runtimeKind))
 /** On a remote node the copy says where sign-in happens: on that node. */
+const openScreen = useWindowNodeContextStore().isWindowsOwnWindow ? useOpenNodeDesktop() : null
 const ownNode = computed(() => props.nodeAccess === 'own')
 /** The runtime's "sign-in" is a provider key in the AutoByteus vault (DeepSeek Harness). */
 const usesApiKey = computed(() => props.runtime.signInRoute === 'API_KEY_SETTING')

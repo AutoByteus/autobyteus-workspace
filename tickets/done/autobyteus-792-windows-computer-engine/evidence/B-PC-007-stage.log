@@ -1,0 +1,24 @@
+# B-PC-007-stage | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | verify D: root and transfer
+# B-PC 007 05604f6fe0, verify preconditions, create unique test path, scp and verify
+Sun Dec 13 15:53:36 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T15:53:38.1656837Z"}
+[{"Name":"C","Free":20172529664},{"Name":"D","Free":126687023104}]
+{"newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeVersion":"v24.13.0","busyPorts":0,"nodePath":"C:\\Program Files\\nodejs\\node.exe"}
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+Owner=05604f6fe01b696f95824919939f9d865496da9a Created=D:\autobyteus-test\api792r7
+Sun Dec 13 15:54:47 UTC 2026
+copy.tgz sha256=A641B7639BCF3A5EED34835619F71603E8142AEE8A227A3523D464EC5563FF77
+wsl-x64\autobyteus-wsl-1.5.16-x64.tar.gz.001 bytes=1900000000 SHA256=96561FF6A1BE9D0B507EC0CD21D6E931AA30361CA1DB47597703E91861E301E4 verified
+wsl-x64\autobyteus-wsl-1.5.16-x64.tar.gz.002 bytes=533241970 SHA256=31893F91EAD389D42362D16C0EC6A0404BBC3574130B73A8E96D59E8493D0234 verified
+{
+  "isolatedLaunchContract": 2
+}
+manifest exact, profile empty, version=1.5.16, Cfree=20174770176 Dfree=123190059008

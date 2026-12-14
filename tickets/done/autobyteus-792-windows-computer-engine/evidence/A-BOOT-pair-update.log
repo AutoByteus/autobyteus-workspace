@@ -1,0 +1,18 @@
+# A-BOOT update 2026-12-13T06:27:20.414Z Darwin arm64 v22.23.1 X 8b1482dc2be817ffb62d5efb911100964f44d036
+# A-BOOT.mjs boot; scan full serial data, ANSI removed. Excerpts only; paths and keys excluded.
+load1 start 21.92724609375 end 20.8115234375
+bracket(ms) 6106.2 vs LIMITS.boot 180000 ms
+serialv.log bytes 618 previous prefix 0 new bytes 618 new SHA256 aef7c05d1e45529682c4e2dd05ebdacbc0913930507e30296b2427d46b8fdca4
+lines 4 wait-online mentions 0 failure matches 0 all failed starts 0
+serial: Ubuntu 26.04.1 LTS lima-c hvc0
+guest read-only probe exit 0 boot ID hash prefix c5b2e30c42fa
+guest: ActiveState=inactive
+guest: SubState=dead
+guest: Result=success
+guest: ExecMainStartTimestampMonotonic=0
+guest: ExecMainExitTimestampMonotonic=0
+guest: ExecMainStatus=0
+guest:       optional: true
+guest: [    0.591498] localhost systemd[1]: systemd-networkd-wait-online.service - Wait for Network to be Online skipped, unmet condition check ConditionPathExists=/run/networkd/initrd/neednet
+guest: [    3.046712] lima-c systemd[1]: systemd-networkd-wait-online.service - Wait for Network to be Online skipped, unmet condition check ConditionPathIsSymbolicLink=/run/systemd/generator/network-online.target.wants/systemd-networkd-wait-online.service
+# independent raw bytes check before cleanup: matching SHA-256, one Ubuntu 26.04.1 LTS banner and one login prompt; zero case-insensitive matches for failed, wait-online, timed out, dependency failed, wait for network, network to be online

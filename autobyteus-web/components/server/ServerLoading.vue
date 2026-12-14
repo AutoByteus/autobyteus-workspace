@@ -1,5 +1,6 @@
 <template>
-  <div class="server-loading-container" v-if="windowNodeContextStore.isEmbeddedWindow && (serverStore.status === 'starting' || serverStore.status === 'error' || serverStore.status === 'restarting')">
+  <WindowsSetup v-if="windowNodeContextStore.isWindowsOwnWindow" />
+  <div class="server-loading-container" v-else-if="windowNodeContextStore.isEmbeddedWindow && (serverStore.status === 'starting' || serverStore.status === 'error' || serverStore.status === 'restarting')">
     <div class="server-loading-content">
       <div v-if="serverStore.status === 'starting' || serverStore.status === 'restarting'" class="loading-state">
         <div class="spinner"></div>
@@ -47,13 +48,7 @@
         <h2 class="text-xl font-semibold mt-4 text-red-600">{{ $t('server.components.server.ServerLoading.application_error') }}</h2>
         <p class="text-gray-800 mt-2">{{ serverStore.userFriendlyError }}</p>
         <section v-if="conflict" class="mt-4 text-left text-gray-800 break-words" role="alert">
-          <ul v-if="conflict.owners.length" class="list-disc pl-5">
-            <li v-for="owner in conflict.owners" :key="owner.pid" class="break-all">
-              {{ $t('server.conflict.owner', { pid: owner.pid, executable: owner.executable || $t('server.conflict.unknownName') }) }}
-            </li>
-          </ul>
-          <p v-else>{{ $t('server.conflict.unavailable') }}</p>
-          <p class="mt-3">{{ $t('server.conflict.guidance') }}</p>
+          <PortConflictDetails :conflict="conflict" />
           <p class="mt-3">{{ $t('server.conflict.noReset') }}</p>
         </section>
         
@@ -110,6 +105,8 @@
 </template>
 
 <script setup lang="ts">
+import WindowsSetup from '~/components/windowsSetup/WindowsSetup.vue'
+import PortConflictDetails from '~/components/common/PortConflictDetails.vue'
 import { computed, ref, onMounted, watch, onBeforeUnmount } from 'vue'
 import { useServerStore } from '~/stores/serverStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -153,6 +150,7 @@ watch(() => serverStore.status, (newStatus, oldStatus) => {
 let healthInterval: NodeJS.Timeout | null = null
 
 onMounted(async () => {
+  if (windowNodeContextStore.isWindowsOwnWindow) return
   console.log('ServerLoading: Component mounted with status:', serverStore.status)
   
   if (windowNodeContextStore.isEmbeddedWindow && window.electronAPI?.getLogFilePath) {

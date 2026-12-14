@@ -1,0 +1,36 @@
+# B-PC-008-start | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Create LIMITED task, fresh setup on D: via actual desktop; no guest shell before first quit.
+Sun Dec 13 17:33:10 UTC 2026
+SUCCESS: The scheduled task "ab-api792r8" has successfully been created.
+{"LogonType":3,"RunLevel":0,"State":"Ready","Action":"/d /c D:\\autobyteus-test\\api792r8\\run.cmd"}
+Sun Dec 13 17:33:26 UTC 2026
+2026-12-13T17:33:16.480Z 278 app PID 10260
+2026-12-13T17:33:21.027Z 4825 fixture GET autobyteus-wsl-1.5.16-x64.json 552
+2026-12-13T17:33:21.035Z 4833 fixture done autobyteus-wsl-1.5.16-x64.json
+2026-12-13T17:33:23.476Z 7274 fixture GET autobyteus-wsl-1.5.16-x64.tar.gz.001 1900000000
+Cfree=19827400704
+Sun Dec 13 17:33:13 UTC 2026
+UTC=2026-12-13T17:33:15.7646253Z before-launch Cfree=19828142080 Dfree=123193225216
+SUCCESS: Attempted to run the scheduled task "ab-api792r8".
+2026-12-13T17:33:16.327Z 125 integrity=medium profile=e2e distribution=AutoByteus-E2E-7c09fc1c38999e6a8ef3 contract=2 Cfree=19828260864
+2026-12-13T17:33:16.480Z 278 app PID 10260
+2026-12-13T17:33:20.412Z null Cfree=19827986432
+2026-12-13T17:33:20.590Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19827986432
+2026-12-13T17:33:21.545Z {"step":"wsl","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"running","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433233641,"firstStart":false} Cfree=19827920896
+2026-12-13T17:33:21.718Z {"step":"wsl","status":"needsUser","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433233641,"firstStart":true,"line":"Needs about 10 GB of free space on D:."} Cfree=19827920896
+2026-12-13T17:33:23.281Z {"step":"wsl","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433233641,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19827326976
+2026-12-13T17:33:23.456Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433233641,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19827326976
+2026-12-13T17:33:28.512Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":517865736,"total":2433233641,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19827400704
+2026-12-13T17:33:32.716Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":1003480380,"total":2433233641,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19827400704
+2026-12-13T17:33:36.919Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":1506896524,"total":2433233641,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19827400704
+2026-12-13T17:33:41.116Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":2013645264,"total":2433233641,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19827400704
+2026-12-13T17:34:43.200Z {"step":"setUp","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"running","start":"waiting"},"bytes":2433233641,"total":2433233641,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19827273728
+2026-12-13T17:35:23.416Z {"step":"start","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":2433233641,"total":2433233641,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19788865536
+2026-12-13T17:35:35.993Z {"step":"ready","status":"done","drive":"D","drives":[{"letter":"D","freeBytes":123183853568,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":2433233641,"total":2433233641,"firstStart":false} Cfree=19787309056
+Sun Dec 13 17:35:38 UTC 2026
+{"info":{"drive":"D","diskBytes":6119489536,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false},"status":"running","health":"Healthy"}
+Sun Dec 13 17:35:39 UTC 2026
+{"status":200,"sharedRoot":{"path":"/home/vncuser/AutoByteus-Shared","missing":false,"writable":false,"canBeWritable":true},"added":[],"maxAdded":10}
+Sun Dec 13 17:35:41 UTC 2026
+{"text":"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen","hint":true,"access":true,"open":true}
+Sun Dec 13 17:35:42 UTC 2026
+sole implicit test marker created

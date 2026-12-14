@@ -2,7 +2,7 @@ export const EMBEDDED_SERVER_CLIENT_HOST = '127.0.0.1' as const
 export const PRODUCTION_EMBEDDED_SERVER_PORT = 29695
 
 export type EmbeddedServerClientEndpoint = Readonly<{
-  host: typeof EMBEDDED_SERVER_CLIENT_HOST
+  host: typeof EMBEDDED_SERVER_CLIENT_HOST | 'localhost'
   port: number
 }>
 

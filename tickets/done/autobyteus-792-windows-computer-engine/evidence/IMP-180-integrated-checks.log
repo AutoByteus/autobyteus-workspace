@@ -1,0 +1,24 @@
+# IMP-180-integrated-checks 2026-12-14T04:40:41Z macOS 26.5.2 arm64 Node v22.23.1 load { 11.65 32.03 39.97 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 10564ed1127a1b25b82bcdbf487aeb9f772b14ac; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ for c in "pnpm check:module-cycles" "pnpm check:test-catalog" "python3 scripts/check_licensing.py" "python3 scripts/check_repository_artifact_hygiene.py"; do echo "=== $c"; $c > "$TMPDIR/o" 2>&1; rc=$?; grep -E "new reciprocal|^result:|^review:|^candidate|^target|^base:|^mode|^scope|consistent|passed|OK$|problem|cannot" "$TMPDIR/o" | cut -c1-200; echo "=== exit $rc: $c"; done
+=== pnpm check:module-cycles
+scope:     integrated (strict)
+target:    origin/personal = b8485fcf1bd67ed3160addd48419ec5e629d9bc2
+base:      b8485fcf1bd67ed3160addd48419ec5e629d9bc2
+candidate: 10564ed1127a1b25b82bcdbf487aeb9f772b14ac (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (4)
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status
+=== exit 0: pnpm check:module-cycles
+=== pnpm check:test-catalog
+check:test-catalog: 3588 test files in 65 groups, 718 folder lines; OK
+=== exit 0: pnpm check:test-catalog
+=== python3 scripts/check_licensing.py
+Licensing is consistent.
+=== exit 0: python3 scripts/check_licensing.py
+=== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+=== exit 0: python3 scripts/check_repository_artifact_hygiene.py
+# exit 0

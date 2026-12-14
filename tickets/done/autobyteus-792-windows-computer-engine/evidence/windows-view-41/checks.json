@@ -1,0 +1,8 @@
+{
+  "checks": [],
+  "errors": [],
+  "cleanup": {
+    "scratchRemoved": true,
+    "browserClosed": true
+  }
+}

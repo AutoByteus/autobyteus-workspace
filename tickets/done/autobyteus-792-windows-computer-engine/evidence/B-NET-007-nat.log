@@ -1,0 +1,15 @@
+# B-NET-007-nat | 2026-12-13 | 05604f6fe0 | Windows 11 x64 WSL2 and Mac arm64 client | Nodes > Phone Setup and network facts before changes
+Sun Dec 13 16:23:44 UTC 2026
+"clicked Nodes"
+Sun Dec 13 16:23:55 UTC 2026
+"Other devices on your Wi-Fi can’t reach Your AutoByteus yet. Set it up"
+Sun Dec 13 16:23:56 UTC 2026
+{"clicked":"[data-testid=\"node-manager-tab-phoneSetup\"]","label":"Phone Setup"}
+Sun Dec 13 16:23:58 UTC 2026
+{"state":"Off","steps":"Let other devices reach Your AutoByteus\n\nFor now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.\n\n1\n\nAdd these two lines to %USERPROFILE%\\.wslconfig:\n\n[wsl2]\nnetworkingMode=mirrored\nCopy\n\nThis changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.\n\n2\n\nAllow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:\n\nNew-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\nRestart WSL and AutoByteus","ways":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","wsl-setup-card","wsl-setup-step-1","wsl-setup-wslconfig","wsl-setup-copy-wslconfig","wsl-setup-warning","wsl-setup-step-2","wsl-setup-firewall","wsl-setup-copy-firewall","wsl-setup-step-3","wsl-setup-restart","connected-phones","phones-empty"],"addr":[]}
+Sun Dec 13 16:23:59 UTC 2026
+{"status":200,"mode":"nat","keys":["computerName","runsInContainer","wslNetworking","configuredBaseUrl","localNetwork","tailscale","vpnAddresses"],"wifi":false,"addresses":[],"info":{"drive":"D","diskBytes":6153043968,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false}}
+Sun Dec 13 16:24:02 UTC 2026
+Verified test app, sole owned guest, 192.168.2.137, no config/rule; Cfree=19834466304
+Wi-Fi test route: en0
+192.168.2.158

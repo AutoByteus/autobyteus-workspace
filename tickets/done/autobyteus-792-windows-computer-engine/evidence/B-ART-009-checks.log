@@ -1,0 +1,13 @@
+# B-ART-009-checks | 2026-12-13T20:31:15Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | macOS, ticket worktree, staged ticket documents and evidence
+$ git diff --cached --check
+exit=0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9862
+exit=0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 120059
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0

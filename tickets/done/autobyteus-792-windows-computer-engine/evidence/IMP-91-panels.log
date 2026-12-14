@@ -1,0 +1,200 @@
+# IMP-91-panels 2026-12-13T14:36:59Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web cf81e6fcb280f5eac98a77d95b8e41ca503983c3; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm test:nuxt --run --maxWorkers=1 ExtensionsManager.spec.ts
+
+> autobyteus@1.5.16 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 ExtensionsManager.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/__tests__/ExtensionsManager.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=true > engine: missing
+[Vue warn]: Failed setting prop "nodeName" on <extension-dialogs-stub>: value Embedded Node is invalid. TypeError: Cannot set property nodeName of [object Object] which has only a getter
+    at patchDOMProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:624:13)
+    at patchProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:745:5)
+    at mountElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5815:11)
+    at processElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5752:7)
+    at patch (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5618:11)
+    at ReactiveEffect.componentUpdateFn [as fn] (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6282:11)
+    at ReactiveEffect.run (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+reactivity@3.5.44/node_modules/@vue/reactivity/dist/reactivity.cjs.js:268:19)
+    at setupRenderEffect (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6410:5)
+    at mountComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6179:7)
+    at processComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6126:9)
+  at <ExtensionDialogs node-name="Embedded Node" >
+  at <ExtensionsManager ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=true > engine: no Linux build
+[Vue warn]: Failed setting prop "nodeName" on <extension-dialogs-stub>: value Embedded Node is invalid. TypeError: Cannot set property nodeName of [object Object] which has only a getter
+    at patchDOMProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:624:13)
+    at patchProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:745:5)
+    at mountElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5815:11)
+    at processElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5752:7)
+    at patch (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5618:11)
+    at ReactiveEffect.componentUpdateFn [as fn] (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6282:11)
+    at ReactiveEffect.run (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+reactivity@3.5.44/node_modules/@vue/reactivity/dist/reactivity.cjs.js:268:19)
+    at setupRenderEffect (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6410:5)
+    at mountComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6179:7)
+    at processComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6126:9)
+  at <ExtensionDialogs node-name="Embedded Node" >
+  at <ExtensionsManager ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=true > engine: off
+[Vue warn]: Failed setting prop "nodeName" on <extension-dialogs-stub>: value Embedded Node is invalid. TypeError: Cannot set property nodeName of [object Object] which has only a getter
+    at patchDOMProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:624:13)
+    at patchProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:745:5)
+    at mountElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5815:11)
+    at processElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5752:7)
+    at patch (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5618:11)
+    at ReactiveEffect.componentUpdateFn [as fn] (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6282:11)
+    at ReactiveEffect.run (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+reactivity@3.5.44/node_modules/@vue/reactivity/dist/reactivity.cjs.js:268:19)
+    at setupRenderEffect (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6410:5)
+    at mountComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6179:7)
+    at processComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6126:9)
+  at <ExtensionDialogs node-name="Embedded Node" >
+  at <ExtensionsManager ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=true > engine: on
+[Vue warn]: Failed setting prop "nodeName" on <extension-dialogs-stub>: value Embedded Node is invalid. TypeError: Cannot set property nodeName of [object Object] which has only a getter
+    at patchDOMProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:624:13)
+    at patchProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:745:5)
+    at mountElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5815:11)
+    at processElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5752:7)
+    at patch (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5618:11)
+    at ReactiveEffect.componentUpdateFn [as fn] (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6282:11)
+    at ReactiveEffect.run (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+reactivity@3.5.44/node_modules/@vue/reactivity/dist/reactivity.cjs.js:268:19)
+    at setupRenderEffect (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6410:5)
+    at mountComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6179:7)
+    at processComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6126:9)
+  at <ExtensionDialogs node-name="Embedded Node" >
+  at <ExtensionsManager ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=false > engine: missing
+[Vue warn]: Failed setting prop "nodeName" on <extension-dialogs-stub>: value Embedded Node is invalid. TypeError: Cannot set property nodeName of [object Object] which has only a getter
+    at patchDOMProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:624:13)
+    at patchProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:745:5)
+    at mountElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5815:11)
+    at processElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5752:7)
+    at patch (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5618:11)
+    at ReactiveEffect.componentUpdateFn [as fn] (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6282:11)
+    at ReactiveEffect.run (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+reactivity@3.5.44/node_modules/@vue/reactivity/dist/reactivity.cjs.js:268:19)
+    at setupRenderEffect (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6410:5)
+    at mountComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6179:7)
+    at processComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6126:9)
+  at <ExtensionDialogs node-name="Embedded Node" >
+  at <ExtensionsManager ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=false > engine: no Linux build
+[Vue warn]: Failed setting prop "nodeName" on <extension-dialogs-stub>: value Embedded Node is invalid. TypeError: Cannot set property nodeName of [object Object] which has only a getter
+    at patchDOMProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:624:13)
+    at patchProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:745:5)
+    at mountElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5815:11)
+    at processElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5752:7)
+    at patch (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5618:11)
+    at ReactiveEffect.componentUpdateFn [as fn] (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6282:11)
+    at ReactiveEffect.run (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+reactivity@3.5.44/node_modules/@vue/reactivity/dist/reactivity.cjs.js:268:19)
+    at setupRenderEffect (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6410:5)
+    at mountComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6179:7)
+    at processComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6126:9)
+  at <ExtensionDialogs node-name="Embedded Node" >
+  at <ExtensionsManager ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=false > engine: off
+[Vue warn]: Failed setting prop "nodeName" on <extension-dialogs-stub>: value Embedded Node is invalid. TypeError: Cannot set property nodeName of [object Object] which has only a getter
+    at patchDOMProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:624:13)
+    at patchProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:745:5)
+    at mountElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5815:11)
+    at processElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5752:7)
+    at patch (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5618:11)
+    at ReactiveEffect.componentUpdateFn [as fn] (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6282:11)
+    at ReactiveEffect.run (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+reactivity@3.5.44/node_modules/@vue/reactivity/dist/reactivity.cjs.js:268:19)
+    at setupRenderEffect (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6410:5)
+    at mountComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6179:7)
+    at processComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6126:9)
+  at <ExtensionDialogs node-name="Embedded Node" >
+  at <ExtensionsManager ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=false > engine: on
+[Vue warn]: Failed setting prop "nodeName" on <extension-dialogs-stub>: value Embedded Node is invalid. TypeError: Cannot set property nodeName of [object Object] which has only a getter
+    at patchDOMProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:624:13)
+    at patchProp (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-dom@3.5.44/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js:745:5)
+    at mountElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5815:11)
+    at processElement (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5752:7)
+    at patch (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5618:11)
+    at ReactiveEffect.componentUpdateFn [as fn] (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6282:11)
+    at ReactiveEffect.run (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+reactivity@3.5.44/node_modules/@vue/reactivity/dist/reactivity.cjs.js:268:19)
+    at setupRenderEffect (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6410:5)
+    at mountComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6179:7)
+    at processComponent (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@vue+runtime-core@3.5.44/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6126:9)
+  at <ExtensionDialogs node-name="Embedded Node" >
+  at <ExtensionsManager ref="VTU_COMPONENT" >
+  at <VTUROOT>
+
+ ❯ components/settings/__tests__/ExtensionsManager.spec.ts (16 tests | 1 failed) 116ms
+   ✓ ExtensionsManager > this computer's window: the node line, the cards of its node, no voice note (V1-01) 16ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=true > engine: missing 27ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=true > engine: no Linux build 10ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=true > engine: off 10ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=true > engine: on 11ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=false > engine: missing 3ms
+   × ExtensionsManager > DS-B10 own window, Windows=false > engine: no Linux build 7ms
+     → expected 'There is no build for this computer, …' to contain 'Mac'
+   ✓ ExtensionsManager > DS-B10 own window, Windows=false > engine: off 5ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=false > engine: on 10ms
+   ✓ ExtensionsManager > a Docker node's window: its address, its own list, and the note that Voice Input belongs to this computer (V1-02) 2ms
+   ✓ ExtensionsManager > a node this desktop does not control: only the note with the link, and no request (V1-03) 2ms
+   ✓ ExtensionsManager > a browser window: the desktop-app note and no list (V1-04) 1ms
+   ✓ ExtensionsManager > says when the catalog could not be verified or reached; installed extensions are still listed (V13-01, V13-03) 3ms
+   ✓ ExtensionsManager > autobyteus-737 AC-015: the network providers (by role, never by id) are grouped under "Network providers"; the others stay ungrouped 3ms
+   ✓ ExtensionsManager > autobyteus-808 C-J: the failed Update of the Computer Engine > shows the steps with the version it tried, promising nothing about the installed one (SR-025) 3ms
+   ✓ ExtensionsManager > autobyteus-808 C-J: the failed Update of the Computer Engine > shows no steps without a failed Update, nor for another extension that has one 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=false > engine: no Linux build
+AssertionError: expected 'There is no build for this computer, …' to contain 'Mac'
+
+Expected: "Mac"
+Received: "There is no build for this computer, macOS (Apple silicon). Offered for macOS (Intel)."
+
+ ❯ components/settings/__tests__/ExtensionsManager.spec.ts:118:14
+    116|           expect(card.get('h3').text()).toBe('Catalog Engine')
+    117|           if (!installed) expect(card.get('[data-testid="extension-not…
+    118|             .toContain(windows ? 'Linux (x64)' : 'Mac')
+       |              ^
+    119|         }
+    120|         if (installed) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  15:37:02
+   Duration  7.58s (transform 4.29s, setup 6.46s, collect 545ms, tests 116ms, environment 193ms, prepare 116ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1
