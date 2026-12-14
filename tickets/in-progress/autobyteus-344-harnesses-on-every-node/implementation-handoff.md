@@ -16,16 +16,16 @@ Note: `design-review-report.md` and `architecture-review-revision-record.md` sho
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002, CR-001 Local Fix)
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002` (IR-001 is the baseline)
 - Related solution revision IDs: SR-001, SR-003, SR-004
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
-- Commits: implementation `0aa8dca914` on `codex/autobyteus-344-harnesses-on-every-node` (base `origin/personal` `76002e753d`, ticket docs up to `d9b010caa9`). This handoff, the revision record and the evidence are in the next commit. Nothing is pushed.
+- Triggering finding IDs: CR-001 (fixed in `3260c9deb0`, see IR-002)
+- Commits: CR-001 fix `3260c9deb0`; implementation `0aa8dca914` on `codex/autobyteus-344-harnesses-on-every-node` (base `origin/personal` `76002e753d`, ticket docs up to `d9b010caa9`). This handoff, the revision record and the evidence are in the next commit. Nothing is pushed.
 
 What it does, in one pass:
 
@@ -34,7 +34,7 @@ What it does, in one pass:
   - In the background (DS-002, `reconcile`) it refreshes image references, lets a newer image copy win, drops missing folders, applies the private Node pin and prunes. Each switch is told to the status service (DS-008).
   - An update or install (C-10) goes: private Node → `.staging/` → pre-switch `--version` → version folder → shim → state → `--version` through the shim. On a failed check it rolls back and records `skipped(failedCheck)`. "Use previous" swaps active and previous and records `skipped(wentBack)`; if the previous copy does not start, it switches back and settles `failed`.
 - **Installer port** `AgentRuntimeInstaller` (`agent-runtimes/agent-runtime-installer.ts`) with `UserInstalls` (today's vendor command and success rule, moved out of the status service) and `AgentRuntimeNodeInstalls`. `AgentRuntimeStatusService` applies one rule to both. It adds `VERSION_SKIPPED`, `install` (DS-009, a missing runtime on a check), `usePreviousVersion` (DS-004), the row's `previousVersion` / `skippedVersion`, the copies-changed re-check, and C-11 (what `latest` reports for a skipped version).
-- **Policy** `agent-runtime-node-policy.ts`, one owner. It provides `agentRuntimeInstallMode()`, `isTemporaryComputer()` (`AUTOBYTEUS_TEMPORARY_COMPUTER=1`, set by `computer-container-spec.ts` for temporary computers only) and `checksAgentRuntimes()`. The update-notifications gate, the `AUTO_UPDATE_AGENT_RUNTIMES` default (on for nodes with node installs) and GraphQL read it.
+- **Policy** `agent-runtime-node-policy.ts`, one owner. Its pure rules are `agentRuntimeNodeFactsOf`, `installsAgentRuntimesByDefaultOf` and `checksAgentRuntimesOf`. Its process readers are `agentRuntimeInstallMode()`, `isTemporaryComputer()` (`AUTOBYTEUS_TEMPORARY_COMPUTER=1`, set by `computer-container-spec.ts` for temporary computers only) and `checksAgentRuntimes()`. The composition root passes `installMode` to the start step and `checksAgentRuntimes` to the update-notifications composition (IR-002). The `AUTO_UPDATE_AGENT_RUNTIMES` default (on for nodes with node installs) and GraphQL read the policy.
 - **GraphQL (C-7):** `agentRuntimeInstallMode`, `useAgentRuntimePreviousVersion`, row `previousVersion` / `skippedVersion { version reason }`, and the new refusal codes. `checksAgentRuntimes` replaces `desktopEmbeddedNode` in the update automation settings.
 - **Web:**
   - The Agent Runtimes page shows Update / Install / Use previous version from any window of a node with node installs (`showsAgentRuntimeUpdates(window, settings, installMode)`, `canUpdateHere(access, installMode)`).
@@ -228,7 +228,7 @@ Coverage decisions:
 | `node scripts/server-package/check-system-level.mjs` | build-release | Still Valid (run) | T-1 | Level 3 unchanged |
 | migrations, projects, app-runtime groups | migrations, projects, app-runtime | Still Valid (run) | — | Kind 9; no code of theirs changes |
 
-- Selected to run: IMP-00 (the picked files), IMP-01…IMP-19.
+- Selected to run: IMP-00 (the picked files), IMP-01…IMP-19; CR-001 round: IMP-20…IMP-23.
 
 ## Checks Run
 
@@ -257,6 +257,10 @@ Evidence is in [evidence/implementation/](evidence/implementation/). Each file s
 | IMP-18 | agy self-update switch probe in a `--network none` beta container with a CONNECT-logging proxy | N/A (image binary) | container, agy 1.5.26 | catalog `selfUpdateSwitch` for agy | C-4, SR-004 (U-05) | Pass | `IMP-18-agy-switch-u05.log` | without/with `=1`: `CONNECT antigravity-cli-auto-updater-…`; with `=true`: `Auto-update disabled via environment variable AGY_CLI_DISABLE_AUTO_UPDATE`, no updater CONNECT. Sign-in URLs redacted |
 | IMP-19 | grok switch probe and the binary's embedded docs | N/A (image binary) | container, grok 1.0.106 | catalog `selfUpdateSwitch` for grok | C-4 | Pass | `IMP-19-grok-switch.log` | `GROK_DISABLE_AUTOUPDATER=1`; falsy values `0`, `false`, `off`, `no`, empty count as unset |
 
+| IMP-20 | CR-001: resolver, composition, node-installs, update-notifications and agent-runtimes unit tests | 3260c9deb0 | macOS 26.5.2 arm64, Node 22.23.1 | policy, start step, composition, resolver | C-8, C-7 | Pass | `IMP-20-cr001-unit.log` | `Test Files  23 passed (23)`, `Tests  245 passed (245)` |
+| IMP-21 | CR-001: `pnpm -C autobyteus-server-ts typecheck`; `tests/unit/compositions`, `tests/architecture/others`, the migration-gate test | 3260c9deb0 | same | composition root, `buildStudioServer` readers | DS-001 | Pass | `IMP-21-cr001-typecheck-compositions-architecture.log` | `production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)`; `Tests  145 passed (145)` |
+| IMP-22 | CR-001: e2e shutdown, startup data-folder, update-notifications under `env -i` | 3260c9deb0 | same | studio server start, notifications gate | DS-001, DS-005 | Pass | `IMP-22-cr001-e2e-lifecycle-updates.log` | `Tests  18 passed \| 3 skipped (21)` (skips: own gates) |
+| IMP-23 | CR-001: `pnpm check:module-cycles --ticket` | 3260c9deb0 | same | module graph | — | Pass | `IMP-23-cr001-module-cycles.log` | `result: no new reciprocal folder pair (exit 0)`; same 3 review findings as IMP-16 (disposition unchanged, confirmed by CRR-001 C-01) |
 - Base merged this round: `No` (no merge or rebase; base `origin/personal` `76002e753d`. `check:module-cycles` reports target `origin/personal` = `86b9de4161`, newer than the base: the integration check against it is delivery's)
 
 - Not run, and why:
