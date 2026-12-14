@@ -31,7 +31,7 @@ Date and time, the build version, a screenshot of each screen, the step's time, 
 
 Optional on the same machine (FU-792-12): install Docker Desktop (test account) and a Tailscale test account; check that Docker Desktop starts in mirrored mode, a Docker node's Phone access shows the PC's addresses, Tailscale reaches Your AutoByteus, and another WSL Linux (automount on) keeps its `/mnt/c` while Your AutoByteus runs.
 
-## Path A on a cloud VM (API/E2E's answer, 2026-12-14)
+## Path A on a cloud VM (API/E2E's answer, 2026-12-14). Not taken (DEC-028)
 
 - Azure `Standard_D4s_v5` (nested virtualization supported), Windows 11 Enterprise image, a second data disk, a small Linux helper VM as "another computer"; the fresh disk snapshotted so a step can rerun from clean. First check (under $1): WSL2 inside this VM, and driving the prompt and sign-in over Remote Desktop.
 - Cost: about $0.35/h, about $3 for an 8-hour run plus about $1.20/day while stopped; expect under $10, approve up to $20. The resource group is deleted at the end.
@@ -41,6 +41,6 @@ Optional on the same machine (FU-792-12): install Docker Desktop (test account) 
 ## Decisions before the run (the founder's)
 
 - **Signing: decided, unsigned (DEC-027, the founder, 2026-12-14).** Not taken: (b) add code signing first as its own Task (Azure Artifact Signing $9.99/month, paid subscription, identity validation 1-30 business days; or a CA certificate; SmartScreen reputation still builds with downloads).
-- **The path:** A (the team, on an Azure VM: his account and up to $20) or B (he runs this list on a spare PC from a beta).
-- **What "Remove" removes** (recommended): Your AutoByteus's distribution and `<drive>:\AutoByteus` (its agents and data, as the uninstall question says), the app and the shared-folder record. It **keeps** `%USERPROFILE%\AutoByteus-Shared` (the user's own files), and it leaves `.wslconfig`, the firewall rule and the WSL feature, because the user made them; the uninstall's Remove page names them with the commands to remove them, as the setup card did.
+- **The path: decided, B (DEC-028).** The founder runs this list on a personal Windows 11 PC from the beta. It should not be the PC with his Ubuntu and Docker Desktop: step 2 needs WSL off, and step 6 removes things.
+- **What "Remove" removes** (decided within DEC-028; the Remove page's note naming the user-made settings is a later Task if wanted): Your AutoByteus's distribution and `<drive>:\AutoByteus` (its agents and data, as the uninstall question says), the app and the shared-folder record. It **keeps** `%USERPROFILE%\AutoByteus-Shared` (the user's own files), and it leaves `.wslconfig`, the firewall rule and the WSL feature, because the user made them; the uninstall's Remove page names them with the commands to remove them, as the setup card did.
 - **Recording it in `TESTING.md`** as a release check before each stable Windows release (a project rule: the founder's yes).
