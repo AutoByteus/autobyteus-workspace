@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved` (requirements basis; the stored-data decision DEC-006 is put to the founder with the data contract, design step 3)
+- Status: `Draft` (SR-001 basis approved; scope extended by the founder on 2026-12-14 with cost budgets, DEC-009; budget requirements to be written and approved)
 - Current solution revision ID: `SR-001`
 - Package identifier: `token-area-per-provider`
 - Request / ticket: Project Task `autobyteus-687` (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
@@ -87,7 +87,7 @@ None.
 | REQ-006 | A standalone roll-up updates while its delegated copies make model calls, without refetching on every call of every run (at most one refresh per roll-up in flight). | BEH-004 | Must | autobyteus-57 | Read (`useTokenUsageWorkspaceScope.ts`) | Merged item |
 | REQ-007 | Each row states its billing: API key, subscription (not billed per token), local (no API bill), or unknown when the runtime cannot tell. | BEH-005 | Must | P-11 | Unclear per runtime until the contract prototype probes Claude auth mode and Codex `account/read`; "unknown" is the truthful state where a runtime cannot tell | DEC-005 |
 | REQ-008 | Models used through the supported runtimes are priced when the provider publishes a price: missing catalog entries are added from official price pages; Antigravity effort-suffixed ids (`-low`, `-medium`, `-high`) resolve to their model's price; a model without a public price says so by name. | BEH-006 | Must | P-09; autobyteus-56 b | Price probe | DEC-008 |
-| DEC-009 | Cost management (founder 2026-12-14): budgets per API key that stop or switch agents; hard limits per employee for companies | (a) personal API-key budgets as a round of this ticket, employee limits as their own ticket; (b) everything here; (c) all of it after this ticket (autobyteus-668) | (a): budgets rest directly on the per-runtime cost this ticket builds, and the contract must carry what they need (which key paid); employee limits need metering on the relay node, a different subsystem with an open feasibility question | Founder (scope) | Needs user |
+| DEC-009 | Cost management (founder 2026-12-14): budgets per API key that stop or switch agents; hard limits per employee for companies | (a) budgets here, employee limits later; (b) everything here; (c) all after this ticket | The founder, 2026-12-14: "put the budgets in this ticket as well; we need to increase the scope of this ticket." Budgets are in scope (PM asked to merge autobyteus-668). Per-employee limits: still open with the founder | Founder | Decided (budgets in scope); employee limits open |
 | REQ-009 | Codex cache-write tokens are read and priced when Codex reports them. | BEH-006 | Should | autobyteus-56 a | Codex 0.161 reports `cacheWriteInputTokens` (0 in all probes so far); meaning confirmed by a probe before mapping | — |
 | REQ-010 | The Token Statistics page answers one question for a period: usage in it. Run details lists the runs that had usage in the period (not only those created in it) with their per-runtime-model figures, labelled as the runs' lifetime usage; the "by runtime and model" table counts usage observed in the period, split per runtime model and billing. Periods are whole UTC days, stated on the page as Analytics already does; the end day is included in full; the default range ends today. | BEH-007 | Must | P-13, P-14, P-15; FU-001, FU-005 | Read | DEC-007 |
 | REQ-011 | The analytics breakdown shows 5-minute and 1-hour cache writes separately. | BEH-007 | Should | FU-002 | Read | Merged item |
