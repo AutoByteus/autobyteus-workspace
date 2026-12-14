@@ -5,18 +5,18 @@
 - Upstream Requirements Doc: `tickets/in-progress/module-dependency-r6-interrupt-event/requirements-doc.md` (SR-001, Approved)
 - Upstream Investigation Notes: `tickets/in-progress/module-dependency-r6-interrupt-event/investigation-notes.md` (E1–E14)
 - Upstream Solution Revision Record: `tickets/in-progress/module-dependency-r6-interrupt-event/solution-revision-record.md`
-- Reviewed Design Spec: `tickets/in-progress/module-dependency-r6-interrupt-event/design-spec.md` (SR-002, commit `e9c3071eda`)
+- Reviewed Design Spec: `tickets/in-progress/module-dependency-r6-interrupt-event/design-spec.md` (SR-003, commit `7c9798ea31`; round 1 reviewed SR-002 `e9c3071eda`)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
 - Architecture Review Revision Record: `tickets/in-progress/module-dependency-r6-interrupt-event/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: Architecture Design Complete. Task autobyteus-99 (Task 98 Round 6), Small/Low, reviewed under the standing user rule DEC-004.
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-003 revision after the ARCH-REV-001 Fail (`ae06b43b14`). Task autobyteus-99 (Task 98 Round 6), Small/Low, reviewed under the standing user rule DEC-004.
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail: AR-001 Medium, AR-002 and AR-003 Low)
+- Latest Authoritative Round: 2
 - Current-State Evidence Basis:
   - base `origin/personal` `64ff07346d`;
-  - worktree `/home/autobyteus/workspace/.codex/worktrees/module-dependency-r6-interrupt-event`, HEAD `e9c3071eda` (ticket documents only);
+  - worktree `/home/autobyteus/workspace/.codex/worktrees/module-dependency-r6-interrupt-event`, HEAD `7c9798ea31` (ticket documents only; the source is unchanged since round 1, so the round-1 code evidence and graph check stand);
   - C = `autobyteus-ts`, S = `autobyteus-server-ts`.
 
 ## Routing Classification Review
@@ -29,7 +29,7 @@
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: `Confirmed`. One evidence statement is inaccurate (AR-002), but it does not change what is built.
+- Overall Basis Status: `Confirmed`. AR-002 is resolved: E3, E5, UC-004, REQ-003 and DS-004 now match the code.
 - Approved requirements / intended behavior understood:
   - REQ-001: one production definition, in core, used by all writers and readers.
   - REQ-002 and REQ-003: stored records, the prompt note and the replay "Stopped" are unchanged.
@@ -42,7 +42,8 @@
   - The rule's callers: `S raw-trace-to-historical-replay-events.ts:97` (run replay) passes `{ sourceEvent, error }`. `S agent-work-journal/rendering/result-envelopes.ts:146` (`interruptedFromError`) passes **only `{ error }`**. No other `src` file calls it.
   - Production reasons vary: `compaction-recovery-controller.ts:31` uses `signal.reason` when it is a string, else `user_interrupt`. A native interrupted result with any other reason is therefore recognized by run replay through the source event alone, so that value carries real weight.
 - Scope guardrail confirmed: in scope are the C leaf, the four C sites, the S rule and comment, and the new S test. The class and its `instanceof` users, `TOOL_EXECUTION_INTERRUPTED_TEXT`, the existing test literals and snapshots, and the frozen copy are out.
-- Every prospective blocking `Design Impact` finding is traceable: `Yes` (AR-001 → REQ-004 / AC-004).
+- Every prospective blocking `Design Impact` finding is traceable: `Yes` (none open).
+- REQ-003's revised wording describes today's rule; intended behavior is unchanged, so the SR-001 approval stands.
 - Remaining material ambiguity: none.
 
 | UC ID | UC Status | Design Alignment | Trigger / Evidence | Spines Coherent | Review Status | Required Action |
@@ -50,7 +51,7 @@
 | UC-001 | Changed | Pass | Pass | Pass (DS-001) | Confirmed | None |
 | UC-002 | Refactored | Pass | Pass | Pass (DS-002) | Confirmed | None |
 | UC-003 | Refactored | Pass | Pass | Pass (DS-003) | Confirmed | None |
-| UC-004 | Refactored | Pass | Fail (in part): the journal reads only the error, not the source event (AR-002) | Pass for replay | Needs Correction | AR-002 |
+| UC-004 | Refactored | Pass | Pass. Run replay passes the source event (`:97`); the journal decides by error (`result-envelopes.ts:146`), now stated (E3, E15). | Pass (DS-004, run replay) | Confirmed | None |
 
 ## Supplemental Artifact Coherence Verdict
 
@@ -63,7 +64,7 @@ None.
 | Assessment present | Pass | design-spec "Task Design Health Assessment" | None |
 | Root cause explicit | Pass | One stored value spelled in two packages with no test tying them together (E9) | None |
 | Decision explicit | Pass | One owner plus an agreement test | None |
-| Decision supported | Pass, except the test's construction (AR-001) | E2–E10 | AR-001 |
+| Decision supported | Pass | E2–E10, E15 | None |
 
 ## Data Contract Verdict
 
@@ -82,7 +83,7 @@ None.
 | DS-001 (value) | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass |
 | DS-002 (interrupt → records) | Pass | Pass | N/A | Pass | Pass (the runner decides when, memory writes the records) | Pass | N/A | Pass |
 | DS-003 (next request → note) | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
-| DS-004 (replay/journal → "Stopped") | Pass | Pass for replay. The journal branch uses the error only (AR-002). | N/A | Pass | Pass | Pass | N/A | Pass (spine shape). The evidence is corrected under AR-002. |
+| DS-004 (run replay → "Stopped") | Pass | Pass. Replay passes `{ sourceEvent, error }`, and the journal is noted as error-only. | N/A | Pass | Pass | Pass | N/A | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -161,7 +162,7 @@ Empty indirection check: `N/A`.
 | `C/src/memory/turn-interruption-trace.ts` (new) | Pass | Pass | N/A | Pass | |
 | C runner, memory-manager, operation-boundary-trace | Pass | Pass | Pass | Pass | |
 | `S tool-result-interruption.ts` | Pass | Pass | Pass (comment corrected) | Pass | |
-| New S agreement test | Pass | Pass | N/A | Pass (placement) | Its construction: AR-001 |
+| New S agreement test | Pass | Pass | N/A | Pass | The reason `agreement-test-stop` isolates the source-event route (AR-001 resolved) |
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -192,113 +193,75 @@ Empty indirection check: `N/A`.
 | Topic | Needed | Present | Bad Shape | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Owner module | Yes | Pass | Pass (`.name`, boundary module, shared package, narrowing) | Pass | |
-| Agreement test | Yes | Present, but its prescribed reason defeats it | — | Fail | AR-001 |
+| Agreement test | Yes | Pass | Pass (E15 explains why `user_interrupt` or an empty reason would be vacuous) | Pass | |
 
 ## Design Walk Verdict
 
-`Fail`. The design's walk says that if someone writes a different literal in one place, the new server test or the existing core tests fail, as AC-004's mutations prove. With the test as specified, that does not hold for the cross-package pair (AR-001). It is also unproven for the runner's tool-result write at `:121` (AR-003).
+`Pass`. My walk of the revised AC-004:
+- `finalizePendingToolCallsForTurn(turnId, 'agreement-test-stop')` stores `tool_error: 'agreement-test-stop'` with core's source event.
+- `isInterruptedToolResult({ sourceEvent, error })` is true only through `INTERRUPTION_SOURCE_EVENTS`. The guard `isInterruptedToolResult({ error })` is false.
 
-My walk of AC-004 as written:
-- `finalizePendingToolCallsForTurn(turnId, 'user_interrupt')` stores `tool_error: 'user_interrupt'` with `source_event: 'AgentTurnInterruptedEvent'`.
-- `isInterruptedToolResult({ sourceEvent, error: 'user_interrupt' })` is true through `INTERRUPTION_ERRORS` whatever the source event is.
-- Mutation (1) (core default → another literal) and mutation (2) (server entry → another literal) therefore leave the test **green**.
+The mutation proofs:
+- Mutation (1), the `:393` default, changes the stored source event, so the main assertion fails.
+- Mutation (2), the server entry, likewise fails the main assertion.
+- Mutation (5), runner `:121`, fails the runner oracle `agent-turn-runner.test.ts:140` (`source: 'AgentTurnInterruptedEvent'`, verified) and the snapshot.
+- Mutations (3) and (4) are covered by existing core tests, as before.
 
-The test cannot fail when the writer and reader disagree, so REQ-004's cross-package half is unmet. The same applies to an empty reason, which becomes `'Tool execution interrupted.'`.
+The walk now proves every write and read site. Run replay is "Stopped" for any reason, and the journal is unchanged.
 
 ## Material Premise Validation
 
-None needed. The failing path is the design's own specified test, traced through current code, not an assumed production scenario.
+None needed.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
-None beyond the findings.
+None.
 
 ## Review Decision
 
-`Fail`. The fix is narrow and needs no change to the requirements.
+`Pass`.
 
 ## Findings
 
-### AR-001 — The agreement test cannot detect a source-event disagreement (Medium)
-
-- Type: `Design Impact`
-- Severity: `Medium`. It lowers category 11, Design Walk.
-- Protects: REQ-004 / AC-004 (Task 99's done-when: "a test that fails if a reader and the writer disagree") and UC-004.
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`.
-- Problem: Intended Change 5 and AC-004 drive `finalizePendingToolCallsForTurn(turnId, 'user_interrupt')`.
-  - The reason is stored as the result's error (`memory-manager.ts:380–395` → `ToolResultEvent` error → `raw-trace-ingestion.ts:130` `toolError`).
-  - `isInterruptedToolResult` accepts `user_interrupt` through `INTERRUPTION_ERRORS` (`tool-result-interruption.ts:27–30`) without consulting the source event.
-  - So the test passes whether or not core's writer and the server's reader agree, and mutation proofs (1) and (2) would not fail. Implementation would discover this only at the mutation step and would have to come back.
-- Evidence: the code paths above. The production reason is not always `user_interrupt` (`compaction-recovery-controller.ts:31` takes `signal.reason`), so run replay (`raw-trace-to-historical-replay-events.ts:97`) does depend on the source-event route.
-- Required update (design-spec Intended Change 5 and AC-004):
-  - The agreement test passes a non-empty reason that is in neither `INTERRUPTION_ERRORS` value. Not `user_interrupt`, not empty, and not `Tool execution interrupted.`; for example `'agreement-test-stop'`.
-  - Then the source event is the only route to `true`.
-  - The test reads the stored tool-result record back and calls the rule with the shape run replay uses: `{ sourceEvent, error }`, from the server's normalized record where practical.
-  - Add a guard assertion that the same stored error alone (`isInterruptedToolResult({ error })`) is `false`. The test then keeps proving the source-event route even if the error set later grows.
-  - The test still spells no value and does not import the constant.
-- Why proportionate: it changes one argument and adds one assertion, with no product change.
-- Recommended recipient: Solution Designer.
-
-### AR-002 — E3 and UC-004 say the work journal reads the source event; it reads only the error (Low)
-
-- Type: `Design Impact` (writing only)
-- Severity: `Low`. It lowers category 1, Use Cases And Behavior Basis.
-- Protects: UC-004, REQ-003 (statements about existing code).
-- Problem:
-  - E3 lists the importers `runtime-tool-trace-sequencer.ts`, `result-envelopes.ts`, `history-run-events.ts` and `raw-trace-to-historical-replay-events.ts` as reading the rule. UC-004 and DS-004 say that replay **or the journal** recognizes a native stopped call by the source event.
-  - In the code, only `raw-trace-to-historical-replay-events.ts:97` calls the rule with `sourceEvent`. The journal's `result-envelopes.ts:146` (`interruptedFromError`) passes only `{ error }`, and no other `src` file calls the rule.
-  - The source event therefore matters to run replay only. Nothing to build changes, and journal behavior is unchanged either way. However, the drift effect stated in E5 ("reads as a failure in replay and journal") and AC-003's framing rest on a wrong path.
-- Required update: correct E3, E5, UC-004 and DS-004 to say the source-event route is read by run replay, while the journal recognizes interruptions by error text. AC-003 stays as is.
-- Recommended recipient: Solution Designer.
-
-### AR-003 — The mutation proofs omit the runner's tool-result write (`agent-turn-runner.ts:121`) (Low)
-
-- Type: `Design Impact` (writing only)
-- Severity: `Low`. It lowers category 11, Design Walk.
-- Protects: REQ-004 / AC-004.
-- Problem:
-  - The production writer of interrupted tool results is the runner's explicit `source:` at `:121`. The memory-manager default at `:393` is used only when no source is passed, and the runner always passes one (E8).
-  - AC-004's four mutations cover `:393`, the S rule, `:128` and the C reader, but not `:121`. So the walk's claim that a different literal in one place fails a test is unproven for the one site production actually uses for tool results.
-  - Existing oracles should catch it (the runner unit test `:140`, and the event-sequence snapshot `:4346`/`:4685`), but the plan does not prove it.
-- Required update: add mutation (5): the runner `:121` set to another literal makes an existing core test fail (the runner test or the snapshot). Record it with the others.
-- Recommended recipient: Solution Designer.
+None open. Resolved in this round (see the revision record):
+- **AR-001 (Medium):** the agreement test now uses `agreement-test-stop`, run replay's call shape, and the error-only guard. Design Intended Change 5, AC-004 and E15 are updated.
+- **AR-002 (Low):** E3, E5, UC-004, REQ-003 and DS-004 now say that run replay alone passes the source event and the journal decides by error.
+- **AR-003 (Low):** mutation (5), runner `:121`, is added to AC-004.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 9.5 | AR-002 (Low) |
+| 1 | Use Cases And Behavior Basis | 10 | — (AR-002 resolved) |
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
 | 5 | Ownership Overlap And Reuse | 10 | — |
-| 6 | Dependency Graph | 10 | — |
+| 6 | Dependency Graph | 10 | — (carried from ARCH-REV-001; the source is unchanged) |
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | 10 | — |
 | 9 | Owner-To-File Mapping | 10 | — |
 | 10 | Removal And Legacy | 10 | — |
-| 11 | Design Walk | 8 | AR-001 (Medium), AR-003 (Low) |
+| 11 | Design Walk | 10 | — (AR-001 and AR-003 resolved) |
 
-Overall: **9.8 / 10** (9.77, 11 categories). It does not pass: category 11 is below 9.5.
+Overall: **10.0 / 10**.
 
 ## Classification
 
-`Design Impact`. The design's specified test needs correcting; the requirements are unaffected.
+N/A (Pass).
 
 ## Recommended Recipient
 
-`/solution_designer`.
+`/implementation_engineer`. An independent code review is required before merge (DEC-004). An informational note goes to `/solution_designer`.
 
 ## Residual Risks
 
-- After AR-001 is fixed: if a future change adds the test's chosen reason to `INTERRUPTION_ERRORS`, the guard assertion fails and flags it. That is intended.
-- The ownership, placement and naming (DEC-002), keeping the options (DEC-003), the graph and rule 12 are all sound and need no change.
+- If `agreement-test-stop` is ever added to `INTERRUPTION_ERRORS`, the guard assertion fails and flags it. That is intended.
+- The new core subpath must resolve from the built output on a fresh start. This is covered by AC-001.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8/10 (9.77). Category 11 is 8 (AR-001 Medium, AR-003 Low); category 1 is 9.5 (AR-002 Low).
-- Notes:
-  - The structure passes. Only the agreement test and its evidence need revision.
-  - On the next round I recheck AR-001 to AR-003 against the revised Intended Change 5, AC-004, E3, E5, UC-004 and DS-004.
+- Score: overall 10.0/10; no category below 10
+- Notes: all three ARCH-REV-001 findings are resolved and verified against the code. DEC-002, DEC-003, the graph and rule 12 are unchanged and sound.
