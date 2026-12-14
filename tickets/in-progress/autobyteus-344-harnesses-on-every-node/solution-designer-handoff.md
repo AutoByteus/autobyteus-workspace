@@ -1,38 +1,38 @@
-# Solution Designer Handoff: Architecture Review
+# Solution Designer Handoff: Architecture Review (Round 2)
 
 - Ticket: Project Task `autobyteus-344` (project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`), from `/project_task_manager`
-- Outcome: Architecture Design Complete, `SR-002`. Task size `Large`, architectural risk `High` (rationale in `design-spec.md`, Task Size And Architectural Risk)
-- Route: independent architecture review, per the handoff rule for Large or High
-- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node`, branch `codex/autobyteus-344-harnesses-on-every-node`; base `origin/personal` at `76002e753d` (rebased from `3ffdc89654`; no cited code changed upstream); finalization target `origin/personal`. Not pushed
+- Outcome: Architecture Design Complete, `SR-003`, the revision after ARCH-REV-001. Task size `Large`, architectural risk `High` (confirmed by the review)
+- Route: independent architecture review, round 2
+- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node`, branch `codex/autobyteus-344-harnesses-on-every-node`; base `origin/personal` at `76002e753d`; finalization target `origin/personal`. Not pushed
 - Ticket folder: `tickets/in-progress/autobyteus-344-harnesses-on-every-node/`
 
 ## Approvals
 
-- Requirements: approved by the founder, 2026-12-14 (SR-001: DEC-002, the computer approach; DEC-004, Antigravity stays). The SR-002 wording alignment of UC-007, DEC-005 and QR-003 to DEC-002 has no change of intent.
-- Design: the Task required "Design first; show him". Shown to the founder in plain words on 2026-12-14 and approved: "That's great … sent for architecture review kick off it".
+- Requirements: approved by the founder, 2026-12-14 (SR-001). SR-003 changes no requirement.
+- Design direction: approved by the founder at SR-002 ("That's great … sent for architecture review kick off it"). SR-003 corrects how it is built and keeps every behavior he was shown.
 
-## What to review
+## What changed for each finding (details in `solution-revision-record.md` SR-003 and `design-spec.md`)
 
-- `design-spec.md`: the node installs its own harness copies in `<data>/agent-runtimes`, with these parts:
-  - versioned folders
-  - a private Node 24
-  - shims for all five commands, always present and first on the server's `PATH`
-  - `state.json` recording the active, previous and skipped copy of each harness
-  - an atomic switch, a check, rollback and "Use previous version"
-- The image: dsh and its Node go after the end-of-system-part marker, so the system level stays 3 (T-1, F-13: a raise would stop Windows nodes' server updates).
-- Code: one `AgentRuntimeInstaller` port (user installs / node installs) and one node policy replacing the desktop-only gates.
-- Launcher: FU-004 (mount only when the volume exists), FU-009 (published launcher revision), FU-006 (pwsh test).
-- Points that deserve a reviewer's eye:
-  - T-1, the after-marker image content and the rule that the server never depends on it.
-  - The process `PATH` binding (Principle 13).
-  - The post-switch check and revert inside the status service's update path.
-  - The `desktopEmbeddedNode` → `checksAgentRuntimes` replacement.
+| Finding | Where in the design |
+| --- | --- |
+| AR-001 | C-11 (skipped-version rule), DS-005 walk after a rollback and after "Use previous version" |
+| AR-002 | C-10 (port, `RuntimeInstallOperation`, `RuntimeInstallOutcome`); DS-003; Ownership pass 3; `revertFailedSwitch` removed |
+| AR-003 | DS-008 (copies-changed event: payload, owner, before-listener behavior); DS-009 (the one row-visible install path); DS-002 installs nothing |
+| AR-004 | C-2 (no schema version; tolerant reader, exact writer) |
+| AR-005 | C-1, C-3 removed, C-5 (entry and runner), C-6 (private Node lifecycle); walk "UC-009 in-place update with a new Node pin" |
+| AR-006 | DS-002 steps 2–3; walk "UC-006 after UC-009" |
+| AR-007 | Identities, invariants and lifecycle: what holds about running agents |
+| AR-008 | "agent runtime" throughout; Terminology entries go into `GLOSSARY.md` (file mapping); naming check |
+| AR-009 | `persistence/file/atomic-text-sync.ts` (`writeAtomicTextSync`); `writeAtomicJsonSync` uses it |
+| AR-010 | `:328-359`, `:273-305` in the design and F-16 |
+
+The new evidence row is F-21 in the investigation notes. FU-003 (your follow-up) is kept and not extended. The residual suggestion about the lighter `antigravityManifestUrl` import is recorded in the reuse check as a residual note.
 
 ## Open items left to implementation and validation
 
 - U-02: a full dsh 0.3.0-rc.1 agent run needs a test key, isolated, and only after asking the founder.
 - U-05: confirm agy's `AGY_CLI_DISABLE_AUTO_UPDATE` by running it.
-- Follow-ups FU-001 and FU-002 in `follow-ups.md`. Neither is urgent; I send them when the ticket leaves the team.
+- Follow-ups FU-001…FU-003 in `follow-ups.md`; I send them when the ticket leaves the team.
 
 ## Constraints that carry forward
 
