@@ -1,0 +1,27 @@
+# API-11-own-journey | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T21:04:52Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/journey-run.sh HEAD
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+# journey: server dist/app.js (sha256 of node-visibility.js: d7c9d3d76950cfb1); label HEAD
+OBS  fresh node up on 127.0.0.1:41929 (not 8000/8001)
+OK   J1 a fresh node: both switches off, nothing stored under either key | observed: {"state":{"privateNetwork":false,"localNetwork":false},"stored":[]}
+OK   J2 Visible on my private network on: the answer and the next read say private on, local off; the setting is stored as PRIVATE_NETWORK_VISIBLE=true and the local key is not written | observed: {"answer":{"privateNetwork":true,"localNetwork":false},"stored":["PRIVATE_NETWORK_VISIBLE=true"]}
+OK   J3 null arguments and no arguments write nothing (the stored file is byte-identical) and answer the unchanged state | observed: {"nulls":{"privateNetwork":true,"localNetwork":false},"omitted":{"privateNetwork":true,"localNetwork":false},"envShaBefore":"bb0968424ef11ceb","envShaAfter":"bb0968424ef11ceb"}
+OK   J4 Visible on my local network while this node does not accept its local network: refused with LOCAL_NETWORK_NOT_ALLOWED; the local switch stays off and nothing is written | observed: {"code":"LOCAL_NETWORK_NOT_ALLOWED","message":"To be visible on the local network, this node must accept connections from this local network first.","state":{"privateNetwork":true,"localNetwork":false}}
+OK   J5 a refused local switch given together with a private switch writes nothing at all (the private switch stays on, the file is byte-identical) | observed: {"code":"LOCAL_NETWORK_NOT_ALLOWED","state":{"privateNetwork":true,"localNetwork":false},"stored":["PRIVATE_NETWORK_VISIBLE=true"]}
+OK   J6 turning the local switch off is always allowed and is stored: LOCAL_NETWORK_VISIBLE=false | observed: {"answer":{"privateNetwork":true,"localNetwork":false},"stored":["PRIVATE_NETWORK_VISIBLE=true","LOCAL_NETWORK_VISIBLE=false"]}
+OBS  fresh stopped (exit code 0, signal null)
+OBS  fresh node restarted on the same data folder
+OK   J7 after a restart the stored switches read the same: private on, local off | observed: {"state":{"privateNetwork":true,"localNetwork":false},"stored":["PRIVATE_NETWORK_VISIBLE=true","LOCAL_NETWORK_VISIBLE=false"]}
+OK   J8 Visible off: the answer and the next read say off, stored as PRIVATE_NETWORK_VISIBLE=false | observed: {"answer":{"privateNetwork":false,"localNetwork":false},"stored":["PRIVATE_NETWORK_VISIBLE=false","LOCAL_NETWORK_VISIBLE=false"]}
+OBS  fresh stopped (exit code 0, signal null)
+OK   J9 an existing data folder with ["PRIVATE_NETWORK_VISIBLE=true","LOCAL_NETWORK_VISIBLE=true"] reads as the stored state through the real settings service | observed: {"state":{"privateNetwork":true,"localNetwork":true},"expected":{"privateNetwork":true,"localNetwork":true}}
+OBS  j9 stopped (exit code 0, signal null)
+OK   J10 an existing data folder with ["PRIVATE_NETWORK_VISIBLE=TRUE","LOCAL_NETWORK_VISIBLE=yes"] reads as the stored state through the real settings service | observed: {"state":{"privateNetwork":true,"localNetwork":false},"expected":{"privateNetwork":true,"localNetwork":false}}
+OBS  j10 stopped (exit code 0, signal null)
+OK   J11 an existing data folder with ["PRIVATE_NETWORK_VISIBLE=","LOCAL_NETWORK_VISIBLE=false"] reads as the stored state through the real settings service | observed: {"state":{"privateNetwork":false,"localNetwork":false},"expected":{"privateNetwork":false,"localNetwork":false}}
+OBS  j11 stopped (exit code 0, signal null)
+# journey result: ALL OK
+journey exit 0
+leftover server processes (cmdline 'dist/app.js --host' with cwd this server folder; must be 0): 0
+# exit 0  (2026-12-14T21:05:06Z)

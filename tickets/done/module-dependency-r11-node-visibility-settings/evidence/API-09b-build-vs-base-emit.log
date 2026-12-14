@@ -1,0 +1,11 @@
+# API-09b-build-vs-base-emit | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T21:00:58Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/build-vs-base.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+HEAD 7e539c2497a35d77621f97bcebb1eb90098c54c0; dist/app.js present: yes; dist-base kept from API-08: yes
+base-emit .js files: 2378; identical in the HEAD full build (dist/): 2378; different: 0; missing in dist: 0
+different:
+--- the same for .d.ts (HEAD full build vs base emit): 
+base-emit .d.ts files: 2378; identical: 2377; different: ./private-network/node-visibility.d.ts
+--- dist/private-network/node-visibility.js sha256: d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd (API-08 base and HEAD emit: d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd)
+# exit 0  (2026-12-14T21:01:01Z)

@@ -1,0 +1,29 @@
+# IMP-01-inventory-before | 2089eccfb0 | 2026-12-14T20:19:18Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: bash -c 
+echo "## private-network -> services imports (AC-001 target: none after)"; git grep -n -E "from [\"'](\.\./)+services/" -- autobyteus-server-ts/src/private-network; echo "git grep exit $?"
+echo "## uses of the settings type in node-visibility.ts"; git grep -n "ServerSettingsService\|settings:" -- autobyteus-server-ts/src/private-network/node-visibility.ts
+echo "## the two methods on the settings service"; git grep -n "getBooleanSetting(key\|setBooleanSetting(key" -- autobyteus-server-ts/src/services/server-settings-service.ts
+echo "## users of NodeVisibility in src"; git grep -n "NodeVisibility\b" -- autobyteus-server-ts/src ":!autobyteus-server-ts/src/private-network/node-visibility.ts"
+echo "## the reverse edge (services imports the two keys)"; git grep -n "private-network/node-visibility" -- autobyteus-server-ts/src/services
+
+## private-network -> services imports (AC-001 target: none after)
+autobyteus-server-ts/src/private-network/node-visibility.ts:1:import type { ServerSettingsService } from "../services/server-settings-service.js";
+git grep exit 0
+## uses of the settings type in node-visibility.ts
+autobyteus-server-ts/src/private-network/node-visibility.ts:1:import type { ServerSettingsService } from "../services/server-settings-service.js";
+autobyteus-server-ts/src/private-network/node-visibility.ts:24:    settings: Pick<ServerSettingsService, "getBooleanSetting" | "setBooleanSetting">;
+## the two methods on the settings service
+autobyteus-server-ts/src/services/server-settings-service.ts:505:  getBooleanSetting(key: string): boolean | null {
+autobyteus-server-ts/src/services/server-settings-service.ts:514:  setBooleanSetting(key: string, enabled: boolean): void {
+## users of NodeVisibility in src
+autobyteus-server-ts/src/api/graphql/types/private-network.ts:219:  async setNodeVisibility(
+autobyteus-server-ts/src/compositions/private-network-composition.ts:9:import { NodeVisibility } from "../private-network/node-visibility.js";
+autobyteus-server-ts/src/compositions/private-network-composition.ts:29:  visibility: NodeVisibility;
+autobyteus-server-ts/src/compositions/private-network-composition.ts:142:  const visibility = new NodeVisibility({ settings: getServerSettingsService(), localNetworkAllowed, changed: () => void announcer?.sync() });
+autobyteus-server-ts/src/private-network/node-info-responder.ts:2:import type { NodeVisibility } from "./node-visibility.js";
+autobyteus-server-ts/src/private-network/node-info-responder.ts:19:    visibility: Pick<NodeVisibility, "state">;
+autobyteus-server-ts/src/private-network/provider-switch.ts:2:import type { NodeVisibility } from "./node-visibility.js";
+autobyteus-server-ts/src/private-network/provider-switch.ts:69:    visibility: Pick<NodeVisibility, "set">;
+## the reverse edge (services imports the two keys)
+autobyteus-server-ts/src/services/server-settings-service.ts:12:import { LOCAL_NETWORK_VISIBLE_SETTING, PRIVATE_NETWORK_VISIBLE_SETTING } from "../private-network/node-visibility.js";
+# exit 0

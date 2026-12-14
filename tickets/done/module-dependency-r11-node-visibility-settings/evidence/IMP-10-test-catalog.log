@@ -1,0 +1,9 @@
+# IMP-10-test-catalog | e846f0ec03 | 2026-12-14T20:31:36Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: iso pnpm check:test-catalog
+Private net: loopback only
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r11-node-visibility-settings
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3606 test files in 65 groups, 718 folder lines; OK
+# exit 0

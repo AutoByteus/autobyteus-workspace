@@ -1,0 +1,34 @@
+# API-01-fresh-clone-state | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:47:05Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+branch: HEAD
+base 5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2 present in the clone: commit
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-ts/node_modules
+absent  autobyteus-ts/dist
+absent  autobyteus-server-ts/dist
+absent  autobyteus-application-sdk-contracts/dist
+absent  autobyteus-application-backend-sdk/dist
+absent  autobyteus-application-frontend-sdk/dist
+absent  .gitmodules
+product tree equals the implementer's last product commit e846f0ec03 (files differing outside tickets/): 0
+--- product diff against the base (non-ticket), with renames:
+M	autobyteus-server-ts/src/private-network/node-visibility.ts
+M	autobyteus-server-ts/tests/unit/private-network/node-info.test.ts
+--- shortstat (all product):
+ 2 files changed, 55 insertions(+), 6 deletions(-)
+--- shortstat (src only):
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+--- commits base..HEAD:
+7e539c2497 AutoByteus Code Reviewer docs(module-dependency-r11-node-visibility-settings): code review CRR-001 Pass 10/10
+949d4ea220 AutoByteus Implementation Engineer docs(module-dependency-r11-node-visibility-settings): [implementation] handoff, revision recor
+5152f96fcc AutoByteus Implementation Engineer docs(module-dependency-r11-node-visibility-settings): [implementation] evidence logs, scripts,
+e846f0ec03 AutoByteus Implementation Engineer refactor(autobyteus-server-ts): [implementation] NodeVisibility states the two settings it use
+3ea53532c4 AutoByteus Implementation Engineer test(autobyteus-server-ts): [implementation] pin NodeVisibility's null reads, no-op writes, re
+2089eccfb0 AutoByteus Implementation Engineer docs(module-dependency-r11-node-visibility-settings): [implementation] coverage investigation 
+00f52dfe62 AutoByteus Delivery Engineer docs(module-dependency-r11-node-visibility-settings): [architecture-review] ARCH-REV-001 Pass
+1b822b57a8 AutoByteus Delivery Engineer docs(ticket): Round 11 node visibility settings solution package (autobyteus-106)
+# exit 0  (2026-12-14T20:47:05Z)

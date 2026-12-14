@@ -1,0 +1,68 @@
+# IMP-06 mutations | HEAD e846f0ec03 | 2026-12-14T20:26:04Z | env -i, private network namespace (loopback only)
+# each mutant: one source edit of node-visibility.ts (exact-once replace), node-info.test.ts + local-network.test.ts, the failing tests, then `git checkout --` of the file
+## control (unmutated): exit 0; Test Files  2 passed (2) / Tests  18 passed (18)
+## M1 a null or undefined private switch is written (guard typeof boolean -> !== undefined)
+   exit 1; Test Files  1 failed | 1 passed (2) / Tests  1 failed | 17 passed (18)
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   expected case caught: True
+   reverted: clean
+## M2 a null or undefined local switch is written
+   exit 1; Test Files  1 failed | 1 passed (2) / Tests  1 failed | 17 passed (18)
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   expected case caught: True
+   reverted: clean
+## M3 state(): a null private switch reads as on (=== true -> !== false)
+   exit 1; Test Files  2 failed (2) / Tests  5 failed | 13 passed (18)
+   FAILED × tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   expected case caught: True
+   reverted: clean
+## M4 state(): a null local switch reads as on
+   exit 1; Test Files  2 failed (2) / Tests  4 failed | 14 passed (18)
+   FAILED × tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > AC-013 announces this node (`_autobyteus._tcp`, its name, port, TXT id) while the switch is on and the node accepts its loc
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   expected case caught: True
+   reverted: clean
+## M5 state() is no longer frozen
+   exit 1; Test Files  1 failed | 1 passed (2) / Tests  1 failed | 17 passed (18)
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+   expected case caught: True
+   reverted: clean
+## M6 the private switch is written before the local network check
+   exit 1; Test Files  1 failed | 1 passed (2) / Tests  1 failed | 17 passed (18)
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   expected case caught: True
+   reverted: clean
+## M7 a refusal announces the unchanged state before it throws
+   exit 1; Test Files  1 failed | 1 passed (2) / Tests  1 failed | 17 passed (18)
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   expected case caught: True
+   reverted: clean
+## M8 no announcement when nothing was written
+   exit 1; Test Files  1 failed | 1 passed (2) / Tests  1 failed | 17 passed (18)
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   expected case caught: True
+   reverted: clean
+## M9 the local network check is asked first, for every change
+   exit 1; Test Files  1 failed | 1 passed (2) / Tests  1 failed | 17 passed (18)
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on
+   expected case caught: True
+   reverted: clean
+## M10 the check is asked for anything but an explicit off
+   exit 1; Test Files  1 failed | 1 passed (2) / Tests  1 failed | 17 passed (18)
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on
+   expected case caught: True
+   reverted: clean
+## M11 the local network refusal is dropped
+   exit 1; Test Files  1 failed | 1 passed (2) / Tests  3 failed | 15 passed (18)
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on
+   FAILED × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   expected case caught: True
+   reverted: clean
+## survivors: none (of 11 mutants)
