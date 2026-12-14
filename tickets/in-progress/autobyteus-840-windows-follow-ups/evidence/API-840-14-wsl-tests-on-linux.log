@@ -1,0 +1,65 @@
+# API-840-14: the four WSL test files on real Linux (founder's PC, inside Your AutoByteus, as nobody, in /tmp/ab840-tests, removed afterwards). Commit 51c036ad56.
+command: TMPDIR=/tmp/ab840-tests node --test --test-reporter=spec tests/*.test.mjs  (cwd = a copy of autobyteus-server-ts/docker/wsl)
+uid=65534(nobody); node v22.23.5; GNU bash 5.2.21; mv (GNU coreutils) 9.4
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+v22.23.5
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+mv (GNU coreutils) 9.4
+✔ WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait (87.093394ms)
+✔ build and archive reject missing (78.912904ms)
+✔ build and archive reject duplicate (79.308204ms)
+✔ build and archive reject wrong VNC command (74.10611ms)
+✔ archive rejects extra sections including a prefix match or the original VNC command (216.281038ms)
+✔ archive rejects an X program that does not wait for the X server (163.764901ms)
+✔ archive rejects a wait on dbus or on the X server itself (73.478083ms)
+✔ archive names the server port, auxiliary loopback port and runtime callback by owner (1.534299ms)
+✔ archive needs the actual server on its own port (2.0951ms)
+✔ even a server listener must stay on loopback and off desktop ports (1.385899ms)
+✔ unidentified, desktop and unrelated node owners fail, including a shared socket (0.6273ms)
+✔ a first run installs every file with its mode and writes the id (163.870002ms)
+✔ every new file is written before any is replaced; what others name goes first, wsl.conf and then the mark last (139.423831ms)
+✔ a second run with the same files reports unchanged and writes nothing (149.971819ms)
+✔ the id covers every file in the layer folder (37.638754ms)
+✔ a changed file installs again, and only a changed wsl.conf asks for a restart of the Linux (411.650102ms)
+✔ a shell script with a syntax error changes nothing (228.989447ms)
+✔ a base.conf the desktop check rejects changes nothing (172.033661ms)
+✔ a base without start-vnc.sh changes nothing (214.28875ms)
+✔ a VNC script without the port to replace changes nothing (209.646852ms)
+✔ a missing layer file changes nothing (123.781472ms)
+✔ an interrupted replace leaves no mark, and the next run completes and clears what was left (359.907517ms)
+✔ stop sweeps detached user sessions only after starter and desktop exit (27.034068ms)
+✔ only residual uid 1000 tasks get KILL after the five-second grace (71.485514ms)
+✔ start clears and logs orphan names before mapping folders, never on a short share call (49.40984ms)
+✔ stop signals the verified starter 6 before the desktop 9 (18.523777ms)
+✔ stop signals the verified starter 192 before the desktop 23 (21.122375ms)
+✔ stop rejects zero or zero-padded PIDs even with matching identities (26.191869ms)
+✔ stop skips a reused single-digit PID but still stops the verified desktop (50.807138ms)
+✔ start removes a leftover X99 socket and lock before the desktop starts (36.120756ms)
+✔ no launch line refuses before starting anything (11.045087ms)
+✔ running mode: echo " mirrored " (41.23605ms)
+✔ running mode: echo nat (44.583346ms)
+✔ running mode: return 127 (41.863649ms)
+✔ running mode: echo mirrored; return 1 (42.200949ms)
+✔ running mode: echo mirrored-other (44.149946ms)
+✔ restart detaches only our shares, removes empty paths on failure and replaces pid links (85.0733ms)
+✔ short calls do not require stdin, detach busy folders lazily and refuse WSL paths (23.325195ms)
+✔ a same-session rename at mount cannot redirect the implicit share (80.816381ms)
+✔ preserves a planted link and mounts a new pinned directory (110.401175ms)
+✔ preserves a planted file and mounts a new pinned directory (104.616376ms)
+✔ preserves a planted non-empty directory and mounts a new pinned directory (96.877478ms)
+✔ replaces an empty user directory and keeps the new root-owned one (69.410684ms)
+✔ a move-aside collision overwrites neither entry and does not mount (62.163085ms)
+✔ only --start holds a launch, independent of the order of shares (43.86749ms)
+✔ a failed implicit mount leaves no empty mount point on first start or restart (126.468171ms)
+✔ a listening X server starts the program at once, with its arguments unchanged (47.661043ms)
+✔ the program starts only after a late X server listens (342.544985ms)
+✔ without an X server the program still starts after the bounded wait; a plain file is no server (1043.461946ms)
+✔ the default bound is 30 seconds of 0.1 s checks (289.306833ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2294.725921

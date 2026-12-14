@@ -1,0 +1,39 @@
+# IMP-01-inventory-before | ee06fd189f | 2026-12-14T13:17:13Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r8-devkit-close-timeout/tickets/in-progress/module-dependency-r8-devkit-close-timeout/evidence/IMP-scripts/imp-inventory.sh
+HEAD: ee06fd189f
+
+## engine -> development imports in autobyteus-application-devkit/src/engine (AC-001 first clause)
+autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:7:} from '../development/development-process-lifetime.js';
+
+## definitions of the two names in autobyteus-application-devkit/src (AC-001: one each)
+autobyteus-application-devkit/src/development/development-process-lifetime.ts:1:export class ProcessShutdownTimeoutError extends Error {
+autobyteus-application-devkit/src/development/development-process-lifetime.ts:8:export const closeWithinTimeout = async (
+definition count: 2
+
+## every use of the two names outside tickets/
+autobyteus-application-devkit/src/development/development-process-lifetime.ts:1:export class ProcessShutdownTimeoutError extends Error {
+autobyteus-application-devkit/src/development/development-process-lifetime.ts:4:    this.name = 'ProcessShutdownTimeoutError';
+autobyteus-application-devkit/src/development/development-process-lifetime.ts:8:export const closeWithinTimeout = async (
+autobyteus-application-devkit/src/development/development-process-lifetime.ts:19:          () => reject(new ProcessShutdownTimeoutError(label, timeoutMs)),
+autobyteus-application-devkit/src/development/development-process-lifetime.ts:55:    void closeWithinTimeout(close, 'Application process', timeoutMs).then(resolve, (error) => {
+autobyteus-application-devkit/src/development/development-process-lifetime.ts:56:      if (error instanceof ProcessShutdownTimeoutError) {
+autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:5:  closeWithinTimeout,
+autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:6:  ProcessShutdownTimeoutError,
+autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:257:      await closeWithinTimeout(
+autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:263:      if (!(error instanceof ProcessShutdownTimeoutError)) {
+
+## every mention of the module path outside tickets/
+DESIGN.md:504:and `development-process-lifetime.ts` follow this).
+autobyteus-application-devkit/src/commands/start.ts:12:import { waitForDevelopmentShutdown } from '../development/development-process-lifetime.js';
+autobyteus-application-devkit/src/development/standalone-development-session.ts:17:import { waitForDevelopmentShutdown } from './development-process-lifetime.js';
+autobyteus-application-devkit/src/development/studio-development-session.ts:5:import { waitForDevelopmentShutdown } from './development-process-lifetime.js';
+autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:7:} from '../development/development-process-lifetime.js';
+autobyteus-application-devkit/tests/helpers/engine-host-parent.mjs:7:import { waitForDevelopmentShutdown } from '../../dist/development/development-process-lifetime.js';
+
+## new module (if present): lines and import statements
+(not present)
+
+## development-process-lifetime.ts imports and size
+lines: 66
+(no import statements)
+# exit 0

@@ -1,0 +1,15 @@
+# Website fast layers and browser-layer names
+worktree: /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing; commit: 62b72bf; dirty paths: 0
+date: 2026-12-14T09:40:08Z; load: { 37.76 27.11 33.40 }; node v22.23.1; yarn 1.22.22
+env: the user's shell environment with DATABASE_URL unset
+
+== yarn typecheck: exit 0; 7s
+== yarn test (unit): exit 0; 16s
+   Test Files  25 passed (25)
+        Tests  282 passed (282)
+== yarn build: exit 0; 11s
+== yarn test:built: exit 0; 38s
+   Test Files  8 passed (8)
+        Tests  116 passed (116)
+== vitest list (browser layer, names only): exit 0; 3s
+  browser layer: 236 tests in 9 files

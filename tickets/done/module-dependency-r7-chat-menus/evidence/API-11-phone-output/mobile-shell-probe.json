@@ -1,0 +1,257 @@
+{
+  "startedAt": "2026-12-14T12:24:16.676Z",
+  "result": "Pass",
+  "node": "v22.23.5",
+  "servers": {
+    "beta": {
+      "port": 43127,
+      "nodeId": "srv_Tbo5S64PkHPlEmaSMhNVzehu_1kc2_31",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 40829,
+      "nodeId": "srv_pjZ7szC4wv3XbwuWnM7rRrw8SgMZoUrE",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "reach738": {
+      "port": 38133,
+      "nodeId": "srv_S3T9I1Q-ZY8zui_Rrr6BhWo00EBjLYyO",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_707db6f9b4a74dadbde2771d21b877f8",
+    "writerRun": "release_notes_writer_e97f3dd1b4fa46a5a1bf17cec7e6078f",
+    "squadRun": "docs_review_team_40f3d45a06d149c3a9df216efb9f1ccf",
+    "reviewer": "release_notes_writer_65d2f169764f40ae981d9dbcd8a01826",
+    "memberDelegated": "fact_checker_9bf1efea3afd458b8b42b58aa0e71125",
+    "remoteAgentRun": "publisher_e6a04d570b27473aa2179a81ce1d4d09",
+    "remoteTeamRun": "studio_team_4373ce7dde2b4d3f95ec43c929ff8923",
+    "plain": [
+      "fact_checker_7085652d64e44ae7bd7c4aae51ad5a1a",
+      "fact_checker_0715d5fabe104940982a0138f41a28eb",
+      "fact_checker_fd85b2351f5d44e792130a366d7a1e49"
+    ],
+    "org": "delivery_org_84e46a80ae2849d2a6aba633ef39f1f2",
+    "orgPlanner": "release_notes_writer_7934e59c883344a1b8fa21276f480f4e",
+    "reviewOrg": "review_org_bc6a720166304ac39a4deaca4b330b2c",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_6e1eabadf9724d3b9f0b5769e335c4ee",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_c6463763cdcc40c9a9cc98ff838d3c5e",
+    "deliveryLead": "fact_checker_328d07ec1295441cb78c660c70d26711",
+    "deliveryMate": "release_notes_writer_55f2a64e094c4ac4ad5ae37bb38ba3c4",
+    "leadDelegated": "changelog_helper_2a13da0173b44e36a671ecfd68e3f02e",
+    "approver": "approver_45c1f8a8eacf4020812b30a265fe7d20",
+    "taskA": "launch-887ece-1",
+    "taskB": "launch-887ece-2"
+  },
+  "cases": {
+    "MSP-738-1": {
+      "result": "Pass",
+      "seconds": 0.3,
+      "pairingField": {
+        "fontSize": "16px",
+        "viewport": "width=device-width, initial-scale=1"
+      },
+      "screens": {
+        "agent": {
+          "composer": {
+            "fontSize": "16px",
+            "lineHeight": "24px"
+          },
+          "mirror": null,
+          "fields": [
+            {
+              "field": "Message",
+              "fontSize": 16
+            }
+          ],
+          "rootProperty": "1rem",
+          "viewport": "width=device-width, initial-scale=1"
+        },
+        "team": {
+          "composer": {
+            "fontSize": "16px",
+            "lineHeight": "24px"
+          },
+          "mirror": {
+            "fontSize": "16px",
+            "lineHeight": "24px"
+          },
+          "fields": [
+            {
+              "field": "Message",
+              "fontSize": 16
+            }
+          ],
+          "rootProperty": "1rem",
+          "viewport": "width=device-width, initial-scale=1"
+        },
+        "org": {
+          "composer": {
+            "fontSize": "16px",
+            "lineHeight": "24px"
+          },
+          "mirror": null,
+          "fields": [
+            {
+              "field": "Message",
+              "fontSize": 16
+            }
+          ],
+          "rootProperty": "1rem",
+          "viewport": "width=device-width, initial-scale=1"
+        }
+      }
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "reach738-setup",
+      "line": "phone-pairing console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-agent console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-agent console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-agent console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-agent console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-team console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-team console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-team console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-org console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-org console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "reach738-setup",
+      "line": "phone-org console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "runReachability738": {
+    "log": [
+      {
+        "t": 9909,
+        "event": "phones open",
+        "agent": "agent:reach_agent_24d13ff6f76a4b0fbf8f830cfa3c9c89",
+        "team": "team:reach_team_349d7b1e9fb74d44b4451a84b6215cd7",
+        "org": "org:reach_org_412c5fea817c424e8ac4115e7188569b"
+      }
+    ],
+    "runs": {
+      "teamRun": "reach_team_349d7b1e9fb74d44b4451a84b6215cd7",
+      "leadRun": "reach_lead_a786c6837e3e4344ae9a30e0f4788c74",
+      "agentRun": "reach_agent_24d13ff6f76a4b0fbf8f830cfa3c9c89",
+      "orgRun": "reach_org_412c5fea817c424e8ac4115e7188569b",
+      "orgPlanner": "reach_planner_61b38614dd7840cb8a2160800688e0a7"
+    },
+    "header-agent": [
+      {
+        "at": 1797251099017,
+        "subtitle": "Idle",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+        "conversation": true,
+        "unreachableBody": false
+      }
+    ],
+    "header-team": [
+      {
+        "at": 1797251100452,
+        "subtitle": "Idle · in Reach Team",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+        "conversation": true,
+        "unreachableBody": false
+      }
+    ],
+    "header-org": [
+      {
+        "at": 1797251101884,
+        "subtitle": "Idle · in Reach Org",
+        "dot": "h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500",
+        "conversation": true,
+        "unreachableBody": false
+      }
+    ],
+    "cleanup": {
+      "browserClosed": true,
+      "proxyClosed": true,
+      "nodeStopped": true
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-738-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-14T12:25:03.100Z"
+}

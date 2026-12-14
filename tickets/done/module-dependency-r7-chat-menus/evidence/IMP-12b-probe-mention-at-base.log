@@ -1,0 +1,33 @@
+# IMP-12b-probe-mention-at-base | 662e58801a | 2026-12-14T11:13:05Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm -C autobyteus-web test:e2e:composer-mention-discoverability --output-dir /tmp/98r7-imp-tzkx/probe-mention-base --browser-executable /usr/bin/chromium
+Private net: loopback only
+
+> autobyteus@1.5.17-beta.3 test:e2e:composer-mention-discoverability /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web
+> node tests/e2e/composer/composer-mention-discoverability-probe.mjs --output-dir /tmp/98r7-imp-tzkx/probe-mention-base --browser-executable /usr/bin/chromium
+
+B01 Pass: capability gating and native exact copy across supported scope shapes
+B02 Pass: chosen-only selection, caret, native deletion/undo/whole-token/name-edit and paste
+Error: Accepted send clearing/history failed
+    at assert (file:///home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/tests/e2e/composer/composer-mention-discoverability-probe.mjs:24:79)
+    at file:///home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/tests/e2e/composer/composer-mention-discoverability-probe.mjs:192:37
+    at async runCase (file:///home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/tests/e2e/composer/composer-mention-discoverability-probe.mjs:58:25)
+    at async file:///home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/tests/e2e/composer/composer-mention-discoverability-probe.mjs:164:3 {
+  details: {
+    kind: 'agent',
+    scope: {
+      rootKind: 'agent',
+      rootRunId: 'probe-agent',
+      focusedAgentRunId: 'probe-agent',
+      focusedName: 'Research Assistant'
+    },
+    text: '',
+    chosen: [],
+    attachments: [],
+    skills: [],
+    messages: [],
+    failure: null,
+    sends: [ [Object], [Object] ]
+  }
+}
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

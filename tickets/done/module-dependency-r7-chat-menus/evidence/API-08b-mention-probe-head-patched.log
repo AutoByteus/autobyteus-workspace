@@ -1,0 +1,24 @@
+# API-08b-mention-probe-head-patched | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T11:49:52Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/mention-probe.sh patched head API-08b
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+probe at 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 (head), mode=patched; module present at: autobyteus-web/utils/chat/chatComposerMenus.ts 
+--- the diagnostic patch (reverted afterwards):
+-    const accepted = await state(); assert(accepted.attachments.length === 0 && accepted.chosen.length === 0 && accepted.messages.length === 1 && accepted.messages[0].mentionNames[0] === 'Product Team', 'Accepted send clearing/history failed', accepted);
++    const accepted = await state(); assert(accepted.attachments.length === 0 && accepted.chosen.length === 0 && accepted.messages.length === 0 && accepted.pending.length === 1 && accepted.pending[0].mentionNames[0] === 'Product Team', 'Accepted send clearing/history failed', accepted);
+-const snapshot = () => ({ kind: current.value, scope: target.value.mentionScope, text: ctx.value.requirement, chosen: ctx.value.requestedMentions, active: toCollaboratorMentionDtos(ctx.value.requirement, ctx.value.requestedMentions), attachments: ctx.value.contextFilePaths, skills: ctx.value.requestedSkillNames, messages: ctx.v
++const snapshot = () => ({ kind: current.value, scope: target.value.mentionScope, text: ctx.value.requirement, chosen: ctx.value.requestedMentions, active: toCollaboratorMentionDtos(ctx.value.requirement, ctx.value.requestedMentions), attachments: ctx.value.contextFilePaths, skills: ctx.value.requestedSkillNames, messages: ctx.v
+
+> autobyteus@1.5.17-beta.3 test:e2e:composer-mention-discoverability /tmp/api100r7/gate/clone/autobyteus-web
+> node tests/e2e/composer/composer-mention-discoverability-probe.mjs --output-dir /tmp/api100r7/gate/home/../out/API-08b --browser-executable /usr/bin/chromium
+
+B01 Pass: capability gating and native exact copy across supported scope shapes
+B02 Pass: chosen-only selection, caret, native deletion/undo/whole-token/name-edit and paste
+B03 Pass: keyboard dismissal/no-match, slash skills and completed upload held rejection/acceptance
+B04 Pass: layout at 1512/1024/300 panel, scroll/resize, locale, forced colors and context isolation
+probe exit: 0
+browser: 156.0.8078.129 | cases: B01=Pass B02=Pass B03=Pass B04=Pass | pageErrors: 0 | cleanup: {"browser":"closed","nuxt":{"pid":43910,"exitCode":0,"signal":null},"http":"closed","page":"removed"}
+B03 accepted: messages=0 pending=[{"text":"please ask @Product Team to review. Unrelated edit.","mentionNames":["Product Team"]}] chosen=0 attachments=0 text=""
+empty-1024.png empty-1512.png evidence.json forced-colors-1024.png long-1024.png long-1512.png narrow-zh-300.png nuxt.log selected-1024.png selected-1512.png selected-zh-1024.png 
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3; tracked changes: 0; leftover probe pages: 0
+# exit 0  (2026-12-14T11:50:17Z)

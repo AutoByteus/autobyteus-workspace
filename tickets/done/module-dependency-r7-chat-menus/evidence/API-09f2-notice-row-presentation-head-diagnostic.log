@@ -1,0 +1,20 @@
+# API-09f2-notice-row-presentation-head-diagnostic | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T12:11:55Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/fixture-probe.sh notice-row-presentation head patched
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+probe notice-row-presentation at 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 (head); module at: autobyteus-web/utils/chat/chatComposerMenus.ts 
+--- the diagnostic patch (reverted afterwards):
++  page.on('requestfailed', (r) => console.log('REQFAILED', r.method(), r.url().replace(/:\d+\//, ':PORT/'), r.failure()?.errorText, (r.postData() || '').match(/"operationName":"[^"]*"/)?.[0]));
+
+> autobyteus@1.5.17-beta.3 test:e2e:notice-row-presentation /tmp/api100r7/gate/clone/autobyteus-web
+> node tests/e2e/conversation-view/notice-row-presentation-probe.mjs --output-dir=/tmp/api100r7/gate/home/../out/API-09-notice-row-presentation-head-patched --browser-executable=/usr/bin/chromium
+
+REQFAILED POST http://127.0.0.1:PORT/graphql net::ERR_CONNECTION_REFUSED "operationName":"GetExtensions"
+REQFAILED POST http://127.0.0.1:PORT/graphql net::ERR_CONNECTION_REFUSED "operationName":"GetExtensions"
+Notice row presentation probe: Fail. Evidence: /tmp/api100r7/gate/out/API-09-notice-row-presentation-head-patched/evidence.json
+ ELIFECYCLE  Command failed with exit code 1.
+probe exit: 1
+output files: desktop-notice-row.png evidence.json nuxt.log 
+after: tracked changes 1; leftover probe pages 0
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+# exit 1  (2026-12-14T12:12:12Z)

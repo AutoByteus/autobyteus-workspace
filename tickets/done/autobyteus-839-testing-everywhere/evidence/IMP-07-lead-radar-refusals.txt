@@ -1,0 +1,27 @@
+# Refusals (AC-002) on a git archive copy of ad29678; command: npm test
+date: 2026-12-14T09:18:40Z; load: { 71.67 54.18 43.32 }
+== 1. the copy as committed: passes
+exit 0; 4s
+        Tests  269 passed | 42 skipped (311)
+== 2. a stray test file tests/stray.test.ts: fails, naming it
+exit 1; 3s
+       → TEST-CATALOG.md: 1 problem
+    tests/stray.test.ts: test file `tests/stray.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+  ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+  Error: TEST-CATALOG.md: 1 problem
+    tests/stray.test.ts: test file `tests/stray.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+        Tests  1 failed | 269 passed | 42 skipped (312)
+   catalog line to break: "  - `tests/page/`" (matches 1), at line 119, becomes "  - `tests/pages/`"
+== 3. a broken catalog line: fails, naming the line
+exit 1; 3s
+       → TEST-CATALOG.md: 2 problems
+    TEST-CATALOG.md:119: `tests/pages/` is not an existing folder
+    tests/page/search-style.test.ts: test file `tests/page/search-style.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+  ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+  Error: TEST-CATALOG.md: 2 problems
+    TEST-CATALOG.md:119: `tests/pages/` is not an existing folder
+    tests/page/search-style.test.ts: test file `tests/page/search-style.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+        Tests  1 failed | 268 passed | 42 skipped (311)
+== 4. restored: passes
+exit 0; 2s
+        Tests  269 passed | 42 skipped (311)

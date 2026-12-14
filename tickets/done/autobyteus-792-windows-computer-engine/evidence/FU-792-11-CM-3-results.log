@@ -1,0 +1,10 @@
+# FU-792-11 step 3 — normal use, v1.5.17-beta.2 on the founder's PC, 2026-12-14 (times UTC)
+# model: a stand-in OpenAI-compatible server run inside the AutoByteus distro (FU-792-11-CM-3-stand-in-model.js); no real key on the PC
+agent created; message 'Say hello.' answered on screen after 0.9 s (CM-3-1)
+shared folder D:\autobyteus-test\clean792\share added through the Windows picker (CM-3-3)
+Browse to an unshared folder: 'Share this folder first' (CM-3-2); Browse to share\project: run answered
+hello.txt opened in Files with its Windows content (CM-3-4)
+files dropped by Windows path on the chat: shared and unshared attached and sent (CM-3-5)
+Computers: 'Your AutoByteus · Connected · View only' shows its Linux desktop (CM-3-6)
+quit 4.1 s; reopen: healthy after 8 s (10:13:00 -> 10:13:08 PC time); messages and shared folder kept (CM-3-7)
+Restart (⋯ > Restart, confirm says about 15 s): restarting 09:14:27.2 -> running 09:14:34.8 = 7.6 s (app.log)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterTargets } from '../../chatComposerMenus'
+import { filterTargets, initialsFor } from '~/utils/chat/chatComposerMenus'
 import { detectMenuTrigger, rankSkills } from '~/utils/skills/skillTagMenu'
 
 describe('chatComposerMenus', () => {
@@ -34,7 +34,7 @@ describe('chatComposerMenus', () => {
 
 describe('filterWorkspaceOptions', () => {
   it('matches name or path case-insensitively and returns everything for a blank query', async () => {
-    const { filterWorkspaceOptions } = await import('../../chatComposerMenus')
+    const { filterWorkspaceOptions } = await import('~/utils/chat/chatComposerMenus')
     const items = [
       { name: 'autobyteus_mcps', path: '/Users/me/autobyteus_mcps' },
       { name: 'web', path: '/Users/me/MCPS-tools/web' },
@@ -44,5 +44,19 @@ describe('filterWorkspaceOptions', () => {
     expect(filterWorkspaceOptions(items, '  NOTES ')).toEqual([items[2]])
     expect(filterWorkspaceOptions(items, '   ')).toEqual(items)
     expect(filterWorkspaceOptions(items, 'zzz')).toEqual([])
+  })
+})
+
+describe('initialsFor', () => {
+  it.each([
+    ['two words give two upper-case initials', 'Product Review', 'PR'],
+    ['more than two words give the first two', 'Product Review Team', 'PR'],
+    ['extra whitespace is ignored', '  Product \t  Review  ', 'PR'],
+    ['one word gives one initial', 'Codex', 'C'],
+    ['a lower-case name is upper-cased', 'code reviewer', 'CR'],
+    ['an empty name gives AI', '', 'AI'],
+    ['a blank name gives AI', '   ', 'AI'],
+  ])('%s', (_case, name, expected) => {
+    expect(initialsFor(name)).toBe(expected)
   })
 })

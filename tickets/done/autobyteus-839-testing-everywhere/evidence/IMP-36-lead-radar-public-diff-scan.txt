@@ -1,0 +1,20 @@
+# Public-diff scan (AC-006) of autobyteus-839-lead-radar 93fdd25..4e1d1e6
+date: 2026-12-14T11:57:00Z; commits: 6
+pattern: /Users/|/home/[a-z]|normy|ryan|gmail|autobyteus_org|superrepo|autobyteus-com-workspace|autobyteus-worktrees|autobyteus-8[0-9][0-9]|autobyteus-839|ab839|tickets/in-progress/autobyteus|test-vault|\.autobyteus-test|sk-[A-Za-z0-9_-]{16,}|tvly-[A-Za-z0-9]{8,}|nvapi-|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY
+
+== added lines (git diff 93fdd25..HEAD, '+' lines)
+matches: 0
+== file names
+matches: 0
+== commit messages
+matches (besides the Co-Authored-By trailer): 0
+== commit authors and emails
+   6 AutoByteus Implementation Engineer <implementation-engineer@autobyteus.local> | AutoByteus Implementation Engineer <implementation-engineer@autobyteus.local>
+== the repository's key scan: scripts/check_secrets.sh
+No secret-like value in 106 files.
+exit 0
+== gitleaks git --redact --log-opts=93fdd25..HEAD
+[90m12:57PM[0m [32mINF[0m [1m6 commits scanned.[0m
+[90m12:57PM[0m [32mINF[0m [1mscanned ~48527 bytes (48.53 KB) in 61.6ms[0m
+[90m12:57PM[0m [32mINF[0m [1mno leaks found[0m
+exit 0

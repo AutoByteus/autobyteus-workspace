@@ -54,6 +54,20 @@ export class WslHost {
   }
 
   command(args: string[], timeout?: number) { return this.run(wsl, args, timeout) }
+
+  /** A root shell script with its input on stdin: the Linux has no view of the Windows disk. */
+  rootWithInput(script: string, input: Buffer, timeout: number, signal?: AbortSignal): Promise<string> {
+    const args = ['-d', this.target.name, '-u', 'root', '--exec', '/bin/bash', '-c', script]
+    const options = { windowsHide: true, env: environment(), timeout, signal, encoding: 'utf8' as const }
+    return new Promise((resolve, reject) => {
+      const child = execFile(this.executable(wsl), args, options,
+        (error, stdout, stderr) => error ? reject(Object.assign(error, { stderr })) : resolve(stdout.trim()))
+      // The script can exit before it has read everything; its exit code carries the failure.
+      child.stdin!.on('error', () => {})
+      child.stdin!.end(input)
+    })
+  }
+
   asRoot(args: string[], timeout?: number) { return this.command([...this.rootArgs, ...args], timeout) }
   hold(args: string[], launch: WslLaunch): ChildProcessWithoutNullStreams {
     return spawn(this.executable(wsl), [...this.rootArgs, '--start', ...args], { windowsHide: true, env: environment(launch) })

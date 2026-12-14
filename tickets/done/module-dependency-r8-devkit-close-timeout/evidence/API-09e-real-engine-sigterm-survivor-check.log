@@ -1,0 +1,15 @@
+# API-09e-real-engine-sigterm-survivor-check | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T14:15:23Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/real-sigterm.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+/tmp/api101r8/probes/real-sigterm.sh: line 15: autobyteus-app-create: command not found
+=== at HEAD 62483d16e6d972849215e1e9ce6f0de3f208a626: the starter application (dist/importable-package from  + pack) start against the repository's built server, real signals
+{"app":"/tmp/api101r8/gate/tmp/starter-real/sample-app","signal":"SIGTERM","mode":"single","ready":true,"enginePids":2,"httpStatus":200,"exitCode":0,"exitSignal":null,"stoppedInMs":"<2s","forceStopLine":false,"applicationProcessTimeoutLine":false,"enginePidsStillAlive":1,"survivorsAtExit":[""],"descendantsGoneAfterMs":"<1500","sandboxProcessesLeft":0,"outputTail":["{\"level\":30,\"time\":1797257725944,\"pid\":21198,\"hostname\":\"4fa43b0bd48c\",\"msg\":\"Server listening at http://127.0.0.1:42243\"}","{\"level\":30,\"time\":1797257725945,\"pid\":21198,\"hostname\":\"4fa43b0bd48c\",\"msg\":\"Server listening at http://127.0.0.1:47331\"}","Standalone application ready: http://127.0.0.1:47331"]}
+
+=== at the base 0de9c32a7c04ade59cd30a387ae02a91406ffc99 (devkit rebuilt from the base; the server build is shared, no server file differs)
+{"app":"/tmp/api101r8/gate/tmp/starter-real/sample-app","signal":"SIGTERM","mode":"single","ready":true,"enginePids":2,"httpStatus":200,"exitCode":0,"exitSignal":null,"stoppedInMs":"<2s","forceStopLine":false,"applicationProcessTimeoutLine":false,"enginePidsStillAlive":1,"survivorsAtExit":[""],"descendantsGoneAfterMs":"<300","sandboxProcessesLeft":0,"outputTail":["{\"level\":30,\"time\":1797257766333,\"pid\":21444,\"hostname\":\"4fa43b0bd48c\",\"msg\":\"Server listening at http://127.0.0.1:38161\"}","{\"level\":30,\"time\":1797257766333,\"pid\":21444,\"hostname\":\"4fa43b0bd48c\",\"msg\":\"Server listening at http://127.0.0.1:47331\"}","Standalone application ready: http://127.0.0.1:47331"]}
+
+=== comparison of the stable fields (ready, enginePids, httpStatus, exitCode, exitSignal, stoppedInMs, forceStopLine, applicationProcessTimeoutLine, enginePidsStillAlive, sandboxProcessesLeft)
+IDENTICAL stable fields at HEAD and base
+returned to 62483d16e6d972849215e1e9ce6f0de3f208a626, dist rebuilt at HEAD; tracked changes: 0
+# exit 0  (2026-12-14T14:16:43Z)

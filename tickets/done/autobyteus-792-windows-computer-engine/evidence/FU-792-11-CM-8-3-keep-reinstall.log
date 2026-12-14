@@ -1,0 +1,18 @@
+# FU-792-11 step 8: per-user uninstall (the question defaults to No = keep, accepted with Enter), then released beta.3 installed again for all users (silently, by API/E2E over SSH). PC time.
+now: still running: AutoByteus
+now: still running: AutoByteus
+now: still running: AutoByteus
+now: still running: AutoByteus
+now: still running: AutoByteus
+now: still running: AutoByteus
+now: apps entry: 1
+now: distro registered: 1
+now: True  D:\Program Files\AutoByteus\AutoByteus.exe
+now: True  D:\AutoByteus\Linux
+now: True  D:\AutoByteus\downloads
+now: True  C:\Users\happy\AppData\Roaming\AutoByteus\windows-shared-folders.json
+now: True  C:\Users\happy\AutoByteus-Shared
+now: True  C:\Users\happy\.wslconfig
+after Keep, before the reinstall: Apps entry 0; distro registered; D:\AutoByteus\Linux, downloads, shared-folder record, AutoByteus-Shared and .wslconfig present; AutoByteus.exe gone.
+reinstall note: with /D=<unquoted path with a space> the installer used D:\Program (electron-builder reads the /D value up to the first space); removed again (silent uninstall keeps data) and installed with the path quoted.
+opened 13:09:09, server healthy 13:09:22: no setup page; test agent's run, its model and the shared folder are there.

@@ -1,0 +1,95 @@
+# E-09 Lead Radar real-node suites by group folder — LR bba0c63; AutoByteus 1471c10a08 (origin/personal), built in a scratch clone
+# env -i, temp HOME; made-up Codex key file; scripted model and Tavily stand-in are the suites' own — Node v22.23.1 — 2026-12-14 10:37:32 UTC
+npm run build exit 0
+npm run package:release exit 0
+lead-radar-1.2.2.tar.gz lead-radar-1.2.2.tar.gz.sha256 
+npm test with dist/ and release/ present:
+ Test Files 17 passed | 5 skipped (22); Tests 269 passed | 42 skipped (311);
+
+## tests/e2e/deletion/ — RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<built server> npx vitest run tests/e2e/deletion/ --no-watch
+exit 0 after 17s; load 121.78 77.38 63.43
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-01: a done search goes with its leads, drafts, companies, Tavily rows and its run everywhere; another search stays; deleting again change
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-02: a failed search goes with its run 716ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-03: a stopped search goes with its run 641ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-05: a running search with its run view open is stopped, then goes with its run; the view does not show it running; the model's late reply
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-789-10: a search the user chatted with goes with its whole conversation, also while the agent works from a message; the late reply brings no
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it rec
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-07: a working search's run shows its real status live, refuses commands, and shows the ended status afterwards 2023ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Duration  16.56s (transform 73ms, setup 0ms, collect 80ms, tests 16.17s, environment 0ms, prepare 73ms)
+
+## tests/e2e/database/ — RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<built server> npx vitest run tests/e2e/database/ --no-watch
+exit 0 after 1s; load 122.66 79.09 64.20
+ ↓ tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reope
+ Test Files  1 skipped (1)
+      Tests  1 skipped (1)
+   Duration  374ms (transform 67ms, setup 0ms, collect 77ms, tests 0ms, environment 0ms, prepare 56ms)
+
+## tests/e2e/real-node/ — RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<built server> npx vitest run tests/e2e/real-node/ --no-watch
+exit 0 after 249s; load 34.51 50.64 55.12
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-10: the release file installs Lead Radar and nothing else; the node shows its five settings, and the Tavily key is required 152ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-11: invalid settings are refused and change nothing; a search with a bad target, no site or no key writes no row, in that order 118ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-12: a Tavily search with custom settings reads the page, finds posts by group, and gives checked leads, a company and drafts that follow the settings 1616ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-14: Tavily outcomes: a refused key, no credits, a vanished key, one request of two failing, and a service that does not answer 35805ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-15: the tools refuse at the real boundary, in the designed order, and an empty list needs the searches behind it 2538ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-16: without a Tavily key no search starts: the refusal names the key, and nothing is written, run or called 401ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-17: an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason 3479ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-18: Stop ends the search at once, frees the run, and a late tool call changes nothing 3282ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-19: a search keeps the settings it started with when they are changed while it runs 866ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-20: draft decisions are saved, and a restart of AutoByteus with a search running fails that search and keeps the rest 7216ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-21: a slow search of about three minutes ends by the monitor's callbacks long after startSearch returned 167103ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-31: writes by the agent's tools, the user's Stop and the monitor wait for a reader of the database instead of failing 1492ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done 4184ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-01: the search box takes a sentence: it goes to the agent as the user's request, is kept with the search, and a web address in it is the product's site 444ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-02: each posts result reaches the agent with the date its source reports; the lead keeps the date the agent gives, or none 737ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-03: a finished search's run ends idle; its conversation reads back; a question in the chat reopens the same run with its memory, is answered, and changes nothing e
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-04: "find 2 more" adds new posts after the others (a duplicate is refused), re-ranks, drafts the new ones, and keeps the user's edits and decisions; a Tavily refus
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-05: a draft rewritten at the user's request replaces its text and waits for a decision again; others stay; the rewrite keeps the disclosure rule 637ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-06: asking for another order re-ranks every lead exactly once (a missing or unknown lead is refused); the list follows the agent's order 759ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-07: a message sent while the first search works is taken by the same run, the search still ends done, and the agent answers it 499ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-08: Stop during chat work ends that work at once and keeps every result; a late tool call changes nothing; the next message reopens and works 3913ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-09: after AutoByteus restarts, the conversation reads back and a new message continues it with its context 6152ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-13: the Tavily key is in no file, response, log, model request or package the run produced, and only Tavily got it 96ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-22: removing the package removes the key from the vault, and a re-import reads it as not set 85ms
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Duration  248.49s (transform 111ms, setup 0ms, collect 133ms, tests 248.10s, environment 0ms, prepare 82ms)
+
+## tests/e2e/page/ — RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<built server> AUTOBYTEUS_WEB_DIR=<web> npx vitest run tests/e2e/page/ --no-watch
+exit 0 after 69s; load 70.39 58.50 57.72
+ ↓ tests/e2e/page/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 1766ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 2759ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1461ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1776m
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 4565ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity 
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 22274
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload 746ms
+API-36 browser errors listed (outside the application): ["console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:51983/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server respo
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 609ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  9 passed | 1 skipped (10)
+   Duration  68.72s (transform 134ms, setup 0ms, collect 204ms, tests 68.36s, environment 0ms, prepare 133ms)
+
+## build:mobile-web in the scratch AutoByteus: exit 0 after 32s
+
+## With the mobile bundle built (needed by the phone suite; TESTING.md does not say so):
+
+## tests/e2e/page/ — RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<built server> AUTOBYTEUS_WEB_DIR=<web> npx vitest run tests/e2e/page/ --no-watch
+exit 0 after 64s; load 111.69 77.11 65.11
+ ✓ tests/e2e/page/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 1595ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 2616ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1842ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1762m
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 4555ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity 
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 22545
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload 1065ms
+API-36 browser errors listed (outside the application): ["console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:52477/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server respo
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 605ms
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Duration  63.51s (transform 121ms, setup 0ms, collect 212ms, tests 81.44s, environment 0ms, prepare 101ms)

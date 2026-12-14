@@ -1,0 +1,101 @@
+Commit: LR 93fdd25 / PL bed662f / web 5827380; macOS arm64, Node v22.23.1; 2026-12-14; see investigation-notes.md R4-R8
+
+> @autobyteus/lead-radar@1.2.2 test
+> vitest run --no-watch
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar
+
+(node:48071) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48064) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48065) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48069) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48063) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48068) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48070) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48066) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48067) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/search-deletion.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/upgrade-from-1.1.0.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/lead-radar.e2e.test.ts (24 tests | 24 skipped)
+ ↓ tests/e2e/lead-radar.phone.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts (9 tests | 9 skipped)
+(node:48082) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48083) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48081) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48084) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed, without sending
+Lead Radar could not subscribe to the run of search 84ac928a-de92-4cbd-812b-17b05c78b244: Error: transport
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mtests/search-lifecycle-service.test.ts:122:38
+    at [90mfile:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+    at runTest [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1574:12[90m)[39m
+    at runSuite [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+    at runSuite [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+    at runSuite [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+
+ ✓ tests/page-chat.test.ts (14 tests) 37ms
+(node:48085) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/search-chat-service.test.ts > SearchChatService: a chat message to a search's agent (autobyteus-789, DS-L2) > when the reopened run cannot be followed, the message is not sent, chat work ends and the run is ended
+Lead Radar could not subscribe to the run of search 654809b7-3fc7-4774-8e8c-defd2a5ccbc6: Error: transport
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mtests/search-chat-service.test.ts:118:36
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at [90mfile:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+ ✓ tests/quote-matcher.test.ts (16 tests) 8ms
+ ✓ tests/read-and-decision.test.ts (7 tests) 262ms
+ ✓ tests/search-chat-service.test.ts (11 tests) 372ms
+ ✓ tests/search-deletion-service.test.ts (5 tests) 358ms
+ ✓ tests/search-settings.test.ts (19 tests) 531ms
+(node:48097) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48096) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/migration.test.ts (1 test) 35ms
+(node:48099) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48105) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/manifest.test.ts (7 tests) 13ms
+ ✓ tests/agent-instructions.test.ts (2 tests) 12ms
+(node:48109) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/search-style.test.ts (1 test) 1ms
+(node:48266) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/result-rules.test.ts (31 tests) 1618ms
+   ✓ Result rules that depend on the search's settings and its Tavily record > disclosure rule (AC-013) > also requires the configured name, in any case  450ms
+ ✓ tests/tavily.test.ts (53 tests) 1654ms
+   ✓ search_tavily and read_web_page (TavilySearchService) > outcomes that stop the search (tavily_failed), for a search and for a page read > search_tavily > 432 and 433: no credits left  711ms
+ ✓ tests/secret-gate.test.ts (7 tests) 801ms
+   ✓ secret gate > fails on a Tavily key with a dev prefix  499ms
+ ✓ tests/search-lifecycle-service.test.ts (46 tests) 1728ms
+   ✓ Search lifecycle: launch, failure rules and startup recovery > run-end rules: run events > RUN_ORPHANED -> interrupted  704ms
+ ✓ tests/busy-database.test.ts (2 tests) 1004ms
+   ✓ a busy database > a tool write waits for a reader in another process and succeeds  589ms
+   ✓ a busy database > a failure write waits for a reader in another process and the search ends failed  411ms
+ ✓ tests/search-result-service.test.ts (32 tests) 1950ms
+   ✓ SearchResultService: which result is accepted when > submit_drafts > completes the search with one pending draft per lead and notifies once  733ms
+
+ Test Files  16 passed | 5 skipped (21)
+      Tests  254 passed | 42 skipped (296)
+   Start at  09:17:44
+   Duration  2.57s (transform 1.16s, setup 0ms, collect 2.66s, tests 10.38s, environment 4ms, prepare 1.61s)
+

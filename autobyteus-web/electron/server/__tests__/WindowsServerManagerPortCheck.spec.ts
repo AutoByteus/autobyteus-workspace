@@ -9,7 +9,7 @@ import { ServerStatus } from '../../../types/serverStatus'
 // The start path of a WSL node with the port check in place; only Windows' own programs are scripted.
 vi.mock('electron', () => {
   const session = { closeAllConnections: async () => {} }
-  return { session: { defaultSession: session, fromPartition: () => session } }
+  return { app: { isPackaged: false }, session: { defaultSession: session, fromPartition: () => session } }
 })
 vi.mock('../backendPortAvailability', async original => ({
   ...await original<typeof import('../backendPortAvailability')>(), waitForBackendPort: vi.fn(), assertBackendPortAvailable: vi.fn(),

@@ -398,3 +398,25 @@ Part A / API-REV-001. Plan: api-e2e-coverage-investigation.md. Cases and results
 | 2026-12-14 07:22:10 | B-LINUX-012 | Completed | Pass | fresh start journey (times in B-LINUX-012-desktop.log); first attempts stopped on the Ubuntu sandbox permission and two script errors |
 | 2026-12-14 07:23:25 | B-LINUX-012-docker | Completed | Pass | public launcher with the new arm64 image in the VM; row added 2026-12-14 07:27:58, after the run |
 | 2026-12-14 07:26:56 | B-LINUX-012-upgrade | Completed | Pass | previous release then ticket build on its data; row added 2026-12-14 07:27:58, after the run |
+| 2026-12-14 08:19:24 | CM-0 | Completed | Pass | clean-machine step 0 state read before install (set up by Solution Designer) |
+| 2026-12-14 08:19:24 | CM-1 | Started |  | step 1: founder installs v1.5.17-beta.2 |
+| 2026-12-14 09:02:54 | CM-1 | Completed | Pass | installed for all users to D:\Program Files (his choice); SmartScreen dialog not observed by me |
+| 2026-12-14 09:02:54 | CM-2 | Completed | Fail | beta.2 'Restart now' does nothing (FU-792-14, fixed in 840); after the restart setup reached Running on D: by itself |
+| 2026-12-14 09:03:02 | CM-3 | Started |  | quit/reopen first, then agent, files, shared folder, computers, restart |
+| 2026-12-14 09:18:17 | CM-3 | Completed | Pass | all items; one finding outside the list: F1 typed Windows path refused with a wrong message |
+| 2026-12-14 09:18:36 | CM-3a | Started |  | Windows restart; founder signs in and opens the app |
+| 2026-12-14 09:23:06 | CM-3a | Completed | Pass | founder signed in and opened it (10:22:15); healthy by 10:22:33; messages and shared folder kept |
+| 2026-12-14 09:23:06 | CM-4 | Started |  | Phone access setup card |
+| 2026-12-14 09:34:25 | CM-4 | Completed | Pass | card steps, pairing, Restart Server 15.5 s, quit/reopen; LAN health 200 from the Mac; phone itself rechecked in CM-3a-repeat |
+| 2026-12-14 09:34:25 | CM-3a-repeat | Started |  | Windows restart after step 4; founder signs in, opens the app, looks at his phone |
+| 2026-12-14 09:40:43 | CM-3a-repeat | Completed | Pass | founder: phone connects and opens the run after the Windows restart; he reports the PC's Computers screen black for a long time (F3, investigating) |
+| 2026-12-14 09:40:43 | CM-F3 | Started |  | Computers screen black/slow on the PC: measure and find the cause |
+| 2026-12-14 09:59:08 | CM-F3 | Completed | Fail | desktop black ~135 s after each start in mirrored mode (xrdb to closed port hangs); phone 'Opening your runs' not reproduced |
+| 2026-12-14 10:46:39 | CM-5 | Completed | Fail | beta.3 installed with data kept, but not by itself: permission prompt and installer window (840-F4) |
+| 2026-12-14 10:47:31 | CM-NEXT | Planned |  | after steps 6-8, leave beta.3 installed with data; next run (from Solution Designer, 840 parts 2-4): update beta.3 to next beta (build-windows artifact): AC-11 no setup pages, at most one Windows prompt, app reopens; AC-7 first start logs 'LAYER installed', files match, data kept; AC-4 desktop within 15 s on three starts; AC-8 next start logs 'unchanged'; AC-10 installer layer id = archive mark |
+| 2026-12-14 10:51:45 | CM-6 | Completed | Pass | Remove: distro, Linux, downloads, app files, shortcuts, entry, record gone; his D:\AutoByteus checkout unchanged; empty program folder and 275 MB updater cache stay |
+| 2026-12-14 11:16:05 | CM-7 | Started |  | WSL turned off again, restarted 11:54; founder downloads beta.3 with the browser, installs only-for-me; UAC No then Yes; real Restart now. Watch: /private/tmp/ab792pc.SNUBJf (state7.ps1, s7/ screenshots) |
+| 2026-12-14 11:45:04 | CM-7 | Started |  | Founder chose: I download, he installs. beta.3 put in C:\Users\happy\Downloads over SSH (curl), SHA256 matches the release; internet-download mark (ZoneId=3) added as a browser does, so this is not a real browser download. He installs it himself. |
+| 2026-12-14 11:50:50 | CM-7 | Started |  | checkpoint: per-user install (folder D:\Program Files\AutoByteus chosen by him), WSL turned on, Restart now pressed (1074 12:47:29), reopened by itself 12:48:51; downloading |
+| 2026-12-14 12:09:39 | CM-7 | Completed | Pass | reinstall of beta.3 by the founder with WSL off: setup, Restart now, reopen, running; per-user install, folder of his choice |
+| 2026-12-14 12:09:39 | CM-8 | Completed | Pass | Keep is the default; reinstalled for all users; opens with data, no setup |

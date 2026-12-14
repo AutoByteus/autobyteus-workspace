@@ -1,0 +1,33 @@
+# IMP-05a-inventory-after | f1c24425b7 | 2026-12-14T10:58:24Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/tickets/in-progress/module-dependency-r7-chat-menus/evidence/IMP-scripts/imp-inventory.sh
+## every file that names the module (git grep -l chatComposerMenus, ticket folder excluded)
+autobyteus-web/components/chat/ChatTargetMenu.vue
+autobyteus-web/components/chat/ChatWorkspaceMenu.vue
+autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+autobyteus-web/components/run-settings/RunMemberRow.vue
+autobyteus-web/components/run-settings/RunSubjectHeader.vue
+autobyteus-web/components/run-settings/RunTargetSwitcher.vue
+autobyteus-web/composables/agentInput/useComposerMentionMenu.ts
+autobyteus-web/composables/chat/useChatComposerOptions.ts
+autobyteus-web/docs/chat.md
+## old path: components/chat/chatComposerMenus (git grep -n)
+(none)
+## relative old-path specifiers in the spec (../../chatComposerMenus)
+(none)
+## new path: utils/chat/chatComposerMenus (git grep -n)
+autobyteus-web/components/chat/ChatTargetMenu.vue:56:import type { ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/chat/ChatWorkspaceMenu.vue:215:import { filterWorkspaceOptions } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts:2:import { filterTargets, initialsFor } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts:37:    const { filterWorkspaceOptions } = await import('~/utils/chat/chatComposerMenus')
+autobyteus-web/components/run-settings/RunMemberRow.vue:190:import { initialsFor } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/run-settings/RunSubjectHeader.vue:36:import { initialsFor } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/run-settings/RunTargetSwitcher.vue:98:import { initialsFor } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/composables/agentInput/useComposerMentionMenu.ts:5:import { filterTargets, initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/composables/chat/useChatComposerOptions.ts:5:import { initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+## composables naming the module (AC-001)
+autobyteus-web/composables/agentInput/useComposerMentionMenu.ts:5:import { filterTargets, initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/composables/chat/useChatComposerOptions.ts:5:import { initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+## where the module file is, and its import statements
+autobyteus-web/components/chat/chatComposerMenus.ts: absent
+autobyteus-web/utils/chat/chatComposerMenus.ts: 23 lines, 0 import statements
+# exit 0

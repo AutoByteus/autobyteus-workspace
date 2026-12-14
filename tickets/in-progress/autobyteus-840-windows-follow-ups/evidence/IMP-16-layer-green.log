@@ -1,0 +1,325 @@
+# IMP-16-layer-green: all WSL image tests (source as committed in 3c8e7bf626). macOS 26.5.2 arm64
+HEAD f39f27d278; 2026-12-14T10:34:43Z; node v22.23.1; load { 48.80 53.77 54.30 }
+uncommitted source:
+R  autobyteus-server-ts/docker/wsl/autobyteus-wsl-start -> autobyteus-server-ts/docker/wsl/layer/autobyteus-wsl-start
+R  autobyteus-server-ts/docker/wsl/desktop-programs.mjs -> autobyteus-server-ts/docker/wsl/layer/desktop-programs.mjs
+R  autobyteus-server-ts/docker/wsl/supervisord-wsl.conf -> autobyteus-server-ts/docker/wsl/layer/supervisord-wsl.conf
+R  autobyteus-server-ts/docker/wsl/wait-for-x-wsl.sh -> autobyteus-server-ts/docker/wsl/layer/wait-for-x-wsl.sh
+R  autobyteus-server-ts/docker/wsl/wsl.conf -> autobyteus-server-ts/docker/wsl/layer/wsl.conf
+ M autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs
+ M autobyteus-server-ts/docker/wsl/tests/start.test.mjs
+ M autobyteus-server-ts/docker/wsl/tests/wait-for-x.test.mjs
+?? autobyteus-server-ts/docker/wsl/layer/install-wsl-layer.sh
+?? autobyteus-server-ts/docker/wsl/tests/layer.test.mjs
+command: env -i … node --test "autobyteus-server-ts/docker/wsl/tests/*.test.mjs"
+TAP version 13
+# Subtest: WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+ok 1 - WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+  ---
+  duration_ms: 73.14375
+  type: 'test'
+  ...
+# Subtest: build and archive reject missing
+ok 2 - build and archive reject missing
+  ---
+  duration_ms: 68.074125
+  type: 'test'
+  ...
+# Subtest: build and archive reject duplicate
+ok 3 - build and archive reject duplicate
+  ---
+  duration_ms: 75.753792
+  type: 'test'
+  ...
+# Subtest: build and archive reject wrong VNC command
+ok 4 - build and archive reject wrong VNC command
+  ---
+  duration_ms: 69.573041
+  type: 'test'
+  ...
+# Subtest: archive rejects extra sections including a prefix match or the original VNC command
+ok 5 - archive rejects extra sections including a prefix match or the original VNC command
+  ---
+  duration_ms: 169.265417
+  type: 'test'
+  ...
+# Subtest: archive rejects an X program that does not wait for the X server
+ok 6 - archive rejects an X program that does not wait for the X server
+  ---
+  duration_ms: 140.530833
+  type: 'test'
+  ...
+# Subtest: archive rejects a wait on dbus or on the X server itself
+ok 7 - archive rejects a wait on dbus or on the X server itself
+  ---
+  duration_ms: 75.269584
+  type: 'test'
+  ...
+# Subtest: archive names the server port, auxiliary loopback port and runtime callback by owner
+ok 8 - archive names the server port, auxiliary loopback port and runtime callback by owner
+  ---
+  duration_ms: 0.936583
+  type: 'test'
+  ...
+# Subtest: archive needs the actual server on its own port
+ok 9 - archive needs the actual server on its own port
+  ---
+  duration_ms: 1.827458
+  type: 'test'
+  ...
+# Subtest: even a server listener must stay on loopback and off desktop ports
+ok 10 - even a server listener must stay on loopback and off desktop ports
+  ---
+  duration_ms: 0.914291
+  type: 'test'
+  ...
+# Subtest: unidentified, desktop and unrelated node owners fail, including a shared socket
+ok 11 - unidentified, desktop and unrelated node owners fail, including a shared socket
+  ---
+  duration_ms: 0.346584
+  type: 'test'
+  ...
+# Subtest: a first run installs every file with its mode and writes the id
+ok 12 - a first run installs every file with its mode and writes the id
+  ---
+  duration_ms: 236.608334
+  type: 'test'
+  ...
+# Subtest: every new file is written before any is replaced; what others name goes first, wsl.conf and then the mark last
+ok 13 - every new file is written before any is replaced; what others name goes first, wsl.conf and then the mark last
+  ---
+  duration_ms: 196.482417
+  type: 'test'
+  ...
+# Subtest: a second run with the same files reports unchanged and writes nothing
+ok 14 - a second run with the same files reports unchanged and writes nothing
+  ---
+  duration_ms: 236.492167
+  type: 'test'
+  ...
+# Subtest: the id covers every file in the layer folder
+ok 15 - the id covers every file in the layer folder
+  ---
+  duration_ms: 73.965291
+  type: 'test'
+  ...
+# Subtest: a changed file installs again, and only a changed wsl.conf asks for a restart of the Linux
+ok 16 - a changed file installs again, and only a changed wsl.conf asks for a restart of the Linux
+  ---
+  duration_ms: 655.0765
+  type: 'test'
+  ...
+# Subtest: a shell script with a syntax error changes nothing
+ok 17 - a shell script with a syntax error changes nothing
+  ---
+  duration_ms: 342.532709
+  type: 'test'
+  ...
+# Subtest: a base.conf the desktop check rejects changes nothing
+ok 18 - a base.conf the desktop check rejects changes nothing
+  ---
+  duration_ms: 295.595
+  type: 'test'
+  ...
+# Subtest: a base without start-vnc.sh changes nothing
+ok 19 - a base without start-vnc.sh changes nothing
+  ---
+  duration_ms: 327.674709
+  type: 'test'
+  ...
+# Subtest: a VNC script without the port to replace changes nothing
+ok 20 - a VNC script without the port to replace changes nothing
+  ---
+  duration_ms: 333.622875
+  type: 'test'
+  ...
+# Subtest: a missing layer file changes nothing
+ok 21 - a missing layer file changes nothing
+  ---
+  duration_ms: 239.613667
+  type: 'test'
+  ...
+# Subtest: an interrupted replace leaves no mark, and the next run completes and clears what was left
+ok 22 - an interrupted replace leaves no mark, and the next run completes and clears what was left
+  ---
+  duration_ms: 599.614292
+  type: 'test'
+  ...
+# Subtest: stop sweeps detached user sessions only after starter and desktop exit
+ok 23 - stop sweeps detached user sessions only after starter and desktop exit
+  ---
+  duration_ms: 32.194459
+  type: 'test'
+  ...
+# Subtest: only residual uid 1000 tasks get KILL after the five-second grace
+ok 24 - only residual uid 1000 tasks get KILL after the five-second grace
+  ---
+  duration_ms: 154.990666
+  type: 'test'
+  ...
+# Subtest: start clears and logs orphan names before mapping folders, never on a short share call
+ok 25 - start clears and logs orphan names before mapping folders, never on a short share call
+  ---
+  duration_ms: 821.0855
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 6 before the desktop 9
+ok 26 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 23.6635
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 27 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 32.439708
+  type: 'test'
+  ...
+# Subtest: stop rejects zero or zero-padded PIDs even with matching identities
+ok 28 - stop rejects zero or zero-padded PIDs even with matching identities
+  ---
+  duration_ms: 21.850709
+  type: 'test'
+  ...
+# Subtest: stop skips a reused single-digit PID but still stops the verified desktop
+ok 29 - stop skips a reused single-digit PID but still stops the verified desktop
+  ---
+  duration_ms: 65.410917
+  type: 'test'
+  ...
+# Subtest: start removes a leftover X99 socket and lock before the desktop starts
+ok 30 - start removes a leftover X99 socket and lock before the desktop starts
+  ---
+  duration_ms: 596.447458
+  type: 'test'
+  ...
+# Subtest: no launch line refuses before starting anything
+ok 31 - no launch line refuses before starting anything
+  ---
+  duration_ms: 12.173208
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 32 - running mode: echo " mirrored "
+  ---
+  duration_ms: 559.446208
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 33 - running mode: echo nat
+  ---
+  duration_ms: 781.38475
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 34 - running mode: return 127
+  ---
+  duration_ms: 746.565834
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 35 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 552.520666
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 36 - running mode: echo mirrored-other
+  ---
+  duration_ms: 560.596959
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 37 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 656.3705
+  type: 'test'
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 38 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 24.269208
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 39 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 632.707791
+  type: 'test'
+  ...
+# Subtest: preserves a planted link and mounts a new pinned directory
+ok 40 - preserves a planted link and mounts a new pinned directory
+  ---
+  duration_ms: 674.056583
+  type: 'test'
+  ...
+# Subtest: preserves a planted file and mounts a new pinned directory
+ok 41 - preserves a planted file and mounts a new pinned directory
+  ---
+  duration_ms: 702.418416
+  type: 'test'
+  ...
+# Subtest: preserves a planted non-empty directory and mounts a new pinned directory
+ok 42 - preserves a planted non-empty directory and mounts a new pinned directory
+  ---
+  duration_ms: 685.043166
+  type: 'test'
+  ...
+# Subtest: replaces an empty user directory and keeps the new root-owned one
+ok 43 - replaces an empty user directory and keeps the new root-owned one
+  ---
+  duration_ms: 642.786625
+  type: 'test'
+  ...
+# Subtest: a move-aside collision overwrites neither entry and does not mount
+ok 44 - a move-aside collision overwrites neither entry and does not mount
+  ---
+  duration_ms: 616.16675
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 45 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 599.58225
+  type: 'test'
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+ok 46 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 752.608833
+  type: 'test'
+  ...
+# Subtest: a listening X server starts the program at once, with its arguments unchanged
+ok 47 - a listening X server starts the program at once, with its arguments unchanged
+  ---
+  duration_ms: 303.191209
+  type: 'test'
+  ...
+# Subtest: the program starts only after a late X server listens
+ok 48 - the program starts only after a late X server listens
+  ---
+  duration_ms: 498.764458
+  type: 'test'
+  ...
+# Subtest: without an X server the program still starts after the bounded wait; a plain file is no server
+ok 49 - without an X server the program still starts after the bounded wait; a plain file is no server
+  ---
+  duration_ms: 1566.770458
+  type: 'test'
+  ...
+# Subtest: the default bound is 30 seconds of 0.1 s checks
+ok 50 - the default bound is 30 seconds of 0.1 s checks
+  ---
+  duration_ms: 3183.023
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11006.156834
+exit 0

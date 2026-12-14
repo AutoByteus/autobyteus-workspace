@@ -1,0 +1,6 @@
+# Website Apps-page moves (SR-003, CR-001: the group `apps-page`, from the website's main at 19b5f83)
+tests/server/applications/application-listing-reader.test.ts	tests/server/apps-page/application-listing-reader.test.ts
+tests/server/applications/application-listing-source.test.ts	tests/server/apps-page/application-listing-source.test.ts
+tests/server/applications/listing-signature.test.ts	tests/server/apps-page/listing-signature.test.ts
+tests/built/applications.test.ts	tests/built/apps-page/applications.test.ts
+tests/browser/apps-page.test.ts	tests/browser/apps-page/apps-page.test.ts

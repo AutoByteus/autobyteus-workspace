@@ -1,0 +1,118 @@
+# API-03-source-inventory-scope | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T11:38:37Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/inventory.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+=== BASE 4d7ac9f562f97fced3f83d7f5911ba2452bb2c2b: every file naming the module (git grep, whole repository outside tickets), old-path and relative forms
+autobyteus-web/components/chat/ChatTargetMenu.vue:56:import type { ChatTargetOption } from '~/components/chat/chatComposerMenus'
+autobyteus-web/components/chat/ChatWorkspaceMenu.vue:215:import { filterWorkspaceOptions } from '~/components/chat/chatComposerMenus'
+autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts:2:import { filterTargets } from '../../chatComposerMenus'
+autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts:5:describe('chatComposerMenus', () => {
+autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts:37:    const { filterWorkspaceOptions } = await import('../../chatComposerMenus')
+autobyteus-web/components/run-settings/RunMemberRow.vue:190:import { initialsFor } from '~/components/chat/chatComposerMenus'
+autobyteus-web/components/run-settings/RunSubjectHeader.vue:36:import { initialsFor } from '~/components/chat/chatComposerMenus'
+autobyteus-web/components/run-settings/RunTargetSwitcher.vue:98:import { initialsFor } from '~/components/chat/chatComposerMenus'
+autobyteus-web/composables/agentInput/useComposerMentionMenu.ts:5:import { filterTargets, initialsFor, type ChatTargetOption } from '~/components/chat/chatComposerMenus'
+autobyteus-web/composables/chat/useChatComposerOptions.ts:5:import { initialsFor, type ChatTargetOption } from '~/components/chat/chatComposerMenus'
+autobyteus-web/docs/chat.md:196:  (`chatComposerMenus.ts`) filters the temp workspace and user workspaces by
+autobyteus-web/docs/chat.md:635:- `components/chat/__tests__/composer/ChatComposer.spec.ts`, `chatComposerMenus.spec.ts`
+=== HEAD: every file naming the module (outside tickets)
+autobyteus-web/components/chat/ChatTargetMenu.vue:56:import type { ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/chat/ChatWorkspaceMenu.vue:215:import { filterWorkspaceOptions } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts:2:import { filterTargets, initialsFor } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts:5:describe('chatComposerMenus', () => {
+autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts:37:    const { filterWorkspaceOptions } = await import('~/utils/chat/chatComposerMenus')
+autobyteus-web/components/run-settings/RunMemberRow.vue:190:import { initialsFor } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/run-settings/RunSubjectHeader.vue:36:import { initialsFor } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/components/run-settings/RunTargetSwitcher.vue:98:import { initialsFor } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/composables/agentInput/useComposerMentionMenu.ts:5:import { filterTargets, initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/composables/chat/useChatComposerOptions.ts:5:import { initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/docs/chat.md:196:  (`chatComposerMenus.ts`) filters the temp workspace and user workspaces by
+autobyteus-web/docs/chat.md:635:- `components/chat/__tests__/composer/ChatComposer.spec.ts`, `chatComposerMenus.spec.ts`
+=== HEAD: the old path in any form, anywhere outside tickets (expect none)
+  (none)
+=== HEAD: composables naming the module (no component path)
+autobyteus-web/composables/agentInput/useComposerMentionMenu.ts:5:import { filterTargets, initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+autobyteus-web/composables/chat/useChatComposerOptions.ts:5:import { initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+=== HEAD: the leaf: import statements
+  lines: 23; import/require/dynamic-import statements: 0
+1:export interface ChatTargetOption {
+10:export const initialsFor = (name: string): string =>
+13:export const filterTargets = (targets: readonly ChatTargetOption[], query: string): ChatTargetOption[] => {
+19:export const filterWorkspaceOptions = <T extends { name: string; path: string }>(items: readonly T[], query: string): T[] => {
+=== rename: content identical?
+8166d0465056a4edd3e8d2754e5418c5a371b953e54c367abdefc140fa9e95ea
+8166d0465056a4edd3e8d2754e5418c5a371b953e54c367abdefc140fa9e95ea
+ rename autobyteus-web/{components => utils}/chat/chatComposerMenus.ts (100%)
+ autobyteus-web/components/chat/ChatTargetMenu.vue      |  2 +-
+ autobyteus-web/components/chat/ChatWorkspaceMenu.vue   |  2 +-
+ .../chat/__tests__/composer/chatComposerMenus.spec.ts  | 18 ++++++++++++++++--
+ .../components/run-settings/RunMemberRow.vue           |  2 +-
+ .../components/run-settings/RunSubjectHeader.vue       |  2 +-
+ .../components/run-settings/RunTargetSwitcher.vue      |  2 +-
+ .../composables/agentInput/useComposerMentionMenu.ts   |  2 +-
+ .../composables/chat/useChatComposerOptions.ts         |  2 +-
+ .../{components => utils}/chat/chatComposerMenus.ts    |  0
+ 9 files changed, 23 insertions(+), 9 deletions(-)
+=== every changed importer: the diff must be one specifier line each (excluding the spec)
+--- autobyteus-web/composables/agentInput/useComposerMentionMenu.ts
+-import { filterTargets, initialsFor, type ChatTargetOption } from '~/components/chat/chatComposerMenus'
++import { filterTargets, initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+--- autobyteus-web/composables/chat/useChatComposerOptions.ts
+-import { initialsFor, type ChatTargetOption } from '~/components/chat/chatComposerMenus'
++import { initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+--- autobyteus-web/components/chat/ChatTargetMenu.vue
+-import type { ChatTargetOption } from '~/components/chat/chatComposerMenus'
++import type { ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+--- autobyteus-web/components/chat/ChatWorkspaceMenu.vue
+-import { filterWorkspaceOptions } from '~/components/chat/chatComposerMenus'
++import { filterWorkspaceOptions } from '~/utils/chat/chatComposerMenus'
+--- autobyteus-web/components/run-settings/RunMemberRow.vue
+-import { initialsFor } from '~/components/chat/chatComposerMenus'
++import { initialsFor } from '~/utils/chat/chatComposerMenus'
+--- autobyteus-web/components/run-settings/RunSubjectHeader.vue
+-import { initialsFor } from '~/components/chat/chatComposerMenus'
++import { initialsFor } from '~/utils/chat/chatComposerMenus'
+--- autobyteus-web/components/run-settings/RunTargetSwitcher.vue
+-import { initialsFor } from '~/components/chat/chatComposerMenus'
++import { initialsFor } from '~/utils/chat/chatComposerMenus'
+=== the spec: what changed
+--- a/autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
++++ b/autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+@@ -2 +2 @@ import { describe, expect, it } from 'vitest'
+-import { filterTargets } from '../../chatComposerMenus'
++import { filterTargets, initialsFor } from '~/utils/chat/chatComposerMenus'
+@@ -37 +37 @@ describe('filterWorkspaceOptions', () => {
+-    const { filterWorkspaceOptions } = await import('../../chatComposerMenus')
++    const { filterWorkspaceOptions } = await import('~/utils/chat/chatComposerMenus')
+@@ -48,0 +49,14 @@ describe('filterWorkspaceOptions', () => {
++
++describe('initialsFor', () => {
++  it.each([
++    ['two words give two upper-case initials', 'Product Review', 'PR'],
++    ['more than two words give the first two', 'Product Review Team', 'PR'],
++    ['extra whitespace is ignored', '  Product \t  Review  ', 'PR'],
++    ['one word gives one initial', 'Codex', 'C'],
++    ['a lower-case name is upper-cased', 'code reviewer', 'CR'],
++    ['an empty name gives AI', '', 'AI'],
++    ['a blank name gives AI', '   ', 'AI'],
++  ])('%s', (_case, name, expected) => {
++    expect(initialsFor(name)).toBe(expected)
++  })
++})
+=== docs naming the module
+autobyteus-web/docs/chat.md:196:  (`chatComposerMenus.ts`) filters the temp workspace and user workspaces by
+autobyteus-web/docs/chat.md:635:- `components/chat/__tests__/composer/ChatComposer.spec.ts`, `chatComposerMenus.spec.ts`
+=== Nuxt auto-import: utils/chat is nested so it is not auto-imported; the components dir must not register the moved .ts
+0
+=== scope: files differing from the base outside tickets (name-status)
+M	autobyteus-web/components/chat/ChatTargetMenu.vue
+M	autobyteus-web/components/chat/ChatWorkspaceMenu.vue
+M	autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+M	autobyteus-web/components/run-settings/RunMemberRow.vue
+M	autobyteus-web/components/run-settings/RunSubjectHeader.vue
+M	autobyteus-web/components/run-settings/RunTargetSwitcher.vue
+M	autobyteus-web/composables/agentInput/useComposerMentionMenu.ts
+M	autobyteus-web/composables/chat/useChatComposerOptions.ts
+R100	autobyteus-web/components/chat/chatComposerMenus.ts	autobyteus-web/utils/chat/chatComposerMenus.ts
+files: 9; outside autobyteus-web: 0
+# exit 0  (2026-12-14T11:38:38Z)

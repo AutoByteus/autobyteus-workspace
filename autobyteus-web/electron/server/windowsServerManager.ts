@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import axios from 'axios'
-import { session } from 'electron'
+import { app, session } from 'electron'
 import type { WindowsNodeInfo, WslRestartResult } from '../../shared/windows'
 import { logger } from '../logger'
 import { createNodeUpdateClient, type NodeUpdateClient } from '../nodeAutoUpdate/nodeUpdateClient'
@@ -13,13 +13,14 @@ import { NODE_REQUEST_PARTITION, type NodeRequestFetch } from '../privateNetwork
 import { readWindowsPortHolders } from '../windows/windowsPortHolder'
 import type { WslHost } from '../windows/wslHost'
 import type { WindowsSharedFolders } from '../windows/windowsSharedFolders'
+import { syncWslLayer } from '../windows/wslLayer'
 import { PortConflictError } from './backendPortAvailability'
 import { BaseServerManager } from './baseServerManager'
 import type { EmbeddedServerLaunchConfig } from './embeddedServerLaunchConfig'
 import { ShutdownIncompleteError, waitForChildExit } from './managedBackendStop'
 
 export type WindowsServices = {
-  host: Pick<WslHost, 'terminate' | 'asRoot' | 'command' | 'distribution' | 'hold' | 'vmStartedAt' | 'run'>
+  host: Pick<WslHost, 'terminate' | 'asRoot' | 'command' | 'distribution' | 'hold' | 'vmStartedAt' | 'run' | 'rootWithInput'>
   folders: Pick<WindowsSharedFolders, 'shareArguments'>
   busy(): boolean
 }
@@ -82,6 +83,26 @@ export class WindowsServerManager extends BaseServerManager {
       .then(reply => reply.status === 200 && reply.data.status === 'ok', () => false)
     signal.throwIfAborted()
     if (previous) await this.stopDistribution(null)
+    await this.syncLayer(signal)
+  }
+
+  /** The Linux's own files follow the app, so a node set up by an earlier version gets its fixes
+   * without a new download. A failure never stops the start: the earlier files run, and the next
+   * start tries again. */
+  private async syncLayer(signal: AbortSignal) {
+    // A development run carries no layer bundle.
+    if (!app.isPackaged) return void logger.info('Development run: the Linux layer is not updated')
+    signal.throwIfAborted()
+    try {
+      const layer = await syncWslLayer(this.services.host, join(process.resourcesPath, 'wsl-layer.tar'), signal)
+      logger.info(`Linux layer ${layer.state} ${layer.id}`)
+      // WSL reads wsl.conf only when the Linux boots.
+      if (layer.restart) await this.services.host.terminate()
+    } catch (error) {
+      signal.throwIfAborted()
+      logger.warn('Could not update the Linux layer; starting with its earlier files', error)
+    }
+    signal.throwIfAborted()
   }
 
   /** A WSL node's port is busy only when a Windows program listens on it. Windows can refuse the

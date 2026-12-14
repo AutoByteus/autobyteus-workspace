@@ -1,0 +1,14 @@
+# Website Apps-page moves (SR-003, CR-001): python3 -I probes/apply_moves.py <repo> moves/website-apps.tsv --apply, on the merge of origin/main 6346051 (uncommitted)
+date: 2026-12-14T11:00:52Z; machine: macOS (this Mac)
+
+REWRITE tests/browser/apps-page/apps-page.test.ts:12 ../fixtures/application-listing -> ../../fixtures/application-listing
+REWRITE tests/browser/apps-page/apps-page.test.ts:13 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/apps-page/apps-page.test.ts:14 ../built/admin-client -> ../../built/admin-client
+REWRITE tests/browser/apps-page/apps-page.test.ts:15 ../built/article-package -> ../../built/article-package
+REWRITE tests/browser/apps-page/apps-page.test.ts:16 ./site-browser -> ../site-browser
+REWRITE tests/built/apps-page/applications.test.ts:8 ../../shared/types/applications -> ../../../shared/types/applications
+REWRITE tests/built/apps-page/applications.test.ts:11 ../fixtures/application-listing -> ../../fixtures/application-listing
+REWRITE tests/built/apps-page/applications.test.ts:12 ./load-built-app -> ../load-built-app
+moves 5; importers 0; manual edits 0; problems 0
+applied: 5 file(s) moved and written, 0 importer(s) written
+exit 0

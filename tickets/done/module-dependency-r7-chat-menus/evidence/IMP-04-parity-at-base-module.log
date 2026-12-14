@@ -1,0 +1,45 @@
+# IMP-04-parity-at-base-module | 662e58801a | 2026-12-14T10:57:11Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm -C autobyteus-web test:nuxt components/chat/__tests__/composer/chatComposerMenus.spec.ts --run --maxWorkers=2 --reporter=verbose
+Private net: loopback only
+
+> autobyteus@1.5.17-beta.3 test:nuxt /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/chat/__tests__/composer/chatComposerMenus.spec.ts --run --maxWorkers=2 --reporter=verbose
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/chat/__tests__/composer/chatComposerMenus.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/chat/__tests__/composer/chatComposerMenus.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > chatComposerMenus > ranks skills by name prefix, then name contains, then description 2ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > chatComposerMenus > detects / and @ only at the start of a word and only when offered 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > chatComposerMenus > filters targets by name or id 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > filterWorkspaceOptions > matches name or path case-insensitively and returns everything for a blank query 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > two words give two upper-case initials 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > more than two words give the first two 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > extra whitespace is ignored 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > one word gives one initial 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > a lower-case name is upper-cased 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > an empty name gives AI 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > a blank name gives AI 0ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  10:57:16
+   Duration  16.16s (transform 9.17s, setup 15.11s, collect 18ms, tests 5ms, environment 399ms, prepare 282ms)
+
+# exit 0

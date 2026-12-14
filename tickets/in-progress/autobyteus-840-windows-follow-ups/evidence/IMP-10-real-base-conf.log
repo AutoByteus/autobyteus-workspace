@@ -1,0 +1,21 @@
+HEAD 438785a84f + uncommitted source; 2026-12-14T10:24:12Z; base.conf from autobyteus/chrome-vnc at the digest Dockerfile.monorepo pins
+generate: exit 0
+WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+check (new file): exit 0
+check (today's file, no waits): exit 1
+dbus                 ['/bin/bash', '-lc', 'BUS_PATH="${XDG_RUNTIME_DIR:-/run/user/1000}/bus"; mkdir -p "$(dirname "$BUS_PATH")"; rm -f "$BUS_PATH"; exec dbus-daemon --session --address=unix:path=$BUS_PATH --nofork --print-address']
+tigervnc             ['/usr/local/bin/start-vnc-wsl.sh']
+xfce                 ['/usr/local/bin/wait-for-x-wsl.sh', '/usr/bin/startxfce4']
+fcitx                ['/usr/local/bin/wait-for-x-wsl.sh', '/bin/bash', '-lc']
+disable_screensaver  ['/usr/local/bin/wait-for-x-wsl.sh', '/home/vncuser/disable-screensaver.sh']
+copyq                ['/usr/local/bin/wait-for-x-wsl.sh', '/usr/bin/copyq']
+-command=/usr/bin/startxfce4
++command=/usr/local/bin/wait-for-x-wsl.sh /usr/bin/startxfce4
+-command=/bin/bash -lc 'if [ "$IMAGE_VARIANT" = "zh" ]; then exec fcitx5 -D -r; else exec sleep infinity; fi'
++command=/usr/local/bin/wait-for-x-wsl.sh /bin/bash -lc 'if [ "$IMAGE_VARIANT" = "zh" ]; then exec fcitx5 -D -r; else exec sleep infinity; fi'
+-command=/home/vncuser/disable-screensaver.sh
++command=/usr/local/bin/wait-for-x-wsl.sh /home/vncuser/disable-screensaver.sh
+-command=/usr/bin/copyq
++command=/usr/local/bin/wait-for-x-wsl.sh /usr/bin/copyq
+split comparison: exit 0
+bash -n (wrapper, starter, archive check): exit 0

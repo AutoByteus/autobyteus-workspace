@@ -1,0 +1,151 @@
+# IMP-08 mutations of the moved primitive | HEAD 36959d699f | 2026-12-14T13:21:59Z
+baseline (no mutation):
+Private net: loopback only
+ok 1 - closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+ok 2 - closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+ok 3 - closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+ok 4 - closeWithinTimeout: without a budget the close gets 15000 ms
+# tests 4
+# pass 4
+# fail 0
+
+=== M1: the timer is never cleared
+-    if (timeout) clearTimeout(timeout);
+Private net: loopback only
+not ok 1 - closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+    Expected values to be strictly equal:
+    1 !== 0
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+ok 2 - closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+not ok 3 - closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+    Expected values to be strictly equal:
+    2 !== 1
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+ok 4 - closeWithinTimeout: without a budget the close gets 15000 ms
+# tests 4
+# pass 2
+# fail 2
+RESULT: killed (2 case(s) failed; expected /finishes in time|fails with another error/ among them)
+Private net: loopback only
+reverted: tracked tree clean (git diff --quiet)
+
+=== M2: another close error is wrapped
+-      close(),
++      close().catch((error) => { throw new Error(`wrapped: ${String(error)}`); }),
+Private net: loopback only
+ok 1 - closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+ok 2 - closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+not ok 3 - closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+    Expected "actual" to be reference-equal to "expected":
+    + actual - expected
+  name: 'AssertionError'
+  expected:
+  actual:
+    expectedException (node:assert:576:17)
+ok 4 - closeWithinTimeout: without a budget the close gets 15000 ms
+# tests 4
+# pass 3
+# fail 1
+RESULT: killed (1 case(s) failed; expected /fails with another error/ among them)
+Private net: loopback only
+reverted: tracked tree clean (git diff --quiet)
+
+=== M3: the default budget is 10000 ms
+-  timeoutMs = 15_000,
++  timeoutMs = 10_000,
+Private net: loopback only
+ok 1 - closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+ok 2 - closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+ok 3 - closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+not ok 4 - closeWithinTimeout: without a budget the close gets 15000 ms
+    true !== false
+  name: 'AssertionError'
+  expected: false
+  actual: true
+# tests 4
+# pass 3
+# fail 1
+RESULT: killed (1 case(s) failed; expected /without a budget/ among them)
+Private net: loopback only
+reverted: tracked tree clean (git diff --quiet)
+
+=== M4: the error name is not set
+-    this.name = 'ProcessShutdownTimeoutError';
+Private net: loopback only
+ok 1 - closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+not ok 2 - closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+    Expected values to be strictly equal:
+    + actual - expected
+  name: 'AssertionError'
+  expected: 'ProcessShutdownTimeoutError'
+  actual: 'Error'
+    expectedException (node:assert:576:17)
+ok 3 - closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+not ok 4 - closeWithinTimeout: without a budget the close gets 15000 ms
+    Expected values to be strictly deep-equal:
+    + actual - expected
+  name: 'AssertionError'
+  expected:
+  actual:
+# tests 4
+# pass 2
+# fail 2
+RESULT: killed (2 case(s) failed; expected /never finishes|without a budget/ among them)
+Private net: loopback only
+reverted: tracked tree clean (git diff --quiet)
+
+=== M5: the message wording changes
+-    super(`${label} did not close within ${timeoutMs}ms.`);
++    super(`${label} did not stop within ${timeoutMs}ms.`);
+Private net: loopback only
+ok 1 - closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+not ok 2 - closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+    Expected values to be strictly equal:
+    + actual - expected
+  name: 'AssertionError'
+  expected: 'The thing did not close within 20ms.'
+  actual: 'The thing did not stop within 20ms.'
+    expectedException (node:assert:576:17)
+ok 3 - closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+not ok 4 - closeWithinTimeout: without a budget the close gets 15000 ms
+    Expected values to be strictly deep-equal:
+    + actual - expected
+  name: 'AssertionError'
+  expected:
+  actual:
+# tests 4
+# pass 2
+# fail 2
+RESULT: killed (2 case(s) failed; expected /never finishes|without a budget/ among them)
+Private net: loopback only
+reverted: tracked tree clean (git diff --quiet)
+
+=== M6: the timeout rejects with a plain Error
+-          () => reject(new ProcessShutdownTimeoutError(label, timeoutMs)),
++          () => reject(new Error(`${label} did not close within ${timeoutMs}ms.`)),
+Private net: loopback only
+ok 1 - closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+not ok 2 - closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+  name: 'AssertionError'
+  expected: true
+  actual: false
+    expectedException (node:assert:576:17)
+ok 3 - closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+not ok 4 - closeWithinTimeout: without a budget the close gets 15000 ms
+    Expected values to be strictly deep-equal:
+    + actual - expected
+  name: 'AssertionError'
+  expected:
+  actual:
+# tests 4
+# pass 2
+# fail 2
+RESULT: killed (2 case(s) failed; expected /never finishes/ among them)
+Private net: loopback only
+reverted: tracked tree clean (git diff --quiet)
+
+mutations: all killed, tree clean

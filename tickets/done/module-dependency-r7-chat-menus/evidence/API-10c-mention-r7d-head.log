@@ -1,0 +1,21 @@
+# API-10c-mention-r7d-head | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T12:20:16Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/mention-probe.sh r7d head API-10c
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+probe at 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 (head), mode=r7d; module present at: autobyteus-web/utils/chat/chatComposerMenus.ts 
+--- the diagnostic patch (reverted afterwards):  2 files changed, 23 insertions(+), 2 deletions(-)
+
+> autobyteus@1.5.17-beta.3 test:e2e:composer-mention-discoverability /tmp/api100r7/gate/clone/autobyteus-web
+> node tests/e2e/composer/composer-mention-discoverability-probe.mjs --output-dir /tmp/api100r7/gate/home/../out/API-10c --browser-executable /usr/bin/chromium
+
+B01 Pass: capability gating and native exact copy across supported scope shapes
+B02 Pass: chosen-only selection, caret, native deletion/undo/whole-token/name-edit and paste
+B03 Pass: keyboard dismissal/no-match, slash skills and completed upload held rejection/acceptance
+B04 Pass: layout at 1512/1024/300 panel, scroll/resize, locale, forced colors and context isolation
+R7D Pass: differential: the @ menu rows (initials, names) and its filter by name, by id only, case, and no match
+probe exit: 0
+browser: 156.0.8078.129 | cases: B01=Pass B02=Pass B03=Pass B04=Pass R7D=Pass | pageErrors: 0 | cleanup: {"browser":"closed","nuxt":{"pid":56627,"exitCode":0,"signal":null},"http":"closed","page":"removed"}
+B03 accepted: messages=0 pending=[{"text":"please ask @Product Team to review. Unrelated edit.","mentionNames":["Product Team"]}] chosen=0 attachments=0 text=""
+R7D-mention-no-match.png empty-1024.png empty-1512.png evidence.json forced-colors-1024.png long-1024.png long-1512.png narrow-zh-300.png nuxt.log selected-1024.png selected-1512.png selected-zh-1024.png 
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3; tracked changes: 0; leftover probe pages: 0
+# exit 0  (2026-12-14T12:20:43Z)

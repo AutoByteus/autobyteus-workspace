@@ -1,0 +1,564 @@
+# IMP-14-layer-red: the installer cases before the installer exists (files already moved to layer/). macOS 26.5.2 arm64
+HEAD f39f27d278; 2026-12-14T10:34:16Z; node v22.23.1; load { 43.81 53.52 54.24 }
+uncommitted source:
+R  autobyteus-server-ts/docker/wsl/autobyteus-wsl-start -> autobyteus-server-ts/docker/wsl/layer/autobyteus-wsl-start
+R  autobyteus-server-ts/docker/wsl/desktop-programs.mjs -> autobyteus-server-ts/docker/wsl/layer/desktop-programs.mjs
+R  autobyteus-server-ts/docker/wsl/supervisord-wsl.conf -> autobyteus-server-ts/docker/wsl/layer/supervisord-wsl.conf
+R  autobyteus-server-ts/docker/wsl/wait-for-x-wsl.sh -> autobyteus-server-ts/docker/wsl/layer/wait-for-x-wsl.sh
+R  autobyteus-server-ts/docker/wsl/wsl.conf -> autobyteus-server-ts/docker/wsl/layer/wsl.conf
+ M autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs
+ M autobyteus-server-ts/docker/wsl/tests/start.test.mjs
+ M autobyteus-server-ts/docker/wsl/tests/wait-for-x.test.mjs
+?? autobyteus-server-ts/docker/wsl/tests/layer.test.mjs
+command: env -i … node --test "autobyteus-server-ts/docker/wsl/tests/*.test.mjs"
+TAP version 13
+# Subtest: WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+ok 1 - WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+  ---
+  duration_ms: 81.797792
+  type: 'test'
+  ...
+# Subtest: build and archive reject missing
+ok 2 - build and archive reject missing
+  ---
+  duration_ms: 71.298584
+  type: 'test'
+  ...
+# Subtest: build and archive reject duplicate
+ok 3 - build and archive reject duplicate
+  ---
+  duration_ms: 68.160125
+  type: 'test'
+  ...
+# Subtest: build and archive reject wrong VNC command
+ok 4 - build and archive reject wrong VNC command
+  ---
+  duration_ms: 71.063042
+  type: 'test'
+  ...
+# Subtest: archive rejects extra sections including a prefix match or the original VNC command
+ok 5 - archive rejects extra sections including a prefix match or the original VNC command
+  ---
+  duration_ms: 177.36875
+  type: 'test'
+  ...
+# Subtest: archive rejects an X program that does not wait for the X server
+ok 6 - archive rejects an X program that does not wait for the X server
+  ---
+  duration_ms: 139.192916
+  type: 'test'
+  ...
+# Subtest: archive rejects a wait on dbus or on the X server itself
+ok 7 - archive rejects a wait on dbus or on the X server itself
+  ---
+  duration_ms: 78.558875
+  type: 'test'
+  ...
+# Subtest: archive names the server port, auxiliary loopback port and runtime callback by owner
+ok 8 - archive names the server port, auxiliary loopback port and runtime callback by owner
+  ---
+  duration_ms: 0.824875
+  type: 'test'
+  ...
+# Subtest: archive needs the actual server on its own port
+ok 9 - archive needs the actual server on its own port
+  ---
+  duration_ms: 2.242083
+  type: 'test'
+  ...
+# Subtest: even a server listener must stay on loopback and off desktop ports
+ok 10 - even a server listener must stay on loopback and off desktop ports
+  ---
+  duration_ms: 1.018292
+  type: 'test'
+  ...
+# Subtest: unidentified, desktop and unrelated node owners fail, including a shared socket
+ok 11 - unidentified, desktop and unrelated node owners fail, including a shared socket
+  ---
+  duration_ms: 0.364291
+  type: 'test'
+  ...
+# Subtest: a first run installs every file with its mode and writes the id
+not ok 12 - a first run installs every file with its mode and writes the id
+  ---
+  duration_ms: 12.270167
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:87:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-Bhdtxn/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:89:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: every new file is written before any is replaced; what others name goes first, wsl.conf and then the mark last
+not ok 13 - every new file is written before any is replaced; what others name goes first, wsl.conf and then the mark last
+  ---
+  duration_ms: 7.853292
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:99:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-h1np0P/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:101:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: a second run with the same files reports unchanged and writes nothing
+not ok 14 - a second run with the same files reports unchanged and writes nothing
+  ---
+  duration_ms: 17.799667
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:108:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-rMN80p/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:110:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: the id covers every file in the layer folder
+not ok 15 - the id covers every file in the layer folder
+  ---
+  duration_ms: 19.722875
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:118:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-lKcHim/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    id (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:64:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:120:25)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a changed file installs again, and only a changed wsl.conf asks for a restart of the Linux
+not ok 16 - a changed file installs again, and only a changed wsl.conf asks for a restart of the Linux
+  ---
+  duration_ms: 9.009333
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:129:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-jogRJU/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:131:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a shell script with a syntax error changes nothing
+not ok 17 - a shell script with a syntax error changes nothing
+  ---
+  duration_ms: 9.5075
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:146:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-4pO3L8/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    Object.ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:148:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a base.conf the desktop check rejects changes nothing
+not ok 18 - a base.conf the desktop check rejects changes nothing
+  ---
+  duration_ms: 8.681166
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:146:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-DaHJZj/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    Object.ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:148:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a base without start-vnc.sh changes nothing
+not ok 19 - a base without start-vnc.sh changes nothing
+  ---
+  duration_ms: 8.48425
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:146:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-JIUCv9/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    Object.ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:148:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a VNC script without the port to replace changes nothing
+not ok 20 - a VNC script without the port to replace changes nothing
+  ---
+  duration_ms: 8.805958
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:146:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-2y2YKh/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    Object.ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:148:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a missing layer file changes nothing
+not ok 21 - a missing layer file changes nothing
+  ---
+  duration_ms: 8.376125
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:146:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-8vTJyx/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    Object.ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:148:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: an interrupted replace leaves no mark, and the next run completes and clears what was left
+not ok 22 - an interrupted replace leaves no mark, and the next run completes and clears what was left
+  ---
+  duration_ms: 7.718959
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:159:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /bin/bash: /private/tmp/i840p3/tmp/layer-oBJ7rn/bundle/install-wsl-layer.sh: No such file or directory
+    
+    
+    127 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 127
+  operator: 'strictEqual'
+  stack: |-
+    ok (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:70:12)
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-server-ts/docker/wsl/tests/layer.test.mjs:161:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: stop sweeps detached user sessions only after starter and desktop exit
+ok 23 - stop sweeps detached user sessions only after starter and desktop exit
+  ---
+  duration_ms: 42.822709
+  type: 'test'
+  ...
+# Subtest: only residual uid 1000 tasks get KILL after the five-second grace
+ok 24 - only residual uid 1000 tasks get KILL after the five-second grace
+  ---
+  duration_ms: 162.382
+  type: 'test'
+  ...
+# Subtest: start clears and logs orphan names before mapping folders, never on a short share call
+ok 25 - start clears and logs orphan names before mapping folders, never on a short share call
+  ---
+  duration_ms: 861.802875
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 6 before the desktop 9
+ok 26 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 25.409583
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 27 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 25.686208
+  type: 'test'
+  ...
+# Subtest: stop rejects zero or zero-padded PIDs even with matching identities
+ok 28 - stop rejects zero or zero-padded PIDs even with matching identities
+  ---
+  duration_ms: 29.408625
+  type: 'test'
+  ...
+# Subtest: stop skips a reused single-digit PID but still stops the verified desktop
+ok 29 - stop skips a reused single-digit PID but still stops the verified desktop
+  ---
+  duration_ms: 63.786167
+  type: 'test'
+  ...
+# Subtest: start removes a leftover X99 socket and lock before the desktop starts
+ok 30 - start removes a leftover X99 socket and lock before the desktop starts
+  ---
+  duration_ms: 592.030667
+  type: 'test'
+  ...
+# Subtest: no launch line refuses before starting anything
+ok 31 - no launch line refuses before starting anything
+  ---
+  duration_ms: 9.56675
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 32 - running mode: echo " mirrored "
+  ---
+  duration_ms: 570.283209
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 33 - running mode: echo nat
+  ---
+  duration_ms: 1004.101041
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 34 - running mode: return 127
+  ---
+  duration_ms: 557.847584
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 35 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 553.668708
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 36 - running mode: echo mirrored-other
+  ---
+  duration_ms: 590.364959
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 37 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 633.985625
+  type: 'test'
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 38 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 28.551416
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 39 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 622.299125
+  type: 'test'
+  ...
+# Subtest: preserves a planted link and mounts a new pinned directory
+ok 40 - preserves a planted link and mounts a new pinned directory
+  ---
+  duration_ms: 668.91075
+  type: 'test'
+  ...
+# Subtest: preserves a planted file and mounts a new pinned directory
+ok 41 - preserves a planted file and mounts a new pinned directory
+  ---
+  duration_ms: 659.091583
+  type: 'test'
+  ...
+# Subtest: preserves a planted non-empty directory and mounts a new pinned directory
+ok 42 - preserves a planted non-empty directory and mounts a new pinned directory
+  ---
+  duration_ms: 692.789875
+  type: 'test'
+  ...
+# Subtest: replaces an empty user directory and keeps the new root-owned one
+ok 43 - replaces an empty user directory and keeps the new root-owned one
+  ---
+  duration_ms: 643.122375
+  type: 'test'
+  ...
+# Subtest: a move-aside collision overwrites neither entry and does not mount
+ok 44 - a move-aside collision overwrites neither entry and does not mount
+  ---
+  duration_ms: 613.847292
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 45 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 591.538042
+  type: 'test'
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+ok 46 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 722.639833
+  type: 'test'
+  ...
+# Subtest: a listening X server starts the program at once, with its arguments unchanged
+ok 47 - a listening X server starts the program at once, with its arguments unchanged
+  ---
+  duration_ms: 370.514208
+  type: 'test'
+  ...
+# Subtest: the program starts only after a late X server listens
+ok 48 - the program starts only after a late X server listens
+  ---
+  duration_ms: 490.318458
+  type: 'test'
+  ...
+# Subtest: without an X server the program still starts after the bounded wait; a plain file is no server
+ok 49 - without an X server the program still starts after the bounded wait; a plain file is no server
+  ---
+  duration_ms: 1553.250667
+  type: 'test'
+  ...
+# Subtest: the default bound is 30 seconds of 0.1 s checks
+ok 50 - the default bound is 30 seconds of 0.1 s checks
+  ---
+  duration_ms: 2818.116584
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 39
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11027.662083
+exit 1

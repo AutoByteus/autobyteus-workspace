@@ -1,0 +1,21 @@
+vmType: vz
+os: Linux
+arch: aarch64
+images:
+- location: "/private/tmp/api839.6Qy2FV/vm/dl-image/ubuntu.img"
+  arch: "aarch64"
+  digest: "sha256:50e24e1fb79e89116e939d90aa7738f7af48c442fa1bc2510131e0b39c50348e"
+cpus: 4
+memory: "6GiB"
+disk: "30GiB"
+mounts: []
+containerd:
+  system: false
+  user: false
+ssh:
+  loadDotSSHPubKeys: false
+  forwardAgent: false
+portForwards:
+- guestIP: "0.0.0.0"
+  guestPortRange: [1, 65535]
+  ignore: true
