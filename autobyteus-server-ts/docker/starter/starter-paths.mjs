@@ -25,8 +25,8 @@ export const RELEASE_SOURCE_BASE = 'https://github.com/AutoByteus/autobyteus-wor
 export const STARTER_LIMITS = Object.freeze({
   /** How long a server gets to exit after SIGTERM before its process group is killed. */
   stopMs: 120_000,
-  /** WSL may inherit up to two minutes of Windows relay TIME_WAIT after a mode change. */
-  portFreeMs: process.env.AUTOBYTEUS_WSL_NETWORKING === undefined ? 30_000 : 150_000,
+  /** After a WSL mode change the Windows relay's TIME_WAIT holds the port: 2 minutes by default, 5 at most. */
+  portFreeMs: process.env.AUTOBYTEUS_WSL_NETWORKING === undefined ? 30_000 : 300_000,
   /** How long a self-check candidate gets to answer its health check. */
   selfCheckMs: 120_000,
   /** How long the new server gets to answer its health check after the switch. */

@@ -169,3 +169,73 @@ it('explains Docker discovery instead of declaring its published port unreachabl
   expect(view.text()).toContain('Windows did not turn on mirrored networking')
   expect(restart).not.toHaveBeenCalled()
 })
+
+/** A later opening: the setup is finished, so the window shows the node's start. */
+async function openedWindow(status: ServerStatus) {
+  window.electronAPI.getWindowsSetupState = async () => ({ ...state(), step: 'ready', drives: [] })
+  const server = useServerStore()
+  server.status = status
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<div />' } }] })
+  view = mount(WindowsSetup, { global: { plugins: [router] } })
+  await flushPromises()
+  return server
+}
+const note = () => view.find('[data-testid="windows-starting-note"]')
+const delayed = 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+
+it('says from the start that restarting WSL can take about two minutes (CR-18)', async () => {
+  const setup = useWindowsSetupStore()
+  restart.mockReturnValue(new Promise(() => {}))
+  const server = await openedWindow(ServerStatus.RESTARTING)
+  expect(note().exists()).toBe(false)
+  void setup.restartWsl()
+  await flushPromises()
+  expect(view.get('[data-testid="windows-starting"]').text()).toContain('Restarting WSL and AutoByteus…')
+  expect(note().text()).toBe('This can take about two minutes.')
+  // The slow-start report does not replace it: the screen keeps one note.
+  server.updateServerStatus({ status: ServerStatus.RESTARTING, message: delayed } as any)
+  await flushPromises()
+  expect(view.findAll('[data-testid="windows-starting-note"]').map(line => line.text())).toEqual(['This can take about two minutes.'])
+})
+
+it.each([ServerStatus.STARTING, ServerStatus.RESTARTING])('adds a line once a %s is reported slow, and drops it when it ends', async status => {
+  const server = await openedWindow(status)
+  server.updateServerStatus({ status } as any)
+  await flushPromises()
+  expect(note().exists()).toBe(false)
+  server.updateServerStatus({ status, message: delayed } as any)
+  await flushPromises()
+  expect(note().text()).toBe('Still starting. This can take a few minutes.')
+  expect(view.text()).not.toContain(delayed)
+  server.updateServerStatus({ status: ServerStatus.ERROR, message: 'Backend port 42817 is in use' } as any)
+  await flushPromises()
+  expect(note().exists()).toBe(false)
+  expect(view.find('[data-testid="windows-not-answering"]').exists()).toBe(true)
+})
+
+it('shows no slow-start line while an update runs', async () => {
+  const server = await openedWindow(ServerStatus.STARTING)
+  server.updateServerStatus({ status: ServerStatus.STARTING, message: delayed } as any)
+  server.updateServerStatus({ status: ServerStatus.UPDATING, targetVersion: '1.6.1' } as any)
+  await flushPromises()
+  expect(view.text()).toContain('Updating AutoByteus to 1.6.1')
+  expect(note().exists()).toBe(false)
+})
+
+it('names the Windows program that holds the port, as Mac and Linux do (CR-17)', async () => {
+  const server = await openedWindow(ServerStatus.STARTING)
+  const restartServer = vi.spyOn(server, 'restartServer').mockResolvedValue()
+  server.updateServerStatus({ status: ServerStatus.ERROR, message: 'Backend port 42817 is in use', diagnostic: {
+    kind: 'port-conflict', port: 42817, inspection: 'available', observedAt: 'now',
+    owners: [{ pid: 912, executable: 'node.exe' }, { pid: 4 }],
+  } } as any)
+  await flushPromises()
+  const card = view.get('[data-testid="windows-not-answering"]')
+  expect(card.get('[data-testid="windows-port-conflict"]').text()).toContain('Backend port 42817 is already in use.')
+  expect(card.findAll('li').map(line => line.text())).toEqual(['node.exe (PID 912)', 'Unknown application (PID 4)'])
+  expect(card.text()).toContain('stop or reconfigure it, then retry')
+  expect(card.text()).not.toContain('Restarting it usually helps')
+  expect(card.text()).not.toMatch(/Reset/)
+  await card.get('[data-testid="windows-restart"]').trigger('click')
+  expect(restartServer).toHaveBeenCalledOnce()
+})

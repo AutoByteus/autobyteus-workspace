@@ -107,6 +107,8 @@ const windowsSetupMessages = {
   'windowsNetwork.nodes.setUp': '去设置',
   'windowsNetwork.firewallHelp': '手机无法连接？请检查防火墙这一步：',
   'windowsSetup.restartingWsl': '正在重启 WSL 和 AutoByteus…',
+  'windowsSetup.restartingWslNote': '这可能需要大约两分钟。',
+  'windowsSetup.takingLonger': '仍在启动，可能需要几分钟。',
   'windowsNetwork.leadDocker': 'AutoByteus 还看不到这台电脑的网络，所以无法列出连接到 {{name}} 的方式。下面的步骤只需做一次，对这台电脑上的所有 AutoByteus 都有效。',
   'wslNetwork.failed': "重启失败：{{detail}}",
 } satisfies TranslationCatalog;

@@ -146,7 +146,7 @@ test('port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored', async 
     if (mode === undefined) delete process.env.AUTOBYTEUS_WSL_NETWORKING
     else process.env.AUTOBYTEUS_WSL_NETWORKING = mode
     const { STARTER_LIMITS } = await import('../starter-paths.mjs?mode=' + mode)
-    assert.equal(STARTER_LIMITS.portFreeMs, mode ? 150_000 : 30_000)
+    assert.equal(STARTER_LIMITS.portFreeMs, mode ? 300_000 : 30_000)
   }
 })
 

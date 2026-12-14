@@ -10,14 +10,16 @@ import type { WindowsNodeInfo, WslRestartResult } from '../../shared/windows'
 import { logger } from '../logger'
 import { createNodeUpdateClient, type NodeUpdateClient } from '../nodeAutoUpdate/nodeUpdateClient'
 import { NODE_REQUEST_PARTITION, type NodeRequestFetch } from '../privateNetwork/nodeRequestFetch'
+import { readWindowsPortHolders } from '../windows/windowsPortHolder'
 import type { WslHost } from '../windows/wslHost'
 import type { WindowsSharedFolders } from '../windows/windowsSharedFolders'
+import { PortConflictError } from './backendPortAvailability'
 import { BaseServerManager } from './baseServerManager'
 import type { EmbeddedServerLaunchConfig } from './embeddedServerLaunchConfig'
 import { ShutdownIncompleteError, waitForChildExit } from './managedBackendStop'
 
 export type WindowsServices = {
-  host: Pick<WslHost, 'terminate' | 'asRoot' | 'command' | 'distribution' | 'hold' | 'vmStartedAt'>
+  host: Pick<WslHost, 'terminate' | 'asRoot' | 'command' | 'distribution' | 'hold' | 'vmStartedAt' | 'run'>
   folders: Pick<WindowsSharedFolders, 'shareArguments'>
   busy(): boolean
 }
@@ -80,6 +82,20 @@ export class WindowsServerManager extends BaseServerManager {
       .then(reply => reply.status === 200 && reply.data.status === 'ok', () => false)
     signal.throwIfAborted()
     if (previous) await this.stopDistribution(null)
+  }
+
+  /** A WSL node's port is busy only when a Windows program listens on it. Windows can refuse the
+   * base's exclusive bind while the VM is up, although the Linux can bind and serve the port. One
+   * read, no wait: the starter waits for the Linux's own bind. */
+  protected override async waitForPortToBeFree(_timeoutMs?: number, signal?: AbortSignal) {
+    const { owners, readFailure } = await readWindowsPortHolders(this.services.host, this.serverPort)
+    signal?.throwIfAborted()
+    const found = [...owners.map(owner => `${owner.executable ?? 'unnamed program'} (pid ${owner.pid})`), readFailure]
+    logger.info(`Windows listeners on port ${this.serverPort}: ${found.filter(Boolean).join(', ') || 'nothing'}`)
+    if (!owners.length) return
+    throw new PortConflictError({
+      kind: 'port-conflict', port: this.serverPort, owners, inspection: 'available', observedAt: new Date().toISOString(),
+    })
   }
 
   protected async launchServerProcess(signal: AbortSignal) {

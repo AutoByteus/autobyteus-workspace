@@ -6,6 +6,7 @@
     <div v-else-if="!failed" class="flex min-h-full flex-col items-center justify-center gap-4" role="status" aria-live="polite" data-testid="windows-starting">
       <p class="text-base font-medium text-slate-700">{{ line }}</p>
       <div class="h-1 w-40 overflow-hidden rounded-full bg-slate-200" aria-hidden="true"><div class="ws-indeterminate h-full w-1/3 rounded-full bg-blue-600" /></div>
+      <p v-if="note" class="px-6 text-center text-sm text-slate-500" data-testid="windows-starting-note">{{ note }}</p>
     </div>
     <div v-else class="flex min-h-full items-center justify-center px-6 py-10">
       <section role="alert" class="w-full max-w-md" data-testid="windows-not-answering">
@@ -14,6 +15,10 @@
           <p class="mt-2 text-sm leading-6 text-slate-600" data-testid="windows-update-failed">{{ t('windowsSetup.updateFailed.body', { version: update.targetVersion, current: update.version }) }}</p>
           <p class="mt-2 break-words text-sm text-amber-800">{{ update.message }}</p>
         </template>
+        <div v-else-if="conflict" class="mt-2 break-words text-sm leading-6 text-slate-600" data-testid="windows-port-conflict">
+          <p class="mb-3">{{ t('server.conflict.summary', { port: conflict.port }) }}</p>
+          <PortConflictDetails :conflict="conflict" />
+        </div>
         <p v-else class="mt-2 text-sm leading-6 text-slate-600">{{ t('windowsSetup.notAnswering.body') }}</p>
         <div v-if="showDetails" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3" data-testid="windows-details">
           <pre class="max-h-40 overflow-auto whitespace-pre-wrap font-mono text-xs leading-5 text-slate-700">{{ details }}</pre>
@@ -33,6 +38,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import PortConflictDetails from '~/components/server/PortConflictDetails.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useServerStore } from '~/stores/serverStore'
 import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
@@ -50,6 +56,7 @@ const showDetails = ref(false)
 const copied = ref(false)
 const update = computed(() => server.updateFailure)
 const failed = computed(() => !!update.value || server.status === ServerStatus.ERROR)
+const conflict = computed(() => server.diagnostic?.kind === 'port-conflict' ? server.diagnostic : null)
 const first = computed(() => {
   const state = setup.state
   if (!state || state.step === 'ready' || server.status === ServerStatus.UPDATING || update.value) return false
@@ -62,6 +69,12 @@ const line = computed(() => server.status === ServerStatus.UPDATING
   : t(server.status === ServerStatus.RESTARTING
     ? setup.wslRestarting ? 'windowsSetup.restartingWsl' : 'windowsSetup.restarting'
     : 'windowsSetup.starting'))
+/** Says that a wait can be long: a WSL restart from its start, any other start once it is reported slow. */
+const note = computed(() => {
+  if (server.status !== ServerStatus.STARTING && server.status !== ServerStatus.RESTARTING) return ''
+  if (server.status === ServerStatus.RESTARTING && setup.wslRestarting) return t('windowsSetup.restartingWslNote')
+  return server.statusMessage ? t('windowsSetup.takingLonger') : ''
+})
 
 let timer: ReturnType<typeof setTimeout>
 async function copy(text: string) {

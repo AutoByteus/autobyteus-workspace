@@ -108,6 +108,8 @@ const windowsSetupMessages = {
   'windowsNetwork.nodes.setUp': 'Set it up',
   'windowsNetwork.firewallHelp': 'Phone can’t connect? Check the firewall step:',
   'windowsSetup.restartingWsl': 'Restarting WSL and AutoByteus…',
+  'windowsSetup.restartingWslNote': 'This can take about two minutes.',
+  'windowsSetup.takingLonger': 'Still starting. This can take a few minutes.',
   'windowsNetwork.leadDocker': "AutoByteus can't see this PC's networks yet, so it can't list the ways to reach {{name}}. Do these steps once; they work for every AutoByteus on this PC.",
   'wslNetwork.failed': "Restart failed: {{detail}}",
 } satisfies TranslationCatalog;
