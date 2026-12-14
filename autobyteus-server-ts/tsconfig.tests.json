@@ -1,12 +1,19 @@
 {
   // The server tests project of `pnpm typecheck` (scripts/typecheck.mjs): src and tests under the build policy
   // (tsconfig.build.json). rootDir is the repository root because tests import the shared ../test-support.
+  // The frontend SDK is the exception: the server does not depend on it or build it, and the one test that reaches it
+  // compiles it from source, so its public entries resolve to src here and the gate needs no SDK build.
   "extends": "./tsconfig.build.json",
   "compilerOptions": {
     "rootDir": "..",
     "noEmit": true,
     "declaration": false,
-    "declarationMap": false
+    "declarationMap": false,
+    "paths": {
+      "@autobyteus/application-frontend-sdk": ["../autobyteus-application-frontend-sdk/src/index.ts"],
+      "@autobyteus/application-frontend-sdk/computer-screen": ["../autobyteus-application-frontend-sdk/src/computer-screen.ts"],
+      "@autobyteus/application-frontend-sdk/agent-chat": ["../autobyteus-application-frontend-sdk/src/agent-chat/index.ts"]
+    }
   },
   "include": ["src", "tests"],
   "exclude": ["dist", "node_modules"]
