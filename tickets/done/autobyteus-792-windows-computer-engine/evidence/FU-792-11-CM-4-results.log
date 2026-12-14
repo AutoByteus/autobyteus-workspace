@@ -1,0 +1,12 @@
+FU-792-11 step 4, Phone access (AC-B15). v1.5.17-beta.2, founder's PC (Windows 11 Home 22631), 2026-12-14. Times UTC.
+Command: the app driven over a local remote-debugging port (SSH tunnel); the founder scanned the QR code with his phone.
+
+setup card steps        applied: %USERPROFILE%\.wslconfig [wsl2] networkingMode=mirrored; Hyper-V firewall rule "AutoByteus" inbound TCP 29695
+"Restart WSL and AutoByteus"  09:24:17 -> 09:26:22 (2 min 5 s); confirm said "Your other WSL Linux programs and Docker Desktop will stop once."
+QR code                 "Turn on, allow and show QR code", valid 5 minutes
+phone                   paired; node shows Online and opens the Clean check agent run (founder's two screenshots); requests from 192.168.2.172 in app.log at pairing
+"Restart Server"        Settings > Server Settings > Advanced > Server Status & Logs: restarting 09:32:03.574 -> "Server is ready" 09:32:19.116 (15.5 s); health 200
+quit                    window closed: 0 app processes after 3.6 s; health refused
+reopen                  started 09:33:36, healthy 09:33:49 (13 s); messages and shared folder kept
+reach over Wi-Fi after both   GET http://192.168.2.137:29695/rest/health from the Mac on the same network: http=200
+not checked here        the phone itself after Restart Server and after reopen (looked at together with the step 3a repeat)
