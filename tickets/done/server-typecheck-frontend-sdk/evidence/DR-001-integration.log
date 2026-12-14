@@ -1,0 +1,77 @@
+# DR-001 integration evidence · server-typecheck-frontend-sdk · delivery engineer
+# Ticket HEAD 53968d28bebda27e64d1a35f52284c753af8c6ae; base origin/personal b8485fcf1bd67ed3160addd48419ec5e629d9bc2 (fetched 06:25 UTC, equal to the merge-base, 14 ahead / 0 behind).
+# Environment: env -i, disposable HOME and TMPDIR, private user+network namespace (loopback only, no routes), Prisma engines copied from the shared cache and sha256-checked.
+# No node on port 8000 or 8001, no provider, no vault key, no real data. Raw run logs were trimmed to the lines that carry the result.
+
+## 1. Fetch and ancestry (06:25 UTC)
+origin/personal = b8485fcf1bd67ed3160addd48419ec5e629d9bc2
+left-right HEAD...origin/personal = 14	0
+origin/personal is an ancestor of HEAD: no merge needed, no new base input, so no rerun plan beyond the cheap gates and the CR-001 re-verification
+
+## 2. Offline frozen install in the clean worktree (logs/install, logs/install2)
+attempt 1:  ENFILE  ENFILE: file table overflow, symlink '../../node_modules/.pnpm/pinia@2.3.1_typescript@5.9.3_vue@3.5.44_typescript@5.9.3_/node_modules/pinia' -> '/h  -> # exit 233
+  (host file table 4352 of 1.6M in use: transient sandbox condition, not a lockfile or store problem; retried once)
+attempt 2: Done in 1m 34.9s using pnpm v10.28.2 -> # exit 0
+
+## 3. Prisma engine cache (logs/cache)
+darwin-arm64/libquery-engine: OK
+darwin/libquery-engine: OK
+debian-openssl-1.1.x/libquery-engine: OK
+debian-openssl-3.0.x/libquery-engine: OK
+linux-arm64-openssl-3.0.x/libquery-engine: OK
+debian-openssl-1.1.x/schema-engine: OK
+debian-openssl-3.0.x/schema-engine: OK
+linux-arm64-openssl-3.0.x/schema-engine: OK
+# exit 0
+
+## 4. Server typecheck on the final commit, frontend SDK dist absent (logs/typecheck)
+# /tmp/del98fu1.pSAXcI/iso pnpm -C autobyteus-server-ts typecheck
+outer=net:[4026532572] private=net:[4026532967] HOME=/tmp/del98fu1.pSAXcI/home node=v22.23.5 pnpm=10.28.2
+Scope: 3 of 14 workspace projects
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.2s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 58.8s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0
+frontend SDK dist after the gate: absent
+
+## 5. Strict module-cycle graph against the freshly fetched base (logs/strict)
+target:    origin/personal = b8485fcf1bd67ed3160addd48419ec5e629d9bc2
+candidate: 53968d28bebda27e64d1a35f52284c753af8c6ae (HEAD)
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+
+## 6. Licensing, artifact hygiene and test catalog (logs/gates)
+Licensing is consistent.
+Tracked files scanned: 9825
+Repository artifact hygiene check passed.
+Tracked files scanned: 120605
+check:test-catalog: 3574 test files in 65 groups, 715 folder lines; OK
+# exit 0
+
+## 7. Secret gate over origin/personal..HEAD (logs/secrets)
+secret gate: scanning 14 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+
+## 8. Whitespace check, evidence of other roles excluded (their captured network-namespace header lines end in a space; left verbatim)
+git diff --check: clean
+
+## 9. Scope oracle on the final commit
+product files changed vs base (outside tickets/):
+  TESTING.md
+  autobyteus-server-ts/tsconfig.tests.json
+tracked readers of tsconfig.tests outside tickets and Markdown:
+  autobyteus-server-ts/scripts/typecheck.mjs:23:  { name: 'server tests', compiler: 'typescript/bin/tsc', config
+paths keys equal the SDK exports entries, no wildcard: true
+  @autobyteus/application-frontend-sdk -> ../autobyteus-application-frontend-sdk/src/index.ts (exists)
+  @autobyteus/application-frontend-sdk/computer-screen -> ../autobyteus-application-frontend-sdk/src/computer-screen.ts (exists)
+  @autobyteus/application-frontend-sdk/agent-chat -> ../autobyteus-application-frontend-sdk/src/agent-chat/index.ts (exists)
+
+## 10. CR-001 comment-only fix: parsed config before and after (53968d28be vs f38743e5da)
+typescript 5.9.3 | parsed old b61646ec70e24cbc | parsed new b61646ec70e24cbc | identical: true
+(old = f38743e5da, the commit API/E2E validated; new = 53968d28be. Only the comment lines differ in the raw file: +3 -2 lines, product diff since: autobyteus-server-ts/tsconfig.tests.json )
