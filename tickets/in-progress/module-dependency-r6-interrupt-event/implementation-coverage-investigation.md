@@ -102,3 +102,10 @@ No test is removed or replaced.
 | IMP-13 | Licensing, hygiene, scope oracle, secret gate (`scripts/check_secrets.sh <base>..HEAD`) | Scope, safety |
 
 Not planned: `pnpm release:test` (no build step or gate changes; the reviewer's instruction), server E2E and browser probes (API/E2E's), Docker, desktop.
+
+## 8. Execution notes (added after the checks ran; the decisions above were made before)
+
+- IDs as run. Planned IMP-07 and IMP-11 (the picked server groups) ran as one command, **IMP-07**, over `tests/unit/agent-memory`, `tests/unit/run-history`, `tests/unit/agent-execution/backends/autobyteus`, `tests/agent-work-journal/rendering` and `tests/agent-work-journal/services`. Licensing and hygiene ran as IMP-11a and IMP-11b; the scope oracle as IMP-13a; the secret gate as IMP-13b.
+- Added while running: IMP-02a (before-state build), IMP-05b (core `tsc` baseline count), IMP-05c (the new subpath in `dist`), IMP-07a (the new test alone, first run), IMP-12d and IMP-12e (built-path checks on the fresh clone).
+- The server integration file `tests/integration/agent-memory/user-attachment-history.integration.test.ts` was not run: it needs `test:integration:prepare` and does not read the interruption source event.
+- The E9 refinement in §6 was measured: mutations (1) and (2) are killed by the new test **and** by the existing `stopped-tool-call-read-back.test.ts` native case (reason `the run was shut down`); mutation (2) is also killed by `tool-result-interruption.test.ts`; mutations (3) to (5) are killed by core's runner test and the event-sequence integration test, mutation (4) also by three `memory-manager.test.ts` cases. See `evidence/IMP-10-*.log`.
