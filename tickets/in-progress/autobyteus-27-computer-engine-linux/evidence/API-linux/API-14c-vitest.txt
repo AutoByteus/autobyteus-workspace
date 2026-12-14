@@ -1,0 +1,146 @@
+API-14 · complete Vitest output.
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:1257078) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts (12 tests | 1 failed) 1455019ms
+     ✓ SKL-01 (AC-018, AC-002, AC-008, AC-009, AC-016, AC-017, QR-001): the list, AutoByteus-Shared, each refusal and each access rule  2352ms
+     ✓ SKL-02 (AC-027 before, AC-018): Install of the older pins; AutoByteus-Shared deleted while the engine is stopped  80613ms
+     ✓ SKL-03 (AC-001, AC-003, AC-004, AC-005, AC-010, AC-018; CR-1 pull with progress): two computers, the VM's mounts, access, live files  364678ms
+     ✓ SKL-04 (AC-011 on the real VM, AC-015): names and paths, the refusals an agent gets, folders made in AutoByteus-Shared  27080ms
+     ✓ SKL-05 (AC-006, AC-014, QR-003): a folder added while computers run waits; the last close or Restart now applies it  139222ms
+     ✓ SKL-06 (AC-019, AC-024, AC-020): a kept computer and a temporary one in the list; Close; a login and a file; Stop and Start  119087ms
+     ✓ SKL-07 (AC-020, AC-025): Restart now keeps Research; a file written just before AutoByteus quits; it starts again with both  69788ms
+     ✓ SKL-08 (AC-021): Research's folders change; at its next start it is rebuilt with them, its home kept, its system layer not  39487ms
+     ✓ SKL-09 (AC-023): the agent lists Research, runs a command in it by name (it starts), and cannot destroy it  35761ms
+     ✓ SKL-10 (AC-026, REQ-025, CR-1): a kept computer With AutoByteus, its access code, a new release, an unknown image  379514ms
+     ✓ SKL-11 (AC-027): Update to the current pins keeps the machine; Lima and Docker report the new versions; Research comes back  101203ms
+     × SKL-12 (DS-011, DS-016b): Delete removes a kept computer and its volumes; Remove of the engine forgets the kept computers 7957ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-12 (DS-011, DS-016b): Delete removes a kept computer and its volumes; Remove of the engine forgets the kept computers
+AssertionError: expected { …(5) } to deeply equal { records: [], listed: +0, …(3) }
+
+- Expected
++ Received
+
+  {
+    "extensionFolder": false,
+-   "listed": 0,
++   "listed": 1,
+    "machineFolder": false,
+-   "records": [],
++   "records": [
++     "cmp_fcbeb095ac:stopped",
++   ],
+    "workspaceKept": true,
+  }
+
+ ❯ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:922:18
+    920|     expect(labLeft).toEqual({ container: false, volumes: [], listed: f…
+    921|     expect(removed.errors ?? []).toEqual([]);
+    922|     expect(left).toEqual({ records: [], listed: 0, machineFolder: fals…
+       |                  ^
+    923|     expect(node.hostDockerCalls()).toEqual([]);
+    924|   }, VM_CASE);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  01:20:52
+   Duration  1504.66s (transform 281ms, setup 212ms, import 187ms, tests 1455.02s, environment 0ms)

@@ -1,0 +1,109 @@
+API-14c · stop record and cause · 2026-12-14 00:45:57 UTC (test exit 1; written after the probe)
+
+Observed
+- SKL-12: after removeExtension had answered and the machine was gone, computers.json still held cmp_fcbeb095ac (kept, "stopped") and GET /rest/computers listed 1. Expected none. Machine folder and extension folder gone, workspace kept, no host Docker call (API-14c-results.txt SKL-12.json).
+- No [computers] warning in the node output.
+
+Cause (test timing fault)
+- Intended behaviour: 808 design DS-016b forgets kept computers in a notice sent after Remove has succeeded (design-spec.md:491). Code: compositions/computer-composition.ts:95 'void manager.engineRemoved()' does not hold Remove's answer.
+- SKL-12 read the records right after the answer. The lifecycle suite (computer-engine-live, CEL) already waits (recordsGone).
+- Reproduced without a virtual machine on the built server (stand-in engine, one seeded kept record): 8 of 8 rounds the record was there when Remove answered and gone 60–120 ms later (probe below).
+- Not observed: whether this run's own record was cleared later; the data folder was removed by the test's cleanup. Likely why the Mac passed: its engineStopped() wait took longer (inference).
+
+Fix and proof (no VM)
+- SKL-12 now waits up to 30 s for the records to be gone before the same assertion; the wait time is recorded.
+- Same wait lines on the unchanged build: 3 of 3 pass (52–101 ms). With the forget call removed from a copy of the build: the record stays after 30 s and the check fails.
+
+Second fault found in this run (my monitor, not the cause of the stop)
+- Boot 15: one of the six failed-mount lines arrived as '] Failed to mount …outside-root/outside.' (split from '[FAILED'). The stop rule required '[FAILED]', so it did not judge that line. It was for a removed path whose tag logged 'no channels available', so the rule would have allowed it. Boots 4, 5, 10, 15: failed-mount lines = no-channel tags (1, 1, 1, 6); boot 16: 0 and 0.
+- Fixed: any line with 'Failed to mount ' is judged; the allowance applies only when what precedes it is a tail of '[FAILED] '.
+
+== probe, records read at once after Remove answers (8 rounds; clearedMs = time until gone)
+[22m[39mPROBE {"round":1,"before":{"records":["cmp_0000000001:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000001:stopped"],"atOnceMs":1,"clearedMs":60,"listedAfter":0,"workspaceKept":true}
+[22m[39mPROBE {"round":2,"before":{"records":["cmp_0000000002:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000002:stopped"],"atOnceMs":0,"clearedMs":62,"listedAfter":0,"workspaceKept":true}
+[22m[39mPROBE {"round":3,"before":{"records":["cmp_0000000003:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000003:stopped"],"atOnceMs":0,"clearedMs":67,"listedAfter":0,"workspaceKept":true}
+[22m[39mPROBE {"round":4,"before":{"records":["cmp_0000000004:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000004:stopped"],"atOnceMs":1,"clearedMs":85,"listedAfter":0,"workspaceKept":true}
+[22m[39mPROBE {"round":5,"before":{"records":["cmp_0000000005:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000005:stopped"],"atOnceMs":0,"clearedMs":105,"listedAfter":0,"workspaceKept":true}
+[22m[39mPROBE {"round":6,"before":{"records":["cmp_0000000006:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000006:stopped"],"atOnceMs":0,"clearedMs":107,"listedAfter":0,"workspaceKept":true}
+[22m[39mPROBE {"round":7,"before":{"records":["cmp_0000000007:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000007:stopped"],"atOnceMs":0,"clearedMs":100,"listedAfter":0,"workspaceKept":true}
+[22m[39mPROBE {"round":8,"before":{"records":["cmp_0000000008:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000008:stopped"],"atOnceMs":0,"clearedMs":120,"listedAfter":0,"workspaceKept":true}
+== the SKL-12 wait lines, unchanged build
+PROBE {"round":1,"before":{"records":["cmp_0000000001:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000001:stopped"],"atOnceMs":1,"forgottenWaitMs":101,"recordsAfter":[],"listedAfter":0,"workspaceKept":true}
+PROBE {"round":2,"before":{"records":["cmp_0000000002:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000002:stopped"],"atOnceMs":0,"forgottenWaitMs":52,"recordsAfter":[],"listedAfter":0,"workspaceKept":true}
+PROBE {"round":3,"before":{"records":["cmp_0000000003:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000003:stopped"],"atOnceMs":0,"forgottenWaitMs":101,"recordsAfter":[],"listedAfter":0,"workspaceKept":true}
+== the SKL-12 wait lines, forget call removed from the copied build
+PROBE {"round":1,"before":{"records":["cmp_0000000001:stopped"],"listed":1},"errors":[],"state":"notInstalled","atOnce":["cmp_0000000001:stopped"],"atOnceMs":0,"forgottenWaitMs":30024,"recordsAfter":["cmp_0000000001:stopped"],"listedAfter":1,"workspaceKept":true}
+== probe source (the version with the SKL-12 wait lines; the first version polled every 1 ms and printed clearedMs)
+/**
+ * Scratch probe (API-14c, not committed): when do the kept computers' records go after the engine is removed?
+ * The real built server, its extension routes and computer composition; a stand-in engine (no VM, no Docker) and one
+ * kept record written while the server is stopped. Each round reads at once after `removeExtension` answers, then waits.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { disposeHarness } from "../applications/helpers/listing-harness.js";
+import { removeOwnedTestRuntime } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { COMPUTER_ENGINE_ID, TestExtensionCatalog, extensionItem, extensionMutation, installStandInEngine } from "./helpers/test-engine.js";
+import { EngineTestNode, until, type Json } from "./helpers/engine-test-node.js";
+
+describe.runIf(process.env.RUN_PROBE_ENGINE_REMOVE === "1")("probe: Remove of the engine and kept records", () => {
+  const catalog = new TestExtensionCatalog();
+  let node: EngineTestNode;
+
+  beforeAll(async () => {
+    await catalog.start();
+    node = new EngineTestNode("skl", catalog, {});
+    await node.start();
+  }, 300_000);
+
+  afterAll(async () => {
+    if (node?.node) await node.halt().catch(() => undefined);
+    await catalog.stop().catch(() => undefined);
+    await disposeHarness().catch(() => undefined);
+    if (node) {
+      for (const dir of [node.home, node.fixtures]) fs.rmSync(dir, { recursive: true, force: true });
+      await removeOwnedTestRuntime(node.runtimeRoot).catch(() => undefined);
+    }
+  }, 300_000);
+
+  it("reads at once after Remove answers, then waits for the records to go", async () => {
+    const engine = { dockerCommand: "/bin/false", dockerHost: "unix:///nonexistent/probe.sock", dockerConfig: path.join(node.fixtures, "no-docker-config") };
+    const listed = async (): Promise<number> => {
+      const answer = await node.rest("GET", "/computers");
+      expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+      return (answer.body.computers as Json[]).length;
+    };
+    const rounds: Json[] = [];
+    const count = Number(process.env.PROBE_ROUNDS ?? "8");
+    for (let round = 1; round <= count; round++) {
+      await installStandInEngine(node.url, catalog, engine);
+      await node.halt();
+      const computerId = `cmp_000000000${round}`;
+      const workspaceFolder = path.join(node.dataRoot, "computers", computerId, "workspace");
+      fs.mkdirSync(workspaceFolder, { recursive: true });
+      const file = path.join(node.runtimeRoot, "computer-lists", "computers.json");
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const now = new Date().toISOString();
+      fs.writeFileSync(file, JSON.stringify({ computers: [{ computerId, owner: { kind: "user", name: `Probe${round}`, folders: [] },
+        image: "probe/image:1", workspaceFolder, screenPort: 40000 + round, node: null, applied: null, createdAt: now, lastUsedAt: now, state: "stopped" }] }));
+      await node.start();
+      const before = { records: node.recordStates(), listed: await listed() };
+      const removed = await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
+      const answeredAt = Date.now();
+      const atOnce = node.recordStates();
+      const atOnceMs = Date.now() - answeredAt;
+      // The same three lines as SKL-12's wait.
+      const waitedFrom = Date.now();
+      await until(() => node.recordStates().length === 0, "the kept computers are forgotten after Remove", 30_000, 50).catch(() => undefined);
+      const forgottenWaitMs = Date.now() - waitedFrom;
+      const result = { round, before, errors: removed.errors ?? [], state: (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state,
+        atOnce, atOnceMs, forgottenWaitMs, recordsAfter: node.recordStates(), listedAfter: await listed(), workspaceKept: fs.existsSync(workspaceFolder) };
+      rounds.push(result);
+      console.log("PROBE " + JSON.stringify(result));
+    }
+    expect(rounds.map((r) => r.before.listed)).toEqual(rounds.map(() => 1));
+    expect(rounds.map((r) => ({ records: r.recordsAfter, listed: r.listedAfter, workspaceKept: r.workspaceKept }))).toEqual(rounds.map(() => ({ records: [], listed: 0, workspaceKept: true })));
+    expect(node.hostDockerCalls()).toEqual([]);
+  }, 1_200_000);
+});
