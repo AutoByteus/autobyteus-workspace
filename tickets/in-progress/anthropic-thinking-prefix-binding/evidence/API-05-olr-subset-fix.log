@@ -1,0 +1,44 @@
+# Case ID: API-05c
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts --no-watch -t 'OLR-E2E-(001|007|008|011)' --reporter=verbose (limit 3000 s)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; in-process studio server (vitest); env -i; AUTOBYTEUS_TEST_VAULT=<test-vault> (Anthropic key only), RUN_NATIVE_OUTPUT_LIMIT_E2E=1
+# Date: 2026-12-14T19:38:02Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (1651 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-001: a write_file cut on the turn's first call is discarded and the turn recovers with the hidden note 76720ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-011: an Anthropic write_file cut mid tool call is discarded: segment failed, never executed, not in the next request 36945ms
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-002: a write_file cut after a tool result recovers with a note that is not merged as the user's current message
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-003: a text-only cut keeps the partial text, resumes with the hidden note, and shows two assistant parts live and after reload
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-004: four cut responses in a row end the turn with LLM_OUTPUT_LIMIT_EXHAUSTED after 3 recoveries; the next message is valid
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-005: DeepSeek finish_reason length mid tool call is discarded and recovered the same way
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-012 (OPENAI): an output-limited write_file response is recovered (or, after 3 attempts, exhausted) the same way (AC-011)
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-013 (OPENAI): a text-only cut keeps the partial text and resumes; parts are consecutive after reload (AC-005, AC-011)
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-012 (GEMINI): an output-limited write_file response is recovered (or, after 3 attempts, exhausted) the same way (AC-011)
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-013 (GEMINI): a text-only cut keeps the partial text and resumes; parts are consecutive after reload (AC-005, AC-011)
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-006: a refusal stop mid tool call fails clearly with no tool and no recovery; the next message is valid
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes 18559ms
+ × tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-008: a stream that ends without message_stop after a tool_use start fails and rolls back; the next message is valid 1200008ms
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-009b: DeepSeek tool call with malformed arguments does not run; the model gets the retry error and the turn continues
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-010: a small run output limit does not cut the summary: summary requests carry the fitted raised limit and compaction completes
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts > AutoByteus native runtime output-limit recovery (live) > OLR-E2E-008: a stream that ends without message_stop after a tool_use start fails and rolls back; the next message is valid
+Error: Test timed out in 1200000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts:559:3
+    557|   }, STEP_TIMEOUT_MS);
+    558|
+    559|   it("OLR-E2E-008: a stream that ends without message_stop after a too…
+       |   ^
+    560|     await requireKey(testContext, "ANTHROPIC_API_KEY");
+    561|     const model = await anthropicModel();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed | 11 skipped (15)
+   Start at  19:15:20
+   Duration  1362.40s (transform 18.25s, setup 249ms, import 25.12s, tests 1336.08s, environment 0ms)
+
+exit=1

@@ -1,0 +1,23 @@
+# Case ID: API-05-extra
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-live.e2e.test.ts --no-watch (RUN_NATIVE_OUTPUT_LIMIT_E2E=1)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; in-process studio server harness (vitest); env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development; AUTOBYTEUS_TEST_VAULT=<test-vault> (Anthropic key only)
+# Date: 2026-12-14T17:46:38Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (644 lines in the full log, kept in the run's scratch folder) is not committed
+
+     ✓ OLM-E2E-001: Anthropic unconfigured streams the model maximum and writes a file longer than 8,192 output tokens in one call  212862ms
+     ✓ OLM-E2E-002: Anthropic run with max_tokens 4096 configured sends 4096 unchanged  664ms
+     ✓ OLM-E2E-003: Anthropic non-streaming call without a configured limit sends the bounded 8192 and succeeds  475ms
+     ↓ OLM-E2E-004: OPENAI gpt-5.4-mini unconfigured sends the catalog maximum as max_output_tokens (or omits an unknown limit) 1ms [missing capability provider.openai.api-key (test vault <test-vault>); add it with pnpm test-vault setup]
+     ↓ OLM-E2E-005: DEEPSEEK deepseek-v4-flash unconfigured sends the catalog maximum as max_tokens (or omits an unknown limit) 0ms [missing capability provider.deepseek.api-key (test vault <test-vault>); add it with pnpm test-vault setup]
+     ↓ OLM-E2E-006: GLM glm-5.3 unconfigured sends the catalog maximum as max_tokens (or omits an unknown limit) 0ms [missing capability provider.glm.api-key (test vault <test-vault>); add it with pnpm test-vault setup]
+     ↓ OLM-E2E-007: GEMINI gemini-3.8-flash unconfigured sends the catalog maximum as maxOutputTokens (or omits an unknown limit) 0ms [missing capability provider.google.vertex-express.api-key (test vault <test-vault>); add it with pnpm test-vault setup]
+     ↓ OLM-E2E-008: QWEN qwen3.7-max unconfigured sends the catalog maximum as max_completion_tokens (or omits an unknown limit) 0ms [missing capability provider.qwen.api-key (test vault <test-vault>); add it with pnpm test-vault setup]
+     ↓ OLM-E2E-009: GROK grok-4.7 unconfigured sends the catalog maximum as max_completion_tokens (or omits an unknown limit) 0ms [missing capability provider.grok.api-key (test vault <test-vault>); add it with pnpm test-vault setup]
+     ↓ OLM-E2E-010 (DEEPSEEK): a configured max_tokens 24 is sent as max_tokens and the provider applies it 0ms [missing capability provider.deepseek.api-key (test vault <test-vault>); add it with pnpm test-vault setup]
+     ↓ OLM-E2E-010 (GLM): a configured max_tokens 24 is sent as max_tokens and the provider applies it 0ms [missing capability provider.glm.api-key (test vault <test-vault>); add it with pnpm test-vault setup]
+ Test Files  1 failed (1)
+      Tests  3 passed | 8 skipped (11)
+   Start at  17:42:38
+   Duration  240.46s (transform 16.15s, setup 379ms, import 23.90s, tests 214.65s, environment 0ms)
+exit=1

@@ -1,0 +1,36 @@
+# Case ID: API-05-extra
+# Command: same file, -t C55-E2E-002
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; in-process studio server harness (vitest); env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development; AUTOBYTEUS_TEST_VAULT=<test-vault> (Anthropic key only)
+# Date: 2026-12-14T18:09:39Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (551 lines in the full log, kept in the run's scratch folder) is not committed
+
+     ↓ C55-E2E-001: the catalog lists each model once with 1M/1M/128K limits and its thinking schema defaults
+     × C55-E2E-002: claude-sonnet-5-5 thinking Off tool turn sends {"type":"between_tools"} and replays thinking unchanged 615411ms
+     ↓ C55-E2E-003: claude-sonnet-5-5 thinking On tool turn sends {"type":"adaptive"} and replays thinking unchanged
+     ↓ C55-E2E-004: claude-haiku-5-5 thinking Off tool turn sends {"type":"disabled"} and replays thinking unchanged
+     ↓ C55-E2E-005: claude-haiku-5-5 thinking On tool turn sends {"type":"adaptive"} and replays thinking unchanged
+     ↓ C55-E2E-006: Haiku 5.5 Token Meter prices each call at its prompt-size tier (≤100K and >100K gross input)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts > AutoByteus native runtime: Claude Sonnet 5.5 and Haiku 5.5 (live) > C55-E2E-002: claude-sonnet-5-5 thinking Off tool turn sends {"type":"between_tools"} and replays thinking unchanged
+Error: Timed out waiting for C55-E2E-002 idle. Recent frames: SEGMENT_CONTENT:{"id":"toolu_0125mnVNnxpdPEdUahUAqnWm","turn_id":"turn_0001","segment_type":"tool_call","occurred_at":"2026-12-14T17:59:34.616Z","delta":"{\"command\": \"cd /ro | SEGMENT_END:{"id":"turn_6b599ed097ca4eda9fb3dffaf39275f5:0a1f9af0011c43ea8fa743ef5f278829","turn_id":"turn_0001","metadata":null,"interrupted":false,"reason":null,"failed": | SEGMENT_END:{"id":"toolu_0125mnVNnxpdPEdUahUAqnWm","turn_id":"turn_0001","metadata":{"tool_name":"run_bash","arguments":{"command":"cd <e2e-scratch>/tmp/claude | TOKEN_USAGE_UPDATED:{"usage_event_id":"001cd560-07ca-4ad2-b4fa-67cef7d2dc28","idempotency_key":"claude_5_5_e2e_audit_6ca47bdb_a8f589cb1e5c48d387d3d3212d708bc2:turn_0001:llm:4","obs | TOOL_EXECUTION_STARTED:{"agent_id":"claude_5_5_e2e_audit_6ca47bdb_a8f589cb1e5c48d387d3d3212d708bc2","tool_name":"run_bash","invocation_id":"toolu_0125mnVNnxpdPEdUahUAqnWm","turn_id":" | TOOL_LOG:{"log_entry":"[TOOL_CALL] Agent_ID: claude_5_5_e2e_audit_6ca47bdb_a8f589cb1e5c48d387d3d3212d708bc2, Tool: run_bash, Invocation_ID: toolu_0125mnVNnxpdPEdUahUAqnW | TOOL_LOG:{"log_entry":"[TOOL_RESULT] exitCode: 0\neffectiveCwd: <e2e-scratch>/tmp/claude-5-5-e2e-ws-5sMaNv\nstdout:\n  Traceback (most recent call last):\n  | TOOL_EXECUTION_SUCCEEDED:{"agent_id":"claude_5_5_e2e_audit_6ca47bdb_a8f589cb1e5c48d387d3d3212d708bc2","tool_name":"run_bash","invocation_id":"toolu_0125mnVNnxpdPEdUahUAqnWm","turn_id":" | TOOL_LOG:{"log_entry":"[TOOL_RESULT_SUCCESS_PROCESSED] Agent_ID: claude_5_5_e2e_audit_6ca47bdb_a8f589cb1e5c48d387d3d3212d708bc2, Tool: run_bash, Invocation_ID: toolu_012 | ERROR:{"code":"LLM_RESPONSE_REFUSED","message":"The model refused, or a content filter stopped, the response (provider reason: refusal). No tool was run.","provider_c | TURN_FAILED:{"turn_id":"turn_0001","code":"LLM_RESPONSE_REFUSED","message":"The model refused, or a content filter stopped, the response (provider reason: refusal). No tool | ASSISTANT_COMPLETE:{"content":"The model refused, or a content filter stopped, the response (provider reason: refusal). No tool was run.","image_urls":[],"audio_urls":[],"video_ur | TURN_COMPLETED:{"turn_id":"turn_0001"} | AGENT_STATUS:{"status":"error","background_tasks_running":0,"last_turn_failed":true,"recoverableBlock":null,"agent_id":"claude_5_5_e2e_audit_6ca47bdb_a8f589cb1e5c48d387d3d32 | AGENT_INPUT_STATE:{"run_instance_id":"349302cd-27a4-4002-8d69-99d96d061526","revision":5,"entries":[],"recoverableBlock":null}
+ ❯ NativeRuntimeLiveHarness.waitFor tests/e2e/helpers/native-runtime-live-harness.ts:435:11
+    433|     }
+    434|     const tail = session.frames.slice(-15).map((frame) => `${frame.typ…
+    435|     throw new Error(`Timed out waiting for ${label}. Recent frames: ${…
+       |           ^
+    436|   }
+    437|
+ ❯ NativeRuntimeLiveHarness.runTurn tests/e2e/helpers/native-runtime-live-harness.ts:445:5
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts:230:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  17:59:04
+   Duration  635.15s (transform 11.27s, setup 204ms, import 15.35s, tests 618.92s, environment 0ms)
+
+exit=1

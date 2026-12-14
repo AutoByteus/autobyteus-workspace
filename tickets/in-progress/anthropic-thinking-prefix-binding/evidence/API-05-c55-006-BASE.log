@@ -1,0 +1,41 @@
+# Case ID: API-05-extra
+# Command: same, -t C55-E2E-006, on the BASE source
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); BASE source (see API-05-output-limit-live-BASE.log)
+# Environment: Linux (root container), node v22.23.5; in-process studio server harness (vitest); env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development; AUTOBYTEUS_TEST_VAULT=<test-vault> (Anthropic key only)
+# Date: 2026-12-14T18:39:08Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (505 lines in the full log, kept in the run's scratch folder) is not committed
+
+     ↓ C55-E2E-001: the catalog lists each model once with 1M/1M/128K limits and its thinking schema defaults
+     ↓ C55-E2E-002: claude-sonnet-5-5 thinking Off tool turn sends {"type":"between_tools"} and replays thinking unchanged
+     ↓ C55-E2E-003: claude-sonnet-5-5 thinking On tool turn sends {"type":"adaptive"} and replays thinking unchanged
+     ↓ C55-E2E-004: claude-haiku-5-5 thinking Off tool turn sends {"type":"disabled"} and replays thinking unchanged
+     ↓ C55-E2E-005: claude-haiku-5-5 thinking On tool turn sends {"type":"adaptive"} and replays thinking unchanged
+     × C55-E2E-006: Haiku 5.5 Token Meter prices each call at its prompt-size tier (≤100K and >100K gross input) 3126ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts > AutoByteus native runtime: Claude Sonnet 5.5 and Haiku 5.5 (live) > C55-E2E-006: Haiku 5.5 Token Meter prices each call at its prompt-size tier (≤100K and >100K gross input)
+AssertionError: one call at >100K gross input: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts:335:105
+    333|     expect(error, `ERROR frame: ${JSON.stringify(error?.payload)}`).to…
+    334|     expect(perCall.some((entry) => entry.tierId === "prompt_le_100k"),…
+    335|     expect(perCall.some((entry) => entry.tierId === "prompt_gt_100k"),…
+       |                                                                                                         ^
+    336|     expect(summary!.usageReportCount).toBe(phaseCalls.length);
+    337|     expect(summary!.standardInputTokens).toBe(usages.reduce((sum, usag…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  18:38:44
+   Duration  23.41s (transform 11.27s, setup 197ms, import 15.79s, tests 6.65s, environment 0ms)
+
+exit=1
