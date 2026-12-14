@@ -1,0 +1,28 @@
+# API-01-fresh-clone-state | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T11:31:45Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+branch: HEAD
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-web/node_modules
+absent  autobyteus-ts/dist
+absent  autobyteus-server-ts/dist
+absent  autobyteus-application-sdk-contracts/dist
+absent  autobyteus-web/.nuxt
+absent  autobyteus-web/.output
+absent  autobyteus-web/electron-dist
+absent  .gitmodules
+the moved module: old path absent; new path present
+--- product diff against the base (non-ticket), with renames:
+M	autobyteus-web/components/chat/ChatTargetMenu.vue
+M	autobyteus-web/components/chat/ChatWorkspaceMenu.vue
+M	autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+M	autobyteus-web/components/run-settings/RunMemberRow.vue
+M	autobyteus-web/components/run-settings/RunSubjectHeader.vue
+M	autobyteus-web/components/run-settings/RunTargetSwitcher.vue
+M	autobyteus-web/composables/agentInput/useComposerMentionMenu.ts
+M	autobyteus-web/composables/chat/useChatComposerOptions.ts
+R100	autobyteus-web/components/chat/chatComposerMenus.ts	autobyteus-web/utils/chat/chatComposerMenus.ts
+# exit 0  (2026-12-14T11:31:46Z)

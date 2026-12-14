@@ -1,0 +1,16 @@
+# API-07b-mutations-wide | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T11:46:49Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/mutations-wide.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+=== MUT-05 filterTargets stops matching by id  (wide: the 26 composer web-nuxt specs)
+   diff: -  return targets.filter((target) => target.name.toLowerCase().includes(q) || target.id.toLowerCase().includes(q)) +  return targets.filter((target) => target.name.toLowerCase().includes(q)) 
+      Tests  221 passed (221)
+ Test Files  26 passed (26)
+   restored; tracked changes: 0
+=== MUT-06 filterTargets stops trimming the query  (wide: the 26 composer web-nuxt specs)
+   diff: -  const q = query.trim().toLowerCase() +  const q = query.toLowerCase() 
+      Tests  221 passed (221)
+ Test Files  26 passed (26)
+   restored; tracked changes: 0
+final: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3; tracked changes 0
+# exit 0  (2026-12-14T11:48:01Z)

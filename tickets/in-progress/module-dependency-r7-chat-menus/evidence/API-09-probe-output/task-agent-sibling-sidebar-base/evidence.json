@@ -1,0 +1,877 @@
+{
+  "startedAt": "2026-12-14T12:12:59.399Z",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "fixturePath": "/tmp/api100r7/gate/clone/autobyteus-web/tests/e2e/fixtures/task-agent-sibling-sidebar.page.vue",
+  "scenarios": {
+    "SIBLING-001": {
+      "result": "Pass",
+      "description": "Sibling tasks under their delegator; mouse/keyboard exact own-run conversations; a member open refused with Retry, then loading until its first snapshot (DEC-016)",
+      "startedAt": "2026-12-14T12:13:11.958Z",
+      "details": {
+        "initial": {
+          "mode": "live",
+          "focus": "sibling-reviewer",
+          "delegated": null,
+          "rows": [
+            {
+              "key": "agent:sibling-worker",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-worker"
+            },
+            {
+              "key": "agent:sibling-reviewer",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-reviewer"
+            }
+          ],
+          "ancestors": [
+            "team:sibling-task-team"
+          ],
+          "taskAncestors": [],
+          "attempts": {
+            "sibling-task-a": null,
+            "sibling-task-b": null,
+            "sibling-worker": null,
+            "sibling-nested-task": null
+          }
+        },
+        "layout": [
+          {
+            "x": 56,
+            "padding": "28px",
+            "label": "Temporary task agent, worker, level 2, offline, Started by reviewer, /Worker"
+          },
+          {
+            "x": 56,
+            "padding": "28px",
+            "label": "Temporary task agent, worker, level 2, offline, Started by reviewer, /Worker"
+          },
+          {
+            "x": 56,
+            "padding": "14px",
+            "label": "Agent, Worker, level 1, idle, /Worker"
+          }
+        ],
+        "refused": {
+          "mode": "live",
+          "focus": "sibling-reviewer",
+          "delegated": "sibling-task-b",
+          "rows": [
+            {
+              "key": "agent:sibling-worker",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-worker"
+            },
+            {
+              "key": "agent:sibling-reviewer",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-reviewer"
+            }
+          ],
+          "ancestors": [
+            "team:sibling-task-team"
+          ],
+          "taskAncestors": [],
+          "attempts": {
+            "sibling-task-a": null,
+            "sibling-task-b": null,
+            "sibling-worker": {
+              "state": "error",
+              "detail": "AgentRun 'sibling-worker' could not be opened: its node refused it."
+            },
+            "sibling-nested-task": null
+          }
+        },
+        "beforeSnapshot": {
+          "mode": "live",
+          "focus": "sibling-reviewer",
+          "delegated": "sibling-task-b",
+          "rows": [
+            {
+              "key": "agent:sibling-worker",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-worker"
+            },
+            {
+              "key": "agent:sibling-reviewer",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-reviewer"
+            }
+          ],
+          "ancestors": [
+            "team:sibling-task-team"
+          ],
+          "taskAncestors": [],
+          "attempts": {
+            "sibling-task-a": null,
+            "sibling-task-b": null,
+            "sibling-worker": {
+              "state": "loading",
+              "detail": null
+            },
+            "sibling-nested-task": null
+          },
+          "busy": "true",
+          "snapshotSent": false
+        },
+        "final": {
+          "mode": "live",
+          "focus": "sibling-worker",
+          "delegated": null,
+          "rows": [
+            {
+              "key": "agent:sibling-worker",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-worker"
+            },
+            {
+              "key": "agent:sibling-reviewer",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-reviewer"
+            }
+          ],
+          "ancestors": [
+            "team:sibling-task-team"
+          ],
+          "taskAncestors": [],
+          "attempts": {
+            "sibling-task-a": null,
+            "sibling-task-b": null,
+            "sibling-worker": null,
+            "sibling-nested-task": null
+          }
+        },
+        "streams": [
+          {
+            "agentRunId": "sibling-reviewer",
+            "root": {
+              "kind": "agent_team",
+              "runId": "sibling-root"
+            },
+            "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+            "openedAt": "2026-12-14T12:13:12.055Z",
+            "events": [
+              "CONNECTED",
+              "AGENT_STREAM_SNAPSHOT",
+              "closed-by-page"
+            ]
+          },
+          {
+            "agentRunId": "sibling-task-a",
+            "root": null,
+            "path": "/ws/agent/sibling-task-a",
+            "openedAt": "2026-12-14T12:13:12.263Z",
+            "events": [
+              "CONNECTED",
+              "AGENT_STREAM_SNAPSHOT"
+            ]
+          },
+          {
+            "agentRunId": "sibling-task-b",
+            "root": null,
+            "path": "/ws/agent/sibling-task-b",
+            "openedAt": "2026-12-14T12:13:12.508Z",
+            "events": [
+              "CONNECTED",
+              "AGENT_STREAM_SNAPSHOT"
+            ]
+          },
+          {
+            "agentRunId": "sibling-worker",
+            "root": {
+              "kind": "agent_team",
+              "runId": "sibling-root"
+            },
+            "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+            "openedAt": "2026-12-14T12:13:12.717Z",
+            "events": [
+              "AGENT_NOT_FOUND",
+              "closed-by-page"
+            ]
+          },
+          {
+            "agentRunId": "sibling-worker",
+            "root": {
+              "kind": "agent_team",
+              "runId": "sibling-root"
+            },
+            "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+            "openedAt": "2026-12-14T12:13:12.969Z",
+            "events": [
+              "CONNECTED",
+              "AGENT_STREAM_SNAPSHOT"
+            ]
+          }
+        ]
+      }
+    },
+    "SIBLING-004": {
+      "result": "Pass",
+      "description": "After a successful open, a lost connection is the stream's reconnection: no error, the focus and conversation kept (DEC-016)",
+      "startedAt": "2026-12-14T12:13:14.569Z",
+      "details": {
+        "after": {
+          "mode": "live",
+          "focus": "sibling-worker",
+          "delegated": null,
+          "rows": [
+            {
+              "key": "agent:sibling-worker",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-worker"
+            },
+            {
+              "key": "agent:sibling-reviewer",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-reviewer"
+            }
+          ],
+          "ancestors": [
+            "team:sibling-task-team"
+          ],
+          "taskAncestors": [],
+          "attempts": {
+            "sibling-task-a": null,
+            "sibling-task-b": null,
+            "sibling-worker": null,
+            "sibling-nested-task": null
+          }
+        },
+        "streams": [
+          {
+            "agentRunId": "sibling-worker",
+            "root": {
+              "kind": "agent_team",
+              "runId": "sibling-root"
+            },
+            "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+            "openedAt": "2026-12-14T12:13:15.578Z",
+            "events": [
+              "CONNECTED",
+              "AGENT_STREAM_SNAPSHOT"
+            ]
+          }
+        ]
+      }
+    },
+    "SIBLING-002": {
+      "result": "Pass",
+      "description": "Task-Team containment and actual ancestor auto-reveal; outer collapse preserves siblings",
+      "startedAt": "2026-12-14T12:13:15.767Z",
+      "details": {
+        "final": {
+          "mode": "live",
+          "focus": "sibling-reviewer",
+          "delegated": "sibling-nested-task",
+          "rows": [
+            {
+              "key": "agent:sibling-worker",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-worker"
+            },
+            {
+              "key": "agent:sibling-reviewer",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-reviewer"
+            }
+          ],
+          "ancestors": [
+            "team:sibling-task-team"
+          ],
+          "taskAncestors": [],
+          "attempts": {
+            "sibling-task-a": null,
+            "sibling-task-b": null,
+            "sibling-worker": null,
+            "sibling-nested-task": null
+          }
+        }
+      }
+    },
+    "SIBLING-003": {
+      "result": "Pass",
+      "description": "Retained delegated execution reload uses exact conversation; no-delegation list unchanged",
+      "startedAt": "2026-12-14T12:13:16.659Z",
+      "details": {
+        "retained": {
+          "mode": "retained",
+          "focus": "sibling-reviewer",
+          "delegated": "sibling-task-b",
+          "rows": [
+            {
+              "key": "agent:sibling-worker",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-worker"
+            },
+            {
+              "key": "agent:sibling-reviewer",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-reviewer"
+            }
+          ],
+          "ancestors": [
+            "team:sibling-task-team"
+          ],
+          "taskAncestors": [],
+          "attempts": {
+            "sibling-task-a": null,
+            "sibling-task-b": null,
+            "sibling-worker": null,
+            "sibling-nested-task": null
+          }
+        },
+        "empty": {
+          "mode": "empty",
+          "focus": "sibling-worker",
+          "delegated": null,
+          "rows": [
+            {
+              "key": "agent:sibling-worker",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-worker"
+            },
+            {
+              "key": "agent:sibling-reviewer",
+              "depth": 0,
+              "children": false,
+              "agent": "sibling-reviewer"
+            }
+          ],
+          "ancestors": [],
+          "taskAncestors": [],
+          "attempts": {
+            "sibling-task-a": null,
+            "sibling-task-b": null,
+            "sibling-worker": null,
+            "sibling-nested-task": null
+          }
+        }
+      }
+    }
+  },
+  "graphQlOperations": [
+    "GetExtensions",
+    "GetAgentTeamDefinitionAvatars",
+    "GetAgentDefinitionAvatars",
+    "GetPersonProfile",
+    "GetAgentDefinitions",
+    "GetAgentTeamDefinitionAvatars",
+    "GetAgentDefinitionAvatars",
+    "GetTeamMemberFileChanges",
+    "GetAgentRunResumeConfig",
+    "GetExtensions",
+    "GetRunFileChanges",
+    "GetAgentRunResumeConfig",
+    "GetExtensions",
+    "GetRunFileChanges",
+    "GetTeamMemberFileChanges",
+    "GetTeamMemberFileChanges",
+    "GetTeamMemberFileChanges",
+    "GetAgentRunResumeConfig",
+    "GetExtensions",
+    "GetRunFileChanges",
+    "GetExtensions",
+    "GetAgentTeamDefinitionAvatars",
+    "GetAgentDefinitionAvatars",
+    "GetPersonProfile",
+    "GetAgentDefinitions",
+    "GetAgentTeamDefinitionAvatars",
+    "GetAgentDefinitionAvatars",
+    "GetTeamMemberFileChanges",
+    "GetAgentRunResumeConfig",
+    "GetExtensions",
+    "GetRunFileChanges",
+    "GetExtensions",
+    "GetAgentTeamDefinitionAvatars",
+    "GetAgentDefinitionAvatars",
+    "GetPersonProfile",
+    "GetAgentDefinitions",
+    "GetAgentTeamDefinitionAvatars",
+    "GetAgentDefinitionAvatars",
+    "GetTeamMemberFileChanges",
+    "GetAgentRunResumeConfig",
+    "GetExtensions",
+    "GetRunFileChanges",
+    "GetExtensions",
+    "GetAgentTeamDefinitionAvatars",
+    "GetAgentDefinitionAvatars",
+    "GetPersonProfile",
+    "GetAgentDefinitions",
+    "GetAgentTeamDefinitionAvatars",
+    "GetAgentDefinitionAvatars",
+    "GetTeamMemberFileChanges"
+  ],
+  "streams": [
+    {
+      "agentRunId": "sibling-reviewer",
+      "root": {
+        "kind": "agent_team",
+        "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-14T12:13:12.055Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-task-a",
+      "root": null,
+      "path": "/ws/agent/sibling-task-a",
+      "openedAt": "2026-12-14T12:13:12.263Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-task-b",
+      "root": null,
+      "path": "/ws/agent/sibling-task-b",
+      "openedAt": "2026-12-14T12:13:12.508Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-worker",
+      "root": {
+        "kind": "agent_team",
+        "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-14T12:13:12.717Z",
+      "events": [
+        "AGENT_NOT_FOUND",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-worker",
+      "root": {
+        "kind": "agent_team",
+        "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-14T12:13:12.969Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "dropped",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-worker",
+      "root": {
+        "kind": "agent_team",
+        "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-14T12:13:15.578Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-reviewer",
+      "root": {
+        "kind": "agent_team",
+        "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-14T12:13:16.138Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-nested-task",
+      "root": null,
+      "path": "/ws/agent/sibling-nested-task",
+      "openedAt": "2026-12-14T12:13:16.319Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-reviewer",
+      "root": {
+        "kind": "agent_team",
+        "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-14T12:13:17.771Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-task-a",
+      "root": null,
+      "path": "/ws/agent/sibling-task-a",
+      "openedAt": "2026-12-14T12:13:17.953Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-reviewer",
+      "root": {
+        "kind": "agent_team",
+        "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-14T12:13:19.212Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-task-b",
+      "root": null,
+      "path": "/ws/agent/sibling-task-b",
+      "openedAt": "2026-12-14T12:13:19.391Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT",
+        "closed-by-page"
+      ]
+    },
+    {
+      "agentRunId": "sibling-worker",
+      "root": {
+        "kind": "agent_team",
+        "runId": "sibling-root"
+      },
+      "path": "/ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root",
+      "openedAt": "2026-12-14T12:13:20.604Z",
+      "events": [
+        "CONNECTED",
+        "AGENT_STREAM_SNAPSHOT"
+      ]
+    }
+  ],
+  "browserEvents": [
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-task-a%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-task-b%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket disconnected: undefined"
+    },
+    {
+      "type": "console:error",
+      "text": "Failed to open team member run: Error: AgentRun 'sibling-worker' could not be opened: its node refused it.\n    at selectTreeRunFromHistory (http://127.0.0.1:38905/_nuxt/stores/runHistorySelectionActions.ts:125:52)\n    at async Object.onSelectTeamMember (http://127.0.0.1:38905/_nuxt/composables/useWorkspaceHistorySelectionActions.ts:92:22)"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket disconnected: undefined"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-nested-task%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:65534/rest/health net::ERR_ABORTED"
+    },
+    {
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:65534/rest/health net::ERR_ABORTED"
+    },
+    {
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-task-a%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-task-b%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    }
+  ],
+  "cleanup": {
+    "browserContext": "closed",
+    "browser": "closed",
+    "nuxt": {
+      "status": "terminated",
+      "pid": 53293,
+      "exitCode": null,
+      "signalCode": null,
+      "finalExitCode": null,
+      "finalSignalCode": "SIGTERM"
+    },
+    "nuxtLog": "closed",
+    "installedFixture": "removed"
+  },
+  "failures": [
+    {
+      "id": "HARNESS",
+      "description": "Run task Agent sibling sidebar browser probe",
+      "message": "Unexpected browser error",
+      "details": [
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-task-a%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+        },
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-task-b%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+        },
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-nested-task%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+        },
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-task-a%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+        },
+        {
+          "type": "console:error",
+          "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22application%22%2C%22%7B%5Cn%20%20%5C%22runId%5C%22%3A%20%5C%22sibling-task-b%5C%22%2C%5Cn%20%20%5C%22displayName%5C%22%3A%20null%2C%5Cn%20%20%5C%22isActive%5C%22%3A%20false%2C%5Cn%20%20%5C%22metadataConfig%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22agentDefinitionId%5C%22%3A%20%5C%22sibling-worker-definition%5C%22%2C%5Cn%20%20%20%20%5C%22workspaceRootPath%5C%22%3A%20%5C%22%2Fsibling-fixture%5C%22%2C%5Cn%20%20%20%20%5C%22llmModelIdentifier%5C%22%3A%20%5C%22sibling-model%5C%22%2C%5Cn%20%20%20%20%5C%22llmConfig%5C%22%3A%20null%2C%5Cn%20%20%20%20%5C%22autoExecuteTools%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%5C%22runtimeReference%5C%22%3A%20%7B%5Cn%20%20%20%20%20%20%5C%22runtimeKind%5C%22%3A%20%5C%22autobyteus%5C%22%2C%5Cn%20%20%20%20%20%20%5C%22sessionId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22threadId%5C%22%3A%20null%2C%5Cn%20%20%20%20%20%20%5C%22metadata%5C%22%3A%20null%5Cn%20%20%20%20%7D%5Cn%20%20%7D%2C%5Cn%20%20%5C%22modelConfigEditability%5C%22%3A%20%7B%5Cn%20%20%20%20%5C%22editable%5C%22%3A%20false%2C%5Cn%20%20%20%20%5C%22reason%5C%22%3A%20null%5Cn%20%20%7D%5Cn%7D%22%5D%7D"
+        }
+      ],
+      "stack": "Error: Unexpected browser error\n    at assert (file:///tmp/api100r7/gate/clone/autobyteus-web/tests/e2e/collaboration/task-agent-sibling-sidebar-probe.mjs:73:19)\n    at file:///tmp/api100r7/gate/clone/autobyteus-web/tests/e2e/collaboration/task-agent-sibling-sidebar-probe.mjs:428:3"
+    }
+  ],
+  "port": 38905,
+  "baseUrl": "http://127.0.0.1:38905",
+  "browserVersion": "156.0.8078.129",
+  "treeRows": [
+    {
+      "level": "1",
+      "run": null,
+      "kind": "stable_member",
+      "delegated": null,
+      "address": "/Worker",
+      "expanded": null,
+      "label": "Agent, Worker, level 1, idle, /Worker",
+      "x": 56,
+      "padding": "14px"
+    },
+    {
+      "level": "1",
+      "run": null,
+      "kind": "stable_member",
+      "delegated": null,
+      "address": "/Reviewer",
+      "expanded": "true",
+      "label": "Agent, Reviewer, level 1, idle, /Reviewer",
+      "x": 56,
+      "padding": "14px"
+    },
+    {
+      "level": "2",
+      "run": "sibling-task-a",
+      "kind": "delegated_run",
+      "delegated": "task_agent",
+      "address": "/Worker",
+      "expanded": null,
+      "label": "Temporary task agent, worker, level 2, offline, Started by reviewer, /Worker",
+      "x": 56,
+      "padding": "28px"
+    },
+    {
+      "level": "2",
+      "run": "sibling-task-b",
+      "kind": "delegated_run",
+      "delegated": "task_agent",
+      "address": "/Worker",
+      "expanded": null,
+      "label": "Temporary task agent, worker, level 2, offline, Started by reviewer, /Worker",
+      "x": 56,
+      "padding": "28px"
+    },
+    {
+      "level": "2",
+      "run": null,
+      "kind": "delegated_run",
+      "delegated": "task_team",
+      "address": "/Research",
+      "expanded": "false",
+      "label": "Temporary task team, research, level 2, offline, Started by reviewer, /Research",
+      "x": 56,
+      "padding": "28px"
+    }
+  ],
+  "failureDom": "Task Agent sibling history sidebar probe\nSibling Workspace\nTEAMS\nSibling Team\n(1)\nRequest sibling-worker\nnow\nW\nWorker\nnow\nR\nReviewer\nnow\nW\nWorker\nIdle\nYou\nRequest sibling-worker\nW\nWorker\n\nCONVERSATION_sibling-worker\n\nContext Files (0)\n(drag, paste, or upload)",
+  "result": "Fail",
+  "finishedAt": "2026-12-14T12:13:20.936Z",
+  "artifacts": {
+    "evidencePath": "/tmp/api100r7/gate/out/API-09-task-agent-sibling-sidebar-base/evidence.json",
+    "nuxtLogPath": "/tmp/api100r7/gate/out/API-09-task-agent-sibling-sidebar-base/nuxt.log",
+    "outputDir": "/tmp/api100r7/gate/out/API-09-task-agent-sibling-sidebar-base"
+  }
+}

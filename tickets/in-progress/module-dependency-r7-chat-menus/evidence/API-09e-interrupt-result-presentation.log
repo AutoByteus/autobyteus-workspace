@@ -1,0 +1,15 @@
+# API-09e-interrupt-result-presentation | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T12:09:28Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/fixture-probe.sh interrupt-result-presentation
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+probe interrupt-result-presentation at 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 (head); module at: autobyteus-web/utils/chat/chatComposerMenus.ts 
+
+> autobyteus@1.5.17-beta.3 test:e2e:interrupt-result-presentation /tmp/api100r7/gate/clone/autobyteus-web
+> node tests/e2e/conversation-view/interrupt-result-presentation-probe.mjs --output-dir /tmp/api100r7/gate/home/../out/API-09-interrupt-result-presentation-head --browser-executable /usr/bin/chromium
+
+Interrupt result presentation probe passed. Evidence: /tmp/api100r7/gate/out/API-09-interrupt-result-presentation-head/evidence.json
+probe exit: 0
+output files: 533-BR-002-stopping.png evidence.json nuxt.log 
+after: tracked changes 0; leftover probe pages 0
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+# exit 0  (2026-12-14T12:09:47Z)

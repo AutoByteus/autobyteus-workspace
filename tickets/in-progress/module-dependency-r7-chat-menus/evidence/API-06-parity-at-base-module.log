@@ -1,0 +1,35 @@
+# API-06-parity-at-base-module | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T11:41:45Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/parity-at-base.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+=== 16c2a022ad: the product tree here vs the base (only the spec may differ)
+M	autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+=== 16c2a022ad: the module is still at the old path, the new path does not exist
+old path present at 16c2a022ad
+new path absent at 16c2a022ad
+=== the spec at 16c2a022ad vs the spec at HEAD (expect only the two specifier lines)
+--- a/autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
++++ b/autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+@@ -2 +2 @@ import { describe, expect, it } from 'vitest'
+-import { filterTargets, initialsFor } from '../../chatComposerMenus'
++import { filterTargets, initialsFor } from '~/utils/chat/chatComposerMenus'
+@@ -37 +37 @@ describe('filterWorkspaceOptions', () => {
+-    const { filterWorkspaceOptions } = await import('../../chatComposerMenus')
++    const { filterWorkspaceOptions } = await import('~/utils/chat/chatComposerMenus')
+=== detached at 16c2a022adb40a6a8f3aad60eb6f3f63b4be8b42; running the spec against the module at components/chat
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > chatComposerMenus > ranks skills by name prefix, then name contains, then description 2ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > chatComposerMenus > detects / and @ only at the start of a word and only when offered 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > chatComposerMenus > filters targets by name or id 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > filterWorkspaceOptions > matches name or path case-insensitively and returns everything for a blank query 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > two words give two upper-case initials 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > more than two words give the first two 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > extra whitespace is ignored 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > one word gives one initial 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > a lower-case name is upper-cased 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > an empty name gives AI 0ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > a blank name gives AI 0ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+vitest exit: 0
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3; tracked changes: 0
+# exit 0  (2026-12-14T11:41:56Z)

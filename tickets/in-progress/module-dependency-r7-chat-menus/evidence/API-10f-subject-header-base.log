@@ -1,0 +1,27 @@
+# API-10f-subject-header-base | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T12:22:06Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/subject-header.sh base a
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+subject-header render at 4d7ac9f562f97fced3f83d7f5911ba2452bb2c2b (base); module at: autobyteus-web/components/chat/chatComposerMenus.ts 
+{
+ "cases": {
+  "two-words": "BP (want BP) Pass",
+  "many-words": "PR (want PR) Pass",
+  "extra-space": "RL (want RL) Pass",
+  "one-word": "C (want C) Pass",
+  "lower-case": "CR (want CR) Pass",
+  "blank": "AI (want AI) Pass",
+  "empty": "AI (want AI) Pass",
+  "team": " (want (icon, no initials)) Pass",
+  "org": " (want (icon, no initials)) Pass"
+ },
+ "consoleErrors": 2,
+ "cleanup": {
+  "browser": "closed",
+  "nuxt": "stopped",
+  "page": "removed"
+ }
+}
+probe exit: 0
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3; tracked changes 0; leftover pages 0
+# exit 0  (2026-12-14T12:22:21Z)

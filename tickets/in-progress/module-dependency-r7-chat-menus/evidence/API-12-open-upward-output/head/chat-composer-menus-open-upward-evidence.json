@@ -1,0 +1,167 @@
+{
+  "startedAt": "2026-12-14T12:25:30.796Z",
+  "cases": {
+    "U01": {
+      "title": "Layout at four wide viewports: pt-[14vh] pb-10, centered, 10vh−40px lower, hint under the composer (AC-003)",
+      "result": "Fail",
+      "ms": 18130,
+      "error": "AC-003: 1512x952: heading top 345.1 is not the reference 355; 1280x720: heading top 212.9 is not the reference 223",
+      "details": {
+        "1512x952": {
+          "paddingTop": 133.28,
+          "paddingBottom": 40,
+          "headingTop": 345.1,
+          "composerTop": 504.1,
+          "composerBottom": 664.1,
+          "movedDownPx": 55.2,
+          "expectedMovePx": 55.2,
+          "overflow": false
+        },
+        "1280x720": {
+          "paddingTop": 100.8,
+          "paddingBottom": 40,
+          "headingTop": 212.9,
+          "composerTop": 371.9,
+          "composerBottom": 531.9,
+          "movedDownPx": 32,
+          "expectedMovePx": 32,
+          "overflow": false
+        },
+        "1024x520": {
+          "paddingTop": 72.8,
+          "paddingBottom": 40,
+          "headingTop": 98.9,
+          "composerTop": 257.9,
+          "composerBottom": 417.9,
+          "movedDownPx": 12,
+          "expectedMovePx": 12,
+          "overflow": false
+        },
+        "1024x440": {
+          "paddingTop": 61.6,
+          "paddingBottom": 40,
+          "headingTop": 53.3,
+          "composerTop": 212.3,
+          "composerBottom": 372.3,
+          "movedDownPx": 4,
+          "expectedMovePx": 4,
+          "overflow": false
+        }
+      }
+    },
+    "U02": {
+      "title": "@ and / open above the composer card at four wide viewports; scroll, keyboard, choose, Escape, outside click (AC-001, AC-004, AC-005)",
+      "result": "Pass",
+      "ms": 12339,
+      "details": {
+        "1512x952": {
+          "at": {
+            "menuTop": 244.1,
+            "menuBottom": 544.1,
+            "cardTop": 550.1,
+            "maxHeight": "300px",
+            "limit": 300,
+            "rows": 9,
+            "scrolls": true
+          },
+          "slash": {
+            "menuTop": 244.1,
+            "menuBottom": 544.1,
+            "cardTop": 550.1,
+            "maxHeight": "300px",
+            "limit": 300,
+            "rows": 12,
+            "scrolls": true
+          }
+        },
+        "1280x720": {
+          "at": {
+            "menuTop": 111.9,
+            "menuBottom": 411.9,
+            "cardTop": 417.9,
+            "maxHeight": "300px",
+            "limit": 300,
+            "rows": 9,
+            "scrolls": true
+          },
+          "slash": {
+            "menuTop": 111.9,
+            "menuBottom": 411.9,
+            "cardTop": 417.9,
+            "maxHeight": "300px",
+            "limit": 300,
+            "rows": 12,
+            "scrolls": true
+          }
+        },
+        "1024x520": {
+          "at": {
+            "menuTop": 16.9,
+            "menuBottom": 297.9,
+            "cardTop": 303.9,
+            "maxHeight": "281px",
+            "limit": 281,
+            "rows": 9,
+            "scrolls": true
+          },
+          "slash": {
+            "menuTop": 16.9,
+            "menuBottom": 297.9,
+            "cardTop": 303.9,
+            "maxHeight": "281px",
+            "limit": 281,
+            "rows": 12,
+            "scrolls": true
+          }
+        },
+        "1024x440": {
+          "at": {
+            "menuTop": 16.3,
+            "menuBottom": 252.3,
+            "cardTop": 258.3,
+            "maxHeight": "236px",
+            "limit": 236,
+            "rows": 9,
+            "scrolls": true
+          },
+          "slash": {
+            "menuTop": 16.3,
+            "menuBottom": 252.3,
+            "cardTop": 258.3,
+            "maxHeight": "236px",
+            "limit": 236,
+            "rows": 12,
+            "scrolls": true
+          }
+        }
+      }
+    }
+  },
+  "processes": [
+    {
+      "label": "backend",
+      "pid": 60442
+    },
+    {
+      "label": "frontend",
+      "pid": 60541
+    }
+  ],
+  "cleanup": [
+    {
+      "pid": 60541,
+      "stop": "SIGTERM"
+    },
+    {
+      "pid": 60442,
+      "stop": "SIGTERM"
+    },
+    {
+      "removed": "/tmp/api100r7/gate/tmp/chat-composer-menus-open-upward-RoKUPU"
+    }
+  ],
+  "ownedRoot": "/tmp/api100r7/gate/tmp/chat-composer-menus-open-upward-RoKUPU",
+  "backendUrl": "http://127.0.0.1:43697",
+  "frontUrl": "http://127.0.0.1:41385",
+  "completedAt": "2026-12-14T12:26:14.600Z"
+}
