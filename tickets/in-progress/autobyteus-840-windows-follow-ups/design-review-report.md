@@ -1,8 +1,25 @@
 # Design Review Report — autobyteus-840 part 3 (the Linux layer follows the app)
 
-Paths: `S/` = `autobyteus-server-ts/` and `W/` = `autobyteus-web/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups` (branch `codex/autobyteus-840-windows-follow-ups` @ `438785a84f`, SR-003; `origin/personal` is 20 commits ahead, none in `S/docker/wsl` or `W/electron`).
+Paths: `S/` = `autobyteus-server-ts/` and `W/` = `autobyteus-web/` in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups` (branch `codex/autobyteus-840-windows-follow-ups` @ `0b32cacd13`, SR-004; round 1 was at `438785a84f`, SR-003; `origin/personal` is 20 commits ahead, none in `S/docker/wsl` or `W/electron`).
 
-**Latest: round 1, ARCH-REV-001, `Fail` (Design Impact; 9.7), AR-001 (High) and AR-002 (Low).**
+**Latest: round 2, ARCH-REV-002, `Pass` (9.95), with one Low (AR-003).** See "Round 2" below and "Latest Authoritative Result" at the end. The sections after Round 2 are round 1's, kept as written; their verdicts hold except where Round 2 says otherwise.
+
+## Round 2: SR-004 Resolution Review (ARCH-REV-002)
+
+- Trigger: SR-004 @ `0b32cacd13` (with DEC-8 at `76e337d861`, and part 2's code at `da9cf9ba9d`, which is not reviewed here).
+- Evidence checked:
+  - root `.gitattributes` (`autobyteus-server-ts/docker/wsl/layer/** text eol=lf`);
+  - design-spec "Part 3": the layer's contract, the bytes, steps 4 and 5, the image build, App 1, 3 and 4, Tests, Change scope;
+  - requirements REQ-10 / AC-10 and DEC-8;
+  - `git ls-tree v1.5.17-beta.1 -- S/docker/wsl` (empty: beta.2 is the first archive in the field, so the invariant's baseline is right).
+
+| ID | Resolution in SR-004 | Verified against | Status |
+| --- | --- | --- | --- |
+| AR-001 | `.gitattributes` makes every checkout write the layer with LF. `build.ts` refuses any `\r`, and under `CI` any difference from `git show HEAD:<path>`; the id algorithm stays only in the installer. AC-10 compares the released `build-windows` bundle's `--id` with the released `build-wsl` archive's mark. AC-7 installs a `build-windows` artifact. | `text eol=lf` applies on Windows whatever `core.autocrlf` is, so both jobs pack the same bytes. The build check and the release-artifact comparison now cover the app's bundle itself, not only the checkout. | Resolved |
+| AR-002 | "The layer's contract with the image" states the invariant and its baseline, and the same text heads `install-wsl-layer.sh`. | design-spec "The layer"; the beta.1 tag has no WSL files | Resolved |
+| Implementation notes 1-4 | In the design: all `.new` first, `wsl.conf` last, absolute paths; the abort signal; `app.isPackaged` (a packaged app without the bundle is an error); `/archive-check/layer/`. | Steps 4, App 3-4, the image build | Taken |
+
+- **AR-003 (Low, category 1).** DEC-8 moves the base swap after stable, but two lines still say "before stable". See Findings.
 
 ## Review Round Meta
 
@@ -181,9 +198,23 @@ None.
 
 ## Review Decision
 
-`Fail` (Design Impact, AR-001).
+Round 2 (ARCH-REV-002): `Pass`.
+
+Round 1 (ARCH-REV-001): `Fail` (Design Impact, AR-001).
 
 ## Findings
+
+Round 2 (ARCH-REV-002): AR-001 and AR-002 are resolved. AR-003 (Low) is open and can be fixed in passing.
+
+### AR-003 — Low — category 1 (Behavior Basis): two lines still put the base swap before stable
+
+- DEC-8 (the founder) moves FU-792-01's base swap after the stable release, "if ever needed". Two lines still say otherwise:
+  - the design-spec's Change scope (l.124): "FU-792-01's base swap, before stable";
+  - the requirements' part 3 Scope guardrail (l.49): "before stable (DEC-6)".
+- `handoff-design-part3.md` l.8 has the same text. It is a handoff, so it need not change.
+- Fix in writing: point both lines to DEC-8. Nothing that is built changes.
+
+Round 1 (ARCH-REV-001):
 
 ### AR-001 — High — category 2 (Data Contract): the app's bundle is not guaranteed to be the archive's bytes
 
@@ -209,6 +240,26 @@ None.
 
 ## Review Scorecard
 
+Round 2 (ARCH-REV-002):
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 9.5 | AR-003 (Low) |
+| 2 | Data Contract And Persisted Data | 10 | — (AR-001 resolved: one byte form on every OS, checked on the released artifacts) |
+| 3 | Data-Flow Spines | 10 | — |
+| 4 | Boundary Encapsulation | 10 | — |
+| 5 | Ownership Overlap And Reuse | 10 | — |
+| 6 | Dependency Graph | 10 | — |
+| 7 | Interface Boundaries | 10 | — (AR-002 resolved) |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 10 | — (the release walk now ends in `LAYER installed` / `unchanged`) |
+
+Overall: 9.95 / 10. Every category is at or above 9.5.
+
+Round 1 (ARCH-REV-001):
+
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | Use Cases And Behavior Basis | 10 | — |
@@ -227,11 +278,15 @@ Overall: 9.7 / 10. Category 2 is below 9.5.
 
 ## Classification
 
-`Design Impact` (AR-001; AR-002 Low).
+Round 2: none (`Pass`).
+
+Round 1: `Design Impact` (AR-001; AR-002 Low).
 
 ## Recommended Recipient
 
-Solution Designer.
+Round 2: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
+
+Round 1: Solution Designer.
 
 ## Residual Risks
 
@@ -239,6 +294,18 @@ Solution Designer.
 - When the sync times out (120 s), `wsl.exe` ends but the Linux-side installer can still be running while the hold starts. Each rename is atomic. See implementation note 2.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Pass` (ARCH-REV-002, SR-004 at `0b32cacd13`). AR-001 and AR-002 are resolved. AR-003 (Low) can be fixed in passing.
+- Material-Premise Gate: `Pass`.
+- Score: overall 9.95 / 10. Category 1 = 9.5 (AR-003); every other category 10.
+- Implementation notes (not findings):
+  1. **`.gitattributes` lands in the same commit as the move into `layer/`.** Check `git ls-files --eol autobyteus-server-ts/docker/wsl/layer` and expect `attr/text eol=lf` on every file.
+  2. **The build check in `build.ts`:** read each file as bytes. Under `CI`, compare with `git show HEAD:<path>` using `execFile` (no shell). Fail with the file's name.
+  3. **The installer's `.new` files:** remove stale ones and a leftover `.layer-staging` at the start. Let `cmp` on `/etc/wsl.conf` decide `restart` before the rename.
+  4. **`syncWslLayer`:** on abort or timeout, reject and let `prepareStart` stop. A timed-out installer may still be running in the Linux; each rename is atomic, and the next start reinstalls if the mark is missing.
+  5. **API/E2E (AC-10):** extract `wsl-layer.tar` from the `build-windows` installer's resources and run `install-wsl-layer.sh --id` on Linux.
+
+## Round 1 Result (ARCH-REV-001, superseded)
 
 - Review Decision: `Fail` (ARCH-REV-001, SR-003 at `438785a84f`), `Design Impact`.
 - Material-Premise Gate: `Pass` (MP-1 Reachable).

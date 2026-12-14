@@ -46,7 +46,7 @@ Scope guardrail: only the order in which Your AutoByteus's desktop programs star
 | REQ-9 | A failed update never leaves the Linux unable to start with its earlier files: files are checked before any is replaced, the version mark is written last, and a failure is logged and retried at the next start | AC-9: tests: a broken file in the bundle (fails the check) changes nothing; the start goes on with the earlier files |
 | REQ-10 | A new setup gets the same files from its archive, so its first start finds them unchanged | AC-10: the id of the layer in the released Windows app (`build-windows`) equals the mark in the released archive (`build-wsl`) |
 
-Scope guardrail: only the files the WSL build itself writes (the "Linux layer"). Not in scope: system packages, the base image, the in-image starter at `/opt/autobyteus/starter` and the built-in server package (the in-place update keeps the server current); replacing the base while keeping data stays FU-792-01, needed only when the system level moves, before stable (DEC-6).
+Scope guardrail: only the files the WSL build itself writes (the "Linux layer"). Not in scope: system packages, the base image, the in-image starter at `/opt/autobyteus/starter` and the built-in server package (the in-place update keeps the server current); replacing the base while keeping data stays FU-792-01, needed only when the system level moves, after the stable release (DEC-8).
 
 ## Decisions
 
