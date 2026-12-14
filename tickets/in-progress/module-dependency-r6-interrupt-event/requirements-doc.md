@@ -8,14 +8,14 @@
 
 ## Problem And Desired Outcome
 
-When a turn is interrupted, core memory writes two kinds of record with `source_event` `AgentTurnInterruptedEvent`: the operation-boundary note and the interrupted results of the turn's open tool calls (E1). The value is spelled as a literal in core's two writers (the runner, and the memory manager's default) and in two readers (core's boundary-note reader and the server's interrupted-tool-result rule) (E2, E3). If one copy drifts, the next prompt loses its cancellation note, or a stopped tool call reads as failed in replay and journal (E5). No test connects core's writer to the server's reader (E9).
+When a turn is interrupted, core memory writes two kinds of record with `source_event` `AgentTurnInterruptedEvent`: the operation-boundary note and the interrupted results of the turn's open tool calls (E1). The value is spelled as a literal in core's two writers (the runner, and the memory manager's default) and in two readers (core's boundary-note reader and the server's interrupted-tool-result rule) (E2, E3). If one copy drifts, the next prompt loses its cancellation note, or a stopped native tool call reads as failed in run replay when its error is not a known interruption text (E5, E15). No test connects core's writer to the server's reader (E9).
 
 Desired: one production definition, in core memory, used by every writer and reader. Stored values and behavior stay unchanged, and a test fails if a reader and the writer disagree (autobyteus-99 done-when).
 
 ## Stakeholders, Actors And Outcomes
 
 - Maintainers of core memory and the server's replay and journal: one place to change the value.
-- Users: unchanged behavior. A stopped turn's next prompt still carries the note, and a stopped call still reads "Stopped".
+- Users: unchanged behavior. A stopped turn's next prompt still carries the note, and a stopped call still reads "Stopped" in run replay.
 
 ## Use Cases
 
@@ -24,7 +24,7 @@ Desired: one production definition, in core memory, used by every writer and rea
 | UC-001 | Contract · Changed | Maintainer follows where the interruption source event is defined | Four literal copies: two writers, two readers (E2–E4) | One definition in core memory; all four use it. No new dependency direction or cycle | Supported Normal Scenario · 99 done-when; R3 FU-002 |
 | UC-002 | System · Refactored | A native turn is interrupted (user stop or shutdown) | Runner closes open calls with interrupted results and writes the boundary note, both with `source_event` `AgentTurnInterruptedEvent` (E2) | Same records, same bytes | Supported Normal Scenario · E2, E9, E11 |
 | UC-003 | System · Refactored | The next LLM request of that run is prepared | `getOperationBoundaryNoteContent` finds the note by type and source event, and the note is in the prompt (E3, E9) | Same | Supported Normal Scenario · E3, E9 |
-| UC-004 | System · Refactored | Run replay or the work journal reads a native interrupted tool result | `isInterruptedToolResult` matches the source event, so the call reads "Stopped" (E3) | Same | Supported Normal Scenario · E3 |
+| UC-004 | System · Refactored | Run replay reads a native interrupted tool result | `isInterruptedToolResult({ sourceEvent, error })` matches the source event (or a known interruption error), so the call reads "Stopped". The work journal decides by error only (E3, E15) | Same | Supported Normal Scenario · E3, E15 |
 
 ### Rejected Or Unclear Scenarios
 
@@ -66,7 +66,7 @@ Desired: one production definition, in core memory, used by every writer and rea
 | --- | --- | --- | --- |
 | REQ-001 | UC-001 | Exactly one production definition of the stored source event `AgentTurnInterruptedEvent`, in core memory. Core's runner (both writes), the memory manager's default, core's boundary-note reader and the server's interrupted-tool-result rule use it; no production literal copy remains in C or S `src` (frozen migrations excepted). Dependencies point from the server to core; no new two-way module pair (the 98 check passes). | E2–E4, E7, E13 · DEC-002 |
 | REQ-002 | UC-002, UC-003 | An interrupted native turn stores the same records as today, and the next prompt carries the same note. | E2, E3, E9, E11 |
-| REQ-003 | UC-004 | A native interrupted tool result still reads as interrupted in replay and journal; the server's rule accepts exactly the same records as today. | E3, E11 |
+| REQ-003 | UC-004 | A native interrupted tool result still reads as interrupted in run replay, including when its error is not a known interruption text; the server's rule accepts exactly the same records as today, and the journal is unchanged. | E3, E11, E15 |
 | REQ-004 | UC-001–004 | A test fails if a reader and the writer disagree: core's writer against core's reader, and core's writer against the server's reader. | 99 done-when; E9, E10 |
 | REQ-005 | UC-001 | The server rule's comment states where the value comes from (core), replacing the claim that it must keep its own literal. | E4 |
 
@@ -77,7 +77,7 @@ Desired: one production definition, in core memory, used by every writer and rea
 | AC-001 | REQ-001, REQ-005 · UC-001 | `git grep` over C and S `src` (excluding `app-data-migrations/frozen`) finds the string `'AgentTurnInterruptedEvent'` / `"AgentTurnInterruptedEvent"` once, in the core owner module. Remaining hits of the identifier are the class and its `instanceof` users (E6) and comments, each classified. `pnpm check:module-cycles --ticket`: no added pair. Core, server and web typechecks pass on a fresh start (clean clone, `pnpm install --frozen-lockfile` only), and the server build resolves the new module. | Source inspection, graph check, fresh-start gates (DESIGN.md rule 12) |
 | AC-002 | REQ-002 · UC-002, UC-003 | Existing core tests pass unchanged, with literal oracles and an unchanged event-sequence snapshot: the runner unit test, memory-manager tests, agent-runtime integration and event-sequence integration. | Core tests, no snapshot update |
 | AC-003 | REQ-003 · UC-004 | Existing server tool-result-interruption, replay and journal tests pass unchanged. | Server tests |
-| AC-004 | REQ-004 · UC-001–004 | A new server test builds core's real `MemoryManager` with a file store in a temp dir, opens a tool call, calls `finalizePendingToolCallsForTurn`, reads the stored tool-result record, and asserts `isInterruptedToolResult` is true. Mutation proofs, reverted afterwards: (1) core's writer default set to another literal → the new test fails; (2) the server rule's entry set to another literal → the new test fails; (3) core runner's boundary `sourceEvent` set to another literal → an existing core test fails (event-sequence snapshot or runner test); (4) core's boundary reader set to another literal → an existing core test fails (memory-manager interrupted-projection test). | New test plus recorded mutation runs |
+| AC-004 | REQ-004 · UC-001–004 | A new server test builds core's real `MemoryManager` with a file store in a temp dir, opens a tool call, and calls `finalizePendingToolCallsForTurn(turnId, 'agreement-test-stop')`: a non-empty reason in neither `INTERRUPTION_ERRORS` value, so only the source event can decide (E15). It reads the stored tool-result record back, calls `isInterruptedToolResult` with the shape run replay uses, `{ sourceEvent, error }`, and asserts true. A guard assertion checks that `isInterruptedToolResult({ error })` alone is false for that record, so the test proves the source event decided. The test spells no source-event value and does not import the constant. Mutation proofs, each reverted: (1) core memory-manager's default (:393) set to another literal → the new test fails; (2) the server rule's entry set to another literal → the new test fails; (3) core runner's boundary `sourceEvent` (:128) set to another literal → an existing core test fails (event-sequence snapshot or runner test); (4) core's boundary reader set to another literal → an existing core test fails (memory-manager interrupted-projection test); (5) core runner's tool-result `source` (:121, the production write) set to another literal → an existing core test fails (runner test :140 or the event-sequence snapshot). | New test plus recorded mutation runs (ARCH-REV-001 AR-001, AR-003) |
 
 ## UI, Interaction, And Experience Requirements
 
