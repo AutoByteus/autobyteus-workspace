@@ -1,0 +1,92 @@
+API-13 | DEC-033 item 4: computer-engine-relay-keyless-live RLY-01…07 · 2026-12-14 03:17 – 03:32 UTC · W e31d57c507 (product unchanged this round; new test files helpers/keyless-relay-seam.mjs, helpers/relayed-node-client.ts, helpers/scripted-anthropic-provider.ts, computer-engine-relay-keyless-live.e2e.test.ts); E b837020e3c (computer-engine/ equal to d633531330); node images reused from API-14p, sha256 ea95b5a2… (tag ab27-local/autobyteus-server:1.5.16-skl1). Rehearsed end-to-end on two plain built nodes first (no VM; scratch, not committed), fixing a real send_message_to/call_tool scripted-provider bug (committed e31d57c507) and a rehearsal-only workspace-env gap.
+Result: STOP at RLY-02. RLY-01 passed (seam applied, images loaded). RLY-02 (AC-002) failed: create_computer for a computer With AutoByteus returned COMPUTER_START_FAILED: "The computer's node could not pair with this node: This node reaches the asking node at none of the addresses it gave." (PAIR_ADDRESS_UNREACHABLE). This is the monitor's own stop (test exit 1); not a harness-detected condition and no isolation/safety issue. No cause reproduced without the product yet. Reported to the SD per the standing rule (product finding / unexplained result); not a harness fault I can fix and rerun myself. Protectors, monitor exited together (guard STOP/TERMINAL, both exit 90); survivor check clean (0 of 175 recorded PIDs present after an orphaned tail helper of my own monitoring command was terminated); scratch disposed.
+== RLY-01.json
+{"installed": {"state": "installed", "installedVersion": "1.0.0"}, "seam": 1, "loaded": ["Loaded image: ab27-local/autobyteus-server:1.5.16-skl1", "Loaded image: ab27-local/autobyteus-server:1.5.16-skl2"], "image": {"tag": "ab27-local/autobyteus-server:1.5.16-skl1", "inspected": "sha256:2acb771597043ee24a304f71087c3287eb4570c7f669f85388e2d0f0f84e9db5 amd64"}}
+== RLY-cleanup.json
+{"machineProcesses": []}
+== rly-paths.json
+{"data": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/QS4F8S", "dataBytes": 69, "sockets": ["/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/QS4F8S/vm/c8ce75/c/ssh.sock.1234567890123456", "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/QS4F8S/vm/c8ce75/c/sock/docker.sock"], "bytes": [107, 98], "limit": 108}
+== response.ndjson (guest engine image creates)
+{"time":"2026-12-14T03:18:39.178Z","stage":"armed","status":0,"length":0,"classes":[]}
+{"time":"2026-12-14T03:21:57.391Z","stage":"response","status":200,"length":0,"classes":[]}
+{"time":"2026-12-14T03:28:04.292Z","stage":"end","status":200,"length":0,"classes":[]}
+== monitor milestones, planned configuration, the seam marker and samples (scratch bytes, MemAvailable bytes, swap used bytes)
+2026-12-14T03:17:46.804+00:00 API-13 W/E test launch scratch_B 5588750336 MemAvailable_B 27945152512 swapUsed_B 3713871872 swapPolicy observe-only vm_B 16106127360 load 0.2275390625
+2026-12-14T03:18:06.819+00:00 sample (5591502848, 27840282624, 3713871872) peak 5591502848 elapsed_s 20
+2026-12-14T03:18:26.842+00:00 sample (5591523328, 27844145152, 3713871872) peak 5591523328 elapsed_s 40
+2026-12-14T03:18:39.190+00:00 engine-response 2026-12-14T03:18:39.178Z armed status 0 length 0 classes []
+2026-12-14T03:18:39.190+00:00 event rly-paths.json
+2026-12-14T03:18:46.806+00:00 sample (5592576000, 27466391552, 3713871872) peak 5592576000 elapsed_s 60
+2026-12-14T03:19:07.117+00:00 sample (5592707072, 27544498176, 3713871872) peak 5592707072 elapsed_s 80
+2026-12-14T03:19:27.448+00:00 sample (5592748032, 27526799360, 3713871872) peak 5592748032 elapsed_s 100
+2026-12-14T03:19:47.741+00:00 sample (5592928256, 27533361152, 3713814528) peak 5592928256 elapsed_s 120
+2026-12-14T03:20:06.954+00:00 extension 2026-12-14T03:20:06.951Z install: computer-engine 1.0.0
+2026-12-14T03:20:06.956+00:00 sample (5593387008, 27374161920, 3713781760) peak 5593387008 elapsed_s 140
+2026-12-14T03:20:07.037+00:00 extension 2026-12-14T03:20:06.998Z install: downloading Lima 2.3.1
+2026-12-14T03:20:07.199+00:00 extension 2026-12-14T03:20:07.133Z install: downloading Ubuntu 26.04
+2026-12-14T03:20:09.380+00:00 extension 2026-12-14T03:20:09.325Z install: downloading Docker 29.10.2
+2026-12-14T03:20:10.752+00:00 extension 2026-12-14T03:20:10.724Z install: creating the virtual machine
+2026-12-14T03:20:25.759+00:00 boot 1 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/QS4F8S/vm/c8ce75/c inode 1082912
+2026-12-14T03:20:25.763+00:00 configured-mounts boot 1 {"lima": {}, "seed": {}}
+2026-12-14T03:20:25.763+00:00 planned-configuration boot 1 install 0 folders; removed since the last boot []
+2026-12-14T03:20:26.821+00:00 sample (7548231680, 27249147904, 3713781760) peak 7548231680 elapsed_s 160
+2026-12-14T03:20:41.643+00:00 guest-net guest_s=13.223815 cloud-init rename failure busy ('52:55:55:53:66:5d', 'enp0s4', 'eth0')
+2026-12-14T03:20:41.643+00:00 guest-net guest_s=13.231807 cloud-init rename failure busy ('52:55:55:53:66:5d', 'enp0s4', 'eth0')
+2026-12-14T03:20:42.463+00:00 guest-net guest_s=14.051604 cloud-init rename failure busy ('52:55:55:53:66:5d', 'enp0s4', 'eth0')
+2026-12-14T03:20:42.463+00:00 guest-net guest_s=14.054815 cloud-init rename failure busy ('52:55:55:53:66:5d', 'enp0s4', 'eth0')
+2026-12-14T03:20:46.961+00:00 sample (7563186176, 26081918976, 3713773568) peak 7563186176 elapsed_s 180
+2026-12-14T03:21:07.598+00:00 sample (7576387584, 26068508672, 3713773568) peak 7576387584 elapsed_s 200
+2026-12-14T03:21:19.645+00:00 extension 2026-12-14T03:21:19.590Z install: installing Docker in the virtual machine
+2026-12-14T03:21:19.645+00:00 Lima running 1 observed seconds since QEMU command 53.887
+2026-12-14T03:21:27.539+00:00 sample (7783239680, 25487196160, 3713515520) peak 7783239680 elapsed_s 220
+2026-12-14T03:21:33.476+00:00 extension 2026-12-14T03:21:33.426Z install: the virtual machine is set up and stopped
+2026-12-14T03:21:33.476+00:00 extension 2026-12-14T03:21:33.428Z install: computer-engine 1.0.0
+2026-12-14T03:21:34.377+00:00 boot 2 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/QS4F8S/vm/c8ce75/c inode 1082912
+2026-12-14T03:21:34.382+00:00 configured-mounts boot 2 {"lima": {"/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-V4mlkg/AutoByteus-Shared": "/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-V4mlkg/AutoByteus-Shared", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/QS4F8S/computers": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/QS4F8S/computers"}, "seed": {"lima-0ed3951443f9bd79": "/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-V4mlkg/AutoByteus-Shared", "lima-c7788d59fa5df695": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/QS4F8S/computers"}}
+2026-12-14T03:21:34.382+00:00 planned-configuration boot 2 state 0 2 folders; removed since the last boot []
+2026-12-14T03:21:47.638+00:00 sample (7864025088, 25991667712, 3713474560) peak 7864025088 elapsed_s 240
+2026-12-14T03:21:55.037+00:00 Lima running 2 observed seconds since QEMU command 20.66
+2026-12-14T03:21:57.404+00:00 engine-response 2026-12-14T03:21:57.391Z response status 200 length 0 classes []
+2026-12-14T03:22:07.313+00:00 sample (7870181376, 25994862592, 3713474560) peak 7870181376 elapsed_s 260
+2026-12-14T03:22:27.065+00:00 sample (7873327104, 25919193088, 3713474560) peak 7873327104 elapsed_s 280
+2026-12-14T03:22:47.607+00:00 sample (8018161664, 25746624512, 3713470464) peak 8018161664 elapsed_s 300
+2026-12-14T03:23:07.248+00:00 sample (8120397824, 25697124352, 3713470464) peak 8120397824 elapsed_s 320
+2026-12-14T03:23:27.226+00:00 sample (8126689280, 25578778624, 3713466368) peak 8126689280 elapsed_s 340
+2026-12-14T03:23:47.217+00:00 sample (8292298752, 25469190144, 3713466368) peak 8292298752 elapsed_s 360
+2026-12-14T03:24:06.854+00:00 sample (8292306944, 25398018048, 3713462272) peak 8292306944 elapsed_s 380
+2026-12-14T03:24:27.490+00:00 sample (8409812992, 25374302208, 3713462272) peak 8409812992 elapsed_s 400
+2026-12-14T03:24:46.897+00:00 sample (8537804800, 25154523136, 3713445888) peak 8537804800 elapsed_s 420
+2026-12-14T03:25:07.885+00:00 sample (8553009152, 24735416320, 3713437696) peak 8553009152 elapsed_s 441
+2026-12-14T03:25:27.600+00:00 sample (8674643968, 24675201024, 3713437696) peak 8674643968 elapsed_s 460
+2026-12-14T03:25:47.269+00:00 sample (9148280832, 24617623552, 3713437696) peak 9148280832 elapsed_s 480
+2026-12-14T03:26:06.807+00:00 sample (9149263872, 24528609280, 3713437696) peak 9149263872 elapsed_s 500
+2026-12-14T03:26:27.522+00:00 sample (9267752960, 24529743872, 3713437696) peak 9267752960 elapsed_s 520
+2026-12-14T03:26:46.887+00:00 sample (9370587136, 24391270400, 3713437696) peak 9370587136 elapsed_s 540
+2026-12-14T03:27:07.130+00:00 sample (9473617920, 22678118400, 3713437696) peak 9473617920 elapsed_s 560
+2026-12-14T03:27:27.750+00:00 sample (10667655168, 21813284864, 3713404928) peak 10667655168 elapsed_s 580
+2026-12-14T03:27:47.477+00:00 sample (11384107008, 21130379264, 3713404928) peak 11384107008 elapsed_s 600
+2026-12-14T03:28:04.369+00:00 engine-response 2026-12-14T03:28:04.292Z end status 200 length 0 classes []
+2026-12-14T03:28:06.868+00:00 sample (11639574528, 21024604160, 3723788288) peak 11639574528 elapsed_s 620
+2026-12-14T03:28:24.032+00:00 Lima running 2 observed seconds since QEMU command 409.655
+2026-12-14T03:28:27.671+00:00 sample (12649644032, 20373983232, 3818582016) peak 12649644032 elapsed_s 640
+2026-12-14T03:28:47.236+00:00 sample (12909785088, 19240497152, 3843674112) peak 12909785088 elapsed_s 660
+2026-12-14T03:29:07.071+00:00 sample (13140324352, 18153455616, 3857334272) peak 13140324352 elapsed_s 680
+2026-12-14T03:29:27.737+00:00 sample (13748572160, 18053091328, 3868958720) peak 13748572160 elapsed_s 700
+2026-12-14T03:29:47.279+00:00 sample (13786714112, 17899528192, 3870580736) peak 13786714112 elapsed_s 720
+2026-12-14T03:30:07.106+00:00 sample (14455451648, 16197865472, 3897278464) peak 14455451648 elapsed_s 740
+2026-12-14T03:30:27.768+00:00 sample (15014346752, 15553220608, 3905638400) peak 15014346752 elapsed_s 760
+2026-12-14T03:30:28.853+00:00 event RLY-01.json
+2026-12-14T03:30:47.545+00:00 sample (16163315712, 15543877632, 3935862784) peak 16163315712 elapsed_s 780
+2026-12-14T03:30:57.608+00:00 Lima running 2 observed seconds since QEMU command 563.232
+2026-12-14T03:30:57.608+00:00 Lima running 2 observed seconds since QEMU command 563.232
+2026-12-14T03:31:07.259+00:00 sample (16630534144, 14387613696, 3947659264) peak 16630534144 elapsed_s 800
+2026-12-14T03:31:27.737+00:00 sample (16631902208, 14321213440, 3947548672) peak 16631902208 elapsed_s 820
+2026-12-14T03:31:47.053+00:00 sample (16634327040, 14315257856, 3947544576) peak 16634327040 elapsed_s 840
+2026-12-14T03:32:07.737+00:00 sample (16635510784, 14316027904, 3947536384) peak 16635510784 elapsed_s 860
+2026-12-14T03:32:27.358+00:00 sample (16637059072, 14317740032, 3947536384) peak 16637059072 elapsed_s 880
+2026-12-14T03:32:37.697+00:00 Lima running 2 observed seconds since QEMU command 663.32
+2026-12-14T03:32:37.697+00:00 Lima running 2 observed seconds since QEMU command 663.32
+2026-12-14T03:32:40.516+00:00 Lima running 2 observed seconds since QEMU command 666.139
+2026-12-14T03:32:45.658+00:00 designed-forced-stop 1 line(s)
+2026-12-14T03:32:45.658+00:00 designed-forced-stop 1 line(s)
+2026-12-14T03:32:46.308+00:00 event RLY-cleanup.json
