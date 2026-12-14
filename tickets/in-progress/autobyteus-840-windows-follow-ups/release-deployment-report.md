@@ -53,3 +53,26 @@ autobyteus-830. No ticket in it has a "What you need to do" section.
 **Codex.** A plain `codex exec` on 2026-12-14 was refused: usage limit, reset
 2026-12-19 11:26. The beta.2 waiver covered that release only. A waiver for this
 beta was asked of the founder through the Solution Designer.
+
+### Repository finalization
+
+Ticket branch pushed at `912763fb8c`; merged `--no-ff` from
+`finalize/autobyteus-840-windows-follow-ups` as `f46baa9511` and pushed to
+`personal` (tree equal to the ticket branch's). Secret Gate passed before both
+pushes. The ticket folder stays in `tickets/in-progress/` (parts 2 to 5).
+
+### Checks before tagging, on `f46baa9511`
+
+| Check | Result |
+| --- | --- |
+| Licensing, artifact hygiene | Passed |
+| Secret Gate `v1.5.17-beta.2..HEAD` | Passed (37 commits) |
+| Desktop signing readiness | Passed (witness v1.5.17-beta.2, run 49235763400) |
+| Extensions catalog | Passed: keys equal, release `catalog` complete, lists `voice-input` |
+| Applications listing | Passed: keys equal, built node prints `status: verified`, 2 entries |
+| Release smoke | **Only Codex failed** (3 of 3, usage limit until 2026-12-19); Claude 3/3, Grok 3/3, Antigravity 2/2, AutoByteus 2/2 passed |
+
+[Smoke summary](evidence/DEL-01-release-smoke-f46baa9511.txt).
+
+**Release: held before tagging** until the founder waives Codex for this beta.
+Nothing is tagged.
