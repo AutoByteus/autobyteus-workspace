@@ -106,7 +106,7 @@
 
 <script setup lang="ts">
 import WindowsSetup from '~/components/windowsSetup/WindowsSetup.vue'
-import PortConflictDetails from './PortConflictDetails.vue'
+import PortConflictDetails from '~/components/common/PortConflictDetails.vue'
 import { computed, ref, onMounted, watch, onBeforeUnmount } from 'vue'
 import { useServerStore } from '~/stores/serverStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'

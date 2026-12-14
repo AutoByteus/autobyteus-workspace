@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import PortConflictDetails from '~/components/server/PortConflictDetails.vue'
+import PortConflictDetails from '~/components/common/PortConflictDetails.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useServerStore } from '~/stores/serverStore'
 import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
