@@ -1,0 +1,5 @@
+# API-12: the gate only a tag run has (release-application-sdk.yml, "Check the versions and, for a tag, ..."); creates no tag
+# command: node scripts/application-sdk/application-sdk-release.mjs verify --tag application-sdk-v0.4.2
+# commit: d36326e3f7; 2026-12-14 04:44
+Application SDK versions are consistent.
+exit: 0

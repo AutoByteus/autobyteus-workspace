@@ -56,3 +56,4 @@
 | 2026-12-14 04:40 | API-10 | Completed | Pass | all seven steps green on 8387649a94; step 6 rerun with a real pnpm 10.28.2 after the corepack shim failure (cause reproduced) |
 | 2026-12-14 04:42 | API-11 | Completed | Pass | version step 9.9.9 in the scratch clone: 15, 48, 117, 13 and verify green |
 | 2026-12-14 04:42 | API-12 | Completed | Pass | hygiene and licensing on 8bb5f3ead7; scratch folder and temp folders removed |
+| 2026-12-14 04:44 | API-12 | Checkpoint | exit 0 | the tag run's verify --tag application-sdk-v0.4.2 also passes; no tag created |
