@@ -57,3 +57,7 @@
 | 2026-12-14 04:42 | API-11 | Completed | Pass | version step 9.9.9 in the scratch clone: 15, 48, 117, 13 and verify green |
 | 2026-12-14 04:42 | API-12 | Completed | Pass | hygiene and licensing on 8bb5f3ead7; scratch folder and temp folders removed |
 | 2026-12-14 04:44 | API-12 | Checkpoint | exit 0 | the tag run's verify --tag application-sdk-v0.4.2 also passes; no tag created |
+| 2026-12-14 05:20 | API-13 | Started | — | round 3; own v1.5.17-beta.1 node and phone bundle, delivery's release file; load 19.64 29.50 29.73 |
+| 2026-12-14 05:20 | API-13 | Completed | Fail | unchanged suite passed once; with the last reply delayed 5 s it fails as delivery's did |
+| 2026-12-14 05:20 | API-14 | Started | — | fixed phone suite, three runs; load 44.31 34.87 31.71 |
+| 2026-12-14 05:21 | API-14 | Completed | Pass | 3 of 3, load 44 to 52 |

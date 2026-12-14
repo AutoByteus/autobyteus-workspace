@@ -1,0 +1,35 @@
+# API-13: environment of the round 3 runs, and the release file
+# commands: build.sh in the scratch folder (my own clones; isolated HOME, env -i); 2026-12-14
+AutoByteus 6ae9c73e5 v1.5.17-beta.1, Darwin arm64, Node v22.23.1
+--- Mon Dec 14 05:17:59 CET 2026 | load 29.22 34.76 31.34 | pnpm install --frozen-lockfile --store-dir /Users/normy/Library/pnpm/store
+--- Mon Dec 14 05:18:09 CET 2026 | load 31.49 35.05 31.48 | pnpm -C autobyteus-application-sdk-contracts build
+--- Mon Dec 14 05:18:10 CET 2026 | load 31.21 34.94 31.46 | pnpm -C autobyteus-application-frontend-sdk build
+--- Mon Dec 14 05:18:11 CET 2026 | load 31.21 34.94 31.46 | pnpm -C autobyteus-application-backend-sdk build
+--- Mon Dec 14 05:18:13 CET 2026 | load 31.21 34.94 31.46 | pnpm -C autobyteus-application-devkit build
+--- Mon Dec 14 05:18:14 CET 2026 | load 31.21 34.94 31.46 | pnpm -C autobyteus-server-ts build
+--- Mon Dec 14 05:18:46 CET 2026 | load 24.56 32.86 30.84 | pnpm -C autobyteus-web build:mobile-web
+Lead Radar 1f3d0c3
+--- Mon Dec 14 05:19:17 CET 2026 | load 19.52 30.83 30.17 | npm ci --include=dev --no-audit --no-fund
+--- Mon Dec 14 05:19:19 CET 2026 | load 19.52 30.83 30.17 | npm ls @autobyteus/application-frontend-sdk
+└── @autobyteus/application-frontend-sdk@0.4.2
+--- Mon Dec 14 05:19:19 CET 2026 | load 19.52 30.83 30.17 | npm run package:release
+    (that step failed: my build script had left out `npm run build`; both were run in the next line)
+--- Mon Dec 14 05:19:31 CET 2026 | npm run build + package:release
+
+# release file: mine (built here from 1f3d0c3) and delivery's (/private/tmp/del830/lr-fresh/release, the one the runs used)
+8177a139e34ddbd173dc16a8aa1f2afd398d038eacb314b391cd734742a3ed0c  <scratch>/radar/release/lead-radar-1.2.1.tar.gz
+d963f01ec30e513c32faa5241977117893dc0cb093fab98e42269b9f0e2ae2cf  <scratch>/delivery-release.tar.gz
+## diff -r of the two extracted archives
+diff -r <scratch>/cmp-mine/README.md /private/tmp/ab830r3.0dFsxe/cmp-delivery/README.md
+5c5
+< - <scratch>/radar/dist/importable-package
+---
+> - /private/tmp/del830/lr-fresh/dist/importable-package
+
+# the published 1.2.0 release file, README.md line 5 (the same devkit behaviour, before this ticket)
+- /private/tmp/dr002.9hdUss/dr004/lr-release/dist/importable-package
+
+# temporary diagnostic of API-13's second run (my scratch copy only, never committed; overwritten by the fixed test)
+# tests/e2e/lead-radar.phone.e2e.test.ts at 1f3d0c3, the search's last scripted step
+-   { kind: "text", text: "I found 3 leads and wrote 3 drafts." }
++   after(5000, { kind: "text", text: "I found 3 leads and wrote 3 drafts." })

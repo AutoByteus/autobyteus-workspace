@@ -1,0 +1,51 @@
+# API-13: the unchanged phone test with only the search last reply delayed 5 s (the panel is connected before the turn ends)
+# command: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<my clone> AUTOBYTEUS_WEB_DIR=<my clone> npx vitest run tests/e2e/lead-radar.phone.e2e.test.ts --no-watch
+# Lead Radar 1f3d0c3 (changed files:  M tests/e2e/lead-radar.phone.e2e.test.ts?? tsconfig.tsbuildinfo); AutoByteus 6ae9c73e53 (v1.5.17-beta.1) server and phone bundle
+# release file: delivery's lead-radar-1.2.1.tar.gz, sha256 d963f01ec30e513c32faa5241977117893dc0cb093fab98e42269b9f0e2ae2cf
+# Darwin arm64, Node v22.23.1, env -i, scratch HOME, stand-in Codex login file; 2026-12-14 05:20:25; load 38.37 33.21 31.07
+
+ RUN  v3.2.7 /private/tmp/ab830r3.0dFsxe/radar
+
+(node:88997) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close 6056ms
+   → expected { …(8) } to deeply equal { name: 'Chat with the agent', …(7) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+AssertionError: expected { …(8) } to deeply equal { name: 'Chat with the agent', …(7) }
+
+- Expected
++ Received
+
+  {
+    "bottom": 16,
+    "height": 52,
+-   "name": "Chat with the agent",
++   "name": "Chat with the agent, new reply",
+    "radius": "50%",
+    "right": 16,
+-   "title": "Chat with the agent",
++   "title": "Chat with the agent, new reply",
+    "width": 52,
+    "words": "",
+  }
+
+ ❯ tests/e2e/lead-radar.phone.e2e.test.ts:178:9
+    176|         right: document.documentElement.clientWidth - box.right, botto…
+    177|       };
+    178|     })).toEqual({ name: "Chat with the agent", title: "Chat with the a…
+       |         ^
+    179| 
+    180|     // The launcher opens the chat as a half sheet: full width at the …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  05:20:25
+   Duration  10.65s (transform 65ms, setup 0ms, collect 77ms, tests 10.31s, environment 0ms, prepare 45ms)
+
+# exit: 1  load at end 41.35 34.02 31.38

@@ -17,9 +17,9 @@ The plan. Results, scores and the broader-validation decision are in `api-e2e-ex
 - Code Review Revision Record: `N/A — not applicable`
 - Delivery Revision Record: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first result)
-- Current API/E2E Revision ID: `API-REV-002`
-- Current Investigation Round: 2 (plan in [Round 2](#round-2--the-sdk-042-dry-run-failure); the sections before it are round 1's)
-- Trigger: round 1, `/implementation_engineer` handoff (IR-002); round 2, `/delivery_engineer` release failure (run 49203775253). task_size Small, architectural_risk Low
+- Current API/E2E Revision ID: `API-REV-003`
+- Current Investigation Round: 3 (plans in [Round 2](#round-2--the-sdk-042-dry-run-failure) and [Round 3](#round-3--the-phone-e2e-on-the-release-file); the sections before them are round 1's)
+- Trigger: round 1, `/implementation_engineer` handoff (IR-002); round 2, `/delivery_engineer` release failure (run 49203775253); round 3, `/delivery_engineer` phone e2e failure before tagging Lead Radar 1.2.1. task_size Small, architectural_risk Low
 - Prior Investigation Reviewed: round 1 (this file)
 - Latest Authoritative Investigation: this file
 
@@ -244,3 +244,36 @@ so the check cannot pass by doing nothing. `TESTING.md` rule 15 states the gener
 
 Not testable here: the GitHub runner itself (ubuntu-latest); delivery's dry run on the branch is that proof.
 
+
+## Round 3 — the phone e2e on the release file
+
+Written after the fix was committed, from the reproduction.
+
+**The failure.** PHONE-789-01 failed on delivery's attempt 1 (Lead Radar `1f3d0c3`, release file `d963f01e…`): the chat
+button's name and tooltip were "Chat with the agent, new reply", expected "Chat with the agent" (log and screenshot:
+`evidence/delivery/lead-radar-e2e-attempt-1-phone-failure.txt`, `lead-radar-phone-attempt-1-new-reply-dot.png` on the
+delivery branch). DEC-006 requires both browser suites on the release file.
+
+**Changed surface.** One Lead Radar test file. No product source.
+
+**Product behaviour, not a finding.** The dot is set when the panel's live connection sees a turn complete while the chat is
+closed (`agent-chat.ts`, `markUnseen`). Here the search's answer was unread, so the dot is right. The panel connects once, when
+the page loads the conversation; when the turn had already ended it shows no dot (FU-002).
+
+**Test validity.** PHONE-789-01's assertion of the idle button straight after the search: `Needs Update` (mine, round 1). It
+passed or failed with whether the panel was connected before the turn ended. I had found that cause in the UI suite in round 1
+and left the phone suite asserting it, against Lead Radar `TESTING.md` ("A case that depends on timing is made independent of
+it: hold the scripted model at a step"). UI-789-01 asserts idle only after the chat was opened, which holds in both timings:
+`Still Valid`.
+
+**Fix and durable check.** Hold the search's last reply (`heldBy`) until the panel received the node's `READY` frame for the
+run; `startSearch` returns after the run started, so the connection reaches a live run. Then the dot is certain: assert it
+exactly, and assert the idle button after the replies were read. Lead Radar `TESTING.md` already states the rule, so the
+guideline does not change.
+
+| Case ID | What Must Be Proven | Kind | Planned Command Or Steps |
+| --- | --- | --- | --- |
+| API-13 | The failure and its cause, on delivery's release file | Probe | My own `v1.5.17-beta.1` node and phone bundle, fresh clone of `1f3d0c3`; the phone suite unchanged; then with only the search's last reply delayed 5 s |
+| API-14 | The fixed case passes and does not depend on timing | Durable | The phone suite with the fix, three runs in sequence on delivery's release file |
+
+Reused: delivery's UI suite 9/9 on the same release file; the UI test file is unchanged.

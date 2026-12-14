@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | implementation engineer, `implementation-handoff.md`, round 1 | SR-001, SR-001a; IR-001, IR-002 | N/A | Pass / 95.7% |
 | API-REV-002 | delivery engineer, release run 49203775253, round 2 | SR-001, SR-001a; IR-002 | Pass / 95.7% | Pass / 95.8% (release failure reproduced as Fail, then fixed) |
+| API-REV-003 | delivery engineer, phone e2e on the 1.2.1 release file, round 3 | SR-001, SR-001a; IR-002 | Pass / 95.8% | Pass / 95.9% (failure reproduced as Fail, then fixed) |
 
 ## Revision Entries
 
@@ -62,3 +63,30 @@ None (first round). The failures met inside this round and their causes are in t
 - New or remaining failure IDs: none
 - Recommended owner: delivery engineer (dry run on the branch, merge, tag)
 - Remaining risks or untested scope: the GitHub `ubuntu-latest` run; FU-004.
+
+### API-REV-003 — the phone e2e depended on when the chat panel connects
+
+- Triggering role, report path, and round: delivery engineer,
+  `evidence/delivery/lead-radar-e2e-attempt-1-phone-failure.txt` (delivery branch), round 3.
+- Triggering finding or case IDs: PHONE-789-01 on the 1.2.1 release file (DEC-006, before tagging).
+- Related revision IDs: SR-001, IR-002, API-REV-001, API-REV-002. No review records (direct route).
+- Why recorded: a release check of ours failed; reproduced, fixed, and made deterministic.
+- Coverage decisions or durable test paths changed (Lead Radar `3725266`): PHONE-789-01 holds the search's last reply until
+  the panel is live, asserts the unseen-reply dot, and asserts the idle button once the replies were read.
+- Cases added: API-13, API-14.
+- Commands and environment: see the execution report, ENV-7.
+
+#### Prior Failure Resolution
+
+| Failure | Prior | Now |
+| --- | --- | --- |
+| API-13: PHONE-789-01 "…, new reply" after the search | New in this round (`Fail`) | Resolved: API-14, 3 of 3 |
+
+- What round 1 missed: API-05 passed once on a state that depends on timing. The same cause was found in the UI suite in
+  that round (`API-04-03`) and not applied to the phone suite.
+- Canonical artifacts: as in API-REV-001.
+- Prior result and confidence: `Pass`, 95.8%
+- Current result and confidence: `Pass`, 95.9% (round 3 scope)
+- New or remaining failure IDs: none
+- Recommended owner: delivery engineer (tag and publish Lead Radar 1.2.1)
+- Remaining risks or untested scope: no physical phone; FU-002, FU-005.
