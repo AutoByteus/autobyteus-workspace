@@ -55,6 +55,39 @@ stays `1.5.16-beta.9`; AC-007 first). No stable AutoByteus release. No change to
 
 `docs-sync-report.md`: `Updated` (by implementation; version lines at the release steps).
 
+## Repository Finalization (before the releases)
+
+- Gates on the ticket tip: licensing and hygiene passed; Secret Gate passed (13 commits).
+- Ticket branch pushed; SDK `verify` run `49201835353` passed (publish skipped on a branch).
+- Merged into `personal`: `49738e5299` (`--no-ff`, tree equal to the ticket branch); Secret Gate passed (14 commits);
+  pushed `a6116f224e..49738e5299`. SDK `verify` run `49202272777` on `personal` passed.
+- The user's checkout: fast-forwarded to `49738e5299`; its uncommitted entries were not touched.
+- The ticket folder stays in `tickets/in-progress/` until the releases are done.
+
 ## Release / Publication / Deployment
 
-Pending.
+Status 2026-12-14 04:10 CET: **Blocked** before the beta tag. Nothing is tagged or published.
+
+### Pre-tag checks for `v1.5.17-beta.1` on `49738e5299`
+
+| Check | Result |
+| --- | --- |
+| Secret Gate `v1.5.16..HEAD` (69 commits) | Passed |
+| Extensions catalog key and assets | Passed |
+| Applications listing key and assets; built-node probe (`verified`, 2 entries) | Passed |
+| Server `prebuild` and `build` | Passed |
+| Desktop signing readiness (`check-release-trust.mjs`) | Passed (witness `v1.5.16`, run `49120892109`) |
+| Release smoke check (`release_smoke.py`) | **Failed: Codex, 3 of 3 rows.** Claude, Grok, Antigravity, AutoByteus: 11 of 11 passed |
+
+- Smoke evidence: `evidence/delivery/release-smoke-v1.5.17-beta.1-attempt-1.txt`. Every failing row is the Codex usage-limit
+  refusal ("try again at Dec 19th, 2026 11:26 AM").
+- Classification: the platform's (account quota). A rerun before the reset fails the same way.
+- Guide rule (`RELEASE.md`, Release smoke check): no tag; wait for the reset, or the user waives that runtime for this
+  release and the waiver is recorded.
+- What the beta changes in product source since `v1.5.16`: the three frontend SDK agent-chat files, one constant in the
+  AutoByteus runtime and the work-journal renderer, one test path in a comment, and web build configuration from the
+  test move. No Codex-named source file changed.
+- Waiting on this: every release in the chain (beta, SDK 0.4.2, Lead Radar 1.2.1, listing entry). SDK 0.4.2 needs an
+  AutoByteus release that carries the SDK sources.
+- Done while waiting: the isolated stable `v1.5.16` node for AC-007 is seeded with Lead Radar 1.2.0 from the live
+  listing (2 searches, 6 drafts, stored key) and snapshotted.
