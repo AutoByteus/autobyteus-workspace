@@ -1,0 +1,29 @@
+# API-05c-node-file-reader-without-caps | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:51:04Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/capcause.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+--- capabilities of this process:
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+--- chmod 000 folder, read a file inside it (what the test relies on):
+READ REFUSED: permission checks apply
+--- the test's own guard (tests/unit/node-files/node-file-reader.test.ts:63):
+    const loop = await reader.open(path.join(root, "loop-a"));
+    expect(loop).toMatchObject({ ok: false, statusCode: 400, code: "NODE_FILE_UNREADABLE" });
+    if (!loop.ok) expect(loop.message).not.toContain(root);
+    if (process.platform !== "win32" && process.getuid?.() !== 0) {
+      await fs.chmod(path.join(root, "folder"), 0o000);
+      expect(await reader.open(path.join(root, "folder", "notes.md"))).toMatchObject({ ok: false, statusCode: 400, code: "NODE_FILE_UNREADABLE" });
+    }
+  });
+--- the test file alone:
+ ✓ tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > NAS-39 checks a regular file by absolute path, read-only, with its type and version
+ ✓ tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > follows a symbolic link to its target and types it by the real path
+ ✓ tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > refuses a relative path, a '..' segment, a NUL byte and a missing value with NODE_FILE_PATH_INVALID
+ ✓ tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > answers a missing file (and a file below a file) 404 NODE_FILE_NOT_FOUND, a folder 400 NODE_FILE_IS_FOLDER
+ ✓ tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > answers a path the operating system refuses, or a link loop, 400 NODE_FILE_UNREADABLE, with no path in the message
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+# exit 0  (2026-12-14T20:51:05Z)

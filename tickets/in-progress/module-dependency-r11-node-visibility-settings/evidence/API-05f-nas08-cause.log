@@ -1,0 +1,33 @@
+# API-05f-nas08-cause | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T21:30:17Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/nas08-cause.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+--- the container marker in this namespace: /.dockerenv exists: yes
+--- the detection (src/server-addressing/runs-in-container.ts):
+3:let cached: boolean | null = null;
+10:  cached ??= fs.existsSync("/.dockerenv");
+11:  return cached;
+--- the rule that uses it (src/private-network/private-network-role.ts):
+108:    runsInContainer?(): boolean;
+229:    if (this.dependencies.runsInContainer?.()) return overview("container");
+--- the test composes the real private network with the real detection (tests/unit/private-network/private-network-resolver.test.ts):
+=== A: the resolver test file as it is (expect the two NAS-08 failures)
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists
+ × tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ × tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal kee
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else c
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+=== B: the same file with fs.existsSync('/.dockerenv') answering false (diagnostic preload via NODE_OPTIONS; nothing in the repo is changed)
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal kee
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else c
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+tracked changes after: 0
+# exit 0  (2026-12-14T21:30:26Z)

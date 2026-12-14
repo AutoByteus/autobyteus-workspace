@@ -1,0 +1,27 @@
+# API-06-base-parity | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:52:20Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/base-parity.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+detached at 5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2 (the base): module imports services: 1
+=== P1: the base's own tests against the base module (control)
+exit 1
+ Test Files  1 failed | 10 passed (11)
+      Tests  2 failed | 108 passed (110)
+test lines at base: 110
+failing at base:
+× tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+× tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+=== P2: HEAD's node-info.test.ts (4 new cases, extended store) against the BASE module
+exit 1
+ Test Files  1 failed | 10 passed (11)
+      Tests  2 failed | 112 passed (114)
+--- the four new cases and the two they sit beside, at the BASE module:
+✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on
+failing against the base module:
+× tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+× tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+returned to 7e539c2497a35d77621f97bcebb1eb90098c54c0; tracked changes: 0
+# exit 0  (2026-12-14T20:52:37Z)
