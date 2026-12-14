@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-const source = readFileSync(new URL('../wait-for-x-wsl.sh', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../layer/wait-for-x-wsl.sh', import.meta.url), 'utf8')
 // The program under the wrapper: its arguments, its pid and whether the X socket was there when it started.
 const probe = `
 const { statSync } = require('node:fs')

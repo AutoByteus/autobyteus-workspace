@@ -10,7 +10,7 @@ const sessions = vi.hoisted(() => {
   const window = { closeAllConnections: vi.fn(async () => {}) }
   return { main, window, fromPartition: vi.fn(() => main) }
 })
-vi.mock('electron', () => ({ session: { defaultSession: sessions.window, fromPartition: sessions.fromPartition } }))
+vi.mock('electron', () => ({ app: { isPackaged: false }, session: { defaultSession: sessions.window, fromPartition: sessions.fromPartition } }))
 vi.mock('../backendPortAvailability', async original => ({
   ...await original<typeof import('../backendPortAvailability')>(), assertBackendPortAvailable: vi.fn().mockResolvedValue(undefined),
 }))

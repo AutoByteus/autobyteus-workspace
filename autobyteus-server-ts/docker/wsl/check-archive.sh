@@ -29,7 +29,9 @@ id -nG vncuser | grep -qw kvm
 test -x /usr/local/bin/autobyteus-wsl-start
 bash -n /usr/local/bin/autobyteus-wsl-start
 test -x /usr/local/bin/wait-for-x-wsl.sh
-node /archive-check/desktop-programs.mjs check < /etc/supervisor/wsl/desktop-wsl.conf
+node /archive-check/layer/desktop-programs.mjs check < /etc/supervisor/wsl/desktop-wsl.conf
+# A new setup carries this checkout's layer, so its first start finds it unchanged.
+test "$(cat /etc/autobyteus/wsl-layer-id)" = "$(bash /archive-check/layer/install-wsl-layer.sh --id /archive-check/layer)"
 grep -Fq -- '-rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600' /usr/local/bin/start-vnc-wsl.sh
 cd /opt/autobyteus/server-package
 test "$(node -p "require('./server-package.json').version")" = "$1"

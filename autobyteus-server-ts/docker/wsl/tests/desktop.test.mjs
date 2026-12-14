@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { verifyListeners } from '../check-listeners.mjs'
 
-const script = fileURLToPath(new URL('../desktop-programs.mjs', import.meta.url))
+const script = fileURLToPath(new URL('../layer/desktop-programs.mjs', import.meta.url))
 const run = (mode, input) => spawnSync(process.execPath, [script, mode], { input, encoding: 'utf8' })
 const names = ['dbus', 'tigervnc', 'xfce', 'fcitx', 'disable_screensaver', 'copyq']
 // The base image writes fcitx as a quoted shell line; supervisor splits it into arguments.

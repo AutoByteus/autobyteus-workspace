@@ -10,21 +10,6 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     && (getent group kvm || groupadd --system kvm) \
     && usermod -aG kvm vncuser && chown -R vncuser:vncuser /home/autobyteus
 
-COPY wsl.conf /etc/wsl.conf
-COPY supervisord-wsl.conf /etc/supervisor/wsl/supervisord.conf
-COPY --chmod=755 autobyteus-wsl-start /usr/local/bin/autobyteus-wsl-start
-COPY --chmod=755 wait-for-x-wsl.sh /usr/local/bin/wait-for-x-wsl.sh
-
-# Preserve the pinned desktop's checks, geometry and session setup. Fail the build
-# if the base no longer has the expected VNC invocation.
-RUN --mount=type=bind,source=desktop-programs.mjs,target=/tmp/desktop-programs.mjs \
-    set -eu; \
-    conf=/etc/supervisor/wsl/desktop-wsl.conf; \
-    base=/etc/supervisor/conf.d/base.conf; \
-    original="$(find /usr /opt -name start-vnc.sh -type f -print -quit)"; \
-    test -n "$original"; \
-    node /tmp/desktop-programs.mjs generate < "$base" > "$conf"; \
-    script=/usr/local/bin/start-vnc-wsl.sh; \
-    sed -E 's@-rfbport[[:space:]]+[^[:space:]]+@-rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600@g' "$original" > "$script"; \
-    grep -Fq -- '-rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock' "$script"; \
-    chmod 755 "$script"; bash -n "$script"
+# The Linux layer (layer/), installed by the same installer the Windows app runs on an existing
+# install. It fails the build if the base lacks the expected desktop programs or VNC invocation.
+RUN --mount=type=bind,source=layer,target=/tmp/layer bash /tmp/layer/install-wsl-layer.sh /tmp/layer

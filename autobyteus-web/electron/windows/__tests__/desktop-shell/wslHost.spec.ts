@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { PassThrough } from 'node:stream'
 import { it, expect, vi } from 'vitest'
 import { windowsDistribution, wslResumeEnvironment } from '../../../launch-profile/windowsDistribution'
 import { WslHost } from '../../wslHost'
@@ -85,4 +86,33 @@ it('isolates every distribution-specific action and re-enters the test profile o
     AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE: 'e2e', AUTOBYTEUS_ELECTRON_DATA_ROOT: root, AUTOBYTEUS_ELECTRON_SERVER_PORT: '34000',
   })
   expect(() => target.directory('C')).toThrow()
+})
+
+it('feeds a root script its input on stdin and reports a failure with its exit code and output', async () => {
+  const host = new WslHost(windowsDistribution({ name: 'production' } as any))
+  const sent: Buffer[] = []
+  let stdin = new PassThrough()
+  let done: (error: Error | null, stdout: string, stderr: string) => void = () => {}
+  vi.mocked(execFile).mockImplementation(((...args: any[]) => {
+    done = args.at(-1)
+    stdin = new PassThrough().on('data', chunk => sent.push(chunk)) as PassThrough
+    return { stdin }
+  }) as any)
+  const signal = new AbortController().signal
+  const result = host.rootWithInput('echo ok', Buffer.from([0, 13, 10, 255]), 120_000, signal)
+  done(null, 'LAYER unchanged\n', '')
+  await expect(result).resolves.toBe('LAYER unchanged')
+  const [file, argv, options] = vi.mocked(execFile).mock.calls.at(-1) as any
+  expect(file).toMatch(/\\System32\\wsl.exe$/)
+  expect(argv).toEqual(['-d', 'AutoByteus', '-u', 'root', '--exec', '/bin/bash', '-c', 'echo ok'])
+  expect(options).toMatchObject({ timeout: 120_000, signal, windowsHide: true })
+  expect(options.env.WSLENV).toBe('')
+  expect(options.shell).toBeUndefined()
+  expect(Buffer.concat(sent)).toEqual(Buffer.from([0, 13, 10, 255]))
+
+  const failed = host.rootWithInput('exit 2', Buffer.from('x'), 120_000)
+  // The script can exit before it has read its input; that must not surface as an uncaught error.
+  stdin.emit('error', Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }))
+  done(Object.assign(new Error('Command failed'), { code: 2 }), '', 'tar: broken')
+  await expect(failed).rejects.toMatchObject({ code: 2, stderr: 'tar: broken' })
 })

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-const source = readFileSync(new URL('../autobyteus-wsl-start', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../layer/autobyteus-wsl-start', import.meta.url), 'utf8')
 function setup(t, answer = 'echo nat') {
   const dir = mkdtempSync(join(tmpdir(), 'wsl-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
