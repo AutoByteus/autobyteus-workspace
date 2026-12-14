@@ -5,7 +5,8 @@
  * - a user message holding `RLY-REQUEST-<tag>` is answered with the text `RLY-REPLY-<tag>`;
  * - a delegated task from an agent on a peer node ("… sender run id "<id>" on node "<node>"", with "Write a file at
  *   <path> whose whole content is the single line <line>") is carried out as two tool calls, `write_file` then
- *   `send_message_to` (the reply with that file), then the text "done";
+ *   `send_message_to` (the reply with that file; through `call_tool` when the runtime declares the tool that way), then
+ *   the text "done";
  * - anything else is answered "ok".
  *
  * It records each request without its values: which credential header came (`synthetic`: the seam's non-secret; `other`;
@@ -94,7 +95,9 @@ export class ScriptedAnthropicProvider {
     const from = all.match(/sender run id "([^"]+)" on node "([^"]+)"/);
     const work = all.match(/Write a file at (\S+) whose whole content is the single line (\S+?)\./);
     const tag = (userTexts.at(-1) ?? "").match(/RLY-REQUEST-([A-Za-z0-9]+)/)?.[1] ?? null;
-    if (from && work && tools.includes("write_file") && tools.includes("send_message_to")) {
+    /** The native runtime declares a searchable tool only through `call_tool` `{name, arguments}`. */
+    const send = tools.includes("send_message_to") ? "declared" : tools.includes("call_tool") ? "searchable" : null;
+    if (from && work && tools.includes("write_file") && send) {
       const [, file, line] = work;
       if (results.length === 0) {
         note("task-write", 200, line!, toolErrors);
@@ -102,8 +105,9 @@ export class ScriptedAnthropicProvider {
       }
       if (results.length === 1) {
         note("task-send", 200, line!, toolErrors);
-        return this.reply(response, body, { tool: "send_message_to",
-          input: { target_agent_run_id: from[1], node: from[2], content: "done", reference_files: [file] } });
+        const message = { target_agent_run_id: from[1], node: from[2], content: "done", reference_files: [file] };
+        return this.reply(response, body, send === "declared" ? { tool: "send_message_to", input: message }
+          : { tool: "call_tool", input: { name: "send_message_to", arguments: message } });
       }
       note("task-done", 200, line!, toolErrors);
       return this.reply(response, body, { text: "done" });
