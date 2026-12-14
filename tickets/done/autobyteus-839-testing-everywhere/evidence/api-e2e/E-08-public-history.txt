@@ -1,0 +1,12 @@
+# E-08 public history — e08_public.sh — LR 93fdd25..bba0c63, PL bed662f..8197053, every commit — this Mac — 2026-12-14 10:00:25 UTC
+== lr 93fdd25..bba0c63: 5 commits, 695 added lines, 28 file names, 0 binary entries
+  identities: AutoByteus Implementation Engineer <implementation-engineer@autobyteus.local>;
+  pattern checks: 28, with a match: 0
+== pl bed662f..8197053: 5 commits, 2472 added lines, 49 file names, 0 binary entries
+  identities: AutoByteus Implementation Engineer <implementation-engineer@autobyteus.local>;
+  added: an internal ticket id or path: 2 line(s)
+  pattern checks: 28, with a match: 1
+== control: the same patterns find a planted path and ticket id
+2
+
+Judged: the 2 matches in Proofline (added lines 1830, 1932) are TESTING.md lines that already named tickets/done/autobyteus-application/probes/, the public repository's own folder, present on its base bed662f. Not an internal ticket path. No other match. Result: Pass.

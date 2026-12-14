@@ -1,0 +1,8 @@
+# E-06 moves only — node e06_moves.mjs <clones> — LR 93fdd25..bba0c63, PL bed662f..8197053, WEB 5827380..5705a4f — this Mac — 2026-12-14 09:59:59 UTC
+== lr 93fdd25..HEAD: statuses {"M":4,"A":3,"R":21}; 21 moved files, 99 changed lines, 0 moved with no change
+  not a move (tickets/ aside): M DESIGN.md | M RELEASE.md | A TEST-CATALOG.md | M TESTING.md | M scripts/check_secrets.sh | A tests/others/test-catalog.test.ts | A tests/others/test-catalog.ts
+== pl bed662f..HEAD: statuses {"M":4,"A":21,"R":24}; 24 moved files, 54 changed lines, 0 moved with no change
+  not a move (tickets/ aside): M DESIGN.md | A TEST-CATALOG.md | M TESTING.md | M package.json | A test/others/test-catalog.js | A test/others/test-catalog.test.js | M test/page/harness-entry.js
+== web 5827380..HEAD: statuses {"M":7,"A":26,"R":40}; 40 moved files, 90 changed lines, 9 moved with no change
+  not a move (tickets/ aside): M DESIGN.md | M README.md | M RELEASE.md | A TEST-CATALOG.md | M TESTING.md | M tests/browser/frame-bundles.ts | M tests/built/html-article-import.ts | A tests/others/test-catalog.test.ts | A tests/others/test-catalog.ts | M vitest.config.ts
+PROBLEMS 0

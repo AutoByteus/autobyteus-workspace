@@ -1,0 +1,19 @@
+# Lead Radar comment lines naming moved paths: python3 -I probes/replace_old_paths.py <repo> moves/lead-radar.tsv --apply <files>, after the moves; committed in 8af89d5
+written: 2026-12-14T09:13:48Z; machine: macOS (this Mac), node v22.23.1
+
+scripts/check_secrets.sh:4
+  - # With file arguments it scans only those files (used by tests/secret-gate.test.ts); without, the tracked files
+  + # With file arguments it scans only those files (used by tests/others/secret-gate.test.ts); without, the tracked files
+tests/e2e/deletion/search-deletion.e2e.test.ts:14
+  - *   (AC-003, a search whose run never started, is proven by tests/search-deletion-service.test.ts: on a real node the
+  + *   (AC-003, a search whose run never started, is proven by tests/deletion/search-deletion-service.test.ts: on a real node the
+tests/e2e/deletion/search-deletion.e2e.test.ts:36
+  - * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<path> npx vitest run tests/e2e/search-deletion.e2e.test.ts --no-watch
+  + * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<path> npx vitest run tests/e2e/deletion/search-deletion.e2e.test.ts --no-watch
+tests/e2e/page/lead-radar.phone.e2e.test.ts:26
+  - * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<..> AUTOBYTEUS_WEB_DIR=<..> npx vitest run tests/e2e/lead-radar.phone.e2e.test.ts --no-watch
+  + * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<..> AUTOBYTEUS_WEB_DIR=<..> npx vitest run tests/e2e/page/lead-radar.phone.e2e.test.ts --no-watch
+tests/e2e/page/lead-radar.ui.e2e.test.ts:26
+  - * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<..> AUTOBYTEUS_WEB_DIR=<..> npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch
+  + * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<..> AUTOBYTEUS_WEB_DIR=<..> npx vitest run tests/e2e/page/lead-radar.ui.e2e.test.ts --no-watch
+lines changed: 5; applied: True

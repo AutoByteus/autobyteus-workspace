@@ -1,0 +1,97 @@
+
+> @autobyteus/lead-radar@1.2.2 test
+> vitest run --no-watch --reporter=default --reporter=json --outputFile.json=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-testing-everywhere/tickets/in-progress/autobyteus-839-testing-everywhere/evidence/IMP-23-lead-radar-after-reader/unit.json
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar
+
+(node:85776) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85774) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85781) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85777) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85778) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85782) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85780) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85775) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85926) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/chat/search-chat-service.test.ts > SearchChatService: a chat message to a search's agent (autobyteus-789, DS-L2) > when the reopened run cannot be followed, the message is not sent, chat work ends and the run is ended
+Lead Radar could not subscribe to the run of search 970d98f9-44c8-4600-8cb0-ecb91a425e70: Error: transport
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mtests/chat/search-chat-service.test.ts:118:36
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at [90mfile:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+ ✓ tests/results/read-and-decision.test.ts (7 tests) 233ms
+stderr | tests/lifecycle/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed, without sending
+Lead Radar could not subscribe to the run of search 611b61fd-06db-48a6-87f5-60e8981cf967: Error: transport
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mtests/lifecycle/search-lifecycle-service.test.ts:122:38
+    at [90mfile:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+    at runTest [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1574:12[90m)[39m
+    at runSuite [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+    at runSuite [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+    at runSuite [90m(file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1729:8[90m)[39m
+
+ ✓ tests/chat/search-chat-service.test.ts (11 tests) 293ms
+ ✓ tests/start/search-settings.test.ts (19 tests) 337ms
+(node:86031) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/others/secret-gate.test.ts (7 tests) 650ms
+(node:86154) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86045) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86086) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/database/migration.test.ts (1 test) 30ms
+ ✓ tests/chat/page-chat.test.ts (14 tests) 28ms
+ ✓ tests/deletion/search-deletion-service.test.ts (5 tests) 200ms
+ ✓ tests/others/test-catalog.test.ts (15 tests) 32ms
+ ✓ tests/results/result-rules.test.ts (31 tests) 900ms
+ ✓ tests/results/quote-matcher.test.ts (16 tests) 5ms
+(node:86160) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/database/busy-database.test.ts (2 tests) 928ms
+   ✓ a busy database > a tool write waits for a reader in another process and succeeds  472ms
+   ✓ a busy database > a failure write waits for a reader in another process and the search ends failed  454ms
+ ✓ tests/tavily/tavily.test.ts (53 tests) 924ms
+ ✓ tests/agent/agent-instructions.test.ts (2 tests) 4ms
+(node:86163) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/page/search-style.test.ts (1 test) 2ms
+ ✓ tests/lifecycle/search-lifecycle-service.test.ts (46 tests) 1356ms
+(node:86165) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86166) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86171) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86170) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86169) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/real-node/lead-radar.e2e.test.ts (24 tests | 24 skipped)
+ ↓ tests/e2e/deletion/search-deletion.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/page/lead-radar.phone.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/page/lead-radar.ui.e2e.test.ts (9 tests | 9 skipped)
+ ✓ tests/agent/manifest.test.ts (7 tests) 6ms
+ ✓ tests/results/search-result-service.test.ts (32 tests) 1851ms
+
+ Test Files  17 passed | 5 skipped (22)
+      Tests  269 passed | 42 skipped (311)
+   Start at  10:44:53
+   Duration  2.41s (transform 1.54s, setup 0ms, collect 3.82s, tests 7.78s, environment 3ms, prepare 2.16s)
+
+JSON report written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-testing-everywhere/tickets/in-progress/autobyteus-839-testing-everywhere/evidence/IMP-23-lead-radar-after-reader/unit.json

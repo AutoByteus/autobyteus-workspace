@@ -1,0 +1,13 @@
+Commit: LR 93fdd25 / PL bed662f / web 5827380; macOS arm64, Node v22.23.1; 2026-12-14; see investigation-notes.md R4-R8
+yarn run v1.22.22
+$ vitest run --config vitest.browser.config.ts
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing
+
+
+ Test Files  9 passed (9)
+      Tests  236 passed (236)
+   Start at  09:19:32
+   Duration  1559.24s (transform 203ms, setup 0ms, import 3.19s, tests 1554.81s, environment 0ms)
+
+Done in 1559.69s.

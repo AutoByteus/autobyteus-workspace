@@ -1,0 +1,16 @@
+# DEL-01 pre-push gates — 2026-12-14 (delivery engineer)
+# Ranges are origin/main..codex/autobyteus-839-testing in each repository; commands run in each ticket worktree.
+== autobyteus-839-lead-radar head 20900be main 93fdd25 behind 0
+No secret-like value in 106 files.
+check_secrets.sh exit 0
+gitleaks exit 0 over 7 commits
+name check: bad 0, case duplicates 0
+== autobyteus-839-proofline head 63a1d69 main bed662f behind 0
+checked 759 repo files for key-shaped values
+no secret values found
+check-secrets.mjs --tree exit 0
+gitleaks exit 0 over 6 commits
+name check: bad 0, case duplicates 0
+== autobyteus-839-testing head c389a0a main 6346051 behind 0
+gitleaks exit 0 over 8 commits
+name check: bad 0, case duplicates 0

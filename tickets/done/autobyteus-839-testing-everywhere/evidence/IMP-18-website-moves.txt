@@ -1,0 +1,125 @@
+# Website moves (design step 2): python3 -I probes/apply_moves.py <repo> moves/website.tsv --apply, on 5827380
+date: 2026-12-14T09:34:46Z; machine: macOS (this Mac). UNRESOLVED literals are archive entry names and package paths inside assertions, left as written; IMPORTER lines are files that stay but import a moved helper
+
+REWRITE tests/app/articles/admin-utils.test.ts:3 ../../app/utils/admin/article-import -> ../../../app/utils/admin/article-import
+REWRITE tests/app/articles/admin-utils.test.ts:4 ../../app/utils/admin/article-import-flow -> ../../../app/utils/admin/article-import-flow
+REWRITE tests/app/articles/admin-utils.test.ts:5 ../../app/utils/admin/image-references -> ../../../app/utils/admin/image-references
+REWRITE tests/app/articles/admin-utils.test.ts:6 ../../app/utils/admin/login-error -> ../../../app/utils/admin/login-error
+REWRITE tests/app/articles/admin-utils.test.ts:7 ../../app/utils/admin/article-image-upload -> ../../../app/utils/admin/article-image-upload
+REWRITE tests/app/articles/admin-utils.test.ts:8 ../../app/utils/admin/problem-text -> ../../../app/utils/admin/problem-text
+REWRITE tests/app/articles/article-package-shapes.test.ts:6 ../../app/utils/admin/article-import -> ../../../app/utils/admin/article-import
+REWRITE tests/app/homepage-downloads/download-store.test.ts:8 ../fixtures/user-agents -> ../../fixtures/user-agents
+REWRITE tests/app/homepage-downloads/download-store.test.ts:12 ../../app/stores/downloadStore -> ../../../app/stores/downloadStore
+REWRITE tests/app/html-articles/html-article-import.test.ts:7 ../../app/utils/admin/article-import -> ../../../app/utils/admin/article-import
+REWRITE tests/app/html-articles/html-article-import.test.ts:8 ../../app/utils/admin/html-article-import -> ../../../app/utils/admin/html-article-import
+REWRITE tests/app/html-articles/html-article-import.test.ts:9 ../../app/utils/admin/problem-text -> ../../../app/utils/admin/problem-text
+UNRESOLVED tests/app/html-articles/html-article-import.test.ts:57 ../evil.txt
+UNRESOLVED tests/app/html-articles/html-article-import.test.ts:57 ../evil.txt is not a usable file path (it points outside the folder or is too long).
+REWRITE tests/app/homepage-animation/jumping-frog-animation.test.ts:20 ../../app/components/landing/JumpingFrogAnimation.vue -> ../../../app/components/landing/JumpingFrogAnimation.vue
+SELF-RELATIVE tests/app/homepage-animation/jumping-frog-animation.test.ts:20 const SFC = fileURLToPath(new URL('../../../app/components/landing/JumpingFrogAnimation.vue', import.meta.url))
+REWRITE tests/app/homepage-downloads/visitor-os.test.ts:6 ../../app/utils/visitorOs -> ../../../app/utils/visitorOs
+REWRITE tests/app/homepage-downloads/visitor-os.test.ts:7 ../fixtures/user-agents -> ../../fixtures/user-agents
+REWRITE tests/browser/html-articles/article-frame.test.ts:8 ../../shared/types/blog -> ../../../shared/types/blog
+REWRITE tests/browser/html-articles/article-frame.test.ts:9 ../../shared/blog/html-article-package -> ../../../shared/blog/html-article-package
+REWRITE tests/browser/html-articles/article-frame.test.ts:10 ../built/admin-client -> ../../built/admin-client
+REWRITE tests/browser/html-articles/article-frame.test.ts:11 ../built/html-article-import -> ../../built/html-article-import
+REWRITE tests/browser/html-articles/article-frame.test.ts:12 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/html-articles/article-frame.test.ts:13 ./frame-bundles -> ../frame-bundles
+REWRITE tests/browser/html-articles/article-frame.test.ts:17 ./site-browser -> ../site-browser
+REWRITE tests/browser/homepage-apps/homepage-apps.test.ts:12 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/homepage-apps/homepage-apps.test.ts:13 ./site-browser -> ../site-browser
+REWRITE tests/browser/homepage-tutorials/homepage-carousel.test.ts:12 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/homepage-tutorials/homepage-carousel.test.ts:13 ./site-browser -> ../site-browser
+REWRITE tests/browser/homepage-diagrams/homepage-diagrams.test.ts:12 ../../app/utils/agentTeams -> ../../../app/utils/agentTeams
+REWRITE tests/browser/homepage-diagrams/homepage-diagrams.test.ts:13 ../../app/utils/networkCase -> ../../../app/utils/networkCase
+REWRITE tests/browser/homepage-diagrams/homepage-diagrams.test.ts:14 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/homepage-diagrams/homepage-diagrams.test.ts:15 ./site-browser -> ../site-browser
+REWRITE tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts:14 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts:15 ../fixtures/user-agents -> ../../fixtures/user-agents
+REWRITE tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts:16 ./paced-proxy -> ../paced-proxy
+REWRITE tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts:17 ./release-fixture -> ../release-fixture
+REWRITE tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts:18 ./site-browser -> ../site-browser
+REWRITE tests/browser/homepage-downloads/homepage-downloads.test.ts:18 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/homepage-downloads/homepage-downloads.test.ts:19 ../fixtures/user-agents -> ../../fixtures/user-agents
+REWRITE tests/browser/homepage-downloads/homepage-downloads.test.ts:20 ./release-fixture -> ../release-fixture
+REWRITE tests/browser/homepage-downloads/homepage-downloads.test.ts:21 ./site-browser -> ../site-browser
+REWRITE tests/browser/homepage-offers/homepage-headline.test.ts:11 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/homepage-offers/homepage-headline.test.ts:12 ./site-browser -> ../site-browser
+REWRITE tests/browser/homepage-animation/homepage-motion.test.ts:15 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/homepage-animation/homepage-motion.test.ts:16 ./site-browser -> ../site-browser
+REWRITE tests/browser/homepage-offers/homepage-offers.test.ts:11 ../built/load-built-app -> ../../built/load-built-app
+REWRITE tests/browser/homepage-offers/homepage-offers.test.ts:12 ./site-browser -> ../site-browser
+REWRITE tests/built/admin-auth/admin-auth.test.ts:9 ./admin-client -> ../admin-client
+REWRITE tests/built/admin-auth/admin-auth.test.ts:10 ./load-built-app -> ../load-built-app
+REWRITE tests/built/articles/article-packages.test.ts:5 ../../shared/types/blog -> ../../../shared/types/blog
+REWRITE tests/built/articles/article-packages.test.ts:6 ../../shared/types/blog-import -> ../../../shared/types/blog-import
+REWRITE tests/built/articles/article-packages.test.ts:7 ./admin-client -> ../admin-client
+REWRITE tests/built/articles/article-packages.test.ts:8 ./article-package -> ../article-package
+REWRITE tests/built/articles/article-packages.test.ts:9 ./load-built-app -> ../load-built-app
+REWRITE tests/built/articles/article-packages.test.ts:10 ./stored-article -> ../stored-article
+UNRESOLVED tests/built/articles/article-packages.test.ts:71 ../../outside.png
+UNRESOLVED tests/built/articles/article-packages.test.ts:76 ../shared/…
+UNRESOLVED tests/built/articles/article-packages.test.ts:89 ../shared/outside.png
+REWRITE tests/built/articles/blog-publishing.test.ts:10 ../../shared/types/blog -> ../../../shared/types/blog
+REWRITE tests/built/articles/blog-publishing.test.ts:11 ../../shared/types/blog-import -> ../../../shared/types/blog-import
+REWRITE tests/built/articles/blog-publishing.test.ts:12 ./admin-client -> ../admin-client
+REWRITE tests/built/articles/blog-publishing.test.ts:13 ./article-package -> ../article-package
+REWRITE tests/built/articles/blog-publishing.test.ts:14 ./load-built-app -> ../load-built-app
+REWRITE tests/built/articles/blog-publishing.test.ts:15 ./stored-article -> ../stored-article
+REWRITE tests/built/downloads/download-release-window.test.ts:7 ../../server/downloads/download-catalog -> ../../../server/downloads/download-catalog
+REWRITE tests/built/downloads/download-release-window.test.ts:8 ../fixtures/release-window -> ../../fixtures/release-window
+REWRITE tests/built/downloads/download-release-window.test.ts:9 ./load-built-app -> ../load-built-app
+REWRITE tests/built/downloads/downloads.test.ts:10 ../../server/downloads/download-catalog -> ../../../server/downloads/download-catalog
+REWRITE tests/built/downloads/downloads.test.ts:11 ../fixtures/release-window -> ../../fixtures/release-window
+REWRITE tests/built/downloads/downloads.test.ts:12 ./load-built-app -> ../load-built-app
+REWRITE tests/built/html-articles/html-articles.test.ts:9 ../../shared/types/blog -> ../../../shared/types/blog
+REWRITE tests/built/html-articles/html-articles.test.ts:10 ../server/blog/bundle-zips -> ../../server/bundle-zips
+REWRITE tests/built/html-articles/html-articles.test.ts:11 ./admin-client -> ../admin-client
+REWRITE tests/built/html-articles/html-articles.test.ts:12 ./article-package -> ../article-package
+REWRITE tests/built/html-articles/html-articles.test.ts:13 ./html-article-import -> ../html-article-import
+REWRITE tests/built/html-articles/html-articles.test.ts:14 ./load-built-app -> ../load-built-app
+REWRITE tests/built/html-articles/html-articles.test.ts:15 ./stored-article -> ../stored-article
+UNRESOLVED tests/built/html-articles/html-articles.test.ts:71 ../x.txt
+UNRESOLVED tests/built/html-articles/html-articles.test.ts:73 ../x.txt
+UNRESOLVED tests/built/html-articles/html-articles.test.ts:129 ../../x/index.html
+REWRITE tests/built/site/site.test.ts:4 ./load-built-app -> ../load-built-app
+REWRITE tests/built/site/trailing-slash.test.ts:2 ./load-built-app -> ../load-built-app
+REWRITE tests/server/html-articles/article-bundle-unpacker.test.ts:11 ./bundle-zips -> ../bundle-zips
+UNRESOLVED tests/server/html-articles/article-bundle-unpacker.test.ts:104 ../x.png
+UNRESOLVED tests/server/html-articles/article-bundle-unpacker.test.ts:112 ../evil.txt
+UNRESOLVED tests/server/html-articles/article-bundle-unpacker.test.ts:113 ../evil.txt
+UNRESOLVED tests/server/html-articles/article-bundle-unpacker.test.ts:118 ../evil.txt
+UNRESOLVED tests/server/html-articles/article-bundle-unpacker.test.ts:175 ./img/c.png
+REWRITE tests/server/articles/article-import-service.test.ts:5 ./import-harness -> ../import-harness
+REWRITE tests/server/articles/article-media-store.test.ts:11 ./import-harness -> ../import-harness
+REWRITE tests/server/articles/article-service.test.ts:9 ./import-harness -> ../import-harness
+REWRITE tests/server/html-articles/html-articles.test.ts:16 ./bundle-zips -> ../bundle-zips
+REWRITE tests/server/html-articles/html-articles.test.ts:17 ./import-harness -> ../import-harness
+UNRESOLVED tests/server/html-articles/html-articles.test.ts:74 ../evil.txt
+UNRESOLVED tests/server/html-articles/html-articles.test.ts:75 ../evil.txt
+UNRESOLVED tests/server/html-articles/html-articles.test.ts:214 ../index.html
+REWRITE tests/server/import-harness.ts:13 ../../../server/blog/article-import-service -> ../../server/blog/article-import-service
+REWRITE tests/server/import-harness.ts:14 ../../../server/blog/blog-queries -> ../../server/blog/blog-queries
+REWRITE tests/server/import-harness.ts:15 ../../../server/blog/article-media-repository -> ../../server/blog/article-media-repository
+REWRITE tests/server/import-harness.ts:16 ../../../server/blog/article-media-store -> ../../server/blog/article-media-store
+REWRITE tests/server/import-harness.ts:17 ../../../server/blog/article-repository -> ../../server/blog/article-repository
+REWRITE tests/server/import-harness.ts:18 ../../../server/blog/article-service -> ../../server/blog/article-service
+REWRITE tests/server/import-harness.ts:19 ../../../server/blog/article-bundle-store -> ../../server/blog/article-bundle-store
+REWRITE tests/server/import-harness.ts:20 ../../../server/blog/html-article-import-service -> ../../server/blog/html-article-import-service
+UNRESOLVED tests/server/articles/package-paths.test.ts:12 ../x.png
+UNRESOLVED tests/server/articles/package-paths.test.ts:16 ./media/a%20b.png
+UNRESOLVED tests/server/articles/package-paths.test.ts:17 ../media/a.png?v=2#x
+UNRESOLVED tests/server/articles/package-paths.test.ts:19 ../../etc/x.png
+UNRESOLVED tests/server/articles/package-paths.test.ts:30 ./media/图片 one.png
+UNRESOLVED tests/server/articles/package-paths.test.ts:36 ./a.png
+UNRESOLVED tests/server/articles/package-paths.test.ts:36 ../../outside.png
+UNRESOLVED tests/server/articles/package-paths.test.ts:36 ../shared/x.png
+UNRESOLVED tests/server/articles/package-paths.test.ts:38 ../shared/x.png
+UNRESOLVED tests/server/articles/package-paths.test.ts:48 ../shared/outside.png
+REWRITE tests/server/site/client-ip.test.ts:2 ../../server/utils/client-ip -> ../../../server/utils/client-ip
+REWRITE tests/server/site/trailing-slash.test.ts:2 ../../server/plugins/trailing-slash -> ../../../server/plugins/trailing-slash
+IMPORTER tests/browser/frame-bundles.ts:13 ../server/blog/bundle-zips -> ../server/bundle-zips
+IMPORTER tests/built/html-article-import.ts:5 ../server/blog/bundle-zips -> ../server/bundle-zips
+moves 40; importers 2; manual edits 0; problems 0
+applied: 40 file(s) moved and written, 2 importer(s) written
+exit 0

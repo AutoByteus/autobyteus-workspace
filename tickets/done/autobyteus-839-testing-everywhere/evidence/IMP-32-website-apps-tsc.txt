@@ -1,0 +1,19 @@
+# Website: strict type check of the 5 moved Apps-page tests (TESTING.md Type check row), and of main's originals
+Result: one error, TS2345 at application-listing-source.test.ts:41, identical in main's byte-identical original; pre-existing on main, not from the move (FU-003).
+
+## Moved files at the merge
+# Website: the new test files type-checked as TESTING.md prescribes (temporary tsconfig, strict, noUncheckedIndexedAccess)
+command: npx tsc -p <temp>/tsconfig.json; commit 5705a4f (merge staged, uncommitted; tree = 3e0fb1d); date: 2026-12-14T11:03:57Z; files: tests/server/apps-page/application-listing-reader.test.ts tests/server/apps-page/application-listing-source.test.ts tests/server/apps-page/listing-signature.test.ts tests/built/apps-page/applications.test.ts tests/browser/apps-page/apps-page.test.ts
+tests/server/apps-page/application-listing-source.test.ts(41,27): error TS2345: Argument of type 'string | Buffer<ArrayBufferLike>' is not assignable to parameter of type 'BodyInit | null | undefined'.
+  Type 'Buffer<ArrayBufferLike>' is not assignable to type 'BodyInit | null | undefined'.
+    Type 'Buffer<ArrayBufferLike>' is missing the following properties from type 'URLSearchParams': size, append, delete, get, and 2 more.
+exit 2
+
+## origin/main 6346051 originals (git archive copy)
+# Website: the new test files type-checked as TESTING.md prescribes (temporary tsconfig, strict, noUncheckedIndexedAccess)
+fatal: not a git repository (or any of the parent directories): .git
+command: npx tsc -p <temp>/tsconfig.json; commit ; date: 2026-12-14T11:04:08Z; files: tests/server/applications/application-listing-reader.test.ts tests/server/applications/application-listing-source.test.ts tests/server/applications/listing-signature.test.ts tests/built/applications.test.ts tests/browser/apps-page.test.ts
+../../..<temp>/origin-main-6346051/tests/server/applications/application-listing-source.test.ts(41,27): error TS2345: Argument of type 'string | Buffer<ArrayBufferLike>' is not assignable to parameter of type 'BodyInit | null | undefined'.
+  Type 'Buffer<ArrayBufferLike>' is not assignable to type 'BodyInit | null | undefined'.
+    Type 'Buffer<ArrayBufferLike>' is missing the following properties from type 'URLSearchParams': size, append, delete, get, and 2 more.
+exit 2

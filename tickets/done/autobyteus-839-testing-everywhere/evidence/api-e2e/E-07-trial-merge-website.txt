@@ -1,0 +1,229 @@
+# E-07 trial merge — e07_merge.sh — WEB 5705a4f + origin/main 6346051 — env -i, temp HOME — load 25.48 27.67 30.63 — 2026-12-14 10:01:00 UTC
+merging 6346051 into 5705a4f
+Auto-merging DESIGN.md
+CONFLICT (content): Merge conflict in DESIGN.md
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Auto-merging RELEASE.md
+Auto-merging TESTING.md
+CONFLICT (content): Merge conflict in TESTING.md
+Auto-merging tests/browser/homepage-apps/homepage-apps.test.ts
+Auto-merging tests/built/articles/blog-publishing.test.ts
+Automatic merge failed; fix conflicts and then commit the result.
+merge exit 1
+-- unmerged:
+DESIGN.md
+README.md
+TESTING.md
+-- where the incoming tests landed:
+
+## Conflict hunks (git diff, first 150 lines, long lines cut to 300 characters)
+diff --cc DESIGN.md
+index 96efdd9,e030b65..0000000
+--- a/DESIGN.md
++++ b/DESIGN.md
+@@@ -72,15 -73,22 +73,29 @@@ Main flows
+  - **Migrations.** Prisma migrations in `prisma/migrations/`, applied by `prisma migrate deploy` at container start. Never edit an applied migration. The Prisma CLI version is pinned to the client version. Prisma generates a model or table rename as drop + create, which loses the data: write a rena
+  - **URLs.** Page URLs end with `/`; a page path without it is redirected (301, relative `Location`) by `server/plugins/trailing-slash.ts`, the one owner of this policy. The plugin puts its handler first in `nitroApp.h3App.stack`: Nitro's static handler runs before `server/middleware` and would ans
+  - **Page metadata.** Each page sets title, description, `og:title`, `og:description`, `og:url` (`https://autobyteus.com/<route>/`) and Twitter fields. Shared image fields live in `nuxt.config.ts`: the site's link-preview card `public/og-image.jpg` (1200×630 JPEG), rendered by `scripts/render-link
+ -- **Checks.** Contracts of generated or rendered output are checked by `scripts/validate-*.mjs` (`validate-blog-output.mjs` against a running app). Server and admin-utility logic has unit tests in `tests/server/` and `tests/app/` (`yarn test`); behavior of the built server, such as the redirect la
+ +- **Checks.** Contracts of generated or rendered output are checked by `scripts/validate-*.mjs` (`validate-blog-output.mjs` against a running app). Server and admin-utility logic has unit tests in `tests/server/` and `tests/app/`, and `tests/others/` holds the test catalog's check (`yarn test`); b
+  - **Small host.** An HTML article `.zip` (at most 10 MiB) is streamed to `ARTICLE_BUNDLE_DIR/.incoming/` and unpacked one file at a time, never held in memory whole. The production Droplet has about 1 GB (961 MiB) RAM plus 512 MiB swap and is shared with other services (a VPN, two other sites, a t
+  - **Imports.** Type-only imports use `import type` (the Nuxt 4 bundler rejects type names imported as values).
+ -- **Homepage animation.** The homepage's background network (`app/components/landing/AnimatedCollaborationNetwork.vue`) is one canvas behind the whole page, so it competes with every tap on a phone. It draws only while nothing else needs the screen: it pauses while the phone menu is open (it reads
+ +- **Homepage animation.** The homepage's background network (`app/components/landing/AnimatedCollaborationNetwork.vue`) is one canvas behind the whole page, so it competes with every tap on a phone. It draws only while nothing else needs the screen: it pauses while the phone menu is open (it reads
+  - **Homepage images.** Product images on the homepage are static WebP files in `public/images/`, each at most about 200 KB, with explicit `width`/`height` so their space is reserved before they load, and a descriptive `alt` (or `alt=""` inside a control whose label names the picture, as the carous
+++<<<<<<< HEAD
+ +- **Homepage offers and app slides.** An offer is one complete hero message with its explanation. `HeroOffers.vue` keeps both in one grid cell so the download panel stays put; only the active one accepts input. An app slide is one full application screen and caption, not a tutorial video. `app/uti
+ +- **Homepage tutorials.** The tutorial videos are on the homepage's first screen, under the download panel: `app/components/landing/TutorialCarousel.vue` (the current slide, the one playing video, the thumbnails loaded, swipe and arrow keys, arrival at `#tutorials`), its control row `TutorialCarou
+ +- **Homepage downloads.** The download area (`HeroDownloadPanel.vue`) is one row: the platform dropdown (Windows, macOS Apple Silicon, macOS Intel, iPhone / iPad, Android APK, Linux x64, Linux ARM64) and an action slot. Each option has an action: a file from the offered release (the Download butto
+ +- **Homepage diagrams.** Below the cards, the network section (`NetworkSection.vue`, `NetworkFlow.vue`) and the agent teams (`AgentTeamsShowcase.vue`, `TeamFlow.vue`) each show an animated diagram, drawn in code (no pictures). The approved content is data: `app/utils/agentTeams.ts` (the teams, the
+++=======
++ - **Homepage offers and app slides.** An offer is one complete hero message with its explanation. `HeroOffers.vue` keeps both in one grid cell so the download panel stays put; only the active one accepts input. An app slide is one full application screen and caption, not a tutorial video. `app/uti
++ - **Homepage tutorials.** The tutorial videos are on the homepage's first screen, under the download panel: `app/components/landing/TutorialCarousel.vue` (the current slide, the one playing video, the thumbnails loaded, swipe and arrow keys, arrival at `#tutorials`), its control row `TutorialCarou
++ - **Homepage downloads.** The download area (`HeroDownloadPanel.vue`) is one row: the platform dropdown (Windows, macOS Apple Silicon, macOS Intel, iPhone / iPad, Android APK, Linux x64, Linux ARM64) and an action slot. Each option has an action: a file from the offered release (the Download butto
++ - **Homepage diagrams.** Below the cards, the network section (`NetworkSection.vue`, `NetworkFlow.vue`) and the agent teams (`AgentTeamsShowcase.vue`, `TeamFlow.vue`) each show an animated diagram, drawn in code (no pictures). The approved content is data: `app/utils/agentTeams.ts` (the teams, the
++ - **Apps page.** `/apps/` shows the applications of AutoByteus's signed application listing (`applications-listing.json` and its `.sig` in the release `listing` of `AutoByteus/autobyteus-applications`, the list AutoByteus itself installs from; contract C-1 of AutoByteus's `application_listing.md`,
++   - The listing source (`server/applications/application-listing-source.ts`, one per server process) is the only fetcher and cache. It accepts a list only when its Ed25519 signature over the exact downloaded bytes verifies with AutoByteus's listing public key (`listing-signature.ts`), keeps the la
++   - The URL and key default to production in code; `AUTOBYTEUS_APPLICATIONS_LISTING_URL` and `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY` (AutoByteus's own names) point a test or a developer at a list signed with another key. The production private key is never used by the website or its tests.
++   - `application-listing-reader.ts` applies AutoByteus's entry rules to the fields the page shows (listing ID `<publisher>/<application>`, version `x.y.z`, icon a `data:image/(png|svg+xml|webp|jpeg);base64` URL of at most 65 536 characters, non-blank name, description and publisher; a `minimumAuto
++   - The page (`app/pages/apps/index.vue`, `components/apps/AppCard.vue`, `AppsUnavailable.vue`) follows the approved UI/UX spec (autobyteus-com-design `tickets/done/autobyteus-346/ui-ux-spec.md`): cards in list order, each an `article` whose `id` is the listing ID, with no link or button (installi
++   - The header marks the section of the current page (Apps on `/apps/`, Articles on `/blog/` and every `/blog/<slug>/`) with `is-current`, decided once in `Header.vue` from the start of the route's path, for the desktop links and the phone menu alike. Not NuxtLink's `router-link-active`: Vue Route
++   - `tests/server/applications/`, `tests/built/applications.test.ts` and `tests/browser/apps-page.test.ts` check the rules.
+++>>>>>>> 63460518dd8dbb1564327255420b135e9937b6e6
+  - **Components.** Nuxt registers a component in a subfolder under its folder prefix (`components/admin/ArticleEditor.vue` is `AdminArticleEditor`), and an unknown tag fails silently at run time. Either start the file name with the folder name (`components/blog/BlogArticle.vue`) or import the compo
+  - **Routes.** A page folder and a page file of the same name nest routes (`articles/[id].vue` next to `articles/[id]/` makes the folder's pages children of it). Put such a page in the folder as `index.vue`.
+  
+diff --cc README.md
+index 02fcfd9,08b37e5..0000000
+--- a/README.md
++++ b/README.md
+@@@ -40,7 -41,7 +41,11 @@@ Design rules and conventions: [DESIGN.m
+  ├── shared/                  # Types used by both app/ and server/
+  ├── prisma/                  # Schema and migrations
+  ├── scripts/                 # Admin account, one-time count import, output validators, link-preview card
+++<<<<<<< HEAD
+ +├── tests/                   # Tests by layer, then group (TEST-CATALOG.md): unit (server/, app/, others/), built-server (built/), browser (browser/)
+++=======
++ ├── tests/                   # Unit tests (server/, app/), built-server tests (built/) and browser tests (browser/)
+++>>>>>>> 63460518dd8dbb1564327255420b135e9937b6e6
+  ├── public/                  # Static files (og-image.jpg, deck.pdf, icons, images)
+  ├── nginx/autobyteus.com.conf  # Host Nginx config (installed by hand)
+  ├── Dockerfile, docker-compose.prod.yml, .env.web.template
+diff --cc TESTING.md
+index e83b720,72ad887..0000000
+--- a/TESTING.md
++++ b/TESTING.md
+@@@ -36,10 -36,10 +36,17 @@@ specific to this project; general testi
+  
+  | Layer | What it proves | Command |
+  | --- | --- | --- |
+++<<<<<<< HEAD
+ +| Unit (`tests/server/`, `tests/app/`, `tests/others/`) | Server logic, the admin's browser utilities and small app components: the article source reader (title, excerpt, settings block, image references with lines), slugs (Unicode) and the shared image rule, package paths, the import service and 
+ +| Type check | App and server types. It does not include `tests/server/`, `tests/app/`, `tests/others/`, `tests/built/` or `tests/browser/` (Nuxt's generated tsconfig only adds `tests/nuxt/`); type-check new test files with a temporary tsconfig (`noEmit`, `strict`, `noUncheckedIndexedAccess`, `mod
+ +| Built server (`tests/built/`) | The real `.output` server over HTTP: the slash redirect as first h3 layer, health, removed URLs, admin guards, cookie, throttle, same-origin, the article import exactly as the browser sequences it (`tests/built/article-package.ts`: manifest, prepare, one upload pe
+ +| Browser (`tests/browser/`) | Real browsers (Playwright's Chromium, Firefox and WebKit through `playwright-core`) on the built server, with `https://autobyteus.com` routed to it (`tests/browser/site-browser.ts`: every request to the site's origin is fetched from the built app with its real header
+++=======
++ | Unit (`tests/server/`, `tests/app/`) | Server logic, the admin's browser utilities and small app components: the article source reader (title, excerpt, settings block, image references with lines), slugs (Unicode) and the shared image rule, package paths, the import service and its blockers, the
++ | Type check | App and server types. It does not include `tests/server/`, `tests/app/`, `tests/built/` or `tests/browser/` (Nuxt's generated tsconfig only adds `tests/nuxt/`); type-check new test files with a temporary tsconfig (`noEmit`, `strict`, `noUncheckedIndexedAccess`, `module esnext`, `mod
++ | Built server (`tests/built/`) | The real `.output` server over HTTP: the slash redirect as first h3 layer, health, removed URLs, admin guards, cookie, throttle, same-origin, the article import exactly as the browser sequences it (`tests/built/article-package.ts`: manifest, prepare, one upload pe
++ | Browser (`tests/browser/`) | Real browsers (Playwright's Chromium, Firefox and WebKit through `playwright-core`) on the built server, with `https://autobyteus.com` routed to it (`tests/browser/site-browser.ts`: every request to the site's origin is fetched from the built app with its real header
+++>>>>>>> 63460518dd8dbb1564327255420b135e9937b6e6
+  | Output validators (`scripts/validate-*.mjs`) | Contracts of the prerendered pages (`.output/public`) and of a running app's Blog (`validate-blog-output.mjs <base URL> [--draft <slug>]`; set `SITE_URL` when the app's `NUXT_PUBLIC_SITE_URL` is not `https://autobyteus.com`) | `yarn validate:<name>`
+  | Image | The Dockerfile, migrations at start (with an empty data folder: migrations applied, `/api/health` 200, no `prisma:warn` line in the start logs), the operator commands in the container | `docker build -t autobyteus-web:local .` and `docker run` as `docker-compose.prod.yml` defines the ser
+  
+
+## Trial only: the three documents resolved to the ticket's side, merge committed; incoming tests under tests/:
+A	tests/browser/apps-page.test.ts
+M	tests/browser/homepage-apps/homepage-apps.test.ts
+A	tests/built/applications.test.ts
+M	tests/built/articles/blog-publishing.test.ts
+M	tests/built/load-built-app.ts
+A	tests/built/shift-clock.mjs
+A	tests/fixtures/application-listing.ts
+A	tests/server/applications/application-listing-reader.test.ts
+A	tests/server/applications/application-listing-source.test.ts
+A	tests/server/applications/listing-signature.test.ts
+## yarn install --frozen-lockfile; nuxt prepare; env -u DATABASE_URL yarn test
+install exit 0
+prepare exit 0
+yarn test exit 1
+yarn run v1.22.22
+$ vitest run --maxWorkers=2
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/api839.6Qy2FV/work/web-merge[39m
+
+ [32m✓[39m tests/server/articles/article-service.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1855[2mms[22m[39m
+ [32m✓[39m tests/server/articles/article-import-service.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1859[2mms[22m[39m
+ [32m✓[39m tests/server/html-articles/html-articles.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 1332[2mms[22m[39m
+ [32m✓[39m tests/app/articles/admin-utils.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m tests/server/html-articles/article-bundle-unpacker.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 1540[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a file declared small that inflates past 10 MiB, by the bytes actually unpacked [33m 612[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses files declared small that inflate to more than 50 MiB in total [33m 700[2mms[22m[39m
+[90mstderr[2m | tests/server/downloads/download-service.test.ts[2m > [22m[2mredirect counting (AC-007)[2m > [22m[2manswers 502 and counts nothing when GitHub fails
+[22m[39m[downloads] failed to resolve a GitHub download for autobyteus Error: HTTP 500
+    at Object.<anonymous> [90m(/private/tmp/api839.6Qy2FV/work/web-merge/[39mtests/server/downloads/download-service.test.ts:16:66[90m)[39m
+    at Object.Mock [as listReleases] [90m(file:///private/tmp/api839.6Qy2FV/work/web-merge/[39mnode_modules/[4m@vitest/spy[24m/dist/index.js:332:34[90m)[39m
+    at DownloadService.offeredRelease [90m(/private/tmp/api839.6Qy2FV/work/web-merge/[39mserver/downloads/download-service.ts:150:51[90m)[39m
+    at DownloadService.downloadForVersion [90m(/private/tmp/api839.6Qy2FV/work/web-merge/[39mserver/downloads/download-service.ts:155:34[90m)[39m
+    at DownloadService.resolveRedirect [90m(/private/tmp/api839.6Qy2FV/work/web-merge/[39mserver/downloads/download-service.ts:113:29[90m)[39m
+    at [90m/private/tmp/api839.6Qy2FV/work/web-merge/[39mtests/server/downloads/download-service.test.ts:80:22
+    at [90mfile:///private/tmp/api839.6Qy2FV/work/web-merge/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:302:11
+    at [90mfile:///private/tmp/api839.6Qy2FV/work/web-merge/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:26
+    at [90mfile:///private/tmp/api839.6Qy2FV/work/web-merge/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+
+[90mstderr[2m | tests/server/downloads/download-service.test.ts[2m > [22m[2mredirect counting (AC-007)[2m > [22m[2manswers 502 and counts nothing when GitHub fails
+[22m[39m[downloads] failed to fetch GitHub release downloads Error: HTTP 500
+    at Object.<anonymous> [90m(/private/tmp/api839.6Qy2FV/work/web-merge/[39mtests/server/downloads/download-service.test.ts:16:66[90m)[39m
+    at Object.Mock [as listReleases] [90m(file:///private/tmp/api839.6Qy2FV/work/web-merge/[39mnode_modules/[4m@vitest/spy[24m/dist/index.js:332:34[90m)[39m
+    at DownloadService.offeredRelease [90m(/private/tmp/api839.6Qy2FV/work/web-merge/[39mserver/downloads/download-service.ts:150:51[90m)[39m
+    at DownloadService.listLatest [90m(/private/tmp/api839.6Qy2FV/work/web-merge/[39mserver/downloads/download-service.ts:60:28[90m)[39m
+    at [90m/private/tmp/api839.6Qy2FV/work/web-merge/[39mtests/server/downloads/download-service.test.ts:82:22
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+    at async [90mfile:///private/tmp/api839.6Qy2FV/work/web-merge/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-artifact.js:1903:20
+
+[90mstderr[2m | tests/server/downloads/download-service.test.ts[2m > [22m[2mrate limit (AC-008)[2m > [22m[2mrefuses the 11th redirect in a minute from one client, not another client
+[22m[39m[downloads] rate limit exceeded for 198.51.100.1
+
+[90mstderr[2m | tests/server/downloads/download-service.test.ts[2m > [22m[2mrate limit (AC-008)[2m > [22m[2mopens a new window after a minute
+[22m[39m[downloads] rate limit exceeded for a
+[downloads] rate limit exceeded for a
+
+ [32m✓[39m tests/server/downloads/download-service.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [31m❯[39m tests/others/test-catalog.test.ts [2m([22m[2m15 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 23[2mms[22m[39m
+[31m     [31m×[31m covers every test file of this repository with exactly one folder line; every line and group is well formed[39m[32m 13[2mms[22m[39m
+     [32m✓[39m isTestFile: the definition[32m 1[2mms[22m[39m
+     [32m✓[39m a correct catalog: each file resolves to its one line, no problem[32m 1[2mms[22m[39m
+     [32m✓[39m refusal: a test file in no line's folder, named in the report[32m 0[2mms[22m[39m
+     [32m✓[39m refusal: a line under no defined group (unknown group)[32m 0[2mms[22m[39m
+     [32m✓[39m refusal: a line that names a file[32m 0[2mms[22m[39m
+     [32m✓[39m refusal: a line that names a missing folder, named by its catalog line[32m 0[2mms[22m[39m
+     [32m✓[39m refusal: a line that covers no test file (empty line)[32m 0[2mms[22m[39m
+     [32m✓[39m refusal: a line without the trailing slash[32m 0[2mms[22m[39m
+     [32m✓[39m refusal: a repeated line[32m 0[2mms[22m[39m
+     [32m✓[39m refusal: a nested line[32m 0[2mms[22m[39m
+     [32m✓[39m refusal: a group without a line[32m 0[2mms[22m[39m
+     [32m✓[39m refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id, stray text)[32m 0[2mms[22m[39m
+     [32m✓[39m a group's other prose and the sections after Groups are not read as lines[32m 0[2mms[22m[39m
+     [32m✓[39m listTestFiles walks the tree: sorted, without dot-folders, node_modules, tickets, the skipped folders or links[32m 5[2mms[22m[39m
+ [32m✓[39m tests/server/admin-auth/auth.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 3840[2mms[22m[39m
+     [33m[2m✓[22m[39m verifies only the right password, with a scrypt v1 verifier [33m 616[2mms[22m[39m
+     [33m[2m✓[22m[39m answers false for a missing or malformed verifier [33m 425[2mms[22m[39m
+     [33m[2m✓[22m[39m logs in, stores only the token hash, and sets an HttpOnly Secure SameSite=Lax cookie for 14 days [33m 398[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses the 6th attempt after 5 wrong passwords, even with the right password (AC-020) [33m 1390[2mms[22m[39m
+     [33m[2m✓[22m[39m verifies at most 5 passwords from a parallel burst of 20 wrong guesses (CR-001) [33m 604[2mms[22m[39m
+     [33m[2m✓[22m[39m treats an unknown email like a wrong password [33m 404[2mms[22m[39m
+ [32m✓[39m tests/server/applications/application-listing-source.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/server/articles/article-media-store.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1171[2mms[22m[39m
+ [32m✓[39m tests/server/downloads/download-catalog.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/app/homepage-animation/jumping-frog-animation.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 249[2mms[22m[39m
+ [32m✓[39m tests/app/homepage-downloads/download-store.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/app/html-articles/html-article-import.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/server/articles/article-source.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/server/articles/slugs-and-image-types.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/server/applications/application-listing-reader.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/server/articles/markdown-renderer.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 163[2mms[22m[39m
+ [32m✓[39m tests/server/articles/package-paths.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/server/migrations/migrations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 11925[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the draft, its text, its image and its summary as the excerpt [33m 1832[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves the database exactly as the schema describes it [33m 582[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves the database exactly as the schema describes it [33m 616[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves every table and row as before when it fails part-way [33m 1771[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves every table and row as before when its second column cannot be added [33m 2988[2mms[22m[39m
+ [32m✓[39m tests/server/downloads/github-release-client.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/app/articles/article-package-shapes.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/app/homepage-downloads/visitor-os.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/server/site/trailing-slash.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/server/admin-auth/request-context.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/server/articles/missing-image-slot.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32m✓[39m tests/server/applications/listing-signature.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/server/site/client-ip.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/others/test-catalog.test.ts[2m > [22mthe test catalog[2m > [22mcovers every test file of this repository with exactly one folder line; every line and group is well formed
+[31m[1mError[22m: TEST-CATALOG.md: 5 problems
+  tests/browser/apps-page.test.ts: test file `tests/browser/apps-page.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+  tests/built/applications.test.ts: test file `tests/built/applications.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+  tests/server/applications/application-listing-reader.test.ts: test file `tests/server/applications/application-listing-reader.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+  tests/server/applications/application-listing-source.test.ts: test file `tests/server/applications/application-listing-source.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+  tests/server/applications/listing-signature.test.ts: test file `tests/server/applications/listing-signature.test.ts` is in no folder line's folder; put it in its group's folder or add a line[39m
+[36m [2m❯[22m tests/others/test-catalog.test.ts:[2m25:32[22m[39m
+    [90m 23|[39m     const resolved = resolve(catalog.lines, listTestFiles(ROOT, SKIP),…
+    [90m 24|[39m     [35mconst[39m problems [33m=[39m [[33m...[39mcatalog[33m.[39mproblems[33m,[39m [33m...[39mresolved[33m.[39mproblems]
+    [90m 25|[39m     [35mif[39m (problems[33m.[39mlength) [35mthrow[39m [35mnew[39m [33mError[39m([34mdescribeProblems[39m(problems))
+    [90m   |[39m                                [31m^[39m
+    [90m 26|[39m     [34mexpect[39m(catalog[33m.[39mgroups[33m.[39m[34msome[39m((g) [33m=>[39m g[33m.[39mid [33m===[39m [32m'others'[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)
+    [90m 27|[39m   })
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m27 passed[39m[22m[90m (28)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m299 passed[39m[22m[90m (300)[39m
+[2m   Start at [22m 11:01:41
+[2m   Duration [22m 15.03s[2m (transform 647ms, setup 602ms, import 2.42s, tests 24.28s, environment 2ms)[22m
+
+error Command failed with exit code 1.
+info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command.

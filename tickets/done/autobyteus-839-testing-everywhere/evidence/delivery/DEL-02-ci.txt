@@ -1,0 +1,17 @@
+# DEL-02 GitHub CI on the pushed ticket branches — 2026-12-14 (delivery engineer)
+# gh run view <id> --log, filtered to the result lines; colour codes removed.
+== Lead Radar run 49286220404 (workflow check, head 20900be)
+completed success 20900be89417f7a6429050859121400a73cbc2ef
+2026-12-14T12:28:29.1046090Z  Test Files  17 passed | 5 skipped (22)
+2026-12-14T12:28:29.1075636Z       Tests  269 passed | 42 skipped (311)
+2026-12-14T12:28:32.4421356Z Package is valid: /home/runner/work/autobyteus-lead-radar/autobyteus-lead-radar/dist/importable-package
+2026-12-14T12:28:32.6631305Z No secret-like value in 119 files.
+== Proofline run 49286224006 (workflow ci, head 63a1d69, ubuntu x64)
+completed success 63a1d6905187a9dabd2f83154c8d8860ae16cc7a
+2026-12-14T12:28:48.9567499Z # tests 138
+2026-12-14T12:28:48.9567844Z # pass 138
+2026-12-14T12:28:48.9568010Z # fail 0
+2026-12-14T12:28:48.9568361Z # skipped 0
+2026-12-14T12:28:49.3655826Z checked 759 repo files for key-shaped values
+2026-12-14T12:28:49.3657152Z no secret values found
+2026-12-14T12:28:59.9142194Z Package is valid: /home/runner/work/autobyteus-proofline/autobyteus-proofline/dist/importable-package

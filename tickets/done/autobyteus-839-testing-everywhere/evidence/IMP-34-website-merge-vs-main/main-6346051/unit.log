@@ -1,0 +1,91 @@
+yarn run v1.22.22
+$ vitest run --reporter=default --reporter=json --outputFile.json=/tmp/ab839-w-main/unit.json
+
+ RUN  v4.1.12 /private/tmp/ab839-wmain
+
+ ✓ tests/server/blog/markdown-renderer.test.ts (5 tests) 492ms
+     ✓ renders headings with ids, tables, lists, quotes and highlighted code, with no table of contents  450ms
+ ✓ tests/server/blog/missing-image-slot.test.ts (2 tests) 546ms
+     ✓ lists each reference as written, and the rewrite replaces every one of them  544ms
+ ✓ tests/app/jumping-frog-animation.test.ts (3 tests) 1187ms
+     ✓ shows no frog and leaves no timer running  332ms
+     ✓ starts with one frog, adds a second at 4 s, a third by 12 s, never more than 3 and never two at once  651ms
+ ✓ tests/app/admin-utils.test.ts (18 tests) 89ms
+stderr | tests/server/downloads/download-service.test.ts > redirect counting (AC-007) > answers 502 and counts nothing when GitHub fails
+[downloads] failed to resolve a GitHub download for autobyteus Error: HTTP 500
+    at Object.<anonymous> (/private/tmp/ab839-wmain/tests/server/downloads/download-service.test.ts:16:66)
+    at Object.Mock [as listReleases] (file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/spy/dist/index.js:332:34)
+    at DownloadService.offeredRelease (/private/tmp/ab839-wmain/server/downloads/download-service.ts:150:51)
+    at DownloadService.downloadForVersion (/private/tmp/ab839-wmain/server/downloads/download-service.ts:155:34)
+    at DownloadService.resolveRedirect (/private/tmp/ab839-wmain/server/downloads/download-service.ts:113:29)
+    at /private/tmp/ab839-wmain/tests/server/downloads/download-service.test.ts:80:22
+    at file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+
+stderr | tests/server/downloads/download-service.test.ts > redirect counting (AC-007) > answers 502 and counts nothing when GitHub fails
+[downloads] failed to fetch GitHub release downloads Error: HTTP 500
+    at Object.<anonymous> (/private/tmp/ab839-wmain/tests/server/downloads/download-service.test.ts:16:66)
+    at Object.Mock [as listReleases] (file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/spy/dist/index.js:332:34)
+    at DownloadService.offeredRelease (/private/tmp/ab839-wmain/server/downloads/download-service.ts:150:51)
+    at DownloadService.listLatest (/private/tmp/ab839-wmain/server/downloads/download-service.ts:60:28)
+    at /private/tmp/ab839-wmain/tests/server/downloads/download-service.test.ts:82:22
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | tests/server/downloads/download-service.test.ts > rate limit (AC-008) > refuses the 11th redirect in a minute from one client, not another client
+[downloads] rate limit exceeded for 198.51.100.1
+
+stderr | tests/server/downloads/download-service.test.ts > rate limit (AC-008) > opens a new window after a minute
+[downloads] rate limit exceeded for a
+[downloads] rate limit exceeded for a
+
+ ✓ tests/server/downloads/download-service.test.ts (28 tests) 93ms
+ ✓ tests/server/applications/application-listing-source.test.ts (8 tests) 19ms
+ ✓ tests/app/article-package-shapes.test.ts (3 tests) 16ms
+ ✓ tests/server/blog/article-source.test.ts (15 tests) 62ms
+ ✓ tests/app/html-article-import.test.ts (5 tests) 11ms
+ ✓ tests/server/blog/package-paths.test.ts (5 tests) 20ms
+ ✓ tests/server/downloads/download-catalog.test.ts (13 tests) 15ms
+ ✓ tests/server/blog/slugs-and-image-types.test.ts (10 tests) 7ms
+ ✓ tests/app/download-store.test.ts (13 tests) 12ms
+ ✓ tests/server/blog/article-media-store.test.ts (8 tests) 3865ms
+ ✓ tests/server/applications/application-listing-reader.test.ts (6 tests) 6ms
+ ✓ tests/app/visitor-os.test.ts (29 tests) 6ms
+ ✓ tests/server/downloads/github-release-client.test.ts (3 tests) 11ms
+ ✓ tests/server/blog/html-articles.test.ts (16 tests) 4351ms
+     ✓ a Markdown package replaces an HTML article: Markdown again, same address, bundle folder deleted  343ms
+ ✓ tests/server/auth/request-context.test.ts (4 tests) 3ms
+ ✓ tests/server/blog/article-import-service.test.ts (20 tests) 4467ms
+     ✓ creates a draft, uploads only the referenced images once each, and rewrites them  699ms
+ ✓ tests/server/applications/listing-signature.test.ts (4 tests) 4ms
+ ✓ tests/server/client-ip.test.ts (3 tests) 3ms
+ ✓ tests/server/blog/article-service.test.ts (18 tests) 4575ms
+     ✓ derives title, excerpt, HTML (without the title) and word count from the Markdown on save  484ms
+ ✓ tests/server/trailing-slash.test.ts (4 tests) 3ms
+ ✓ tests/server/blog/article-bundle-unpacker.test.ts (21 tests) 4961ms
+     ✓ refuses a file that unpacks to more than 10 MiB, by its declared size  342ms
+     ✓ refuses a file declared small that inflates past 10 MiB, by the bytes actually unpacked  1608ms
+     ✓ refuses files declared small that inflate to more than 50 MiB in total  2572ms
+ ✓ tests/server/auth/auth.test.ts (12 tests) 6331ms
+     ✓ verifies only the right password, with a scrypt v1 verifier  1153ms
+     ✓ answers false for a missing or malformed verifier  788ms
+     ✓ logs in, stores only the token hash, and sets an HttpOnly Secure SameSite=Lax cookie for 14 days  881ms
+     ✓ refuses the 6th attempt after 5 wrong passwords, even with the right password (AC-020)  2458ms
+     ✓ verifies at most 5 passwords from a parallel burst of 20 wrong guesses (CR-001)  632ms
+     ✓ treats an unknown email like a wrong password  413ms
+ ✓ tests/server/blog/migrations.test.ts (9 tests) 16206ms
+     ✓ keeps the draft, its text, its image and its summary as the excerpt  5236ms
+     ✓ leaves the database exactly as the schema describes it  609ms
+     ✓ leaves the database exactly as the schema describes it  584ms
+     ✓ leaves every table and row as before when it fails part-way  1918ms
+     ✓ leaves every table and row as before when its second column cannot be added  3054ms
+
+ Test Files  27 passed (27)
+      Tests  285 passed (285)
+   Start at  12:07:34
+   Duration  16.57s (transform 2.32s, setup 1.73s, import 7.12s, tests 47.36s, environment 2ms)
+
+JSON report written to /tmp/ab839-w-main/unit.json
+Done in 17.07s.

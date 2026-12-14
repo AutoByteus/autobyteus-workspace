@@ -1,0 +1,43 @@
+# Lead Radar before (IMP-01, 93fdd25) vs after the reader change (IMP-23, ce91ba0); compare_tests.py; date: 2026-12-14T09:45:04Z
+
+== npm test
+kind vitest-json; before 296 tests in 21 files; after 311 tests in 22 files
+statuses before {'passed': 254, 'skipped': 42}; after {'passed': 269, 'skipped': 42}
+  tests/agent/agent-instructions.test.ts: 2 -> 2
+  tests/agent/manifest.test.ts: 7 -> 7
+  tests/chat/page-chat.test.ts: 14 -> 14
+  tests/chat/search-chat-service.test.ts: 11 -> 11
+  tests/database/busy-database.test.ts: 2 -> 2
+  tests/database/migration.test.ts: 1 -> 1
+  tests/deletion/search-deletion-service.test.ts: 5 -> 5
+  tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts: 1 -> 1
+  tests/e2e/deletion/search-deletion.e2e.test.ts: 7 -> 7
+  tests/e2e/page/lead-radar.phone.e2e.test.ts: 1 -> 1
+  tests/e2e/page/lead-radar.ui.e2e.test.ts: 9 -> 9
+  tests/e2e/real-node/lead-radar.e2e.test.ts: 24 -> 24
+  tests/lifecycle/search-lifecycle-service.test.ts: 46 -> 46
+  tests/others/secret-gate.test.ts: 7 -> 7
+  tests/others/test-catalog.test.ts: 0 -> 15  (added: the catalog's check)
+  tests/page/search-style.test.ts: 1 -> 1
+  tests/results/quote-matcher.test.ts: 16 -> 16
+  tests/results/read-and-decision.test.ts: 7 -> 7
+  tests/results/result-rules.test.ts: 31 -> 31
+  tests/results/search-result-service.test.ts: 32 -> 32
+  tests/start/search-settings.test.ts: 19 -> 19
+  tests/tavily/tavily.test.ts: 53 -> 53
+missing 0; unexpected extra 0; expected extra (added files) 15
+exit 0
+
+== e2e list
+kind vitest-list; before 42 tests in 5 files; after 42 tests in 5 files
+statuses before {'listed': 42}; after {'listed': 42}
+  tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts: 1 -> 1
+  tests/e2e/deletion/search-deletion.e2e.test.ts: 7 -> 7
+  tests/e2e/page/lead-radar.phone.e2e.test.ts: 1 -> 1
+  tests/e2e/page/lead-radar.ui.e2e.test.ts: 9 -> 9
+  tests/e2e/real-node/lead-radar.e2e.test.ts: 24 -> 24
+missing 0; unexpected extra 0; expected extra (added files) 0
+exit 0
+
+== moved files (check_moved_diff.py, resolving literals that name a moved file) 93fdd25..ce91ba0
+files 21; changed lines 99; problems 0

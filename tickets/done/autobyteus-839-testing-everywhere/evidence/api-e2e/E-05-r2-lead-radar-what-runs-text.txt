@@ -1,0 +1,26 @@
+# E-05 (round 2, Lead Radar) What Runs text — LR 4e1d1e6, design-spec.md SR-003 — 2026-12-14 12:16:51 UTC
+ok   "What Runs" equals the design block word for word (21 lines)
+ok   TESTING.md outside "What Runs" is unchanged since bba0c63
+ok   TESTING.md is the only file changed since bba0c63
+ok   the table lists exactly the 5 suite files in git, each under its folder
+     tests/e2e/real-node/lead-radar.e2e.test.ts: table names [none]; file reads [none] beyond the shared two
+       gate :88 describe.skipIf(!e2eEnabled)("Lead Radar in a real AutoByteus node", () => {
+ok   every variable the table names for lead-radar.e2e.test.ts is one the file reads
+     tests/e2e/deletion/search-deletion.e2e.test.ts: table names [none]; file reads [none] beyond the shared two
+       gate :206 describe.runIf(e2eEnabled)("Deleting a search on a real AutoByteus node (autobyteus-80)", () => {
+       gate :367 if (bypasses) context.skip("this process ignores folder modes (root with CAP_DAC_OVERRIDE): run the file under setpriv without it");
+ok   every variable the table names for search-deletion.e2e.test.ts is one the file reads
+     tests/e2e/page/lead-radar.ui.e2e.test.ts: table names [AUTOBYTEUS_WEB_DIR]; file reads [AUTOBYTEUS_WEB_DIR, LEAD_RADAR_E2E_SHOTS] beyond the shared two
+       gate :168 describe.skipIf(!e2eEnabled || !webDir)("Lead Radar in Studio's web frontend", () => {
+ok   every variable the table names for lead-radar.ui.e2e.test.ts is one the file reads
+       not named in the table: LEAD_RADAR_E2E_SHOTS
+     tests/e2e/page/lead-radar.phone.e2e.test.ts: table names [AUTOBYTEUS_WEB_DIR]; file reads [AUTOBYTEUS_WEB_DIR, LEAD_RADAR_E2E_SHOTS] beyond the shared two
+       gate :67 describe.skipIf(!e2eEnabled || !webDir || !fs.existsSync(phoneBundle))("Lead Radar on a paired phone (autobyteus-789)", () => {
+ok   every variable the table names for lead-radar.phone.e2e.test.ts is one the file reads
+       not named in the table: LEAD_RADAR_E2E_SHOTS
+     tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts: table names [AUTOBYTEUS_BASE_SERVER_DIR, LEAD_RADAR_110_RELEASE_FILE]; file reads [AUTOBYTEUS_BASE_SERVER_DIR, LEAD_RADAR_110_RELEASE_FILE, LEAD_RADAR_RELEASE_FILE, LEAD_RADAR_E2E_CODEX_AUTH, LEAD_RADAR_E2E_KEEP] beyond the shared two
+       gate :47 describe.runIf(enabled)("A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011)", () => {
+ok   every variable the table names for upgrade-from-1.1.0.e2e.test.ts is one the file reads
+       not named in the table: LEAD_RADAR_RELEASE_FILE, LEAD_RADAR_E2E_CODEX_AUTH, LEAD_RADAR_E2E_KEEP
+PROBLEMS 0
+exit 0

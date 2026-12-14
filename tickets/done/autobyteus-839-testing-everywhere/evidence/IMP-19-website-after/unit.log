@@ -1,0 +1,89 @@
+yarn run v1.22.22
+$ vitest run --reporter=default --reporter=json --outputFile.json=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-testing-everywhere/tickets/in-progress/autobyteus-839-testing-everywhere/evidence/IMP-19-website-after/unit.json
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing
+
+ ✓ tests/server/articles/markdown-renderer.test.ts (5 tests) 349ms
+     ✓ renders headings with ids, tables, lists, quotes and highlighted code, with no table of contents  327ms
+ ✓ tests/server/articles/missing-image-slot.test.ts (2 tests) 467ms
+     ✓ lists each reference as written, and the rewrite replaces every one of them  466ms
+ ✓ tests/app/articles/article-package-shapes.test.ts (3 tests) 36ms
+ ✓ tests/app/homepage-animation/jumping-frog-animation.test.ts (3 tests) 1599ms
+     ✓ shows no frog and leaves no timer running  321ms
+     ✓ starts with one frog, adds a second at 4 s, a third by 12 s, never more than 3 and never two at once  1210ms
+stderr | tests/server/downloads/download-service.test.ts > redirect counting (AC-007) > answers 502 and counts nothing when GitHub fails
+[downloads] failed to resolve a GitHub download for autobyteus Error: HTTP 500
+    at Object.<anonymous> (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/server/downloads/download-service.test.ts:16:66)
+    at Object.Mock [as listReleases] (file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/spy/dist/index.js:332:34)
+    at DownloadService.offeredRelease (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:150:51)
+    at DownloadService.downloadForVersion (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:155:34)
+    at DownloadService.resolveRedirect (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:113:29)
+    at /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/server/downloads/download-service.test.ts:80:22
+    at file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+
+stderr | tests/server/downloads/download-service.test.ts > redirect counting (AC-007) > answers 502 and counts nothing when GitHub fails
+[downloads] failed to fetch GitHub release downloads Error: HTTP 500
+    at Object.<anonymous> (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/server/downloads/download-service.test.ts:16:66)
+    at Object.Mock [as listReleases] (file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/spy/dist/index.js:332:34)
+    at DownloadService.offeredRelease (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:150:51)
+    at DownloadService.listLatest (/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/server/downloads/download-service.ts:60:28)
+    at /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/server/downloads/download-service.test.ts:82:22
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+stderr | tests/server/downloads/download-service.test.ts > rate limit (AC-008) > refuses the 11th redirect in a minute from one client, not another client
+[downloads] rate limit exceeded for 198.51.100.1
+
+stderr | tests/server/downloads/download-service.test.ts > rate limit (AC-008) > opens a new window after a minute
+[downloads] rate limit exceeded for a
+[downloads] rate limit exceeded for a
+
+ ✓ tests/server/downloads/download-service.test.ts (28 tests) 44ms
+ ✓ tests/app/articles/admin-utils.test.ts (18 tests) 68ms
+ ✓ tests/others/test-catalog.test.ts (15 tests) 18ms
+ ✓ tests/server/articles/article-source.test.ts (15 tests) 135ms
+ ✓ tests/app/html-articles/html-article-import.test.ts (5 tests) 17ms
+ ✓ tests/server/articles/package-paths.test.ts (5 tests) 36ms
+ ✓ tests/server/downloads/download-catalog.test.ts (13 tests) 57ms
+ ✓ tests/server/articles/slugs-and-image-types.test.ts (10 tests) 8ms
+ ✓ tests/app/homepage-downloads/download-store.test.ts (13 tests) 35ms
+ ✓ tests/server/articles/article-media-store.test.ts (8 tests) 3711ms
+ ✓ tests/server/html-articles/article-bundle-unpacker.test.ts (21 tests) 4226ms
+     ✓ refuses more than 500 files  302ms
+     ✓ refuses a file that unpacks to more than 10 MiB, by its declared size  339ms
+     ✓ refuses a file declared small that inflates past 10 MiB, by the bytes actually unpacked  1431ms
+     ✓ refuses files declared small that inflate to more than 50 MiB in total  1903ms
+ ✓ tests/server/downloads/github-release-client.test.ts (3 tests) 14ms
+ ✓ tests/app/homepage-downloads/visitor-os.test.ts (29 tests) 5ms
+ ✓ tests/server/site/client-ip.test.ts (3 tests) 10ms
+ ✓ tests/server/articles/article-import-service.test.ts (20 tests) 3966ms
+     ✓ creates a draft, uploads only the referenced images once each, and rewrites them  406ms
+ ✓ tests/server/admin-auth/request-context.test.ts (4 tests) 3ms
+ ✓ tests/server/site/trailing-slash.test.ts (4 tests) 3ms
+ ✓ tests/server/articles/article-service.test.ts (18 tests) 4080ms
+     ✓ derives title, excerpt, HTML (without the title) and word count from the Markdown on save  391ms
+ ✓ tests/server/html-articles/html-articles.test.ts (16 tests) 4130ms
+ ✓ tests/server/admin-auth/auth.test.ts (12 tests) 5999ms
+     ✓ verifies only the right password, with a scrypt v1 verifier  1241ms
+     ✓ answers false for a missing or malformed verifier  784ms
+     ✓ logs in, stores only the token hash, and sets an HttpOnly Secure SameSite=Lax cookie for 14 days  660ms
+     ✓ refuses the 6th attempt after 5 wrong passwords, even with the right password (AC-020)  2257ms
+     ✓ verifies at most 5 passwords from a parallel burst of 20 wrong guesses (CR-001)  653ms
+     ✓ treats an unknown email like a wrong password  399ms
+ ✓ tests/server/migrations/migrations.test.ts (9 tests) 15443ms
+     ✓ keeps the draft, its text, its image and its summary as the excerpt  5100ms
+     ✓ leaves the database exactly as the schema describes it  575ms
+     ✓ leaves the database exactly as the schema describes it  571ms
+     ✓ leaves every table and row as before when it fails part-way  1834ms
+     ✓ leaves every table and row as before when its second column cannot be added  3090ms
+
+ Test Files  25 passed (25)
+      Tests  282 passed (282)
+   Start at  10:40:15
+   Duration  15.77s (transform 2.46s, setup 1.33s, import 7.02s, tests 44.46s, environment 2ms)
+
+JSON report written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-testing-everywhere/tickets/in-progress/autobyteus-839-testing-everywhere/evidence/IMP-19-website-after/unit.json
+Done in 16.25s.

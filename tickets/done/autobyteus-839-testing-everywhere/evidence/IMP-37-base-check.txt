@@ -1,0 +1,14 @@
+# Base check: each branch against a fresh origin/main
+date: 2026-12-14T12:01:17Z
+
+## Lead Radar
+branch codex/autobyteus-839-testing at 4e1d1e6; origin/main 93fdd25
+main commits not on the branch: 0; branch commits not on main: 6; uncommitted paths: 0
+
+## Proofline
+branch codex/autobyteus-839-testing at 8197053; origin/main bed662f
+main commits not on the branch: 0; branch commits not on main: 5; uncommitted paths: 0
+
+## Website
+branch codex/autobyteus-839-testing at 634860b; origin/main 6346051
+main commits not on the branch: 0; branch commits not on main: 7; uncommitted paths: 0
