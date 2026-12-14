@@ -1,0 +1,86 @@
+# API-840-03 — refused restart through real Electron IPC (AC-2)
+# command: env -i PATH=/usr/bin:/bin HOME=<scratch> NODE_PATH=autobyteus-web/node_modules Electron 42.11.16 <API-840-03-electron-ipc-probe.js> <compiled electron output> <scratch> <label>
+# commit: 309b61f9e9 (source ced93e8ea9), compiled with tsc -p electron/tsconfig.json; control: windowsSetup.ts of base 960f5cdd2f, transpiled, everything else the same
+# environment: macOS 26.5.2 arm64, founder's Mac, scratch HOME and userData, hidden window; date: 2026-12-14; load 44
+# replaced: only the Windows command (run() starts a real child process that prints the P-1 message and exits 203)
+
+=== fix ===
+main code: ced93e8ea9 (fix)
+{
+ "clicks": [
+  {
+   "n": 1,
+   "rejected": null,
+   "step": "wsl",
+   "status": "needsUser",
+   "failure": {
+    "code": "RESTART_PENDING",
+    "detail": "The system could not find the environment option that was entered.(203)"
+   }
+  },
+  {
+   "n": 2,
+   "rejected": null,
+   "step": "wsl",
+   "status": "needsUser",
+   "failure": {
+    "code": "RESTART_PENDING",
+    "detail": "The system could not find the environment option that was entered.(203)"
+   }
+  }
+ ],
+ "published": [
+  {
+   "status": "needsUser",
+   "failure": {
+    "code": "RESTART_PENDING",
+    "detail": "The system could not find the environment option that was entered.(203)"
+   }
+  },
+  {
+   "status": "needsUser",
+   "failure": {
+    "code": "RESTART_PENDING",
+    "detail": "The system could not find the environment option that was entered.(203)"
+   }
+  }
+ ],
+ "after": {
+  "step": "wsl",
+  "status": "needsUser",
+  "failure": {
+   "code": "RESTART_PENDING",
+   "detail": "The system could not find the environment option that was entered.(203)"
+  }
+ }
+}
+commands run: ["shutdown.exe /r /t 0","shutdown.exe /r /t 0"]
+main log: ["Windows did not restart: The system could not find the environment option that was entered.(203)","Windows did not restart: The system could not find the environment option that was entered.(203)"]
+app still running, window alive: true
+
+=== control: before the fix ===
+main code: 960f5cdd2f (before the fix)
+{
+ "clicks": [
+  {
+   "n": 1,
+   "rejected": "Error invoking remote method 'windows-setup:act': Error: Command failed: /bin/sh -c echo 'The system could not find the environment option that was entered.(203)' >&2; exit 203\nThe system could not find the environment option that was entered.(203)\n"
+  },
+  {
+   "n": 2,
+   "rejected": "Error invoking remote method 'windows-setup:act': Error: Command failed: /bin/sh -c echo 'The system could not find the environment option that was entered.(203)' >&2; exit 203\nThe system could not find the environment option that was entered.(203)\n"
+  }
+ ],
+ "published": [],
+ "after": {
+  "step": "wsl",
+  "status": "needsUser",
+  "failure": {
+   "code": "RESTART_PENDING",
+   "detail": ""
+  }
+ }
+}
+commands run: ["shutdown.exe /r /t 0","shutdown.exe /r /t 0"]
+main log: []
+app still running, window alive: true
