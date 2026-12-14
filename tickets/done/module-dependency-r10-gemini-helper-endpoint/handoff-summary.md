@@ -1,5 +1,25 @@
 # autobyteus-98 · Round 10 (autobyteus-105) · Core's Gemini client helper stops importing `llm`
 
+## DR-002 · 2026-12-14 UTC · Merged and pushed to personal
+
+Finalized under the standing rule DEC-005 and the Task 105 constraints (re-fetch before the merge; tell the Project Task Manager the merge commit): no separate question, because the round passed its reviews and validation and no scope, release or `Needs user` decision was open. Task autobyteus-98 stays open.
+
+- `origin/personal` was still `1100d70291` at 19:49, 19:52, 19:54 and 19:55 UTC (fetched again immediately before the push), so the DR-001 results stand on the merged state and nothing was integrated or rerun.
+- **No SDK dry run.** RELEASE.md asks for it only when a change touches one of the four SDK packages; this ticket touches `autobyteus-ts`, and the SDK workflow's path filter matches none of its paths. The ticket branch was never pushed, and the push to `personal` started no workflow run. Nothing was published and no tag was created.
+- Ticket archive commit **`c22ba9bf7ce127869a5c59607171e4b4e52cd2dc`** moved the folder to `tickets/done/module-dependency-r10-gemini-helper-endpoint` (103 renames, 6 additions). The `--no-ff` merge is **`7e62e0bacd0ed8b1689a27300f61e39ed2c232bd`** (first parent `1100d70291`, second `c22ba9bf7c`), and its tree equals the ticket's tree. **This is the merge commit for the Project Task Manager.**
+- On the merge commit: the strict `pnpm check:module-cycles` (`autobyteus-ts/src` 11/30/3 to 11/29/2, 64/299/42 to 64/298/41, 78/348/47 to 78/347/46; 92 / 227 / 261 to 91 / 226 / 260; `llm <-> utils` gone at all three depths; 0 new), licensing, repository artifact hygiene, `pnpm check:test-catalog` (3,606 files, 65 groups), the Secret Gate over 15 commits and the scope oracle (five paths) all passed. A normal push (`1100d70291..7e62e0bacd`) updated `personal`, and `ls-remote` confirmed the exact merge. [Finalization evidence](evidence/DR-002-finalization.log).
+- No incident this time: the parents and the tree of the merge were checked before any gate, and no tracked modification showed at checkout.
+- The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` was on `personal` with 0 local-only commits and no tracked modification, and was fast-forwarded with `git merge --ff-only` (`1100d70291` to the merge). Its untracked paths (`.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/`, `web-ui-sites/`) were not touched. A records-only commit that follows this one carries the DR-002 records; `personal` and the checkout are fast-forwarded to it too.
+- Cleanup: the merged local `codex/module-dependency-r10-gemini-helper-endpoint` branch is deleted (it was never pushed); the dedicated worktree, the `finalize/` branch and the scratch folder are removed after the records-only commit. Generated `dist/` folders stay out of Git.
+- No release, publish, version change or tag. Rollback: revert the merge against its first parent.
+- Follow-ups for the Solution Designer: [FU-001](follow-ups.md) only (urgent by the rule, already sent as Task autobyteus-827; still red on the base).
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "finalizing", DR-002 above supersedes it.
+
+---
+
 ## DR-001 · 2026-12-14 UTC · Verified locally; finalizing under DEC-005
 
 Task autobyteus-98 stays open. This round takes the core endpoint-policy cut of the module-dependency analysis (rank 4): `autobyteus-ts/src/utils/gemini-helper.ts` imported `providerAddressThrough` and the type `LLMEndpoint` from `llm/llm-endpoint.js`, and `llm/api/gemini-llm.ts` imports the helper, so `llm` and `utils` depended on each other.
