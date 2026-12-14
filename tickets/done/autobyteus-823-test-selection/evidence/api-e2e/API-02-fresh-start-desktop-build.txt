@@ -1,0 +1,38 @@
+Case: API-02
+Command: release-desktop.yml order: artifact hygiene, licensing, pnpm install --frozen-lockfile, build:electron:mac -- --arm64, verify Prisma, verify terminal (no build output before it)
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+commit ebd6b9df3af3918f65d41a7c833e0907515f28d7
+node v22.21.1, pnpm 10.28.2
+Sun Dec 13 17:58:46 CET 2026
+=== STEP hygiene: python3 scripts/check_repository_artifact_hygiene.py (start 17:58:47, load { 11.60 8.33 7.30 })
+=== STEP hygiene: exit 0 after 3 s
+=== STEP licensing: python3 scripts/check_licensing.py (start 17:58:50, load { 11.95 8.46 7.35 })
+=== STEP licensing: exit 0 after 2 s
+=== STEP install: pnpm install --frozen-lockfile (start 17:58:52, load { 11.95 8.46 7.35 })
+=== STEP install: exit 0 after 9 s
+=== STEP build-mac-arm64: bash -c cd autobyteus-web && NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64 (start 17:59:01, load { 15.33 9.27 7.65 })
+=== STEP build-mac-arm64: exit 0 after 416 s
+=== STEP verify-prisma: bash -ec E=$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path "*/@prisma/engines" | head -n1); test -n "$E"; echo "$E"; test -f "$E/schema-engine-darwin-arm64"; C=$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path "*/node_modules/.prisma/client" | head -n1); test -n "$C"; echo "$C"; test -f "$C/libquery_engine-darwin-arm64.dylib.node"; echo PRISMA-OK (start 18:05:57, load { 13.07 12.35 10.08 })
+=== STEP verify-prisma: exit 0 after 1 s
+=== STEP verify-terminal: bash -ec node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/resources/server --platform darwin --arch arm64; R=$(find autobyteus-web/electron-dist -path "*/AutoByteus.app/Contents/Resources/server" -type d -print -quit); test -n "$R"; node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root "$R" --platform darwin --arch arm64; echo TERMINAL-OK (start 18:05:58, load { 13.07 12.35 10.08 })
+=== STEP verify-terminal: exit 0 after 0 s
+=== tracked changes after the build:
+=== DONE Sun Dec 13 18:05:59 CET 2026
+
+== from build-mac-arm64.log: guards and typecheck
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 47.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+== packaged artifacts
+401193286 bytes  AutoByteus_personal_macos-arm64-1.5.16-beta.11.dmg
+397258464 bytes  AutoByteus_personal_macos-arm64-1.5.16-beta.11.zip

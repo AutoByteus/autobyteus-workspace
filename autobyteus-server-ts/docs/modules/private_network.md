@@ -169,7 +169,7 @@ The facts were given in Task autobyteus-685's comment of 2026-12-02 and checked 
   `tests/unit/private-network/vpn-scanner.test.ts`, `provider-switch.test.ts` (with the real role and admission), and
   the routed cases of the role, admission, responder, FoundNodes, pairing and connector tests. The extension itself is
   tested in `AutoByteus/autobyteus-extensions`.
-- `tests/unit/remote-collaboration/peer-connector.test.ts`: every sender through a stand-in relay
+- `tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts`: every sender through a stand-in relay
   (`tests/helpers/fake-network-relay.ts`).
 - Gated: `RUN_LOCAL_NETWORK_MDNS=1` runs `tests/integration/private-network/local-network-mdns.integration.test.ts` on this
   computer's real multicast DNS (a test-only service type).

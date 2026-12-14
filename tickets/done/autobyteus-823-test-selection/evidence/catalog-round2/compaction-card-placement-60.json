@@ -1,0 +1,33 @@
+{
+ "name": "compaction-card-placement-60",
+ "picked": [
+  "agent-runs",
+  "compaction",
+  "conversation-view",
+  "others",
+  "phone",
+  "run-history",
+  "streaming",
+  "teams",
+  "token-usage"
+ ],
+ "why": {
+  "streaming": "The fix changes the web handlers (segmentHandler, agentStatusHandler) and agentStreamSnapshotApplication, which fold both live and reconnect frames.",
+  "conversation-view": "Where the compaction card sits in the rendered conversation, and how agent blocks are split, are the core visible changes.",
+  "agent-runs": "The agent block continue and close rules apply to every run's turns, and the web eventMonitor row building reads block boundaries.",
+  "compaction": "The ticket changes compaction card placement and the close rule at a provider compaction, and compaction specs assert it.",
+  "run-history": "Reopening a run replays stored compaction frames through the same handlers, so history reload tests may assert block shapes.",
+  "teams": "Team member runs fold through the same agent stream handlers, so their block and turn specs can be affected.",
+  "phone": "The phone view shares the conversation rendering and has e2e cases that read the conversation.",
+  "token-usage": "Splitting a response into two blocks moves usage onto each block's last row, and the token meter compaction mark fires on the fold's status, which D-4 changes on reconnect."
+ },
+ "expected": 3,
+ "hit": 3,
+ "missed": [],
+ "added": 3,
+ "added_hit": 3,
+ "added_missed": [],
+ "cost_files": 679,
+ "all_files": 3297,
+ "meta": "{\"seconds\":3.725}"
+}

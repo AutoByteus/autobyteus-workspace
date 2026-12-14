@@ -471,7 +471,7 @@ Every desktop build ships the AutoByteus product licence. `build/scripts/product
 - `PRODUCT_COPYRIGHT` is the electron-builder `copyright` value. It becomes the macOS About-panel line (`NSHumanReadableCopyright`) and the Windows `LegalCopyright` file property. Do not override the About panel in code.
 - The build preflight in `build/scripts/build.ts` fails if any of the three source files is missing.
 
-`tests/integration/product-license-packaging.integration.test.ts` covers this contract. The licensing model itself is defined in the root `LICENSING.md`. `scripts/check_licensing.py` guards it and runs as a gate in every release workflow.
+`tests/integration/build-release/product-license-packaging.integration.test.ts` covers this contract. The licensing model itself is defined in the root `LICENSING.md`. `scripts/check_licensing.py` guards it and runs as a gate in every release workflow.
 
 ### Platform Targets
 
@@ -602,7 +602,7 @@ the following together:
 4. the versioned notice filename, package/commit provenance, corresponding-source
    links, upstream license contents, and helper constants;
 5. generic web, Electron renderer, and packaged application notice outputs; and
-6. `tests/integration/novnc-package-contract.integration.test.ts`, focused VNC
+6. `tests/integration/computers/novnc-package-contract.integration.test.ts`, focused VNC
    lifecycle coverage, Nuxt generation, and a desktop package smoke build.
 
 Do not move to a future stable noVNC release merely because its version is newer.
@@ -639,7 +639,7 @@ configuration, and release/update channel in both runtime profiles. E2E values
 are launch inputs; there is no separate E2E artifact or artifact naming scheme.
 
 `scripts/prepare-server.sh` / `scripts/prepare-server.mjs` build the Node server, deploy it into `resources/server`, and rebuild native modules (e.g., `node-pty`) for the Electron runtime. Native rebuilds use the direct `@electron/rebuild` dev dependency, exposed through the `electron-rebuild` CLI, and the scripts fail if that workspace-provided CLI is unavailable. Do not add a `pnpm dlx electron-rebuild` fallback: ad-hoc fallback installs can resolve a rebuild stack that is not reviewed with the pinned Electron ABI.
-The server package holds runtime content only: `autobyteus-server-ts/package.json` `files` lists `dist`, `prisma` and `application-packages` (plus the files npm and pnpm always include), and the scripts deploy it with `pnpm deploy --legacy --prod`, so development packages stay out. The Prisma CLI, which the running server starts to migrate its database, is therefore a production dependency of the server. Every install of a release build follows `pnpm-lock.yaml` (`--frozen-lockfile`): both prepare scripts, the Docker builder and the release workflow. The one exception in kind is the Windows staging install: it needs a flat `node_modules`, which pnpm does not produce from the lockfile, so `prepare-server.mjs` runs `npm install` bounded by `--before=<time>`: nothing published after the commit being built enters the package. The time is the commit time of the checkout, or `AUTOBYTEUS_NPM_BEFORE` (ISO 8601) when an older commit is rebuilt; with neither the build stops. It is a bound, not an identity. `pnpm deploy` also leaves a mirrored `node_modules/.bin` folder under `autobyteus-server-ts/autobyteus-web/`; both scripts remove it. Source checks for these rules: `scripts/tests/test_install_from_lockfile.py` and `autobyteus-server-ts/tests/architecture/server-package-contents.test.ts`.
+The server package holds runtime content only: `autobyteus-server-ts/package.json` `files` lists `dist`, `prisma` and `application-packages` (plus the files npm and pnpm always include), and the scripts deploy it with `pnpm deploy --legacy --prod`, so development packages stay out. The Prisma CLI, which the running server starts to migrate its database, is therefore a production dependency of the server. Every install of a release build follows `pnpm-lock.yaml` (`--frozen-lockfile`): both prepare scripts, the Docker builder and the release workflow. The one exception in kind is the Windows staging install: it needs a flat `node_modules`, which pnpm does not produce from the lockfile, so `prepare-server.mjs` runs `npm install` bounded by `--before=<time>`: nothing published after the commit being built enters the package. The time is the commit time of the checkout, or `AUTOBYTEUS_NPM_BEFORE` (ISO 8601) when an older commit is rebuilt; with neither the build stops. It is a bound, not an identity. `pnpm deploy` also leaves a mirrored `node_modules/.bin` folder under `autobyteus-server-ts/autobyteus-web/`; both scripts remove it. Source checks for these rules: `scripts/tests/test_install_from_lockfile.py` and `autobyteus-server-ts/tests/architecture/build-release/server-package-contents.test.ts`.
 `prepare-server.mjs` (the Windows preparer) builds the server bundle in a staging folder, `autobyteus-web/.server-packaging-stage/`, which is rebuilt from nothing every run and published to `resources/server`; it removes the folder at the end of every run, also when a step fails, and git ignores it in case a run is killed, so no staging files are left in the package after a desktop build (autobyteus-609).
 After staging, both scripts (and the Docker server package, `Dockerfile.monorepo`) remove the Claude Agent SDK's platform binary packages (`@anthropic-ai/claude-agent-sdk-<platform>`, about 200 MB each) with `scripts/claude-agent-sdk-binary-packaging.mjs`: Claude runs use the user's installed `claude`, and the server always passes its path, so the SDK never loads its own copy. The SDK package `@anthropic-ai/claude-agent-sdk` stays; the step fails the build if it is missing (autobyteus-514).
 The web project only calls the server packaging boundary; any shared server-side prerequisites remain owned by `autobyteus-server-ts` rather than being prepared directly from `autobyteus-web`.
@@ -1384,7 +1384,7 @@ Synthetic archive-timestamp hazards are not proof of an actual installed failure
 These destination/resource rules do not change runtime release assets, local
 model policy, the `transcribe` action's result shape or the extension's saved settings. See
 [Projects](projects.md#optional-local-voice-destination) for Project/Task authoring scope
-and the [composer voice lifetime regression](../tests/e2e/composer-voice-lifetime-probe.mjs)
+and the [composer voice lifetime regression](../tests/e2e/extensions/composer-voice-lifetime-probe.mjs)
 for repeatable renderer/native-browser coverage and its evidence limits.
 
 ## Related Documentation

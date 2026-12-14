@@ -1,0 +1,33 @@
+{
+ "name": "autobyteus-55-setup-without-default-runtime",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "others",
+  "runtime-management",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "app-runtime": "Readiness, quarantine and platform lifecycle change: host issues no longer quarantine an application, and launch refusal (409) must stay as it was. Startup and catalog-transition tests also change.",
+  "app-config": "The launch setup, configuration routes and launch readiness for applications are exercised in a not-runnable state. The launch issue gains a structured `cause`.",
+  "app-pages": "The application setup page changes: new notice, plain reasons, Check again, sign-in fix, stale-choice texts, pinned Save/Cancel rows, and Configure in full mode.",
+  "app-catalog": "Import, update and reload transitions no longer quarantine an application for host issues, while real definition errors must still quarantine it.",
+  "app-sdks": "`ApplicationLaunchIssue` in the application SDK contracts gains an optional `cause`, which SDK and devkit tests may read.",
+  "runtime-management": "`AgentRuntimeStatusService.startSignIn` becomes async and reads the installed version of a never-checked runtime. Runtime availability, sign-in and the Agent Runtimes GraphQL are involved.",
+  "web-shell": "New EN and zh-CN localization keys are added, and the localization parity tests must still pass.",
+  "server-lifecycle": "Startup no longer quarantines applications for host reasons, so startup composition and lifecycle tests may assert the old behaviour."
+ },
+ "expected": 11,
+ "hit": 11,
+ "missed": [],
+ "added": 10,
+ "added_hit": 10,
+ "added_missed": [],
+ "cost_files": 388,
+ "all_files": 3287,
+ "meta": "{\"seconds\":10.542}"
+}

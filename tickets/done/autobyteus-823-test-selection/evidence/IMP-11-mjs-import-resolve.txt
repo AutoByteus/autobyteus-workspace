@@ -1,0 +1,5 @@
+# IMP-11 AC-012: node --experimental-import-meta-resolve probes/resolve_mjs_imports.mjs .
+# commit 2779ee958b; 2026-12-13T14:03:50Z; node v22.23.1
+# resolve_mjs_imports.mjs; 159 moved .mjs files; 1317 static or literal dynamic imports (278 relative, 19 packages, 1019 node builtins, 1 browser paths not resolved here); 0 failure(s)
+BROWSER PATH autobyteus-web/tests/e2e/projects/projects-voice-cases.mjs: /_nuxt/stores/voiceInputStore.ts
+exit 0

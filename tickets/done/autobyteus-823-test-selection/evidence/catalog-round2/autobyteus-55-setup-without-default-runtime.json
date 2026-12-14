@@ -1,0 +1,35 @@
+{
+ "name": "autobyteus-55-setup-without-default-runtime",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "others",
+  "phone",
+  "runtime-management",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "app-runtime": "Application readiness, startup quarantine, orchestration and launch refusal (409) change. The standalone host must keep failing fast.",
+  "app-config": "The setup page, launch readiness and saving settings without a default runtime are the core of this ticket.",
+  "app-pages": "The application page, shell, Configure panel, setup panel and slot and team editors get a new notice, plain texts and pinned Save/Cancel rows.",
+  "app-catalog": "Import, update, reload and install transitions no longer quarantine an app for host issues. Catalog behavior and the bundled apps (Brief Studio, Socratic, Lead Radar) are affected.",
+  "app-sdks": "The SDK contract `ApplicationLaunchIssue` gains an optional `cause`. The sample applications and devkit read these contracts.",
+  "runtime-management": "`AgentRuntimeStatusService.startSignIn` becomes async and reads one row's version. Sign-in, availability and the Agent Runtimes settings are touched.",
+  "web-shell": "New EN and zh-CN message keys must pass the localization parity tests.",
+  "server-lifecycle": "Startup availability and quarantine behavior change, and the startup e2e is affected.",
+  "phone": "The phone shell may reuse the application page and setup components, so its application views could be affected."
+ },
+ "expected": 11,
+ "hit": 11,
+ "missed": [],
+ "added": 10,
+ "added_hit": 10,
+ "added_missed": [],
+ "cost_files": 469,
+ "all_files": 3287,
+ "meta": "{\"seconds\":10.13}"
+}

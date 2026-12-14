@@ -1,0 +1,26 @@
+# IMP-14 cheap gates (TESTING.md "Cheap gates and whole suites"): licensing, artifact hygiene, module cycles (--ticket)
+# commit 2779ee958b (clean outside tickets/); 2026-12-13T14:04:52Z; load1 26.94
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9822
+exit 0
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119795
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+## pnpm check:module-cycles --ticket
+  autobyteus-server-ts/src: files 2366; depth 1 83/672/77; depth 2 305/1936/114; depth 3 396/2476/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 466; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1623; depth 1 21/72/11; depth 2 166/955/72; depth 3 209/1200/81
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0

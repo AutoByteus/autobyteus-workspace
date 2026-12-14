@@ -1,0 +1,32 @@
+# fresh_clone_typecheck.sh 0c5c22e231, 2026-12-13T15:49:07Z, load: 10.14 9.92 9.95
+clone at 0c5c22e231; untracked dist folders: 3
+## install: (cd . && pnpm install --frozen-lockfile)
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 47.4s using pnpm v10.28.2
+exit 0 after 48 s
+## web-typecheck: (cd autobyteus-web && pnpm typecheck)
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 42.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 23.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0 after 81 s
+## server-typecheck: (cd autobyteus-server-ts && pnpm typecheck)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.6s
+[typecheck] server tests (tsconfig.tests.json): 849 errors, exit 2, 32.1s
+
+Production files must have no type errors:
+../applications/brief-studio/frontend-src/generated/graphql-client.ts(1,40): error TS2307: Cannot find module '@autobyteus/application-frontend-sdk' or its corresponding type declarations.
+[typecheck] production errors: 1; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1 after 49 s

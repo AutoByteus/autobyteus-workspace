@@ -1,0 +1,12 @@
+# phone_guard_proof.sh at cdccb32188, 2026-12-13T14:13:30Z, load: 22.70 23.71 25.21
+## temporary edit: autobyteus-web/tests/e2e/orgs/desktop-org-composer-cases.mjs line 23 runCase('MSP-684-1' -> runCase('MSP-01'
+@@ -23 +23 @@ export const runDesktopOrgComposerCases = async ({ runCase, stack, alpha, browse
+-  await runCase('MSP-684-1', async () => {
++  await runCase('MSP-01', async () => {
+## run: node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-01 --output-dir=<temp>
+mobile-shell probe: duplicate case IDs MSP-01 (mobile-shell-probe.mjs, desktop-org-composer-cases.mjs)
+exit 1 after 1 s
+output dir created: no
+## restored: module unchanged
+## control: the unchanged files have no duplicate
+39 files read; duplicates: []

@@ -249,13 +249,13 @@ const baseConfig: NuxtConfig = {
       exclude: [
         '../electron/**',
         '../build/**',
-        '../components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts',
+        '../components/conversation/__tests__/conversation-view/UserMessageStoredUploadNames.spec.ts',
         '../services/runHydration/__tests__/acceptedInputIdentity.spec.ts',
-        '../tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts',
-        '../tests/integration/novnc-desktop-stream-filter-contract.integration.test.ts',
-        '../tests/integration/voice-input-extension.integration.test.ts',
-        '../tests/integration/private-network-one-click-pair.integration.test.ts',
-        '../tests/integration/server-setting-descriptions-catalog.integration.test.ts',
+        '../tests/integration/codex-runtime/codex-turn-lifecycle-native-to-live-projection.integration.test.ts',
+        '../tests/integration/computers/novnc-desktop-stream-filter-contract.integration.test.ts',
+        '../tests/integration/extensions/voice-input-extension.integration.test.ts',
+        '../tests/integration/remote-collaboration/private-network-one-click-pair.integration.test.ts',
+        '../tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts',
         // Build outputs inside the package, not app source; they stay after a desktop, mobile or demo build (and the
         // release job reruns the chain), and would otherwise enter the project (allowJs): prepare-server's bundled
         // server and, on Windows, its staging folder (prepare-server.mjs leaves it), electron-builder's packages, the
@@ -273,12 +273,15 @@ const baseConfig: NuxtConfig = {
 
   // Keep Nuxt's source scanning focused on app source folders, and the dev watcher out of the bundled server
   // dependencies (large trees that can exhaust Linux inotify limits).
-  // The layouts' tests are not app source: Nuxt would otherwise scan them, and the web type gate counted their errors
-  // twice (autobyteus-500 FU-023).
+  // Tests are not app source. Nuxt would otherwise scan them: the web type gate counted the layouts' tests' errors twice
+  // (autobyteus-500 FU-023), and under @nuxt/test-utils, which lifts Nuxt's own ignore of spec files, every spec in a
+  // components `__tests__` folder became a component, and one named after its group folder
+  // (`components/progress/__tests__/compaction/CompactionActivityItem.spec.ts`, autobyteus-823) broke the component
+  // name scan.
   ignore: [
     '**/electron-dist/**',
     '**/resources/**',
-    'layouts/__tests__/**'
+    '**/__tests__/**'
   ]
 }
 

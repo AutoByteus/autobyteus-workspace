@@ -1,0 +1,33 @@
+{
+ "name": "holdout-org-lookups-704",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "orgs",
+  "others",
+  "phone",
+  "projects",
+  "run-history",
+  "teams",
+  "workspaces"
+ ],
+ "why": {
+  "run-history": "topLevelRunSources feeds the run tree and run list, where the stray top-level Org-member row appears; its store specs change and a probe case is added.",
+  "orgs": "Org members must stay inside their Org and must not appear as standalone runs, and the Org-member views and Org contexts store are used for the fix.",
+  "projects": "The Projects page after an Org run is stopped or removed, the Project run list, the topRun comment in models.ts and projects.md all fall here.",
+  "phone": "The phone view of an Org member must not add a stray row, and a phone probe case is needed.",
+  "collaboration": "\"Show Task in Projects\" from a worker that an Org member delegated is a delegation flow, and its probe case belongs here.",
+  "agent-runs": "Stopping and removing runs triggers the Projects re-read, and the Agent and Team lookups must keep their behavior.",
+  "workspaces": "The Workspace page is where the stray row shows, and its open-view logic is affected.",
+  "teams": "Team runs' lookup behavior must be preserved, and the SDV-06 setup includes a Team worker."
+ },
+ "expected": 4,
+ "hit": 4,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 830,
+ "all_files": 3217,
+ "meta": "{\"seconds\":5.243} attempt=1"
+}

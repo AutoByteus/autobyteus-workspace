@@ -1,0 +1,8 @@
+# notice-row-presentation at cdccb32188, 2026-12-13T15:14:52Z, load: 5.41 10.69 13.05
+
+> autobyteus@1.5.16-beta.11 test:e2e:notice-row-presentation /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-web
+> node tests/e2e/conversation-view/notice-row-presentation-probe.mjs --output-dir=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-16-moved-probes/notice-row-presentation
+
+Notice row presentation probe: Fail. Evidence: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-16-moved-probes/notice-row-presentation/evidence.json
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1 after 19 s

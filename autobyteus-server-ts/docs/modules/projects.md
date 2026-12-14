@@ -1382,20 +1382,20 @@ Coverage:
   change publication (`project-change-{publisher,publication,hub}.test.ts`),
   Task roots (`task-root-view.test.ts`) and the current Task of Task workers
   (`task-worker-current-tasks.test.ts`).
-- `tests/unit/api/graphql/project-tasks-schema.test.ts`: the GraphQL Task
+- `tests/unit/api/graphql/projects/project-tasks-schema.test.ts`: the GraphQL Task
   schema, including `taskWorkerTasks`.
 - `tests/unit/agent-collaboration/task-execution-status.test.ts`: the live
   status of task executions in actual Agent, Team and Org roots.
 - `tests/app-data-migrations/projects-per-folder-v1/` and `tests/app-data-migrations/project-task-keys-v1/`
 - `tests/unit/agent-tools/project-tasks` (including `search_project_tasks`)
-- `tests/unit/projects/project-task-search.test.ts` and `tests/e2e/projects/project-task-search.e2e.test.ts`: Task search,
+- `tests/unit/projects/project-task-search.test.ts` and `tests/e2e/projects/projects/project-task-search.e2e.test.ts`: Task search,
   its delete cleanup and its GraphQL/MCP transports, with a deterministic stand-in model.
 - `tests/unit/context-files` (preserved)
-- `tests/architecture/projects-boundaries.test.ts`
+- `tests/architecture/others/projects-boundaries.test.ts`
 - `tests/e2e/projects/{projects-graphql,project-task-boundaries,project-mutation-node-locality,projects-startup-migration}.e2e.test.ts`.
   The startup-migration e2e covers both startup entrypoints, the gate before
   and after, and retry.
-- `tests/e2e/projects/project-run-history.e2e.test.ts` (gated `RUN_AGY_FAILURE_E2E`,
+- `tests/e2e/projects/projects/project-run-history.e2e.test.ts` (gated `RUN_AGY_FAILURE_E2E`,
   scripted Antigravity CLI): runs started under a Project, `projectRunHistory`
   (only those runs; a run that only hands out a Project's Tasks is listed
   nowhere), real delegation, the cap, archive and Project Delete, and the
@@ -1406,7 +1406,7 @@ Real temporary byte fixtures and HTTP, default MCP and native tests are
 distinct from injected fault contracts. Run
 `pnpm -C autobyteus-server-ts prepare:shared` before source-level server checks.
 The node-locality suite requires current server `prebuild` and `build` as well;
-see the header of [project-mutation-node-locality.e2e.test.ts](../../tests/e2e/projects/project-mutation-node-locality.e2e.test.ts)
+see the header of [project-mutation-node-locality.e2e.test.ts](../../tests/e2e/projects/projects/project-mutation-node-locality.e2e.test.ts)
 for commands and fixture ownership.
 
 - [Frontend Projects](../../../autobyteus-web/docs/projects.md)

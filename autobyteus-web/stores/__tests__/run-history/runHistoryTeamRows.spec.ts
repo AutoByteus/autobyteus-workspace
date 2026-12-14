@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { AgentStatus } from '~/types/agent/AgentStatus';
+import {
+  buildTestTeamContext,
+  testAgentContext,
+  testAgentNode,
+} from '~/test-support/currentTeamTestFixtures';
+import { buildTeamRowsFromContext } from '../../runHistoryTeamRows';
+
+describe('runHistoryTeamRows current execution tree', () => {
+  it('projects the Team\'s configured topology rows', () => {
+    const names = ['solution_designer', 'architecture_reviewer', 'implementation_engineer', 'code_reviewer'];
+    const rootTeamRunId = 'software-team-run';
+    const nodes = names.map((name, index) => testAgentNode(`/${name}`, {
+      agentRunId: `${name}-run`, currentStatus: index === 0 ? AgentStatus.Running : AgentStatus.Offline,
+    }));
+    const team = buildTestTeamContext({
+      teamRunId: rootTeamRunId,
+      coordinatorAddress: '/solution_designer',
+      rootChildren: nodes,
+      workspaceRootPath: '/workspace',
+      contexts: [{
+        agentRunId: 'solution_designer-run',
+        context: testAgentContext({
+          runId: 'solution_designer-run', displayName: 'solution_designer',
+          status: AgentStatus.Running, workspaceRootPath: '/workspace',
+        }),
+      }],
+    });
+
+    const rows = buildTeamRowsFromContext(team, 'summary', '2026-06-02T00:00:00.000Z', () => '/workspace');
+
+    expect(rows.map((row) => row.memberAddress)).toEqual(names.map((name) => `/${name}`));
+    expect(rows.map((row) => row.displayName)).toEqual(names);
+    expect(rows[0]?.currentStatus).toBe(AgentStatus.Running);
+    expect(rows.slice(1).every((row) => row.currentStatus === AgentStatus.Offline)).toBe(true);
+  });
+
+  it('derives labels from logical placement rather than Agent definition names', () => {
+    const programManager = testAgentNode('/program_manager', { agentRunId: 'program-manager-run' });
+    const reviewLead = testAgentNode('/review_lead', { agentRunId: 'review-lead-run' });
+    const team = buildTestTeamContext({
+      teamRunId: 'team-1', coordinatorAddress: programManager.address,
+      rootChildren: [programManager, reviewLead], workspaceRootPath: '/workspace',
+      contexts: [
+        { agentRunId: programManager.agentRunId, context: testAgentContext({
+          runId: programManager.agentRunId, displayName: 'Different Agent definition', workspaceRootPath: '/workspace',
+        }) },
+        { agentRunId: reviewLead.agentRunId, context: testAgentContext({
+          runId: reviewLead.agentRunId, displayName: 'Another Agent definition', workspaceRootPath: '/workspace',
+        }) },
+      ],
+    });
+
+    const rows = buildTeamRowsFromContext(team, 'summary', '2026-05-13T00:00:00.000Z', () => '/workspace');
+    expect(rows.map((row) => [row.kind, row.displayName, row.children.length])).toEqual([
+      ['agent', 'program_manager', 0],
+      ['agent', 'review_lead', 0],
+    ]);
+  });
+});

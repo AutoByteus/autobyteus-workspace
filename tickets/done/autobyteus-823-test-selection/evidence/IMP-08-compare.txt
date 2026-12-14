@@ -1,0 +1,54 @@
+# python3 -I probes/compare_runs.py . 0c5c22e231 HEAD evidence/IMP-03-before evidence/IMP-08-after evidence/IMP-06-moves --expected <the 8 REQ-007 tests, mobile-shell-case-ids.spec.ts, mobile-shell-probe.mjs> --added-junit scripts-node=evidence/IMP-08-added-scripts-node.junit.xml
+# HEAD cdccb32188; 2026-12-13T15:14:44Z; exit 1 (2 differences, each read below)
+# after-run commits: suites up to the sdk-contracts suite ran at 2779ee958b/cdccb32188 (cdccb32188 changes TESTING.md only); the run was stopped by an application restart after autobyteus-application-sdk-contracts and the last three suites (scripts-node, scripts-python, web-linux-install) were run with probes/suite_runs.sh <suite...> at cdccb32188
+
+# compare_runs.py; base 0c5c22e231; after HEAD
+test files after: 3500; content byte-equal 2441; equal after the logged edits 1047; new 2
+web-typecheck: exit before 0, after 0 (no per-test result)
+server-typecheck: exit before 0, after 0 (no per-test result)
+server-unit: files 1250 -> 1250; tests 10779 -> 10779; status before {'passed': 10770, 'skipped': 9} after {'skipped': 9, 'passed': 10770}; exit 0 -> 0; after snapshot added 0 unchecked 0 filesAdded 0 matched 24
+server-integration-prepare: exit before 0, after 0 (no per-test result)
+server-integration: files 126 -> 126; tests 679 -> 679; status before {'passed': 607, 'skipped': 72} after {'passed': 607, 'skipped': 72}; exit 0 -> 0; after snapshot added 0 unchecked 0 filesAdded 0 matched 0
+server-e2e: files 359 -> 359; tests 1720 -> 1720; status before {'passed': 721, 'skipped': 998, 'failed': 1} after {'passed': 721, 'skipped': 998, 'failed': 1}; exit 1 -> 1; after snapshot added 0 unchecked 0 filesAdded 0 matched 0
+server-starter: files 1 -> 1; tests 48 -> 48; status before {'passed': 48} after {'passed': 48}; exit 0 -> 0
+web-nuxt: files 898 -> 898; tests 7165 -> 7166; status before {'passed': 7162, 'skipped': 3} after {'passed': 7163, 'skipped': 3}; exit 0 -> 0; after snapshot added 0 unchecked 0 filesAdded 0 matched 0
+web-electron: files 69 -> 69; tests 584 -> 584; status before {'passed': 583, 'failed': 1} after {'passed': 584}; exit 1 -> 0; after snapshot added 0 unchecked 0 filesAdded 0 matched 0
+conversation-order: files 3 -> 3; tests 85 -> 85; status before {'passed': 85} after {'passed': 85}; exit 0 -> 0; after snapshot added 0 unchecked 0 filesAdded 0 matched 0
+native-input-history: files 1 -> 1; tests 1 -> 1; status before {'failed': 1} after {'failed': 1}; exit 1 -> 1; after snapshot added 0 unchecked 0 filesAdded 0 matched 0
+autobyteus-ts: files 440 -> 440; tests 2815 -> 2815; status before {'passed': 2696, 'skipped': 119} after {'skipped': 119, 'passed': 2696}; exit 0 -> 0; after snapshot added 0 unchecked 0 filesAdded 0 matched 12
+message-gateway: files 86 -> 86; tests 268 -> 268; status before {'passed': 268} after {'passed': 268}; exit 0 -> 0; after snapshot added 0 unchecked 0 filesAdded 0 matched 0
+autobyteus-agent-presentation-contracts: files 1 -> 1; tests 26 -> 26; status before {'passed': 26} after {'passed': 26}; exit 0 -> 0
+autobyteus-collaboration-stream-contracts: files 1 -> 1; tests 40 -> 40; status before {'passed': 40} after {'passed': 40}; exit 0 -> 0
+autobyteus-team-stream-contracts: files 1 -> 1; tests 12 -> 12; status before {'passed': 12} after {'passed': 12}; exit 0 -> 0
+autobyteus-application-sdk-contracts: files 1 -> 1; tests 15 -> 15; status before {'passed': 15} after {'passed': 15}; exit 0 -> 0
+scripts-node: files 1 -> 1; tests 190 -> 190; status before {'passed': 190} after {'passed': 190}; exit 0 -> 0
+scripts-python: files 23 -> 23; tests 280 -> 280; status before {'ok': 277, 'skipped': 3} after {'ok': 277, 'skipped': 3}; exit 0 -> 0
+web-linux-install: files 2 -> 2; tests 29 -> 29; status before {'pass': 29} after {'pass': 29}; exit 1 -> 1
+
+2 unexpected difference(s)
+PROBLEM RESULT server-unit: autobyteus-server-ts/tests/unit/agent-tools/project-tasks/project-task-tools.test.ts: before only [('Project data tools — actual native preparation/execute and selected MCP adapter rejects malformed Project input before native coercion with MCP parity: {"name":"x","workspaces":["2026-12-13T11:32:13.842Z"]}', 'passed'), ('Project data tools — actual native preparation/execute and selected MCP adapter rejects nonplain top-level Project arguments on every Project mutation tool: "2026-12-13T11:32:13.844Z"', 'passed')]; after only [('Project data tools — actual native preparation/execute and selected MCP adapter rejects malformed Project input before native coercion with MCP parity: {"name":"x","workspaces":["2026-12-13T14:08:59.701Z"]}', 'passed'), ('Project data tools — actual native preparation/execute and selected MCP adapter rejects nonplain top-level Project arguments on every Project mutation tool: "2026-12-13T14:08:59.702Z"', 'passed')]
+PROBLEM RESULT web-electron: autobyteus-web/electron/server/__tests__/PortOwnerInspectorFaults.spec.ts: before only [('actual advisory inspector faults enforces the real 1000ms subprocess deadline and reaps only its owned child', 'failed')]; after only [('actual advisory inspector faults enforces the real 1000ms subprocess deadline and reaps only its owned child', 'passed')]
+
+16 note(s)
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-server-ts/tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-server-ts/tests/integration/api/collaboration/team-communication-api.integration.test.ts
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-server-ts/tests/integration/api/user-files/run-file-changes-api.integration.test.ts
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-server-ts/tests/unit/api/graphql/types/agent-packages/reload-agent-package-definitions.test.ts
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-server-ts/tests/unit/personal-settings/personal-settings-write-forms.test.ts
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-server-ts/tests/unit/token-usage/team-run-token-usage-rollup.test.ts
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-web/tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts
+NOTE EXPECTED CONTENT DIFFERENCE autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs
+NOTE NEW TEST FILE scripts/test-catalog/catalog.test.mjs
+NOTE NEW TEST FILE scripts/test-catalog/commands.test.mjs
+NOTE SNAPSHOT autobyteus-server-ts/tests/unit/agent-execution/prompt/__snapshots__/collaboration-prompt-sections.test.ts.snap -> autobyteus-server-ts/tests/unit/agent-execution/prompt/collaboration/__snapshots__/collaboration-prompt-sections.test.ts.snap: byte-equal
+NOTE SNAPSHOT autobyteus-ts/tests/integration/agent/__snapshots__/agent-loop-event-sequence.test.ts.snap -> autobyteus-ts/tests/integration/agent/__snapshots__/agent-loop-event-sequence.test.ts.snap: byte-equal
+NOTE EXPECTED RESULT web-nuxt: autobyteus-web/tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts: before only [('mobile-shell probe case IDs finds no duplicate in the probe and the case modules it imports today', 'passed')]; after only [('mobile-shell probe case IDs finds no duplicate in the probe and every case module it imports today', 'passed'), ('mobile-shell probe case IDs names the case modules a probe imports from its own folder and from other folders, as relative specifiers', 'passed')]
+NOTE RESULT scripts-node: 21 cases of new test files taken out (tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-08-added-scripts-node.junit.xml)
+
+## Reading of the 2 differences
+- server-unit project-task-tools.test.ts: the same two it.each cases; their names print a new Date() argument (lines 286 and 319, %j), so they carry the run's clock (11:32 before, 14:08 after). The file is unchanged from the base (git diff 0c5c22e231 HEAD: empty); both pass in both runs.
+- web-electron PortOwnerInspectorFaults.spec.ts: failed on the base (ENOENT under load, FU-003), passes after. A base flake, not a change; the file is byte-equal to the base.
+- web-nuxt 7165 -> 7166: the case-ID spec's new case (expected; NOTE EXPECTED RESULT).
+- Snapshots: after-run with CI=true, every suite 'added 0 unchecked 0'; the moved snapshot is byte-equal and matched.

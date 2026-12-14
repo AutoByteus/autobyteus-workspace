@@ -47,7 +47,7 @@ export type StartedStudioE2eRuntimeServer = Readonly<{
 
 /**
  * Starts the studio server in this process on a free port: the one in-process start path of server E2E suites
- * (`tests/architecture/e2e-node-credential-paths.test.ts` keeps it so). Like the desktop app with its own node, the
+ * (`tests/architecture/others/e2e-node-credential-paths.test.ts` keeps it so). Like the desktop app with its own node, the
  * test holds the server's launch owner credential and attaches it to its requests to the server (`fetch`, `ws`
  * upgrades).
  */

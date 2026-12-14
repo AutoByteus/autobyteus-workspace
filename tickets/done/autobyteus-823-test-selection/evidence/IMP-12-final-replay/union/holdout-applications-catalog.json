@@ -1,0 +1,62 @@
+{
+ "name": "holdout-applications-catalog",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "run-history",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "extensions": "Extensions code moves into src/distribution/ and the ExtensionCatalog class is replaced. REQ-012 requires Extensions to behave as before, so all extension tests must stay green.",
+  "app-catalog": "Install, update, remove, listing and the registry record kinds are reworked, GitHub import is removed, and the package GraphQL types change.",
+  "app-runtime": "The catalog transition service gains an `update` kind, the command service and composition change, and secret removal and discovery depend on package identity.",
+  "app-config": "Update must keep configuration values and secrets intact, and the application configuration flow is checked after install.",
+  "app-pages": "The Settings Applications section is rebuilt, the Application Packages manager and the GitHub field are removed, and the Applications on/off note changes.",
+  "node-access": "Application install, update, reload, remove and the listing become owner-only, and the new /rest/application-package-files route is added to the route permission table.",
+  "remote-collaboration": "The private-network and remote-collaboration-settings resolvers switch to the shared requireOwner helper.",
+  "settings": "pages/settings.vue gets a new nav item and section, which affects the Settings pages tests.",
+  "web-shell": "Localization strings in en and zh-CN change, and the navigation and layout tests read them.",
+  "build-release": "The new src/distribution/ code (signed list, checked download, archive unpack, version compare) is tested under the distribution unit tests.",
+  "app-sdks": "The devkit's Studio mode calls importApplicationPackage with LOCAL_PATH and must keep working. The application SDK and devkit docs and contracts are touched.",
+  "server-lifecycle": "Server composition changes (extensions composition and the application packages composition), and the GraphQL owner-access helper is shared plumbing.",
+  "migrations": "The registry.json record shape changes (new kinds, dropped fields). The design chose no migration, but the stored data shape is touched.",
+  "run-history": "The web graphql/ document tests sit in this group's folder, and the application package documents change."
+ },
+ "expected": 19,
+ "hit": 15,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts",
+   "agent-definitions"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts",
+   "teams"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts",
+   "user-files"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts",
+   "agent-packages"
+  ]
+ ],
+ "added": 21,
+ "added_hit": 21,
+ "added_missed": [],
+ "cost_files": 780,
+ "all_files": 3227,
+ "meta": "{\"seconds\":11.588} attempt=1"
+}

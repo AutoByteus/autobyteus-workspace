@@ -1,0 +1,54 @@
+{
+ "name": "context-files-any-type-101",
+ "picked": [
+  "agent-runs",
+  "agent-tools",
+  "composer",
+  "context-files",
+  "conversation-view",
+  "desktop-shell",
+  "others",
+  "phone",
+  "projects",
+  "rt-acp",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-grok",
+  "rt-native",
+  "user-files",
+  "web-shell"
+ ],
+ "why": {
+  "context-files": "The upload policy, writer, stored-name rules and the 415 refusal are all changed here; the web context-file utils and chips change too.",
+  "user-files": "Serving of context files must keep its nosniff, CSP and attachment protections, and new specs pin them down. Preview and open behavior for files also changes.",
+  "projects": "Task draft upload, project-task-context-store and the Task context list/route lose the type refusal and now download any type.",
+  "agent-tools": "The create_task and update_task tool descriptions and the context_files parameter texts change, and an agent's context_files now accepts any type.",
+  "agent-runs": "The server's provider input normalizer may resolve /rest locators to absolute paths, and the shared run input handling is touched.",
+  "rt-native": "A non-image file must reach the agent as an absolute path, and the native runtime's locator handling may need a fix.",
+  "rt-codex": "The input builder must deliver a non-image context file as an absolute path.",
+  "rt-claude": "The input builder must deliver a non-image context file as an absolute path.",
+  "rt-agy": "The input builder must deliver a non-image context file as an absolute path; Antigravity is named explicitly in AC-003.",
+  "rt-acp": "The shared ACP input layer delivers the file path to the ACP-based runtimes.",
+  "rt-grok": "Grok is a runtime that receives context files and needs a cheap check of its input.",
+  "composer": "The composer's attachment chips and upload errors change: the unsupported_type failure is removed and any file type is accepted.",
+  "conversation-view": "Context attachment presentation and the open/download rule for non-previewable files change in the conversation.",
+  "phone": "The phone viewer's Download extends to any type, and the phone apps show 'can't be shown' without a Download button for types the bridge refuses.",
+  "web-shell": "The unsupported_type texts are removed from the en and zh-CN localization messages, which have parity tests.",
+  "desktop-shell": "On desktop, opening an attachment now goes to the in-app viewer or downloads through Electron's save dialog instead of window.open."
+ },
+ "expected": 22,
+ "hit": 21,
+ "missed": [
+  [
+   "autobyteus-web/stores/__tests__/fileExplorerNodeRouting.spec.ts",
+   "file-explorer"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 847,
+ "all_files": 3332,
+ "meta": "{\"seconds\":10.218}"
+}

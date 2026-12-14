@@ -1,0 +1,44 @@
+# diagram-zoom-viewer at 0c5c22e231, 2026-12-13T15:20:18Z, load: 9.78 10.62 12.42
+
+> autobyteus@1.5.16-beta.11 test:e2e:diagram-zoom-viewer /private/tmp/ab823-base-wt/autobyteus-web
+> node tests/e2e/diagram-zoom-viewer-probe.mjs --output-dir /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-16-moved-probes/base/diagram-zoom-viewer
+
+Diagram zoom viewer probe failed with 9 failure(s). Evidence: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-16-moved-probes/base/diagram-zoom-viewer/evidence.json
+- DZV-BR-001: locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="diagram-zoom-probe"]') to be visible
+
+- DZV-BR-002: locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="diagram-zoom-probe"]') to be visible
+
+- DZV-BR-003: locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="diagram-zoom-probe"]') to be visible
+
+- DZV-BR-004: locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="diagram-zoom-probe"]') to be visible
+
+- DZV-BR-005: locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="diagram-zoom-probe"]') to be visible
+
+- DZV-BR-006: locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="diagram-zoom-probe"]') to be visible
+
+- DZV-BR-007: locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="diagram-zoom-probe"]') to be visible
+
+- DZV-BR-008: locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="diagram-zoom-probe"]') to be visible
+
+- DZV-BR-009: locator.waitFor: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('[data-test="diagram-zoom-probe"]') to be visible
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1 after 822 s

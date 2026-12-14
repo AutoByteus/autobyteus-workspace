@@ -1,0 +1,47 @@
+Case: API-01 (round 2)
+Command: oracle.cjs (TypeScript AST import graph, own folder resolution) against `test-catalog:files` for all 65 ids; check timed 3 times
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+groups 65; folder lines 715; files listed 3573; not under exactly one line 0; listed under another group 0
+case modules 51; run by the phone probe 38; by a desktop probe 13; by none 0; with more than one probe 0; key mismatches 0
+desktop modules without exactly one run line: 0; phone modules with a run line: 0
+files per key:
+  android-device 9
+  android-unit 19
+  devkit-template 1
+  harness:conversation-order 3
+  harness:native-input-history 1
+  ios 28
+  node-test 13
+  package-script:autobyteus-application-devkit#test:engine-config 4
+  package:applications/brief-studio 1
+  package:applications/computer-desk 1
+  package:applications/socratic-math-teacher 4
+  package:autobyteus-agent-presentation-contracts 6
+  package:autobyteus-application-backend-sdk 5
+  package:autobyteus-application-devkit 9
+  package:autobyteus-application-frontend-sdk 9
+  package:autobyteus-application-sdk-contracts 3
+  package:autobyteus-collaboration-stream-contracts 11
+  package:autobyteus-message-gateway 86
+  package:autobyteus-team-stream-contracts 5
+  package:autobyteus-ts 440
+  scripts-node 15
+  scripts-python 23
+  server-e2e 359
+  server-integration 126
+  server-real-release 1
+  server-release-record 1
+  server-starter 6
+  server-unit 1250
+  web-electron 69
+  web-linux-install 13
+  web-nuxt 898
+  web-phone-case 38
+  web-probe 103
+  web-probe-case:* 13
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK real 0.63 user 0.23 sys 0.42 
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK real 0.55 user 0.22 sys 0.36 
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK real 0.56 user 0.23 sys 0.36

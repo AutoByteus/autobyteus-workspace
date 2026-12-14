@@ -1,0 +1,27 @@
+# suite autobyteus-team-stream-contracts; commit 0c5c22e231f9102a1842d1131cf37713bace8770; dirty-outside-tickets 0
+# 2026-12-13T12:38:14Z; load1 15.84; AFTER=0; cwd autobyteus-team-stream-contracts
+# command: bash -c pnpm build && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-03-before/autobyteus-team-stream-contracts.junit.xml tests/*.test.mjs
+
+> @autobyteus/team-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-team-stream-contracts
+> tsc -p tsconfig.build.json
+
+✔ autobyteus-448: a team member's status carries the required running background task count (1.861916ms)
+✔ autobyteus-83: CONTINUE_TURN names the member, the turn and an optional model; its result carries one of seven outcomes (8.54125ms)
+✔ SEND_MESSAGE accepts optional mentions (2.115125ms)
+✔ the Team tree has no collaborators, and COLLABORATOR_ADDED is no longer a message (1.274041ms)
+✔ a Team stream carries no remote rows or their summaries: a peer run is a row of the Team's tree (autobyteus-461 SR-084) (5.709042ms)
+✔ a Team stream takes no Retry: a peer row's Retry goes over /ws/run-status (autobyteus-461 SR-090) (0.163ms)
+✔ team stream (autobyteus-461 SR-084): the tree snapshot after the view snapshot, then numbered tree changes (8.218291ms)
+✔ validates and preserves the exact cumulative summary on a team token event (7.989958ms)
+✔ carries the summary revision and compaction threshold and keeps unknown keys rejected (0.969709ms)
+✔ team token event carries whether it reports a model call (0.593042ms)
+✔ requires a non-negative safe-integer report generation (0.933083ms)
+✔ a Team stream carries no member conversation: a background task is its own stream's (autobyteus-688 C-6) (0.280167ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.665333

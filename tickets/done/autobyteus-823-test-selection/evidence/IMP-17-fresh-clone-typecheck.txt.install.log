@@ -1,0 +1,91 @@
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1672
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+   ╭───────────────────────────────────────────────╮
+   │                                               │
+   │     Update available! 10.28.2 → 12.29.0.      │
+   │     Changelog: https://pnpm.io/v/12.29.0      │
+   │   To update, run: corepack use pnpm@12.29.0   │
+   │                                               │
+   ╰───────────────────────────────────────────────╯
+
+Progress: resolved 1672, reused 0, downloaded 77, added 79
+Progress: resolved 1672, reused 0, downloaded 191, added 191
+Progress: resolved 1672, reused 0, downloaded 292, added 280
+Progress: resolved 1672, reused 0, downloaded 379, added 381
+Progress: resolved 1672, reused 0, downloaded 459, added 459
+Progress: resolved 1672, reused 0, downloaded 545, added 545
+Progress: resolved 1672, reused 0, downloaded 622, added 620
+Progress: resolved 1672, reused 0, downloaded 665, added 666
+Progress: resolved 1672, reused 0, downloaded 731, added 726
+Progress: resolved 1672, reused 0, downloaded 810, added 805
+Progress: resolved 1672, reused 0, downloaded 946, added 946
+Progress: resolved 1672, reused 0, downloaded 1060, added 1061
+Progress: resolved 1672, reused 0, downloaded 1180, added 1180
+Progress: resolved 1672, reused 0, downloaded 1301, added 1305
+Progress: resolved 1672, reused 0, downloaded 1419, added 1423
+Progress: resolved 1672, reused 0, downloaded 1513, added 1514
+Progress: resolved 1672, reused 0, downloaded 1595, added 1599
+Progress: resolved 1672, reused 0, downloaded 1650, added 1654
+Progress: resolved 1672, reused 0, downloaded 1656, added 1660
+Progress: resolved 1672, reused 0, downloaded 1660, added 1664
+Progress: resolved 1672, reused 0, downloaded 1661, added 1664
+Progress: resolved 1672, reused 0, downloaded 1661, added 1665
+Progress: resolved 1672, reused 0, downloaded 1663, added 1667
+Progress: resolved 1672, reused 0, downloaded 1664, added 1668
+Progress: resolved 1672, reused 0, downloaded 1665, added 1669
+Progress: resolved 1672, reused 0, downloaded 1666, added 1669
+Progress: resolved 1672, reused 0, downloaded 1666, added 1670
+Progress: resolved 1672, reused 0, downloaded 1667, added 1670
+Progress: resolved 1672, reused 0, downloaded 1668, added 1672, done
+.../node-pty@1.1.0/node_modules/node-pty install$ node scripts/prebuild.js || node-gyp rebuild
+.../node_modules/@parcel/watcher install$ node scripts/build-from-source.js
+.../node_modules/@prisma/engines postinstall$ node scripts/postinstall.js
+.../node_modules/protobufjs postinstall$ node scripts/postinstall
+.../esbuild@0.27.3/node_modules/esbuild postinstall$ node install.js
+.../node-pty@1.1.0/node_modules/node-pty install: [32m> Checking prebuilds...[0m
+.../node_modules/protobufjs postinstall: Done
+.../node-pty@1.1.0/node_modules/node-pty install: Done
+.../node_modules/@parcel/watcher install: Done
+.../node-pty@1.1.0/node_modules/node-pty postinstall$ node scripts/post-install.js
+.../node_modules/vue-demi postinstall$ node -e "try{require('./scripts/postinstall.js')}catch(e){}"
+.../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Cleaning release folder...[0m
+.../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Moving conpty.dll...[0m
+.../node-pty@1.1.0/node_modules/node-pty postinstall:   SKIPPED (not Windows)
+.../node-pty@1.1.0/node_modules/node-pty postinstall: Done
+.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+.../node_modules/vue-demi postinstall: Done
+.../sharp@0.33.5/node_modules/sharp install$ node install/check
+.../esbuild@0.27.3/node_modules/esbuild postinstall: Done
+.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+.../node_modules/@prisma/engines postinstall: Done
+.../sharp@0.33.5/node_modules/sharp install: Done
+.../prisma@5.22.0/node_modules/prisma preinstall$ node scripts/preinstall-entry.js
+.../prisma@5.22.0/node_modules/prisma preinstall: Done
+.../node_modules/@prisma/client postinstall$ node scripts/postinstall.js
+.../node_modules/@prisma/client postinstall: prisma:warn We could not find your Prisma schema in the default locations (see: https://pris.ly/d/prisma-schema-location).
+.../node_modules/@prisma/client postinstall: If you have a Prisma schema file in a custom path, you will need to run
+.../node_modules/@prisma/client postinstall: `prisma generate --schema=./path/to/your/schema.prisma` to generate Prisma Client.
+.../node_modules/@prisma/client postinstall: If you do not have a Prisma schema file yet, you can ignore this message.
+.../node_modules/@prisma/client postinstall: Done
+ WARN  Failed to create bin at /private/tmp/ab823-fresh/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab823-fresh/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab823-fresh/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab823-fresh/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab823-fresh/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab823-fresh/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/ab823-fresh/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /private/tmp/ab823-fresh/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab823-fresh/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab823-fresh/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab823-fresh/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab823-fresh/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab823-fresh/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 46.6s using pnpm v10.28.2

@@ -134,7 +134,7 @@ Each major business area is isolated under `src/<module>` and usually contains:
 - `services/`
 
 Application-framework dependency directions are additionally enforced by the
-test-only `tests/architecture/application-framework-boundaries.test.ts` rules
+test-only `tests/architecture/others/application-framework-boundaries.test.ts` rules
 `AFB-001`, `AFB-002`, `AFB-003`, `AFB-004`, and `AFB-005`. They cover transport/runtime projections, Studio
 GraphQL and application presentation, package/bundle ownership, complete
 application-scoped run/session/publication/team construction, and maintained

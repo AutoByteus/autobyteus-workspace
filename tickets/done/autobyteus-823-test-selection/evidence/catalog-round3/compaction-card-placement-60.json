@@ -1,0 +1,35 @@
+{
+ "name": "compaction-card-placement-60",
+ "picked": [
+  "agent-runs",
+  "compaction",
+  "conversation-view",
+  "others",
+  "phone",
+  "rt-claude",
+  "run-history",
+  "streaming",
+  "teams",
+  "token-usage"
+ ],
+ "why": {
+  "compaction": "The ticket changes where the compaction card is placed and how compaction closes a block, including the compaction card specs and the token meter marks.",
+  "streaming": "It changes handlers in services/agentStreaming (segmentHandler, agentStatusHandler) and the reconnect snapshot application, which are the live stream folds.",
+  "conversation-view": "It changes how agent blocks and the compaction card are laid out in the conversation. The recentEventMonitor rows and the turn-block specs read the blocks.",
+  "agent-runs": "The block close and continue rule runs on every run and is read by the eventmonitor. Run-status and turn-end specs assert how blocks end.",
+  "run-history": "Reload and history replay fold stored frames through the same handlers. Reopening a run must place the card correctly.",
+  "phone": "The phone view shares the conversation view, and its e2e cases render the conversation and the card.",
+  "teams": "Team handlers also call findOrCreateAIMessage (a continuer), and team member views reuse the same fold.",
+  "rt-claude": "Claude keeps the same turn id across a compaction, so it is the main case, and its runtime shape appears in the specs.",
+  "token-usage": "The token meter's compaction mark reads compactionStatus, and the snapshot reset changes when it fires on a reconnect."
+ },
+ "expected": 3,
+ "hit": 3,
+ "missed": [],
+ "added": 3,
+ "added_hit": 3,
+ "added_missed": [],
+ "cost_files": 721,
+ "all_files": 3297,
+ "meta": "{\"seconds\":5.009}"
+}

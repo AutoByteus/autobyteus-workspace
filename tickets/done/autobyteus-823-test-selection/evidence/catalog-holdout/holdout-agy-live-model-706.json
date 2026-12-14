@@ -1,0 +1,60 @@
+{
+ "name": "holdout-agy-live-model-706",
+ "picked": [
+  "background-tasks",
+  "collaboration",
+  "compaction",
+  "context-files",
+  "others",
+  "projects",
+  "restart-resume",
+  "rt-agy",
+  "run-history",
+  "runtime-management",
+  "runtime-switch",
+  "skills",
+  "teams",
+  "token-usage",
+  "user-files",
+  "work-journal"
+ ],
+ "why": {
+  "rt-agy": "The live AGY suites and their shared model constant, offered-model check and launch check are all in this group.",
+  "background-tasks": "agy-background-task-live and agy-delegated-background-task are sample suites; the ticket fixes a stale reply read in agy-background-task-live.",
+  "context-files": "agy-context-files-live is a sample suite; the ticket fixes two stale reads in it.",
+  "collaboration": "A delegated copy's launch is checked, and delegated-copy-live-gate.ts is changed to call the shared comparison.",
+  "teams": "agy-context-files-live runs a Team on AGY, and team members using an unoffered model are part of the product question.",
+  "run-history": "agy-restore-live is changed, and the stopped-run resume behaviour with an unoffered model is under evidence.",
+  "restart-resume": "The resume of a stopped run on a model that is no longer offered is checked, and the restore live suite is touched.",
+  "runtime-management": "The suites check the Antigravity model catalog, and available-agent-runtimes-graphql carries a scripted model list that must be classified.",
+  "runtime-switch": "A copy that falls back to another runtime or model is a runtime-switch case, and the shared helper compares launches.",
+  "projects": "The projects/* suites run on AGY and are classified live or scripted by whether ANTIGRAVITY_CLI_COMMAND is set.",
+  "token-usage": "agy-token-usage-upgrade-continuation carries the old model id as stored data and appears in the grep classification.",
+  "compaction": "AGY compaction-rotation live suites name a model and may need the shared constant.",
+  "user-files": "agy-image-input-live and agy-native-image-step-output are in the live-or-scripted list and may need the shared model.",
+  "skills": "The AGY skills live suites run in e2e/runtime and may name the retired model.",
+  "work-journal": "The AGY work-journal live suites in e2e/runtime may name the retired model."
+ },
+ "expected": 23,
+ "hit": 20,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts",
+   "node-access"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts",
+   "memory"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts",
+   "streaming"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 902,
+ "all_files": 3219,
+ "meta": "{\"seconds\":8.182}"
+}

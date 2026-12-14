@@ -1,0 +1,165 @@
+Case: API-25
+Command: probes.mjs: `node <probe> <arguments>` exactly as `test-catalog:files` prints it, from the repository root, one at a time
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+settings/agent-settings-focused-cases.mjs                  exit 0  cases run 3/3  passed 3  3.6 min  load 15.0
+collaboration/delegated-copy-own-file-cases.mjs            exit 0  cases run 3/3  passed 3  5.1 min  load 33.5
+run-history/large-runs-load-less-cases.mjs                 exit 0  cases run 5/5  passed 5  3.6 min  load 37.7
+projects/project-manager-ux-task-locator-cases.mjs         exit 0  cases run 6/6  passed 6  1.5 min  load 31.2
+projects/projects-voice-cases.mjs                          exit 0  cases run 6/6  passed 6  2.1 min  load 41.0
+run-history/run-expand-motion-live-cases.mjs               exit 0  cases run 3/3  passed 3  1.3 min  load 26.2
+settings/settings-saved-model-refresh-cases.mjs            exit 1  cases run 4/4  passed 3  3.7 min  load 58.0
+skills/skill-improvement-removal-cases.mjs                 exit 0  cases run 2/2  passed 2  2.5 min  load 20.7
+collaboration/stopped-delegator-org-lookups-cases.mjs      exit 0  cases run 1/1  passed 1  1.7 min  load 41.6
+run-settings/stored-model-not-offered-cases.mjs            exit 0  cases run 3/3  passed 3  2.6 min  load 56.3
+settings/switch-settings-cases.mjs                         exit 1  cases run 7/7  passed 6  1.5 min  load 39.5
+mcp-and-tool-lists/tool-list-update-cases.mjs              exit 0  cases run 1/1  passed 1  1.5 min  load 27.5
+workspaces/workspace-views-chooser-cases.mjs               exit 0  cases run 4/4  passed 4  3.0 min  load 21.1
+
+== autobyteus-web/tests/e2e/settings/agent-settings-focused-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases AFS-001,AFS-002,AFS-003
+result file: autobyteus-web/test-results/delegated-launch-defaults-1797190165522/delegated-launch-defaults-evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   AFS-001    Pass   AC-001, AC-003, AC-005, D-IMP-1, D-IMP-3: a hub and its copies each show one card; a running copy is locked and stops al
+   AFS-002    Pass   AC-002, AC-003, REQ-004, D-IMP-2: an Org's direct agent, placed Team member and copy each show one card; "Organization s
+   AFS-003    Pass   AC-004, AC-005 (Team): one member's edit leaves the others; a Team-wide model change reaches followers, and the customiz
+
+== autobyteus-web/tests/e2e/collaboration/delegated-copy-own-file-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases DCR-001,DCR-002,DCR-003
+result file: autobyteus-web/test-results/delegated-launch-defaults-1797189025550/delegated-launch-defaults-evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   DCR-001    Pass   AC-001..AC-004 (Team root): a copy of the configured member /worker records its own snapshot; after /worker is edited in
+   DCR-002    Pass   AC-001..AC-004 (Org root): copies of the direct agent /writer and the mounted Team /pair record their snapshots; after b
+   DCR-003    Pass   AC-011(a): a mounted Team member with its own auto-approve but the Team's model is recorded as following the Team in its
+
+== autobyteus-web/tests/e2e/run-history/large-runs-load-less-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases LRL-001,LRL-002,LRL-003,LRL-004,LRL-005
+result file: autobyteus-web/test-results/delegated-launch-defaults-1797189428920/delegated-launch-defaults-evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   LRL-001    Pass   AC-003, QR-005 (Team): opening a stopped six-member Team run loads only the focused member; another member loads when op
+   LRL-002    Pass   AC-003, QR-005 (Org): opening a stopped Org run loads at most the focused member (none with no selection); another membe
+   LRL-003    Pass   AC-002 live: a message sent while the Team tab loads, and while the stream is down, appears once; the list equals the st
+   LRL-004    Pass   AC-006: a Team run with a damaged stored message log opens; its Team tab and the phone show the messages as unavailable 
+   LRL-005    Pass   Reload rule (SR-004…SR-006): a running Team opens with one participant request; a live message adds none; a stop and res
+
+== autobyteus-web/tests/e2e/projects/project-manager-ux-task-locator-cases.mjs
+$ node autobyteus-web/tests/e2e/projects/project-manager-ux-probe.mjs --cases PMU-020,PMU-021,PMU-022,PMU-023,PMU-024,PMU-025
+result file: autobyteus-web/test-results/project-manager-ux/evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   PMU-020    Pass   Task summaries under delegated copy rows (Agent host: agent, task Team, Temp copies; Team host): one line for members an
+   PMU-021    Pass   Show Task in Projects, docked: picker switch (remembered after reload), centred / focused / 2.4 s highlight, center and 
+   PMU-022    Pass   Show Task in Projects: hidden panel reopened docked; 900×800 drawer with reduced motion (static highlight); New chat sta
+   PMU-023    Pass   Show Task in Projects from pages with no right panel: Agents page (wide and narrow) opens the Agent run; Projects page o
+   PMU-024    Pass   Live summaries without reload: rename; feed lost then reconnect re-read; follow-up Task by run ID (earlier in Done); can
+   PMU-025    Pass   zh-CN: summary tooltip / accessible name and the row's accessible name; locate
+
+== autobyteus-web/tests/e2e/projects/projects-voice-cases.mjs
+$ node autobyteus-web/tests/e2e/projects/projects-feature-probe.mjs --voice-input
+result file: autobyteus-web/test-results/projects-feature/result.json
+exit 0; missing []; failed []; other cases in the same run 17
+   PT-E2E-001 Pass   Fresh node: Projects always available after Agent Orgs, /projects opens; separate-node API isolation (projects-always-on
+   PT-E2E-002 Pass   Ordinary New Project validation/focus/Cancel and zero-link save to Tasks
+   PT-E2E-003 Pass   Picker/manual share one path; exact entries, no registration/mkdir, unavailable link editing
+   PT-E2E-004 Pass   Invalid paths/canonical duplicates and failed transport preserve Project, registry and folders
+   PT-E2E-005 Pass   Task ordinary composer validation, search-preserving Cancel, typed/file save clears search
+   PT-E2E-006 Pass   Concise detail, HTTP download, edit Cancel then save preserves ID/status/context; inline deletion focus/Escape
+   PT-E2E-007 Pass   External native tool commit -> physical non-deduplicated Refresh preserves search/route and moves status
+   PT-E2E-008 Pass   Failed Refresh retains prior success and persistent actionable error, then retry; no-match and empty are distinct
+   PT-E2E-009 Pass   Continuous divided rows and desktop/narrow container breakpoint, ordinary page wrapping
+   PT-E2E-010 Pass   Real backend process restart preserves Tasks, context HTTP bytes and links
+   PT-E2E-011 Pass   All-Task Project deletion includes Done; Cancel preserves originals, explicit cascade affects only Project
+   PT-E2E-012 Pass   Ordinary route read/Refresh ordering: late old Project response cannot populate another Project
+   PT-E2E-013 Pass   120 current Tasks: complete search/counts/no-match across statuses, no truncation or mutation
+   PT-E2E-014 Pass   Task keyboard create/edit/inline-confirmed delete plus unknown Project/Task recovery
+   PT-E2E-015 Pass   Upgraded node with the retired flag stored as false: Projects still shown and opens, no Basics switch, the key is an ord
+   PT-E2E-016 Pass   zh-CN ordinary Project/Task forms/board/detail contain localized controls and no raw Project keys
+   PT-E2E-017 Pass   Task keys and depends on: key lines, Blocked by / Dependency cancelled badges, key chip copy, Dependencies card links, p
+   B-001      Pass   Project create: native dictation into latest typed draft; review and explicit real save
+   B-002      Pass   Project edit at 390px: native append/manual save, blank optional update and current reader
+   B-003      Pass   Task create/edit: native dictation, no success node, attachments retained and explicit save
+   B-004      Pass   Project no-speech/error feedback retained then successful retry clears without saving
+   B-005      Pass   Recording Cancel releases native tracks without insertion or persistence
+   B-006      Pass   Cancel navigation during pending transcription rejects late text in next editor
+
+== autobyteus-web/tests/e2e/run-history/run-expand-motion-live-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases RXM-001,RXM-002,RXM-003
+result file: autobyteus-web/test-results/delegated-launch-defaults-1797189644472/delegated-launch-defaults-evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   RXM-001    Pass   AC-001/AC-002: a live run's delegated rows: collapse hides them from the first frame; expand shows each at its final pla
+   RXM-002    Pass   AC-003: while the run is expanded, the agent closes a Task (DONE): its row leaves with the designed fade, then the other
+   RXM-003    Pass   AC-003/R-01: a stopped run reopened: stored rows show; fold, Runs → Workspaces → Runs, unfold: same rows, no read for th
+
+== autobyteus-web/tests/e2e/settings/settings-saved-model-refresh-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SSR-001,SSR-002,SSR-003,SSR-004
+result file: autobyteus-web/test-results/delegated-launch-defaults-1797190754116/delegated-launch-defaults-evidence.json
+exit 1; missing []; failed ['SSR-002']; other cases in the same run 0
+   SSR-001    Pass   AC-001/004/005/006 stopped parent -> gear -> Agent copy + a second Agent copy Save, repeat, cancel and reopen
+   SSR-002    Fail   AC-002/004/005/006 stopped parent Team followers, own member choice/default and neighboring instance
+   SSR-003    Pass   AC-003/005/006 write transport failure retains edits; committed read failure locks, read-only Refresh reconciles
+   SSR-004    Pass   AC-001/002/004/006 same-model settings-only Grok member thinking Save, repeated edit and reopen
+   error SSR-002: Own-default member changed
+
+== autobyteus-web/tests/e2e/skills/skill-improvement-removal-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SIR-001,SIR-002
+result file: autobyteus-web/test-results/delegated-launch-defaults-1797188873792/delegated-launch-defaults-evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   SIR-001    Pass   BEH-003: send_message_to by run id through real tool calls: standalone → standalone delivered, unknown run not active, T
+   SIR-002    Pass   AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte-identical; a
+
+== autobyteus-web/tests/e2e/collaboration/stopped-delegator-org-lookups-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/stopped-delegator-views-probe.mjs --cases SDV-08
+result file: autobyteus-web/test-results/stopped-delegator-views/evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   SDV-08     Pass   autobyteus-704: an Org's lookups (L-2 no stray top-level row, L-3 Show Task in Projects, L-1 Projects after the Org stop
+
+== autobyteus-web/tests/e2e/run-settings/stored-model-not-offered-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases G5-001,G5-002,G5-003
+result file: autobyteus-web/test-results/delegated-launch-defaults-1797188623960/delegated-launch-defaults-evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   G5-001     Pass   G-5/AC-012: a Team member whose saved model is retired: its Settings row shows the note; a message is refused with RUN_M
+   G5-002     Pass   G-5/AC-012: a standalone run on a retired model: Settings shows the note; restoring it by a message is refused with RUN_
+   G5-003     Pass   G-5/D-12: an unreadable model list (slower than the 8 s budget, then failing) starts the stopped run as today, with no r
+
+== autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs
+$ node autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=all
+result file: autobyteus-web/test-results/turn-failure-desktop/turn-failure-desktop-probe.json
+exit 1; missing []; failed ['SW-dirty']; other cases in the same run 0
+   SW-agent   Pass   
+   SW-team    Pass   
+   SW-org     Pass   
+   SW-copy    Pass   
+   SW-dirty   Fail   
+   SW-draft   Pass   
+   SW-crew    Pass   
+   error SW-dirty: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByTestId('turn-failure-switch').last()
+
+
+== autobyteus-web/tests/e2e/mcp-and-tool-lists/tool-list-update-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases TLU-001
+result file: autobyteus-web/test-results/delegated-launch-defaults-1797188782462/delegated-launch-defaults-evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   TLU-001    Pass   AC-001, AC-003, AC-006: tools edited in the app reach the open run: added tool works with a "Tools updated" card, remove
+
+== autobyteus-web/tests/e2e/workspaces/workspace-views-chooser-cases.mjs
+$ node autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases WVC-001,WVC-002,WVC-003,WVC-004
+result file: autobyteus-web/test-results/delegated-launch-defaults-1797189725045/delegated-launch-defaults-evidence.json
+exit 0; missing []; failed []; other cases in the same run 0
+   WVC-001    Pass   AC-012/VIS-017/DEC-010: a folder is listed only while it has a listed run (Team-only and Org-only folders listed; a draf
+   WVC-002    Pass   AC-002/AC-005/CR-001: Remove in the chooser: the chosen folder with stopped Agent, Team and Org runs leaves the chooser 
+   WVC-003    Pass   REQ-008/AC-009/AC-011, DS-002/DS-007: Runs → Workspaces → Runs with 9 runs of one agent: windows null/6/null; Show older
+   WVC-004    Pass   DS-002/design Risks: the desktop Runs view reads with null, and the paired phone reads the complete history (null, autob
+
+== first attempts that were run again (commands unchanged)
+settings/settings-saved-model-refresh-cases.mjs: exit 1, cases run 4/4, passed 3, failed ['SSR-002']
+settings/switch-settings-cases.mjs: exit 1, cases run 0/7, passed 0, failed []
+switch-settings, first attempt: the clone had no phone bundle; the server answered 404 on /mobile (the module's header asks for build:mobile-web and a server build).
+Log: locator.click: Timeout 30000ms exceeded, waiting for getByTestId('mobile-pair-button').
+Second attempts above ran after `pnpm -C autobyteus-web build:mobile-web`.
+
+A second run of a key command that leaves --output-dir out (stopped-delegator-views-probe.mjs --cases SDV-08):
+Stopped delegator views probe: Fail. Evidence: /private/tmp/api823r2.ZBaUUM/clone/autobyteus-web/test-results/stopped-delegator-views/evidence.json
+exit 1; the evidence.json of the first run now reads: result Fail, cases {} (the probe saves after it refuses; FU-014).

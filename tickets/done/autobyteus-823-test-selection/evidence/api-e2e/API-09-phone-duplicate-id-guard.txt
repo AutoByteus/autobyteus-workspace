@@ -1,0 +1,19 @@
+Case: API-09
+Command: guard_reach.mjs; then a duplicate MSP-01 added to a case module outside phone/ and the probe started (restored after)
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+case modules reached from the probe: 38; read by the guard: 38; with literal case IDs: 38
+duplicates today: []
+
+commit ebd6b9df3af3918f65d41a7c833e0907515f28d7  date Sun Dec 13 18:56:57 CET 2026
+== duplicate MSP-01 added to orgs/desktop-org-composer-cases.mjs; command: node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-01
+mobile-shell probe: duplicate case IDs MSP-01 (mobile-shell-probe.mjs, desktop-org-composer-cases.mjs)
+exit 1
+server logs written: 0
+== duplicate MSP-01 added to conversation-view/earlier-page-notice-cases.mjs; command: node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-01
+mobile-shell probe: duplicate case IDs MSP-01 (mobile-shell-probe.mjs, earlier-page-notice-cases.mjs)
+exit 1
+server logs written: 0
+tracked files changed after restore: 0

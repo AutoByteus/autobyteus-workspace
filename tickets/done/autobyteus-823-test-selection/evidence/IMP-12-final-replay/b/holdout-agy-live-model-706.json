@@ -1,0 +1,62 @@
+{
+ "name": "holdout-agy-live-model-706",
+ "picked": [
+  "agent-runs",
+  "antigravity-runtime",
+  "background-tasks",
+  "collaboration",
+  "compaction",
+  "context-files",
+  "others",
+  "projects",
+  "restart-resume",
+  "run-history",
+  "runtime-management",
+  "runtime-switch",
+  "teams",
+  "token-usage",
+  "user-files"
+ ],
+ "why": {
+  "antigravity-runtime": "The live AGY suites move to the shared model constant and check. Image input and other AGY live suites are touched.",
+  "agent-runs": "Standalone live runs get a launch check, and a refused or unoffered model fails a run. Shared run lifecycle tests could be affected.",
+  "background-tasks": "agy-background-task-live and agy-delegated-background-task are sample suites that the ticket edits and runs.",
+  "context-files": "agy-context-files-live is a sample suite. Two stale reads are fixed and it moves to the shared model.",
+  "collaboration": "Delegated copies get the launch check, and 701's delegated-copy-live-gate.ts is changed. Delegation suites use it.",
+  "teams": "agy-context-files-live runs a Team on AGY. Team-member runtime and model assertions use the shared helper.",
+  "run-history": "agy-restore-live is fixed and moved to the shared model. Run tree launch rows and fallback info are read by the check.",
+  "restart-resume": "Restore and resume live suites (agy-restore-live) are changed. Stored-model and stopped-run resume behavior is part of the product evidence.",
+  "runtime-management": "The preflight reads the server's Antigravity model catalog. The scripted model-list suites reference the retired model id.",
+  "runtime-switch": "Runtime and model fallback or switch of a run or copy is checked, and switch suites may name AGY models.",
+  "token-usage": "The agy-token-usage-upgrade-continuation fixture carries the old model id, and token live suites may name AGY models.",
+  "user-files": "Live AGY image and file suites (agy-image-input-live) are moved to the shared model.",
+  "compaction": "AGY compaction live suites are among those naming the model. They need to load and typecheck on the new constant.",
+  "projects": "The projects/* e2e suites are classified live or scripted for the model grep. They may need to change or just run."
+ },
+ "expected": 23,
+ "hit": 19,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts",
+   "node-access"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts",
+   "memory"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts",
+   "agent-tools"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/work-journal-live-runtimes.e2e.test.ts",
+   "work-journal"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 960,
+ "all_files": 3219,
+ "meta": "{\"seconds\":8.661} attempt=1"
+}

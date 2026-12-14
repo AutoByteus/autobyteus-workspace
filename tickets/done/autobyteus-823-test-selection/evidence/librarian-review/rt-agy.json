@@ -1,0 +1,116 @@
+{
+ "group": "rt-agy",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/agent-work-journal/rendering/antigravity-mcp-schema-reads.test.ts",
+   "group": "work-journal",
+   "why": "Tests how the work journal renders MCP schema reads"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/agent-work-journal/rendering/antigravity-read-file-and-spills.test.ts",
+   "group": "work-journal",
+   "why": "Tests work-journal rendering of read-file results and spills"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/agent-work-journal/rendering/antigravity-tool-result-content.test.ts",
+   "group": "work-journal",
+   "why": "Tests work-journal rendering of tool result content"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/agent-work-journal/services/work-journal-agy-read-file-and-spills.test.ts",
+   "group": "work-journal",
+   "why": "Tests a work-journal service"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/agent-work-journal/services/work-journal-agy-schema-reads.test.ts",
+   "group": "work-journal",
+   "why": "Tests a work-journal service"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/agent-work-journal/services/work-journal-agy-tool-result-content.test.ts",
+   "group": "work-journal",
+   "why": "Tests a work-journal service"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/work-journal-agy-read-file-spill-scripted-agy.e2e.test.ts",
+   "group": "work-journal",
+   "why": "E2E check of work-journal read-file spill handling"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/work-journal-agy-schema-reads-scripted-agy.e2e.test.ts",
+   "group": "work-journal",
+   "why": "E2E check of work-journal schema reads"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-background-task-live.e2e.test.ts",
+   "group": "background-tasks",
+   "why": "Main subject is background task status and updates"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-background-task-transport.e2e.test.ts",
+   "group": "background-tasks",
+   "why": "Main subject is background tasks"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-background-task-updates-live.e2e.test.ts",
+   "group": "background-tasks",
+   "why": "Main subject is background task updates"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts",
+   "group": "background-tasks",
+   "why": "Delegated background tasks are a background-tasks feature"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-context-files-live.e2e.test.ts",
+   "group": "context-files",
+   "why": "Main subject is files attached to a run"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-context-files-transport.e2e.test.ts",
+   "group": "context-files",
+   "why": "Main subject is files attached to a run"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-runtime-availability-graphql.e2e.test.ts",
+   "group": "runtime-management",
+   "why": "Tests runtime availability through GraphQL"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts",
+   "group": "runtime-management",
+   "why": "Tests which models a runtime offers to the user"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts",
+   "group": "skills",
+   "why": "Main subject is skill definition changes"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-skill-update-notice-roots.e2e.test.ts",
+   "group": "skills",
+   "why": "Skill update notices belong to skills"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-skill-update-notice-transport.e2e.test.ts",
+   "group": "skills",
+   "why": "Skill update notices belong to skills"
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/agy-token-usage-transport.e2e.test.ts",
+   "group": "token-usage",
+   "why": "Main subject is token usage records"
+  },
+  {
+   "path": "autobyteus-web/tests/e2e/agy-large-org-launch-health-probe.mjs",
+   "group": "orgs",
+   "why": "Probes launching a large org"
+  },
+  {
+   "path": "autobyteus-web/tests/e2e/agy-process-restart-focus-continuation-probe.mjs",
+   "group": "restart-resume",
+   "why": "Probes a run continuing after a process restart"
+  }
+ ],
+ "raw": ""
+}

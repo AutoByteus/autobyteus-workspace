@@ -1,0 +1,16 @@
+Case: API-13
+Command: nuxi prepare with the new ignore, then with the base list, on the same tree; diff of generated registrations
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+commit ebd6b9df3af3918f65d41a7c833e0907515f28d7
+new ignore: nuxi prepare exit 0
+base ignore: nuxi prepare exit 0
+nuxt.config.ts restored; tracked changes: 0
+== components.d.ts: lines only with the base ignore 2, only with the new ignore 0
+< SettingsTokenUsageAnalyticsTestsTokenUsageAnalyticsTestFixtures  ../components/settings/token-usage/analytics/__tests__/tokenUsageAnalyticsTestFixtures
+== imports.d.ts: lines only with the base ignore 0, only with the new ignore 0
+== layouts.d.ts: lines only with the base ignore 0, only with the new ignore 0
+== middleware.d.ts: lines only with the base ignore 0, only with the new ignore 0
+== plugins.d.ts: lines only with the base ignore 0, only with the new ignore 0

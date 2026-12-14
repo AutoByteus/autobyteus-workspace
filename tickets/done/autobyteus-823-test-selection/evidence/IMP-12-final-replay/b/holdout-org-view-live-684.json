@@ -1,0 +1,29 @@
+{
+ "name": "holdout-org-view-live-684",
+ "picked": [
+  "agent-runs",
+  "composer",
+  "orgs",
+  "others",
+  "phone",
+  "run-settings",
+  "streaming"
+ ],
+ "why": {
+  "orgs": "Changed store is the Org execution context store; the new spec belongs in its store tests",
+  "composer": "Composer Stop/Send access and submit flow are what the fix restores",
+  "phone": "MSP-82 and MSP-87 are phone probe cases and are the acceptance",
+  "agent-runs": "Run send, stop and interrupt web logic reads the same access derivation",
+  "streaming": "In-band Org context publishes during a pending send trigger the defect",
+  "run-settings": "Active workspace target access feeds run settings panels and config editing"
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 439,
+ "all_files": 3160,
+ "meta": "{\"seconds\":5.637} attempt=1"
+}

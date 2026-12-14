@@ -1,0 +1,99 @@
+{
+ "name": "computers-739",
+ "picked": [
+  "agent-runs",
+  "agent-tools",
+  "app-runtime",
+  "build-release",
+  "collaboration",
+  "computers",
+  "conversation-view",
+  "desktop-shell",
+  "extensions",
+  "mcp-and-tool-lists",
+  "migrations",
+  "node-access",
+  "others",
+  "phone",
+  "remote-collaboration",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "skills",
+  "streaming",
+  "teams",
+  "web-shell",
+  "work-journal"
+ ],
+ "why": {
+  "computers": "The sandbox-to-computer rename, the new plain computer kind, readiness, the timeout fix and idle removal all change the computers engine.",
+  "agent-tools": "The server tools create_sandbox, run_in_sandbox and destroy_sandbox become the computer tools, with new schemas, result shapes and error codes.",
+  "mcp-and-tool-lists": "The computer tools are served through an MCP adapter provider, which is renamed and re-registered.",
+  "migrations": "A new sealed startup migration removes old sandbox containers, peers and records, moves the result folders and renames the image setting key.",
+  "node-access": "New owner-only routes /rest/computers and /ws/computer-desktop need route permission entries, and a hook on the remote routes reads the caller's peer identity.",
+  "remote-collaboration": "The peers store mark changes from sandbox to computer, PeerNodeGql changes, and a hook on /rest/remote/* records peer activity.",
+  "settings": "AUTOBYTEUS_SANDBOX_IMAGE becomes AUTOBYTEUS_COMPUTER_NODE_IMAGE, in the server settings and in their descriptions in the web settings.",
+  "web-shell": "The VNC Viewer tab becomes Computers, with new tab wiring, localization keys and a new panel.",
+  "phone": "The phone view's title key and label change to Computers, and the phone is deliberately refused the new computer routes.",
+  "desktop-shell": "Electron comments that name sandboxes are changed.",
+  "conversation-view": "The create_computer tool card gets an Open computer action, and the journal lines of earlier runs fall back to the generic line.",
+  "agent-runs": "The new tools return results and failures to the run, and the web store reads create/destroy results of the viewed run.",
+  "streaming": "The desktop stream pipe is generalized and shared between node and computer, with a shared viewer count; the web client for it is renamed.",
+  "build-release": "The server package \"files\" gains docker/system-level.json, the base image pin and system level change, and the rename must pass the final repository search.",
+  "skills": "The public skill autobyteus-sandboxes is replaced by autobyteus-computers.",
+  "work-journal": "The journal tool converters are renamed to the computer tool names.",
+  "runtime-management": "The agent-runtime sign-in notes that name the VNC Viewer tab now say Computers, and their localization spec is updated.",
+  "server-lifecycle": "The composition, start sweep, idle timer, route registration and build-studio-server wiring change.",
+  "extensions": "The change adds a tool and removes tool names, which could affect integration or extension tool lists.",
+  "teams": "A team member's computers must show up when that member's conversation is focused.",
+  "collaboration": "A computer with AutoByteus is used by delegating to its node by peerName, and the peer activity hook keeps it alive.",
+  "app-runtime": "The desktop pipe and computer records are meant for ticket 2's application computers, so the shared server code must stay compatible.",
+  "rt-native": "The native runtime executes the renamed native computer tools and the tool results they return.",
+  "rt-codex": "The Codex runtime is checked for tool-name events from the Agent Tools MCP provider, including the Codex MCP event payload handling.",
+  "rt-claude": "The Claude runtime is checked for tool-name events from the Agent Tools MCP provider, including the converter that strips the MCP prefix.",
+  "rt-agy": "The AGY runtime is checked for tool-name events from the Agent Tools MCP provider, including its MCP tool-call handling."
+ },
+ "expected": 76,
+ "hit": 71,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts",
+   "UNASSIGNED"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/sandboxes/sandbox-pairing.test.ts",
+   "UNASSIGNED"
+  ],
+  [
+   "autobyteus-web/components/workspace/tools/__tests__/NodeDesktopTile.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/tools/__tests__/VncViewer.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/tests/e2e/workspace-responsive-probe.mjs",
+   "workspaces"
+  ]
+ ],
+ "added": 23,
+ "added_hit": 21,
+ "added_missed": [
+  [
+   "autobyteus-web/components/workspace/tools/__tests__/ComputersPanel.spec.ts",
+   "workspaces"
+  ],
+  [
+   "autobyteus-web/components/workspace/tools/__tests__/DesktopTile.spec.ts",
+   "workspaces"
+  ]
+ ],
+ "cost_files": 1664,
+ "all_files": 3320,
+ "meta": "{\"seconds\":9.592}"
+}

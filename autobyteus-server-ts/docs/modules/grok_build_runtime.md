@@ -444,8 +444,8 @@ migrated.
   from `tests/fixtures/grok-acp/*.jsonl` through the ACP layer and the Grok
   profile. Two e2e tests use the fake CLIs (`fake-acp-agent.mjs`,
   `fake-grok-cli.mjs`, `tests/e2e/helpers/grok-fake-cli.ts`):
-  `tests/e2e/runtime/runtime-capability-graphql.e2e.test.ts` covers all five
-  runtime kinds, and `tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts`
+  `tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts` covers all five
+  runtime kinds, and `tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts`
   covers the catalog, stream and per-call usage, approve, deny→completed,
   mid-turn exit, and unauthenticated start, and the turns Grok starts itself
   (`grokProviderTurnScript`, the probes' recorded frame orders: a wake after an
@@ -453,7 +453,7 @@ migrated.
   a cancel of Grok's own prompt; notice, content, tool card, usage, end, memory
   after a reload, held input). Both run through the real server at zero cost.
 - **Opt-in live suite.**
-  `tests/e2e/runtime/grok-build-live-runtime.e2e.test.ts` runs only with
+  `tests/e2e/runtime/grok-runtime/grok-build-live-runtime.e2e.test.ts` runs only with
   `RUN_GROK_E2E=1` and a working `grok` command. It uses paid inference on
   the user's plan. Optional settings are `GROK_E2E_MODEL`,
   `GROK_E2E_REASONING_EFFORT` (default `low`), and
@@ -463,13 +463,13 @@ migrated.
   notice and its history entry).
 - **Compaction.** Unit suites replay real Grok 1.0.46 compaction traffic
   (`tests/fixtures/grok-acp/compaction-*.jsonl`) through the ACP session and the
-  memory recorder. `tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts`
+  memory recorder. `tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts`
   runs in default CI at zero cost. It drives the real server (GraphQL,
   WebSocket, AgentRunManager, ACP backend, recorder, run history) with the fake
   Grok CLI replaying those recordings: automatic compaction pairs, a user Stop
   during an automatic compaction (failed close, no archive), and manual
   `/compact`, each followed by a reopened-history check. The opt-in live test
-  `tests/e2e/runtime/grok-build-compaction-live.e2e.test.ts` (`RUN_GROK_E2E=1`)
+  `tests/e2e/runtime/grok-runtime/grok-build-compaction-live.e2e.test.ts` (`RUN_GROK_E2E=1`)
   runs Grok with a temporary `GROK_HOME` (a symlink to the user's `auth.json` and
   `auto_compact_threshold_percent = 10`; `~/.grok` is never written). In one
   four-turn run it interrupts an automatic compaction, completes another, and

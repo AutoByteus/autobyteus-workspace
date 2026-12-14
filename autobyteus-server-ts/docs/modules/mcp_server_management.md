@@ -298,7 +298,7 @@ runtime. Rerun these with the new SDK:
 - `tests/e2e/mcp/mcp-github-remote-live.e2e.test.ts` (gated:
   `RUN_GITHUB_MCP_E2E=1` with `AUTOBYTEUS_TEST_VAULT`): GitHub's remote MCP
   server with its token stored as an MCP secret; see `TESTING.md` "Test vault".
-- `tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts` (gated per runtime;
+- `tests/e2e/runtime/mcp-and-tool-lists/mcp-runtime-tool-matrix.e2e.test.ts` (gated per runtime;
   every case skips without its gate, and a skip is not a pass): each runtime
   calls the project tools `create_task`/`update_task`, an external stdio tool
   (env and cwd checked) and an external HTTP tool (credential checked). Gates:

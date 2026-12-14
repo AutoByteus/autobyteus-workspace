@@ -1,0 +1,44 @@
+{
+ "name": "autobyteus-737-extension-names",
+ "picked": [
+  "app-runtime",
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "projects",
+  "remote-collaboration",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "extensions": "Adds the `provides` field to ExtensionItem and GraphQL, renames the extension id, changes extensionsStore and the ExtensionsManager 'Network providers' group, and changes ExtensionManager and the extension role tests.",
+  "remote-collaboration": "Peers and the private network change: `provider` on `peers.json` rows, the peer store, directory, pairing, connector and listener, the Nodes PrivateNetworkCard and join notice, and the slot messages.",
+  "node-access": "Admission now matches a private-network caller by provider plus machine (NAS-47 in the node access gate and peer verifier), and the caller is stamped with its provider.",
+  "migrations": "Two new sealed app-data migrations are appended to the registry: the extension id move and the peer `provider` backfill. Both need released-shape fixtures and ordering tests.",
+  "server-lifecycle": "Migrations now run at app start and the private-network composition changes, so startup and composition tests are affected.",
+  "projects": "Startup e2e tests run through the migration registry, which gains two migrations.",
+  "app-runtime": "Startup-run migrations and the standalone server composition change, so the app-runtime startup tests may be affected.",
+  "web-shell": "The en and zh-CN localization catalogs change (privateNetworkNodes texts, new keys), which the message parity tests check.",
+  "settings": "The Settings \u2192 Extensions page and the Nodes settings texts and layout change."
+ },
+ "expected": 51,
+ "hit": 49,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts",
+   "computers"
+  ],
+  [
+   "autobyteus-web/stores/__tests__/remoteCollaborationStore.spec.ts",
+   "collaboration"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 716,
+ "all_files": 3285,
+ "meta": "{\"seconds\":11.539}"
+}

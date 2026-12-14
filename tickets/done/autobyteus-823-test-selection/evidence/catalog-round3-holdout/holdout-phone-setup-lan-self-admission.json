@@ -1,0 +1,31 @@
+{
+ "name": "holdout-phone-setup-lan-self-admission",
+ "picked": [
+  "app-runtime",
+  "mcp-and-tool-lists",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle"
+ ],
+ "why": {
+  "node-access": "Changes network-admission.ts, the 'this computer' rule, its unit tests (NAS-06/07), and the Node Access Model docs.",
+  "remote-access": "Phone Setup and phone pairing readiness check (/rest/remote-access/status) depends on the admission change; remote-access tests must still pass.",
+  "phone": "Phone Setup's Same Wi-Fi or LAN tab behavior and any phone shell tests that depend on readiness and admission.",
+  "remote-collaboration": "Admission governs direct connections between nodes and peers; the widened self-connection rule must not change remote or private-network admission.",
+  "server-lifecycle": "Admission sits on the Fastify onRequest gate used by every route, so shared API and gate plumbing tests may be affected.",
+  "mcp-and-tool-lists": "The MCP gateway access check also calls NetworkAdmission.admits with socket addresses.",
+  "app-runtime": "Application backend gateways and hosts connect to the node over local addresses through the same gate; admission regressions would show here."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 472,
+ "all_files": 3262,
+ "meta": "{\"seconds\":3.369}"
+}

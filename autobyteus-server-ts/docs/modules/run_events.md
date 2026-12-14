@@ -170,10 +170,10 @@ after a reload, and the person can continue it.
 ## Tests
 
 - `tests/unit/run-events/`: hub and log retention, exhaustion view, detector, switch listener.
-- `tests/unit/agent-execution/backends/shared/late-usage-limit-classification.test.ts`, `tests/unit/agent-execution/standalone-in-place-runtime-switch.test.ts`.
-- `tests/unit/agent-collaboration/execution/error-classified-presentation.test.ts`, `tests/unit/services/agent-streaming/agent-stream-sequence.test.ts` (AR-012).
+- `tests/unit/agent-execution/backends/shared/agent-runs/late-usage-limit-classification.test.ts`, `tests/unit/agent-execution/runtime-switch/standalone-in-place-runtime-switch.test.ts`.
+- `tests/unit/agent-collaboration/execution/error-classified-presentation.test.ts`, `tests/unit/services/agent-streaming/streaming/agent-stream-sequence.test.ts` (AR-012).
 - Built-server E2E: `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (UL-01 … UL-15, `RUN_USAGE_LIMIT_SWITCH_E2E=1`; Model Routing on with no router set, off in UL-07/UL-13, the router answering in UL-03 and timing out in UL-14; the node's `.env` keeps a stored `AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED=false` for every case, listed as a custom setting in UL-15; UL-16, a live Claude router answering a real switch request, also needs `RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1` and `AUTOBYTEUS_TEST_VAULT`) and the two-server `tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts` (ULP-01, `RUN_USAGE_LIMIT_PEER_E2E=1`).
 - `tests/unit/agent-execution/backends/codex/events/codex-thread-event-converter.test.ts` (`error_kind`).
-- `tests/unit/agent-execution/runtime-switch-cause.test.ts`.
-- The roots' switch: `tests/unit/standalone-agent-run-root/standalone-root-runtime-switch.test.ts`, `tests/unit/agent-team-execution/team-member-runtime-switch.test.ts`.
+- `tests/unit/agent-execution/runtime-switch/runtime-switch-cause.test.ts`.
+- The roots' switch: `tests/unit/standalone-agent-run-root/runtime-switch/standalone-root-runtime-switch.test.ts`, `tests/unit/agent-team-execution/runtime-switch/team-member-runtime-switch.test.ts`.
 - A peer-delegated run's switch from the person's Settings (autobyteus-18): the two-server `tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts` (PRS-01, PRS-02: Save, undo, the delegating node's message by run ID makes the switch, four hops with a restart; `RUN_AGY_FAILURE_E2E=1` with `ANTIGRAVITY_CLI_COMMAND`).

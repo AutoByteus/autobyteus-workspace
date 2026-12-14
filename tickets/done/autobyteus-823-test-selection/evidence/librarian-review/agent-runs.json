@@ -1,0 +1,56 @@
+{
+ "group": "agent-runs",
+ "flags": [
+  {
+   "path": "autobyteus-web/electron/server/__tests__/ServerForceStopTree.spec.ts",
+   "group": "desktop-shell",
+   "why": "Force-stops the Electron server process tree, which belongs to the desktop shell and not to an agent run."
+  },
+  {
+   "path": "autobyteus-web/services/eventMonitor/__tests__/compactionCardPlacement.spec.ts",
+   "group": "compaction",
+   "why": "Main subject is where compaction cards are placed in the view."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-execution/domain/model-call-throughput.test.ts",
+   "group": "token-usage",
+   "why": "Model call throughput is a token usage and meter feature."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-execution/events/file-change-event-processor.test.ts",
+   "group": "user-files",
+   "why": "Processes run file change events, which belong to run file changes."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/standalone-agent-run-root/org-unit-runtime-switch.test.ts",
+   "group": "runtime-switch",
+   "why": "Proves switching the runtime of an org unit."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/standalone-agent-run-root/standalone-root-runtime-switch.test.ts",
+   "group": "runtime-switch",
+   "why": "Proves switching the runtime and model of a standalone root run."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/standalone-agent-run-root/standalone-runtime-switch-first-message.test.ts",
+   "group": "runtime-switch",
+   "why": "Proves the first message after a runtime switch."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/integration/agent-execution/autobyteus-agent-run-backend-factory.integration.test.ts",
+   "group": "rt-native",
+   "why": "Tests the native AutoByteus runtime backend factory."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/integration/agent-execution/autobyteus-agent-run-backend-factory.lmstudio.integration.test.ts",
+   "group": "rt-native",
+   "why": "Tests the native AutoByteus backend factory with LM Studio."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/integration/agent-execution/autobyteus-active-turn-append.integration.test.ts",
+   "group": "rt-native",
+   "why": "Tests appending to an active turn in the native runtime."
+  }
+ ],
+ "raw": ""
+}

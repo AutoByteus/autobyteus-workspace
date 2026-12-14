@@ -1,0 +1,27 @@
+{
+ "name": "holdout-agy-background-gate-701",
+ "picked": [
+  "agent-runs",
+  "antigravity-runtime",
+  "background-tasks",
+  "claude-runtime",
+  "collaboration",
+  "others"
+ ],
+ "why": {
+  "antigravity-runtime": "The AGY live gate (delegated AGY copy with a daemon step) is rewritten and run.",
+  "claude-runtime": "The Claude live gate (delegated copy with a run_in_background task) is rewritten and run.",
+  "collaboration": "Both gates use delegate_task to a catalog agent and read the delegated copy from the run tree. The new helper reuses the collaboration e2e helpers, so collaboration tests that share them must still pass.",
+  "background-tasks": "The rule under test is that a running background task blocks idle shutdown and its end re-arms the grace timer.",
+  "agent-runs": "The mutations touch the idle shutdown and run termination owners in agent-execution. The gates read run status and shutdown, so agent-run tests must stay green after the mutations are reverted."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 407,
+ "all_files": 3215,
+ "meta": "{\"seconds\":5.867} attempt=1"
+}

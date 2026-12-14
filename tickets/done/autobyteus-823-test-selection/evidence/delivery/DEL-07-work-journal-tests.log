@@ -1,0 +1,334 @@
+# DEL-07-work-journal-tests
+# command: env -i PATH=/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin:/Users/normy/.local/bin:/Users/normy/.nvm/versions/node/v22.21.1/bin:/Users/normy/.local/bin:/Users/normy/.antigravity/antigravity/bin:/Users/normy/.antigravity/antigravity/bin:/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/opt/homebrew/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin:/Users/normy/.lmstudio/bin HOME=/tmp/del823/home TMPDIR=/private/tmp/del823/tmp LANG=en_US.UTF-8 COREPACK_HOME=/Users/normy/.cache/node/corepack pnpm -C autobyteus-server-ts exec vitest run tests/agent-work-journal tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts --no-watch --maxWorkers=2
+# commit: 73af8c68f7677a70b99c9638b7de909826d44644
+2026-12-13T20:41:45Z
+21:41  up 14:30, 8 users, load averages: 21.68 16.16 32.67
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:60774) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: every runtime's converted cases read in their neutral line through the Memory page reader (AC-001…006, AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: every runtime's converted cases read in their neutral line through the Memory page reader (AC-001…006, AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: every runtime's converted cases read in their neutral line through the Memory page reader (AC-001…006, AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: every runtime's converted cases read in their neutral line through the Memory page reader (AC-001…006, AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: every runtime's converted cases read in their neutral line through the Memory page reader (AC-001…006, AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the same job reads the same on every runtime: a skill load, a message, a refused message (AC-012 through the pipeline)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the same job reads the same on every runtime: a skill load, a message, a refused message (AC-012 through the pipeline)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the same job reads the same on every runtime: a skill load, a message, a refused message (AC-012 through the pipeline)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the same job reads the same on every runtime: a skill load, a message, a refused message (AC-012 through the pipeline)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the same job reads the same on every runtime: a skill load, a message, a refused message (AC-012 through the pipeline)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the neutral words are what search_memory's API finds (the Journals step feeds the text index) (AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the neutral words are what search_memory's API finds (the Journals step feeds the text index) (AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the neutral words are what search_memory's API finds (the Journals step feeds the text index) (AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the neutral words are what search_memory's API finds (the Journals step feeds the text index) (AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2mbuild: the neutral words are what search_memory's API finds (the Journals step feeds the text index) (AC-010)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mthe first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts[2m > [22m[2mWork Journal neutral vocabulary through the real memory pipeline (autobyteus-331)[2m > [22m[2man update: journals written by an earlier revision (AC-008, AC-009)[2m > [22m[2mRebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+ [32m✓[39m tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 498[2mms[22m[39m
+[90mstdout[2m | tests/agent-work-journal/services/work-journal-service.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/agent-work-journal/services/work-journal-service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+[90mstdout[2m | tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:60794) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts[2m > [22m[2mMemory search GraphQL e2e[2m > [22m[2mreports not indexed, builds on startMemoryIndexing with step progress, then searches with subjects and pointers
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+[90mstdout[2m | tests/agent-work-journal/services/work-journal-reading.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-reading.test.ts[2m > [22m[2mWorkJournalService reads, notification and unrecorded runtime[2m > [22m[2mcounts a delegation work packet as the file's one work entry (D-3, REQ-004)
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+ [32m✓[39m tests/agent-work-journal/services/work-journal-reading.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+[90mstdout[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2ma journal manifest written by the previous release (one runtime for the run, none per file) is read once and rewritten without changing any journal text
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2ma journal manifest written by the previous release (one runtime for the run, none per file) is read once and rewritten without changing any journal text
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mclaude: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mclaude: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mcodex: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mcodex: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mantigravity: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mantigravity: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mgrok: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mgrok: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mautobyteus: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts[2m > [22m[2mjournals of a run that never switched (REQ-012)[2m > [22m[2mautobyteus: archived segments and the open file render exactly as the run's one runtime renders them
+[22m[39m[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+
+ [32m✓[39m tests/agent-work-journal/services/work-journal-unswitched-identity.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+[90mstdout[2m | tests/agent-work-journal/services/work-journal-run-updater.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:61326) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | tests/agent-work-journal/services/work-journal-run-updater.test.ts[2m > [22m[2mWorkJournalRunUpdater (DS-001)[2m > [22m[2ma burst of events is merged into at most one more update; other events do not update
+[22m[39m[AgentSegmentLifecycleRejected] {
+  runtimeKind: [32m'codex_app_server'[39m,
+  runId: [32m'run-1'[39m,
+  turnId: [32m'turn-1'[39m,
+  eventType: [32m'SEGMENT_CONTENT'[39m,
+  segmentId: [32m's'[39m,
+  reason: [32m'PAYLOAD_INVALID'[39m
+}
+
+ [32m✓[39m tests/agent-work-journal/services/work-journal-run-updater.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/work-journal/runtime-translations.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+[90mstdout[2m | tests/agent-work-journal/services/work-journal-agy-schema-reads.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/agent-work-journal/services/work-journal-agy-schema-reads.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/antigravity-runtime/antigravity-tool-result-content.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/work-journal/work-journal-file-renderer.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+[90mstdout[2m | tests/agent-work-journal/services/work-journal-agy-tool-result-content.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/agent-work-journal/services/work-journal-agy-tool-result-content.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+[90mstdout[2m | tests/agent-work-journal/services/work-journal-agy-read-file-and-spills.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/agent-work-journal/services/work-journal-agy-read-file-and-spills.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/antigravity-runtime/antigravity-mcp-schema-reads.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/work-journal/neutral-vocabulary.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/work-journal/unchanged-lines.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/antigravity-runtime/antigravity-read-file-and-spills.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+[90mstdout[2m | tests/agent-work-journal/rendering/work-journal/platform-completeness.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:61456) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/agent-work-journal/rendering/work-journal/platform-completeness.test.ts[2m > [22m[2mplatform tool converters[2m > [22m[2mcover every platform tool the registry offers
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/agent-work-journal/rendering/work-journal/platform-completeness.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/work-journal/skill-load.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/work-journal/rendering-building-blocks.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/agent-work-journal/rendering/work-journal/tool-call-line.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[90mstdout[2m | tests/agent-work-journal/perf/work-journal-open-file-cost.perf.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [2m[90m↓[39m[22m tests/agent-work-journal/perf/work-journal-open-file-cost.perf.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+
+[2m Test Files [22m [1m[32m21 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (22)[39m
+[2m      Tests [22m [1m[32m267 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (269)[39m
+[2m   Start at [22m 21:41:46
+[2m   Duration [22m 17.00s[2m (transform 4.85s, setup 710ms, import 13.23s, tests 939ms, environment 1ms)[22m
+
+exit 0

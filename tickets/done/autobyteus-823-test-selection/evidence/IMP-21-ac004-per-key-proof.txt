@@ -1,0 +1,150 @@
+# AC-004 per-key proof (IR-003): does each key's command run every file listed under it?
+commit: 1e83e051c8 plus the uncommitted IR-003 tree (git status: 56 paths)
+date: 2026-12-13T18:35:39Z; load: { 38.51 42.92 32.19 }
+command: env -i HOME=<temp> PATH=<node,pnpm,go,python3> node key_command_proof.mjs <repo>
+
+== Vitest keys: `vitest list --filesOnly` with the key's selection (cwd, arguments)
+server-unit                    listed 1250  selected 1250  not run 0  selected-but-keyed-elsewhere 0  (vitest list exit 0; autobyteus-server-ts: tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude **/*.integration.test.ts)
+server-integration             listed  126  selected  126  not run 0  selected-but-keyed-elsewhere 0  (vitest list exit 0; autobyteus-server-ts: tests/integration .integration.test.ts)
+server-e2e                     listed  359  selected  359  not run 0  selected-but-keyed-elsewhere 0  (vitest list exit 0; autobyteus-server-ts: tests/e2e)
+server-real-release            listed    1  selected    1  not run 0  selected-but-keyed-elsewhere 0  (vitest list exit 0; autobyteus-server-ts: tests/real-release/voice-input-extension.real-release.test.ts)
+server-release-record          listed    1  selected    1  not run 0  selected-but-keyed-elsewhere 0  (vitest list exit 0; autobyteus-server-ts: tests/release/record-released-migration-order.test.ts)
+web-nuxt                       listed  898  selected  898  not run 0  selected-but-keyed-elsewhere 0  (vitest list exit 0; autobyteus-web: )
+web-electron                   listed   69  selected   69  not run 0  selected-but-keyed-elsewhere 0  (vitest list exit 0; autobyteus-web: --config ./electron/vitest.config.ts)
+harness:conversation-order     listed    3  selected    3  not run 0  selected-but-keyed-elsewhere 0  (vitest list exit 0; autobyteus-web: --config ../test-support/conversation-order/vitest.config.mts)
+harness:native-input-history   listed    1  selected    1  not run 0  selected-but-keyed-elsewhere 0  (vitest list exit 0; autobyteus-web: --config ../test-support/native-input-history/vitest.config.mts)
+
+== package:<dir> and package-script:<dir>#<script>
+package-script:autobyteus-application-devkit#test:engine-config listed   4  run 4  (named by test:engine-config)
+package:applications/brief-studio                              listed   1  run 1  (selected by test's vitest)
+package:applications/computer-desk                             listed   1  run 1  (selected by test's vitest)
+package:applications/socratic-math-teacher                     listed   4  run 4  (selected by test's vitest)
+package:autobyteus-agent-presentation-contracts                listed   6  run 6  (matched by test's node --test glob)
+package:autobyteus-application-backend-sdk                     listed   5  run 5  (selected by test's vitest; compiled by test's tsc)
+package:autobyteus-application-devkit                          listed   9  run 9  (named by test)
+package:autobyteus-application-frontend-sdk                    listed   9  run 9  (named by test; compiled by test's tsc)
+package:autobyteus-application-sdk-contracts                   listed   3  run 3  (named by test)
+package:autobyteus-collaboration-stream-contracts              listed  11  run 11  (matched by test's node --test glob)
+package:autobyteus-message-gateway                             listed  86  run 86  (selected by test's vitest)
+package:autobyteus-team-stream-contracts                       listed   5  run 5  (matched by test's node --test glob)
+package:autobyteus-ts                                          listed 440  run 440  (selected by test's vitest)
+
+== keys whose command takes the file itself
+node-test                      listed 13: `node --test <file>`
+scripts-node                   listed 15: `node --test <file>`
+web-probe                      listed 103: `node <file>`
+server-starter                 listed 6: test:starter's glob docker/starter/tests/*.test.mjs
+scripts-python                 listed 23: `python3 -m unittest <file>` loads tests from each (load only)
+web-linux-install              listed 13: GOOS=linux go list ./... test files 13 (go exit 0)
+android-unit                   listed 19: in src/test/, each declares its class (testDebugUnitTest --tests <class>)
+android-device                 listed 9: in src/androidTest/, each declares its class (connectedDebugAndroidTest runs every one)
+ios                            listed 28: first folder is a project.yml test target (AutoByteusMobileAppHostedTests, AutoByteusMobileCoreTests, AutoByteusMobileUITests)
+devkit-template                listed 1: template test = `vitest run`; verify-packed runs it in the starter: true
+
+== browser case modules: the probe's gate read against the key's command
+web-phone-case                 listed 38: the probe calls each module's runner without a flag; its cases run when `--cases=<ids>` names them (runCase checks `selected`)
+      env-gated like the RUN_* suites (selected by the command, skipped without the live env): mobile-conversation-order-live-cases.mjs (RUN_MOBILE_SHELL_LIVE_ORDER), part of mobile-activity-details-cases.mjs (RUN_MOBILE_SHELL_LIVE_TOOL_LOGS)
+  autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=all
+      ids (the module has no ids of its own; the flag runs it)
+      gate: arg('settings') at :53; `if (settings)` loads switch-settings-cases.mjs at :242-246; the module runs every kind when settings === 'all' (switch-settings-cases.mjs:287)
+  autobyteus-web/tests/e2e/settings/agent-settings-focused-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases AFS-001,AFS-002,AFS-003
+      ids AFS-001,AFS-002,AFS-003; --cases names exactly them: true
+      gate: arg('cases') takes `--cases <ids>` (:134-137, :145); SSR, RXM and WVC register only when --cases names an id of theirs (:1720, :1753, :1756), the others always; the selected cases are exactly the named ids (:1841-1843)
+  autobyteus-web/tests/e2e/collaboration/delegated-copy-own-file-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases DCR-001,DCR-002,DCR-003
+      ids DCR-001,DCR-002,DCR-003; --cases names exactly them: true
+      gate: arg('cases') takes `--cases <ids>` (:134-137, :145); SSR, RXM and WVC register only when --cases names an id of theirs (:1720, :1753, :1756), the others always; the selected cases are exactly the named ids (:1841-1843)
+  autobyteus-web/tests/e2e/run-settings/stored-model-not-offered-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases G5-001,G5-002,G5-003
+      ids G5-001,G5-002,G5-003; --cases names exactly them: true
+      gate: arg('cases') takes `--cases <ids>` (:134-137, :145); SSR, RXM and WVC register only when --cases names an id of theirs (:1720, :1753, :1756), the others always; the selected cases are exactly the named ids (:1841-1843)
+  autobyteus-web/tests/e2e/run-history/large-runs-load-less-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases LRL-001,LRL-002,LRL-003,LRL-004,LRL-005
+      ids LRL-001,LRL-002,LRL-003,LRL-004,LRL-005; --cases names exactly them: true
+      gate: arg('cases') takes `--cases <ids>` (:134-137, :145); SSR, RXM and WVC register only when --cases names an id of theirs (:1720, :1753, :1756), the others always; the selected cases are exactly the named ids (:1841-1843)
+  autobyteus-web/tests/e2e/run-history/run-expand-motion-live-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases RXM-001,RXM-002,RXM-003
+      ids RXM-001,RXM-002,RXM-003; --cases names exactly them: true
+      gate: arg('cases') takes `--cases <ids>` (:134-137, :145); SSR, RXM and WVC register only when --cases names an id of theirs (:1720, :1753, :1756), the others always; the selected cases are exactly the named ids (:1841-1843)
+  autobyteus-web/tests/e2e/skills/skill-improvement-removal-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SIR-001,SIR-002
+      ids SIR-001,SIR-002; --cases names exactly them: true
+      gate: arg('cases') takes `--cases <ids>` (:134-137, :145); SSR, RXM and WVC register only when --cases names an id of theirs (:1720, :1753, :1756), the others always; the selected cases are exactly the named ids (:1841-1843)
+  autobyteus-web/tests/e2e/settings/settings-saved-model-refresh-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SSR-001,SSR-002,SSR-003,SSR-004
+      ids SSR-001,SSR-002,SSR-003,SSR-004; --cases names exactly them: true
+      gate: arg('cases') takes `--cases <ids>` (:134-137, :145); SSR, RXM and WVC register only when --cases names an id of theirs (:1720, :1753, :1756), the others always; the selected cases are exactly the named ids (:1841-1843)
+  autobyteus-web/tests/e2e/mcp-and-tool-lists/tool-list-update-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases TLU-001
+      ids TLU-001; --cases names exactly them: true
+      gate: arg('cases') takes `--cases <ids>` (:134-137, :145); SSR, RXM and WVC register only when --cases names an id of theirs (:1720, :1753, :1756), the others always; the selected cases are exactly the named ids (:1841-1843)
+  autobyteus-web/tests/e2e/workspaces/workspace-views-chooser-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases WVC-001,WVC-002,WVC-003,WVC-004
+      ids WVC-001,WVC-002,WVC-003,WVC-004; --cases names exactly them: true
+      gate: arg('cases') takes `--cases <ids>` (:134-137, :145); SSR, RXM and WVC register only when --cases names an id of theirs (:1720, :1753, :1756), the others always; the selected cases are exactly the named ids (:1841-1843)
+  autobyteus-web/tests/e2e/collaboration/stopped-delegator-org-lookups-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/collaboration/stopped-delegator-views-probe.mjs --cases SDV-08
+      ids SDV-08 (bound in the probe's case table to orgLookupsCase); --cases names exactly them: true
+      gate: getArg('cases') (:57-61) selects from ALL_CASES, all of them without --cases (:67-68); SDV-08 is the org-lookups case (:680)
+  autobyteus-web/tests/e2e/projects/project-manager-ux-task-locator-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/projects/project-manager-ux-probe.mjs --cases PMU-020,PMU-021,PMU-022,PMU-023,PMU-024,PMU-025
+      ids PMU-020,PMU-021,PMU-022,PMU-023,PMU-024,PMU-025; --cases names exactly them: true
+      gate: getArg('cases') selects from ALL_CASES (:43-44, PMU-020..025 included); the task-locator cases join the case table through the spread at :1864
+  autobyteus-web/tests/e2e/projects/projects-voice-cases.mjs
+      key web-probe-case:autobyteus-web/tests/e2e/projects/projects-feature-probe.mjs --voice-input
+      ids B-001,B-002,B-003,B-004,B-005,B-006
+      gate: `--voice-input` (:41) runs runProjectVoiceCases (:816-817); the probe takes no --cases
+
+== summary: per key, files listed, run by the key's command, not run
+server-unit                                                                    1250 1250   0  vitest list
+server-integration                                                              126  126   0  vitest list
+server-e2e                                                                      359  359   0  vitest list
+server-real-release                                                               1    1   0  vitest list
+server-release-record                                                             1    1   0  vitest list
+web-nuxt                                                                        898  898   0  vitest list
+web-electron                                                                     69   69   0  vitest list
+harness:conversation-order                                                        3    3   0  vitest list
+harness:native-input-history                                                      1    1   0  vitest list
+package-script:autobyteus-application-devkit#test:engine-config                   4    4   0  pnpm -C autobyteus-application-devkit test:engine-config
+package:applications/brief-studio                                                 1    1   0  pnpm -C applications/brief-studio test
+package:applications/computer-desk                                                1    1   0  pnpm -C applications/computer-desk test
+package:applications/socratic-math-teacher                                        4    4   0  pnpm -C applications/socratic-math-teacher test
+package:autobyteus-agent-presentation-contracts                                   6    6   0  pnpm -C autobyteus-agent-presentation-contracts test
+package:autobyteus-application-backend-sdk                                        5    5   0  pnpm -C autobyteus-application-backend-sdk test
+package:autobyteus-application-devkit                                             9    9   0  pnpm -C autobyteus-application-devkit test
+package:autobyteus-application-frontend-sdk                                       9    9   0  pnpm -C autobyteus-application-frontend-sdk test
+package:autobyteus-application-sdk-contracts                                      3    3   0  pnpm -C autobyteus-application-sdk-contracts test
+package:autobyteus-collaboration-stream-contracts                                11   11   0  pnpm -C autobyteus-collaboration-stream-contracts test
+package:autobyteus-message-gateway                                               86   86   0  pnpm -C autobyteus-message-gateway test
+package:autobyteus-team-stream-contracts                                          5    5   0  pnpm -C autobyteus-team-stream-contracts test
+package:autobyteus-ts                                                           440  440   0  pnpm -C autobyteus-ts test
+node-test                                                                        13   13   0  the file itself
+scripts-node                                                                     15   15   0  the file itself
+web-probe                                                                       103  103   0  the file itself
+server-starter                                                                    6    6   0  glob
+scripts-python                                                                   23   23   0  unittest load
+web-linux-install                                                                13   13   0  go list
+android-unit                                                                     19   19   0  gradle source set
+android-device                                                                    9    9   0  gradle source set
+ios                                                                              28   28   0  project.yml
+devkit-template                                                                   1    1   0  template test
+web-phone-case                                                                   38   38   0  phone gate read
+web-probe-case:turn-failure-desktop-probe.mjs --settings=all                      1    1   0  probe gate read
+web-probe-case:delegated-launch-defaults-probe.mjs --cases AFS-001,AFS-002,AFS-003    1    1   0  probe gate read
+web-probe-case:delegated-launch-defaults-probe.mjs --cases DCR-001,DCR-002,DCR-003    1    1   0  probe gate read
+web-probe-case:delegated-launch-defaults-probe.mjs --cases G5-001,G5-002,G5-003    1    1   0  probe gate read
+web-probe-case:delegated-launch-defaults-probe.mjs --cases LRL-001,LRL-002,LRL-003,LRL-004,LRL-005    1    1   0  probe gate read
+web-probe-case:delegated-launch-defaults-probe.mjs --cases RXM-001,RXM-002,RXM-003    1    1   0  probe gate read
+web-probe-case:delegated-launch-defaults-probe.mjs --cases SIR-001,SIR-002        1    1   0  probe gate read
+web-probe-case:delegated-launch-defaults-probe.mjs --cases SSR-001,SSR-002,SSR-003,SSR-004    1    1   0  probe gate read
+web-probe-case:delegated-launch-defaults-probe.mjs --cases TLU-001                1    1   0  probe gate read
+web-probe-case:delegated-launch-defaults-probe.mjs --cases WVC-001,WVC-002,WVC-003,WVC-004    1    1   0  probe gate read
+web-probe-case:stopped-delegator-views-probe.mjs --cases SDV-08                   1    1   0  probe gate read
+web-probe-case:project-manager-ux-probe.mjs --cases PMU-020,PMU-021,PMU-022,PMU-023,PMU-024,PMU-025    1    1   0  probe gate read
+web-probe-case:projects-feature-probe.mjs --voice-input                           1    1   0  probe gate read
+keys 46; files 3573; files checked 3573; not run 0
+keys without a check: none
+
+exit 0; 17s
