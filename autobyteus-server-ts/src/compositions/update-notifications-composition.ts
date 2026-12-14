@@ -2,7 +2,6 @@ import { AgentPackageService } from "../agent-packages/services/agent-package-se
 import { SkillSourceService } from "../skills/services/skill-source-service.js";
 import type { AgentRuntimeStatusService } from "../runtime-management/agent-runtimes/agent-runtime-status-service.js";
 import { getGitHubRateLimitGate } from "../integrations/github/github-rate-limit-gate.js";
-import { checksAgentRuntimes } from "../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
 import { UpdateNotificationService } from "../update-notifications/services/update-notification-service.js";
 import { UpdateChecksCapabilityService } from "../update-notifications/services/update-checks-capability-service.js";
 import { UpdateAutomationSettingsService } from "../update-notifications/services/update-automation-settings-service.js";
@@ -22,6 +21,8 @@ export type UpdateNotifications = Readonly<{ close(): void }>;
  */
 export const composeUpdateNotifications = (input: {
   runtimes: AgentRuntimeStatusService | null;
+  /** Whether this node checks its agent runtimes (the node policy's `checksAgentRuntimes`, read by the composition root). */
+  checksAgentRuntimes: boolean;
   packages?: AgentPackageService;
   skillSources?: SkillSourceService;
   notifications?: UpdateNotificationService;
@@ -33,7 +34,7 @@ export const composeUpdateNotifications = (input: {
   const notifications = input.notifications ?? UpdateNotificationService.getInstance();
   const capability = input.capability ?? UpdateChecksCapabilityService.getInstance();
   const settings = input.settings ?? UpdateAutomationSettingsService.getInstance();
-  const runtimes = checksAgentRuntimes() ? input.runtimes : null;
+  const runtimes = input.checksAgentRuntimes ? input.runtimes : null;
 
   // A notification problem never fails a package, skill or runtime action.
   const reconcile = (): void => {

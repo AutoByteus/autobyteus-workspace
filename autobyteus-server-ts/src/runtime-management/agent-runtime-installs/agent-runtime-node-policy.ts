@@ -9,15 +9,31 @@ export const TEMPORARY_COMPUTER_ENV = "AUTOBYTEUS_TEMPORARY_COMPUTER";
 /** `user`: the user installs the agent runtimes (a desktop); `node`: the node installs them (an image node). */
 export type AgentRuntimeInstallMode = "user" | "node";
 
-type NodeFacts = Readonly<{ mode: AgentRuntimeInstallMode; temporary: boolean }>;
+/** What the node policy decides from: the install mode and whether this node is a temporary computer's. */
+export type AgentRuntimeNodeFacts = Readonly<{ mode: AgentRuntimeInstallMode; temporary: boolean }>;
 
-let facts: NodeFacts | null = null;
+/** The rule: node installs where the image marker exists; temporary where the host set the flag to `1`. */
+export const agentRuntimeNodeFactsOf = (input: Readonly<{
+  markerExists: boolean;
+  environment: Readonly<Record<string, string | undefined>>;
+}>): AgentRuntimeNodeFacts => ({
+  mode: input.markerExists ? "node" : "user",
+  temporary: input.environment[TEMPORARY_COMPUTER_ENV] === "1",
+});
+
+/** Node installs on a node that is not temporary install and update automatically unless the owner turned it off. */
+export const installsAgentRuntimesByDefaultOf = (facts: AgentRuntimeNodeFacts): boolean =>
+  facts.mode === "node" && !facts.temporary;
+
+/** The desktop's own node, or a node with node installs that is not temporary, checks its agent runtimes. */
+export const checksAgentRuntimesOf = (facts: AgentRuntimeNodeFacts, desktopEmbeddedNode: boolean): boolean =>
+  desktopEmbeddedNode || installsAgentRuntimesByDefaultOf(facts);
+
+let facts: AgentRuntimeNodeFacts | null = null;
 
 /** The one reader of the image marker and the temporary-computer flag; read once per process. */
-const nodeFacts = (): NodeFacts => facts ??= {
-  mode: fs.existsSync(IMAGE_MARKER) ? "node" : "user",
-  temporary: process.env[TEMPORARY_COMPUTER_ENV] === "1",
-};
+const nodeFacts = (): AgentRuntimeNodeFacts =>
+  facts ??= agentRuntimeNodeFactsOf({ markerExists: fs.existsSync(IMAGE_MARKER), environment: process.env });
 
 export const agentRuntimeInstallMode = (): AgentRuntimeInstallMode => nodeFacts().mode;
 
@@ -25,10 +41,7 @@ export const agentRuntimeInstallMode = (): AgentRuntimeInstallMode => nodeFacts(
 export const isTemporaryComputer = (): boolean => nodeFacts().temporary;
 
 /** Whether node installs install missing agent runtimes and update them automatically unless the owner turned it off. */
-export const installsAgentRuntimesByDefault = (): boolean => nodeFacts().mode === "node" && !nodeFacts().temporary;
+export const installsAgentRuntimesByDefault = (): boolean => installsAgentRuntimesByDefaultOf(nodeFacts());
 
-/** Whether this node checks and updates its agent runtimes: the desktop's own node, or a node with node installs that is not temporary. */
-export const checksAgentRuntimes = (): boolean => isDesktopEmbeddedNode() || installsAgentRuntimesByDefault();
-
-/** Tests: fixes the facts (null: read them again from this process). */
-export const setAgentRuntimeNodeFactsForTests = (value: NodeFacts | null): void => { facts = value; };
+/** Whether this node checks and updates its agent runtimes. */
+export const checksAgentRuntimes = (): boolean => checksAgentRuntimesOf(nodeFacts(), isDesktopEmbeddedNode());

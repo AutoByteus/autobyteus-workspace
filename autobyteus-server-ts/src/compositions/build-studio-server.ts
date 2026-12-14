@@ -83,6 +83,7 @@ import type { ExtensionManager } from "../extensions/services/extension-manager.
 import { ApplicationPageTokens } from "../application-platform/page-access/application-page-tokens.js";
 import { composeFailedTurnContinuation } from "./failed-turn-continuation-composition.js";
 import { prepareAgentRuntimeNodeInstalls } from "../runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.js";
+import { agentRuntimeInstallMode, checksAgentRuntimes } from "../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
 import { UpdateAutomationSettingsService } from "../update-notifications/services/update-automation-settings-service.js";
 
 export type StudioServer = Readonly<{
@@ -109,6 +110,7 @@ export const buildStudioServer = async (input: {
   // autobyteus-344 DS-001: on an image node, the agent runtime shims first on PATH before anything can start one.
   const agentRuntimeNodeInstalls = prepareAgentRuntimeNodeInstalls({
     dataDir: input.appConfig.getAppDataDir(),
+    installMode: agentRuntimeInstallMode(),
     isAutomatic: () => UpdateAutomationSettingsService.getInstance().isAutomatic("AGENT_RUNTIME"),
   });
   const nativeShutdown = new NativeCommandShutdown();
@@ -356,7 +358,9 @@ export const buildStudioServer = async (input: {
     runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
       launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
-    updateNotifications = composeUpdateNotifications({ runtimes: agentRuntimeStatus.service });
+    updateNotifications = composeUpdateNotifications({
+      runtimes: agentRuntimeStatus.service, checksAgentRuntimes: checksAgentRuntimes(),
+    });
 
     const app = fastify({
       logger: getFastifyLoggerOptions(input.loggingConfig),

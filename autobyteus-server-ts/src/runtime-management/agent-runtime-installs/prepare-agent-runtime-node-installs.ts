@@ -1,6 +1,6 @@
 import path from "node:path";
 import { AgentRuntimeNodeInstalls } from "./agent-runtime-node-installs.js";
-import { agentRuntimeInstallMode, isTemporaryComputer } from "./agent-runtime-node-policy.js";
+import { isTemporaryComputer, type AgentRuntimeInstallMode } from "./agent-runtime-node-policy.js";
 import { nodePlatformKey } from "./private-node.js";
 
 /**
@@ -10,9 +10,11 @@ import { nodePlatformKey } from "./private-node.js";
  */
 export const prepareAgentRuntimeNodeInstalls = (input: Readonly<{
   dataDir: string;
+  /** The node policy's install mode (the composition root reads it). */
+  installMode: AgentRuntimeInstallMode;
   isAutomatic: () => boolean;
 }>): AgentRuntimeNodeInstalls | null => {
-  if (agentRuntimeInstallMode() !== "node") return null;
+  if (input.installMode !== "node") return null;
   const startPath = process.env.PATH ?? "";
   const installs = new AgentRuntimeNodeInstalls({
     storeDir: path.join(input.dataDir, "agent-runtimes"),

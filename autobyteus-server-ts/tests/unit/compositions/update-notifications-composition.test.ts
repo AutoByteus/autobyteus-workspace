@@ -7,8 +7,6 @@ import type { UpdateNotificationService } from "../../../src/update-notification
 import type { UpdateChecksCapabilityService } from "../../../src/update-notifications/services/update-checks-capability-service.js";
 import type { UpdateAutomationSettingsService } from "../../../src/update-notifications/services/update-automation-settings-service.js";
 import { FIRST_TICK_DELAY_MS } from "../../../src/update-notifications/services/update-check-scheduler.js";
-import { DESKTOP_EMBEDDED_NODE_ENV, resetDesktopEmbeddedNodeForTests } from "../../../src/config/desktop-embedded-node.js";
-import { setAgentRuntimeNodeFactsForTests } from "../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
 import {
   GitHubRateLimitGate,
   setGitHubRateLimitGateForTests,
@@ -56,21 +54,15 @@ const settings = { intervalMinutes: () => 30, isAutomatic: () => false } as unkn
 describe("composeUpdateNotifications", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    resetDesktopEmbeddedNodeForTests();
-    setAgentRuntimeNodeFactsForTests({ mode: "user", temporary: false });
     setGitHubRateLimitGateForTests(new GitHubRateLimitGate(() => "/nonexistent/rate-limit.json"));
   });
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllEnvs();
-    resetDesktopEmbeddedNodeForTests();
-    setAgentRuntimeNodeFactsForTests(null);
     setGitHubRateLimitGateForTests(null);
     resetUpdateNotificationChangeHubForTests();
   });
 
   it("reconciles when an owner announces a change, runs the pass through the owners, and closes cleanly", async () => {
-    vi.stubEnv(DESKTOP_EMBEDDED_NODE_ENV, "1");
     const packages = owner();
     const skills = owner();
     const runtimes = runtimeService();
@@ -79,6 +71,7 @@ describe("composeUpdateNotifications", () => {
     getUpdateNotificationChangeHub().connect({ send: () => undefined, close: closeFeed });
     const composed = composeUpdateNotifications({
       runtimes: runtimes as unknown as AgentRuntimeStatusService,
+      checksAgentRuntimes: true,
       packages: packages as unknown as AgentPackageService,
       skillSources: skills as unknown as SkillSourceService,
       notifications: notifications as unknown as UpdateNotificationService,
@@ -108,9 +101,12 @@ describe("composeUpdateNotifications", () => {
     expect(packages.checkAgentPackageUpdates).toHaveBeenCalledTimes(calls);
   });
 
-  const composeWithRuntimes = (runtimes: ReturnType<typeof runtimeService>, notifications: ReturnType<typeof notificationsFake>) =>
+  const composeWithRuntimes = (
+    runtimes: ReturnType<typeof runtimeService>, notifications: ReturnType<typeof notificationsFake>, checksAgentRuntimes: boolean,
+  ) =>
     composeUpdateNotifications({
       runtimes: runtimes as unknown as AgentRuntimeStatusService,
+      checksAgentRuntimes,
       packages: owner() as unknown as AgentPackageService,
       skillSources: owner() as unknown as SkillSourceService,
       notifications: notifications as unknown as UpdateNotificationService,
@@ -118,33 +114,30 @@ describe("composeUpdateNotifications", () => {
       settings,
     });
 
-  it("autobyteus-344 C-8: includes agent runtimes on an image node with node installs, not on a temporary computer", async () => {
-    vi.stubEnv(DESKTOP_EMBEDDED_NODE_ENV, "");
-    setAgentRuntimeNodeFactsForTests({ mode: "node", temporary: false });
+  it("autobyteus-344 C-8: includes agent runtimes where the node checks them (the policy's checksAgentRuntimes), not elsewhere", async () => {
     const runtimes = runtimeService();
     const notifications = notificationsFake();
-    const composed = composeWithRuntimes(runtimes, notifications);
+    const composed = composeWithRuntimes(runtimes, notifications, true);
     await vi.advanceTimersByTimeAsync(FIRST_TICK_DELAY_MS * 2);
     expect(notifications.setRuntimeSource).toHaveBeenCalledWith(expect.objectContaining({ kind: "AGENT_RUNTIME" }));
     expect(runtimes.checkInBackground).toHaveBeenCalledWith("codex_app_server");
     composed.close();
 
-    setAgentRuntimeNodeFactsForTests({ mode: "node", temporary: true });
     const temporaryRuntimes = runtimeService();
     const temporaryNotifications = notificationsFake();
-    const temporary = composeWithRuntimes(temporaryRuntimes, temporaryNotifications);
+    const temporary = composeWithRuntimes(temporaryRuntimes, temporaryNotifications, false);
     await vi.advanceTimersByTimeAsync(FIRST_TICK_DELAY_MS * 2);
     expect(temporaryNotifications.setRuntimeSource).not.toHaveBeenCalledWith(expect.objectContaining({ kind: "AGENT_RUNTIME" }));
     expect(temporaryRuntimes.checkInBackground).not.toHaveBeenCalled();
     temporary.close();
   });
 
-  it("leaves agent runtimes out on a user-installs node that is not the desktop's own node (AR-005)", async () => {
-    vi.stubEnv(DESKTOP_EMBEDDED_NODE_ENV, "");
+  it("leaves agent runtimes out where the node does not check them, e.g. user installs off the desktop (AR-005)", async () => {
     const runtimes = runtimeService();
     const notifications = notificationsFake();
     const composed = composeUpdateNotifications({
       runtimes: runtimes as unknown as AgentRuntimeStatusService,
+      checksAgentRuntimes: false,
       packages: owner() as unknown as AgentPackageService,
       skillSources: owner() as unknown as SkillSourceService,
       notifications: notifications as unknown as UpdateNotificationService,
@@ -163,6 +156,7 @@ describe("composeUpdateNotifications", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const composed = composeUpdateNotifications({
       runtimes: null,
+      checksAgentRuntimes: false,
       packages: packages as unknown as AgentPackageService,
       skillSources: owner() as unknown as SkillSourceService,
       notifications: { ...notificationsFake(), reconcile: vi.fn(async () => { throw new Error("disk full"); }) } as unknown as UpdateNotificationService,

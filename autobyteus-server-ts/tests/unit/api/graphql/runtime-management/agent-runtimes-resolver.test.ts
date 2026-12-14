@@ -11,7 +11,14 @@ import type { AgentRuntimeKind } from "../../../../../src/runtime-management/age
 import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-enum.js";
 import { UserInstalls } from "../../../../../src/runtime-management/agent-runtimes/user-installs.js";
 import type { AgentRuntimeInstaller, RuntimeInstallOutcome } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-installer.js";
-import { setAgentRuntimeNodeFactsForTests } from "../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+import type { AgentRuntimeInstallMode } from "../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+
+// The node policy reads this process's image marker once; the install-mode test answers both modes through it.
+const nodePolicy = vi.hoisted(() => ({ installMode: null as AgentRuntimeInstallMode | null }));
+vi.mock("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js")>();
+  return { ...actual, agentRuntimeInstallMode: () => nodePolicy.installMode ?? actual.agentRuntimeInstallMode() };
+});
 
 const strategy = (runtimeKind: AgentRuntimeKind, version: string | null): AgentRuntimeStrategy => ({
   runtimeKind,
@@ -92,13 +99,13 @@ describe("AgentRuntimesResolver", () => {
 });
 
 describe("AgentRuntimesResolver on node installs (autobyteus-344 C-7)", () => {
-  afterEach(() => { setAgentRuntimeNodeFactsForTests(null); });
+  afterEach(() => { nodePolicy.installMode = null; });
 
   it("answers the install mode from the node policy", () => {
     const resolver = new AgentRuntimesResolver();
-    setAgentRuntimeNodeFactsForTests({ mode: "node", temporary: false });
+    nodePolicy.installMode = "node";
     expect(resolver.agentRuntimeInstallMode()).toBe("NODE");
-    setAgentRuntimeNodeFactsForTests({ mode: "user", temporary: false });
+    nodePolicy.installMode = "user";
     expect(resolver.agentRuntimeInstallMode()).toBe("USER");
   });
 
