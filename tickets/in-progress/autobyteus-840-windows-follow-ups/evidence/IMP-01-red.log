@@ -1,0 +1,350 @@
+# IMP-01-red 2026-12-14T08:34:07Z macOS 26.5.2 arm64 Node v22.23.1 load { 56.42 43.05 40.30 }
+# commit 7e932809db2c20587d56676ba985e43f763c75d6; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes:  M autobyteus-web/components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts  M autobyteus-web/electron/windows/__tests__/desktop-shell/windowsSetup.spec.ts  M autobyteus-web/electron/windows/__tests__/desktop-shell/wslHost.spec.ts 
+$ cd autobyteus-web && pnpm test:electron --run electron/windows/__tests__ ; pnpm test:nuxt --run components/windowsSetup/__tests__
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.17-beta.2 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run electron/windows/__tests__
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/electron
+
+Downloading Electron binary...
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts (18 tests) 6ms
+ ❯ windows/__tests__/desktop-shell/wslHost.spec.ts (4 tests | 1 failed) 11ms
+   ✓ crosses WSLENV by exact name, without parent secrets, Node mode, or bridge 2ms
+   × gives Windows programs the computer name, which shutdown.exe needs, and keeps it out of the Linux 4ms
+     → expected [ undefined, undefined ] to deeply equal [ Array(2) ]
+   ✓ imports into the selected folder; only the setup-owned registry location is a later opening 1ms
+   ✓ isolates every distribution-specific action and re-enters the test profile on RunOnce 3ms
+ ❯ windows/__tests__/desktop-shell/windowsSetup.spec.ts (16 tests | 1 failed) 26ms
+   ✓ prefers another drive and keeps 10 GB on C, counting the unpacked disk, 10% and the download 2ms
+   ✓ existing disk bypasses the whole first-start sequence 2ms
+   ✓ blocks WINDOWS_TOO_OLD before any download or change 2ms
+   ✓ blocks NOT_X64 before any download or change 1ms
+   ✓ blocks VIRTUALIZATION_OFF before any download or change 3ms
+   ✓ permits unanswered queries, locks the drive, imports once and removes the checked bytes before starting 3ms
+   ✓ WSL off: only the install is elevated, Later keeps RunOnce; only Restart now while pending invokes shutdown 4ms
+   × a refused restart stays pending with the error text, and Restart now tries again (FU-792-14) 5ms
+     → promise rejected "Error: Command failed { …(2) }" instead of resolving
+   ✓ resumes on the saved drive if it still fits 1ms
+   ✓ turn-on refused never registers RunOnce or downloads 1ms
+   ✓ stops at NO_DRIVE_FITS and permits retry 1ms
+   ✓ stops at C_BELOW_5_GB and permits retry 0ms
+   ✓ stops at ARCHIVE_MISMATCH and permits retry 0ms
+   ✓ stops at DOWNLOAD_FAILED and permits retry 0ms
+   ✓ stops at IMPORT_FAILED and permits retry 1ms
+   ✓ limits the test profile to its root drive and keeps the archive and import under that root 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts (25 tests) 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  windows/__tests__/desktop-shell/windowsSetup.spec.ts > a refused restart stays pending with the error text, and Restart now tries again (FU-792-14)
+AssertionError: promise rejected "Error: Command failed { …(2) }" instead of resolving
+ ❯ windows/__tests__/desktop-shell/windowsSetup.spec.ts:111:39
+    109|   const refused = 'The system could not find the environment option th…
+    110|   host.run.mockRejectedValueOnce(Object.assign(new Error('Command fail…
+    111|   await expect(setup.act('restartNow')).resolves.toMatchObject({
+       |                                       ^
+    112|     step: 'wsl', status: 'needsUser', failure: { code: 'RESTART_PENDIN…
+    113|   })
+
+Caused by: Error: Command failed
+ ❯ windows/__tests__/desktop-shell/windowsSetup.spec.ts:110:48
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { stdout: '', stderr: 'The system could not find the environment option that was entered.(203)\r\n' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  windows/__tests__/desktop-shell/wslHost.spec.ts > gives Windows programs the computer name, which shutdown.exe needs, and keeps it out of the Linux
+AssertionError: expected [ undefined, undefined ] to deeply equal [ Array(2) ]
+
+- Expected
++ Received
+
+  [
+-   "DESKTOP-FIXTURE",
+-   "DESKTOP-FIXTURE",
++   undefined,
++   undefined,
+  ]
+
+ ❯ windows/__tests__/desktop-shell/wslHost.spec.ts:32:59
+     30|     const ran = vi.mocked(execFile).mock.calls.at(-1)![2] as any
+     31|     const held = spawn.mock.calls.at(-1)![2]
+     32|     expect([ran.env.COMPUTERNAME, held.env.COMPUTERNAME]).toEqual(['DE…
+       |                                                           ^
+     33|     expect(held.env.WSLENV.split(':')).not.toContain('COMPUTERNAME')
+     34|     expect(ran.env.WSLENV).toBe('')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  2 failed | 61 passed (63)
+   Start at  09:34:09
+   Duration  12.18s (transform 165ms, setup 0ms, collect 290ms, tests 89ms, environment 0ms, prepare 349ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+
+> autobyteus@1.5.17-beta.2 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run components/windowsSetup/__tests__
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > says from the start that restarting WSL can take about two minutes (CR-18)
+serverStore: Updating server status with: {
+  status: 'restarting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'starting' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: 'starting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'error', message: 'Backend port 42817 is in use' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'restarting' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: 'restarting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'error', message: 'Backend port 42817 is in use' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > shows no slow-start line while an update runs
+serverStore: Updating server status with: {
+  status: 'starting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+serverStore: Updating server status with: { status: 'updating', targetVersion: '1.6.1' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the Windows program that holds the port, as Mac and Linux do (CR-17)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object], [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the program that holds the port on a first install too (CR-20)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds nothing to a first install that failed for another reason (CR-20)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: undefined
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the button each Windows screen has, in Chinese too (O-1)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the button each Windows screen has, in Chinese too (O-1)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'x',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+ ❯ components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts (27 tests | 1 failed) 105ms
+   ✓ pauses while choosing; one action when the drive panel closes 16ms
+   ✓ shows NOT_X64 instead of starting any step 2ms
+   ✓ shows WINDOWS_TOO_OLD instead of starting any step 2ms
+   ✓ shows VIRTUALIZATION_OFF instead of starting any step 1ms
+   ✓ offers a retry on the failed wsl step for WSL_PROMPT_REFUSED (AC-B9) 2ms
+   ✓ offers a retry on the failed download step for DOWNLOAD_FAILED (AC-B9) 3ms
+   ✓ offers a retry on the failed download step for ARCHIVE_MISMATCH (AC-B9) 2ms
+   ✓ offers a retry on the failed setUp step for C_BELOW_5_GB (AC-B9) 4ms
+   ✓ waits for Check again when neither drive fits (AC-B4) 3ms
+   ✓ shows BIOS guidance and copies WSL text on setUp 2ms
+   ✓ shows BIOS guidance and copies WSL text on start 2ms
+   ✓ later opening, update and rollback remain distinct from initial setup and never offer reset 3ms
+   ✓ offers first install once: notInstalled 1ms
+   ✓ offers first install once: installed 0ms
+   ✓ offers first install once: notAvailableHere 0ms
+   ✓ offers first install once: failed 0ms
+   ✓ uses the fixed port and warns before an explicit WSL restart, then shows the NAT fallback 10ms
+   ✓ explains Docker discovery instead of declaring its published port unreachable; re-reads on focus 5ms
+   ✓ says from the start that restarting WSL can take about two minutes (CR-18) 3ms
+   ✓ adds a line once a starting is reported slow, and drops it when it ends 3ms
+   ✓ adds a line once a restarting is reported slow, and drops it when it ends 6ms
+   ✓ shows no slow-start line while an update runs 2ms
+   ✓ names the Windows program that holds the port, as Mac and Linux do (CR-17) 3ms
+   ✓ names the program that holds the port on a first install too (CR-20) 4ms
+   ✓ adds nothing to a first install that failed for another reason (CR-20) 3ms
+   ✓ names the button each Windows screen has, in Chinese too (O-1) 10ms
+   × says plainly when Windows did not restart, keeping both buttons and the details to copy (FU-792-14) 12ms
+     → Unable to get [data-testid="windows-restart-failed"] within: <div class="px-6 py-10 sm:px-12" data-testid="windows-first-start">
+  <div class="mx-auto max-w-lg">
+    <h1 class="text-2xl font-semibold text-slate-900">Setting up your AutoByteus…</h1>
+    <p class="mt-2 text-sm leading-6 text-slate-600">On Windows, AutoByteus runs in its own computer on this PC. The app sets it up once.</p>
+    <ol class="mt-7 space-y-5" data-testid="windows-first-start-steps">
+      <li class="flex gap-3" data-testid="windows-step-wsl"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-amber-500 text-white">1</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-slate-900">Turn on WSL (Windows Subsystem for Linux)</p>
+          <p class="mt-0.5 text-sm leading-6 text-amber-800">Windows needs to restart once to finish. Save your work in other apps first. AutoByteus opens by itself after the restart and continues.</p>
+          <!--v-if-->
+          <!--v-if-->
+          <div class="mt-3 flex flex-wrap items-center gap-4"><button type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="windows-restart-now">Restart now</button><button type="button" class="text-sm font-medium text-slate-600">Later</button></div>
+        </div>
+      </li>
+      <li class="flex gap-3" data-testid="windows-step-download"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">2</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-slate-500">Download your AutoByteus</p>
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+        </div>
+      </li>
+      <li class="flex gap-3" data-testid="windows-step-setUp"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">3</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-slate-500">Set up on D:</p>
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+        </div>
+      </li>
+      <li class="flex gap-3" data-testid="windows-step-start"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">4</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-slate-500">Start your AutoByteus</p>
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+        </div>
+      </li>
+    </ol><!-- The drive: changeable until step 2 starts -->
+    <p class="mt-8 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500" data-testid="windows-drive-line"><span>Needs about 10 GB of free space on D:.</span><button type="button" class="rounded font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="windows-drive-change">Change</button></p>
+  </div>
+</div>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > says plainly when Windows did not restart, keeping both buttons and the details to copy (FU-792-14)
+Error: Unable to get [data-testid="windows-restart-failed"] within: <div class="px-6 py-10 sm:px-12" data-testid="windows-first-start">
+  <div class="mx-auto max-w-lg">
+    <h1 class="text-2xl font-semibold text-slate-900">Setting up your AutoByteus…</h1>
+    <p class="mt-2 text-sm leading-6 text-slate-600">On Windows, AutoByteus runs in its own computer on this PC. The app sets it up once.</p>
+    <ol class="mt-7 space-y-5" data-testid="windows-first-start-steps">
+      <li class="flex gap-3" data-testid="windows-step-wsl"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-amber-500 text-white">1</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-slate-900">Turn on WSL (Windows Subsystem for Linux)</p>
+          <p class="mt-0.5 text-sm leading-6 text-amber-800">Windows needs to restart once to finish. Save your work in other apps first. AutoByteus opens by itself after the restart and continues.</p>
+          <!--v-if-->
+          <!--v-if-->
+          <div class="mt-3 flex flex-wrap items-center gap-4"><button type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="windows-restart-now">Restart now</button><button type="button" class="text-sm font-medium text-slate-600">Later</button></div>
+        </div>
+      </li>
+      <li class="flex gap-3" data-testid="windows-step-download"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">2</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-slate-500">Download your AutoByteus</p>
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+        </div>
+      </li>
+      <li class="flex gap-3" data-testid="windows-step-setUp"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">3</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-slate-500">Set up on D:</p>
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+        </div>
+      </li>
+      <li class="flex gap-3" data-testid="windows-step-start"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">4</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-slate-500">Start your AutoByteus</p>
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+          <!--v-if-->
+        </div>
+      </li>
+    </ol><!-- The drive: changeable until step 2 starts -->
+    <p class="mt-8 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500" data-testid="windows-drive-line"><span>Needs about 10 GB of free space on D:.</span><button type="button" class="rounded font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="windows-drive-change">Change</button></p>
+  </div>
+</div>
+ ❯ VueWrapper.BaseWrapper.get ../node_modules/.pnpm/@vue+test-utils@2.4.6/node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:7279:15
+    7277|             return result;
+    7278|         }
+    7279|         throw new Error("Unable to get ".concat(selector, " within: ")…
+       |               ^
+    7280|     };
+    7281|     BaseWrapper.prototype.getComponent = function (selector) {
+ ❯ components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts:305:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  09:34:24
+   Duration  11.39s (transform 5.92s, setup 10.41s, collect 201ms, tests 105ms, environment 238ms, prepare 133ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

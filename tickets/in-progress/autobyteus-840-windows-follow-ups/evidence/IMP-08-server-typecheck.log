@@ -1,0 +1,9 @@
+# IMP-08-server-typecheck 2026-12-14T08:44:56Z macOS 26.5.2 arm64 Node v22.23.1 load { 43.84 61.70 53.53 }
+# commit ced93e8ea9527ea4d4d6a11a7dfe7444339ac1a7; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ pnpm -C autobyteus-server-ts typecheck 2>&1 | grep -E "\[typecheck\]"
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.1s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 48.3s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0
