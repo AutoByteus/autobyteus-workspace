@@ -20,7 +20,7 @@ const rejectionHandler = async (entryId: string) => {
     get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn(),
     interceptors: { request: { use: vi.fn() }, response: { use: vi.fn((_ok, rejected) => { onRejected = rejected; }) } },
   });
-  useWindowNodeContextStore().initializeFromWindowContext({ windowId: 3, entryId }, 'http://100.88.1.2:8000');
+  useWindowNodeContextStore().initializeFromWindowContext({ nodeSharesThisComputer: true, windowId: 3, entryId }, 'http://100.88.1.2:8000');
   const { default: apiService } = await import('../../api');
   await apiService.get('/workspaces');
   return (error: unknown) => onRejected!(error).catch((cause: unknown) => cause as Error & { response?: unknown });

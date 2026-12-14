@@ -28,7 +28,7 @@ beforeEach(async () => {
   await localizationRuntime.setPreference('en');
   setActivePinia(createPinia());
   resetAvatarObjectUrlsForTests();
-  useWindowNodeContextStore().initializeFromWindowContext({ windowId: 1, entryId: 'embedded-local' }, NODE);
+  useWindowNodeContextStore().initializeFromWindowContext({ nodeSharesThisComputer: true, windowId: 1, entryId: 'embedded-local' }, NODE);
   node.avatarUrl = null; node.refuse = false;
   io.query.mockReset().mockImplementation(() => Promise.resolve({ data: { personProfile: { avatarUrl: node.avatarUrl } } }));
   io.mutate.mockReset().mockImplementation(({ variables }: { variables: { avatarUrl: string | null } }) => {

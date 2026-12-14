@@ -1,0 +1,91 @@
+# B-PC-007-cold | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | reopen Stopped guest and quit; no guest probes until delayed check
+# F-792-B6-residual: after confirmed task and server exit, terminate only the orphaned test registration for a clean reproduction. No probe shell in guest until delayed status reads Running.
+Sun Dec 13 16:16:29 UTC 2026
+only test guest stopped for isolated reset or cleanup
+2026-12-13T16:16:31.6634508Z
+task=Ready Cfree=20020584448
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 16:16:34 UTC 2026
+UTC=2026-12-13T16:16:36.8213004Z before-launch Cfree=20020502528 Dfree=117059432448
+SUCCESS: Attempted to run the scheduled task "ab-api792r7".
+2026-12-13T16:16:37.372Z 130 integrity=medium profile=e2e distribution=AutoByteus-E2E-01d6d18a9818ddf73de0 contract=2 Cfree=20020486144
+2026-12-13T16:16:37.398Z 155 app PID 13476
+2026-12-13T16:16:37.964Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=20020486144
+2026-12-13T16:16:38.369Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=20020486144
+2026-12-13T16:16:45.524Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19983392768
+Sun Dec 13 16:16:47 UTC 2026
+{"status":"running","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"}
+Sun Dec 13 16:16:48 UTC 2026
+"test window close requested"
+Close request 2026-12-13T16:16:52.8333430Z
+Elapsed=3.6581577 Task=Ready result=0 Cfree=19983392768
+2026-12-13T16:16:37.398Z 155 app PID 13476
+2026-12-13T16:16:54.714Z 17471 app exit 0 null Cfree=19983237120
+[2026-12-13T16:16:53.390Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+  NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+
+
+
+Sun Dec 13 16:18:04 UTC 2026
+2026-12-13T16:18:07.8142102Z
+task=Ready Cfree=19983331328
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 16:18:10 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+  UID   PID  PPID S COMMAND         ELAPSED
+    0     1     0 S init(AutoByteus      93
+    0     5     1 S Relay(6)             93
+ 1000   118     5 S ssh-agent            91
+ 1000   123     5 S gpg-agent            91
+ 1000   192     5 S xiccd                90
+    0   439     1 S SessionLeader         0
+    0   440   439 S Relay(441)            0
+    0   441   440 S bash                  0
+    0   444   441 S bash                  0
+    0   446   444 R ps                    0
+    0   447   444 S head                  0
+2026-12-13 17:14:42,028 WARN stopped: fcitx (terminated by SIGTERM)
+2026-12-13 17:14:42,033 WARN stopped: xfce (terminated by SIGTERM)
+2026-12-13 17:14:42,068 INFO stopped: tigervnc (exit status 0)
+2026-12-13 17:14:43,074 INFO stopped: dbus (exit status 0)
+2026-12-13 17:16:40,194 INFO exited: disable_screensaver (exit status 0; expected)
+2026-12-13 17:16:53,413 WARN received SIGTERM indicating exit request
+2026-12-13 17:16:53,414 INFO waiting for dbus, tigervnc, xfce, fcitx, copyq to die
+2026-12-13 17:16:53,474 INFO stopped: copyq (exit status 0)
+2026-12-13 17:16:54,476 WARN stopped: fcitx (terminated by SIGTERM)
+2026-12-13 17:16:54,490 WARN stopped: xfce (terminated by SIGTERM)
+2026-12-13 17:16:54,547 INFO stopped: tigervnc (exit status 0)
+2026-12-13 17:16:54,591 INFO stopped: dbus (exit status 0)
+               total        used        free      shared  buff/cache   available
+Mem:      8246222848   418344960  7875084288     3194880    79978496  7827877888
+Swap:     2147483648           0  2147483648

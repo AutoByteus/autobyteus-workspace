@@ -1,0 +1,23 @@
+# IMP-19-deps 2026-12-13T09:27:33Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine e8eff1636c37194f3c56e75ec80e5cf16930f399; env -i PATH=... HOME=TMPDIR=<scratch>
+# node /Users/normy/.cache/node/corepack/v1/pnpm/10.28.2/bin/pnpm.cjs install --frozen-lockfile --ignore-scripts --offline --child-concurrency=1 --store-dir /Users/normy/Library/pnpm/store
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1672
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1672, reused 1361, downloaded 0, added 0
+Progress: resolved 1672, reused 1668, downloaded 0, added 136
+Progress: resolved 1672, reused 1668, downloaded 0, added 369
+Progress: resolved 1672, reused 1668, downloaded 0, added 595
+Progress: resolved 1672, reused 1668, downloaded 0, added 706
+Progress: resolved 1672, reused 1668, downloaded 0, added 918
+Progress: resolved 1672, reused 1668, downloaded 0, added 1224
+Progress: resolved 1672, reused 1668, downloaded 0, added 1551
+Progress: resolved 1672, reused 1668, downloaded 0, added 1672, done
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-application-devkit/dist/cli.js'
+
+Done in 9.5s using pnpm v10.28.2
+# exit 0

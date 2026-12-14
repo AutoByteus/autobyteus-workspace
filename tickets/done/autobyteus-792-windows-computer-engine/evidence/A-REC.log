@@ -1,0 +1,26 @@
+# A-REC Sun Dec 13 05:09:53 CET 2026 Darwin arm64 Node v22.23.1 uid 501
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-stamp-read 9784eb741cf048fd11589029e6c7c284486cfa9d
+# env -i PATH="$PATH" node T/evidence/A-REC.mjs
+packed computer-engine 1.0.0 contract 4 unchanged server SHA256 f2cbc79d632f2f56a4fb173442b82cad144d6a465ff2a0598f7c9fd2d5583289
+TAP version 13
+# fault: Its setup record cannot be read: EACCES. Nothing was deleted. install/status/start; 0 tool calls, 0 progress, partial and 4 identities preserved
+# restored permission only; exact original record, ready, unchanged install downloaded nothing
+# interruption marked only engine; only upstream file: [ 'engine-2.tgz' ] retry: [ 'Downloading Docker Engine 2 (1 of 1)' ]
+# restarted and stopped via packaged actions; no delete or new machine; disk/image/CLI/Lima inodes and hashes identical
+# Subtest: A-REC: restore read access and retry on the same kept disk
+ok 1 - A-REC: restore read access and retry on the same kept disk
+  ---
+  duration_ms: 763.301084
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 819.11575
+scratch removed: /private/tmp/a792-ztmJTA
+# exit 0

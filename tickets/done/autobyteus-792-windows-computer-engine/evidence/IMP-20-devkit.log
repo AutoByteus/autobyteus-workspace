@@ -1,0 +1,248 @@
+# IMP-20-devkit 2026-12-13T09:28:56Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine e8eff1636c37194f3c56e75ec80e5cf16930f399; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm --filter "@autobyteus/application-devkit..." --workspace-concurrency=1 run build && cd autobyteus-application-devkit && node --test --test-concurrency=1 tests/autobyteus-installation.test.mjs tests/autobyteus-engine.test.mjs
+Scope: 4 of 14 workspace projects
+
+> @autobyteus/application-sdk-contracts@0.4.1 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-backend-sdk@0.4.1 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-frontend-sdk@0.4.1 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-devkit@0.4.1 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: minimum check orders beta releases and names both versions on refusal
+ok 1 - minimum check orders beta releases and names both versions on refusal
+  ---
+  duration_ms: 1.021625
+  type: 'test'
+  ...
+# Subtest: the recorded minimum is a valid AutoByteus release version
+ok 2 - the recorded minimum is a valid AutoByteus release version
+  ---
+  duration_ms: 0.119208
+  type: 'test'
+  ...
+# Subtest: validate runs the engine check in a separate process and reports the installation version
+ok 3 - validate runs the engine check in a separate process and reports the installation version
+  ---
+  duration_ms: 320.398333
+  type: 'test'
+  ...
+# Subtest: validate rejects with the engine message when the engine refuses the package
+ok 4 - validate rejects with the engine message when the engine refuses the package
+  ---
+  duration_ms: 284.647958
+  type: 'test'
+  ...
+# Subtest: a server folder runs under the developer Node with no version line and no minimum check
+ok 5 - a server folder runs under the developer Node with no version line and no minimum check
+  ---
+  duration_ms: 37.311917
+  type: 'test'
+  ...
+# Subtest: an installation older than the minimum is refused before the engine is imported
+ok 6 - an installation older than the minimum is refused before the engine is imported
+  ---
+  duration_ms: 320.243084
+  type: 'test'
+  ...
+# Subtest: host starts, passes the input to the engine and stops by IPC with one close and a clean exit
+ok 7 - host starts, passes the input to the engine and stops by IPC with one close and a clean exit
+  ---
+  duration_ms: 298.547417
+  type: 'test'
+  ...
+# Subtest: an engine that exits before it is ready is a failure that names the exit code
+ok 8 - an engine that exits before it is ready is a failure that names the exit code
+  ---
+  duration_ms: 285.610417
+  type: 'test'
+  ...
+# Subtest: an executable that cannot start is a failure, not a hang
+ok 9 - an executable that cannot start is a failure, not a hang
+  ---
+  duration_ms: 3.86025
+  type: 'test'
+  ...
+# Subtest: an engine that crashes after ready is reported through exited; stop then does nothing
+ok 10 - an engine that crashes after ready is reported through exited; stop then does nothing
+  ---
+  duration_ms: 585.542625
+  type: 'test'
+  ...
+# Subtest: stop does not report the engine as crashed
+ok 11 - stop does not report the engine as crashed
+  ---
+  duration_ms: 289.710625
+  type: 'test'
+  ...
+# Subtest: an engine that never finishes closing is force-killed after the stop timeout
+ok 12 - an engine that never finishes closing is force-killed after the stop timeout
+  ---
+  duration_ms: 696.784292
+  type: 'test'
+  ...
+# The AutoByteus engine could not close the host: closing the host took longer than 10000ms
+# Subtest: the runner gives up on a host that never closes after its own 10 s budget, before the controller would force-kill
+ok 13 - the runner gives up on a host that never closes after its own 10 s budget, before the controller would force-kill
+  ---
+  duration_ms: 10204.748292
+  type: 'test'
+  ...
+# Subtest: Ctrl-C: SIGINT to the process group closes the host once and leaves no process
+ok 14 - Ctrl-C: SIGINT to the process group closes the host once and leaves no process
+  ---
+  duration_ms: 274.85275
+  type: 'test'
+  ...
+# Subtest: terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left
+ok 15 - terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left
+  ---
+  duration_ms: 1375.461875
+  type: 'test'
+  ...
+# Subtest: terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+ok 16 - terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+  ---
+  duration_ms: 15957.832709
+  type: 'test'
+  ...
+# Subtest: a write error on the runner's stdout during close does not end the close
+ok 17 - a write error on the runner's stdout during close does not end the close
+  ---
+  duration_ms: 475.611083
+  type: 'test'
+  ...
+# Subtest: SIGTERM to the devkit stops the host once through IPC
+ok 18 - SIGTERM to the devkit stops the host once through IPC
+  ---
+  duration_ms: 267.976917
+  type: 'test'
+  ...
+# Subtest: a devkit killed outright still closes the host: the lost IPC channel starts the close
+ok 19 - a devkit killed outright still closes the host: the lost IPC channel starts the close
+  ---
+  duration_ms: 264.473042
+  type: 'test'
+  ...
+# Subtest: an engine crash ends the stand-in start command with an error
+ok 20 - an engine crash ends the stand-in start command with an error
+  ---
+  duration_ms: 546.83875
+  type: 'test'
+  ...
+# Subtest: an explicit .app path is an installation run in Node mode
+ok 21 - an explicit .app path is an installation run in Node mode
+  ---
+  duration_ms: 6.897958
+  type: 'test'
+  ...
+# Subtest: an extracted Linux AppImage folder is an installation
+ok 22 - an extracted Linux AppImage folder is an installation
+  ---
+  duration_ms: 1.199459
+  type: 'test'
+  ...
+# Subtest: non-Windows lookup preserves recognition of explicit older installation layouts
+ok 23 - non-Windows lookup preserves recognition of explicit older installation layouts
+  ---
+  duration_ms: 1.795916
+  type: 'test'
+  ...
+# Subtest: an executable path finds its resources folder, on macOS and elsewhere
+ok 24 - an executable path finds its resources folder, on macOS and elsewhere
+  ---
+  duration_ms: 3.009292
+  type: 'test'
+  ...
+# Subtest: a built server folder is run by the developer Node and has no version source
+ok 25 - a built server folder is run by the developer Node and has no version source
+  ---
+  duration_ms: 1.36875
+  type: 'test'
+  ...
+# Subtest: a server folder without a build says to build it
+ok 26 - a server folder without a build says to build it
+  ---
+  duration_ms: 0.989791
+  type: 'test'
+  ...
+# Subtest: a packed AppImage is refused with the extraction command
+ok 27 - a packed AppImage is refused with the extraction command
+  ---
+  duration_ms: 0.482917
+  type: 'test'
+  ...
+# Subtest: a folder that is no installation and a missing path are refused with a fix
+ok 28 - a folder that is no installation and a missing path are refused with a fix
+  ---
+  duration_ms: 0.57525
+  type: 'test'
+  ...
+# Subtest: an installation without an engine is refused
+ok 29 - an installation without an engine is refused
+  ---
+  duration_ms: 0.902875
+  type: 'test'
+  ...
+# Subtest: the order is --autobyteus, then AUTOBYTEUS_INSTALLATION, then the standard location
+ok 30 - the order is --autobyteus, then AUTOBYTEUS_INSTALLATION, then the standard location
+  ---
+  duration_ms: 3.98175
+  type: 'test'
+  ...
+# Subtest: a wrong explicit location is refused and never falls through to the environment
+ok 31 - a wrong explicit location is refused and never falls through to the environment
+  ---
+  duration_ms: 3.852208
+  type: 'test'
+  ...
+# Subtest: standard install locations per operating system
+ok 32 - standard install locations per operating system
+  ---
+  duration_ms: 0.208459
+  type: 'test'
+  ...
+# Subtest: the first standard location that exists is used, in order
+ok 33 - the first standard location that exists is used, in order
+  ---
+  duration_ms: 4.999542
+  type: 'test'
+  ...
+# Subtest: --autobyteus and AUTOBYTEUS_INSTALLATION come before an existing standard location
+ok 34 - --autobyteus and AUTOBYTEUS_INSTALLATION come before an existing standard location
+  ---
+  duration_ms: 5.017417
+  type: 'test'
+  ...
+# Subtest: no standard location finds nothing, even with AutoByteus installed on this machine
+ok 35 - no standard location finds nothing, even with AutoByteus installed on this machine
+  ---
+  duration_ms: 0.163375
+  type: 'test'
+  ...
+# Subtest: Windows refuses installed and missing engines, but not a built server; Linux keeps its message
+ok 36 - Windows refuses installed and missing engines, but not a built server; Linux keeps its message
+  ---
+  duration_ms: 3.029667
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32977.2525
+# exit 0

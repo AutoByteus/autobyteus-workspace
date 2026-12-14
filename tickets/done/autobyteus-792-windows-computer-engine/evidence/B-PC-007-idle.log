@@ -1,0 +1,100 @@
+# B-PC-007-idle | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | 605 s idle, quit, status and process checks
+# B-PC 007 05604f6fe0: held starter 1431, server 1483 after row Restart in B-PC-007-shares.log. Mac-side sleep only. No UI, WSL or health access during 605 seconds.
+Sun Dec 13 16:04:24 UTC 2026
+Sun Dec 13 16:14:29 UTC 2026
+Sun Dec 13 16:14:32 UTC 2026
+{"status":"running","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"}
+Sun Dec 13 16:14:34 UTC 2026
+Starter 1431
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=1483,fd=35))
+verified 127.0.0.1:42817 1483 server 1483
+LISTEN 0      511         127.0.0.1:37803 0.0.0.0:* users:(("node",pid=1483,fd=33))
+verified 127.0.0.1:37803 1483 server 1483
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:44723 0.0.0.0:* users:(("node",pid=1483,fd=34))
+verified 127.0.0.1:44723 1483 server 1483
+    0     5     1 S    Relay(6)           1046
+ 1000   106     5 Ss   ssh-agent          1045
+ 1000   167     5 Sl   xiccd              1043
+    0   817     1 S    Relay(818)          854
+ 1000   921   817 Ss   ssh-agent           853
+ 1000   989   817 Sl   xiccd               852
+    0  1430  1429 S    Relay(1431)         643
+ 1000  1431  1430 Ssl+ node                643
+    0  1473  1430 Ss   supervisord         643
+ 1000  1483  1431 Ssl  node                643
+ 1000  1552  1430 Ss   ssh-agent           642
+ 1000  1559  1430 Ss   gpg-agent           642
+ 1000  1620  1493 Sl   xiccd               641
+    0  1927  1926 S    Relay(1928)           0
+Sun Dec 13 16:14:37 UTC 2026
+"test window close requested"
+Close request 2026-12-13T16:14:39.9647411Z
+Elapsed=4.923513 Task=Ready result=0 Cfree=20025327616
+exit=0
+2026-12-13T16:14:43.284Z 863026 app exit 0 null Cfree=20025327616
+[2026-12-13T16:03:50.154Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T16:14:40.480Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+  NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+
+
+
+Sun Dec 13 16:16:16 UTC 2026
+2026-12-13T16:16:20.1185069Z
+task=Ready Cfree=20024324096
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 16:16:22 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+  UID   PID  PPID S COMMAND         ELAPSED
+    0     1     0 S init(AutoByteus    1156
+    0     5     1 S Relay(6)           1155
+ 1000   106     5 S ssh-agent          1153
+ 1000   167     5 S xiccd              1152
+    0   817     1 S Relay(818)          963
+ 1000   921   817 S ssh-agent           961
+ 1000   989   817 S xiccd               961
+    0  1430     1 S Relay(1431)         752
+ 1000  1552  1430 S ssh-agent           750
+ 1000  1559  1430 S gpg-agent           750
+ 1000  1620  1430 S xiccd               750
+    0  1980     1 S SessionLeader         0
+    0  1981  1980 S Relay(1982)           0
+    0  1982  1981 S bash                  0
+    0  1985  1982 S bash                  0
+    0  1987  1985 R ps                    0
+    0  1988  1985 D head                  0
+2026-12-13 17:03:51,940 WARN stopped: fcitx (terminated by SIGTERM)
+2026-12-13 17:03:51,955 WARN stopped: xfce (terminated by SIGTERM)
+2026-12-13 17:03:52,003 INFO stopped: tigervnc (exit status 0)
+2026-12-13 17:03:52,043 INFO stopped: dbus (exit status 0)
+2026-12-13 17:03:53,563 INFO exited: disable_screensaver (exit status 0; expected)
+2026-12-13 17:14:40,912 WARN received SIGTERM indicating exit request
+2026-12-13 17:14:40,914 INFO waiting for dbus, tigervnc, xfce, fcitx, copyq to die
+2026-12-13 17:14:41,026 INFO stopped: copyq (exit status 0)
+2026-12-13 17:14:42,028 WARN stopped: fcitx (terminated by SIGTERM)
+2026-12-13 17:14:42,033 WARN stopped: xfce (terminated by SIGTERM)
+2026-12-13 17:14:42,068 INFO stopped: tigervnc (exit status 0)
+2026-12-13 17:14:43,074 INFO stopped: dbus (exit status 0)
+               total        used        free      shared  buff/cache   available
+Mem:      8246222848   463937536  7639379968     3198976   304975872  7782285312
+Swap:     2147483648           0  2147483648

@@ -58,6 +58,7 @@
             </button>
           </div>
         </form>
+        <WindowsFolderRefusal v-if="refusedFolder" :path="refusedFolder" @again="browse" />
         <p id="skill-source-hint" class="hint mt-2 flex items-start gap-1.5 text-xs leading-5 text-slate-500" aria-live="polite">
           <Icon v-if="isRepositoryUrl" icon="heroicons:shield-exclamation" class="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
           <span>{{ t(isRepositoryUrl ? 'skills.sources.trust' : 'skills.sources.inputHint') }}</span>
@@ -89,6 +90,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import WindowsFolderRefusal from '~/components/folderPicker/WindowsFolderRefusal.vue'
 import { ref, onMounted, onBeforeUnmount, computed, nextTick, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { Icon } from '@iconify/vue'
@@ -196,12 +198,14 @@ onBeforeUnmount(() => {
   if (returnFocus?.isConnected) returnFocus.focus()
 })
 
+const refusedFolder = ref('')
 async function browse() {
   if (picking.value || busy.value) return
   picking.value = true
   try {
     const picked = await pickFolderPath()
-    if (picked) newPath.value = picked
+    refusedFolder.value = picked && 'refused' in picked ? picked.windowsPath : ''
+    if (picked && 'path' in picked) newPath.value = picked.path
   } finally {
     picking.value = false
     inputRef.value?.focus()

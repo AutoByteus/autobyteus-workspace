@@ -1,0 +1,14 @@
+# IMP-109-ticket-cycles 2026-12-13T15:28:04Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 7d064d36091b1119279288ae0a1e8e340c0e234c; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 959831e764f14b06ea2024674937a9559b44c451
+base:      6bcf695aef5c2e70ac155325e87befad20a303ac
+candidate: 7d064d36091b1119279288ae0a1e8e340c0e234c (HEAD)
+  folders at depth 2 of autobyteus-web: enlarged or merged, 95 members; prior groups [93]; members that were in no cyclic group: components/folderPicker, components/windowsSetup
+  folders at depth 2 of autobyteus-web: enlarged or merged, 11 members; prior groups [10]; members that were in no cyclic group: electron/windows
+  folders at depth 3 of autobyteus-web: enlarged or merged, 109 members; prior groups [108]; members that were in no cyclic group: components/folderPicker
+  folders at depth 3 of autobyteus-web: enlarged or merged, 12 members; prior groups [11]; members that were in no cyclic group: electron/windows
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status
+# exit 0

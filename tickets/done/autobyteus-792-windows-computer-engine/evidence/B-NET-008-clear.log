@@ -1,0 +1,60 @@
+# B-NET-008-clear | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Contrast a mirrored opening from Stopped after old port entries have disappeared; real listener check and Mac.
+Sun Dec 13 17:56:11 UTC 2026
+2026-12-13T17:56:13.4511050Z
+42817 entries=0
+check complete
+Sun Dec 13 17:56:13 UTC 2026
+UTC=2026-12-13T17:56:15.9389044Z before-launch Cfree=19749257216 Dfree=117001609216
+SUCCESS: Attempted to run the scheduled task "ab-api792r8".
+2026-12-13T17:56:16.470Z 123 integrity=medium profile=e2e distribution=AutoByteus-E2E-7c09fc1c38999e6a8ef3 contract=2 Cfree=19749396480
+2026-12-13T17:56:16.497Z 149 app PID 5212
+2026-12-13T17:56:17.078Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19749396480
+2026-12-13T17:56:17.469Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19749396480
+2026-12-13T17:56:25.192Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19748859904
+Sun Dec 13 17:56:24 UTC 2026
+{"info":{"drive":"D","diskBytes":6180306944,"version":"1.5.16","wslNetworkingRequested":"mirrored","wslConfigNewerThanVm":false},"status":"running","health":"Healthy"}
+Sun Dec 13 17:56:29 UTC 2026
+{"status":200,"mode":"mirrored","keys":["computerName","runsInContainer","wslNetworking","configuredBaseUrl","tailscale","vpnAddresses","localNetwork"],"wifi":true,"addresses":["192.168.2.137"],"info":{"drive":"D","diskBytes":6180306944,"version":"1.5.16","wslNetworkingRequested":"mirrored","wslConfigNewerThanVm":false}}
+Sun Dec 13 17:56:30 UTC 2026
+Starter 6
+LISTEN 0      511         127.0.0.1:45883 0.0.0.0:* users:(("node",pid=78,fd=33))
+verified 127.0.0.1:45883 78 server 78
+LISTEN 0      511         127.0.0.1:46643 0.0.0.0:* users:(("node",pid=78,fd=34))
+verified 127.0.0.1:46643 78 server 78
+LISTEN 0      511           0.0.0.0:42817 0.0.0.0:* users:(("node",pid=78,fd=35))
+verified 0.0.0.0:42817 78 server 78
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+Sun Dec 13 17:56:32 UTC 2026
+2026-12-13T17:56:34.886Z 18538 dialog preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T173658Z -> /home/vncuser/r8-link-test, target intact
+preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T174848Z -> /home/vncuser/r8-link-test, target intact
+/home/vncuser/AutoByteus-Shared.moved-20261213T175101Z: pre-existing directory and content preserved
+/home/vncuser/AutoByteus-Shared D:\x5cautobyteus-test\x5capi792r8\x5cprofile\x5cAutoByteus-Shared 9p
+test markers intact; implicit mount and read grant present
+all preserved, displaced entries: 3
+exit=0
+Sun Dec 13 17:56:39 UTC 2026
+ status=403 client=192.168.2.158
+Sun Dec 13 17:56:39 UTC 2026
+[2026-12-13T17:56:39.702Z refused NODE_NETWORK_REFUSED /rest/health from 192.168.2.158
+Sun Dec 13 17:56:40 UTC 2026
+"test window close requested"
+Close request 2026-12-13T17:56:42.8973124Z
+Elapsed=4.8098062 Task=Ready result=0 Cfree=19748593664
+exit=0
+2026-12-13T17:56:45.993Z 29645 app exit 0 null Cfree=19748593664
+[2026-12-13T17:56:43.420Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:56:45.904Z] [INFO] [electron] Ending remaining vncuser processes:
+wait=10.0925786 s after task Ready, running=True
+wait=13.1328819 s after task Ready, running=False
+2026-12-13T17:57:01.0264100Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2

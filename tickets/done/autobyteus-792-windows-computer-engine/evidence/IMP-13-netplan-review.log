@@ -1,0 +1,22 @@
+# IMP-13 2026-12-13T06:18:47Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-netplan @ 8b1482dc2be817ffb62d5efb911100964f44d036
+# git diff --check and --numstat 331725ecd9 HEAD; node --check both files
+3	3	computer-engine/server/index.mjs
+19	0	tests/computer-engine.test.mjs
+# count nonblank and effective (excluding standalone //, /* and * comment lines) from git show <commit>:computer-engine/server/index.mjs
+331725ecd9 nonblank 586 effective 525
+HEAD nonblank 586 effective 525
+# Pinned Lima 2.3.1 template share/lima/templates/_images/ubuntu-26.04.yaml, lines 90–94
+# Do not require Lima NICs for systemd-networkd-wait-online: the first-boot
+# rename to eth0 fails on 26.04 (LP: #2136392) and would block boot for 120s.
+# Lima's cidata bootcmd renames the NIC and waits for it instead.
+param:
+  internal_netplanOptional: "true"
+# VM gate: DEC-040 load must be <=20
+ 7:18  up 7 mins, 8 users, load averages: 80.69 140.25 83.93
+Temporary Lima archive, extraction and HOME removed; exact test path absent.
+# exit 0
+# Correction: first count above included /* openers and one-line doc comments. Same filter as IMP-07, excluding all standalone comment lines:
+331725ecd9 nonblank 586 effective 500
+HEAD nonblank 586 effective 500
+# exit 0

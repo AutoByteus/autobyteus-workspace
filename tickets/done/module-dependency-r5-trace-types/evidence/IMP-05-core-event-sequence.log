@@ -1,0 +1,265 @@
+# IMP-05-core-event-sequence | bfbb10975f | 2026-12-14T06:52:25Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-ts exec vitest run tests/integration/agent/agent-loop-event-sequence.test.ts --no-watch
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/module-dependency-r5-trace-types/autobyteus-ts
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > final text answer with reasoning
+Registered AgentContext for agent_id 'golden_tester_7985'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > final text answer with reasoning
+Unregistered AgentContext for agent_id 'golden_tester_7985'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > one tool cycle
+Registered AgentContext for agent_id 'golden_tester_7341'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > one tool cycle
+Unregistered AgentContext for agent_id 'golden_tester_7341'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: a cut tool call, then success
+Registered AgentContext for agent_id 'golden_tester_1580'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: a cut tool call, then success
+Unregistered AgentContext for agent_id 'golden_tester_1580'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: text cut, then resumed
+Registered AgentContext for agent_id 'golden_tester_5956'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: text cut, then resumed
+Unregistered AgentContext for agent_id 'golden_tester_5956'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit exhaustion after 3 recoveries
+Registered AgentContext for agent_id 'golden_tester_3565'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit exhaustion after 3 recoveries
+Unregistered AgentContext for agent_id 'golden_tester_3565'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+Registered AgentContext for agent_id 'golden_tester_8690'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+Unregistered AgentContext for agent_id 'golden_tester_8690'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > accepted inputs on a failed call (REQ-013) > a provider error keeps the turn input in the context as text, without its media (AC-012)
+Registered AgentContext for agent_id 'golden_tester_7929'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > accepted inputs on a failed call (REQ-013) > a provider error keeps the turn input in the context as text, without its media (AC-012)
+Unregistered AgentContext for agent_id 'golden_tester_7929'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > accepted inputs on a failed call (REQ-013) > a Stop during the call keeps the turn input with its media
+Registered AgentContext for agent_id 'golden_tester_4803'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > accepted inputs on a failed call (REQ-013) > a Stop during the call keeps the turn input with its media
+Unregistered AgentContext for agent_id 'golden_tester_4803'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+Registered AgentContext for agent_id 'golden_tester_1223'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+Unregistered AgentContext for agent_id 'golden_tester_1223'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > provider error mid-stream
+Registered AgentContext for agent_id 'golden_tester_5383'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > provider error mid-stream
+Unregistered AgentContext for agent_id 'golden_tester_5383'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > content_filter stop error
+Registered AgentContext for agent_id 'golden_tester_7030'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > content_filter stop error
+Unregistered AgentContext for agent_id 'golden_tester_7030'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > malformed tool call is rejected, then the turn continues
+Registered AgentContext for agent_id 'golden_tester_2822'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > malformed tool call is rejected, then the turn continues
+Unregistered AgentContext for agent_id 'golden_tester_2822'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > after-final compaction requested and executed
+Registered AgentContext for agent_id 'golden_tester_8838'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > after-final compaction requested and executed
+Unregistered AgentContext for agent_id 'golden_tester_8838'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > compaction_blocked, then the retry runs the held turn
+Registered AgentContext for agent_id 'golden_tester_6698'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > compaction_blocked, then the retry runs the held turn
+Unregistered AgentContext for agent_id 'golden_tester_6698'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a compaction requested mid-turn runs before the next request of the same turn (AC-001)
+Registered AgentContext for agent_id 'golden_tester_7921'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a compaction requested mid-turn runs before the next request of the same turn (AC-001)
+Unregistered AgentContext for agent_id 'golden_tester_7921'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006)
+Registered AgentContext for agent_id 'golden_tester_9891'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006)
+Unregistered AgentContext for agent_id 'golden_tester_9891'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a tool step no compaction can make fit ends the turn with the cannot-fit message, without a hold (AC-005)
+Registered AgentContext for agent_id 'golden_tester_2607'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a tool step no compaction can make fit ends the turn with the cannot-fit message, without a hold (AC-005)
+Unregistered AgentContext for agent_id 'golden_tester_2607'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > messages offered during a tool call are in the next request, in arrival order, once each (AC-008)
+Registered AgentContext for agent_id 'golden_tester_7046'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > messages offered during a tool call are in the next request, in arrival order, once each (AC-008)
+Unregistered AgentContext for agent_id 'golden_tester_7046'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > when a compaction is due at that boundary, the request has the summary, then the messages (AC-008, REQ-010)
+Registered AgentContext for agent_id 'golden_tester_5848'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > when a compaction is due at that boundary, the request has the summary, then the messages (AC-008, REQ-010)
+Unregistered AgentContext for agent_id 'golden_tester_5848'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > waiting messages count toward the boundary projection: their size alone makes the compaction due (REQ-010)
+Registered AgentContext for agent_id 'golden_tester_9676'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > waiting messages count toward the boundary projection: their size alone makes the compaction due (REQ-010)
+Unregistered AgentContext for agent_id 'golden_tester_9676'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a taken message is settled even when the request assembly then fails
+Registered AgentContext for agent_id 'golden_tester_6325'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a taken message is settled even when the request assembly then fails
+Unregistered AgentContext for agent_id 'golden_tester_6325'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message offered during the final answer is refused when the turn ends, never entering it (AC-010)
+Registered AgentContext for agent_id 'golden_tester_9525'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message offered during the final answer is refused when the turn ends, never entering it (AC-010)
+Unregistered AgentContext for agent_id 'golden_tester_9525'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop while a message waits refuses it; it never enters the turn (AC-010, UC-012)
+Registered AgentContext for agent_id 'golden_tester_1113'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop while a message waits refuses it; it never enters the turn (AC-010, UC-012)
+Unregistered AgentContext for agent_id 'golden_tester_1113'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop during the boundary compaction with a message waiting: nothing applied, the message refused (AC-010)
+Registered AgentContext for agent_id 'golden_tester_9800'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop during the boundary compaction with a message waiting: nothing applied, the message refused (AC-010)
+Unregistered AgentContext for agent_id 'golden_tester_9800'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > stopping the agent with a message waiting refuses it as runtime_stopped
+Registered AgentContext for agent_id 'golden_tester_9520'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > stopping the agent with a message waiting refuses it as runtime_stopped
+Unregistered AgentContext for agent_id 'golden_tester_9520'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > offers to another turn or with no turn running are refused as turn_not_active
+Registered AgentContext for agent_id 'golden_tester_3373'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > offers to another turn or with no turn running are refused as turn_not_active
+Unregistered AgentContext for agent_id 'golden_tester_3373'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a taken message memory could not record is refused and not sent (DS-006)
+Registered AgentContext for agent_id 'golden_tester_2978'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a taken message memory could not record is refused and not sent (DS-006)
+Unregistered AgentContext for agent_id 'golden_tester_2978'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop while a taken message is processed: it is still appended and taken; the turn stops before sending
+Registered AgentContext for agent_id 'golden_tester_2755'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop while a taken message is processed: it is still appended and taken; the turn stops before sending
+Unregistered AgentContext for agent_id 'golden_tester_2755'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a provider error keeps both as text, without their images
+Registered AgentContext for agent_id 'golden_tester_9905'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a provider error keeps both as text, without their images
+Unregistered AgentContext for agent_id 'golden_tester_9905'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a size refusal keeps both with their images for the resend
+Registered AgentContext for agent_id 'golden_tester_3974'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a size refusal keeps both with their images for the resend
+Unregistered AgentContext for agent_id 'golden_tester_3974'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > both inputs recorded in the same millisecond keep distinct trace ids, so the compaction that selects them runs (ESC-001)
+Registered AgentContext for agent_id 'golden_tester_3844'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > both inputs recorded in the same millisecond keep distinct trace ids, so the compaction that selects them runs (ESC-001)
+Unregistered AgentContext for agent_id 'golden_tester_3844'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken into a call refused as too long is sent again with it, once (DS-005)
+Registered AgentContext for agent_id 'golden_tester_3872'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken into a call refused as too long is sent again with it, once (DS-005)
+Unregistered AgentContext for agent_id 'golden_tester_3872'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > is compacted and sent again once, with the input's media, and then succeeds
+Registered AgentContext for agent_id 'golden_tester_1373'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > is compacted and sent again once, with the input's media, and then succeeds
+Unregistered AgentContext for agent_id 'golden_tester_1373'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > with no compaction configured, ends the turn at once with the size message: the same request is not sent again (REQ-003)
+Registered AgentContext for agent_id 'golden_tester_5919'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > with no compaction configured, ends the turn at once with the size message: the same request is not sent again (REQ-003)
+Unregistered AgentContext for agent_id 'golden_tester_5919'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > with compaction on but the model's context window unknown (no token budget), ends the turn at once (REQ-003, CR-MP-01)
+Registered AgentContext for agent_id 'golden_tester_2443'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > with compaction on but the model's context window unknown (no token budget), ends the turn at once (REQ-003, CR-MP-01)
+Unregistered AgentContext for agent_id 'golden_tester_2443'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > refused again, ends the turn with the size message; the compaction request stays for the next turn
+Registered AgentContext for agent_id 'golden_tester_4098'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > refused again, ends the turn with the size message; the compaction request stays for the next turn
+Unregistered AgentContext for agent_id 'golden_tester_4098'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of its count (AR-009)
+Registered AgentContext for agent_id 'golden_tester_4782'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of its count (AR-009)
+Unregistered AgentContext for agent_id 'golden_tester_4782'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of its limit + 1 without a count (AR-009)
+Registered AgentContext for agent_id 'golden_tester_1829'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of its limit + 1 without a count (AR-009)
+Unregistered AgentContext for agent_id 'golden_tester_1829'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of the context window + 1 without numbers (AR-009)
+Registered AgentContext for agent_id 'golden_tester_7504'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of the context window + 1 without numbers (AR-009)
+Unregistered AgentContext for agent_id 'golden_tester_7504'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of the latest calibration when that projects more (AR-009)
+Registered AgentContext for agent_id 'golden_tester_1266'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of the latest calibration when that projects more (AR-009)
+Unregistered AgentContext for agent_id 'golden_tester_1266'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > at the hard cap, a history larger than one summary request can carry is compacted from its oldest part and the turn goes on (SR-005)
+Registered AgentContext for agent_id 'golden_tester_9447'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > at the hard cap, a history larger than one summary request can carry is compacted from its oldest part and the turn goes on (SR-005)
+Unregistered AgentContext for agent_id 'golden_tester_9447'.
+
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts (41 tests) 12428ms
+     ✓ compaction_blocked, then the retry runs the held turn  3259ms
+     ✓ a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006)  3336ms
+
+ Test Files  1 passed (1)
+      Tests  41 passed (41)
+   Start at  06:52:25
+   Duration  13.95s (transform 1.04s, setup 81ms, import 1.30s, tests 12.43s, environment 0ms)
+
+# exit 0

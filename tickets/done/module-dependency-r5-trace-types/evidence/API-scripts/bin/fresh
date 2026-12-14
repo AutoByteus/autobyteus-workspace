@@ -1,0 +1,7 @@
+#!/bin/bash
+# Run a command as an unprivileged user in a private loopback-only network namespace, with an empty environment (allowlist) and a disposable HOME.
+set -eu
+D=/tmp/api98r5
+F=$D/$1; shift
+cd "$D"
+exec setpriv --reuid=65534 --regid=65534 --clear-groups env -i HOME=$F/home TMPDIR=$F/tmp USER=nobody LOGNAME=nobody GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace CI=true npm_config_offline=true PATH=/tmp/pnpmbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin GOTOOLCHAIN=local COREPACK_ENABLE_NETWORK=0 COREPACK_HOME=$F/home/.cache/node/corepack NO_COLOR=1 NUXT_TELEMETRY_DISABLED=1 API98R5=1 unshare --user --map-current-user --net --keep-caps -- bash -ec 'ip link set lo up; echo "Private net: $(ip -br link show up | tr -s " ")"; test "$(ip -o link show up |cut -d: -f2 |xargs)" = lo; test -z "$(ip route list)"; cd "$HOME/../clone"; echo "uid=$(id -u) cwd=$PWD HEAD=$(git rev-parse HEAD)"; exec "$@"' iso "$@"

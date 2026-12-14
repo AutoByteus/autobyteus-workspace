@@ -1,0 +1,15 @@
+# IMP-141-scope 2026-12-13T18:26:39Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 5f2444b29975bd7a3e988435a5d18f1fc98ce40c; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+git diff --check 5f383d77fd HEAD -- . ':!tickets'
+git diff --exit-code 5f383d77fd HEAD -- autobyteus-server-ts/src/computers/computer-folders.ts .github/workflows/release-desktop.yml scripts/desktop-package autobyteus-server-ts/docker/wsl/ autobyteus-web/graphql autobyteus-web/generated 'autobyteus-*-contracts/**'
+git diff --cached --check
+echo 'Protected paths unchanged; patch whitespace OK'
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+Protected paths unchanged; patch whitespace OK
+autobyteus-web/electron/application/electronApplication.ts: 500 nonempty lines; delta 6
+autobyteus-web/electron/server/windowsServerManager.ts: 201 nonempty lines; delta 60
+Licensing is consistent.
+Repository artifact hygiene check passed.
+# exit 0

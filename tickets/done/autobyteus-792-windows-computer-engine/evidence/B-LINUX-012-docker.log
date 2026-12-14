@@ -1,0 +1,48 @@
+# B-LINUX-012-docker | 2026-12-14T07:27:29Z | 7def4fb3e0 build (run 49225904656 / 49225908790), app code equal to merged b6882cd23a | macOS arm64 host, Lima 2.3.1 vz VM, Ubuntu 24.04 arm64
+# sudo bash autobyteus-docker.sh new-container --image <arm64 digest> inside the VM, then docker-check.sh (access-code lines removed)
+== public launcher
+[AutoByteus Docker] Checking image autobyteus/autobyteus-server@sha256:5dc816b80684afd8e73717da4d530f7016a9fcd57294a8663fd42d4a0a61fa36
+docker.io/autobyteus/autobyteus-server@sha256:5dc816b80684afd8e73717da4d530f7016a9fcd57294a8663fd42d4a0a61fa36: Pulling from autobyteus/autobyteus-server
+Digest: sha256:5dc816b80684afd8e73717da4d530f7016a9fcd57294a8663fd42d4a0a61fa36
+Status: Image is up to date for autobyteus/autobyteus-server@sha256:5dc816b80684afd8e73717da4d530f7016a9fcd57294a8663fd42d4a0a61fa36
+docker.io/autobyteus/autobyteus-server@sha256:5dc816b80684afd8e73717da4d530f7016a9fcd57294a8663fd42d4a0a61fa36
+[AutoByteus Docker] Started autobyteus-server-s2f99c09981-0.
+AutoByteus Docker node: autobyteus-server-s2f99c09981-0
+Container: autobyteus-server-s2f99c09981-0
+Image: autobyteus/autobyteus-server@sha256:5dc816b80684afd8e73717da4d530f7016a9fcd57294a8663fd42d4a0a61fa36
+Backend: http://localhost:51353
+GraphQL: http://localhost:51353/graphql
+Workspace: /home/autobyteus/workspace -> /tmp/t/dockerhome/.autobyteus/docker-server/shared-workspace/nodes/autobyteus-server-s2f99c09981-0
+Shared folder: /home/autobyteus/shared -> /tmp/t/dockerhome/.autobyteus/docker-server/shared-workspace/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-s2f99c09981-0-data (Docker named volume)
+[AutoByteus Docker] Waiting for autobyteus-server-s2f99c09981-0 to start (up to 90 seconds)...
+
+Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.
+== docker-check.sh
+07:23:18Z container autobyteus-server-s2f99c09981-0 image autobyteus/autobyteus-server@sha256:5dc816b80684afd8e73717da4d530f7016a9fcd57294a8663fd42d4a0a61fa36 entrypoint [/usr/local/bin/entrypoint.sh] []
+07:23:18Z health 200 after ~2s on port 51353
+      1       0 root     /opt/browser-tools/bin/python /usr/local/bin/supervisord -n -c /etc/supervisor/supervisord.conf
+     60       1 root     node /opt/autobyteus/starter/starter.mjs
+    126      60 root     /usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 0.0.0.0 --port 8000 --data-dir /home/autobyteus/data
+07:23:18Z starter files in image: cli.mjs data-copy.mjs node-starter.mjs package-store.mjs package-verifier.mjs release-source.mjs release-version.mjs self-check.mjs server-process.mjs server-supervisor.mjs starter-log.mjs starter.mjs starter-paths.mjs starter-socket.mjs state-file.mjs system-facts.mjs update-error.mjs update-run.mjs update-service.mjs update-status.mjs
+/usr/bin/startxfce4: X server already running on display :99
+ vncext:      Listening for VNC connections on all interface(s), port 5900
+{"time":"2026-12-14T07:23:04.935Z","starter":"server-started","pid":126,"version":"1.5.17-beta.1","source":"builtIn"}
+  - No SSL/TLS support (no cert file)
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+DEBUG: Server "/home/vncuser/.config/copyq/.copyq_s" started.
+dbus-daemon[46]: [session uid=1000 pid=46] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.1' (uid=1000 pid=52 comm="/usr/lib/chromium/chromium --password-store=basic " label
+dbus-daemon[46]: [session uid=1000 pid=46] Activating service name='org.freedesktop.portal.Documents' requested by ':1.14' (uid=1000 pid=299 comm="/usr/libexec/xdg-desktop-portal" label="docker-defaul
+dbus-daemon[46]: [session uid=1000 pid=46] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.15' (uid=1000 pid=306 comm="/usr/libexec/xdg-document-portal" label="d
+dbus-daemon[46]: [session uid=1000 pid=46] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[46]: [session uid=1000 pid=46] Successfully activated service 'org.freedesktop.portal.Documents'
+(/usr/libexec/xdg-desktop-portal:299): xdg-desktop-portal-WARNING **: 07:23:05.589: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+07:23:18Z docker restart
+07:23:25Z health 200 after ~6s on port 51353
+      1       0 root     /opt/browser-tools/bin/python /usr/local/bin/supervisord -n -c /etc/supervisor/supervisord.conf
+     60       1 root     node /opt/autobyteus/starter/starter.mjs
+    121      60 root     /usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 0.0.0.0 --port 8000 --data-dir /home/autobyteus/data
+07:23:25Z server-supervisor errors in container log: 0
+07:23:25Z restarts counted by docker: 0 running=true
+== starter in the image against git show b6882cd23a:autobyteus-server-ts/docker/starter/
+20 of 20 .mjs files equal, 0 different

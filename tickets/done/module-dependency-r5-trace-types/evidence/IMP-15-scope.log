@@ -1,0 +1,48 @@
+# IMP-15-scope | bfbb10975f | 2026-12-14T07:03:26Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r5-imp-zKEmTVFz/scope.sh bfbb10975f95a157106ab5c10dc59ad1180f06e0
+base a3492e07f06088b07ef7995d60f57806c3dcda52
+product bfbb10975f95a157106ab5c10dc59ad1180f06e0
+--- git diff --name-status base..product -- ':!tickets'
+M	autobyteus-server-ts/src/agent-memory/domain/models.ts
+M	autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts
+A	autobyteus-ts/src/memory/llm-request-recovery-trace.ts
+M	autobyteus-ts/src/memory/llm-request-recovery.ts
+PASS: the product diff outside tickets/ is exactly the four files of the design (one new, three modified)
+PASS: the whole branch outside tickets/ is the same four files
+--- the new core module
+/**
+ * Raw-trace type of the hidden note recorded when an LLM request is rolled back
+ * (`LlmRequestRecoveryBoundary.restore`). Runtime machinery: never shown as chat or journal work.
+ */
+export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+PASS: the new core module has no imports
+PASS: the constant is an unannotated const holding the stored value
+--- one production code definition of each value (quoted spellings over C and S src, frozen migrations excluded)
+PASS: llm_request_recovery: only its new core owner
+PASS: output_limit_recovery: its core owner and one doc comment (memory-manager.ts:437)
+PASS: system_instruction: its core owner, one doc comment (turn-failure-records.ts:15) and the replay kind (E6); the journal and models.ts are gone
+PASS: SYSTEM_INSTRUCTIONS_SUPPLIED: its core owner and the run, stream and presentation event types (E6, AR-001); models.ts is gone
+--- the server names core's constants
+PASS: journal: one case label uses LLM_REQUEST_RECOVERY_TRACE_TYPE
+PASS: journal: one case label uses SYSTEM_INSTRUCTION_TRACE_TYPE
+PASS: journal: one case label uses OUTPUT_LIMIT_RECOVERY_TRACE_TYPE
+PASS: models.ts: both literal types are typeof core's constants
+PASS: models.ts: the core import is type-only
+--- untouched (git diff --quiet base..product)
+unchanged: autobyteus-ts/tests
+unchanged: autobyteus-server-ts/tests
+unchanged: test-support
+unchanged: autobyteus-ts/tests/integration/agent/__snapshots__
+unchanged: autobyteus-server-ts/src/app-data-migrations
+unchanged: autobyteus-web
+unchanged: autobyteus-ts/package.json
+unchanged: autobyteus-server-ts/package.json
+unchanged: autobyteus-server-ts/tsconfig.tests.json
+unchanged: autobyteus-server-ts/typecheck-baseline.json
+unchanged: .github
+unchanged: scripts
+unchanged: DESIGN.md
+unchanged: TESTING.md
+unchanged: RELEASE.md
+scope result: PASS
+# exit 0

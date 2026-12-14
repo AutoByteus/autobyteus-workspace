@@ -1,0 +1,53 @@
+# B-NET-010-start-failure | 2026-12-14T04:03:37Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | mirrored, VM held; a guarded root watcher kills the next test node before health, then Settings Restart Server; then Restart AutoByteus on the failed screen
+Mon Dec 14 04:03:37 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Mon Dec 14 04:03:38 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Mon Dec 14 04:03:39 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Mon Dec 14 04:03:43 UTC 2026
+{"clicked":"[data-testid=server-monitor-restart-button]","label":"Restart Server"}
+exit=0
+Mon Dec 14 04:03:40 UTC 2026
+UTC=2026-12-14T04:03:41.5645837Z watcher starting
+node pids before: 756 792
+killed the test node pid 1329 (child of starter 1274) at 04:03:48.604Z
+UTC=2026-12-14T04:03:48.6035421Z watcher exit=0
+exit=0
+Mon Dec 14 04:03:44 UTC 2026
+04:03:45.8Z "restarting ; Restarting AutoByteus… ;  ;  ; "
+04:03:49.8Z "error ;  ; FAILED-SCREEN ;  ; Server process exited before health was available (code 137)"
+watched 4 s
+exit=0
+Mon Dec 14 04:03:54 UTC 2026
+UTC=2026-12-14T04:03:55.6382495Z
+{"status":"error","diagnostic":null,"screen":"AutoByteus isn’t responding\n\nRestarting it usually helps. Your work is kept.\n\nShow details\nRestart AutoByteus","conflictBlock":false,"firstStart":false,"tryAgain":false,"restartButton":true,"note":null}
+netstat rows for local port 42817:
+exit=0
+Mon Dec 14 04:03:55 UTC 2026
+B-NET-010-start-failure 26900
+exit=0
+Mon Dec 14 04:03:57 UTC 2026
+app.log lines=1667 from=1604
+[2026-12-14T04:03:48.608Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T04:03:48.606Z","starter":"server-exited","pid":1329,"version":"1.5.16","code":null,"signal":"SIGKILL"}
+[2026-12-14T04:03:48.658Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T04:03:48.658Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited before health was available (code 137)
+{"time":"2026-12-14T04:03:48.544Z","starter":"server-started","pid":1329,"version":"1.5.16","source":"builtIn"}
+{"time":"2026-12-14T04:03:48.606Z","starter":"server-exited","pid":1329,"version":"1.5.16","code":null,"signal":"SIGKILL"}
+[2026-12-14T04:03:48.659Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+{"time":"2026-12-14T04:03:48.544Z","starter":"server-started","pid":1329,"version":"1.5.16","source":"builtIn"}
+{"time":"2026-12-14T04:03:48.606Z","starter":"server-exited","pid":1329,"version":"1.5.16","code":null,"signal":"SIGKILL"}
+{"time":"2026-12-14T04:03:48.544Z","starter":"server-started","pid":1329,"version":"1.5.16","source":"builtIn"}
+{"time":"2026-12-14T04:03:48.606Z","starter":"server-exited","pid":1329,"version":"1.5.16","code":null,"signal":"SIGKILL"}
+exit=0
+Mon Dec 14 04:03:58 UTC 2026
+{"clicked":"[data-testid=windows-restart]","label":"Restart AutoByteus"}
+exit=0
+Mon Dec 14 04:03:59 UTC 2026
+04:03:59.9Z "restarting ; Restarting AutoByteus… ;  ;  ; "
+04:04:06.7Z "running ;  ;  ;  ; "
+watched 7 s
+exit=0

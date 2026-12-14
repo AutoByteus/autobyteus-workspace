@@ -1,0 +1,3 @@
+# B-SHELL-009-prep | 2026-12-13 | 110d5077873a03486ddc71da9f6c64a73399a9c6 Darwin arm64 v22.23.1 | cwd=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine
++ env -i PATH=... HOME=TMPDIR=<scratch> COREPACK_HOME=... pnpm -C autobyteus-web exec tsc -p electron/tsconfig.json --outDir <mac-harness>/dist
+current e2eDataRootSafety compiled for isolated test harness

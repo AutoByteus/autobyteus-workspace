@@ -1,0 +1,22 @@
+# B-MOBILE-warm • excerpts in order, raw exit 0
+Sun Dec 13 12:28:39 UTC 2026
+13:28  up  6:17, 8 users, load averages: 17.14 24.77 31.00
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD f8e930896dab0849a30409a98e5d4c4925f1efad
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-37 --output-dir=/private/tmp/b792-ylSiU9/mobile-warm
+> autobyteus@1.5.16-beta.11 test:e2e:mobile-shell /private/tmp/b792-ylSiU9/w/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --cases=MSP-37 --output-dir=/private/tmp/b792-ylSiU9/mobile-warm
+[mobile-shell] MSP-37 …
+[mobile-shell] MSP-37 Pass
+mobile-shell probe: Pass
+# exit 0
+--- mobile-shell-probe.json excerpts ---
+startedAt "2026-12-13T12:28:40.506Z"
+finishedAt "2026-12-13T12:32:40.748Z"
+summary {"cases": {"MSP-37": "Pass"}, "unknownBrowserErrors": 0}
+result "Pass"
+error null
+cleanup {"frontendExited": true, "serversLeft": 0, "rootRemoved": true}
+MSP-37 {"result": "Pass", "seconds": 193.9, "markdown": {"text": "notes-471.md NOTES-471 NODE-FILE-ON-DESKTOP-471 opened from outside the run folder.", "alert": "", "image": 0, "editControls": 0, "status": "", "typedChanges": false}, "image": {"text": "notes-471.md chart-471.png 100% Scroll to zoom • Drag to pan • Double-click to reset", "alert": "", "image": 1, "editControls": 0, "status": "", "typedChanges": false}, "missing": {"text": "notes-471.md chart-471.png gone-471.md Error!This file was not found on the computer.", "alert": "Error!This file was not found on the computer.", "image": 0, "editControls": 0, "status": "", "typedChanges": false}, "folder": {"text": "notes-471.md chart-471.png gone-471.md reports-471.md Error!This path is a folder, not a file.", "alert": "Error!This path is a folder, not a file.", "image": 0, "editControls": 0, "status": "", "typedChanges": false}, "nodeFileRequests": [{"file": "notes-471.md", "status": 200}, {"file": "chart-471.png", "status": 200}, {"file": "gone-471.md", "status": 404}, {"file": "reports-471.md", "status": 400}], "hostWorkspaceText": false, "unchanged": true}
+--- frontend.log excerpts ---

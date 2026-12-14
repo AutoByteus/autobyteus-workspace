@@ -1,0 +1,17 @@
+# B-CI 005: gh api Linux x64 and ARM64 job logs; ace5b3d1dd4799afec5e9835f8f120e70fa9a32e build_only run 49116622140, Sun Dec 13 13:50:24 UTC 2026
+# https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49116622140/job/151088731490
+2026-12-13T13:43:01.0208722Z ##[group]Run node --test scripts/desktop-package/*.test.mjs
+2026-12-13T13:43:01.2013431Z ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+2026-12-13T13:43:02.8493154Z # tests 84
+2026-12-13T13:43:02.8493398Z # pass 84
+2026-12-13T13:43:02.8493515Z # fail 0
+2026-12-13T13:43:02.8493753Z # skipped 0
+2026-12-13T13:47:42.0467050Z Artifact linux-x64 has been successfully uploaded! Final size is 360305971 bytes. Artifact ID is 16677423267
+# https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49116622140/job/151088731506
+2026-12-13T13:43:07.0405198Z ##[group]Run node --test scripts/desktop-package/*.test.mjs
+2026-12-13T13:43:07.1827100Z ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+2026-12-13T13:43:07.6435105Z # tests 84
+2026-12-13T13:43:07.6435459Z # pass 84
+2026-12-13T13:43:07.6438614Z # fail 0
+2026-12-13T13:43:07.6439054Z # skipped 0
+2026-12-13T13:49:38.4901135Z Artifact linux-arm64 has been successfully uploaded! Final size is 350653814 bytes. Artifact ID is 16677606843

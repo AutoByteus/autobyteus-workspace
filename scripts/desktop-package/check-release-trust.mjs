@@ -27,6 +27,11 @@ export const reviewedSigningCode=Object.freeze([
   // and steps are unchanged.
   Object.freeze({reviewedAt:'7ad305aeb0',digests:Object.freeze({
     [workflow]:'8eea9e62207fd17b973d7f65f5132b31c9e4a382dee71f7060ace6d14312db5b',...signerFiles})}),
+  // 2be8978256 (autobyteus-792, CRR-003): adds a WSL archive job with no signing environment or secrets
+  // and WSL assets to publish-release. Triggers, permissions, the signer job, its environment and steps
+  // are unchanged.
+  Object.freeze({reviewedAt:'2be8978256',digests:Object.freeze({
+    [workflow]:'d518d01c2975e5aacd29a917b5efee6fd7455bdcf8edf8f3ada74160475a2576',...signerFiles})}),
 ]);
 const latestSigningCode=reviewedSigningCode[reviewedSigningCode.length-1];
 const repoRoot=fileURLToPath(new URL('../../',import.meta.url));

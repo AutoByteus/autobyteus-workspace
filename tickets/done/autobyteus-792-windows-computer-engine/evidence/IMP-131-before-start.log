@@ -1,0 +1,165 @@
+# IMP-131-before-start 2026-12-13T17:01:59Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine f5e0ffba17039183e4581cef7550d8019dca8a0f; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+d=autobyteus-server-ts/docker/wsl
+mkdir -p "$HOME/before/tests"
+git show 9b6d6d5ae3:$d/autobyteus-wsl-start > "$HOME/before/autobyteus-wsl-start"
+cp "$d/tests/start.test.mjs" "$HOME/before/tests/"
+node --test --test-name-pattern='clears and logs|preserves a planted|replaces an empty' "$HOME/before/tests/start.test.mjs"
+TAP version 13
+# Subtest: start clears and logs orphan names before mapping folders, never on a short share call
+not ok 1 - start clears and logs orphan names before mapping folders, never on a short share call
+  ---
+  duration_ms: 624.56575
+  type: 'test'
+  location: '/private/tmp/i792.hamtFn/before/tests/start.test.mjs:147:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /43 gpg-agent/. Input:
+
+    ''
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: ''
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/i792.hamtFn/before/tests/start.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: preserves a planted link and mounts a new pinned directory
+not ok 2 - preserves a planted link and mounts a new pinned directory
+  ---
+  duration_ms: 596.514542
+  type: 'test'
+  location: '/private/tmp/i792.hamtFn/before/tests/start.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+    +   error: 'Mount failed',
+    -   movedAside: 'AutoByteus-Shared.moved-20261213T172000Z',
+        share: 'C:\\Users\\Me\\AutoByteus-Shared'
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    share: 'C:\\Users\\Me\\AutoByteus-Shared'
+    movedAside: 'AutoByteus-Shared.moved-20261213T172000Z'
+  actual:
+    share: 'C:\\Users\\Me\\AutoByteus-Shared'
+    error: 'Mount failed'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/i792.hamtFn/before/tests/start.test.mjs:274:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    node:internal/test_runner/test:981:31
+    node:internal/process/task_queues:149:7
+    AsyncResource.runInAsyncScope (node:async_hooks:214:14)
+    AsyncResource.runMicrotask (node:internal/process/task_queues:146:8)
+  ...
+# Subtest: preserves a planted file and mounts a new pinned directory
+not ok 3 - preserves a planted file and mounts a new pinned directory
+  ---
+  duration_ms: 587.107333
+  type: 'test'
+  location: '/private/tmp/i792.hamtFn/before/tests/start.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      {
+    +   error: 'Mount failed',
+    -   movedAside: 'AutoByteus-Shared.moved-20261213T172000Z',
+        share: 'C:\\Users\\Me\\AutoByteus-Shared'
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    share: 'C:\\Users\\Me\\AutoByteus-Shared'
+    movedAside: 'AutoByteus-Shared.moved-20261213T172000Z'
+  actual:
+    share: 'C:\\Users\\Me\\AutoByteus-Shared'
+    error: 'Mount failed'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/i792.hamtFn/before/tests/start.test.mjs:274:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: preserves a planted non-empty directory and mounts a new pinned directory
+not ok 4 - preserves a planted non-empty directory and mounts a new pinned directory
+  ---
+  duration_ms: 560.550417
+  type: 'test'
+  location: '/private/tmp/i792.hamtFn/before/tests/start.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: 'Unexpected end of JSON input'
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    JSON.parse (<anonymous>)
+    TestContext.<anonymous> (file:///private/tmp/i792.hamtFn/before/tests/start.test.mjs:274:27)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: replaces an empty user directory and keeps the new root-owned one
+not ok 5 - replaces an empty user directory and keeps the new root-owned one
+  ---
+  duration_ms: 605.736292
+  type: 'test'
+  location: '/private/tmp/i792.hamtFn/before/tests/start.test.mjs:283:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + '{"share":"C:\\\\Users\\\\Me\\\\AutoByteus-Shared","error":"Mount failed"}\n'
+    - ''
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: |-
+    {"share":"C:\\Users\\Me\\AutoByteus-Shared","error":"Mount failed"}
+
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/i792.hamtFn/before/tests/start.test.mjs:290:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3028.802334
+# exit 1

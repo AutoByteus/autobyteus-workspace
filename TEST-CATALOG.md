@@ -658,6 +658,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/api/rest/workspaces/`
   - `autobyteus-server-ts/tests/unit/workspaces/`
   - `autobyteus-web/components/chat/__tests__/workspaces/`
+  - `autobyteus-web/components/folderPicker/__tests__/workspaces/`
   - `autobyteus-web/components/workspace/agent/__tests__/workspaces/`
   - `autobyteus-web/composables/workspace/`
   - `autobyteus-web/pages/__tests__/workspaces/`
@@ -1030,10 +1031,11 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-android/app/src/test/`
 
 ### `desktop-shell`: Desktop app shell
-- Proves: The Electron shell: launch profiles, embedded browser, local files, server process.
-- Needed when: Changes to the desktop app outside applications and updates.
-- Code: autobyteus-web/{components,services,composables,utils,stores}/ named browser, launch-profile, local-file-protocol, shell; autobyteus-web/electron (outside updater and application windows)
+- Proves: The Electron shell: launch profiles, embedded browser, local files, server process; on Windows, the app's own AutoByteus in WSL (first-start setup, start, stop, port check).
+- Needed when: Changes to the desktop app outside applications and updates, including the Windows setup and start screens.
+- Code: autobyteus-web/{components,services,composables,utils,stores}/ named browser, launch-profile, local-file-protocol, shell; autobyteus-web/electron (outside updater and application windows); `autobyteus-web/components/windowsSetup`
 - Folders:
+  - `autobyteus-web/components/windowsSetup/__tests__/desktop-shell/`
   - `autobyteus-web/components/workspace/tools/__tests__/desktop-shell/`
   - `autobyteus-web/electron/__tests__/`
   - `autobyteus-web/electron/application/__tests__/desktop-shell/`
@@ -1042,6 +1044,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/electron/local-file-protocol/`
   - `autobyteus-web/electron/server/`
   - `autobyteus-web/electron/shell/`
+  - `autobyteus-web/electron/windows/__tests__/desktop-shell/`
   - `autobyteus-web/shared/`
   - `autobyteus-web/stores/__tests__/desktop-shell/`
   - `autobyteus-web/tests/e2e/desktop-shell/`

@@ -1,0 +1,14 @@
+# B-PC-008-ready | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | DEC-023(b) read-only logged on user/session, volume, port, profile, WSL preflight via SSH.
+Sun Dec 13 17:11:37 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T17:11:39.4346835Z"}
+[{"Name":"C","Free":19828613120},{"Name":"D","Free":126679678976}]
+{"newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeVersion":"v24.13.0","busyPorts":0,"nodePath":"C:\\Program Files\\nodejs\\node.exe"}
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2

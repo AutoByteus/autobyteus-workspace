@@ -62,6 +62,7 @@ export interface NodeEndpoints {
 }
 
 export interface WindowNodeContext {
+  nodeSharesThisComputer: boolean;
   windowId: number;
   /** The entry this window is bound to. */
   entryId: string;

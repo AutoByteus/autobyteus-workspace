@@ -1,0 +1,41 @@
+# API-05-deploy-layout-probe | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:19:19Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/deploy.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+$ pnpm -C <clone> --filter autobyteus-server-ts deploy /tmp/api98r5/gate/tmp/deploy-r5 --legacy --prod   (as autobyteus-web/scripts/prepare-server.mjs:191)
+└─┬ nuxt 3.21.11
+  └─┬ @nuxt/cli 3.37.0
+    └── ✕ unmet peer @nuxt/schema@^4.4.6: found 3.21.11
+.                                        | +346 ++++++++++++++++++++++++++++++++
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0,                               │
+│   autobyteus-ts@file:autobyteus-ts.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+deploy exit code: 0
+--- deployed layout: core module present
+-rw-r--r-- 1 nobody nogroup 323 Dec 14 07:19 /tmp/api98r5/gate/tmp/deploy-r5/node_modules/autobyteus-ts/dist/memory/llm-request-recovery-trace.d.ts
+-rw-r--r-- 1 nobody nogroup 313 Dec 14 07:19 /tmp/api98r5/gate/tmp/deploy-r5/node_modules/autobyteus-ts/dist/memory/llm-request-recovery-trace.js
+deployed autobyteus-ts is a copy, not a link to the workspace: LINK (resolves to /tmp/api98r5/gate/tmp/deploy-r5/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts)
+deployed server journal imports:
+1:import { LLM_REQUEST_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/llm-request-recovery-trace.js";
+2:import { SYSTEM_INSTRUCTION_TRACE_TYPE } from "autobyteus-ts/memory/models/system-instruction-trace.js";
+3:import { OPERATION_BOUNDARY_TRACE_TYPE } from "autobyteus-ts/memory/operation-boundary-trace.js";
+4:import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/output-limit-recovery-trace.js";
+--- built probe from the deployed folder:
+PASS: core subpath resolves -- /tmp/api98r5/gate/tmp/deploy-r5/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/memory/llm-request-recovery-trace.js
+PASS: core built constant value -- llm_request_recovery
+PASS: core built system-instruction constants
+PASS: core built output-limit constant
+PASS: built journal omits system_instruction -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: built journal omits llm_request_recovery -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: built journal omits output_limit_recovery -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: built journal omits a run-scope system_instruction -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: control: an unknown type is shown, with its content -- {"kind":"message","label":"Record (llm_request_recoveryX)","text":"SECRET-PROMPT-TEXT","extraLines":
+built probe result: PASS
+resolved core path is inside the deployed folder: yes /tmp/api98r5/gate/tmp/deploy-r5/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/memory/llm-request-recovery-trace.js
+deployed folder removed
+# exit 0  (2026-12-14T07:19:23Z)

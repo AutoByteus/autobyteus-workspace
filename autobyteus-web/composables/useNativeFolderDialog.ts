@@ -1,24 +1,18 @@
 import { canUseLocalFolderPicker } from '~/utils/mobileFeatureGates';
 
-export async function pickFolderPath(): Promise<string | null> {
-  if (
-    typeof window === 'undefined'
-    || !canUseLocalFolderPicker({
-      isEmbeddedWindow: true,
-      hasElectronFolderDialog: Boolean(window.electronAPI?.showFolderDialog),
-    })
-  ) {
-    return null;
-  }
+export type FolderSelection = { path: string } | { refused: 'NOT_SHARED'; windowsPath: string };
 
+export async function pickFolderPath(onError?: () => void): Promise<FolderSelection | null> {
+  if (typeof window === 'undefined' || !canUseLocalFolderPicker({
+    isEmbeddedWindow: true, hasElectronFolderDialog: Boolean(window.electronAPI?.showFolderDialog),
+  })) return null;
   try {
     const result = await window.electronAPI.showFolderDialog();
-    if (result.canceled || !result.path) {
-      return null;
-    }
-    return result.path;
-  } catch (error) {
-    console.error('Failed to open folder dialog:', error);
+    if ('error' in result) { onError?.(); return null; }
+    if (!result.canceled) return result.path ? { path: result.path } : null;
+    return result.refused === 'NOT_SHARED' ? { refused: result.refused, windowsPath: result.windowsPath } : null;
+  } catch {
+    onError?.();
     return null;
   }
 }

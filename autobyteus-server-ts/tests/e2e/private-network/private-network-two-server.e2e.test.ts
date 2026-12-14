@@ -6,6 +6,7 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 import { type FakeNetworkRelay } from "../../helpers/fake-network-relay.js";
 import { PeerRequestSigner } from "../../../src/remote-collaboration/channel/peer-request-signer.js";
 import {
@@ -277,11 +278,19 @@ describe.skipIf(process.platform === "win32")("The private network between two r
     expect(created.success, created.message).toBe(true);
     const bName = (await peerOf(a, b))!.name as string;
     const aName = (await peerOf(b, a))!.name as string;
-    const conversation = async (node: Node, runId: string) => (await node.gql("query($id:String!){ getRunProjection(runId:$id){ conversation } }", { id: runId })).getRunProjection?.conversation ?? [];
+    const conversation = async (node: Node, runId: string) => {
+      const { agentRunHistoryPage } = await node.gql(
+        "query($id:String!){ agentRunHistoryPage(agentRunId:$id){ frames } }", { id: runId },
+      );
+      return historyEntriesOfFrames(agentRunHistoryPage.frames);
+    };
     const say = async (node: Node, runId: string, content: string) => {
       const socket = new WebSocket(`ws://127.0.0.1:${node.port}/ws/agent/${runId}`);
       sockets.push(socket);
+      const session: { type: string }[] = [];
+      socket.on("message", (raw) => session.push(...agentStreamFramesOf(JSON.parse(String(raw)))));
       await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+      await waitConnected(session);
       socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), context_file_paths: [], image_urls: [], agent_run_id: runId, content } }));
     };
     const called = async (node: Node, runId: string, name: string, args: Json) => {

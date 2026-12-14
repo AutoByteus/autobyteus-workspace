@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import ChatWorkspaceMenu from '../../ChatWorkspaceMenu.vue'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -25,7 +25,10 @@ const mountForm = async () => {
   wrapper = mount(ChatWorkspaceMenu, {
     props: { workspace: { kind: 'existing', workspaceId: 'known' } },
     attachTo: document.body,
-    global: { mocks: { $t: (key: string) => localizationRuntime.translate(key) } },
+    global: {
+      mocks: { $t: (key: string) => localizationRuntime.translate(key) },
+      stubs: { NuxtLink: RouterLinkStub },
+    },
   })
   await openForm()
   return wrapper
@@ -56,6 +59,26 @@ afterEach(() => {
 })
 
 describe('native folder input (REQ-001..005)', () => {
+  it('shows the Windows refusal and route to the list instead of a silent cancel', async () => {
+    const menu = await mountForm()
+    showFolderDialog.mockResolvedValue({ canceled: true, path: null, refused: 'NOT_SHARED', windowsPath: 'D:\\Contracts' })
+    await browse().trigger('click')
+    await flushPromises()
+    const refusal = menu.get('[data-testid="windows-folder-refusal"]')
+    expect(refusal.text()).toContain('D:\\Contracts')
+    expect(refusal.text()).toContain('Shared folders')
+    expect(menu.getComponent(RouterLinkStub).props('to')).toBe('/settings?section=extensions&extension=computer-engine#shared-folders')
+    expect(field().element.value).toBe('')
+    expect(menu.emitted('select')).toBeUndefined()
+
+    showFolderDialog.mockResolvedValueOnce({ canceled: false, path: '/mnt/d/Shared' })
+    await refusal.get('button').trigger('click')
+    await flushPromises()
+    expect(menu.find('[data-testid="windows-folder-refusal"]').exists()).toBe(false)
+    expect(field().element.value).toBe('/mnt/d/Shared')
+    expect(document.activeElement).toBe(field().element)
+  })
+
   it('labels the input and Browse; chooses text only, then reuses a known workspace on explicit apply', async () => {
     const menu = await mountForm()
     expect(document.activeElement).toBe(field().element)
@@ -102,13 +125,14 @@ describe('native folder input (REQ-001..005)', () => {
     expect(menu.emitted('select')).toEqual([[{ kind: 'folder', rootPath: '/owned/new' }]])
   })
 
-  it.each<FolderResult>([
+  // Include malformed desktop responses outside the typed IPC contract.
+  it.each([
     { canceled: true, path: null }, { canceled: false, path: null },
     { canceled: false, path: '' }, { canceled: true, path: '/ignored' },
   ])('preserves typed input and selection silently for cancel/empty: %j', async (result) => {
     const menu = await mountForm()
     await field().setValue('/owned/typed')
-    showFolderDialog.mockResolvedValue(result)
+    showFolderDialog.mockResolvedValue(result as FolderResult)
     await browse().trigger('click')
     await flushPromises()
     expect(field().element.value).toBe('/owned/typed')

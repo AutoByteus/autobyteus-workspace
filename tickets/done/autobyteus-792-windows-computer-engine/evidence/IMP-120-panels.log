@@ -1,0 +1,58 @@
+# IMP-120-panels 2026-12-13T16:54:53Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 487b4743585d7e03a5cf715a0764357e7a72cc26; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 SharedRoot.spec.ts ExtensionsManager.spec.ts SharedFolderRow.spec.ts sharedFoldersStore.spec.ts windowsSharedFoldersStore.spec.ts managedComputersStore.spec.ts
+
+> autobyteus@1.5.16 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 SharedRoot.spec.ts ExtensionsManager.spec.ts SharedFolderRow.spec.ts sharedFoldersStore.spec.ts windowsSharedFoldersStore.spec.ts managedComputersStore.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  stores/__tests__/managedComputersStore.spec.ts [ stores/__tests__/managedComputersStore.spec.ts ]
+ FAIL  stores/__tests__/sharedFoldersStore.spec.ts [ stores/__tests__/sharedFoldersStore.spec.ts ]
+ FAIL  stores/__tests__/windowsSharedFoldersStore.spec.ts [ stores/__tests__/windowsSharedFoldersStore.spec.ts ]
+ FAIL  components/settings/__tests__/ExtensionsManager.spec.ts [ components/settings/__tests__/ExtensionsManager.spec.ts ]
+ FAIL  components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts [ components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts ]
+ FAIL  components/settings/sharedFolders/__tests__/SharedRoot.spec.ts [ components/settings/sharedFolders/__tests__/SharedRoot.spec.ts ]
+Error: Transform failed with 1 error:
+/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/localization/messages/zh-CN/sharedFolders.ts:14:2: ERROR: Expected "}" but found "'sharedFolders.hint'"
+  Plugin: vite:esbuild
+  File: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/localization/messages/zh-CN/sharedFolders.ts:14:2
+
+  Expected "}" but found "'sharedFolders.hint'"
+  12 |    'sharedFolders.rootNotShared': '当前未共享',
+  13 |    'sharedFolders.rootNotSharedHelp': '你的 AutoByteus 启动时未能共享此文件夹。请在它的 ⋯ 菜单中重启你的 AutoByteus 再试一次。'
+  14 |    'sharedFolders.hint': '把文件或文件夹放在这里，然后告诉智能体：“使用我的文件夹……”。',
+     |    ^
+  15 |    'sharedFolders.addedHeading': '其他文件夹',
+  16 |    'sharedFolders.addedCount': '{{count}} / {{max}}',
+
+ ❯ failureErrorWithLog ../node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:1467:15
+ ❯ ../node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:736:50
+ ❯ responseCallbacks.<computed> ../node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:603:9
+ ❯ handleIncomingPacket ../node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:658:12
+ ❯ Socket.readFromStdout ../node_modules/.pnpm/esbuild@0.27.3/node_modules/esbuild/lib/main.js:581:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  no tests
+   Start at  17:54:55
+   Duration  4.13s (transform 929ms, setup 0ms, collect 0ms, tests 0ms, environment 776ms, prepare 483ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

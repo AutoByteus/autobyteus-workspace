@@ -38,7 +38,7 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Workspace native-to-web integration | Native producer/FIFO and web hydration at a workspace-owned boundary (`test-support/`) | `pnpm test:native-input-history` |
 | Conversation order invariant | One synthetic run history played through every way a conversation is opened (live, stopped, opened mid-turn, Team and Org member, earlier pages) shows the same rows in the same order; real node recorder, stored window, stream sequence and adapters, real web handlers and feed builder (`test-support/conversation-order/`). Run it under `env -i` (it imports server code). Known defects are `it.fails` cases named with their finding | `pnpm test:conversation-order` |
 | Server unit / integration | Backend logic and in-process integration | `pnpm -C autobyteus-server-ts test:unit`; `test:integration:prepare` once, then `test:integration`; one file: `pnpm -C autobyteus-server-ts exec vitest run <path> --no-watch` |
-| Server typecheck | `src` and the test files (`tests/`, `../test-support/`) under the build type policy, so a test that calls a removed or renamed API fails it. Production files must have no errors; test files may not exceed `typecheck-baseline.json`. A lower count also fails until `pnpm -C autobyteus-server-ts typecheck:update-baseline` shrinks the baseline; the update refuses growth. It builds the shared packages first | `pnpm -C autobyteus-server-ts typecheck` |
+| Server typecheck | `src` and the test files (`tests/`, `../test-support/`) under the build type policy, so a test that calls a removed or renamed API fails it. The tests project reads `@autobyteus/application-frontend-sdk` from its source, so the gate needs no frontend SDK build. Production files must have no errors; test files may not exceed `typecheck-baseline.json`. A lower count also fails until `pnpm -C autobyteus-server-ts typecheck:update-baseline` shrinks the baseline; the update refuses growth. It builds the shared packages first | `pnpm -C autobyteus-server-ts typecheck` |
 | Docker starter | The starter in the server image (`autobyteus-server-ts/docker/starter/`): package selection, supervision, its socket and command, with fake server packages | `pnpm -C autobyteus-server-ts test:starter` |
 | Docker launcher (offline) | `scripts/public/docker/` bash launcher commands against a fake Docker, with a real `node` client against a real Unix socket where a case needs it; no daemon. The helper (`fake_docker_environment`) puts the fake first on `PATH`, sets `DOCKER_HOST` to a socket that does not exist in the test folder, unsets `DOCKER_CONTEXT` and sets `DOCKER_CONFIG` to the test folder, so a real `docker` that runs anyway finds no daemon. Its default state is the scratch home's, through a fake `id` that names an account without an OS record; no launcher test reads or writes the real `~/.autobyteus/docker-server`. The PowerShell launcher is only parsed (when `pwsh` is installed) and text-checked here | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` |
 | Docker launcher on Windows | The PowerShell launcher executed on a Windows runner against a PowerShell fake Docker (`scripts/tests/windows/`): parse, `new-container` with no, one and two existing nodes, `access-code`, the real `Get-NetIPConfiguration`, and state ownership from a temporary state directory; no daemon (`DOCKER_HOST` an unused pipe, no `DOCKER_CONTEXT`, `DOCKER_CONFIG` in the work folder). Everything but the `Get-NetIPConfiguration` step also runs in `pwsh` on macOS or Linux | Workflow `.github/workflows/docker-launcher-windows.yml` (pushes to `personal` touching the launcher, pull requests, or by hand for any branch: `gh workflow run docker-launcher-windows.yml --ref <branch>`); locally `pwsh -File scripts/tests/windows/launcher-access-code-smoke.ps1` |
@@ -340,6 +340,12 @@ or because Gradle's cache already holds a dependency the runner must download.
   lines (no release job runs them; the typechecks still run). A `typecheck-baseline.json`
   that only shrinks needs only the typecheck gate on the fresh clone
   (`pnpm install --frozen-lockfile`, then both typechecks), not the packaging.
+- **Before desktop CI, on any host.** If the change touches `.github/workflows/release-desktop.yml`,
+  `scripts/desktop-package/` or `scripts/validate_linux_updater_metadata.py`, run
+  `node --test scripts/desktop-package/desktop-signing-witness.test.mjs` from the clean clone's
+  root before dispatch. The workflow itself is pinned, even when only a non-Linux job changes.
+  On drift, stop for the signing-code review in [RELEASE.md](RELEASE.md); do not refresh pins
+  automatically or skip the Linux job.
 - **How.** A fresh clone of the commit under test (`git clone --no-local <worktree> <new dir>`,
   checkout the commit), `pnpm install --frozen-lockfile` alone, then the job's build command in
   the job's order. Read the whole workflow, not only its build job: the checks a workflow runs in
@@ -369,6 +375,17 @@ or because Gradle's cache already holds a dependency the runner must download.
   `GRADLE_USER_HOME=<new empty folder> ./gradlew --no-daemon clean :app:assembleDebug` (the job's
   unsigned command; the empty Gradle home makes Gradle download what the runner downloads). The
   signed `:app:assembleRelease` needs the runner's keystore secrets: record it as not tested.
+- **Windows Linux archive** (Desktop Release). For a change to the WSL layer,
+  its archive builder or desktop launch inputs, check the exported, rejoined
+  archive before merge. From a fresh clone on a disposable Linux x64 host with
+  Node 22 and its own Docker engine, run
+  `GITHUB_OUTPUT="$(mktemp)" bash scripts/release/build-wsl-archive.sh`.
+  The build creates local image tags; discard the test host and output afterwards.
+  Without that environment, use the ticket branch's Desktop build-only job
+  `Build and verify Windows Linux archive`. Require the actual sandboxed browser
+  to open the test page and the listener check to pass. A substitute browser or a
+  successful Windows installer build alone does not prove the archive. Use only
+  the Windows and WSL artifacts from the same passing job set for a PC test.
 - **The application SDK workflow** (`.github/workflows/release-application-sdk.yml`) runs a `verify` job on a branch push
   that touches the packages (the dry run) and again before `publish`: the same fresh clone and
   `pnpm install --frozen-lockfile`, then the job's steps in its order (build the four packages, their tests,

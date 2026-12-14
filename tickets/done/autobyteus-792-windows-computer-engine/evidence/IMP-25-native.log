@@ -1,0 +1,60 @@
+# IMP-25-native 2026-12-13T09:49:21Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 32b1a1d74a418c49a91c035f092206bc44fb8016; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm test:electron --run --maxWorkers=1 BaseServerManager.spec.ts StartupDelayLifecycle.spec.ts ServerStatusManager.spec.ts preload.spec.ts electronLaunchProfile.spec.ts
+
+> autobyteus@1.5.16-beta.9 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 BaseServerManager.spec.ts StartupDelayLifecycle.spec.ts ServerStatusManager.spec.ts preload.spec.ts electronLaunchProfile.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ❯ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests | 1 failed) 155ms
+   × waits beyond 100s, notifies once, keeps the same child and bridge snapshot, then becomes ready once 34ms
+     → expected 2 to be 3 // Object.is equality
+   ✓ native stop contract > cancels pending preflight without close and does not let old setup launch or clear the next attempt 2ms
+   ✓ native stop contract > cancels readiness but reports unconfirmed stop and retains its live child 38ms
+   ✓ retains genuine fatal failure once; delayed/late health and output cannot revive it 26ms
+   ✓ retains genuine error failure once; delayed/late health and output cannot revive it 10ms
+   ✓ retains genuine close-zero failure once; delayed/late health and output cannot revive it 30ms
+   ✓ retains genuine close-nonzero failure once; delayed/late health and output cannot revive it 9ms
+   ✓ reports genuine environment setup failure and permits a fresh attempt 1ms
+   ✓ reports genuine port setup failure and permits a fresh attempt 1ms
+   ✓ reports genuine launch setup failure and permits a fresh attempt 1ms
+   ✓ ignores a stopped generation health result while its successor remains pending 1ms
+   ✓ diagnoses post-preflight HTTP initialization failure after exit (conflict=true) 1ms
+   ✓ diagnoses post-preflight HTTP initialization failure after exit (conflict=false) 1ms
+   ✓ discards delayed port diagnosis when a newer startup owns the status 1ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 67ms
+ ✓ launch-profile/__tests__/electronLaunchProfile.spec.ts (6 tests) 17ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 4ms
+ ✓ __tests__/preload.spec.ts (6 tests) 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/StartupDelayLifecycle.spec.ts > waits beyond 100s, notifies once, keeps the same child and bridge snapshot, then becomes ready once
+AssertionError: expected 2 to be 3 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 2[39m
+
+ ❯ server/__tests__/StartupDelayLifecycle.spec.ts:102:42
+    100|   expect(get.mock.calls.length).toBeGreaterThan(observed)
+    101|   expect(delayed).toHaveBeenCalledTimes(1)
+    102|   expect(manager.listenerCount('ready')).toBe(3) // bridge, assertion,…
+       |                                          ^
+    103|   get.mockResolvedValue(healthy)
+    104|   await vi.advanceTimersByTimeAsync(250)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 34 passed (35)
+   Start at  10:49:22
+   Duration  1.48s (transform 188ms, setup 0ms, collect 277ms, tests 272ms, environment 0ms, prepare 239ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

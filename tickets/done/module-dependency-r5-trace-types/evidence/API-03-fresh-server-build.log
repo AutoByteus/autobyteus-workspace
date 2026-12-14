@@ -1,0 +1,57 @@
+# API-03-fresh-server-build | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:15:49Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/build.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+$ pnpm -C autobyteus-server-ts build
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 161ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want real-time updates to your database without manual polling? Discover how with Pulse: https://pris.ly/tip-0-pulse
+
+
+> autobyteus-server-ts@0.1.1 build /tmp/api98r5/gate/clone/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full /tmp/api98r5/gate/clone/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:46382) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+build exit code: 0
+--- the built journal module imports (dist):
+1:import { LLM_REQUEST_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/llm-request-recovery-trace.js";
+2:import { SYSTEM_INSTRUCTION_TRACE_TYPE } from "autobyteus-ts/memory/models/system-instruction-trace.js";
+3:import { OPERATION_BOUNDARY_TRACE_TYPE } from "autobyteus-ts/memory/operation-boundary-trace.js";
+4:import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/output-limit-recovery-trace.js";
+--- built probe (cwd autobyteus-server-ts):
+node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'autobyteus-ts' imported from /tmp/api98r5/probes/built-probe.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    at packageResolve (node:internal/modules/esm/resolve:772:81)
+    at moduleResolve (node:internal/modules/esm/resolve:859:18)
+    at defaultResolve (node:internal/modules/esm/resolve:989:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:783:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:806:52)
+    at Object.resolve (node:internal/modules/esm/initialize_import_meta:35:25)
+    at file:///tmp/api98r5/probes/built-probe.mjs:7:29
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v22.23.5
+# exit 1  (2026-12-14T07:16:24Z)

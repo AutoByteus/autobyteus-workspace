@@ -40,10 +40,33 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   await rm(tempDir, { recursive: true, force: true });
 });
 
 describe("NodeNetworkService", () => {
+  it("reports WSL NAT without exposing private interface addresses", async () => {
+    vi.stubEnv("AUTOBYTEUS_WSL_NETWORKING", "nat");
+    const { service } = build(facts({ networkInterfaces: () => { throw new Error("not reachable"); } }));
+    expect(await service.getNodeNetwork()).toEqual({
+      computerName: "Test Computer", runsInContainer: false, configuredBaseUrl: null,
+      localNetwork: null, tailscale: null, vpnAddresses: [], wslNetworking: "nat",
+    });
+  });
+
+  it("uses the same gateway in mirrored mode for the network report, Allow and admission", async () => {
+    vi.stubEnv("AUTOBYTEUS_WSL_NETWORKING", "mirrored");
+    const { service } = build(facts());
+    const report = await service.getNodeNetwork();
+    expect(report.wslNetworking).toBe("mirrored");
+    expect(report.localNetwork?.networkId).toMatch(/^gw_/);
+    expect((await service.readAdmissionFacts()).localNetwork?.allowed).toBe(false);
+    await service.setLocalNetworkAllowed(report.localNetwork!.networkId, true);
+    expect((await service.getNodeNetwork()).localNetwork?.allowed).toBe(true);
+    expect((await service.readAdmissionFacts()).localNetwork?.allowed).toBe(true);
+    expect((await build(facts({ runsInContainer: () => true })).service.getNodeNetwork()).wslNetworking).toBeNull();
+  });
+
   it("reports this computer's Tailscale, VPN and local network, and drops a loopback configured address", async () => {
     const { service } = build(facts());
     const network = await service.getNodeNetwork();
@@ -51,6 +74,7 @@ describe("NodeNetworkService", () => {
       computerName: "Test Computer",
       runsInContainer: false,
       configuredBaseUrl: null,
+      wslNetworking: null,
       tailscale: { address: "100.101.102.103", dnsName: "laptop.example-tailnet.ts.net" },
       vpnAddresses: ["10.8.0.2"],
       localNetwork: { networkId: expect.stringMatching(/^gw_[0-9a-f]{16}$/), addresses: ["192.168.1.20"], allowed: false },
@@ -106,6 +130,7 @@ describe("NodeNetworkService", () => {
       computerName: "Test Computer",
       runsInContainer: true,
       configuredBaseUrl: null,
+      wslNetworking: null,
       tailscale: null,
       vpnAddresses: [],
       localNetwork: { networkId: "this-computer", addresses: [], allowed: true },

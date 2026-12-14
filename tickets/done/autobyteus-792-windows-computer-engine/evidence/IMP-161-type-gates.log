@@ -1,0 +1,15 @@
+# IMP-161-type-gates 2026-12-14T03:02:10Z macOS 26.5.2 arm64 Node v22.23.1 load { 40.72 33.26 19.92 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine b2d4aa385d3ea4352ea0559cb3360ca9c2236f7d; env -i PATH=... HOME=TMPDIR=<scratch>
+$ nice -n 10 pnpm -C autobyteus-web typecheck > "$TMPDIR/web.log" 2>&1; web=$?; grep "^\[typecheck\]" "$TMPDIR/web.log"; nice -n 10 pnpm -C autobyteus-server-ts typecheck > "$TMPDIR/server.log" 2>&1; server=$?; grep "^\[typecheck\]" "$TMPDIR/server.log" || tail -30 "$TMPDIR/server.log"; echo "web exit $web, server exit $server"; [ $web = 0 ] && [ $server = 0 ]
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 31.5s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+web exit 0, server exit 0
+# exit 0

@@ -13,7 +13,7 @@ import {
 
 // Synthetic facts; none belongs to a real machine.
 const network = (overrides: Partial<NodeNetwork> = {}): NodeNetwork => ({
-  computerName: 'Test Computer',
+  computerName: 'Test Computer', wslNetworking: null,
   runsInContainer: false,
   configuredBaseUrl: null,
   tailscale: null,

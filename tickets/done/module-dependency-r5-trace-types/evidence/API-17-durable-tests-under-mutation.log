@@ -1,0 +1,52 @@
+# API-17-durable-tests-under-mutation | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:31:15Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/mut-durable.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+=== durable tests under mutation: each existing test selection must FAIL (the controls are the proof that the unchanged tests are sensitive)
+--- [baseline: no mutation]
+      Tests  222 passed (222)
+ Test Files  13 passed (13)
+      Tests  2 passed (2)
+ Test Files  1 passed (1)
+--- [M1-recovery-label]
+  mutation: -    case LLM_REQUEST_RECOVERY_TRACE_TYPE:
+  mutation: +    case "llm_request_recoveryX":
+      Tests  1 failed | 221 passed (222)
+ FAIL  tests/agent-work-journal/rendering/work-journal/work-journal-file-renderer.test.ts > REQ-W2 nothing lost silently (AC-W2) > attachments appear as references, Claude background-task notices and interruptions appear; runtime machinery does not (D5)
+ Test Files  1 failed | 12 passed (13)
+AssertionError: expected [ 'User: See this', …(5) ] to deeply equal [ 'User: See this', …(4) ]
+--- [M2-output-limit-label-removed]
+  mutation: -    case OUTPUT_LIMIT_RECOVERY_TRACE_TYPE:
+      Tests  1 failed | 221 passed (222)
+ FAIL  tests/agent-work-journal/rendering/work-journal/work-journal-file-renderer.test.ts > REQ-W2 nothing lost silently (AC-W2) > attachments appear as references, Claude background-task notices and interruptions appear; runtime machinery does not (D5)
+ Test Files  1 failed | 12 passed (13)
+AssertionError: expected [ 'User: See this', …(5) ] to deeply equal [ 'User: See this', …(4) ]
+--- [M3-system-instruction-label]
+  mutation: -    case SYSTEM_INSTRUCTION_TRACE_TYPE:
+  mutation: +    case "system_instructionX":
+      Tests  7 failed | 215 passed (222)
+ FAIL  tests/agent-work-journal/rendering/work-journal/unchanged-lines.test.ts > lines this revision does not change > antigravity: conversation records and built-in tools render byte-identically
+ FAIL  tests/agent-work-journal/rendering/work-journal/unchanged-lines.test.ts > lines this revision does not change > autobyteus: conversation records and built-in tools render byte-identically
+ FAIL  tests/agent-work-journal/rendering/work-journal/unchanged-lines.test.ts > lines this revision does not change > claude: conversation records and built-in tools render byte-identically
+ FAIL  tests/agent-work-journal/rendering/work-journal/unchanged-lines.test.ts > lines this revision does not change > codex: conversation records and built-in tools render byte-identically
+ FAIL  tests/agent-work-journal/rendering/work-journal/unchanged-lines.test.ts > lines this revision does not change > grok: conversation records and built-in tools render byte-identically
+--- [M4-core-constant-value]
+  mutation: -export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+  mutation: +export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recoveryX';
+      Tests  2 failed (2)
+ FAIL  tests/unit/memory/llm-request-recovery.test.ts > LLM request recovery boundary > restores the pre-request working context and compaction state while preserving recovery traces
+ FAIL  tests/unit/memory/llm-request-recovery.test.ts > LLM request recovery boundary > settles each captured request exactly once for either restore or commit
+ Test Files  1 failed (1)
+AssertionError: expected [ 'user', 'llm_request_recoveryX' ] to deeply equal [ 'user', 'llm_request_recovery' ]
+AssertionError: expected [] to have a length of 1 but got +0
+--- [baseline for the type control: tsc on the unmutated candidate]
+tsc exit: 0
+--- [M5-read-model-type]
+  mutation: -  traceType: typeof SYSTEM_INSTRUCTION_TRACE_TYPE;
+  mutation: +  traceType: 'system_instructionX';
+src/agent-memory/services/raw-trace-record-normalizer.ts(118,7): error TS2322: Type '{ scope: "run"; id: string; traceType: "system_instruction"; sourceEvent: "SYSTEM_INSTRUCTIONS_SUPPLIED"; content: string; turnId: null; seq: null; ts: number; }' is not assignable to type 'MemoryTraceEvent'.
+  Types of property 'traceType' are incompatible.
+    Type '"system_instruction"' is not assignable to type '"system_instructionX"'.
+tsc exit: 2
+cleanup: tracked changes now: 0; staged: 0
+# exit 0  (2026-12-14T07:33:03Z)

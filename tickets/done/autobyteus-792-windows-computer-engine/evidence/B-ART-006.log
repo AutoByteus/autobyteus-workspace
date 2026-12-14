@@ -1,0 +1,14 @@
+Sun Dec 13 15:09:37 UTC 2026
+Verified exact 15-name inventory, path, owner, clean private clone HEAD cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64
+/private/tmp/ab792r6.OZ0zOC removed: True
+git diff --cached --check
+git diff --check cee95ba020
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9860
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119849
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+all checks exit 0

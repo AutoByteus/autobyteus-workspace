@@ -1,0 +1,512 @@
+# IMP-186-server 2026-12-14T05:03:29Z macOS 26.5.2 arm64 Node v22.23.1 load { 70.92 47.57 40.55 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 4f1ed7f061006b0bf353fd643354755fc1518298; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/rest/computers/shared-folders-route.test.ts tests/unit/api/websocket/computers/computer-desktop.test.ts tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts tests/e2e/node-access/node-access-model.e2e.test.ts tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts tests/e2e/private-network/private-network-two-server.e2e.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts tests/integration/desktop-streams/desktop-stream.integration.test.ts tests/unit/computers/shared-folders.test.ts tests/unit/node-desktop/node-desktop-availability.test.ts tests/unit/remote-access/node-network-service.test.ts --no-watch --maxWorkers=1
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:90286) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/node-access/node-access-model.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests) 2063ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1514ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts (10 tests | 2 skipped) 10141ms
+     ✓ PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN)  356ms
+     ✓ PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the network the node is visible on, otherwise Fastify's exact 404  4712ms
+     ✓ PN-09 NAS-47 by provider (autobyteus-737 AC-014, REQ-013): both records keep the provider they were paired over; A's own key from machine-a, arriving through another provider, is refused as not that peer, and taken again through its own  409ms
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:91042) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs
+Updated config file path to /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/.env
+Loading environment from: /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/.env
+◇ injected env (4) from ../../../../../../private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://studio-node.company.example:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://studio-node.company.example:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs
+DB DIRECTORY: /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/db
+LOGS DIRECTORY: /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/download
+MEMORY DIRECTORY: /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+AgentRunManager initialized.
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Creating temp workspace at: /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/temp_workspace.
+Initialized TempWorkspace at /private/tmp/i792.rWeKCf/request-origin-and-phone-routes-49kdbs/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Computer Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+Agent websocket attached for run phone-probe
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+Agent team websocket attached for team run phone-probe
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+Created agent session 2b5aa3d6-aea9-4cfb-aa84-6b67c2fa30a8 for run phone-probe
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+Closed agent session 2b5aa3d6-aea9-4cfb-aa84-6b67c2fa30a8
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+File explorer websocket attached for workspace phone-probe
+
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1607ms
+     ✓ accepts each allowed-origin class and refuses near misses (AC-002)  422ms
+     ✓ NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path  421ms
+     ✓ accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003)  428ms
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > carries the desktop's bytes to the viewer and Control input to the desktop
+[node-desktop] stream ended mode=control viewer=trusted_network durationMs=14 toViewer=12 fromViewer=30 reason=viewer-closed
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > filters View only input over TCP
+[node-desktop] stream ended mode=view viewer=trusted_network durationMs=63 toViewer=12 fromViewer=24 reason=viewer-closed
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > filters View only input over Unix
+[node-desktop] stream ended mode=view viewer=trusted_network durationMs=63 toViewer=12 fromViewer=24 reason=viewer-closed
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > keeps at most 8 MiB buffered for a viewer that stops reading, and resumes when it reads again
+[node-desktop] stream ended mode=view viewer=trusted_network durationMs=626 toViewer=50331660 fromViewer=0 reason=viewer-closed
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > reports Control input it forwards (a computer in use), and nothing for View or for screen updates only
+[computer-desktop] stream ended mode=view viewer=trusted_network durationMs=108 toViewer=12 fromViewer=24 reason=viewer-closed computerId=cmp_0a1b2c3d4e
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > reports Control input it forwards (a computer in use), and nothing for View or for screen updates only
+[computer-desktop] stream ended mode=control viewer=trusted_network durationMs=128 toViewer=12 fromViewer=30 reason=viewer-closed computerId=cmp_0a1b2c3d4e
+
+ ✓ tests/integration/desktop-streams/desktop-stream.integration.test.ts (9 tests) 1053ms
+     ✓ keeps at most 8 MiB buffered for a viewer that stops reading, and resumes when it reads again  627ms
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-2WN1v2
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/devices/revoked from 100.64.1.2
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+Node request refused REMOTE_ACCESS_DEVICE_REVOKED /rest/protected-probe from 100.64.1.2
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-7anXd5
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/remote-access/settings from 100.64.1.2
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/protected-probe from 100.64.1.2
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+Node request refused NODE_CREDENTIAL_REQUIRED /graphql from 100.64.1.2
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (nat) only outside containers (AC-B15)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-djK0r2
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (nat) only outside containers (AC-B15)
+Config file path: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-djK0r2/.env
+Loading environment from: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-djK0r2/.env
+◇ injected env (1) from ../../../../../../private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-djK0r2/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-djK0r2
+DB DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-djK0r2/db
+LOGS DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-djK0r2/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-djK0r2/download
+MEMORY DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-djK0r2/memory
+============================================================
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (mirrored) only outside containers (AC-B15)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-0Kiur0
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (mirrored) only outside containers (AC-B15)
+Config file path: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-0Kiur0/.env
+Loading environment from: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-0Kiur0/.env
+◇ injected env (0) from ../../../../../../private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-0Kiur0/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-0Kiur0
+DB DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-0Kiur0/db
+LOGS DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-0Kiur0/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-0Kiur0/download
+MEMORY DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-0Kiur0/memory
+============================================================
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-dHAib1
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+Config file path: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-dHAib1/.env
+Loading environment from: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-dHAib1/.env
+◇ injected env (0) from ../../../../../../private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-dHAib1/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-dHAib1
+DB DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-dHAib1/db
+LOGS DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-dHAib1/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-dHAib1/download
+MEMORY DIRECTORY: /private/tmp/i792.rWeKCf/autobyteus-phone-access-routes-dHAib1/memory
+============================================================
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/network from 192.168.1.30
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/network/tailscale-serve from 192.168.1.30
+
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts (5 tests) 489ms
+     ✓ keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy  343ms
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > GET /rest/node-desktop requires a starter to report a node desktop
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-rVUL2I
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > streams the WSL starter desktop over its private socket (AC-B14)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-vPBw3g
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > streams the WSL starter desktop over its private socket (AC-B14)
+[node-desktop] stream ended mode=control viewer=owner durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-01 streams the node desktop to the owner's desktop in either mode
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-aTCu8p
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-01 streams the node desktop to the owner's desktop in either mode
+[node-desktop] stream ended mode=control viewer=owner durationMs=1 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses every other query with 4400 before any desktop connection (AC-003)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-YblqiJ
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > answers 4404 NODE_DESKTOP_UNAVAILABLE on a node without a node desktop
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-RhO04F
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-12 NAS-10 refuses invalid, revoked and disabled phone credentials before any desktop connection (AC-005)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-CdRxbq
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-6tId8j
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=205 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=206 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=207 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-fyZqQr
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[node-desktop] stream ended mode=view viewer=phone durationMs=3 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[node-desktop] stream ended mode=view viewer=phone durationMs=4 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=1 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-ypcWjF
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+[node-desktop] stream ended mode=view viewer=owner durationMs=18 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+[node-desktop] stream ended mode=view viewer=phone durationMs=18 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends open phone streams at once when Phone Access is turned off (AC-012)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.rWeKCf/autobyteus-node-desktop-routes-dV7JzU
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends open phone streams at once when Phone Access is turned off (AC-012)
+[node-desktop] stream ended mode=view viewer=owner durationMs=11 toViewer=12 fromViewer=0 reason=viewer-closed
+
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts (10 tests) 488ms
+stderr | tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > never creates a failed mount on list, host start, resolve, kept start or Add
+[2026-12-14T05:04:02.002Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > rejects a plain directory, its contents and partial mount matches, then sees the exact mount
+[2026-12-14T05:04:02.027Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > sets access (Read, write only where allowed) and removes a folder, telling the listeners; the files stay
+[2026-12-14T05:04:02.357Z] [WARN] [computers.shared-folders] A shared folder removal listener failed for Tax: Error: listener failed
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-14T05:04:02.385Z] [WARN] [computers.shared-folders] shared-folders.json cannot be read; the default list is used until the list changes: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-14T05:04:02.386Z] [WARN] [computers.shared-folders] Shared folder 1 in shared-folders.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-14T05:04:02.418Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+ ✓ tests/unit/computers/shared-folders.test.ts (13 tests) 515ms
+ ✓ tests/unit/remote-access/node-network-service.test.ts (13 tests) 47ms
+ ✓ tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts (6 tests) 8ms
+ ✓ tests/unit/api/websocket/computers/computer-desktop.test.ts (8 tests) 7ms
+ ✓ tests/unit/api/rest/computers/shared-folders-route.test.ts (2 tests) 54ms
+ ✓ tests/unit/node-desktop/node-desktop-availability.test.ts (3 tests) 2ms
+
+ Test Files  12 passed (12)
+      Tests  111 passed | 2 skipped (113)
+   Start at  06:03:30
+   Duration  32.69s (transform 9.19s, setup 470ms, import 14.27s, tests 16.47s, environment 1ms)
+
+# exit 0

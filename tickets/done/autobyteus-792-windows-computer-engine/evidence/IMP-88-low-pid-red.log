@@ -1,0 +1,56 @@
+# IMP-88-low-pid-red 2026-12-13T14:25:47Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl 118ffd042b3547346d57e3568faad3919f8a44c4; env -i PATH=... HOME=TMPDIR=<scratch>
+# New matching-PID fixture only; 118ffd042b script before the fix.
+# node --test --test-name-pattern='stop signals the verified starter' tests/start.test.mjs
+TAP version 13
+# Subtest: stop signals the verified starter 6 before the desktop 9
+not ok 1 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 14.075375
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:105:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + []
+    - [
+    -   'signal -TERM 6',
+    -   'signal -0 6',
+    -   'signal -TERM 9',
+    -   'signal -0 9'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'signal -TERM 6'
+    1: 'signal -0 6'
+    2: 'signal -TERM 9'
+    3: 'signal -0 9'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:107:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 2 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 23.628125
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86.970791
+# exit 1

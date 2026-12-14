@@ -430,7 +430,7 @@ Pushing a `v*` tag starts four workflows:
 
 | Workflow | Publishes |
 | --- | --- |
-| Desktop Release | macOS ARM64 and x64 (`.dmg`, `.zip`, blockmaps), Linux x64 and ARM64 AppImages and their signed release records, the Windows `.exe`, and the `latest*.yml` updater metadata, on the GitHub release. The updater metadata goes up last, after the server packages (below) |
+| Desktop Release | macOS ARM64 and x64 (`.dmg`, `.zip`, blockmaps), Linux x64 and ARM64 AppImages and their signed release records, the Windows `.exe`, the Windows app's WSL archive (`autobyteus-wsl-<version>-x64.json` and its `.tar.gz.001`, `.002`, … parts), and the `latest*.yml` updater metadata, on the GitHub release. The updater metadata goes up last, after the server packages (below) |
 | Android APK Release | The signed APK and its `.sha256`, on the same GitHub release |
 | iOS App Store Connect Release | A TestFlight upload |
 | Server Docker Release | `autobyteus/autobyteus-server:X.Y.Z[-beta.N]`. A stable tag also moves `:latest`; the newest tag, stable or beta, moves `:beta`. Then, on the GitHub release, the signed server package per architecture (`x64`, `arm64`): `autobyteus-server-X.Y.Z[-beta.N]-linux-<arch>.tar.gz`, `.json` and `.json.sig`. Each architecture builds natively on its own runner (`ubuntu-latest`, `ubuntu-24.04-arm`) at the same time, with no layer cache; nothing is tagged until both have built |
@@ -475,7 +475,9 @@ gh run list --limit 4   # repeat every few minutes until all four have finished
 gh release view vX.Y.Z[-beta.N] --json isPrerelease,assets --jq '{pre: .isPrerelease, assets: [.assets[].name]}'
 ```
 
-Compare the assets with the table above: a complete release has 27 (beta.10 and beta.11 both did). Until all
+Compare the assets with the table above: a complete release has 27 files
+plus the WSL archive's, which are its `.json` and one file per part (two parts
+today, so 30). Until all
 four runs have succeeded and the assets are complete, the release is in
 progress: report it as "tagged, workflows running", never as released. The
 workflows publish independently, so a desktop failure still leaves the Android
@@ -699,6 +701,13 @@ What the release workflows build, validate and need.
   - iOS simulator build/test workflow artifacts, plus signed `.ipa` upload to App Store Connect/TestFlight when iOS publish secrets are configured
   - Docker Hub server image for `linux/amd64,linux/arm64`
   - signed server packages for `linux-x64` and `linux-arm64` on the same GitHub Release (archive, description, signature), taken out of the pushed image
+- Windows x64 needs the **wsl-x64** artifact alongside the installer. Both the
+  build-only run and publication must pass the rejoined archive check (no Docker marker,
+  no sudo, private display socket, Linux x64 Computer Engine available). Verify the
+  logged sizes and release assets: `autobyteus-wsl-<version>-x64.json` and every
+  listed `.tar.gz.001`, `.002`, … part, each at most 1,900,000,000 bytes. Check the
+  listed byte counts and SHA-256 per part and on concatenation in listed order.
+  Windows no longer carries `resources/server`.
 - Desktop publish order (`release-desktop.yml`, job `publish-release`; autobyteus-412):
   - the binaries go up with `softprops/action-gh-release` (curated or generated notes); its `files` lists hold no `latest*.yml`
   - "Wait for the server packages" polls `gh release view --json assets` 120 times, 30 s apart, for the six `autobyteus-server-<version>-linux-<x64|arm64>{.tar.gz,.json,.json.sig}` files, and fails naming the tag and the missing files; it is skipped for a ref without `autobyteus-server-ts/docker/system-level.json`

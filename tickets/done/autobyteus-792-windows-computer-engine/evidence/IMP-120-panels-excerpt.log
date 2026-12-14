@@ -1,0 +1,14 @@
+# IMP-120-panels 2026-12-13T16:54:53Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 487b4743585d7e03a5cf715a0764357e7a72cc26; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 SharedRoot.spec.ts ExtensionsManager.spec.ts SharedFolderRow.spec.ts sharedFoldersStore.spec.ts windowsSharedFoldersStore.spec.ts managedComputersStore.spec.ts
+ FAIL  stores/__tests__/managedComputersStore.spec.ts [ stores/__tests__/managedComputersStore.spec.ts ]
+ FAIL  stores/__tests__/sharedFoldersStore.spec.ts [ stores/__tests__/sharedFoldersStore.spec.ts ]
+ FAIL  stores/__tests__/windowsSharedFoldersStore.spec.ts [ stores/__tests__/windowsSharedFoldersStore.spec.ts ]
+ FAIL  components/settings/__tests__/ExtensionsManager.spec.ts [ components/settings/__tests__/ExtensionsManager.spec.ts ]
+ FAIL  components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts [ components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts ]
+ FAIL  components/settings/sharedFolders/__tests__/SharedRoot.spec.ts [ components/settings/sharedFolders/__tests__/SharedRoot.spec.ts ]
+Error: Transform failed with 1 error:
+  Expected "}" but found "'sharedFolders.hint'"
+ Test Files  6 failed (6)
+      Tests  no tests
+# exit 1

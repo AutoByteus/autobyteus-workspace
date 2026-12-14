@@ -1,0 +1,14 @@
+# B-PC-007-p22 | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | vncuser invocation and active grant check
+Sun Dec 13 16:30:55 UTC 2026
+2026-12-13T16:30:57.079Z 41487 dialog nat
+[interop]
+enabled=false
+appendWindowsPath=false
+/bin/bash: line 7: cmd.exe: command not found
+P-22 cmd.exe status=127
+interop env present=
+/home/vncuser/AutoByteus-Shared
+/mnt/d/autobyteus-test/api792r7/readonly
+/mnt/d/autobyteus-test/api792r7/writable
+marker-after-shutdown-ok
+exit=0

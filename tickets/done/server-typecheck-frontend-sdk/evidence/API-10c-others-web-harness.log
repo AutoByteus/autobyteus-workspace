@@ -1,0 +1,143 @@
+# API-10c-others-web-harness | f38743e5da8cdd386a698d589f84b7c4432f5d3b | 2026-12-14T06:00:25Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98fu1/probes/others-web.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98fu1/gate/clone HEAD=f38743e5da8cdd386a698d589f84b7c4432f5d3b
+=== web-nuxt: pnpm -C autobyteus-web test:nuxt <6 files> --run --maxWorkers=2
+scripts/__tests__/others/demoImportBoundary.spec.ts
+tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+tests/integration/others/localization-boundary-guard.integration.test.ts
+tests/integration/others/md-centric-graphql-documents.integration.test.ts
+tests/integration/others/prompt-engineering-removal.integration.test.ts
+tests/integration/others/web-boundary-guard.integration.test.ts
+
+> autobyteus@1.5.17-beta.1 test:nuxt /tmp/api98fu1/gate/clone/autobyteus-web
+> cross-env NUXT_TEST=true vitest scripts/__tests__/others/demoImportBoundary.spec.ts tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts tests/integration/others/localization-boundary-guard.integration.test.ts tests/integration/others/md-centric-graphql-documents.integration.test.ts tests/integration/others/prompt-engineering-removal.integration.test.ts tests/integration/others/web-boundary-guard.integration.test.ts --run --maxWorkers=2
+
+▲ [WARNING] Cannot find base config file "./.nuxt/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:13:
+      2 │   "extends": "./.nuxt/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /tmp/api98fu1/gate/clone/autobyteus-web
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/__tests__/others/demoImportBoundary.spec.ts [ scripts/__tests__/others/demoImportBoundary.spec.ts ]
+ FAIL  tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts [ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts ]
+ FAIL  tests/integration/others/localization-boundary-guard.integration.test.ts [ tests/integration/others/localization-boundary-guard.integration.test.ts ]
+ FAIL  tests/integration/others/md-centric-graphql-documents.integration.test.ts [ tests/integration/others/md-centric-graphql-documents.integration.test.ts ]
+ FAIL  tests/integration/others/prompt-engineering-removal.integration.test.ts [ tests/integration/others/prompt-engineering-removal.integration.test.ts ]
+ FAIL  tests/integration/others/web-boundary-guard.integration.test.ts [ tests/integration/others/web-boundary-guard.integration.test.ts ]
+TSConfckParseError: failed to resolve "extends":"./.nuxt/tsconfig.json" in /tmp/api98fu1/gate/clone/autobyteus-web/tsconfig.json
+  Plugin: vite:esbuild
+  File: /tmp/api98fu1/gate/clone/autobyteus-web/tests/setup/websocket.ts
+ ❯ resolveExtends ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5809:8
+ ❯ parseExtends ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5775:71
+ ❯ parse$13 ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5677:23
+ ❯ loadTsconfigJsonForFile ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6302:37
+ ❯ transformWithEsbuild ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6086:55
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6172:20
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+Caused by: Error: Cannot find module './.nuxt/tsconfig.json'
+Require stack:
+- /tmp/api98fu1/gate/clone/autobyteus-web/tsconfig.json
+ ❯ resolveExtends ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5800:16
+ ❯ parseExtends ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5775:71
+ ❯ parse$13 ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5677:23
+ ❯ loadTsconfigJsonForFile ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6302:37
+ ❯ transformWithEsbuild ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6086:55
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6172:20
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  no tests
+   Start at  06:00:31
+   Duration  2.38s (transform 45ms, setup 0ms, collect 0ms, tests 0ms, environment 2.25s, prepare 1.08s)
+
+ ELIFECYCLE  Command failed with exit code 1.
+web-nuxt exit: 1
+
+=== harness:native-input-history: pnpm test:native-input-history
+
+> autobyteus-workspace@ test:native-input-history /tmp/api98fu1/gate/clone
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/native-input-history/vitest.config.mts --run
+
+
+> autobyteus@1.5.17-beta.1 guard:web-boundary /tmp/api98fu1/gate/clone/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.17-beta.1 test:nuxt /tmp/api98fu1/gate/clone/autobyteus-web
+> cross-env NUXT_TEST=true vitest --config ../test-support/native-input-history/vitest.config.mts --run
+
+▲ [WARNING] Cannot find base config file "./.nuxt/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:13:
+      2 │   "extends": "./.nuxt/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /tmp/api98fu1/gate/clone/autobyteus-web
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+TSConfckParseError: failed to resolve "extends":"./.nuxt/tsconfig.json" in /tmp/api98fu1/gate/clone/autobyteus-web/tsconfig.json
+  Plugin: vite:esbuild
+  File: /tmp/api98fu1/gate/clone/autobyteus-web/tests/setup/websocket.ts
+ ❯ resolveExtends ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5809:8
+ ❯ parseExtends ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5775:71
+ ❯ parse$13 ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5677:23
+ ❯ loadTsconfigJsonForFile ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6302:37
+ ❯ transformWithEsbuild ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6086:55
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6172:20
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+Caused by: Error: Cannot find module './.nuxt/tsconfig.json'
+Require stack:
+- /tmp/api98fu1/gate/clone/autobyteus-web/tsconfig.json
+ ❯ resolveExtends ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5800:16
+ ❯ parseExtends ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5775:71
+ ❯ parse$13 ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:5677:23
+ ❯ loadTsconfigJsonForFile ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6302:37
+ ❯ transformWithEsbuild ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6086:55
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:6172:20
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  06:00:38
+   Duration  771ms (transform 71ms, setup 0ms, collect 0ms, tests 0ms, environment 205ms, prepare 290ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+harness exit: 1
+# exit 0  (2026-12-14T06:00:39Z)

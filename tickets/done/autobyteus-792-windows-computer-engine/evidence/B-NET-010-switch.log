@@ -1,0 +1,59 @@
+# B-NET-010-switch | 2026-12-14T03:58:49Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | NAT node running; saved mirrored setting plus Hyper-V firewall rule (DEC-023), restart from Phone Setup; watch screen, note and bind time
+Mon Dec 14 03:58:49 UTC 2026
+test guards restored: e2e-guard-skipped=False precheck-skipped=False
+exit=0
+Mon Dec 14 03:58:50 UTC 2026
+UTC=2026-12-14T03:58:51.5848204Z netstat rows for local port 42817:
+  TCP 127.0.0.1:42817 LISTENING pid=5152 wslrelay
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=768,fd=35))
+nat
+exit=0
+Mon Dec 14 03:58:51 UTC 2026
+UTC=2026-12-14T03:58:54.1614875Z config bytes=33 rule count=1 ports=42817
+exit=0
+Mon Dec 14 03:58:54 UTC 2026
+"clicked Nodes"
+exit=0
+Mon Dec 14 03:58:55 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Mon Dec 14 03:58:55 UTC 2026
+{"card":"Let other devices reach Your AutoByteus\n\nFor now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.\n\n1\n\nAdd these two lines to %USERPROFILE%\\.wslconfig:\n\n[wsl2]\nnetworkingMode=mirrored\nCopy\n\nThis changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.\n\n2\n\nAllow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:\n\nNew-NetFirew","restart":true}
+exit=0
+Mon Dec 14 03:59:03 UTC 2026
+{"clicked":"[data-testid=wsl-setup-restart]","label":"Restart WSL and AutoByteus"}
+exit=0
+Mon Dec 14 03:59:07 UTC 2026
+"confirmed 2026-12-14T03:59:08.432Z"
+t+0s 03:59:08Z "restarting ; Restarting WSL and AutoByteus… | This can take about two minutes. ;  ; "
+B-NET-010-switch-note 18404
+t+126s 04:01:14Z "running ;  ;  ; "
+exit=0
+Mon Dec 14 04:01:21 UTC 2026
+app.log lines=1300 from=250
+[2026-12-14T03:59:14.256Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:59:14.249Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":299990}
+[2026-12-14T04:00:51.385Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T04:01:08.194Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T04:01:08.193Z","starter":"server-started","pid":112,"version":"1.5.16","source":"builtIn"}
+[2026-12-14T04:01:13.460Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T04:01:13.523Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T04:01:13.794Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T04:01:13.797Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T04:01:18.522Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+exit=0
+Mon Dec 14 04:01:22 UTC 2026
+UTC=2026-12-14T04:01:26.0889236Z netstat rows for local port 42817:
+LISTEN 0      511           0.0.0.0:42817 0.0.0.0:* users:(("node",pid=112,fd=35))
+mirrored
+exit=0
+== from the Mac over the LAN, after the switch: GET http://<test-pc>:42817/rest/health
+2026-12-14T04:01:37Z
+{"error":"NODE_NETWORK_REFUSED","code":"NODE_NETWORK_REFUSED","message":"This node does not accept connections from your network."}
+HTTP 403 in 0.099665s
+Mon Dec 14 04:01:37 UTC 2026
+{"phoneState":"Off","card":false,"url":"#/nodes"}
+exit=0

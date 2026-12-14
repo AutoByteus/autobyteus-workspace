@@ -6,20 +6,20 @@ import { generateKeyPairSync } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { after, test } from 'node:test'
-import { NodeStarter } from '../starter.mjs'
+import { NodeStarter } from '../node-starter.mjs'
 import { freePort, makeStarterRoot, memoryLog, publishPackage, runCli, startReleaseSource, waitFor, writeState } from './fixtures.mjs'
 
 const LIMITS = { stopMs: 5_000, portFreeMs: 3_000, selfCheckMs: 5_000, confirmHealthMs: 5_000, confirmAliveMs: 1_500, spareBytes: 0 }
 const starters = []
 after(async () => { for (const starter of starters) await starter.stop('SIGTERM') })
 
-async function boot(node, source, limits = LIMITS) {
+async function boot(node, source, limits = LIMITS, launchCredential) {
   const exits = []
   const log = memoryLog()
   const port = await freePort()
   const starter = new NodeStarter({
     paths: node.paths, limits, releaseSourceBase: source.base, log,
-    server: { host: '127.0.0.1', port, dataDir: node.dataDir },
+    server: { launchCredential, host: '127.0.0.1', port, dataDir: node.dataDir },
     exit: (code) => exits.push(code),
   })
   starters.push(starter)
@@ -47,6 +47,29 @@ async function setUp(nodeOptions = {}, sourceOptions = {}) {
   after(() => source.close())
   return { node, source }
 }
+
+test('792: only the running package receives launch access and its own release on boot, switch and rollback', async () => {
+  const { node, source } = await setUp()
+  const marker = 'fixture-marker'
+  await publishPackage(source, node.privateKey, { version: '1.5.12' })
+  await publishPackage(source, node.privateKey, { version: '1.5.13', behavior: { exitWhenSupervised: 3 } })
+  const { port, log } = await boot(node, source, LIMITS, marker)
+  const check = async version => {
+    const url = 'http://127.0.0.1:' + port + '/fixture/owner'
+    const answer = await waitFor(() => fetch(url, { headers: { authorization: 'Bearer ' + marker } }).catch(() => null))
+    assert.equal(answer.status, 200)
+    assert.equal(await answer.text(), version)
+    assert.equal((await fetch(url)).status, 401)
+  }
+  await check('1.5.11')
+  await update(node, '--version', '1.5.12')
+  assert.equal((await finished(node)).update.state, 'succeeded')
+  await check('1.5.12')
+  await update(node, '--version', '1.5.13')
+  assert.equal((await finished(node)).update.code, 'FAILED_AFTER_SWITCH')
+  await check('1.5.12')
+  assert.equal(JSON.stringify(log.entries).includes(marker), false)
+})
 
 test('AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to', async () => {
   const { node, source } = await setUp()

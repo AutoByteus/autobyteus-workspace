@@ -1,0 +1,8 @@
+# B-CI 008: c1d87651fd Darwin arm64, fresh NSIS 7z extraction and asar test copy per DEC-022, no execution
+Sun Dec 13 17:30:59 UTC 2026
+NSIS windows-x64/AutoByteus_personal_windows-1.5.16.exe 144278210 verified latest.yml SHA512 EY9P4UwcaI1WtNbxG1bry3CWWJ8mrDxKYR1axvthHhDFfyztDyKW8YlqbRZD5mBr1K6eABh+pQOwC+rdGVqJDQ==
+payload 143437422 unpacked 737993316 resources/server absent
+unmodified WslArchive SHA-256 5960f52ec6785d9df78083d6b23eecf5d663d5ac61c489b1ad9290df886bd17a
+confirmed r+ exclusive wx+ and positional write loop
+1.5.16 isolatedLaunchContract=2; only application edit: WslArchive URL -> http://127.0.0.1:42819/
+2eabcccae1f975b6d38e6aedec769a4441539f079ab01c4556f7807e8dcfe4e5  copy.tgz

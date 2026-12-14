@@ -1,0 +1,14 @@
+# A-PINS 2026-12-13 Darwin arm64 DEC-010; env -i PATH=<system> HOME=<root> TMPDIR=<root> node T/evidence/A-BOOT.mjs pins
+ 7:23  up 12 mins, 8 users, load averages: 31.03 74.18 69.64
+# pins 2026-12-13T06:23:35.416Z /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-netplan 8b1482dc2be817ffb62d5efb911100964f44d036 v22.23.1 uid 501 root /private/tmp/np792a-jNCXegzD load1 31.0283203125
+2026-12-13T06:23:35.420Z fetch https://github.com/lima-vm/lima/releases/download/v2.3.1/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-13T06:23:40.106Z verified lima-2.3.1-Darwin-arm64.tar.gz 52824492 79d2b6c357cfd1c4a93ead440d7f545c5b5e159d1c2090c4a2b418cfa4198bc1
+2026-12-13T06:23:40.106Z fetch https://cloud-images.ubuntu.com/releases/resolute/release-20261129/ubuntu-26.04-server-cloudimg-arm64.img
+2026-12-13T06:24:59.214Z verified ubuntu-26.04-server-cloudimg-arm64-20261129.img 928380928 acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89
+2026-12-13T06:24:59.214Z fetch https://download.docker.com/linux/static/stable/aarch64/docker-29.10.2.tgz
+2026-12-13T06:25:05.227Z verified docker-29.10.2-linux-aarch64.tgz 70818434 99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f
+2026-12-13T06:25:05.227Z fetch https://download.docker.com/mac/static/stable/aarch64/docker-29.10.2.tgz
+2026-12-13T06:25:06.153Z verified docker-29.10.2-darwin-aarch64.tgz 10342428 d014808f55a299eb8f61c8c13c47fc673bf8092a92ff87c48b33dc975fe895f6
+2026-12-13T06:25:06.154Z fetch https://download.docker.com/linux/static/stable/aarch64/docker-29.10.1.tgz
+2026-12-13T06:25:12.139Z verified docker-29.10.1-linux-aarch64.tgz 70732729 a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e
+# exit 0

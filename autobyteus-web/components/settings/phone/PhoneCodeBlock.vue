@@ -37,6 +37,16 @@
         </button>
       </div>
       <p class="mt-4 text-xs leading-5 text-slate-500" data-testid="phone-code-footnote">{{ t('settings.components.settings.phone.code.footnote') }}</p>
+      <div v-if="code.way === 'local_network' && store.wslNetworking === 'mirrored'" class="mt-3 max-w-md" data-testid="phone-firewall-help">
+        <p class="text-xs leading-5 text-slate-500">{{ t('windowsNetwork.firewallHelp') }}</p>
+        <div class="mt-1 flex items-center gap-2">
+          <code class="min-w-0 flex-1 truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-700" :title="firewallCommand" data-testid="phone-firewall-command">{{ firewallCommand }}</code>
+          <button type="button" class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="phone-firewall-copy" @click="copyFirewall">
+            <Icon :icon="firewallCopied ? 'heroicons:check-20-solid' : 'heroicons:clipboard-document-20-solid'" class="h-3.5 w-3.5" aria-hidden="true" />
+            {{ firewallCopied ? t('windowsNetwork.copied') : t('windowsNetwork.copy') }}
+          </button>
+        </div>
+      </div>
       <button type="button" class="mt-1 flex items-center gap-1 rounded-md py-1 text-xs font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :aria-expanded="aboutOpen" data-testid="phone-about-code-toggle" @click="aboutOpen = !aboutOpen">
         <Icon icon="heroicons:chevron-right-20-solid" class="h-3.5 w-3.5 text-slate-400 transition-transform" :class="aboutOpen ? 'rotate-90' : ''" aria-hidden="true" />
         {{ t('settings.components.settings.phone.code.aboutToggle') }}
@@ -51,10 +61,22 @@ import { Icon } from '@iconify/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { toQrCodeDataUrl } from '~/services/qr/qrCodeDataUrlService';
+import { wslFirewallCommand } from '~/utils/phoneAccess/wslFirewallCommand';
 import { usePhoneAccessStore } from '~/stores/phoneAccessStore';
 
 const { t } = useLocalization();
 const store = usePhoneAccessStore();
+
+const firewallCommand = computed(() => wslFirewallCommand(store.wslPort));
+const firewallCopied = ref(false);
+let copiedTimer: ReturnType<typeof setTimeout>;
+async function copyFirewall() {
+  await navigator.clipboard.writeText(firewallCommand.value);
+  firewallCopied.value = true;
+  clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(() => { firewallCopied.value = false; }, 1800);
+}
+onBeforeUnmount(() => clearTimeout(copiedTimer));
 
 const code = computed(() => store.code);
 const expired = computed(() => store.codePhase === 'expired');

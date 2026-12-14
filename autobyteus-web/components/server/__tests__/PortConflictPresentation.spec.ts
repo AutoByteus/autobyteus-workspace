@@ -27,6 +27,9 @@ it.each(['en', 'zh-CN'] as const)('shows safe conflict guidance in %s without de
   await nextTick()
   expect(loading.get('[role="alert"]').text()).toContain('<unsafe-long-name>')
   expect(loading.get('[role="alert"]').text()).toContain(t('server.conflict.noReset'))
+  // Mac and Linux keep the guidance that names their own Restart Server button (O-1).
+  expect(loading.get('[role="alert"]').text()).toContain(t('server.conflict.guidance'))
+  expect(loading.text()).not.toMatch(/AutoByteus cannot stop|AutoByteus 无法停止/)
   expect(loading.find('unsafe-long-name').exists()).toBe(false)
   expect(loading.text()).not.toContain('Advanced Recovery')
   expect(monitor.text()).toContain(t('server.conflict.summary', { port: 54321 }))

@@ -62,6 +62,7 @@
           </button>
         </div>
 
+        <WindowsFolderRefusal v-if="refusedFolder" :path="refusedFolder" @again="browse" />
         <p
           v-if="errorText"
           class="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[0.8125rem] leading-5 text-red-800"
@@ -94,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import WindowsFolderRefusal from '~/components/folderPicker/WindowsFolderRefusal.vue'
 import { computed, nextTick, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -121,12 +123,14 @@ const pickerEligible = computed(() => canUseLocalFolderPicker({
   hasElectronFolderDialog: typeof window !== 'undefined' && typeof window.electronAPI?.showFolderDialog === 'function',
 }))
 const picking = ref(false)
+const refusedFolder = ref('')
 const browse = async () => {
   if (picking.value || store.importing) return
   picking.value = true
   try {
     const picked = await pickFolderPath()
-    if (picked) link.value = picked
+    refusedFolder.value = picked && 'refused' in picked ? picked.windowsPath : ''
+    if (picked && 'path' in picked) link.value = picked.path
   } finally {
     picking.value = false
     inputRef.value?.focus()

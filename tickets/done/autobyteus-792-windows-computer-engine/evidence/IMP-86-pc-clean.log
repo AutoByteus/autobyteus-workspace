@@ -1,0 +1,9 @@
+# IMP-86-pc-clean 2026-12-13T13:34:39Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 65dccd40aeba409bfb640ec593d489050f5fd8ae; env -i PATH=... HOME=TMPDIR=<scratch>
+# Windows x64 via SSH; step summary and complete result (command transport omitted).
+# DEC-023b. Recheck user, disks, owner marker, entries, reparse points, payload SHA256, exact task name/path/command/rights and Ready. Unregister only ab-imp792ir7-7e5824ad1e; delete the three test files, results.log and owner.txt explicitly, then delete the empty directory nonrecursively. Verify both absent.
+B-PC-original.cjs 5960F52EC6785D9DF78083D6B23EECF5D663D5AC61C489B1AD9290DF886BD17A
+imp-run.cjs C6649FBFA33C06048BCE745659441A547F5B9BA9045C63628AF2A98E1A19A57C
+B-PC-repro.mjs A33D821EBD55F93DAEA94AAEA2B4948FCE151FFB1796B4A399F9FC02138B4D46
+{"taskRemaining":false,"directoryRemaining":false,"CFree":20227776512,"DFree":126684401664}
+# exit 0

@@ -21,7 +21,7 @@ const folder = (name: string, extra: Record<string, unknown> = {}) => ({
   name, path: `${HOME}/${name}`, writable: false, canBeWritable: true, missing: false, waiting: null, ...extra,
 });
 let added: ReturnType<typeof folder>[] = [];
-const listed = () => ({ sharedRoot: { path: `${HOME}/AutoByteus-Shared`, writable: true, canBeWritable: true }, added, maxAdded: 2 });
+const listed = () => ({ sharedRoot: { path: `${HOME}/AutoByteus-Shared`, writable: true, canBeWritable: true, missing: false }, added, maxAdded: 2 });
 const refused = (status: number, code: string, details: Record<string, unknown> = {}) => new NodeRefusal(status, code, code, details);
 const picker = vi.fn();
 
@@ -47,6 +47,7 @@ describe('sharedFoldersStore', () => {
     added = [folder('Books', { waiting: 'add' }), folder('Gone', { waiting: 'access', missing: true }), folder('Tax')];
     const store = useSharedFoldersStore();
     await store.refresh();
+    expect(store.rootFolder).toEqual({ ...listed().sharedRoot, name: 'AutoByteus-Shared', waiting: null });
     expect([store.status, store.maxAdded, store.waitingCount]).toEqual(['loaded', 2, 1]);
     expect(store.displayPath(`${HOME}/Books`)).toBe('~/Books');
   });

@@ -154,7 +154,7 @@ describe('useAvatarObjectUrl on a paired phone', () => {
 
 describe('useAvatarObjectUrl without a phone credential (a desktop window)', () => {
   it('shows the address itself against the bound node, and stops showing one that failed', async () => {
-    useWindowNodeContextStore().initializeFromWindowContext({ windowId: 1, entryId: 'embedded-local' }, 'http://127.0.0.1:29695');
+    useWindowNodeContextStore().initializeFromWindowContext({ nodeSharesThisComputer: true, windowId: 1, entryId: 'embedded-local' }, 'http://127.0.0.1:29695');
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const { shown } = mountAvatars(ref([ADDRESS, '  ', null]));
     await flushPromises();

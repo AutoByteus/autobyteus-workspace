@@ -1,0 +1,12 @@
+# IMP-07 2026-12-13T04:17:50Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-stamp-read @ b6c7c1d558428de8822fea1313fa40e18e2e548c
+# git diff --check and --numstat d46741823d HEAD; node --check on both changed files
+7	8	computer-engine/server/index.mjs
+22	4	tests/computer-engine.test.mjs
+# count nonblank and effective (excluding standalone //, /* and * comment lines) from git show <commit>:computer-engine/server/index.mjs
+d46741823d nonblank 587 effective 500
+HEAD nonblank 586 effective 500
+# Historical writer: git show ac4ed3d:computer-engine/server/index.mjs (232,431)
+  const ownPins = Object.fromEntries(Object.entries(pins).map(([name, pin]) => [name, pin.sha256]))
+      await fs.writeFile(l.stamp, `${JSON.stringify({ pins: ownPins }, null, 2)}\n`)
+# exit 0

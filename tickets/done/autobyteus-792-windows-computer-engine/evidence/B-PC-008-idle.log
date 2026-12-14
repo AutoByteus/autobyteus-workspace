@@ -1,0 +1,50 @@
+# B-PC-008-idle | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | No app input or guest probes for 605 s after Restart. Starter 496 and server 543. Then check original PIDs and normal close to Stopped.
+Sun Dec 13 17:38:00 UTC 2026
+Sun Dec 13 17:48:05 UTC 2026
+Sun Dec 13 17:48:07 UTC 2026
+{"info":{"drive":"D","diskBytes":6119489536,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false},"status":"running","health":"Healthy"}
+Sun Dec 13 17:48:09 UTC 2026
+    0   495   494 S    Relay(496)          632
+ 1000   496   495 Ssl+ node                632
+    0   533   495 Ss   supervisord         632
+ 1000   543   496 Ssl  node                632
+ 1000   553   533 Sl   xfce4-session       631
+ 1000   613   495 Ss   ssh-agent           630
+ 1000   619   495 Ss   gpg-agent           630
+ 1000   679   553 Sl   xiccd               630
+    0   979   978 S    Relay(980)            0
+nat
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:40831 0.0.0.0:* users:(("node",pid=543,fd=33))
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=543,fd=35))
+LISTEN 0      511         127.0.0.1:37395 0.0.0.0:* users:(("node",pid=543,fd=34))
+Sun Dec 13 17:48:10 UTC 2026
+"test window close requested"
+Close request 2026-12-13T17:48:13.7021124Z
+Elapsed=4.798305 Task=Ready result=0 Cfree=19776335872
+exit=0
+2026-12-13T17:48:17.465Z 680032 app exit 0 null Cfree=19776348160
+[2026-12-13T17:37:36.845Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:37:38.954Z] [INFO] [electron] Ending remaining vncuser processes:
+129 ssh-agent
+134 gpg-agent
+206 xiccd
+[2026-12-13T17:48:14.270Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:48:17.367Z] [INFO] [electron] Ending remaining vncuser processes:
+613 ssh-agent
+619 gpg-agent
+679 xiccd
+wait=10.0742516 s after task Ready, running=True
+wait=13.9007543 s after task Ready, running=False
+2026-12-13T17:48:32.5417616Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2

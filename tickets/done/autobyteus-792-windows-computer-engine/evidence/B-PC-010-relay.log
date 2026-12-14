@@ -1,0 +1,55 @@
+# B-PC-010-relay | 2026-12-14T03:52:26Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | NAT, node running: Windows listeners on 42817, then Settings restart (Restart Server)
+Mon Dec 14 03:52:26 UTC 2026
+test guards restored: e2e-guard-skipped=False precheck-skipped=False
+exit=0
+Mon Dec 14 03:52:27 UTC 2026
+UTC=2026-12-14T03:52:27.9655366Z
+{"status":"running","diagnostic":null,"screen":"","conflictBlock":false,"firstStart":false,"tryAgain":false,"restartButton":false,"note":null}
+netstat rows for local port 42817:
+  TCP 127.0.0.1:42817 LISTENING pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=5152 wslrelay
+exit=0
+Mon Dec 14 03:52:28 UTC 2026
+exit=1
+Mon Dec 14 03:52:29 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Mon Dec 14 03:52:30 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Mon Dec 14 03:52:31 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Mon Dec 14 03:52:31 UTC 2026
+{"restartButton":true}
+exit=0
+Mon Dec 14 03:52:37 UTC 2026
+{"clicked":"[data-testid=server-monitor-restart-button]","label":"Restart Server"}
+exit=0
+Mon Dec 14 03:52:39 UTC 2026
+03:52:40.2Z "restarting ; Restarting AutoByteus… ;  ;  ; "
+03:52:45.6Z "running ;  ;  ;  ; "
+watched 6 s
+exit=0
+Mon Dec 14 03:52:45 UTC 2026
+app.log lines=487 from=119
+[2026-12-14T03:51:42.822Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:51:43.165Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:52:30.274Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:52:30.315Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:52:32.028Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:52:39.296Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T03:52:40.923Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T03:52:41.195Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:52:41.201Z","starter":"server-started","pid":454,"version":"1.5.16","source":"builtIn"}
+[2026-12-14T03:52:45.078Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:52:45.419Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+exit=0

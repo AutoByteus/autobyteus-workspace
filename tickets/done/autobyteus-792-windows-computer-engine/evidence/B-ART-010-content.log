@@ -1,0 +1,8 @@
+# B-ART-010-content | 2026-12-14T03:39:31Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | new code present in the packaged app
+copy/resources/app/dist/electron/windows/windowsPortHolder.js
+copy/resources/app/dist/electron/server/windowsServerManager.js:2
+copy/resources/app/dist/electron/server/baseServerManager.js:2
+wslrelay.exe', 'wslservice.exe', 'wslhost.exe'])
+copy/resources/app/dist/renderer/_nuxt/entry.DPL6tVJ0.js
+copy/resources/app/dist/renderer/_nuxt/entry.DPL6tVJ0.js
+copy/resources/app/dist/renderer/_nuxt/entry.DPL6tVJ0.js

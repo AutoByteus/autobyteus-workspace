@@ -1,0 +1,51 @@
+# B-PC-008-screen | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Lifecycle after real browser use: local sign-in and control, verify guest listeners then close app.
+Sun Dec 13 17:50:04 UTC 2026
+{"clicked":"[data-testid=computer-own] button","label":"Open"}
+Sun Dec 13 17:50:05 UTC 2026
+WSL sandboxed Chromium requested local /opened; listener closed
+Sun Dec 13 17:50:10 UTC 2026
+Starter 501
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=545,fd=35))
+verified 127.0.0.1:42817 545 server 545
+LISTEN 0      511         127.0.0.1:38663 0.0.0.0:* users:(("node",pid=545,fd=34))
+verified 127.0.0.1:38663 545 server 545
+LISTEN 0      511         127.0.0.1:37871 0.0.0.0:* users:(("node",pid=545,fd=33))
+verified 127.0.0.1:37871 545 server 545
+Sun Dec 13 17:50:12 UTC 2026
+{"hasTile":true,"text":"Your AutoByteus\nConnected · View only\nDisconnect\nView only","mode":"View only","size":[1920,1080],"rect":{"x":745.2000122070312,"y":119.70000457763672,"width":432.3999938964844,"height":243.22500610351562,"top":119.70000457763672,"right":1177.6000061035156,"bottom":362.92501068115234,"left":745.2000122070312}}
+Sun Dec 13 17:50:18 UTC 2026
+{"clicked":"[data-testid=\"desktop-tile-mode\"]","label":"View only"}
+Sun Dec 13 17:50:19 UTC 2026
+{"hasTile":true,"text":"Your AutoByteus\nConnected · Control\nDisconnect\nControl","mode":"Control","size":[1920,1080],"rect":{"x":745.2000122070312,"y":119.70000457763672,"width":432.3999938964844,"height":243.22500610351562,"top":119.70000457763672,"right":1177.6000061035156,"bottom":362.92501068115234,"left":745.2000122070312}}
+Control click CSS 852,216 Continue, marker changed to 123792; B-PC-008-screen-{view,control}.png.
+Sun Dec 13 17:50:28 UTC 2026
+"test window close requested"
+Close request 2026-12-13T17:50:31.2996926Z
+Elapsed=3.5802333 Task=Ready result=0 Cfree=19770806272
+exit=0
+2026-12-13T17:50:34.257Z 107049 app exit 0 null Cfree=19770806272
+[2026-12-13T17:49:26.746Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:49:29.553Z] [INFO] [electron] Ending remaining vncuser processes:
+144 ssh-agent
+149 gpg-agent
+218 xiccd
+[2026-12-13T17:50:31.835Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:50:34.060Z] [INFO] [electron] Ending remaining vncuser processes:
+615 ssh-agent
+621 gpg-agent
+681 xiccd
+wait=10.0458407 s after task Ready, running=True
+wait=14.5797197 s after task Ready, running=False
+2026-12-13T17:50:49.6241328Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2

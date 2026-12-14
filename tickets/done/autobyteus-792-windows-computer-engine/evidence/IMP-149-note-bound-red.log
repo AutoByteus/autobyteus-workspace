@@ -1,0 +1,311 @@
+# IMP-149-note-bound-red 2026-12-14T02:53:38Z macOS 26.5.2 arm64 Node v22.23.1 load { 14.28 11.13 7.54 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/windowsSetup/__tests__/WindowsSetup.spec.ts; echo "--- starter"; cd autobyteus-server-ts/docker/starter && node --test --test-concurrency=1 tests/server-supervisor.test.mjs
+
+> autobyteus@1.5.16 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/windowsSetup/__tests__/WindowsSetup.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: [32m'starting'[39m }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: [32m'restarting'[39m }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: [32m'restarting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > shows no slow-start line while an update runs
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+serverStore: Updating server status with: { status: [32m'updating'[39m, targetVersion: [32m'1.6.1'[39m }
+
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts (22 tests | 3 failed) 78ms
+   ✓ pauses while choosing; one action when the drive panel closes 14ms
+   ✓ shows NOT_X64 instead of starting any step 2ms
+   ✓ shows WINDOWS_TOO_OLD instead of starting any step 2ms
+   ✓ shows VIRTUALIZATION_OFF instead of starting any step 1ms
+   ✓ offers a retry on the failed wsl step for WSL_PROMPT_REFUSED (AC-B9) 2ms
+   ✓ offers a retry on the failed download step for DOWNLOAD_FAILED (AC-B9) 2ms
+   ✓ offers a retry on the failed download step for ARCHIVE_MISMATCH (AC-B9) 4ms
+   ✓ offers a retry on the failed setUp step for C_BELOW_5_GB (AC-B9) 2ms
+   ✓ waits for Check again when neither drive fits (AC-B4) 3ms
+   ✓ shows BIOS guidance and copies WSL text on setUp 2ms
+   ✓ shows BIOS guidance and copies WSL text on start 2ms
+   ✓ later opening, update and rollback remain distinct from initial setup and never offer reset 3ms
+   ✓ offers first install once: notInstalled 1ms
+   ✓ offers first install once: installed 0ms
+   ✓ offers first install once: notAvailableHere 0ms
+   ✓ offers first install once: failed 0ms
+   ✓ uses the fixed port and warns before an explicit WSL restart, then shows the NAT fallback 9ms
+   ✓ explains Docker discovery instead of declaring its published port unreachable; re-reads on focus 5ms
+   × says from the start that restarting WSL can take about two minutes (CR-18) 11ms
+     → Unable to get [data-testid="windows-starting"] within: <div data-v-94de11b0="" class="fixed inset-0 z-50 overflow-y-auto bg-white text-slate-900" data-testid="windows-setup">
+  <div data-v-94de11b0="" class="flex min-h-full items-center justify-center">
+    <div data-v-94de11b0="" class="px-6 py-10 sm:px-12 w-full" data-testid="windows-first-start">
+      <div class="mx-auto max-w-lg">
+        <h1 class="text-2xl font-semibold text-slate-900">Setting up your AutoByteus…</h1>
+        <p class="mt-2 text-sm leading-6 text-slate-600">On Windows, AutoByteus runs in its own computer on this PC. The app sets it up once.</p>
+        <ol class="mt-7 space-y-5" data-testid="windows-first-start-steps">
+          <li class="flex gap-3" data-testid="windows-step-wsl"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-blue-600 text-white">1</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-900">Turn on WSL (Windows Subsystem for Linux)</p>
+              <p class="mt-0.5 text-sm leading-6 text-slate-600">A free part of Windows that AutoByteus runs in. Windows asks for your permission, then restarts your PC once.</p>
+              <!--v-if-->
+              <!--v-if-->
+            </div>
+          </li>
+          <li class="flex gap-3" data-testid="windows-step-download"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">2</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-500">Download your AutoByteus</p>
+              <!--v-if-->
+              <!--v-if-->
+              <!--v-if-->
+            </div>
+          </li>
+          <li class="flex gap-3" data-testid="windows-step-setUp"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">3</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-500">Set up on D:</p>
+              <!--v-if-->
+              <!--v-if-->
+              <!--v-if-->
+            </div>
+          </li>
+          <li class="flex gap-3" data-testid="windows-step-start"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">4</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-500">Start your AutoByteus</p>
+              <!--v-if-->
+              <!--v-if-->
+              <!--v-if-->
+            </div>
+          </li>
+        </ol><!-- The drive: changeable until step 2 starts -->
+        <p class="mt-8 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500" data-testid="windows-drive-line"><span>Needs about 10 GB of free space on D:.</span><button type="button" class="rounded font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="windows-drive-change">Change</button></p>
+      </div>
+    </div>
+  </div>
+  <!--v-if-->
+</div>
+   × adds a line once a starting is reported slow, and drops it when it ends 5ms
+     → Cannot call text on an empty DOMWrapper.
+   × adds a line once a restarting is reported slow, and drops it when it ends 3ms
+     → Cannot call text on an empty DOMWrapper.
+   ✓ shows no slow-start line while an update runs 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/windowsSetup/__tests__/WindowsSetup.spec.ts > says from the start that restarting WSL can take about two minutes (CR-18)
+Error: Unable to get [data-testid="windows-starting"] within: <div data-v-94de11b0="" class="fixed inset-0 z-50 overflow-y-auto bg-white text-slate-900" data-testid="windows-setup">
+  <div data-v-94de11b0="" class="flex min-h-full items-center justify-center">
+    <div data-v-94de11b0="" class="px-6 py-10 sm:px-12 w-full" data-testid="windows-first-start">
+      <div class="mx-auto max-w-lg">
+        <h1 class="text-2xl font-semibold text-slate-900">Setting up your AutoByteus…</h1>
+        <p class="mt-2 text-sm leading-6 text-slate-600">On Windows, AutoByteus runs in its own computer on this PC. The app sets it up once.</p>
+        <ol class="mt-7 space-y-5" data-testid="windows-first-start-steps">
+          <li class="flex gap-3" data-testid="windows-step-wsl"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-blue-600 text-white">1</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-900">Turn on WSL (Windows Subsystem for Linux)</p>
+              <p class="mt-0.5 text-sm leading-6 text-slate-600">A free part of Windows that AutoByteus runs in. Windows asks for your permission, then restarts your PC once.</p>
+              <!--v-if-->
+              <!--v-if-->
+            </div>
+          </li>
+          <li class="flex gap-3" data-testid="windows-step-download"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">2</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-500">Download your AutoByteus</p>
+              <!--v-if-->
+              <!--v-if-->
+              <!--v-if-->
+            </div>
+          </li>
+          <li class="flex gap-3" data-testid="windows-step-setUp"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">3</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-500">Set up on D:</p>
+              <!--v-if-->
+              <!--v-if-->
+              <!--v-if-->
+            </div>
+          </li>
+          <li class="flex gap-3" data-testid="windows-step-start"><span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-slate-100 text-slate-500">4</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-500">Start your AutoByteus</p>
+              <!--v-if-->
+              <!--v-if-->
+              <!--v-if-->
+            </div>
+          </li>
+        </ol><!-- The drive: changeable until step 2 starts -->
+        <p class="mt-8 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500" data-testid="windows-drive-line"><span>Needs about 10 GB of free space on D:.</span><button type="button" class="rounded font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="windows-drive-change">Change</button></p>
+      </div>
+    </div>
+  </div>
+  <!--v-if-->
+</div>
+ ❯ VueWrapper.BaseWrapper.get ../node_modules/.pnpm/@vue+test-utils@2.4.6/node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:7279:15
+    7277|             return result;
+    7278|         }
+    7279|         throw new Error("Unable to get ".concat(selector, " within: ")…
+       |               ^
+    7280|     };
+    7281|     BaseWrapper.prototype.getComponent = function (selector) {
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts:191:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+ FAIL  components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+Error: Cannot call text on an empty DOMWrapper.
+ ❯ Object.get ../node_modules/.pnpm/@vue+test-utils@2.4.6/node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:1574:27
+    1572|                     return function () { return false; };
+    1573|                 default:
+    1574|                     throw new Error("Cannot call ".concat(String(prop)…
+       |                           ^
+    1575|             }
+    1576|         }
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts:206:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 19 passed (22)
+   Start at  03:53:41
+   Duration  8.45s (transform 4.77s, setup 7.76s, collect 134ms, tests 78ms, environment 205ms, prepare 120ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+--- starter
+TAP version 13
+# Subtest: starts the package with the C4 arguments, its folder as working directory and the starter socket
+ok 1 - starts the package with the C4 arguments, its folder as working directory and the starter socket
+  ---
+  duration_ms: 87.129834
+  type: 'test'
+  ...
+# Subtest: reports the server exit with its code, and kills what it left in its process group
+ok 2 - reports the server exit with its code, and kills what it left in its process group
+  ---
+  duration_ms: 155.538
+  type: 'test'
+  ...
+# Subtest: a server that ignores SIGTERM is killed with its group after the stop limit
+ok 3 - a server that ignores SIGTERM is killed with its group after the stop limit
+  ---
+  duration_ms: 364.739417
+  type: 'test'
+  ...
+# Subtest: a start waits for a successful bind without connecting to the current listener
+ok 4 - a start waits for a successful bind without connecting to the current listener
+  ---
+  duration_ms: 317.3245
+  type: 'test'
+  ...
+# node:events:497
+#       throw er; // Unhandled 'error' event
+#       ^
+# Error: listen EADDRINUSE: address already in use 127.0.0.1:51418
+#     at Server.setupListenHandle [as _listen2] (node:net:1941:16)
+#     at listenInCluster (node:net:1998:12)
+#     at node:net:2207:7
+#     at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+# Emitted 'error' event on Server instance at:
+#     at emitErrorNT (node:net:1977:8)
+#     at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+#   code: 'EADDRINUSE',
+#   errno: -48,
+#   syscall: 'listen',
+#   address: '127.0.0.1',
+#   port: 51418
+# }
+# Node.js v22.23.1
+# Subtest: a held port at the deadline is logged, then the real bind reports the failure
+ok 5 - a held port at the deadline is logged, then the real bind reports the failure
+  ---
+  duration_ms: 607.727208
+  type: 'test'
+  ...
+# Subtest: shutdown while waiting for the bind never launches a late server
+ok 6 - shutdown while waiting for the bind never launches a late server
+  ---
+  duration_ms: 254.759125
+  type: 'test'
+  ...
+# Subtest: a non-EADDRINUSE bind error ends the wait without retrying
+ok 7 - a non-EADDRINUSE bind error ends the wait without retrying
+  ---
+  duration_ms: 69.445
+  type: 'test'
+  ...
+# Subtest: bind probe listens on the exact address and resolves only after close
+ok 8 - bind probe listens on the exact address and resolves only after close
+  ---
+  duration_ms: 0.65725
+  type: 'test'
+  ...
+# Subtest: port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+not ok 9 - port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+  ---
+  duration_ms: 1.808208
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:139:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    150000 !== 300000
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 300000
+  actual: 150000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:149:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: exitCodeOf reports a signal as 128 + its number
+ok 10 - exitCodeOf reports a signal as 128 + its number
+  ---
+  duration_ms: 0.194416
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 9
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1913.628209
+# exit 1

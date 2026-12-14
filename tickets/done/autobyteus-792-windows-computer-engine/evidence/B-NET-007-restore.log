@@ -1,0 +1,59 @@
+# B-NET-007-restore | 2026-12-13 | 05604f6fe0 | Windows 11 x64 WSL2 and Mac arm64 client | quit, restore rule and file, shutdown, reopen on NAT
+Sun Dec 13 16:29:56 UTC 2026
+"test window close requested"
+Close request 2026-12-13T16:29:59.2239354Z
+Elapsed=4.9485071 Task=Ready result=0 Cfree=19792171008
+2026-12-13T16:23:20.154Z 291048 dialog chosen writable
+2026-12-13T16:30:02.702Z 693596 app exit 0 null Cfree=19792015360
+[2026-12-13T16:19:02.032Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T16:19:45.449Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T16:25:46.139Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T16:29:59.778Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+  NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+
+
+
+Sun Dec 13 16:30:06 UTC 2026
+after restoration: config=False; rule count=0
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 16:30:12 UTC 2026
+UTC=2026-12-13T16:30:15.1424561Z before-launch Cfree=19826393088 Dfree=114600751104
+SUCCESS: Attempted to run the scheduled task "ab-api792r7".
+2026-12-13T16:30:15.722Z 135 integrity=medium profile=e2e distribution=AutoByteus-E2E-01d6d18a9818ddf73de0 contract=2 Cfree=19826376704
+2026-12-13T16:30:15.756Z 164 app PID 12380
+2026-12-13T16:30:16.563Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19826376704
+2026-12-13T16:30:16.979Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19826376704
+2026-12-13T16:30:25.327Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19788107776
+Sun Dec 13 16:30:24 UTC 2026
+{"status":200,"mode":"nat","keys":["computerName","runsInContainer","wslNetworking","configuredBaseUrl","localNetwork","tailscale","vpnAddresses"],"wifi":false,"addresses":[],"info":{"drive":"D","diskBytes":6177161216,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false}}
+Sun Dec 13 16:30:26 UTC 2026
+Starter 6
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=54,fd=35))
+verified 127.0.0.1:42817 54 server 54
+LISTEN 0      511         127.0.0.1:45397 0.0.0.0:* users:(("node",pid=54,fd=33))
+verified 127.0.0.1:45397 54 server 54
+LISTEN 0      511         127.0.0.1:45349 0.0.0.0:* users:(("node",pid=54,fd=34))
+verified 127.0.0.1:45349 54 server 54
+Sun Dec 13 16:30:36 UTC 2026
+configuration=False ruleCount=0

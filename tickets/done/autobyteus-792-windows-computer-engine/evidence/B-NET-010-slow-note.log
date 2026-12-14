@@ -1,0 +1,94 @@
+# B-NET-010-slow-note | 2026-12-14T03:54:05Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | NAT, app quit; a root Linux listener takes 42817 in the test guest (WSL relay on Windows); the app is opened (test guards skipped); listener released after 170 s
+Mon Dec 14 03:54:05 UTC 2026
+"window close requested 2026-12-14T03:54:06.119Z"
+UTC=2026-12-14T03:54:08.6264340Z app 9992 exited=True
+2026-12-14T03:54:08.610Z 60493 app exit 0 null Cfree=19510259712
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-876a0cd48c17237bba45    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Mon Dec 14 03:54:15 UTC 2026
+UTC=2026-12-14T03:54:17.2285523Z netstat rows for local port 42817:
+  TCP 127.0.0.1:42817 LISTENING pid=5152 wslrelay
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+User not found.
+Error code: Wsl/WSL_E_USER_NOT_FOUND
+exit=1
+Mon Dec 14 03:54:22 UTC 2026
+UTC=2026-12-14T03:54:23.5354747Z netstat rows for local port 42817:
+  TCP 127.0.0.1:42817 LISTENING pid=5152 wslrelay
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=438,fd=21))
+nat
+exit=0
+Mon Dec 14 03:54:28 UTC 2026
+test guards skipped: e2e-guard=True launcher-precheck=True
+exit=0
+Mon Dec 14 03:54:29 UTC 2026
+on 42817 before launch: wslrelay pid=5152 address=127.0.0.1
+UTC=2026-12-14T03:54:31.9735472Z before-launch Cfree=19510321152 Dfree=116966756352 entries42817=6
+SUCCESS: Attempted to run the scheduled task "ab-api792r10".
+2026-12-14T03:54:32.612Z 119 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T03:54:32.634Z 141 app PID 13256
+exit=0
+Mon Dec 14 03:54:11 UTC 2026
+UTC=2026-12-14T03:54:13.3391144Z starting a Linux listener in the test guest
+2026-12-14T03:54:13.458Z Linux listener holds 127.0.0.1:42817 pid 438
+listener ended
+exit=0
+Mon Dec 14 03:54:33 UTC 2026
+t+0s 03:54:34Z "starting ; Starting AutoByteus… ;  ; "
+t+101s 03:56:15Z "starting ; Starting AutoByteus… | Still starting. This can take a few minutes. ;  ; "
+B-NET-010-slow-note 16980
+released the Linux listener pid 438 at 03:57:24Z
+t+174s 03:57:28Z "running ;  ;  ; "
+exit=0
+Mon Dec 14 03:58:09 UTC 2026
+app.log lines=272 from=0
+[2026-12-14T03:57:14.639Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:57:14.637Z","starter":"server-port-busy","host":"127.0.0.1","port":42817,"remainingMs":139503}
+[2026-12-14T03:57:19.655Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:57:19.653Z","starter":"server-port-busy","host":"127.0.0.1","port":42817,"remainingMs":134487}
+[2026-12-14T03:57:24.423Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:57:24.421Z","starter":"server-started","pid":768,"version":"1.5.16","source":"builtIn"}
+[2026-12-14T03:57:28.059Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:57:28.136Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:57:28.423Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:57:33.529Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:57:38.538Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:57:43.534Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:57:48.534Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:57:53.533Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:57:58.525Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:58:03.525Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:58:08.533Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+exit=0
+Mon Dec 14 03:58:14 UTC 2026
+app.log lines=274 from=0
+[2026-12-14T03:55:49.382Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:55:49.381Z","starter":"server-port-busy","host":"127.0.0.1","port":42817,"remainingMs":224759}
+[2026-12-14T03:55:54.397Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:55:54.396Z","starter":"server-port-busy","host":"127.0.0.1","port":42817,"remainingMs":219744}
+[2026-12-14T03:55:59.412Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:55:59.411Z","starter":"server-port-busy","host":"127.0.0.1","port":42817,"remainingMs":214729}
+[2026-12-14T03:56:04.427Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:56:04.426Z","starter":"server-port-busy","host":"127.0.0.1","port":42817,"remainingMs":209714}
+[2026-12-14T03:56:09.442Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:56:09.441Z","starter":"server-port-busy","host":"127.0.0.1","port":42817,"remainingMs":204699}
+[2026-12-14T03:56:13.658Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+exit=0
+Mon Dec 14 03:58:19 UTC 2026
+app.log lines=276 from=0
+[2026-12-14T03:54:33.461Z] [INFO] [electron] ServerStatusManager: Starting internal server
+[2026-12-14T03:54:33.631Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T03:54:34.138Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:54:34.148Z","starter":"server-port-busy","host":"127.0.0.1","port":42817,"remainingMs":299992}
+[2026-12-14T03:54:39.154Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:54:39.165Z","starter":"server-port-busy","host":"127.0.0.1","port":42817,"remainingMs":294975}
+exit=0

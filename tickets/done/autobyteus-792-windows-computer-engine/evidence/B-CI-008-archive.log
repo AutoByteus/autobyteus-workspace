@@ -1,0 +1,14 @@
+# B-CI-008 | c1d87651fd | 2026-12-13 | hosted Linux x64 and Windows x64, gh api job status and WSL build_only job evidence
+2026-12-13T17:11:43Z 49138647100 c1d87651fd12ab0d5826464181d64daae11ed908 151158671290 Build and verify Windows Linux archive in_progress None
+2026-12-13T17:11:43Z 49138647100 c1d87651fd12ab0d5826464181d64daae11ed908 151158671396 Build Windows x64 in_progress None
+2026-12-13T17:21:59Z 49138647100 c1d87651fd12ab0d5826464181d64daae11ed908 151158671396 Build Windows x64 completed success
+2026-12-13T17:22:48Z 49138647100 c1d87651fd12ab0d5826464181d64daae11ed908 151158671290 Build and verify Windows Linux archive completed success
+1540 2026-12-13T17:21:39.3542168Z WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+1548 2026-12-13T17:21:48.2313763Z Chromium opened the sign-in page; fixture listener closed.
+1549 2026-12-13T17:21:48.2950586Z LISTEN 0      511    127.0.0.1:29700 0.0.0.0:* users:(("node",pid=43,fd=42))
+1550 2026-12-13T17:21:48.2951772Z LISTEN 0      511    127.0.0.1:37263 0.0.0.0:* users:(("node",pid=43,fd=40))
+1551 2026-12-13T17:21:48.2952871Z LISTEN 0      511    127.0.0.1:43675 0.0.0.0:* users:(("node",pid=43,fd=41))
+1553 2026-12-13T17:21:48.3010235Z 127.0.0.1:29700 node pid=43 (server)
+1554 2026-12-13T17:21:48.3011427Z 127.0.0.1:37263 node pid=43 (server)
+1555 2026-12-13T17:21:48.3013786Z 127.0.0.1:43675 node pid=43 (server)
+2026-12-13T17:22:49Z both gates passed

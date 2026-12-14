@@ -125,6 +125,7 @@
               {{ working && problemFor === 'folder' ? t('applicationsPage.working') : t('applicationsPage.folder.install') }}
             </button>
           </div>
+          <WindowsFolderRefusal v-if="refusedFolder" :path="refusedFolder" @again="browse" />
           <p class="mt-2 flex items-start gap-1.5 text-xs leading-5 text-slate-500" data-testid="application-folder-tip">
             <Icon icon="heroicons:information-circle" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
             <span>{{ t('applicationsPage.folder.tip') }}</span>
@@ -140,6 +141,7 @@
 </template>
 
 <script setup lang="ts">
+import WindowsFolderRefusal from '~/components/folderPicker/WindowsFolderRefusal.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -239,12 +241,14 @@ const installFolder = async (): Promise<void> => {
   }
 }
 
+const refusedFolder = ref('')
 async function browse(): Promise<void> {
   if (picking.value || working.value) return
   picking.value = true
   try {
     const picked = await pickFolderPath()
-    if (picked) folderPath.value = picked
+    refusedFolder.value = picked && 'refused' in picked ? picked.windowsPath : ''
+    if (picked && 'path' in picked) folderPath.value = picked.path
   } finally {
     picking.value = false
     folderInput.value?.focus()

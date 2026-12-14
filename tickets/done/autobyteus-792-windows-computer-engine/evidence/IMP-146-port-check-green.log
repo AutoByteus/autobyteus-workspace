@@ -1,0 +1,46 @@
+# IMP-146-port-check-green 2026-12-14T02:52:53Z macOS 26.5.2 arm64 Node v22.23.1 load { 14.05 10.74 7.22 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:electron --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts (6 tests | 2 failed) 65ms
+   ✓ starts a WSL node although Windows refuses the bind, when only WSL itself listens 4ms
+   × refuses, naming the Windows program that listens on 127.0.0.1 4ms
+     → Backend port 54321 is in use
+   × refuses, naming the Windows program that listens on [::1] 1ms
+     → Backend port 54321 is in use
+   ✓ lets the Linux decide when netstat cannot be read 1ms
+   ✓ runs the same check on Restart Server and on restart-wsl 2ms
+   ✓ raises nothing for a start that was stopped while the port was read 53ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > refuses, naming the Windows program that listens on 127.0.0.1
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > refuses, naming the Windows program that listens on [::1]
+PortConflictError: Backend port 54321 is in use
+ ❯ WindowsServerManager.waitForPortToBeFree server/windowsServerManager.ts:96:11
+     94|     logger.info(`Windows listeners on port ${this.serverPort}: ${found…
+     95|     if (!owners.length) return
+     96|     throw new PortConflictError({
+       |           ^
+     97|       kind: 'port-conflict', port: this.serverPort, owners, inspection…
+     98|     })
+ ❯ WindowsServerManager.startAttempt server/baseServerManager.ts:131:7
+ ❯ ServerStatusManager.initializeServer server/serverStatusManager.ts:71:7
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:81:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  03:52:53
+   Duration  335ms (transform 90ms, setup 0ms, collect 112ms, tests 65ms, environment 0ms, prepare 37ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

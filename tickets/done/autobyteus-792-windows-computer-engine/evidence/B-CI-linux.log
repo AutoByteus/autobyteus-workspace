@@ -1,0 +1,38 @@
+# B-CI Linux x64; gh api repos/AutoByteus/autobyteus-workspace/actions/jobs/151074880880/logs; release-desktop.yml:418-422; workflow_dispatch build-only
+# ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66 https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49112241661/job/151074880880
+2026-12-13T12:59:17.1213377Z ##[group]Run node --test scripts/desktop-package/*.test.mjs
+2026-12-13T12:59:17.2246235Z # Subtest: (f) repository drift: the signing files on disk equal the latest reviewed version
+2026-12-13T12:59:17.2246913Z not ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+2026-12-13T12:59:17.2247356Z   ---
+2026-12-13T12:59:17.2247624Z   duration_ms: 0.614264
+2026-12-13T12:59:17.2247906Z   type: 'test'
+2026-12-13T12:59:17.2248623Z   location: '/home/runner/work/autobyteus-workspace/autobyteus-workspace/scripts/desktop-package/desktop-signing-witness.test.mjs:81:1'
+2026-12-13T12:59:17.2249295Z   failureType: 'testCodeFailure'
+2026-12-13T12:59:17.2250668Z   error: 'Signing code at the commit to tag is not the latest reviewed version: .github/workflows/release-desktop.yml. Review the change and append it to reviewedSigningCode; no tag created.'
+2026-12-13T12:59:17.2251434Z   code: 'ERR_TEST_FAILURE'
+2026-12-13T12:59:17.2251740Z   stack: |-
+2026-12-13T12:59:17.2252510Z     requireState (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+2026-12-13T12:59:17.2253667Z     checkSigningCodeToTag (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/scripts/desktop-package/check-release-trust.mjs:42:3)
+2026-12-13T12:59:17.2254930Z     TestContext.<anonymous> (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/scripts/desktop-package/desktop-signing-witness.test.mjs:83:16)
+2026-12-13T12:59:17.2270110Z     Test.runInAsyncScope (node:async_hooks:214:14)
+2026-12-13T12:59:17.5541534Z 1..84
+2026-12-13T12:59:17.5541685Z # tests 84
+2026-12-13T12:59:17.5541843Z # suites 0
+2026-12-13T12:59:17.5541996Z # pass 83
+2026-12-13T12:59:17.5542147Z # fail 1
+2026-12-13T12:59:17.5542294Z # cancelled 0
+2026-12-13T12:59:17.5542452Z # skipped 0
+2026-12-13T12:59:17.5542613Z # todo 0
+2026-12-13T12:59:17.5542795Z # duration_ms 411.077129
+2026-12-13T12:59:17.5574998Z ##[error]Process completed with exit code 1.
+
+# Linux arm64; same command, same tree, gh api repos/AutoByteus/autobyteus-workspace/actions/jobs/151074880941/logs
+# https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49112241661/job/151074880941
+2026-12-13T12:59:37.9809032Z ##[group]Run node --test scripts/desktop-package/*.test.mjs
+2026-12-13T12:59:38.1367308Z not ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+2026-12-13T12:59:38.1369410Z   location: '/home/runner/work/autobyteus-workspace/autobyteus-workspace/scripts/desktop-package/desktop-signing-witness.test.mjs:81:1'
+2026-12-13T12:59:38.1371000Z   error: 'Signing code at the commit to tag is not the latest reviewed version: .github/workflows/release-desktop.yml. Review the change and append it to reviewedSigningCode; no tag created.'
+2026-12-13T12:59:38.6163927Z # tests 84
+2026-12-13T12:59:38.6164287Z # pass 83
+2026-12-13T12:59:38.6164460Z # fail 1
+2026-12-13T12:59:38.6216643Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,28 @@
+# IMP-124-root-view 2026-12-13T16:57:59Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine ec3edef2013b50043860259dc5fc0bbe40349bda; env -i PATH=... HOME=TMPDIR=<scratch>
+# cd autobyteus-web && node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-124-root-view.mjs IMP-124
+PASS [
+  'missing-en',
+  'restart cancelled',
+  'restored-en',
+  'recovered access menu opens and dismisses',
+  'new-missing',
+  'new-restored',
+  'missing-zh',
+  'restored-zh'
+]
+{
+  checks: [
+    'missing-en',
+    'restart cancelled',
+    'restored-en',
+    'recovered access menu opens and dismisses',
+    'new-missing',
+    'new-restored',
+    'missing-zh',
+    'restored-zh'
+  ],
+  errors: [],
+  cleanup: { scratchRemoved: true, browserClosed: true }
+}
+# exit 0

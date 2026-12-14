@@ -1,0 +1,13 @@
+# B-CI 2026-12-13 ae327b1f13 macOS arm64: gh api wsl-x64 ZIP, checksum, extract, verify all parts and joined bytes.
+Sun Dec 13 13:07:29 UTC 2026
+github.com/AutoByteus/autobyteus-workspace/actions/runs/49112241661 ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66 wsl-x64
+Artifact 16675887517 bytes=2433232632 SHA-256=402f9e6750e9d1e09d55688e1fc3e22852997df586fe81d395e9e33b39ac54bc
+wsl-x64.zip: OK
+autobyteus-wsl-1.5.16-beta.11-x64.json 576
+autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.001 1900000000
+autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002 533231506
+Sun Dec 13 13:15:46 UTC 2026
+manifest wsl-x64/autobyteus-wsl-1.5.16-beta.11-x64.json b2ade6f126c16a399fa67a22e64e8c7036589bd3c2a1179417b70ded682a03e8 unpackedBytes 5844172800
+wsl-x64/autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.001 1900000000 2e48e056b8dc7063a656487b3a01b90d1038068962e083808ec13c869bb2503d verified
+wsl-x64/autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002 533231506 dbceaf0d91b1ab185562cecaf4d6c64d72b8a820d247c36ba2d9b28082218c5a verified
+joined 2433231506 16c9e3f4fd85df8c6b90101ca11604c73e19d7a718d0754f7131f892fcc15ac8 verified

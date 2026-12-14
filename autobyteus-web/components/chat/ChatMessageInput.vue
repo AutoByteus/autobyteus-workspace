@@ -105,7 +105,7 @@ const props = defineProps<{
   mentionSource: MentionCandidateSource | null
   autofocus?: boolean
 }>()
-const emit = defineEmits<{ (event: 'submit'): void }>()
+const emit = defineEmits<{ submit: []; attachFiles: [files: File[]] }>()
 
 const MIN_HEIGHT = 56
 const MAX_HEIGHT = 220
@@ -114,7 +114,7 @@ const mentionListId = `chat-mention-menu-${useId()}`
 const rootRef = ref<HTMLElement | null>(null)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const height = ref(MIN_HEIGHT)
-const { resolveDroppedFilePaths } = useComposerFilePathDrop()
+const { resolveDroppedFilePaths } = useComposerFilePathDrop(files => emit('attachFiles', files))
 
 const setText = (text: string) => {
   if (props.context) props.context.requirement = text

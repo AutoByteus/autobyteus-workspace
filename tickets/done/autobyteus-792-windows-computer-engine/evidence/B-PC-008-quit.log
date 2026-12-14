@@ -1,0 +1,26 @@
+# B-PC-008-quit | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Fresh app close. No extra guest sessions. Observe held exit and logged residual process names, time to Stopped by list only.
+Sun Dec 13 17:35:47 UTC 2026
+"test window close requested"
+Close request 2026-12-13T17:35:50.2573599Z
+Elapsed=3.759395 Task=Ready result=0 Cfree=19787210752
+2026-12-13T17:33:44.509Z 28307 fixture done autobyteus-wsl-1.5.16-x64.tar.gz.002
+2026-12-13T17:35:52.555Z 156353 app exit 0 null Cfree=19787079680
+[2026-12-13T17:35:50.774Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:35:52.433Z] [INFO] [electron] Ending remaining vncuser processes:
+107 ssh-agent
+112 gpg-agent
+172 xiccd
+wait=10.0940189 s after task Ready, running=True
+wait=13.9395119 s after task Ready, running=False
+2026-12-13T17:36:08.1445326Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2

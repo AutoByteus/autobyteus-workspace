@@ -1,0 +1,40 @@
+# B-PC API-REV-005, 2026-12-13 ace5b3d1dd Windows x64, ab-api792r5 LIMITED task, fresh e2e copy on D: 42817 observed at 127.0.0.1:42818 via preload getWindowsSetupState. Manifest and bytes via 127.0.0.1:42819. UTC.
+Sun Dec 13 14:03:58 UTC 2026
+SUCCESS: The scheduled task "ab-api792r5" has successfully been created.
+{"LogonType":3,"RunLevel":0}
+UTC=2026-12-13T14:04:01.1570046Z before-launch Cfree=20227063808 Dfree=123187449856
+SUCCESS: Attempted to run the scheduled task "ab-api792r5".
+2026-12-13T14:04:01.720Z 127 integrity=medium profile=e2e distribution=AutoByteus-E2E-093b64660d1070a09461 contract=2 Cfree=20227063808
+2026-12-13T14:04:01.825Z 231 app PID 5036
+2026-12-13T14:04:05.042Z null Cfree=20226920448
+2026-12-13T14:04:05.215Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=20226920448
+2026-12-13T14:04:06.164Z {"step":"wsl","status":"needsUser","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433229770,"firstStart":false} Cfree=20226920448
+2026-12-13T14:04:06.330Z {"step":"wsl","status":"needsUser","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433229770,"firstStart":true,"line":"Needs about 10 GB of free space on D:."} Cfree=20226920448
+2026-12-13T14:04:07.893Z {"step":"wsl","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433229770,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20226920448
+2026-12-13T14:04:08.076Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":1113981,"total":2433229770,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20226920448
+2026-12-13T14:04:12.823Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":501438372,"total":2433229770,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20226924544
+2026-12-13T14:04:17.177Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":1010042067,"total":2433229770,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20226854912
+2026-12-13T14:04:21.690Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":1517021832,"total":2433229770,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20226834432
+2026-12-13T14:04:25.593Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":2000556328,"total":2433229770,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20226834432
+2026-12-13T14:05:12.157Z {"step":"setUp","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"running","start":"waiting"},"bytes":2433229770,"total":2433229770,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20226498560
+2026-12-13T14:05:53.342Z {"step":"start","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":2433229770,"total":2433229770,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20188659712
+2026-12-13T14:06:07.026Z {"step":"ready","status":"done","drive":"D","drives":[{"letter":"D","freeBytes":123182272512,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":2433229770,"total":2433229770,"firstStart":false} Cfree=20150005760
+Sun Dec 13 14:06:11 UTC 2026
+disk=6119489536
+freeC=20150087680
+2026-12-13T14:04:05.629Z 4035 fixture GET autobyteus-wsl-1.5.16-beta.11-x64.json 576
+2026-12-13T14:04:05.637Z 4043 fixture done autobyteus-wsl-1.5.16-beta.11-x64.json
+2026-12-13T14:04:08.040Z 6446 fixture GET autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.001 1900000000
+2026-12-13T14:04:24.709Z 23115 fixture done autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.001
+2026-12-13T14:04:24.727Z 23133 fixture GET autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002 533229770
+2026-12-13T14:04:29.207Z 27613 fixture done autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002
+{"status":"ok","message":"Server is running"}  NAME                                   STATE           VERSION
+* Ubuntu                                 Stopped         2
+  AutoByteus-E2E-093b64660d1070a09461    Running         2
+  autobyteus-proto                       Stopped         2
+  autobyteus-test                        Stopped         2
+  docker-desktop                         Stopped         2
+Sun Dec 13 14:06:17 UTC 2026
+{"info":{"drive":"D","diskBytes":6119489536,"version":"1.5.16-beta.11","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false},"status":"running","folders":{"ok":true,"folders":[{"implicit":true,"windowsPath":"D:\\autobyteus-test\\api792r5\\profile\\AutoByteus-Shared","linuxPath":"/home/vncuser/AutoByteus-Shared","writable":true}]}}
+Sun Dec 13 14:07:27 UTC 2026
+{"last":"Not installed\n\nDictate instead of typing. Speech becomes text on this computer. Uses the microphone; downloads about 2 GB on install.\n\nInstall\nNETWORK PROVIDERS\nTailscale\n1.1.0\nNot installed\n\nConnect your AutoByteus nodes through your Tailscale account. This computer needs no Tailscale app: AutoByteus joins as a machine of its own. AutoByteus is never opened to the internet. Needs no administrator password; downloads about 30 MB on install.\n\nInstall\nYour VPN\n1.0.0\nNot installed\n\nUse the VPN this computer is already on, such as WireGuard or OpenVPN. Your VPN app keeps the connection; AutoByteus only uses it and is never opened to the internet. Nothing to download.\n\nInstall","textLength":1095,"ownRow":false,"isWindows":true}

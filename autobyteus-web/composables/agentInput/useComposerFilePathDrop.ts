@@ -6,9 +6,9 @@ import type { TreeNode } from '~/utils/fileExplorer/TreeNode'
 /**
  * Resolves the file paths a drop onto a message textarea should insert as text:
  * file-explorer nodes (absolute, under the active workspace), native files in Electron,
- * or plain file names in a browser.
+ * or plain file names in a remote window. Windows uploads through Context Files instead.
  */
-export function useComposerFilePathDrop() {
+export function useComposerFilePathDrop(attachFiles: (files: File[]) => void) {
   const windowNodeContextStore = useWindowNodeContextStore()
   const workspaceStore = useWorkspaceStore()
 
@@ -38,7 +38,12 @@ export function useComposerFilePathDrop() {
       }
     }
 
-    if (windowNodeContextStore.isEmbeddedWindow && dataTransfer.files.length > 0 && window.electronAPI) {
+    if (windowNodeContextStore.isWindowsOwnWindow && dataTransfer.files.length > 0) {
+      attachFiles(Array.from(dataTransfer.files))
+      return []
+    }
+
+    if (windowNodeContextStore.sharesThisComputersFiles && dataTransfer.files.length > 0 && window.electronAPI) {
       console.log('[INFO] Drop event from native OS in Electron.')
       const files = Array.from(dataTransfer.files)
       const paths = (await Promise.all(files.map(f => window.electronAPI.getPathForFile(f))))
@@ -47,7 +52,7 @@ export function useComposerFilePathDrop() {
       return paths
     }
 
-    if (!windowNodeContextStore.isEmbeddedWindow && dataTransfer.files.length > 0) {
+    if (!windowNodeContextStore.sharesThisComputersFiles && dataTransfer.files.length > 0) {
       console.log('[INFO] Drop event from native OS in browser, using filenames as fallback.')
       return Array.from(dataTransfer.files).map(file => file.name)
     }

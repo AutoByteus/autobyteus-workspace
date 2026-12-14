@@ -1,0 +1,21 @@
+# API-07-resolution-probe | f38743e5da8cdd386a698d589f84b7c4432f5d3b | 2026-12-14T05:53:28Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98fu1/probes/resolve.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98fu1/gate/clone HEAD=f38743e5da8cdd386a698d589f84b7c4432f5d3b
+SDK dist present: 116 files
+tsc pipeline status: 2
+--- the three module names as resolved (trace lines for the probe file):
+      2 ======== Module name '@autobyteus/application-frontend-sdk' was successfully resolved to '/tmp/api98fu1/gate/clone/autobyteus-application-frontend-sdk/src/index.ts'. ========
+      1 ======== Module name '@autobyteus/application-frontend-sdk/computer-screen' was successfully resolved to '/tmp/api98fu1/gate/clone/autobyteus-application-frontend-sdk/src/computer-screen.ts'. ========
+      1 ======== Module name '@autobyteus/application-frontend-sdk/agent-chat' was successfully resolved to '/tmp/api98fu1/gate/clone/autobyteus-application-frontend-sdk/src/agent-chat/index.ts'. ========
+--- files of the SDK in the program (from --listFiles): under src: 29; under dist: 0
+--- SDK src files in the program that the probe entries reach:
+/tmp/api98fu1/gate/clone/autobyteus-application-frontend-sdk/src/index.ts
+/tmp/api98fu1/gate/clone/autobyteus-application-frontend-sdk/src/computer-screen.ts
+/tmp/api98fu1/gate/clone/autobyteus-application-frontend-sdk/src/agent-chat/index.ts
+--- any resolution to a dist path:
+0
+--- errors mentioning the SDK, the probe or the client (all other errors are the 848 baseline test-file errors):
+../autobyteus-application-frontend-sdk/src/computer-screen.ts(1,17): error TS7016: Could not find a declaration file for module '@novnc/novnc'. '/tmp/api98fu1/gate/clone/node_modules/.pnpm/@novnc+novnc@1.7.0-g7c36fab/node_modules/@novnc/novnc/core/rfb.js' impl
+probe removed; untracked probe files: 1
+# exit 0  (2026-12-14T05:54:49Z)
