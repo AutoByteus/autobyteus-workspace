@@ -1,0 +1,26 @@
+url https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49308090787
+head 9eb7b53e5be16d45b8319eb092008e85b760fb12 codex/autobyteus-344-harnesses-on-every-node
+conclusion success
+  Resolve Release Metadata: success
+  Build Linux ARM64: success
+  Build macOS Intel x64: success
+  Build Linux x64: success
+  Build Windows x64: success
+  Build and verify Windows Linux archive: success
+  Build macOS ARM64: success
+  Sign authenticated Linux desktop releases: skipped
+  Publish GitHub Release: skipped
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:26:38.8292665Z #15 5.928 git is already the newest version (1:2.43.0-1ubuntu7.5).
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:26:38.8293493Z #15 5.928 ripgrep is already the newest version (14.1.0-1).
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:26:38.8294181Z #15 5.928 curl is already the newest version (8.5.0-2ubuntu10.16).
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:26:38.8294816Z #15 5.928 ca-certificates is already the newest version (20261130ubuntu0.24.04.1).
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:27:46.0105538Z #42 26.80 Built-in agents bootstrap smoke check passed.
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:27:46.0106380Z #42 26.84 Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:28:25.2074420Z #48 [builder 31/31] RUN pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/ser
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:28:38.3180187Z #48 15.20 Embedding runtime validation passed
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:28:52.5967043Z #51 [runtime  9/17] COPY --from=builder /out/system-level /opt/autobyteus/system-level
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:29:56.4943245Z #6 [stage-0 2/6] RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends     q
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:30:01.6814595Z #6 5.338 util-linux is already the newest version (2.39.3-9ubuntu6.7).
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:30:01.6815214Z #6 5.338 iproute2 is already the newest version (6.1.0-1ubuntu6.4).
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:30:01.6816198Z #6 5.338 procps is already the newest version (2:4.0.4-4ubuntu3.3).
+Build and verify Windows Linux archive	Build the release image, export it for WSL and check the rejoined archive	2026-12-14T14:30:06.6006512Z #6 10.26 Removing user vncuser from group sudo

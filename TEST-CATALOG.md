@@ -142,8 +142,8 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/__tests__/deepseek-runtime/`
 
 ### `runtime-management`: Runtimes: availability and capabilities
-- Proves: Which runtimes are available, signed in, offered models, runtime capabilities, the Agent Runtimes settings.
-- Needed when: Adding a runtime, changing availability, sign-in checks, model lists.
+- Proves: Which runtimes are available, signed in, offered models, runtime capabilities, the Agent Runtimes settings; on image nodes, the node's own installs and updates of the agent runtimes (store, shims, rollback, going back, the automatic switch; on a real image node in the gated `agent-runtime-node-installs-container.e2e.test.ts`).
+- Needed when: Adding a runtime, changing availability, sign-in checks, model lists, how a node installs or updates agent runtimes, or the image's agent runtimes.
 - Code: `autobyteus-server-ts/src/available-agent-runtimes`; `autobyteus-server-ts/src/runtime-management`; `autobyteus-server-ts/src/launch-preferences`; autobyteus-web/{components,services,composables,utils,stores}/ named capabilities
 - Folders:
   - `autobyteus-server-ts/tests/e2e/runtime/runtime-management/`

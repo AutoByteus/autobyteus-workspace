@@ -1,0 +1,45 @@
+== Build Server Image (linux/amd64)
+Image: ubuntu-26.04
+[36;1mDIGEST="$(jq -r --arg variant "${VARIANT_LABEL}" '.baseImages[$variant] // empty' "${LEVEL_FILE}")"[0m
+[36;1mif [[ -z "${DIGEST}" ]]; then[0m
+[36;1m  echo "::error::${LEVEL_FILE} has no base image digest for the variant '${VARIANT_LABEL}'."[0m
+[36;1mecho "base_image_digest=${DIGEST}" >> "${GITHUB_OUTPUT}"[0m
+System level 3: the system part is unchanged (09a0a182cad75bb84aead5d5468263eda0e7ed87bbcbe6f3594bd47b6cc7ccdb)
+  build-args: BASE_IMAGE_DIGEST=sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+  outputs: type=image,name=***/***-server,push-by-digest=true,name-canonical=true,push=true
+[command]/usr/bin/docker buildx build --build-arg BASE_IMAGE_DIGEST=sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247 --build-arg CLI_INSTALL_CACHE_BUSTER=49308052601 --file ***-server-ts/docker/Dockerfile.monorepo --i
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 done
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 0.1s done
+== Build Server Image (linux/arm64)
+Image: ubuntu-24.04-arm
+[36;1mDIGEST="$(jq -r --arg variant "${VARIANT_LABEL}" '.baseImages[$variant] // empty' "${LEVEL_FILE}")"[0m
+[36;1mif [[ -z "${DIGEST}" ]]; then[0m
+[36;1m  echo "::error::${LEVEL_FILE} has no base image digest for the variant '${VARIANT_LABEL}'."[0m
+[36;1mecho "base_image_digest=${DIGEST}" >> "${GITHUB_OUTPUT}"[0m
+System level 3: the system part is unchanged (09a0a182cad75bb84aead5d5468263eda0e7ed87bbcbe6f3594bd47b6cc7ccdb)
+  build-args: BASE_IMAGE_DIGEST=sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+  outputs: type=image,name=***/***-server,push-by-digest=true,name-canonical=true,push=true
+[command]/usr/bin/docker buildx build --build-arg BASE_IMAGE_DIGEST=sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247 --build-arg CLI_INSTALL_CACHE_BUSTER=49308052601 --file ***-server-ts/docker/Dockerfile.monorepo --i
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 done
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 2.10MB / 13.93MB 0.2s
+#4 sha256:d767384bcc0f67e87fc678874f8ec62ddb408aeeb26def25b05e6be08c790ed7 13.93MB / 13.93MB 0.2s done
+== Publish Server Image
+Image: ubuntu-26.04
+  pattern: server-image-digest-*
+  path: /home/runner/work/_temp/digests
+Filtering artifacts by pattern 'server-image-digest-*'
+- server-image-digest-amd64 (ID: 16762954783, Size: 185, Expected Digest: sha256:269a7f433f231a326b6841b33c802de9a2f8cbb59f8975290acfd2b3ef598fc2)
+- server-image-digest-arm64 (ID: 16762748642, Size: 186, Expected Digest: sha256:d3f555eb48f49ed25b13e6f3780a45dc8f6f14cdf0a3cfd174292bd47ecf518a)
+Starting download of artifact to: /home/runner/work/_temp/digests
+Starting download of artifact to: /home/runner/work/_temp/digests
+SHA256 digest of downloaded artifact is 269a7f433f231a326b6841b33c802de9a2f8cbb59f8975290acfd2b3ef598fc2
+SHA256 digest of downloaded artifact is d3f555eb48f49ed25b13e6f3780a45dc8f6f14cdf0a3cfd174292bd47ecf518a
+[36;1mAMD64_DIGEST="$(cat "${RUNNER_TEMP}/digests/amd64")"[0m
+[36;1mARM64_DIGEST="$(cat "${RUNNER_TEMP}/digests/arm64")"[0m
+[36;1mSOURCES=("${IMAGE_NAME}@${AMD64_DIGEST}" "${IMAGE_NAME}@${ARM64_DIGEST}")[0m
+[36;1mEXPECTED="$(printf 'linux/amd64 %s\nlinux/arm64 %s' "${AMD64_DIGEST}" "${ARM64_DIGEST}")"[0m

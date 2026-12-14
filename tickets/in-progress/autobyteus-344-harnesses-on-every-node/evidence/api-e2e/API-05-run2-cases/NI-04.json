@@ -1,0 +1,33 @@
+{
+  "newest": "0.177.4",
+  "served": [
+    "@openai/codex@0.177.4"
+  ],
+  "row": {
+    "runtimeKind": "codex_app_server",
+    "installed": true,
+    "installedVersion": "0.174.0",
+    "previousVersion": null,
+    "skippedVersion": {
+      "version": "0.177.4",
+      "reason": "FAILED_CHECK"
+    },
+    "updates": {
+      "state": "CHECKING",
+      "latestVersion": "0.177.4"
+    },
+    "operation": {
+      "kind": "UPDATE",
+      "state": "FAILED",
+      "fromVersion": "0.174.0",
+      "toVersion": null,
+      "error": "codex 0.177.4 did not start on this node; 0.174.0 stays in use."
+    }
+  },
+  "shim": "codex-cli 0.174.0",
+  "left": [],
+  "refused": {
+    "code": "AGENT_RUNTIME_VERSION_SKIPPED",
+    "message": "Version 0.177.4 was skipped on this node: it did not start."
+  }
+}

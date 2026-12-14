@@ -1,0 +1,19 @@
+Rendered check of Settings -> Agent Runtimes (this worktree's autobyteus-web, Nuxt dev server on 127.0.0.1:63082, its proxy
+to test node ab344-page: :beta image + this server package, AUTO_UPDATE_AGENT_RUNTIMES=false, claude updated once, owner
+credential added by the dev proxy). DOM text read with document.body.innerText; screenshot after the go-back.
+
+Before (buttons: Check again, Sign in, Update, Use previous version (2.1.337), Update, Sign in, Update):
+  "The agent runtimes AutoByteus uses on this node. The node installs and updates them itself; use Update to update one now, or go back to its previous version."
+  Codex App Server 0.174.0  Update available (version 0.177.4)  [Sign in] [Update]
+  Claude Agent SDK 2.1.346  Up to date  [Use previous version (2.1.337)]
+  Antigravity CLI 1.5.26    Update available (version 1.5.30)  [Update]
+  Grok Build 1.0.106        Update available (version 1.0.112) [Sign in] [Update]
+  DeepSeek Harness Not installed  "This node installs it at its next check while automatic updates are on (Settings -> Update checks)."
+  No "Use previous version" on any row without a previous version (AC-006 alternate).
+
+After clicking "Use previous version (2.1.337)":
+  Claude Agent SDK 2.1.337  "Version 2.1.346 skipped: you went back from it."  "Went back from 2.1.346 to 2.1.337."
+  [Use previous version (2.1.346)]  (C-11/DS-004: the action swaps active and previous)
+
+Harness note: the header reads "Embedded Node · This computer" because in dev mode the window's node is the frontend's own
+origin (nuxt.config.ts, development proxy); not product behavior of a Docker node window.

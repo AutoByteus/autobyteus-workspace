@@ -1,0 +1,93 @@
+# API-03 Docker launcher access code (Windows) workflow on the ticket branch (AC-010, AC-011, AC-012 PowerShell side)
+# Command: gh workflow run docker-launcher-windows.yml --ref codex/autobyteus-344-harnesses-on-every-node -> run 49308060122
+# Date: 2026-12-14T14:31:56Z
+9eb7b53e5be16d45b8319eb092008e85b760fb12	success	https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49308060122
+== jobs and steps
+PowerShell launcher access code	success
+   Set up job	success
+   Checkout	success
+   Setup Python	success
+   Tool versions	success
+   The PowerShell launcher sources parse	success
+   The launcher's access code against a fake Docker	success
+   Post Setup Python	success
+   Post Checkout	success
+   Complete job	success
+== log excerpt job 151717802459
+Image: windows-2025-vs2026
+  repository: AutoByteus/autobyteus-workspace
+Syncing repository: AutoByteus/autobyteus-workspace
+Working directory is 'D:\a\autobyteus-workspace\autobyteus-workspace'
+[command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\autobyteus-workspace\autobyteus-workspace
+Deleting the contents of 'D:\a\autobyteus-workspace\autobyteus-workspace'
+[command]"C:\Program Files\Git\bin\git.exe" init D:\a\autobyteus-workspace\autobyteus-workspace
+Initialized empty Git repository in D:/a/autobyteus-workspace/autobyteus-workspace/.git/
+[command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/AutoByteus/autobyteus-workspace
+From https://github.com/AutoByteus/autobyteus-workspace
+##[group]Run $PSVersionTable.PSVersion.ToString()
+[36;1m$PSVersionTable.PSVersion.ToString()[0m
+shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+##[group]Run $out = python -m unittest -v scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_powershell_launcher_parses_when_pwsh_is_available 2>&1 | Out-String
+[36;1m$out = python -m unittest -v scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_powershell_launcher_parses_when_pwsh_is_available 2>&1 | Out-String[0m
+[36;1mif ($out -match 'skipped') { Write-Host 'The parse test was skipped: pwsh not found.'; exit 1 }[0m
+shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+test_powershell_launcher_parses_when_pwsh_is_available (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_powershell_launcher_parses_when_pwsh_is_available) ... ok
+##[group]Run pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/windows/launcher-access-code-smoke.ps1
+[36;1mpwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/windows/launcher-access-code-smoke.ps1[0m
+shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+PASS  new-container exits 0
+PASS  new-container prints the access code
+PASS  the code carries 127.0.0.1:<backend port>
+PASS  the "this computer only" note
+PASS  FU-004: a new node gets no workspace volume
+PASS  FU-004: its storage text lists no workspace volume
+PASS  new-container with 1 existing node(s) creates autobyteus-server-s01bc921260-1
+PASS  new-container with 2 existing node(s) creates autobyteus-server-s01bc921260-2
+PASS  three nodes, three different backend ports (49674, 49675, 49676)
+PASS  access-code prints a new code
+PASS  access-code prints its validity
+PASS  the line before the code says where to paste it
+PASS  setup-code points to access-code
+PASS  an older node is asked to update it
+PASS  no wait for an older node (1 s)
+PASS  new-container --allow-local-network exits 0
+PASS  the runner has a default-route IPv4 address
+PASS  the code carries the local-network address 10.1.0.41
+== all PASS/FAIL lines of the smoke
+PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+PASS  new-container exits 0
+PASS  new-container prints the access code
+PASS  the code carries 127.0.0.1:<backend port>
+PASS  the "this computer only" note
+PASS  FU-004: a new node gets no workspace volume
+PASS  FU-004: its storage text lists no workspace volume
+PASS  new-container with 1 existing node(s) creates autobyteus-server-s01bc921260-1
+PASS  new-container with 2 existing node(s) creates autobyteus-server-s01bc921260-2
+PASS  three nodes, three different backend ports (49674, 49675, 49676)
+PASS  access-code prints a new code
+PASS  access-code prints its validity
+PASS  the line before the code says where to paste it
+PASS  setup-code points to access-code
+PASS  an older node is asked to update it
+PASS  no wait for an older node (1 s)
+PASS  new-container --allow-local-network exits 0
+PASS  the runner has a default-route IPv4 address
+PASS  the code carries the local-network address 10.1.0.41
+PASS  no "this computer only" note
+PASS  temporary state: 'upgrade --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'destroy --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'stop --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'reset --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'destroy --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'workspace apply --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'access-code --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'new-container --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+PASS  no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)
+PASS  new-container in a temporary state creates autobyteus-server-s01bc921260-0 and its volumes
+PASS  the new container carries the state label
+PASS  upgrade keeps the existing node's name and volumes and gives it this state's label
+PASS  upgrade recreates the node without DB_TYPE or DATABASE_URL
+PASS  FU-004: a node that has the workspace volume keeps its mount
+PASS  FU-004: and its storage line
+PASS  destroy removes that node
