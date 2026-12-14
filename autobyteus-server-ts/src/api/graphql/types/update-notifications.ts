@@ -76,8 +76,8 @@ export class UpdateAutomationSettings {
   @Field(() => AutomaticUpdates) automaticUpdates!: AutomaticUpdates;
   /** ISO time until when GitHub asked this node to wait; null when it did not. */
   @Field(() => String, { nullable: true }) githubWaitUntil!: string | null;
-  /** This node is the desktop's embedded node (the only one with agent runtime updates). */
-  @Field(() => Boolean) desktopEmbeddedNode!: boolean;
+  /** This node checks and updates its agent runtimes (the desktop's own node, or node installs on a node that is not temporary). */
+  @Field(() => Boolean) checksAgentRuntimes!: boolean;
 }
 
 @ObjectType()
@@ -106,7 +106,7 @@ const toSettings = (settings: UpdateAutomationSettingsView): UpdateAutomationSet
     agentRuntimes: settings.automaticUpdates.AGENT_RUNTIME,
   },
   githubWaitUntil: settings.githubWaitUntil?.toISOString() ?? null,
-  desktopEmbeddedNode: settings.desktopEmbeddedNode,
+  checksAgentRuntimes: settings.checksAgentRuntimes,
 });
 
 /** Transport only: the notification service owns the records and their rules. */

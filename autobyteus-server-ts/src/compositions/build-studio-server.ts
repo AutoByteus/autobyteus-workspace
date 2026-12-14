@@ -82,6 +82,8 @@ import { composePrivateNetwork, type PrivateNetwork } from "./private-network-co
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
 import { ApplicationPageTokens } from "../application-platform/page-access/application-page-tokens.js";
 import { composeFailedTurnContinuation } from "./failed-turn-continuation-composition.js";
+import { prepareAgentRuntimeNodeInstalls } from "../runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.js";
+import { UpdateAutomationSettingsService } from "../update-notifications/services/update-automation-settings-service.js";
 
 export type StudioServer = Readonly<{
   fastify: FastifyInstance;
@@ -104,6 +106,11 @@ export const buildStudioServer = async (input: {
   listen?: ListenAddress; // autobyteus-661: `--host`/`--port`; access codes offer only an address listened on
   onCleanupOwnershipTransferred?: (close: () => Promise<void>) => void;
 }): Promise<StudioServer> => {
+  // autobyteus-344 DS-001: on an image node, the agent runtime shims first on PATH before anything can start one.
+  const agentRuntimeNodeInstalls = prepareAgentRuntimeNodeInstalls({
+    dataDir: input.appConfig.getAppDataDir(),
+    isAutomatic: () => UpdateAutomationSettingsService.getInstance().isAutomatic("AGENT_RUNTIME"),
+  });
   const nativeShutdown = new NativeCommandShutdown();
   const packages = createStudioPackageServices(input.appConfig);
   const hostDefinitionServices = createHostDefinitionServices({
@@ -340,7 +347,9 @@ export const buildStudioServer = async (input: {
       runTree: currentCollaboration.runTree, delegatedRunAgents: currentCollaboration.delegatedRunAgents,
       runViewStreams: taskSide.viewStreams,
     });
-    agentRuntimeStatus = composeAgentRuntimeStatus({ codexClientManager: getCodexAppServerClientManager() });
+    agentRuntimeStatus = composeAgentRuntimeStatus({
+      codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
+    });
     // autobyteus-32: the node's Model Routing (it reads the runtime report composed just above).
     releaseModelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), modelSelectionValidator }).close;
     // autobyteus-646: the usage-limit switch, once the roots and Model Routing are composed.

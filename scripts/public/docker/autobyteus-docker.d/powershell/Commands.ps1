@@ -289,6 +289,7 @@ function Invoke-AutoByteusDocker {
       if (-not $stopAll) { Fail-Launcher 'upgrade affects every managed node; rerun with --all.' }
       if ($nameArg) { Fail-Launcher 'upgrade --all does not accept --name.' }
       Upgrade-AllNodes $imageRef $imageRefOverrideExplicit
+      Write-LauncherRevisionNotice
     }
     'destroy' {
       if ($stopAll) { Destroy-AllNodes } else { Destroy-Node $nodeName }
@@ -316,13 +317,17 @@ function Invoke-AutoByteusDocker {
       Show-Storage $nodeName $stopAll
     }
     { $_ -in @('urls', 'ports') } { Show-Urls $nodeName }
-    { $_ -in @('status', 'ps') } { Show-Status $(if ($nameArg) { $nodeName } else { '' }) }
+    { $_ -in @('status', 'ps') } {
+      Show-Status $(if ($nameArg) { $nodeName } else { '' })
+      Write-LauncherRevisionNotice
+    }
     'stop' { Stop-Nodes $nodeName $stopAll }
     'update' {
       if ($extra.Count -gt 0) { Fail-Launcher "Unknown update option(s): $($extra -join ' ')" }
       if ($stopAll -and $nameArg) { Fail-Launcher 'update accepts --all or --name <node>, not both.' }
       if ($imageRefOverrideExplicit) { Fail-Launcher 'update keeps each node''s image; use --version to choose the server version.' }
       Update-Nodes $nodeName $stopAll $version
+      Write-LauncherRevisionNotice
     }
     'logs' { Show-Logs $nodeName $extra }
     'access-code' {

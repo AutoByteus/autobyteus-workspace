@@ -88,10 +88,11 @@ export class TemporaryComputers {
     const screenPort = await freePort();
     const node = autobyteus ? Object.freeze({ port: await freePort(), nodeId: null, runMemoryFolder: path.join(folderRoot, "run-memory") }) : null;
     const hostNodeId = await this.deps.hostNodeId();
-    const environment = environmentOf({ node }, hostNodeId, node ? await this.deps.relayOffer() : {});
+    const owner = Object.freeze({ kind: "run" as const, runId: caller.runId });
+    const environment = environmentOf({ node, owner }, hostNodeId, node ? await this.deps.relayOffer() : {});
     const record: ComputerRecord = Object.freeze({
       computerId,
-      owner: Object.freeze({ kind: "run", runId: caller.runId }),
+      owner,
       image,
       workspaceFolder: path.join(folderRoot, "workspace"),
       screenPort,

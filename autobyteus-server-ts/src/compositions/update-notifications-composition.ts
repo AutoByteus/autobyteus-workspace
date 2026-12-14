@@ -2,7 +2,7 @@ import { AgentPackageService } from "../agent-packages/services/agent-package-se
 import { SkillSourceService } from "../skills/services/skill-source-service.js";
 import type { AgentRuntimeStatusService } from "../runtime-management/agent-runtimes/agent-runtime-status-service.js";
 import { getGitHubRateLimitGate } from "../integrations/github/github-rate-limit-gate.js";
-import { isDesktopEmbeddedNode } from "../config/desktop-embedded-node.js";
+import { checksAgentRuntimes } from "../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
 import { UpdateNotificationService } from "../update-notifications/services/update-notification-service.js";
 import { UpdateChecksCapabilityService } from "../update-notifications/services/update-checks-capability-service.js";
 import { UpdateAutomationSettingsService } from "../update-notifications/services/update-automation-settings-service.js";
@@ -16,9 +16,9 @@ export type UpdateNotifications = Readonly<{ close(): void }>;
 
 /**
  * Tells the notification service whenever a source owner's update state settled, and starts the
- * scheduler of the background pass; it never delays startup. Agent runtimes take part only on
- * the desktop's embedded node (AR-005), with the studio server's runtime status service itself
- * (AR-006). `close()` removes the listeners, stops the pass and closes the feed's connections.
+ * scheduler of the background pass; it never delays startup. Agent runtimes take part where the
+ * node checks them (the desktop's own node, or node installs on a node that is not temporary),
+ * with the studio server's runtime status service itself (AR-006). `close()` removes the listeners, stops the pass and closes the feed's connections.
  */
 export const composeUpdateNotifications = (input: {
   runtimes: AgentRuntimeStatusService | null;
@@ -33,7 +33,7 @@ export const composeUpdateNotifications = (input: {
   const notifications = input.notifications ?? UpdateNotificationService.getInstance();
   const capability = input.capability ?? UpdateChecksCapabilityService.getInstance();
   const settings = input.settings ?? UpdateAutomationSettingsService.getInstance();
-  const runtimes = isDesktopEmbeddedNode() ? input.runtimes : null;
+  const runtimes = checksAgentRuntimes() ? input.runtimes : null;
 
   // A notification problem never fails a package, skill or runtime action.
   const reconcile = (): void => {

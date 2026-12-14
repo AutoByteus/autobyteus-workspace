@@ -117,6 +117,42 @@ RUN echo "CLI install cache buster: ${CLI_INSTALL_CACHE_BUSTER}" \
 
 # ---- end of the system part (system-level.json) ----
 
+# DeepSeek Harness (dsh), the fifth agent runtime (autobyteus-344). It needs Node >= 24.22.3, so it runs on its own
+# Node, pinned by SHA-256 (the same pin as the node's private Node, PRIVATE_NODE_PIN in private-node.ts), under
+# /opt/autobyteus/agent-runtimes; /usr/local/bin/dsh runs it. The server installs and updates the agent runtimes in
+# <data>/agent-runtimes and runs them through its bin folder; login shells put that folder first too.
+ARG AGENT_RUNTIME_NODE_VERSION=24.24.0
+ARG DSH_VERSION=latest
+RUN set -eu \
+  && case "$(dpkg --print-architecture)" in \
+       amd64) node_platform=linux-x64; node_sha256=dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937 ;; \
+       arm64) node_platform=linux-arm64; node_sha256=b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8 ;; \
+       *) echo "No private Node for $(dpkg --print-architecture)" >&2; exit 1 ;; \
+     esac \
+  && runtimes=/opt/autobyteus/agent-runtimes \
+  && node_dir="${runtimes}/node" \
+  && scratch="$(mktemp -d)" \
+  && mkdir -p "$node_dir" "${runtimes}/dsh" "${scratch}/npm-cache" "${scratch}/home" \
+  && curl -fsSL "https://nodejs.org/dist/v${AGENT_RUNTIME_NODE_VERSION}/node-v${AGENT_RUNTIME_NODE_VERSION}-${node_platform}.tar.gz" -o "${scratch}/node.tar.gz" \
+  && echo "${node_sha256}  ${scratch}/node.tar.gz" | sha256sum -c - \
+  && tar -xzf "${scratch}/node.tar.gz" -C "$node_dir" --strip-components=1 --no-same-owner \
+  && test "$("${node_dir}/bin/node" --version)" = "v${AGENT_RUNTIME_NODE_VERSION}" \
+  && PATH="${node_dir}/bin:${PATH}" npm_config_cache="${scratch}/npm-cache" npm_config_update_notifier=false \
+     "${node_dir}/bin/node" "${node_dir}/lib/node_modules/npm/bin/npm-cli.js" install --prefix "${runtimes}/dsh" \
+     --no-fund --no-audit --loglevel=error "@deepseek-ai/dsh@${DSH_VERSION}" \
+  && test -f "${runtimes}/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js" \
+  && printf '#!/bin/sh\nexec %s %s "$@"\n' "${node_dir}/bin/node" "${runtimes}/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js" > /usr/local/bin/dsh \
+  && chmod 0755 /usr/local/bin/dsh \
+  && printf '%s\n' \
+     '# AutoByteus: the agent runtimes this node installs and updates (autobyteus-344) come first.' \
+     'PATH="/home/autobyteus/data/agent-runtimes/bin:$PATH"' \
+     'export PATH' > /etc/profile.d/autobyteus-agent-runtimes.sh \
+  && test "$(command -v dsh)" = /usr/local/bin/dsh \
+  && dsh_version="$(HOME="${scratch}/home" timeout 30s dsh --version)" \
+  && printf 'Installed dsh: %s\n' "$dsh_version" \
+  && printf '%s\n' "$dsh_version" | grep -E '[0-9]+\.[0-9]+\.[0-9]+' \
+  && rm -rf "$scratch"
+
 WORKDIR /app
 
 # AutoByteus licence files and OCI licence label.

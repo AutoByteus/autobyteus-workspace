@@ -56,8 +56,8 @@ export interface UpdateAutomationSettings {
   automaticUpdates: PerKind<boolean>
   /** ISO time until which GitHub asked this node to wait; null when it did not. */
   githubWaitUntil: string | null
-  /** The node is the desktop's own node: the only one with agent runtime checks and updates. */
-  desktopEmbeddedNode: boolean
+  /** The node checks and updates its agent runtimes: the desktop's own node, or an image node that is not temporary. */
+  checksAgentRuntimes: boolean
 }
 
 /** The settings' field of each node kind. */

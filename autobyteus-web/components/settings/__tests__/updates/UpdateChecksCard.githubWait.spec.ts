@@ -21,7 +21,7 @@ vi.mock('~/stores/capabilities/updateChecksCapabilityStore', () => ({
 const settings = (githubWaitUntil: string | null): UpdateAutomationSettings => ({
   intervals: { agentPackages: 30, skillSources: 30, agentRuntimes: 60 },
   automaticUpdates: { agentPackages: false, skillSources: false, agentRuntimes: false },
-  githubWaitUntil, desktopEmbeddedNode: true,
+  githubWaitUntil, checksAgentRuntimes: true,
 })
 
 let wrapper: VueWrapper | null = null

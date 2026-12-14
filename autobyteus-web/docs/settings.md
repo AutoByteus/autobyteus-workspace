@@ -705,9 +705,12 @@ node has its own switch on the Nodes page).
   failure shows "Update failed. Nothing was changed." with the reason (a
   runtime: the vendor's output) and Try again; a handled row shows "Updated to
   …" and Clear. There is no dismiss or skip.
-- **Agent runtimes** show only in the own window of the desktop's embedded node
-  (`utils/ownNodeWindow.ts`: the window is the embedded window, the rule
-  Settings → Agent Runtimes uses, and the node reports `desktopEmbeddedNode`).
+- **Agent runtimes** show only where the node checks its agent runtimes and
+  this window may update them (`showsAgentRuntimeUpdates` in
+  `utils/ownNodeWindow.ts`): the node reports `checksAgentRuntimes`, and the
+  window is the desktop's embedded window or the node installs its own agent
+  runtimes (`agentRuntimeInstallMode` `NODE`, read with the automation
+  settings; autobyteus-344), the rule Settings → Agent Runtimes uses for Update.
   While the panel shows runtime rows, `NotificationRuntimeReader.vue` reads the
   runtimes with `useAgentRuntimes({ checkOnRebind: false })` (it never starts a
   check) and lends the readings to the store: running agents, an update
@@ -738,7 +741,12 @@ node has its own switch on the Nodes page).
   often to check" (`UpdateIntervalField.vue`: a whole number and minutes or
   hours, 15 minutes to 24 hours, saved on blur, Enter or a unit change, "Saved"
   for about 2 s; 30 / 30 / 60 minutes by default) and "Automatic updates" (the
-  three switches). Runtime parts show only where the panel shows runtimes.
+  three switches). Runtime parts show only where the panel shows runtimes. On a
+  node that installs its own agent runtimes the card names what that node
+  contacts for them (the npm registry, nodejs.org, Antigravity's installer),
+  labels the interval "Agent runtimes (this node)", and the runtime switch
+  explains that the node installs the newest version beside the one in use,
+  checks that it starts and skips one that does not (on by default there).
   Server behavior: `autobyteus-server-ts/docs/modules/update_notifications.md`.
 - **Settings → Updates** (`AboutSettingsManager.vue`) keeps all app update
   controls (the former self-opening `AppUpdateNotice` is gone). It also holds
@@ -806,8 +814,11 @@ states.
 Settings -> **Agent Runtimes** (`?section=agent-runtimes`, right after API Keys)
 lists Codex, Claude, Antigravity, Grok and DeepSeek Harness for the node the
 window is bound to.
-The user installs runtimes. AutoByteus shows what it finds, checks for newer
-versions, and starts the vendor's own update and login commands.
+On a desktop or a server run from source the user installs runtimes; AutoByteus
+shows what it finds, checks for newer versions, and starts the vendor's own
+update and login commands. A node that runs the AutoByteus server image installs
+and updates its own agent runtimes (**node installs**, autobyteus-344; see
+below).
 
 - **Rows.** For each runtime the page shows its installed version or **Not
   installed**, its update state (Checking for updates…, Up to date, Update
@@ -847,8 +858,22 @@ versions, and starts the vendor's own update and login commands.
   policy and the user's decision. An application's setup page offers the same
   sign-in when its runtime is not signed in (see `applications.md` › When an
   application cannot run yet).
+- **Node installs** (`agentRuntimeInstallMode` `NODE`). The description says
+  the node installs and updates them itself. **Update** installs the newest
+  version beside the one in use and switches to it once it starts; a version
+  that does not start is skipped, and the row shows "Version N skipped: it did
+  not start on this node." with no Update for it. **Use previous version (X)**
+  goes back to the kept previous version; the version left reads "Version N
+  skipped: you went back from it.". Both wait while that runtime's agents run.
+  A missing runtime shows "This node installs it at its next check while
+  automatic updates are on (Settings → Update checks)." instead of the install
+  link, then "Installing…" and "Installed version X." (or "Install failed. This
+  node tries again at its next check."). These are offered in every window of
+  such a node, remote ones included.
 - **Remote and Docker node windows** show the same rows and statuses, with no
-  Update. Each node's server reports whether its runtimes' logins can open a
+  Update unless the node installs its own agent runtimes (then the note reads
+  "That node installs and updates its own agent runtimes; you can update them
+  from here.", after the sign-in sentence when the node can open a browser). Each node's server reports whether its runtimes' logins can open a
   browser on its own desktop (`agentRuntimeSignInBrowserAvailable`). A Docker
   node from the AutoByteus server image says yes: its logins open in the
   node's Chromium, which the user sees in the workspace's **Computers** tab. Such

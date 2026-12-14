@@ -7,6 +7,7 @@ import type {
   AgentRuntimeAccountState, AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeStatus, AgentRuntimeUpdateState,
 } from "../../../runtime-management/agent-runtimes/agent-runtime-types.js";
 import { isExternalProviderRuntimeKind, runtimeKindFromString } from "../../../runtime-management/runtime-kind-enum.js";
+import { agentRuntimeInstallMode } from "../../../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
 
 export enum AgentRuntimeUpdateStateKind {
   CHECKING = "CHECKING", UP_TO_DATE = "UP_TO_DATE", UPDATE_AVAILABLE = "UPDATE_AVAILABLE",
@@ -22,13 +23,18 @@ const SIGN_IN_ROUTE_KINDS: Readonly<Record<AgentRuntimeStatus["signInRoute"], Ag
   commandLine: AgentRuntimeSignInRouteKind.COMMAND_LINE,
   apiKeySetting: AgentRuntimeSignInRouteKind.API_KEY_SETTING,
 };
-export enum AgentRuntimeOperationKind { UPDATE = "UPDATE", SIGN_IN = "SIGN_IN" }
+export enum AgentRuntimeOperationKind { UPDATE = "UPDATE", INSTALL = "INSTALL", USE_PREVIOUS = "USE_PREVIOUS", SIGN_IN = "SIGN_IN" }
+/** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
+export enum AgentRuntimeInstallModeKind { USER = "USER", NODE = "NODE" }
+export enum AgentRuntimeSkipReason { FAILED_CHECK = "FAILED_CHECK", WENT_BACK = "WENT_BACK" }
 export enum AgentRuntimeOperationState { RUNNING = "RUNNING", SUCCEEDED = "SUCCEEDED", FAILED = "FAILED", DID_NOT_FINISH = "DID_NOT_FINISH" }
 registerEnumType(AgentRuntimeUpdateStateKind, { name: "AgentRuntimeUpdateState" });
 registerEnumType(AgentRuntimeAccountStateKind, { name: "AgentRuntimeAccountState" });
 registerEnumType(AgentRuntimeSignInRouteKind, { name: "AgentRuntimeSignInRoute" });
 registerEnumType(AgentRuntimeOperationKind, { name: "AgentRuntimeOperationKind" });
 registerEnumType(AgentRuntimeOperationState, { name: "AgentRuntimeOperationState" });
+registerEnumType(AgentRuntimeInstallModeKind, { name: "AgentRuntimeInstallMode" });
+registerEnumType(AgentRuntimeSkipReason, { name: "AgentRuntimeSkipReason" });
 
 @ObjectType()
 export class AgentRuntimeUpdates {
@@ -41,7 +47,17 @@ export class AgentRuntimeAccount {
   @Field(() => AgentRuntimeAccountStateKind) state!: AgentRuntimeAccountStateKind;
 }
 
-/** A running or finished update or sign-in. `step`: the updater's latest output line; `error`: its failure output. */
+/** A version the node will not install until a newer one appears: it did not start, or the owner went back from it. */
+@ObjectType()
+export class AgentRuntimeSkippedVersion {
+  @Field(() => String) version!: string;
+  @Field(() => AgentRuntimeSkipReason) reason!: AgentRuntimeSkipReason;
+}
+
+/**
+ * A running or finished update, install, return to the previous version, or sign-in. `step`: the installer's latest
+ * output line; `error`: its failure text.
+ */
 @ObjectType()
 export class AgentRuntimeOperationInfo {
   @Field(() => AgentRuntimeOperationKind) kind!: AgentRuntimeOperationKind;
@@ -59,6 +75,10 @@ export class AgentRuntime {
   @Field(() => Boolean) installed!: boolean;
   @Field(() => String, { nullable: true }) installedVersion!: string | null;
   @Field(() => AgentRuntimeUpdates) updates!: AgentRuntimeUpdates;
+  /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
+  @Field(() => String, { nullable: true }) previousVersion!: string | null;
+  /** Node installs: the version not installed until a newer one appears; null on user installs. */
+  @Field(() => AgentRuntimeSkippedVersion, { nullable: true }) skippedVersion!: AgentRuntimeSkippedVersion | null;
   @Field(() => AgentRuntimeAccount) account!: AgentRuntimeAccount;
   @Field(() => AgentRuntimeSignInRouteKind) signInRoute!: AgentRuntimeSignInRouteKind;
   @Field(() => String) installInstructionsUrl!: string;
@@ -82,6 +102,11 @@ const OPERATION_STATES = {
   failed: AgentRuntimeOperationState.FAILED, didNotFinish: AgentRuntimeOperationState.DID_NOT_FINISH,
 } as const;
 
+const OPERATION_KINDS = {
+  update: AgentRuntimeOperationKind.UPDATE, install: AgentRuntimeOperationKind.INSTALL,
+  usePrevious: AgentRuntimeOperationKind.USE_PREVIOUS, signIn: AgentRuntimeOperationKind.SIGN_IN,
+} as const;
+
 const toOperation = (operation: AgentRuntimeOperation): AgentRuntimeOperationInfo => {
   if (operation.kind === "signIn") {
     return {
@@ -90,11 +115,11 @@ const toOperation = (operation: AgentRuntimeOperation): AgentRuntimeOperationInf
     };
   }
   return {
-    kind: AgentRuntimeOperationKind.UPDATE,
+    kind: OPERATION_KINDS[operation.kind],
     state: OPERATION_STATES[operation.state],
     command: operation.command,
     step: operation.state === "running" ? operation.step : null,
-    fromVersion: operation.fromVersion,
+    fromVersion: "fromVersion" in operation ? operation.fromVersion : null,
     toVersion: operation.state === "succeeded" ? operation.toVersion : null,
     error: operation.state === "failed" ? operation.error : null,
   };
@@ -105,6 +130,11 @@ const toAgentRuntime = (status: AgentRuntimeStatus): AgentRuntime => ({
   installed: status.installed,
   installedVersion: status.installedVersion,
   updates: { state: UPDATE_STATES[status.updateState], latestVersion: status.latestVersion },
+  previousVersion: status.previousVersion,
+  skippedVersion: status.skippedVersion && {
+    version: status.skippedVersion.version,
+    reason: status.skippedVersion.reason === "wentBack" ? AgentRuntimeSkipReason.WENT_BACK : AgentRuntimeSkipReason.FAILED_CHECK,
+  },
   account: { state: ACCOUNT_STATES[status.accountState] },
   signInRoute: SIGN_IN_ROUTE_KINDS[status.signInRoute],
   installInstructionsUrl: status.installInstructionsUrl,
@@ -145,6 +175,12 @@ export class AgentRuntimesResolver {
     return getAgentRuntimeStatusService().signInBrowserAvailable();
   }
 
+  /** Who installs this node's agent runtimes: the user (a desktop) or the node (an image node). Read-only. */
+  @Query(() => AgentRuntimeInstallModeKind)
+  agentRuntimeInstallMode(): AgentRuntimeInstallModeKind {
+    return agentRuntimeInstallMode() === "node" ? AgentRuntimeInstallModeKind.NODE : AgentRuntimeInstallModeKind.USER;
+  }
+
   /** Checks every runtime that is not checking or busy; settles once installed versions are known. */
   @Mutation(() => Boolean)
   async checkAgentRuntimes(): Promise<boolean> {
@@ -155,6 +191,13 @@ export class AgentRuntimesResolver {
   @Mutation(() => Boolean)
   async updateAgentRuntime(@Arg("runtimeKind", () => String) runtimeKind: string): Promise<boolean> {
     await withRuntimeErrors(() => getAgentRuntimeStatusService().startUpdate(requireAgentRuntimeKind(runtimeKind)));
+    return true;
+  }
+
+  /** Node installs: returns to the kept previous version and skips the one left until a newer one appears. */
+  @Mutation(() => Boolean)
+  async useAgentRuntimePreviousVersion(@Arg("runtimeKind", () => String) runtimeKind: string): Promise<boolean> {
+    await withRuntimeErrors(() => getAgentRuntimeStatusService().startUsePrevious(requireAgentRuntimeKind(runtimeKind)));
     return true;
   }
 

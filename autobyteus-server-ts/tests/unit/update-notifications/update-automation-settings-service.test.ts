@@ -4,7 +4,9 @@ import {
   UpdateCheckIntervalOutOfRangeError,
 } from "../../../src/update-notifications/services/update-automation-settings-service.js";
 
-const harness = (initial: Record<string, string> = {}, gateTimes: { api?: Date | null; web?: Date | null } = {}) => {
+const harness = (
+  initial: Record<string, string> = {}, gateTimes: { api?: Date | null; web?: Date | null } = {}, installsByDefault = false,
+) => {
   const values = new Map(Object.entries(initial));
   const publish = vi.fn();
   const updateSetting = vi.fn((key: string, value: string): [boolean, string] => { values.set(key, value); return [true, ""]; });
@@ -12,7 +14,8 @@ const harness = (initial: Record<string, string> = {}, gateTimes: { api?: Date |
     settings: { getSettingValue: (key) => values.get(key) ?? null, updateSetting },
     gate: () => ({ blockedUntil: (family) => gateTimes[family] ?? null }),
     publish,
-    isDesktopEmbeddedNode: () => true,
+    checksAgentRuntimes: () => true,
+    installsAgentRuntimesByDefault: () => installsByDefault,
   });
   return { service, values, publish, updateSetting };
 };
@@ -25,8 +28,16 @@ describe("UpdateAutomationSettingsService (REQ-010..016)", () => {
       intervals: { AGENT_PACKAGE: 30, SKILL_SOURCE: 30, AGENT_RUNTIME: 60 },
       automaticUpdates: { AGENT_PACKAGE: false, SKILL_SOURCE: false, AGENT_RUNTIME: false },
       githubWaitUntil: null,
-      desktopEmbeddedNode: true,
+      checksAgentRuntimes: true,
     });
+  });
+
+  it("autobyteus-344 C-8: agent runtimes update automatically by default where the node installs them; a stored value wins", () => {
+    expect(harness({}, {}, true).service.read().automaticUpdates)
+      .toEqual({ AGENT_PACKAGE: false, SKILL_SOURCE: false, AGENT_RUNTIME: true });
+    expect(harness({ AUTO_UPDATE_AGENT_RUNTIMES: "false" }, {}, true).service.isAutomatic("AGENT_RUNTIME")).toBe(false);
+    expect(harness({ AUTO_UPDATE_AGENT_RUNTIMES: "true" }, {}, false).service.isAutomatic("AGENT_RUNTIME")).toBe(true);
+    expect(harness({}, {}, false).service.isAutomatic("AGENT_RUNTIME")).toBe(false);
   });
 
   it("stores an interval of 15..1440 whole minutes and announces the change", () => {
@@ -86,7 +97,7 @@ describe("UpdateAutomationSettingsService (REQ-010..016)", () => {
     const publish = vi.fn();
     const service = new UpdateAutomationSettingsService({
       settings: { getSettingValue: () => null, updateSetting: () => [false, "Settings file is read-only."] },
-      gate: () => ({ blockedUntil: () => null }), publish, isDesktopEmbeddedNode: () => false,
+      gate: () => ({ blockedUntil: () => null }), publish, checksAgentRuntimes: () => false,
     });
     expect(() => service.setAutomatic("AGENT_PACKAGE", true)).toThrow("Settings file is read-only.");
     expect(publish).not.toHaveBeenCalled();

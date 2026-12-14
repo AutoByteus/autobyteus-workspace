@@ -9,6 +9,9 @@ import {
 import type { AgentRuntimeStrategy } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
 import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-enum.js";
+import { UserInstalls } from "../../../../../src/runtime-management/agent-runtimes/user-installs.js";
+import type { AgentRuntimeInstaller, RuntimeInstallOutcome } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-installer.js";
+import { setAgentRuntimeNodeFactsForTests } from "../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
 
 const strategy = (runtimeKind: AgentRuntimeKind, version: string | null): AgentRuntimeStrategy => ({
   runtimeKind,
@@ -32,17 +35,19 @@ afterEach(async () => {
 
 describe("AgentRuntimesResolver", () => {
   it("maps the rows, never carrying sign-in detail, and turns refusals into coded GraphQL errors", async () => {
+    const createProcess = () => {
+      let end!: () => void;
+      const finished = new Promise((resolve) => {
+        end = () => resolve({ exitCode: null, output: "", cancelled: true, timedOut: false });
+      });
+      return { finished, latestLine: () => null, cancel: () => end() } as never;
+    };
     const service = new AgentRuntimeStatusService({
       strategies: [strategy(RuntimeKind.CODEX_APP_SERVER as AgentRuntimeKind, "1.0.0"), strategy(RuntimeKind.GROK_BUILD as AgentRuntimeKind, null)],
       signInReader: { read: async () => ({ state: "signedOut", detail: "SECRET-DETAIL" }) },
       countRunningAgents: () => 0,
-      createProcess: () => {
-        let end!: () => void;
-        const finished = new Promise((resolve) => {
-          end = () => resolve({ exitCode: null, output: "", cancelled: true, timedOut: false });
-        });
-        return { finished, latestLine: () => null, cancel: () => end() } as never;
-      },
+      installer: new UserInstalls(createProcess),
+      createProcess,
     });
     handle = configureAgentRuntimeStatusService(service);
     const resolver = new AgentRuntimesResolver();
@@ -77,11 +82,57 @@ describe("AgentRuntimesResolver", () => {
     for (const signInBrowserAvailable of [true, false]) {
       handle = configureAgentRuntimeStatusService(new AgentRuntimeStatusService({
         strategies: [], signInReader: { read: async () => ({ state: "signedIn" }) }, countRunningAgents: () => 0, signInBrowserAvailable,
+        installer: new UserInstalls(),
       }));
       expect(resolver.agentRuntimeSignInBrowserAvailable()).toBe(signInBrowserAvailable);
       await handle.close();
       handle = null;
     }
+  });
+});
+
+describe("AgentRuntimesResolver on node installs (autobyteus-344 C-7)", () => {
+  afterEach(() => { setAgentRuntimeNodeFactsForTests(null); });
+
+  it("answers the install mode from the node policy", () => {
+    const resolver = new AgentRuntimesResolver();
+    setAgentRuntimeNodeFactsForTests({ mode: "node", temporary: false });
+    expect(resolver.agentRuntimeInstallMode()).toBe("NODE");
+    setAgentRuntimeNodeFactsForTests({ mode: "user", temporary: false });
+    expect(resolver.agentRuntimeInstallMode()).toBe("USER");
+  });
+
+  it("maps previous and skipped versions and the USE_PREVIOUS operation; refuses without a previous copy", async () => {
+    let settle!: (outcome: RuntimeInstallOutcome) => void;
+    const installer: AgentRuntimeInstaller = {
+      readNewestVersion: async () => "2.0.0",
+      startUpdate: () => { throw new Error("not used"); },
+      startInstall: () => null,
+      startUsePrevious: () => ({
+        command: "use codex 0.9.0", latestLine: () => null, cancel: () => settle({ result: "failed", error: "Cancelled." }),
+        finished: new Promise<RuntimeInstallOutcome>((resolve) => { settle = resolve; }),
+      }),
+      copiesOf: (kind) => kind === RuntimeKind.CODEX_APP_SERVER
+        ? { previousVersion: "0.9.0", skipped: { version: "2.0.0", reason: "wentBack" } }
+        : { previousVersion: null, skipped: null },
+      setCopiesChangedListener: () => undefined,
+    };
+    handle = configureAgentRuntimeStatusService(new AgentRuntimeStatusService({
+      strategies: [strategy(RuntimeKind.CODEX_APP_SERVER as AgentRuntimeKind, "1.0.0"), strategy(RuntimeKind.CLAUDE_AGENT_SDK as AgentRuntimeKind, "1.0.0")],
+      signInReader: { read: async () => ({ state: "signedIn" }) }, countRunningAgents: () => 0, installer,
+    }));
+    const resolver = new AgentRuntimesResolver();
+    await resolver.checkAgentRuntimes();
+    expect(resolver.agentRuntimes()[0]).toMatchObject({ previousVersion: "0.9.0", skippedVersion: { version: "2.0.0", reason: "WENT_BACK" } });
+    expect(resolver.agentRuntimes()[1]).toMatchObject({ previousVersion: null, skippedVersion: null });
+    await expect(resolver.updateAgentRuntime("codex_app_server")).rejects.toMatchObject({
+      message: "Version 2.0.0 was skipped on this node: you went back from it.", extensions: { code: "AGENT_RUNTIME_VERSION_SKIPPED" },
+    });
+    await expect(resolver.useAgentRuntimePreviousVersion("claude_agent_sdk")).rejects.toMatchObject({ extensions: { code: "AGENT_RUNTIME_NO_PREVIOUS_VERSION" } });
+    await expect(resolver.useAgentRuntimePreviousVersion("codex_app_server")).resolves.toBe(true);
+    expect(resolver.agentRuntimes()[0]!.operation).toEqual({
+      kind: "USE_PREVIOUS", state: "RUNNING", command: "use codex 0.9.0", step: null, fromVersion: "1.0.0", toVersion: null, error: null,
+    });
   });
 });
 
@@ -93,7 +144,7 @@ describe("composeAgentRuntimeStatus", () => {
       listActiveRuns: () => [...runs.keys()],
       getActiveRun: (runId: string) => ({ runtimeKind: runs.get(runId), executionProfileKind: runId === "c" ? "application" : "general" }),
     } as never);
-    handle = composeAgentRuntimeStatus({ codexClientManager: { beginAcquire: vi.fn() } as never });
+    handle = composeAgentRuntimeStatus({ codexClientManager: { beginAcquire: vi.fn() } as never, nodeInstalls: null });
     const counts = Object.fromEntries(getAgentRuntimeStatusService().list().map((row) => [row.runtimeKind, row.runningAgentCount]));
     expect(counts).toEqual({ codex_app_server: 1, claude_agent_sdk: 2, antigravity_cli: 0, grok_build: 0, deepseek_harness: 0 });
   });
