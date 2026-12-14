@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-844, 2026-12-14) | N/A | N/A | Ready for Approval | UC-001..UC-012, REQ-001..REQ-011, AC-001..AC-013, DEC-001..DEC-007 | DEC-001 asked of the founder |
 | SR-002 | Requirements | The founder: a general switch, not locked to one runtime | N/A | Ready for Approval | Approved | UC-013, UC-014, REQ-012, AC-013..AC-015, DEC-001, DEC-008 | Approved within direction |
+| SR-003 | Design | Architecture design and its contract prototype (rule 13) | N/A | Approved (requirements) | Design Ready | Design: all. Requirements: REQ-004 wording, UC-014, REQ-012 row timing, AC-014, AC-015 | Ready for architecture review |
 
 ## Revision Entries
 
@@ -46,3 +47,22 @@
   1. Product Team brief (card, picker and header model, phone and desktop).
   2. Architecture design, contract first.
   3. Coordinate the pick source with 771.
+
+### SR-003 — the architecture design and its prototype
+
+- Phase and classification: Design, `Initial Design`, with three requirement clarifications the design found.
+- Trigger: the design phase; the prototype on the built server (`prototype-844.patch`, design-spec "Data Contract Validation").
+- Design: `design-spec.md`.
+  - The app's binding sequences the platform's existing in-place switch and continuation, in its operation queue.
+  - Additive page routes and a version-2 read, plus optional backend operations.
+  - Lead Radar handles "Switch and continue" through its own command.
+- Requirement clarifications:
+  - REQ-004: the user's one action is carried by two platform steps (switch, then continue), so the app can follow the run in between. The guarantees are unchanged: one continue per failure, a switch only from the launch seen and only while the failure is open. The wording now names the two mechanisms.
+  - UC-014 / AC-015: an empty conversation shows no model, instead of the app's setting read-only. The app already shows what new runs use (Lead Radar's "New searches use"), and a read-only copy in the header would be a second place for the app's setting (DEC-001).
+  - REQ-012 / AC-014: the "Agent runtime changed" row is written at the hand-over, so it shows when the conversation next runs, not at the switch (I-23). The header shows the new model at once.
+- Intended behavior changed: UC-014 only, a small narrowing within DEC-001. The other two are wording and timing that follow from the existing mechanism.
+- Approval: the Solution Designer, within the founder's direction. The Product Team was told the same day (header in an empty conversation; row timing).
+- Next action:
+  1. Architecture review (Large / High).
+  2. The Product Team's design checked against the requirements.
+  3. The founder is shown the contract and the design before implementation.
