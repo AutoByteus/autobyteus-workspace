@@ -1,0 +1,9 @@
+[b17 update-live] node up {"status":"ok","message":"Server is running"}
+[b17 update-live] listing item {"listingId":"autobyteus/lead-radar","installedVersion":"1.2.0","version":"1.2.1","installedPackageId":"application-listing:autobyteus/lead-radar","updateAvailable":true,"needsNewerAutoByteus":false,"minimumAutoByteus":null}
+[b17 update-live] card button Update to 1.2.1 | card Lead Radar 1.2.0 Finds public posts from people who need a product, scores them as sales leads and drafts replies for you to approve. Nothing is posted or sent.
+[b17 update-live] card after Lead Radar 1.2.1 Finds public posts from people who need a product, scores them as sales leads and drafts replies for you to approve. Nothing is posted or sent.
+[b17 update-live] after  {"records":[["autobyteus/lead-radar","1.2.1"]],"searches":2,"leads":6,"drafts":6,"vaultEntries":1,"detailsDigest":"a0f9b161e4c6df18"}
+[b17 update-live] kept: app ID, searches, leads, drafts, settings, configuration, stored key
+[b17 update-live] launcher {"name":"Chat with the agent","title":"Chat with the agent","words":"","width":48,"height":48,"radius":"50%","icon":true} | title bar "Lead Radar" | grey line false
+[b17 update-live] chat opens; hint "Ask about these leads"
+[b17 update-live] PASS

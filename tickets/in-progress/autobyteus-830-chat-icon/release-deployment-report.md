@@ -150,3 +150,31 @@ three failures are Codex's usage limit. Known gap: Codex run start was not exerc
   was "Chat with the agent, new reply" (unseen-reply dot shown) where the test expects "Chat with the agent"; its
   other facts matched. Ours (test code, timing); sent to `/api_e2e_engineer`; not rerun, not tagged. Log:
   `evidence/delivery/lead-radar-e2e-attempt-1-phone-failure.txt`.
+- API/E2E round 3 (API-REV-003): Pass, 95.9%. The dot was correct; the test assumed it would not appear. Only
+  `tests/e2e/lead-radar.phone.e2e.test.ts` changed (`3725266`): the search's last reply is held until the panel is
+  connected, then the dot is asserted. Phone suite 3 of 3 on the same release file with a `v1.5.17-beta.1` server and
+  phone bundle (API-13 reproduces, API-14 passes). With attempt 1's UI 9 of 9 on that file, DEC-006's e2e is met.
+  Judged from the diff and the three run logs: sufficient.
+- On `3725266`: typecheck, tests (255 passed, 42 gated) and the secret gate passed again.
+- Pushed `245a813..3725266` to `main` (fast-forward); `check` run `49212288323` passed. Tag `v1.2.1` (lightweight).
+- GitHub release `v1.2.1` with the checked file and its `.sha256` and the ticket's notes; the downloaded file is
+  byte-identical (`d963f01e…`). Its `README.md` carries the build folder path, as 1.2.0's did (FU-005).
+
+### AC-007 before the listing (the release file's bytes, served by a test-signed listing)
+
+| Node (released server, isolated data) | Result |
+| --- | --- |
+| Stable `v1.5.16`, update 1.2.0 → 1.2.1 | Passed: card button "Update to 1.2.1"; app ID, searches, leads, drafts, settings, configuration and stored key unchanged; 48 px round icon with no words; title bar "Lead Radar" only; hint "Ask about these leads" |
+| Stable `v1.5.16`, fresh install and one search | Passed, same page checks |
+| Beta `v1.5.17-beta.1`, update 1.2.0 → 1.2.1 | Passed, same checks |
+
+Logs, scripts and screenshots: `evidence/delivery/journeys/`.
+
+### Listing `autobyteus/lead-radar` 1.2.1
+
+- PR `AutoByteus/autobyteus-applications#8`: the entry's version, `packageUrl` and `sha256` (contracts and minimum
+  `1.5.16-beta.9` unchanged), and the README's `minimumAutoByteus` line. `node --test` 16 of 16, `check-listing.mjs`
+  and the PR's `check` passed. Squash-merged `e5044dd` (tree equal to the PR head).
+- "Release the listing" dispatched once, run `49212495345`: passed. The published JSON is byte-identical to the merged
+  file, its signature verifies with `listing-public-key.pem`, and a built node reports `verified` with Proofline 0.3.0
+  and Lead Radar 1.2.1. The signing key stayed in GitHub Actions.
