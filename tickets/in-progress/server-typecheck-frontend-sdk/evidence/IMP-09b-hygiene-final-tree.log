@@ -1,0 +1,8 @@
+# IMP-09b-hygiene-final-tree | 6ec0ca7894 | 2026-12-14T05:27:15Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso python3 scripts/check_repository_artifact_hygiene.py
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+Repository artifact hygiene check passed.
+Tracked files scanned: 120547
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
