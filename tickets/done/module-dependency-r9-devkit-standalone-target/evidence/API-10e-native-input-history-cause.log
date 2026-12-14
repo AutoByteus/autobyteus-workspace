@@ -1,0 +1,13 @@
+# API-10e | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:44:39Z | host git queries (no repository code run)
+# cause of the native-input-history harness failure in API-10d: the imported module does not exist at the base or at HEAD
+--- 2bd95c6998750fdf118f10490f58db23273f50f1: files named agentRunCollaborationChildHydration* in the tree:
+0
+--- HEAD: files named agentRunCollaborationChildHydration* in the tree:
+0
+--- the commit that deleted it (first parent log):
+c17a11f2ef refactor(461): a peer run's output leaves its delegator's views (SR-086 G-D1, removals)
+--- web files changed by this ticket (base..HEAD, outside tickets/): 0
+--- the harness test file differs between base and HEAD: 0 files (0 = identical)
+--- the failing test imports it:
+19:import { hydrateAgentRunCollaborationChild } from '~/services/agentCollaboration/agentRunCollaborationChildHydration';
+# exit 0

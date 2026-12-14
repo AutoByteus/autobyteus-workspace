@@ -259,7 +259,7 @@ describe("Update notifications and automatic updates at the real server boundary
   it("API-02, API-12 (AC-001, AC-005, AC-022 node side, REQ-002): a due source is checked with one quota-free head read; nothing is updated; open windows are told", async () => {
     // Defaults: 30/30/60 minutes, every automatic switch off; not the desktop's embedded node; the 209 gate file blocks nothing.
     expect(await settings()).toMatchObject({ intervals: { agentPackages: 30, skillSources: 30, agentRuntimes: 60 },
-      automaticUpdates: { agentPackages: false, skillSources: false, agentRuntimes: false }, githubWaitUntil: null, desktopEmbeddedNode: false });
+      automaticUpdates: { agentPackages: false, skillSources: false, agentRuntimes: false }, githubWaitUntil: null, checksAgentRuntimes: false });
 
     phase = "import";
     const imported = (await gql(docs.IMPORT_AGENT_PACKAGE!, { input: { sourceKind: "GITHUB_REPOSITORY", source: `https://github.com/${PACKAGE_REPO}` } }))

@@ -107,7 +107,10 @@ class PublicDockerLauncherStateOwnershipTest(unittest.TestCase):
             self.assertEqual(identity, meta["state_label"])
             self.assertEqual(name, read_state_value(state_path(env, name).read_text(encoding="utf-8"), "VOLUME_PREFIX"))
             for suffix in VOLUME_SUFFIXES:
-                self.assertIn(f"{name}-{suffix}", fake_volume_names(env))
+                if suffix == "workspace":  # a new node no longer gets the old workspace volume (autobyteus-344 FU-004)
+                    self.assertNotIn(f"{name}-{suffix}", fake_volume_names(env))
+                else:
+                    self.assertIn(f"{name}-{suffix}", fake_volume_names(env))
 
     def test_ac012a_a_temporary_state_never_touches_the_default_state_nodes(self) -> None:
         with fake_docker_environment(controlled_busy_ports=(), state="temporary") as env:

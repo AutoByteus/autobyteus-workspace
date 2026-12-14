@@ -1,0 +1,35 @@
+# API-05h2-packed-tarball-extracted | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:45:40Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/packed-extracted.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+packed package: @autobyteus/application-devkit@0.4.2
+packed dist/engine/close-within-timeout.js sha256: 9e32cfaf213450a1f347ea6a7eb8cf00243c9e7a4e99b42fde33a1897535b2f9
+workspace built dist/engine/close-within-timeout.js sha256: 9e32cfaf213450a1f347ea6a7eb8cf00243c9e7a4e99b42fde33a1897535b2f9
+--- the packed CLI (no args):
+Usage: autobyteus-app <command> [options]
+
+Commands:
+  create <dir> --id <local-id> --name <name>   Create a starter custom app project
+  typecheck [--project-root <path>]            Type-check the project (tsc -b over its tsconfig.json)
+  pack [--project-root <path>] [--out <path>] [--source-maps]
+                                               Type-check (with a tsconfig.json), then build
+                                               dist/importable-package; --source-maps adds inline maps
+  release [--project-root <path>]              Type-check and write dist/<app-id>-<version>.tar.gz, the package
+                                               file to share, and print its listing entry; publishes nothing
+  validate [--package-root <path>] [--target package|standalone] [--autobyteus <path>]
+                                               Validate a generated package root
+  dev [--host standalone|studio] [--autobyteus <path>] [options]
+                                               Build/watch in a real application host
+exit 0
+--- load the packed modules as an importer would:
+close-within-timeout exports: ProcessShutdownTimeoutError,closeWithinTimeout
+controller startEngineHost: function | development waitForDevelopmentShutdown: function
+development module re-exports the moved names? closeWithinTimeout=false ProcessShutdownTimeoutError=false
+package index (the only public export) exposes the moved names? closeWithinTimeout=false ProcessShutdownTimeoutError=false
+timeout error: ProcessShutdownTimeoutError | The probe did not close within 30ms. | instanceof: true
+--- create a starter with the packed CLI:
+Created AutoByteus application project at /tmp/api101r8/gate/tmp/packed-extracted/starter
+Application id: probe-app
+Next: install its packages (npm install or pnpm install), then run it with npm run dev or pnpm dev.
+create exit 0
+# exit 0  (2026-12-14T13:45:40Z)

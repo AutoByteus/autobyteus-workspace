@@ -10,7 +10,7 @@ export const UPDATE_CHECK_INTERVAL_SETTING_KEYS: Readonly<Record<UpdateNotificat
   AGENT_RUNTIME: "UPDATE_CHECK_INTERVAL_AGENT_RUNTIMES_MINUTES",
 };
 
-/** Each kind's automatic-update switch (absent = off). */
+/** Each kind's automatic-update switch (absent = off; agent runtimes: on where the node installs them and is not a temporary computer). */
 export const AUTO_UPDATE_SETTING_KEYS: Readonly<Record<UpdateNotificationKind, string>> = {
   AGENT_PACKAGE: "AUTO_UPDATE_AGENT_PACKAGES",
   SKILL_SOURCE: "AUTO_UPDATE_SKILL_SOURCES",

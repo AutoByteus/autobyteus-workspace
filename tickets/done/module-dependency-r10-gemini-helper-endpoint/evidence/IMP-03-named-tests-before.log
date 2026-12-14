@@ -1,0 +1,25 @@
+# IMP-03-named-tests-before | 03ec0aa270 | 2026-12-14T18:40:41Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: iso pnpm -C autobyteus-ts exec vitest run tests/unit/utils/gemini-helper.test.ts tests/unit/llm/api/llm-endpoint-requests.test.ts tests/unit/llm/api/gemini-llm.test.ts tests/unit/llm/api/compaction-single-attempt-transport.test.ts tests/unit/secrets/vault-module-graph.test.ts tests/unit/multimedia/audio/api/gemini-audio-client.test.ts tests/unit/multimedia/audio/audio-client-factory.test.ts tests/unit/multimedia/image/api/gemini-image-client.test.ts tests/unit/multimedia/image/image-client-factory.test.ts tests/unit/multimedia/video/api/gemini-video-client.test.ts tests/unit/multimedia/video/video-client-factory.test.ts --no-watch
+Private net: loopback only
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/module-dependency-r10-gemini-helper-endpoint/autobyteus-ts
+
+ ✓ tests/unit/utils/gemini-helper.test.ts (5 tests) 6ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts (59 tests) 55ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts (10 tests) 27ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts (13 tests) 11ms
+ ✓ tests/unit/multimedia/video/video-client-factory.test.ts (4 tests) 5ms
+ ✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts (6 tests) 13ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts (11 tests) 1021ms
+     ✓ continues polling object-shaped PROCESSING states until ACTIVE before download  1003ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts (31 tests) 14ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts (9 tests) 728ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts (36 tests) 61ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts (10 tests) 29ms
+
+ Test Files  11 passed (11)
+      Tests  194 passed (194)
+   Start at  18:40:41
+   Duration  2.97s (transform 2.97s, setup 1.34s, import 10.22s, tests 1.97s, environment 1ms)
+
+# exit 0

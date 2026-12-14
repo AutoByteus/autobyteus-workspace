@@ -1,0 +1,24 @@
+uid=1000(vncuser) gid=1000(vncuser) groups=1000(vncuser)
+/home/autobyteus/data/agent-runtimes:
+total 32
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:06 agy
+drwxr-xr-x 2 1000 1000 4096 Dec 14 15:07 bin
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:05 claude
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:06 codex
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:07 dsh
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:06 grok
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:05 node
+-rw------- 1 1000 1000  880 Dec 14 15:07 state.json
+
+/home/autobyteus/data/agent-runtimes/bin:
+total 20
+-rwxr-xr-x 1 1000 1000 200 Dec 14 15:06 agy
+-rwxr-xr-x 1 1000 1000 247 Dec 14 15:05 claude
+-rwxr-xr-x 1 1000 1000 261 Dec 14 15:06 codex
+-rwxr-xr-x 1 1000 1000 264 Dec 14 15:07 dsh
+-rwxr-xr-x 1 1000 1000 242 Dec 14 15:06 grok
+codex: codex-cli 0.177.4
+claude: 2.1.346 (Claude Code)
+agy: 1.5.30
+grok: grok 1.0.112 (87734434fd21)
+dsh: 0.3.0-rc.2

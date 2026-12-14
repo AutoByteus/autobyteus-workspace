@@ -80,7 +80,7 @@ export const UPDATE_AUTOMATION_SETTINGS_FIELDS = gql`
       agentRuntimes
     }
     githubWaitUntil
-    desktopEmbeddedNode
+    checksAgentRuntimes
   }
 `
 
@@ -89,6 +89,7 @@ export const GET_UPDATE_AUTOMATION_SETTINGS = gql`
     updateAutomationSettings {
       ...UpdateAutomationSettingsFields
     }
+    agentRuntimeInstallMode
   }
   ${UPDATE_AUTOMATION_SETTINGS_FIELDS}
 `

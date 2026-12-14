@@ -93,6 +93,7 @@ describe("ComputerManager.create", () => {
       AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES: "",
       AUTOBYTEUS_TEMP_WORKSPACE_DIR: "/home/autobyteus/workspace",
       AUTOBYTEUS_SERVER_HOST: "http://127.0.0.1:47582",
+      AUTOBYTEUS_TEMPORARY_COMPUTER: "1", // autobyteus-344 C-8: its node uses the image's agent runtimes as they are
     });
     expect(spec.mounts).toEqual([
       { vmPath: vm(created.workspaceFolder), containerPath: "/home/autobyteus/workspace", readOnly: false },

@@ -1,0 +1,16 @@
+# API-14-final-clone-state | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:48:34Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/final-state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+tracked changes: 0
+untracked entries (build output and test debris only): 6
+      2 ?? applications
+      1 ?? autobyteus-application-backend-sdk
+      1 ?? autobyteus-application-devkit
+      1 ?? autobyteus-application-frontend-sdk
+      1 ?? autobyteus-application-sdk-contracts
+untracked devkit paths: 1
+product diff against the base (non-ticket): 2 paths (the two planned)
+processes with a cwd under the starter folder or the clone's apps: 0
+# exit 0  (2026-12-14T16:48:35Z)

@@ -9,6 +9,8 @@
 #   5. state ownership (autobyteus-623 AC-012 (a), (d)): a temporary state directory never touches three existing nodes
 #      of the default state, and its own new nodes and volumes carry its identity; an existing unlabelled node named in a
 #      temporary state's node file keeps its name and volumes on upgrade, gains that state's label and can be destroyed.
+#   6. the old <node>-workspace volume (autobyteus-344 FU-004): a new node gets none, and its storage text does not list
+#      it (step 1); a node that has it keeps the mount and its storage line (step 5d).
 # No real Docker, node or network change: a real docker that ran anyway finds no daemon (DOCKER_HOST an unused pipe, no
 # DOCKER_CONTEXT, DOCKER_CONFIG in the work folder; autobyteus-623 REQ-013). The default state directory (the account's
 # LocalApplicationData) is never used. Exit code 0 when every check passes.
@@ -26,6 +28,9 @@ function Use-FreshState {
   $env:AUTOBYTEUS_DOCKER_SHARED_WORKSPACE_DIR = Join-Path $work 'shared workspace'
   $env:DOCKER_HOST = "npipe:////./pipe/autobyteus-launcher-test-no-docker-$PID"
   $env:DOCKER_CONFIG = Join-Path $work 'docker-config'
+  # The launcher's published files (autobyteus-344 FU-009 reads launcher-revision.json there): an address nothing
+  # answers, so upgrade's notice never reaches the network.
+  $env:AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE = 'http://127.0.0.1:9/autobyteus-launcher-smoke'
   Remove-Item Env:DOCKER_CONTEXT -ErrorAction SilentlyContinue
   Remove-Item Env:FAKE_ACCESS_CODE_OLDER -ErrorAction SilentlyContinue
 }
@@ -78,6 +83,10 @@ if (-not $tailscale) {
   Check ($created.Output -match 'It connects to 127\.0\.0\.1:\d+\.') 'the code carries 127.0.0.1:<backend port>' $created
   Check ($created.Output -match 'Only AutoByteus on this computer can use it') 'the "this computer only" note' $created
 }
+$runArgs = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')
+Check ($runArgs -notmatch '-workspace:/app/autobyteus-server-ts/workspace' -and -not (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT "volumes\$first-workspace"))) 'FU-004: a new node gets no workspace volume' ([pscustomobject]@{ Output = $runArgs })
+$storage = Invoke-Launcher @('storage', '--name', $first)
+Check ($storage.Code -eq 0 -and $storage.Output -match "$first-data -> " -and $storage.Output -notmatch "$first-workspace") 'FU-004: its storage text lists no workspace volume' $storage
 
 # 1b. new-container with one and with two nodes already in the state (autobyteus-680 FU-001): the used ports arrive
 #     as one int and as an array once a function returns them unrolled; each new node still gets its own port.
@@ -160,6 +169,9 @@ $runArgs = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')
 $saved = Get-Content -Raw (Join-Path $env:AUTOBYTEUS_DOCKER_STATE_DIR 'nodes\autobyteus-server-0.json') | ConvertFrom-Json
 Check ($upgraded.Code -eq 0 -and $meta.state -eq (Get-TestNodeName 0).Split('-')[2] -and $runArgs -match 'autobyteus-server-0-data:/home/autobyteus/data' -and $saved.volumePrefix -eq 'autobyteus-server-0') 'upgrade keeps the existing node''s name and volumes and gives it this state''s label' $upgraded
 Check (Test-NoDatabaseEnv $runArgs) 'upgrade recreates the node without DB_TYPE or DATABASE_URL' ([pscustomobject]@{ Output = $runArgs })
+Check ($runArgs -match 'autobyteus-server-0-workspace:/app/autobyteus-server-ts/workspace') 'FU-004: a node that has the workspace volume keeps its mount' ([pscustomobject]@{ Output = $runArgs })
+$storage = Invoke-Launcher @('storage', '--name', 'autobyteus-server-0')
+Check ($storage.Output -match "autobyteus-server-0-server-packages -> [^\r\n]+\r?\n  autobyteus-server-0-workspace -> /app/autobyteus-server-ts/workspace \(existing build/runtime workspace volume\)") 'FU-004: and its storage line' $storage
 $destroyed = Invoke-Launcher @('destroy', '--name', 'autobyteus-server-0')
 Check ($destroyed.Code -eq 0 -and -not (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT 'containers\autobyteus-server-0'))) 'destroy removes that node' $destroyed
 

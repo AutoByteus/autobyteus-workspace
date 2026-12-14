@@ -1,0 +1,30 @@
+# IMP-07-inventory-after | 735c89f767 | 2026-12-14T19:02:01Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: bash -c 
+echo "## utils -> llm imports (AC-001: none)"; git grep -n "/llm/" -- autobyteus-ts/src/utils; echo "git grep exit $? (1 = no match)"
+echo "## the old helper option anywhere in autobyteus-ts (src and tests)"; git grep -n "transport\.endpoint\|endpoint: this\.endpoint\|singleAttempt?: boolean; endpoint" -- autobyteus-ts; echo "git grep exit $? (1 = no match)"
+echo "## helper option uses now"; git grep -n "transport\.baseUrl\|baseUrl?: string\|baseUrl: this\.endpoint" -- autobyteus-ts/src/utils/gemini-helper.ts autobyteus-ts/src/llm/api/gemini-llm.ts
+echo "## product diff against the base"; git diff --stat 1100d70291 HEAD -- . ":!tickets"
+echo "## src diff against the base"; git diff --stat 1100d70291 HEAD -- autobyteus-ts/src
+
+## utils -> llm imports (AC-001: none)
+git grep exit 1 (1 = no match)
+## the old helper option anywhere in autobyteus-ts (src and tests)
+git grep exit 1 (1 = no match)
+## helper option uses now
+autobyteus-ts/src/llm/api/gemini-llm.ts:147:      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined,
+autobyteus-ts/src/utils/gemini-helper.ts:16:  transport: { singleAttempt?: boolean; baseUrl?: string } = {},
+autobyteus-ts/src/utils/gemini-helper.ts:20:  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
+autobyteus-ts/src/utils/gemini-helper.ts:24:      const studioHttpOptions = transport.baseUrl !== undefined
+autobyteus-ts/src/utils/gemini-helper.ts:25:        ? { ...retry, baseUrl: transport.baseUrl }
+## product diff against the base
+ autobyteus-ts/src/llm/api/gemini-llm.ts            |   8 +-
+ autobyteus-ts/src/utils/gemini-helper.ts           |  11 +--
+ .../llm/api/gemini-llm-helper-transport.test.ts    |  66 +++++++++++++
+ .../unit/llm/api/llm-endpoint-requests.test.ts     |   2 +
+ .../tests/unit/utils/gemini-helper.test.ts         | 105 +++++++++++++++++++++
+ 5 files changed, 183 insertions(+), 9 deletions(-)
+## src diff against the base
+ autobyteus-ts/src/llm/api/gemini-llm.ts  |  8 +++++---
+ autobyteus-ts/src/utils/gemini-helper.ts | 11 +++++------
+ 2 files changed, 10 insertions(+), 9 deletions(-)
+# exit 0

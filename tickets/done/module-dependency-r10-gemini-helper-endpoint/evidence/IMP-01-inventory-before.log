@@ -1,0 +1,52 @@
+# IMP-01-inventory-before | 03ec0aa270 | 2026-12-14T18:40:30Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: bash -c 
+echo "## utils -> llm imports (AC-001 target: none after)"; git grep -n "/llm/" -- autobyteus-ts/src/utils; echo "exit $?"
+echo "## helper option uses (transport.endpoint / endpoint:)"; git grep -n "transport\.endpoint\|endpoint: this\.endpoint\|endpoint?: LLMEndpoint" -- autobyteus-ts/src
+echo "## callers of the helper outside tickets (src)"; git grep -n "initializeGeminiClientWithRuntime" -- autobyteus-ts/src autobyteus-server-ts autobyteus-web autobyteus-application-devkit ":!tickets" ":!*/tests/*"
+echo "## providerAddressThrough in src"; git grep -n -c "providerAddressThrough" -- autobyteus-ts/src
+
+## utils -> llm imports (AC-001 target: none after)
+autobyteus-ts/src/utils/gemini-helper.ts:4:import { providerAddressThrough, type LLMEndpoint } from '../llm/llm-endpoint.js';
+exit 0
+## helper option uses (transport.endpoint / endpoint:)
+autobyteus-ts/src/llm/api/anthropic-llm.ts:273:  constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
+autobyteus-ts/src/llm/api/deepseek-llm.ts:57:  constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
+autobyteus-ts/src/llm/api/gemini-llm.ts:129:    endpoint?: LLMEndpoint,
+autobyteus-ts/src/llm/api/gemini-llm.ts:146:    return initializeGeminiClientWithRuntime(selection, this.apiKeyResolver, { singleAttempt, endpoint: this.endpoint });
+autobyteus-ts/src/llm/api/glm-llm.ts:43:  constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
+autobyteus-ts/src/llm/api/grok-llm.ts:90:  constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
+autobyteus-ts/src/llm/api/kimi-llm.ts:14:  constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
+autobyteus-ts/src/llm/api/minimax-llm.ts:9:  constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
+autobyteus-ts/src/llm/api/mistral-llm.ts:37:  constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
+autobyteus-ts/src/llm/api/openai-llm.ts:9:  constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
+autobyteus-ts/src/llm/api/qwen-llm.ts:10:  constructor(model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) {
+autobyteus-ts/src/llm/llm-factory.ts:224:    endpoint?: LLMEndpoint,
+autobyteus-ts/src/llm/models.ts:109:  | (new (model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver, endpoint?: LLMEndpoint) => BaseLLM)
+autobyteus-ts/src/llm/models.ts:118:  endpoint?: LLMEndpoint,
+autobyteus-ts/src/utils/gemini-helper.ts:17:  transport: { singleAttempt?: boolean; endpoint?: LLMEndpoint } = {},
+autobyteus-ts/src/utils/gemini-helper.ts:21:  if (transport.endpoint && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
+autobyteus-ts/src/utils/gemini-helper.ts:25:      const studioHttpOptions = transport.endpoint
+autobyteus-ts/src/utils/gemini-helper.ts:26:        ? { ...retry, baseUrl: providerAddressThrough('https://generativelanguage.googleapis.com', transport.endpoint) }
+## callers of the helper outside tickets (src)
+autobyteus-ts/src/llm/api/gemini-llm.ts:18:  initializeGeminiClientWithRuntime,
+autobyteus-ts/src/llm/api/gemini-llm.ts:146:    return initializeGeminiClientWithRuntime(selection, this.apiKeyResolver, { singleAttempt, endpoint: this.endpoint });
+autobyteus-ts/src/multimedia/audio/api/gemini-audio-client.ts:11:  initializeGeminiClientWithRuntime,
+autobyteus-ts/src/multimedia/audio/api/gemini-audio-client.ts:217:      return await initializeGeminiClientWithRuntime(selection, this.apiKeyResolver);
+autobyteus-ts/src/multimedia/image/api/gemini-image-client.ts:7:  initializeGeminiClientWithRuntime,
+autobyteus-ts/src/multimedia/image/api/gemini-image-client.ts:114:    return initializeGeminiClientWithRuntime(selection, this.apiKeyResolver);
+autobyteus-ts/src/multimedia/video/api/gemini-video-client.ts:11:  initializeGeminiClientWithRuntime,
+autobyteus-ts/src/multimedia/video/api/gemini-video-client.ts:267:    return initializeGeminiClientWithRuntime(selection, this.apiKeyResolver);
+autobyteus-ts/src/utils/gemini-helper.ts:13:export async function initializeGeminiClientWithRuntime(
+## providerAddressThrough in src
+autobyteus-ts/src/llm/api/anthropic-llm.ts:2
+autobyteus-ts/src/llm/api/deepseek-llm.ts:2
+autobyteus-ts/src/llm/api/glm-llm.ts:2
+autobyteus-ts/src/llm/api/grok-llm.ts:2
+autobyteus-ts/src/llm/api/kimi-llm.ts:2
+autobyteus-ts/src/llm/api/minimax-llm.ts:2
+autobyteus-ts/src/llm/api/mistral-llm.ts:2
+autobyteus-ts/src/llm/api/openai-llm.ts:2
+autobyteus-ts/src/llm/api/qwen-llm.ts:2
+autobyteus-ts/src/llm/llm-endpoint.ts:1
+autobyteus-ts/src/utils/gemini-helper.ts:2
+# exit 0

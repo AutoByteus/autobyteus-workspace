@@ -127,7 +127,7 @@ describe("Update notifications through the renderer's GraphQL documents", () => 
       intervals: { agentPackages: 30, skillSources: 30, agentRuntimes: 60 },
       automaticUpdates: { agentPackages: false, skillSources: false, agentRuntimes: false },
       githubWaitUntil: null,
-      desktopEmbeddedNode: false,
+      checksAgentRuntimes: false,
     });
     expect((await run(documents.SET_UPDATE_CHECK_INTERVAL!, { kind: "SKILL_SOURCE", minutes: 15 })).setUpdateCheckInterval.intervals)
       .toEqual({ agentPackages: 30, skillSources: 15, agentRuntimes: 60 });

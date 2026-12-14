@@ -1,0 +1,23 @@
+# API-10a-others-inventory | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:38:36Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash -c pnpm -s test-catalog:files others | grep -E "^[^ ]|^  " | awk "/^[^ ]/{print; next} {n++} END{print n\" files listed\"}"; pnpm -s test-catalog:files others | grep -E "^[^ #]" | head -20
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+## others: Others (always run) (56 files)
+harness:conversation-order (3)
+harness:native-input-history (1)
+package:autobyteus-ts (2)
+scripts-node (8)
+server-integration (1)
+server-unit (34)
+web-nuxt (6)
+web-probe (1)
+56 files listed
+harness:conversation-order (3)
+harness:native-input-history (1)
+package:autobyteus-ts (2)
+scripts-node (8)
+server-integration (1)
+server-unit (34)
+web-nuxt (6)
+web-probe (1)
+# exit 0  (2026-12-14T19:38:37Z)

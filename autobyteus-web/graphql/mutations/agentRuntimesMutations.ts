@@ -14,6 +14,13 @@ export const UpdateAgentRuntime = gql`
   }
 `
 
+/** Node installs: returns to the kept previous version; refused while its agents run. */
+export const UseAgentRuntimePreviousVersion = gql`
+  mutation UseAgentRuntimePreviousVersion($runtimeKind: String!) {
+    useAgentRuntimePreviousVersion(runtimeKind: $runtimeKind)
+  }
+`
+
 /** Starts the runtime's own browser sign-in (Codex, Grok). */
 export const StartAgentRuntimeSignIn = gql`
   mutation StartAgentRuntimeSignIn($runtimeKind: String!) {

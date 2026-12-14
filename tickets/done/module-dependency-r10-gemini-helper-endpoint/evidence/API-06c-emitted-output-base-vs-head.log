@@ -1,0 +1,109 @@
+# API-06c-emitted-output-base-vs-head | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:30:48Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api105r10/probes/emit-compare.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+detached at 1100d70291c82896d3e051a2c9c9ba0439d86be2 (the base)
+base build exit 0
+files: base 1872, HEAD 1872; .js: 468; .d.ts: 468; maps: 936
+--- paths only in one of the two builds:
+(end)
+--- paths whose content differs:
+./llm/api/gemini-llm.d.ts
+./llm/api/gemini-llm.d.ts.map
+./llm/api/gemini-llm.js
+./llm/api/gemini-llm.js.map
+./utils/gemini-helper.d.ts
+./utils/gemini-helper.d.ts.map
+./utils/gemini-helper.js
+./utils/gemini-helper.js.map
+(end)
+--- the emitted JS diff, utils/gemini-helper.js:
+--- autobyteus-ts/dist-base/utils/gemini-helper.js	2026-12-14 19:30:52.975300009 +0000
++++ autobyteus-ts/dist/utils/gemini-helper.js	2026-12-14 19:29:47.141318007 +0000
+@@ -1,17 +1,16 @@
+ import { GoogleGenAI } from '@google/genai';
+-import { providerAddressThrough } from '../llm/llm-endpoint.js';
+ export async function initializeGeminiClientWithRuntime(selection, resolver, 
+-/** `endpoint`: calls go through it instead of Google (a provider relay); AI Studio only. */
++/** `baseUrl`: the address calls go to instead of Google's (for example a provider relay); AI Studio only. */
+ transport = {}) {
+     const retry = transport.singleAttempt ? { retryOptions: { attempts: 1 } } : {};
+     const httpOptions = transport.singleAttempt ? retry : undefined;
+-    if (transport.endpoint && selection.kind !== 'aiStudio')
++    if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio')
+         throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
+     switch (selection.kind) {
+         case 'aiStudio': {
+             const secret = await resolver.resolve('GEMINI', 'geminiAiStudioApiKey');
+-            const studioHttpOptions = transport.endpoint
+-                ? { ...retry, baseUrl: providerAddressThrough('https://generativelanguage.googleapis.com', transport.endpoint) }
++            const studioHttpOptions = transport.baseUrl !== undefined
++                ? { ...retry, baseUrl: transport.baseUrl }
+                 : httpOptions;
+             return {
+                 client: new GoogleGenAI({ httpOptions: studioHttpOptions, apiKey: secret.revealToTrustedConsumer() }),
+--- the emitted JS diff, llm/api/gemini-llm.js:
+--- autobyteus-ts/dist-base/llm/api/gemini-llm.js	2026-12-14 19:30:53.135300009 +0000
++++ autobyteus-ts/dist/llm/api/gemini-llm.js	2026-12-14 19:29:47.300318007 +0000
+@@ -8,6 +8,7 @@
+ import { convertGeminiToolCalls } from '../converters/gemini-tool-call-converter.js';
+ import { GeminiPromptRenderer } from '../prompt-renderers/gemini-prompt-renderer.js';
+ import { resolveProviderApiKeyResolver, } from '../../secrets/provider-api-key-resolver.js';
++import { providerAddressThrough } from '../llm-endpoint.js';
+ const THINKING_LEVEL_BUDGETS = {
+     low: 1024,
+     medium: 4096,
+@@ -102,7 +103,10 @@
+     }
+     async initializeClient(singleAttempt = false) {
+         const selection = await this.runtimeResolver();
+-        return initializeGeminiClientWithRuntime(selection, this.apiKeyResolver, { singleAttempt, endpoint: this.endpoint });
++        return initializeGeminiClientWithRuntime(selection, this.apiKeyResolver, {
++            singleAttempt,
++            baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined,
++        });
+     }
+     buildGenerationConfig(messages, options, tools) {
+         const systemInstruction = systemInstructionOf(messages);
+--- the emitted d.ts diff, utils/gemini-helper.d.ts:
+--- autobyteus-ts/dist-base/utils/gemini-helper.d.ts	2026-12-14 19:30:52.978300009 +0000
++++ autobyteus-ts/dist/utils/gemini-helper.d.ts	2026-12-14 19:29:47.142318007 +0000
+@@ -1,7 +1,6 @@
+ import { GoogleGenAI } from '@google/genai';
+ import type { ProviderApiKeyResolver } from '../secrets/provider-api-key-resolver.js';
+ import type { GeminiRuntimeSelection } from './gemini-runtime.js';
+-import { type LLMEndpoint } from '../llm/llm-endpoint.js';
+ export type GeminiRuntime = 'vertex' | 'api_key';
+ export interface GeminiRuntimeInfo {
+     runtime: GeminiRuntime;
+@@ -9,10 +8,10 @@
+     location: string | null;
+ }
+ export declare function initializeGeminiClientWithRuntime(selection: GeminiRuntimeSelection, resolver: ProviderApiKeyResolver, 
+-/** `endpoint`: calls go through it instead of Google (a provider relay); AI Studio only. */
++/** `baseUrl`: the address calls go to instead of Google's (for example a provider relay); AI Studio only. */
+ transport?: {
+     singleAttempt?: boolean;
+-    endpoint?: LLMEndpoint;
++    baseUrl?: string;
+ }): Promise<{
+     client: GoogleGenAI;
+     runtimeInfo: GeminiRuntimeInfo;
+--- the emitted d.ts diff, llm/api/gemini-llm.d.ts:
+--- autobyteus-ts/dist-base/llm/api/gemini-llm.d.ts	2026-12-14 19:30:53.136300009 +0000
++++ autobyteus-ts/dist/llm/api/gemini-llm.d.ts	2026-12-14 19:29:47.300318007 +0000
+@@ -4,7 +4,7 @@
+ import { CompleteResponse, ChunkResponse } from '../utils/response-types.js';
+ import { Message } from '../utils/messages.js';
+ import { type ProviderApiKeyResolver } from '../../secrets/provider-api-key-resolver.js';
+-import type { LLMEndpoint } from '../llm-endpoint.js';
++import { type LLMEndpoint } from '../llm-endpoint.js';
+ import type { GeminiRuntimeResolver } from '../../utils/gemini-runtime.js';
+ export declare class GeminiLLM extends BaseLLM {
+     private clientPromise;
+(end; empty = identical)
+--- HEAD dist: any import of the llm folder inside dist/utils: 0 lines (0 = none); base build: 2 lines
+autobyteus-ts/dist-base/utils/gemini-helper.js:2:import { providerAddressThrough } from '../llm/llm-endpoint.js';
+autobyteus-ts/dist-base/utils/gemini-helper.d.ts:4:import { type LLMEndpoint } from '../llm/llm-endpoint.js';
+returned to c99476756515eceb44732f53150971c1d4168a02; tracked changes: 0
+# exit 0  (2026-12-14T19:30:54Z)

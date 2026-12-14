@@ -1,0 +1,24 @@
+# IMP-09 e2e-update-notifications
+# Command: H=$(mktemp -d); env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/update-notifications --no-watch
+# Commit: 0aa8dca914 content except one line: run before agent-runtime-install-catalog.ts:58 changed agy's switch value "1" -> "true" (SR-004); these tests do not read that value
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 13:54 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-e2e-updates.log (excerpt: 16 of 1086 lines matching /Test Files|Tests  |Start at|FAIL|✓ |× |↓ |passed|failed|skipped|✓|×/; full log not committed)
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts (12 tests) 16840ms
+     ✓ API-02, API-12 (AC-001, AC-005, AC-022 node side, REQ-002): a due source is checked with one quota-free head read; nothing is updated; open windows are told  1342ms
+     ✓ API-03 (RUS-001, 209 REQ-010): read state survives a restart, and a restart inside the interval makes no automatic request  1221ms
+     ✓ API-04 (209 AC-008, AC-012): a newer revision replaces the same notification as unread; an offline pass keeps it and the row's Update  1270ms
+     ✓ API-05 (209 AC-005, AC-009, AC-011): a manual Update marks the notification handled with no outcome; Clear removes only handled ones; both survive a restart  300ms
+     ✓ API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify  4610ms
+     ✓ API-10 (AC-009, REQ-009): a failing automatic update leaves the package unchanged, is notified once per revision and retried at most once per interval  2423ms
+     ✓ API-11 (AC-002 server side, REQ-001): intervals outside 15 min..24 h are refused; a shorter interval applies to the next pass of its kind only  1217ms
+     ✓ API-07 (AC-004 server side, REQ-004, QR-003): GitHub's throttling of the head read stops the pass and every later request until its time, also after a restart; the card's wait time is reported  3609ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts (3 tests) 12493ms
+     ✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated  2059ms
+     ✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification  2893ms
+     ✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once  6576ms
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  13:53:21

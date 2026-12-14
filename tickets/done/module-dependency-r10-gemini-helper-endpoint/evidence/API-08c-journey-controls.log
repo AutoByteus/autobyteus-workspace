@@ -1,0 +1,39 @@
+# API-08c-journey-controls | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:33:51Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api105r10/probes/journey-controls.sh /home/autobyteus/workspace/.codex/worktrees/module-dependency-r10-gemini-helper-endpoint/tickets/in-progress/module-dependency-r10-gemini-helper-endpoint/evidence/API-08a-journey-head.log
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+HEAD observations for S1,S3,S8,S12: 33
+
+=== N1: GeminiLLM passes no base URL (the request goes to Google's address, which a loopback-only namespace cannot reach)
+journey exit 0
+observations that differ from HEAD's: 12 (the control must differ)
+> OBS S1 | SCENARIO ERROR = TypeError: fetch failed
+> OBS S3 | SCENARIO ERROR = TypeError: fetch failed
+> OBS S12 | AI Studio + endpoint: GeminiLLM single-attempt client, SDK httpOptions = {"baseUrl":"https://generativelanguage.googleapis.com/","retryOptions":{"attempts":1}}
+> OBS S12 | AI Studio + endpoint: GeminiLLM default client, SDK httpOptions = {"baseUrl":"https://generativelanguage.googleapis.com/","retryOptions":null}
+
+=== N2: GeminiLLM raw base (no trailing-slash trimming)
+journey exit 0
+observations that differ from HEAD's: 3 (the control must differ)
+> OBS S3 | two trailing slashes = /relay/gemini//v1beta/models/journey-model:generateContent
+> OBS S12 | AI Studio + endpoint with a trailing slash: GeminiLLM single-attempt client, SDK httpOptions = {"baseUrl":"http://127.0.0.1:<port>/relay/gemini/","retryOptions":{"attempts":1}}
+> OBS S12 | AI Studio + endpoint with a trailing slash: GeminiLLM default client, SDK httpOptions = {"baseUrl":"http://127.0.0.1:<port>/relay/gemini/","retryOptions":null}
+
+=== N3: the helper no longer refuses a base URL on Vertex
+journey exit 0
+observations that differ from HEAD's: 6 (the control must differ)
+> OBS S8 | Vertex Express + relay base = TypeError: fetch failed; key slots resolved: [GEMINI:geminiVertexExpressApiKey]; relay requests: 0
+> OBS S8 | Vertex Express + empty base = TypeError: fetch failed; key slots resolved: [GEMINI:geminiVertexExpressApiKey]; relay requests: 0
+> OBS S8 | Vertex Project + relay base = Error: Could not load the default credentials. Browse to https://cloud.google.com/docs/authentica; key slots resolved: []; relay requests: 0
+> OBS S8 | Vertex Project + empty base = Error: Could not load the default credentials. Browse to https://cloud.google.com/docs/authentica; key slots resolved: []; relay requests: 0
+
+=== N4: GeminiLLM's Google literal carries a path
+journey exit 0
+observations that differ from HEAD's: 7 (the control must differ)
+> OBS S1 | request 1 = POST /relay/gemini/v1beta/v1beta/models/journey-model:generateContent
+> OBS S3 | one trailing slash = /relay/gemini/v1beta/v1beta/models/journey-model:generateContent
+> OBS S3 | two trailing slashes = /relay/gemini/v1beta/v1beta/models/journey-model:generateContent
+> OBS S12 | AI Studio + endpoint: GeminiLLM single-attempt client, SDK httpOptions = {"baseUrl":"http://127.0.0.1:<port>/relay/gemini/v1beta","retryOptions":{"attempts":1}}
+
+dist-mut removed: yes; tracked changes: 0
+# exit 0  (2026-12-14T19:33:52Z)

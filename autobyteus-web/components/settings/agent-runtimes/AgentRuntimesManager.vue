@@ -8,7 +8,7 @@
       <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div class="min-w-0 max-w-3xl">
           <h3 id="agent-runtimes-heading" class="text-2xl font-semibold leading-tight text-gray-900">{{ t('settings.agentRuntimes.title') }}</h3>
-          <p class="mt-1 text-sm text-gray-500" data-testid="agent-runtimes-description">{{ t('settings.agentRuntimes.description') }}</p>
+          <p class="mt-1 text-sm text-gray-500" data-testid="agent-runtimes-description">{{ installMode === 'NODE' ? t('settings.agentRuntimes.descriptionNodeInstalls') : t('settings.agentRuntimes.description') }}</p>
           <p v-if="loadStatus !== 'error'" class="mt-3 text-sm text-gray-500" data-testid="agent-runtimes-node">
             <span class="font-medium text-gray-700">{{ nodeName }}</span>
             <span class="mx-1.5 text-gray-300" aria-hidden="true">·</span>{{ nodeAccess === 'own' ? t('settings.agentRuntimes.node.own') : t('settings.agentRuntimes.node.remote') }}
@@ -35,7 +35,7 @@
         v-if="loadStatus === 'ready' && nodeAccess !== 'own'"
         class="mt-4 rounded-lg bg-gray-50 px-3 py-2.5 text-sm text-gray-700"
         data-testid="agent-runtimes-remote-note"
-      >{{ nodeAccess === 'remoteDesktop' ? t('settings.agentRuntimes.node.remoteDesktopNote') : t('settings.agentRuntimes.node.remoteNote') }}</p>
+      >{{ t(remoteNoteKey) }}</p>
 
       <div v-if="loadStatus === 'loading'" class="mt-5 space-y-3" data-testid="agent-runtimes-loading" aria-busy="true">
         <div v-for="n in 4" :key="n" class="h-[68px] animate-pulse rounded-lg border border-gray-100 bg-gray-50"></div>
@@ -65,7 +65,9 @@
             :key="runtime.runtimeKind"
             :runtime="runtime"
             :node-access="nodeAccess"
+            :install-mode="installMode"
             @update="state.update(runtime.runtimeKind)"
+            @use-previous="state.usePrevious(runtime.runtimeKind)"
             @sign-in="state.signIn(runtime.runtimeKind)"
             @cancel-sign-in="state.cancelSignIn(runtime.runtimeKind)"
           />
@@ -91,7 +93,7 @@ const { t } = useLocalization()
 const nodeStore = useNodeStore()
 const windowNodeContextStore = useWindowNodeContextStore()
 const state = useAgentRuntimes()
-const { runtimes, loadStatus, signInBrowserAvailable } = state
+const { runtimes, loadStatus, signInBrowserAvailable, installMode } = state
 
 const secondaryButton = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1'
 
@@ -100,6 +102,13 @@ const secondaryButton = 'inline-flex min-h-9 items-center whitespace-nowrap roun
 const nodeAccess = computed<AgentRuntimeNodeAccess>(() => {
   if (isOwnNodeWindow(windowNodeContextStore)) return 'own'
   return signInBrowserAvailable.value ? 'remoteDesktop' : 'remoteStatusOnly'
+})
+/** A remote node's note: where sign-in finishes, and whether its runtimes update from this window (node installs). */
+const remoteNoteKey = computed(() => {
+  const updatesHere = installMode.value === 'NODE' ? 'NodeInstalls' : ''
+  return nodeAccess.value === 'remoteDesktop'
+    ? `settings.agentRuntimes.node.remoteDesktopNote${updatesHere}`
+    : `settings.agentRuntimes.node.remoteNote${updatesHere}`
 })
 const nodeName = computed(() => nodeStore.getEntryById(windowNodeContextStore.entryId)?.name
   || t('settings.components.settings.NodeManager.currentNodeUnknown'))
@@ -119,6 +128,10 @@ const announcementText = (item: AgentRuntimeAnnouncement): string => {
     case 'checked': return t('settings.agentRuntimes.announce.checked')
     case 'updated': return t('settings.agentRuntimes.announce.updated', { name: agentRuntimeName(item.runtimeKind), version: item.version })
     case 'updateFailed': return t('settings.agentRuntimes.announce.updateFailed', { name: agentRuntimeName(item.runtimeKind) })
+    case 'installed': return t('settings.agentRuntimes.announce.installed', { name: agentRuntimeName(item.runtimeKind), version: item.version })
+    case 'installFailed': return t('settings.agentRuntimes.announce.installFailed', { name: agentRuntimeName(item.runtimeKind) })
+    case 'goBackFailed': return t('settings.agentRuntimes.announce.goBackFailed', { name: agentRuntimeName(item.runtimeKind) })
+    case 'wentBack': return t('settings.agentRuntimes.announce.wentBack', { name: agentRuntimeName(item.runtimeKind), version: item.version })
     case 'signedIn': return t('settings.agentRuntimes.announce.signedIn', { name: agentRuntimeName(item.runtimeKind) })
   }
 }

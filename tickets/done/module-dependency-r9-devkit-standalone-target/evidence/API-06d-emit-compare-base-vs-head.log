@@ -1,0 +1,26 @@
+# API-06d-emit-compare-base-vs-head | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:17:04Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/emit-compare.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+HEAD 655c6c05bd81de64a19e734174951feda9fd465d
+devkit build at HEAD from a clean dist exit 0
+emit hashes written: js 50, d.ts 50, maps 100
+base emit hashes: js 50, d.ts 50
+=== compare every emitted .js file (path + sha256), base vs HEAD
+PASS  all 50 emitted .js files are identical (path and sha256)
+=== compare every emitted .d.ts file
+d.ts files: base 50, HEAD 50
+paths whose hash differs:
+./standalone/standalone-application-target.d.ts
+paths only on one side:
+(end)
+=== source maps (their mappings follow the source lines, so only the resolver's pair may differ)
+map files: base 100, HEAD 100
+maps whose hash differs:
+./standalone/standalone-application-target.d.ts.map
+./standalone/standalone-application-target.js.map
+=== the resolver's .d.ts, base vs HEAD (the whole difference)
+(base d.ts was not kept as text; HEAD's is printed by API-05a; the base d.ts imports the development type:)
+HEAD d.ts mentions development: 0 (0 = none)
+HEAD js mentions development: 0 (0 = none)
+# exit 0  (2026-12-14T16:17:06Z)

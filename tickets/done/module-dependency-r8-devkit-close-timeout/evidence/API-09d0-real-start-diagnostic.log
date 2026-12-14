@@ -1,0 +1,75 @@
+# API-09d0-real-start-diagnostic | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T14:09:56Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/real-start-once.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+lines: 188
+Using the AutoByteus server at /tmp/api101r8/gate/clone/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:19008) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /tmp/api101r8/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api101r8/gate/tmp/data-once
+Config file path: /tmp/api101r8/gate/tmp/data-once/.env
+Loading environment from: /tmp/api101r8/gate/tmp/data-once/.env
+◇ injected env (0) from ../tmp/data-once/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:47321
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/api101r8/gate/clone/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:47321
+APP ROOT DIRECTORY: /tmp/api101r8/gate/clone/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/api101r8/gate/tmp/data-once
+DB DIRECTORY: /tmp/api101r8/gate/tmp/data-once/db
+LOGS DIRECTORY: /tmp/api101r8/gate/tmp/data-once/logs
+DOWNLOAD DIRECTORY: /tmp/api101r8/gate/tmp/data-once/download
+MEMORY DIRECTORY: /tmp/api101r8/gate/tmp/data-once/memory
+============================================================
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /tmp/api101r8/gate/clone/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-linux-arm64-openssl-3.0.x.so.node, schema=schema-engine-l
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:/tmp/api101r8/gate/tmp/data-once/db/production.db"
+
+SQLite database production.db created at file:/tmp/api101r8/gate/tmp/data-once/db/production.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+...
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+Application setup is required: brief-studio/slot:draftingTeam: Codex App Server authentication is unavailable: no logged-in account.; brief-studio/slot:draftingTeam: Codex App Server authentication is unavailable: no log
+cli exit 1
+# exit 0  (2026-12-14T14:10:12Z)

@@ -1,0 +1,26 @@
+# API-01-fresh-clone-state | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:12:50Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+branch: HEAD
+base 2bd95c6998750fdf118f10490f58db23273f50f1 present in the clone: commit
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-application-devkit/node_modules
+absent  autobyteus-application-devkit/dist
+absent  autobyteus-application-devkit/.tmp-tests
+absent  autobyteus-ts/dist
+absent  autobyteus-server-ts/dist
+absent  autobyteus-application-sdk-contracts/dist
+absent  autobyteus-application-backend-sdk/dist
+absent  autobyteus-application-frontend-sdk/dist
+absent  .gitmodules
+product tree equals the implementer product commit 094187f893 (files differing outside tickets/): 0
+resolver file present: yes
+--- product diff against the base (non-ticket), with renames:
+M	autobyteus-application-devkit/src/standalone/standalone-application-target.ts
+M	autobyteus-application-devkit/tests/application-devkit.test.mjs
+--- shortstat:
+ 2 files changed, 74 insertions(+), 2 deletions(-)
+# exit 0  (2026-12-14T16:12:50Z)

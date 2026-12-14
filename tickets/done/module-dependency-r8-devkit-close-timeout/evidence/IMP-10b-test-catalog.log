@@ -1,0 +1,9 @@
+# IMP-10b-test-catalog | 36959d699f | 2026-12-14T13:24:26Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm check:test-catalog
+Private net: loopback only
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r8-devkit-close-timeout
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3595 test files in 65 groups, 718 folder lines; OK
+# exit 0

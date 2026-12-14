@@ -1,0 +1,72 @@
+# IMP-15 node-test-picked-and-wsl-base
+# Command: node --test <the node-test, scripts-node and package:autobyteus-server-ts files of IMP-00>; then on base d9b010caa9 in a temporary worktree: node --test autobyteus-server-ts/docker/wsl/tests/start.test.mjs
+# Commit: picked: 0aa8dca914 (run on the uncommitted working tree over d9b010caa9; no file this check reads changed before the commit); base comparison: d9b010caa9
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 14:45, 2026-12-14 14:46 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-node-test.log (excerpt: 31 of 2152 lines matching /^# (tests|pass|fail|skipped)|^not ok|^    not ok|start\.test/; full log not committed)
+not ok 12 - start clears and logs orphan names before mapping folders, never on a short share call
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:147:1'
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:155:10)
+not ok 23 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:213:1'
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:220:21)
+not ok 25 - a same-session rename at mount cannot redirect the implicit share
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:245:1'
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:254:10)
+not ok 26 - preserves a planted link and mounts a new pinned directory
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:262:3'
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:274:27)
+not ok 27 - preserves a planted file and mounts a new pinned directory
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:262:3'
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:274:27)
+not ok 28 - preserves a planted non-empty directory and mounts a new pinned directory
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:262:3'
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:274:27)
+not ok 29 - replaces an empty user directory and keeps the new root-owned one
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:283:1'
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:290:12)
+not ok 31 - only --start holds a launch, independent of the order of shares
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:308:1'
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:315:10)
+not ok 32 - a failed implicit mount leaves no empty mount point on first start or restart
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:321:1'
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:328:12)
+# tests 327
+# pass 318
+# fail 9
+# skipped 0
+
+## /tmp/ab344-wsl-base.log (excerpt: 31 of 328 lines matching /^# (tests|pass|fail|skipped)|^not ok|^    not ok|start\.test/; full log not committed)
+not ok 3 - start clears and logs orphan names before mapping folders, never on a short share call
+  location: '/private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:147:1'
+    TestContext.<anonymous> (file:///private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:155:10)
+not ok 14 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  location: '/private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:213:1'
+    TestContext.<anonymous> (file:///private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:220:21)
+not ok 16 - a same-session rename at mount cannot redirect the implicit share
+  location: '/private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:245:1'
+    TestContext.<anonymous> (file:///private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:254:10)
+not ok 17 - preserves a planted link and mounts a new pinned directory
+  location: '/private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:262:3'
+    TestContext.<anonymous> (file:///private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:274:27)
+not ok 18 - preserves a planted file and mounts a new pinned directory
+  location: '/private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:262:3'
+    TestContext.<anonymous> (file:///private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:274:27)
+not ok 19 - preserves a planted non-empty directory and mounts a new pinned directory
+  location: '/private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:262:3'
+    TestContext.<anonymous> (file:///private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:274:27)
+not ok 20 - replaces an empty user directory and keeps the new root-owned one
+  location: '/private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:283:1'
+    TestContext.<anonymous> (file:///private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:290:12)
+not ok 22 - only --start holds a launch, independent of the order of shares
+  location: '/private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:308:1'
+    TestContext.<anonymous> (file:///private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:315:10)
+not ok 23 - a failed implicit mount leaves no empty mount point on first start or restart
+  location: '/private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:321:1'
+    TestContext.<anonymous> (file:///private/tmp/ab344-base-wt/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:328:12)
+# tests 23
+# pass 14
+# fail 9
+# skipped 0

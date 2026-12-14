@@ -63,6 +63,8 @@ describe('a client with an endpoint', () => {
       path: '/relay/fixture/v1/chat/completions', header: (h) => h.get('authorization') },
     { name: 'Gemini (AI Studio)', llm: () => new GeminiLLM(model(LLMProvider.GEMINI), config(), key, geminiRuntimeResolver(), endpoint),
       path: '/relay/fixture/v1beta/models/fixture:generateContent', header: (h) => h.get('x-goog-api-key') },
+    { name: 'Gemini (AI Studio, base ending in a slash)', llm: () => new GeminiLLM(model(LLMProvider.GEMINI), config(), key, geminiRuntimeResolver(), { baseUrl: `${RELAY}/` }),
+      path: '/relay/fixture/v1beta/models/fixture:generateContent', header: (h) => h.get('x-goog-api-key') },
   ];
 
   it.each(cases)('$name calls the endpoint under its own path with the resolver value', async ({ llm, path, header }) => {

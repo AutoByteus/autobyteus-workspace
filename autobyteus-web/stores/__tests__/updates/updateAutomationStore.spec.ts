@@ -10,7 +10,7 @@ vi.mock('~/utils/apolloClient', () => ({ getApolloClient: vi.fn() }))
 const settings = (overrides: Partial<UpdateAutomationSettings> = {}): UpdateAutomationSettings => ({
   intervals: { agentPackages: 30, skillSources: 30, agentRuntimes: 60 },
   automaticUpdates: { agentPackages: false, skillSources: false, agentRuntimes: false },
-  githubWaitUntil: null, desktopEmbeddedNode: true, ...overrides,
+  githubWaitUntil: null, checksAgentRuntimes: true, ...overrides,
 })
 
 let query: ReturnType<typeof vi.fn>
@@ -76,7 +76,7 @@ describe('updateAutomationStore (DS-004)', () => {
     const pending = store.refresh()
     await Promise.resolve()
     useWindowNodeContextStore().bindingRevision += 1
-    answer({ data: { updateAutomationSettings: settings({ desktopEmbeddedNode: false }) } })
+    answer({ data: { updateAutomationSettings: settings({ checksAgentRuntimes: false }) } })
     await pending
     expect(store.status).toBe('unknown')
     expect(store.resolved).toBeNull()

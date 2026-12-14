@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# This launcher's revision. scripts/public/docker/launcher-revision.json publishes the newest one; raise both together
+# when the launcher's files change (test_public_docker_launcher_revision.py checks it). autobyteus-344 FU-009.
+AUTOBYTEUS_DOCKER_LAUNCHER_REVISION=1
 AUTOBYTEUS_DOCKER_BASH_MODULES=(core.sh state-ownership.sh container-config.sh docker-runtime.sh node-update.sh commands.sh)
 AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE_DEFAULT="https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker"
 AUTOBYTEUS_DOCKER_BASH_ENTRY_NAME="autobyteus-docker.sh"

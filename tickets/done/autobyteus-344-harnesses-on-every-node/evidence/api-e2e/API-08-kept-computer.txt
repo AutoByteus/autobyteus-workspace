@@ -1,0 +1,15 @@
+== kept computer node (built image, computer environment )
+-- at start
+bin
+state.json
+{"runtimes":{"codex":{"active":{"source":"image","version":"0.177.4"}},"claude":{"active":{"source":"image","version":"2.1.346"}},"agy":{"active":{"source":"image","version":"1.5.30"}},"grok":{"active":{"source":"image","version":"1.0.112"}},"dsh":{"active":{"source":"image","version":"0.3.0-rc.2"}}}}
+{"data":{"checkAgentRuntimes":true}}
+-- after a check and a pass
+{"data":{"agentRuntimeInstallMode":"NODE","updateAutomationSettings":{"checksAgentRuntimes":true,"automaticUpdates":{"agentRuntimes":true}},"agentRuntimes":[{"runtimeKind":"codex_app_server","installed":true,"installedVersion":"0.177.4","previousVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"0.177.4"},"operation":null},{"runtimeKind":"claude_agent_sdk","installed":true,"installedVersion":"2.1.346","previousVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.1.346"},"operation":null},{"runtimeKind":"antigravity_cli","installed":true,"installedVersion":"1.5.30","previousVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.5.30"},"operation":null},{"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.112","previousVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.112"},"operation":null},{"runtimeKind":"deepseek_harness","installed":true,"installedVersion":"0.3.0-rc.2","previousVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"0.3.0-rc.2"},"operation":null}]}}
+bin
+state.json
+codex: /usr/bin/codex codex-cli 0.177.4
+claude: /usr/bin/claude 2.1.346 (Claude Code)
+agy: /usr/local/bin/agy 1.5.30
+grok: /usr/bin/grok grok 1.0.112 (87734434fd21)
+dsh: /usr/local/bin/dsh 0.3.0-rc.2
