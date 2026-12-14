@@ -17,6 +17,7 @@
 | IR-011 | CRR-011 after API-REV-008; Solution Designer and Architecture Reviewer | CR-15 / F-792-B15-bind, CR-16 / F-792-B6-error, AR-023 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-009, SR-026/027, CRR-010/011 | Ready for targeted re-review |
 | IR-012 | CRR-013 after API-REV-009; Solution Designer and Architecture Reviewer | CR-17 / F-792-B5-restart, CR-18 / F-792-B15-ws | Resolved Design Impact, Large / High | ARCH-REV-011, SR-029/030, CRR-012/013, API-REV-009 | Ready for targeted re-review |
 | IR-013 | Code Reviewer, CRR-014 on IR-012 | CR-19, CR-20 | Local Fix, Large / High | ARCH-REV-011, SR-029/030, CRR-014 | Ready for targeted re-review |
+| IR-014 | Solution Designer, SR-031 (O-1 after CRR-016); Delivery Engineer, base refresh | O-1; merge conflicts and test catalog | Local Fix, Large / High | ARCH-REV-011, SR-031, CRR-015/016, API-REV-010 | Ready for targeted re-review |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -109,3 +110,13 @@
 - CR-20 (UC-B1, AC-B9): `0a0ad3e5bd` shows the existing summary and `PortConflictDetails` under the first-start view's failed start step. IMP-166 → 167; rendered in IMP-168.
 - Why both were missed in IR-012: the bind check had a second caller that I did not search for, and I left the first-start screen as a question instead of fixing it. IR-012 also wrongly said a port refusal shows the BIOS hint.
 - Gates: Electron 214 (IMP-165), web specs 45 (IMP-171), cycles and guards (IMP-170), web type gate (IMP-173). Limits: no real Windows output parsed; guidance copy names "Restart Server". [Handoff](implementation-handoff.md), evidence at `f5f60c7b0c`.
+
+## IR-014 — Name the screen's own button in the Windows port guidance; merge the base and its test catalog
+
+- Triggers: [SR-031](solution-revision-record.md) (`/code_reviewer` O-1 after CRR-016) and a Delivery Engineer Local Fix (base refresh before delivery; no DR entry). Prior result: IR-013 passed CRR-015 and API-REV-010. Large / High unchanged.
+- O-1 (UC-B1/B3, AC-B9, DS-B2 step 0): `5681b3c4d7`. The first approved copy said "click Try again", which the refusal card does not have; I raised it before building and the Solution Designer corrected the spec (`f34dbbd224`): each screen passes its own button's message as `{button}`. IMP-174 → 175, rendered in IMP-176.
+- Merge: `17e97c25ce` (`origin/personal` `2102e534b9`), `10564ed112` (`b8485fcf1b`, ticket documents). Three spec conflicts, the `npm-before.spec.ts` deletion kept, nine specs moved into group folders, `TEST-CATALOG.md` updated.
+- Found by the whole web run after the merge: `fileExplorerReopen.spec.ts` had failed on the branch since IR-005 (`cd982944b9` added `sharesThisComputersFiles`; its fake store lacked it). `01057df23e`, test only. My earlier rounds ran hand-picked specs, so no run showed it.
+- The IR-014 note in [the coverage investigation](implementation-coverage-investigation.md), "no test catalog on this branch", was true before the merge and is superseded by the handoff's Test Impact Plan.
+- The merged code builds from a fresh clone (frozen install, SDK `verify` steps, unsigned macOS arm64 desktop; IMP-188). `others` and the picked server groups pass (IMP-189…191), except the `native-input-history` harness, which fails to load on the base too (autobyteus-823 FU-001, already sent).
+- Checks, limits and evidence: [handoff](implementation-handoff.md).

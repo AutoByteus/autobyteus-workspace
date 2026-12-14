@@ -1,6 +1,6 @@
-# Implementation handoff — autobyteus-792 Part B • IR-013
+# Implementation handoff — autobyteus-792 Part B • IR-014
 
-**Ready for targeted independent implementation review of the CRR-014 fixes (CR-19, CR-20). Large / High, confirmed.** Windows uses an app-owned WSL distribution instead of a bundled native node. Source and local checks are on `codex/autobyteus-792-windows-computer-engine`: source and tests through `ce37ed5c8e`, evidence at `f5f60c7b0c`. Target `origin/personal`; merge base `959831e764`, **not merged** (see Test Impact Plan). This is not a release or full Windows acceptance. Parts A and A2 were delivered separately through extensions main `c279b6aa56` / DR-003.
+**Ready for targeted independent implementation review of IR-014: the SR-031 port copy (O-1) and the merge of `origin/personal` that delivery asked for. Large / High, confirmed.** Windows uses an app-owned WSL distribution instead of a bundled native node. Work is on `codex/autobyteus-792-windows-computer-engine`: source and tests through `01057df23e`, with `origin/personal` `b8485fcf1b` merged (`10564ed112`). Not pushed or finalized. This is not a release or full Windows acceptance. Parts A and A2 were delivered separately through extensions main `c279b6aa56` / DR-003.
 
 ## Basis, round and routing
 
@@ -9,7 +9,99 @@
 - IR-005: rework after IR-004 Design Impact, `implementation-revision-record.md` IR-005. Triggers IR4-F1…F4 and AR-018; AR-008/019/020 constraints included. CRR, API-REV and DR were N/A at that handoff. B.3 confirmed by the distribution and mount boundary, cross-process owner handoff, platform lifecycle and release pipeline. No downgrade or direct-route self-review. No new design decision pending.
 - Primary IR-005 commits: `a77cd4272a` starter; `c9c916bd75` server/desktop/network; `e8eff1636c` packaging/devkit; `91b14ac990` WSL layer/archive; `f50b0e0b26` Electron lifecycle; `e2def35ba7` test profile; `cd982944b9` and `e3ebd9c48d` renderer; `fc84bf2078` VM/config comparison, transaction guard and corrected Phone UI; `bddc68be31` text-box drops; `3766033872` application composition; `58b215dd36` distribution identity in launch-profile.
 
-## IR-013 — Keep the node's own error after an early exit, and name the port holder on a first install
+## IR-014 — The Windows port guidance names the screen's own button; the base and its test catalog merged
+
+**Two inputs, one round.** (1) [SR-031](solution-revision-record.md), from the code reviewer's O-1 after CRR-016: the shared port guidance says "Restart Server", which the Windows screens do not have. Copy only; DS-B2 step 0, with the `{button}` correction at `f34dbbd224`. (2) Delivery Engineer's Local Fix: merge `origin/personal` (test files conflicted and nine lacked a catalog group), record the test plan and rerun it. Prior result: IR-013 passed CRR-015 and API-REV-010. No DR entry. See [IR-014](implementation-revision-record.md).
+
+**Route:** Large / High, confirmed. Targeted independent Code Review. No open design decision.
+
+| Cases and inputs | Implementation and preserved behavior |
+| --- | --- |
+| O-1 / SR-031 · UC-B1/B3, AC-B9, DS-B2 step 0 | `5681b3c4d7`. `PortConflictDetails.vue` takes an optional `buttonLabel` and then shows the new `server.conflict.guidanceWindows` (en, zh-CN, as in the spec). `WindowsSetup.vue` passes its "Restart AutoByteus" message, `WindowsFirstStartView.vue` its "Try again" message. `ServerLoading.vue` passes nothing, so Mac and Linux keep `server.conflict.guidance`. |
+| Base merge | `17e97c25ce` merges `origin/personal` `2102e534b9`; `10564ed112` merges `b8485fcf1b` (ticket documents only). Three specs conflicted: ticket content at the incoming path depth. `scripts/__tests__/npm-before.spec.ts` stays deleted (the incoming change only moved it). Nine specs moved into group folders with their relative imports, three folder lines added to `TEST-CATALOG.md`, `desktop-shell`'s description extended. No source conflict. |
+| A test already failing on the branch | `01057df23e`, test only. The whole web run found `stores/__tests__/file-explorer/fileExplorerReopen.spec.ts` failing: the ticket's `cd982944b9` (IR-005) reads `sharesThisComputersFiles`, which the spec's fake store lacked. Earlier rounds ran hand-picked specs and did not see it. |
+
+**Design health, removals, stored data:** no new module, no compatibility or dead code, B.7 Not Affected. Source files changed this round are small; none near the limits.
+
+**Concurrent commits on the branch:** `e726860c7d`, `456806d32e`, `1a9cad1640`, `4f1ed7f061`, `ca596f15d9` are another agent's ticket documents (no file outside `tickets/`).
+
+**Known limits, not changed**
+
+- `e2eLaunchPreflight.ts` still binds on the Windows side. It serves the test profile only (CRR-014, Residual Risks).
+- No real Windows output was parsed; under NAT, a failed `netstat` read plus a real holder leaves the window on Starting (accepted in the design).
+
+### Test Impact Plan — IR-014
+
+The O-1 edit was planned before the merge, when the branch had no catalog ([pre-edit investigation](implementation-coverage-investigation.md) IR-014). The merge brought the catalog, so the plan below is for the branch as it now is.
+
+**Picked groups**
+
+| Group | Why |
+| --- | --- |
+| `desktop-shell` | The Windows setup and start screens (O-1), the Windows node manager and helpers; six of the moved specs. |
+| `computers`, `remote-access` | They own all six server source files the ticket changes; shared folders and the Windows row on the web side. |
+| `node-access` | Owner credential and access-code paths of the Windows node; the resolved `api.credentialRefusal` spec. |
+| `workspaces`, `extensions` | The resolved and moved `nativeFolder` and `ExtensionsManager` specs. |
+| `file-explorer` | `sharesThisComputersFiles` (the failing spec). |
+| `build-release` | Owns the Docker starter, WSL layer and packaging tests the ticket changes. Its devkit and lockfile tests ran (IMP-188); its starter and WSL node tests stand (below). |
+| `others` | Runs on every ticket. |
+
+**Widened, with its reason:** the failure above showed a ticket change to a widely faked store property had gone unnoticed, so the **whole** web and Electron suites ran. Every group's web and Electron tests are therefore covered. The server tests of `others`, `computers`, `remote-access` and `node-access` ran too (IMP-189). **Other groups' server tests were not run:** the ticket changes no server source they own.
+
+**Searched:** `server.conflict.guidance` and `PortConflictDetails` (one component, three screens); the removed `npm-before` (no remaining reference); every relative import of the 59 moved, resolved and ticket-changed test files (one unresolved by design: `docker/starter/tests/fixtures.mjs` writes `behavior.json` at run time).
+
+**Decisions:** **Needs Update:** `WindowsSetup.spec.ts` (each screen names its button), `PortConflictPresentation.spec.ts` (ServerLoading keeps the original), `fileExplorerReopen.spec.ts`. **Add:** one zh-CN case over both Windows screens. **Stale / Remove:** `npm-before.spec.ts`. **Moved, content unchanged apart from imports:** `nativeFolderConsumers`, `startWindowsNode`, `windowsIpc`, `windowsPortHolder`, `windowsSetup`, `windowsStorage`, `wslHost`, `windowsSharedFoldersStore`, `WindowsSetup`.
+
+**Catalog:** folder lines `components/folderPicker/__tests__/workspaces/`, `components/windowsSetup/__tests__/desktop-shell/`, `electron/windows/__tests__/desktop-shell/`; `desktop-shell` now names the Windows node and its setup and start screens. `check:test-catalog` passes.
+
+### Checks Run — IR-014
+
+macOS 26.5.2 arm64, Node 22.23.1, `env -i` with scratch HOME/TMPDIR, one heavy run at a time; load 24–71. Commands, time, load, HEAD and any uncommitted source files are in each log.
+
+| Check and evidence | Commit | Steps and code exercised | Result and locator |
+| --- | --- | --- | --- |
+| [IMP-174](evidence/IMP-174-guidance-red.log) | `f34dbbd224` + specs | O-1 cases before the change | Expected Fail, "3 failed \| 25 passed (28)" |
+| [IMP-175](evidence/IMP-175-guidance-green.log) | `f34dbbd224` + changes (as `5681b3c4d7`) | `components/windowsSetup/`, `components/server/__tests__`, `app.spec.ts` | Pass, "46 passed (46)" |
+| [IMP-176](evidence/IMP-176-setup-view.log) · [script](evidence/IMP-176-setup-view.mjs) | same | Both real Windows screens in headless Chrome, 1024×640 en and 440×640 zh-CN, AC-B9 | Pass: `[ 'card-en', 'card-zh', 'first-en', 'first-zh' ]`, `errors: []` |
+| [IMP-177](evidence/IMP-177-merged-web-typecheck.log) | `17e97c25ce` | Web type gate (app, Electron main, build scripts, cross-package tests) | Pass: "production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)" |
+| [IMP-178](evidence/IMP-178-merged-server-typecheck.log) | `e726860c7d` (code as `17e97c25ce`) | Server type gate | Pass: 0 production errors; 848 in 275 files, at baseline |
+| [IMP-179](evidence/IMP-179-merged-repo-checks.log) | `e726860c7d` | Catalog, module cycles (integrated and `--ticket`), contract dist, boundary, localization and icon guards, licensing, hygiene | All pass except integrated cycles: "origin/personal (b8485fcf1b) is not contained in HEAD" (cleared by IMP-180) |
+| [IMP-180](evidence/IMP-180-integrated-checks.log) | `10564ed112` | Integrated cycles after the second merge, catalog, licensing, hygiene | Pass: "no new reciprocal folder pair"; "3588 test files in 65 groups, 718 folder lines; OK" |
+| [IMP-181](evidence/IMP-181-merged-electron.log) | `10564ed112` | Ticket and incoming Electron specs | Pass, "226 passed (226)", 24 files |
+| [IMP-182 excerpt](evidence/IMP-182-merged-web-specs-excerpt.log) · [full](evidence/IMP-182-merged-web-specs.log.gz) | `10564ed112` | Ticket and incoming web specs (resolved, moved, ticket-changed, importing branch files) | **Fail**, "1 failed \| 2202 passed (2203)": `fileExplorerReopen.spec.ts` |
+| [IMP-183](evidence/IMP-183-reopen-spec.log) | `456806d32e` + spec (as `01057df23e`) | `stores/__tests__/file-explorer/` after the fix | Pass, "37 passed (37)" |
+| [IMP-184 excerpt](evidence/IMP-184-web-whole-excerpt.log) · [full](evidence/IMP-184-web-whole.log.gz) | `01057df23e` | **Whole** web suite | Pass: "901 passed \| 1 skipped (902)", "7236 passed \| 3 skipped (7239)" |
+| [IMP-185](evidence/IMP-185-electron-whole.log) | `4f1ed7f061` | **Whole** Electron suite | Pass, "77 passed (77)", "688 passed (688)" |
+| [IMP-186](evidence/IMP-186-server.log) | `4f1ed7f061` | Ticket and incoming server routes and E2E that need no live provider (12 files), AC-B11 | Pass, "111 passed \| 2 skipped (113)" |
+| [IMP-187](evidence/IMP-187-final-head-gates.log) | `4f1ed7f061` | Integrated cycles, catalog, licensing, hygiene, web type gate | Pass, at baseline |
+| [IMP-188](evidence/IMP-188-fresh-start.log) · [step logs](evidence/IMP-188-fresh-start-logs.txt.gz) · [script](evidence/IMP-188-fresh.sh), [resume](evidence/IMP-188-resume.sh) | `4f1ed7f061` | **Fresh-start build** (TESTING.md): fresh clone, frozen install into an empty store, repository checks, signing witness, the SDK `verify` job's steps (devkit tests included), lockfile test, unsigned macOS arm64 desktop build, Prisma and terminal checks | Pass: "ALL STEPS PASSED", devkit "# pass 117", "production errors: 0", dmg and zip built, "tracked files changed by the build: 0". Step 11 first failed because my `PATH` gave it corepack's `pnpm`; resumed from it with a real pnpm 10.28.2, as the runner installs |
+| [IMP-189](evidence/IMP-189-server-groups.log) | `ce8f72a82d` (code as `01057df23e`) | Server tests of `others`, `computers`, `remote-access`, `node-access`: 127 files, without the 10 live or Docker E2E files | Pass, "125 passed \| 2 skipped (127)", "1025 passed \| 13 skipped (1038)" |
+| [IMP-190 excerpt](evidence/IMP-190-others-group-excerpt.log) · [full](evidence/IMP-190-others-group.log.gz) | same | `others` outside server and web: module-cycle and catalog script tests, the two harnesses | Scripts "# pass 116"; conversation order "85 passed (85)"; **native input history fails to load** (known on the base, see IMP-191) |
+| [IMP-191](evidence/IMP-191-others-ts-and-base-import.log) | same | The `autobyteus-ts` `others` tests; the harness import against `origin/personal` `b8485fcf1b` | Pass, "4 passed (4)". The base has the same import and "module files on base: 0" (removed by `c17a11f2ef`, autobyteus-461) |
+
+**Merge rerun plan** (team rule `reusing-test-results.md`): merged `2102e534b9` (`17e97c25ce`) and `b8485fcf1b` (`10564ed112`); validated before the merge: the code of `ce37ed5c8e` (CRR-015, API-REV-010) plus IR-014's `5681b3c4d7`.
+
+1. Cheap whole-tree checks: IMP-177…180, IMP-187, and the `others` group (IMP-189…191).
+2. Hand-resolved and moved tests (3 + 9): IMP-181/182, then the whole suites (IMP-184/185).
+3. Ticket tests whose code or configuration the base changed: web and Electron (IMP-181/182); the devkit tests, whose test command and package version the base changed (IMP-188; my first plan had left them out).
+4. Incoming tests that exercise ticket code: IMP-181, IMP-182, IMP-186.
+
+**Stands, not rerun:** the starter and WSL node tests. Neither IR-014 nor the merge changed anything under `autobyteus-server-ts/docker`, and `node --test` uses no Vitest configuration. Starter: [IMP-151](evidence/IMP-151-note-bound-green.log), 41/41. WSL layer: [IMP-113](evidence/IMP-113-start.log) for the desktop cases (45 pass; its 15 failures were all in `start.test.mjs`) and [IMP-115](evidence/IMP-115-start-recheck.log), that file 15/15; the layer's last change is `01cbc4d0c2`, the commit IMP-115 ran on. No GraphQL or generated change, so no codegen check.
+
+**Module-cycle dispositions** (IMP-180/187): the four group findings are those of IR-012 and IR-013 with the base's newer counts: depth 2, 95 members (was 93 on base), `folderPicker`/`windowsSetup`; depth 2, 11 (10), `electron/windows`; depth 3, 109 (108), `folderPicker`; depth 3, 12 (11), `electron/windows`. No new reciprocal pair.
+
+**Rendered result:** [refusal card, en](evidence/IMP-176-card-en.png), [refusal card, zh-CN narrow](evidence/IMP-176-card-zh.png), [first install, en](evidence/IMP-176-first-en.png), [first install, zh-CN](evidence/IMP-176-first-zh.png). Each screen names its own button and nothing is clipped. A component preview, not the Windows app.
+
+**Not run:** real Windows, WSL, `netstat`/`tasklist`, the PC; Docker (the server image); Windows and Linux packaging, signing and notarization; launching the desktop app; CI; live and gated tests, including the 10 live or Docker server E2E files of the picked groups.
+
+**Known base failure, not this ticket's:** `pnpm test:native-input-history` cannot load (IMP-190/191). Already recorded and sent as autobyteus-823 FU-001, so no new follow-up.
+
+**For delivery:** the build-only releases (Desktop, Server Docker) last passed at `ab74281aeb` (DEL-B-CI-r7), before this merge. IMP-188 covers only the macOS arm64 desktop build and the SDK `verify` job's steps, so both build-only runs need a fresh run after review.
+
+**Next:** targeted review of the IR-014 delta: `5681b3c4d7`, the merge `17e97c25ce` (resolutions, moves, catalog lines) and `01057df23e`.
+
+
+## IR-013 — historical CR-19/20 rework (CRR-015 Pass, API-REV-010 Pass): keep the node's own error after an early exit, and name the port holder on a first install
 
 **Rework after CRR-014** ([review](code-review-report.md), [record](code-review-revision-record.md)): Fail 9.8, CR-19 (Medium) and CR-20 (Low), from a Full Re-Audit of the IR-012 delta. Local Fix: DS-B2 step 0 already covers both. See [IR-013](implementation-revision-record.md). API-REV and DR: N/A for this round.
 

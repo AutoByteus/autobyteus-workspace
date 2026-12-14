@@ -1,0 +1,21 @@
+# IMP-191-others-ts-and-base-import 2026-12-14T05:28:38Z macOS 26.5.2 arm64 Node v22.23.1 load { 24.73 23.34 24.26 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 6114da44cdea11854ae52f57c64ec52e9f5b106c; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ pnpm -C autobyteus-ts exec vitest run tests/unit/others/setup.test.ts tests/unit/others/test-setup-credential-isolation.test.ts --no-watch; echo "-- on origin/personal $(git rev-parse --short origin/personal): the harness import and the module"; git grep -n "agentRunCollaborationChildHydration\x27" origin/personal -- test-support/native-input-history; echo "module files on base: $(git ls-tree -r --name-only origin/personal autobyteus-web/services/agentCollaboration | grep -c ChildHydration)"; git log -1 --format="removed by %h %s" origin/personal -- autobyteus-web/services/agentCollaboration/agentRunCollaborationChildHydration.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-ts
+
+ ✓ tests/unit/others/test-setup-credential-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/others/setup.test.ts (2 tests) 3ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  06:28:40
+   Duration  220ms (transform 109ms, setup 115ms, import 66ms, tests 6ms, environment 0ms)
+
+-- on origin/personal b8485fcf1b: the harness import and the module
+origin/personal:test-support/native-input-history/native-accepted-input-history.integration.test.ts:19:import { hydrateAgentRunCollaborationChild } from '~/services/agentCollaboration/agentRunCollaborationChildHydration';
+module files on base: 0
+removed by c17a11f2ef refactor(461): a peer run's output leaves its delegator's views (SR-086 G-D1, removals)
+# exit 0
