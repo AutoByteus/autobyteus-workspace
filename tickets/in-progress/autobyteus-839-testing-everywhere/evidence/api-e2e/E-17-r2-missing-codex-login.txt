@@ -1,0 +1,7 @@
+# E-17 deletion group with a missing shared input (Codex login) — LR 4e1d1e6 — 2026-12-14 12:16:59 UTC
+command: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<built server> LEAD_RADAR_E2E_CODEX_AUTH=<no such file> npx vitest run tests/e2e/deletion/ --no-watch --no-file-parallelism
+exit 1
+      Tests  7 skipped (7)
+ Test Files  1 failed (1)
+ ❯ tests/e2e/deletion/search-deletion.e2e.test.ts (7 tests | 7 skipped) 5ms
+Error: The package's default runtime is Codex, so the node needs a Codex login: /private/tmp/api839r2.7v54Cu/tmp/no-such-file is missing (LEAD_RADAR_E2E_CODEX_AUTH).

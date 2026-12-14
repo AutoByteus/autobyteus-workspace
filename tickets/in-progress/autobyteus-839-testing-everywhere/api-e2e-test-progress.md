@@ -40,3 +40,27 @@
 | 2026-12-14 10:52:15 | E-15 | Started |  | reuse check, and E-16 LR check.yml steps |
 | 2026-12-14 10:53:25 | E-15 | Completed | Pass | reused results hold: 0 files differ outside tickets/ |
 | 2026-12-14 10:53:25 | E-16 | Completed | Pass | 5 check.yml steps exit 0 at bba0c63 |
+| 2026-12-14 12:06:34 | SETUP-R2 | Started |  | scratch clones and builds under /private/tmp/api839r2.7v54Cu |
+| 2026-12-14 12:09:42 | SETUP-R2 | Completed | Pass | LR 4e1d1e6 and 1.1.0 (bbf2ced), web 634860b, AutoByteus 1471c10a08 and c76435dee5, all built |
+| 2026-12-14 12:10:15 | E-14 | Started |  | round 2 recheck: documented What Runs command per group, LR 4e1d1e6 |
+| 2026-12-14 12:10:15 | E-14 | Checkpoint |  | tests/e2e/deletion/ running; log /private/tmp/api839r2.7v54Cu/logs/r2-deletion.log |
+| 2026-12-14 12:10:31 | E-14 | Checkpoint |  | tests/e2e/database/ running; log /private/tmp/api839r2.7v54Cu/logs/r2-database.log |
+| 2026-12-14 12:10:52 | E-14 | Checkpoint |  | tests/e2e/database/ running; log /private/tmp/api839r2.7v54Cu/logs/r2-database.log |
+| 2026-12-14 12:11:02 | E-14 | Checkpoint |  | tests/e2e/page/ running; log /private/tmp/api839r2.7v54Cu/logs/r2-page.log |
+| 2026-12-14 12:12:23 | E-14 | Checkpoint |  | tests/e2e/real-node/ running; log /private/tmp/api839r2.7v54Cu/logs/r2-real-node.log |
+| 2026-12-14 12:16:51 | E-14 | Completed | Pass | 4 group commands: 42/42 passed, 0 skipped, at most 1 node at once |
+| 2026-12-14 12:16:51 | E-05 | Started |  | LR What Runs text |
+| 2026-12-14 12:16:59 | E-17 | Started |  | deletion group with the Codex login missing |
+| 2026-12-14 12:17:20 | E-05 | Completed | Pass | text word for word; table matches the 5 files and their variables |
+| 2026-12-14 12:17:20 | E-17 | Completed | Pass | missing Codex login: exit 1, loud; wording note only |
+| 2026-12-14 12:17:50 | E-07 | Started |  | round 2 recheck: merged website 634860b |
+| 2026-12-14 12:18:07 | E-01 | Started |  | catalog oracle, merged website |
+| 2026-12-14 12:18:07 | E-06 | Started |  | moved files of the merged website against main |
+| 2026-12-14 12:18:29 | E-07 | Completed | Pass | 0 behind main; 300/300 unit incl. catalog check; documents keep both sides |
+| 2026-12-14 12:18:29 | E-01 | Completed | Pass | 14 groups, 26 lines, 0 problems; apps-page per design |
+| 2026-12-14 12:18:29 | E-06 | Completed | Pass | 45 moved files, 0 problems |
+| 2026-12-14 12:18:29 | E-08 | Started |  | LR commit 4e1d1e6 |
+| 2026-12-14 12:18:36 | E-08 | Completed | Pass | 1 commit, 28 pattern checks, 0 matches |
+| 2026-12-14 12:20:50 | E-18 | Started |  | Proofline by-group live command, gate unset |
+| 2026-12-14 12:20:58 | E-18 | Completed | Pass | 1 live test selected, skipped with the gate message |
+| 2026-12-14 12:22:31 | ROUND-2 | Completed | Pass | report, revision record API-REV-002 written; committing |

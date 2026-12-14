@@ -6,19 +6,19 @@
 
 - Requirements Doc: `T/requirements-doc.md` (approved, SR-001)
 - Investigation Notes: `T/investigation-notes.md`
-- Solution Revision Record: `T/solution-revision-record.md` (SR-001, SR-002)
+- Solution Revision Record: `T/solution-revision-record.md` (SR-001, SR-002, SR-003)
 - Design Spec: `T/design-spec.md`
-- Supplemental Task Artifacts: `T/testing-approach-proposal.md`, `T/follow-ups.md` (FU-001, FU-002)
+- Supplemental Task Artifacts: `T/testing-approach-proposal.md`, `T/follow-ups.md` (FU-001, FU-002 absorbed, FU-003)
 - Design Review Report: `N/A — not applicable`
 - Architecture Review Revision Record: `N/A — not applicable`
 - Implementation Handoff: `T/implementation-handoff.md`
-- Implementation Revision Record: `T/implementation-revision-record.md` (IR-001)
-- Code Review Report / Revision Record, Delivery Revision Record: `N/A — not applicable` (direct route, first round)
+- Implementation Revision Record: `T/implementation-revision-record.md` (IR-001, IR-002)
+- Code Review Report / Revision Record: `T/code-review-report.md`, `T/code-review-revision-record.md` (CRR-001); Delivery Revision Record: `N/A — not applicable`
 - API/E2E Revision Record: `T/api-e2e-revision-record.md` (after the first result)
-- Current API/E2E Revision ID: `N/A`
-- Current Investigation Round: 1
-- Trigger: `implementation_engineer` handoff, IR-001, direct route (Medium / Low)
-- Prior Investigation Reviewed: none
+- Current API/E2E Revision ID: `API-REV-002` (round 2, Pass)
+- Current Investigation Round: 2
+- Trigger: `implementation_engineer` handoff, IR-002, direct route (Medium / Low), after CRR-001 and SR-003
+- Prior Investigation Reviewed: this file, round 1. The sections below are round 1's; "Round 2" at the end is the current plan and overrides them where they differ.
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -199,3 +199,56 @@ Candidates from reading; each is decided by the case named.
   Radar's remaining `check.yml` steps at its head). `page` was run twice: with the documented environment, then with the
   web app's mobile bundle built.
 - A-1 confirmed by E-14 (`Design Impact`, F-2) and A-2 by E-07 (`Local Fix`, F-1). Results are in the execution report.
+
+## Round 2 (IR-002: CR-001, CR-002)
+
+### Base check and what changed (13:04 local, after `git fetch origin main`)
+
+| Repository | Round 1 head → round 2 head | `origin/main` | Behind | What changed since round 1 |
+| --- | --- | --- | --- | --- |
+| Lead Radar | `bba0c63` → `4e1d1e6` | `93fdd25` | 0 | `TESTING.md` "What Runs" only |
+| Proofline | `8197053` (unchanged) | `bed662f` | 0 | nothing |
+| Website | `5705a4f` → `634860b` | `6346051` | 0 | merge `3e0fb1d` of `main` (the Apps page), then ticket evidence only |
+
+### Independent group pick (round 2, before reading the handoff's hints)
+
+| Group | Reason |
+| --- | --- |
+| Website `apps-page` (new) | `main`'s 5 Apps-page tests moved into it; new catalog group |
+| Website `homepage-apps`, `articles` | `main` edited `homepage-apps.test.ts` and `blog-publishing.test.ts`, which this ticket moved |
+| Website `others` | the catalog check reads the changed catalog |
+| Lead Radar `real-node`, `deletion`, `page`, `database` | their documented commands changed (the text under test), although their code did not |
+
+The handoff's Test Impact Plan is `N/A`; its hints name the same groups. No group is in only one pick.
+
+### Merge rerun plan (website; `5705a4f` validated, merged commit `3e0fb1d`)
+
+| Meeting point | What stands or reruns | Result |
+| --- | --- | --- |
+| 1. Whole-tree checks (typecheck, unit with the catalog check, build, built) | IMP-34 on `3e0fb1d` stands (`634860b` adds only `tickets/`); unit reruns once as my E-07 recheck | see E-07 |
+| 2. Files resolved by hand (`DESIGN.md`, `README.md`, `TESTING.md`) | rerun as a three-way text check (no test reads them) | see E-07 |
+| 3. This ticket's tests whose code, fixtures or data `main` changed | `main`'s harness change (`load-built-app.ts`) only adds a `pid` field; built layer ran whole and `homepage-apps` browser ran (IMP-34, IMP-35). E-10's other browser groups stand | stands |
+| 4. Incoming tests that exercise what this ticket changed (paths, catalog) | the 5 moved Apps-page tests: unit and built (IMP-34), browser (IMP-35) | stands |
+
+### Cases (round 2)
+
+| Case ID | Kind | Planned step | Why |
+| --- | --- | --- | --- |
+| E-07 (recheck, prior Fail) | Temporary Probe | scratch clone of the website at `634860b`: `env -u DATABASE_URL yarn test`; names against IMP-34; three-way check of the 3 documents against both merge parents | CR-001; AC-001, AC-007 |
+| E-14 (recheck, prior Fail) | Journey | scratch clones: for each of `real-node`, `deletion`, `page`, `database` the command in `LR/TESTING.md` "What Runs" at `4e1d1e6`, with the table's inputs and the shared ones; no skipped suite or case; per-file start/end times show one file at a time (JSON reporter added for that evidence) | CR-002; UC-005, REQ-005, AC-004 |
+| E-01 (website part) | Temporary Probe | catalog oracle on the merged website catalog with the design's `apps-page` row and items 2 and 11 | new group |
+| E-05 (Lead Radar part) | Temporary Probe | "What Runs" equals design Appendix B word for word; the rest of `TESTING.md` unchanged; the table lists exactly the suite files in git | CR-002 |
+| E-06 (merge part) | Temporary Probe | the 5 moved Apps-page tests differ from `main`'s only in relative paths | REQ-006 |
+| E-08 (new commit) | Temporary Probe | Lead Radar `bba0c63..4e1d1e6`: patch, message, identity | AC-006, REQ-007 |
+| E-17 (added) | Temporary Probe | the `deletion` command with a missing shared input (no Codex login file) | does the "What Runs" sentence on skipped suites hold for shared inputs |
+| E-18 (added) | Temporary Probe | Proofline's by-group live command, gate unset | round 1 ran only the whole `test:live` script |
+| E-19 | Reused (IMP-34) | typecheck, build, built layer and listings on `3e0fb1d`; `634860b` adds only `tickets/` | merge rerun plan, point 1 |
+| E-20 | Reused (IMP-35) | `apps-page` and `homepage-apps` browser folders on `3e0fb1d` | merge rerun plan, points 3 and 4 |
+
+Stands, not rerun (reason: nothing that they exercise changed): E-02, E-03, E-04 (readers and checks unchanged), E-09 and
+E-13 (Lead Radar code unchanged; E-14 runs the same suites again through the new commands), E-10 (with IMP-35 for the two
+groups the merge touched), E-11, E-12 (Proofline unchanged), E-15, E-16 (Lead Radar build inputs unchanged).
+
+Findings A-1 and A-2 were routed (CRR-001) and addressed upstream; E-14 and E-07 recheck them.
+
+Round 2 results are in the execution report: E-07 and E-14 now pass; result `Pass`, 95%.
