@@ -83,3 +83,14 @@ No test is removed or replaced.
 | IMP-11 | Scope oracle (exactly the two planned paths; `src` diff only the one file; `package.json` untouched), secret gate | Scope, safety |
 
 Not planned: a fresh-clone start (DESIGN.md rule 12 is not triggered: no tsconfig, script, codegen or cross-package import change; the reviewer's instruction), `release:test`, `application-sdk:verify-packed` (needs the registry), the devkit's engine commands against an extracted released AutoByteus (TESTING.md Rule 13), server, core and web tests, server E2E, any publish, version or tag.
+
+## 8. Execution notes (added after the checks ran; the decisions above were made before)
+
+- **Check IDs differ slightly from §7's plan:** the plan's IMP-03 ran as IMP-03a (build and emit hash at the base), IMP-03b (devkit `test`) and IMP-03c (`test:engine-config`); IMP-05 as IMP-05a (inventory), IMP-05b (build), IMP-05c (emit hash) and IMP-05d (emit comparison); IMP-06 as IMP-06a (new cases), IMP-06b (devkit `test`) and IMP-06c (`test:engine-config`); the plan's IMP-09 to IMP-11 as IMP-09a–c, IMP-10a–d and IMP-11a–b. The handoff's Checks Run table is the authority.
+- **Base parity (AC-003):** the module does not move this round, so the same import path serves both runs. Commit `6d6ad36c94` adds the five cases and they pass against the unchanged module (IMP-04, 5 of 5); commit `094187f893` changes the input type and they pass again (IMP-06a, 5 of 5, and inside IMP-06b).
+- **`test:engine-config` ran** in the loopback-only namespace at the base and after: 33 of 33 both times (≈ 4.4 min each, including the server build). So AC-003's second part is shown, not excused.
+- **`.tmp-tests/` (autobyteus-49):** the cycle checks ran before any devkit test, and I removed `autobyteus-application-devkit/.tmp-tests/` after every devkit test run, so the check was never refused. Nothing new for `follow-ups.md`: the behavior is already a recorded follow-up.
+- **Emit proof (gap 2):** the built `dist` before and after has 100 files (50 `.js`, 50 `.d.ts`); every hash is identical except the resolver's own `.d.ts` (IMP-05d).
+- **Mutations (gap 1, 3):** eleven mutations of the resolver, each killed by its named case, and two drifts of the narrow type (a renamed field, a changed id type) each break the devkit build in `start.ts`, `config.ts` and `standalone-development-session.ts` (IMP-08).
+- **Setup:** the Prisma engines were staged in the scratch HOME before the typechecks (the earlier round's slip), so both typechecks passed on the first run.
+- **Not run, as planned:** fresh-clone start (rule 12 not triggered), `release:test`, `application-sdk:verify-packed` (needs the npm registry), the devkit's engine commands against an extracted released AutoByteus, server, core and web tests, server E2E, any publish, version or tag.
