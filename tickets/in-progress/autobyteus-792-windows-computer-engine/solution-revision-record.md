@@ -88,3 +88,9 @@
 - Design: DS-B2 step 0: listening rows recognized by their fields (local `:<port>`, foreign `0.0.0.0:0` / `[::]:0`, pid last column), `tasklist` first CSV field, 5 s limits; failure rule (failed read → nothing found, the Linux decides; unreadable image → foreign holder by pid); the refusal is `PortConflictError` / `PortConflictDiagnostic` with `inspection: 'available'`; `windowsPortHolder.ts` imports nothing from `electron/server`; `portOwnerInspector.ts` stays darwin/linux; parser tests extended.
 - Approval: none renewed. Classification unchanged. Review: re-review by `/architecture_reviewer`.
 - Review result: ARCH-REV-011 `Pass` (10/10) on SR-030 with SR-029. The accepted NAT residual written in DS-B2 step 0 (the report's implementation note 5). The reviewer sent the implementation handoff.
+
+### SR-031 (2026-12-14): O-1 Windows port-conflict guidance
+
+- Trigger: `/code_reviewer` O-1 after CRR-016 (the shared guidance names Restart Server, which the Windows screens do not offer).
+- Change: DS-B2 step 0: `PortConflictDetails.vue` shows `server.conflict.guidanceWindows` on the two Windows screens (en, zh-CN; copy under DEC-009); other screens unchanged. O-2 and O-3 noted, no change: O-3's port reservation concerns AutoByteus's own port, and Phone Setup already warns that the setting affects all of WSL.
+- Approval: none renewed. Review: targeted code review of the implementation; no architecture re-review (copy only).
