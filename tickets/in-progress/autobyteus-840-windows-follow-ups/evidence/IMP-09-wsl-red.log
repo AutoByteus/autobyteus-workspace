@@ -1,3 +1,4 @@
+# IMP-09-wsl-red: the new and updated cases before the source change (expected: 5 fail). macOS 26.5.2 arm64
 HEAD 438785a84f; 2026-12-14T10:23:21Z; node v22.23.1; load { 36.95 48.48 45.05 }
 uncommitted source:
  M autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs
