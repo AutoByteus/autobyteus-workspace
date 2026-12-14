@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- **Current: `SR-005`, round 2** (section "Round 2: No Own Top Row" at the end). Round 1 below is done and released.
+- **Current: `SR-006`, round 2** (Proofline keeps its row and moves up: see "Proofline (0.3.1)", replaced) (section "Round 2: No Own Top Row" at the end). Round 1 below is done and released.
 
 - `SR-001a` (IR-001 DI-001: the version lives only in `package.json`; the phone scroll margin goes with the pill). `SR-001`: requirements are approved within the direction (`requirements-doc.md`); the founder is informed.
 - Authorities read:
@@ -165,19 +165,15 @@ Delivery then verifies AC-006 and AC-007 on isolated nodes. The founder then get
 - `README.md`: no mention of the top row is expected; check.
 - `package.json` 1.2.2, with the root `version` values in the lockfile in sync. `application.json` is unchanged. The SDK stays `^0.4.2`.
 
-### Proofline (0.3.1)
+### Proofline (0.3.1): keep the row, move up (SR-006, DEC-011)
 
-- `src/frontend/index.html`:
-  - remove `<header class="bar">…</header>` (`:16-19`);
-  - add, as the first child of `#view-eval`: `<a id="eval-back" class="back" href="#" data-view="app">← Back to the app</a>`.
-  - The app view's footer link `Measured against baselines →` (`:157`, `data-view="eval"`) is the way to "How we measure".
-- `src/page/main.js` `showView`: remove the three `nav-view` lines (`:20-22`); the rest is unchanged. `#eval` in the address still opens the evaluation view (`:39`).
+The founder kept Proofline's row: "it seems to be okay or we can move it a little bit up". So:
+- `index.html` and `main.js`: unchanged. The row, "How we measure" and "← Back to the app" stay as they are.
 - `src/frontend/style.css`:
-  - remove `.bar`, `.logo`, `.logo img` and `.bar nav a…` (`:13-17`, `:118`'s `.bar`, `:262-263`, `:400`). Keep `.chat-bar`, `.bar-label` and `.bar-go`: they are other elements;
-  - give `.back` the old nav link's look (`:16-17`);
-  - give `main` a top padding of 20 px (16 px at ≤699 px), so the compact hero (`padding-top: 0` on phones) does not touch the top edge.
-- `test/page.test.js` (`:119-123`, `:212`): use `#eval-back` and the footer link instead of `#nav-view`. Assert that the app view has no `.bar`, and that the evaluation view's back link returns.
-- `logo.svg` stays: it is the page's icon (`<link rel="icon">`).
+  - the row: `.bar { padding-top: 10px; padding-bottom: 10px; }` (`:262`, was 16; the base 18 at `:13`), and at ≤699 px `.bar { padding: 8px 16px; }` (`:400`, was 12);
+  - the headline: `.hero { padding-top: 24px; }` (`:247`, was 56). The phone value 12 px goes into the ≤699 px block after it, so it is not overridden as the 24 px at `:119` is today; remove the dead `.hero { padding-top: 24px; }` at `:119`;
+  - the compact hero (`:48`, `:260`, `:402`) is unchanged.
+- `test/page.test.js`: no change is expected; add nothing beyond what the screenshots show.
 - `package.json` 0.3.1, with the lockfile in sync. `application.json` is unchanged.
 
 ### Design Walk
@@ -187,9 +183,9 @@ Delivery then verifies AC-006 and AC-007 on isolated nodes. The founder then get
 | Lead Radar, phone (the founder's screenshot) | AutoByteus's bar "Applications", then the hero directly |
 | Lead Radar, desktop beside the navigation, and Full screen | The hero at the top; the name is in AutoByteus's navigation (Full screen: the host's strip) |
 | Lead Radar, jump to a lead or draft | It lands 16 px from the top |
-| Proofline, app view | The hero at the top; the footer has "Measured against baselines →" |
-| Proofline, evaluation view (footer link, or `#eval`) | "← Back to the app" at its top; a click shows the app view |
-| Proofline, running dossier on the phone (compact hero) | 16 px from the top edge |
+| Proofline, desktop (the founder's screenshot) | The row is about 16 px shorter and the headline about 32 px higher: roughly 50 px less empty space above it |
+| Proofline, phone | The row is 8 px shorter; the headline 44 px higher (56 → 12) |
+| Proofline, evaluation view and running dossier | As today, under the tighter row |
 
 ### Verification
 
@@ -197,7 +193,7 @@ Delivery then verifies AC-006 and AC-007 on isolated nodes. The founder then get
 - Proofline: `npm test` (the page tests), build and validate.
 - Screenshots of both apps on the desktop (beside the navigation) and the phone (a 390×844 view and an Android emulator, in AutoByteus's phone screen):
   - Lead Radar: the start page and a search with results;
-  - Proofline: the start page, a saved example dossier and the evaluation view.
+  - Proofline: the start page before (0.3.0) and after (0.3.1) at the same window size, on desktop and phone.
 - One heavy job at a time.
 
 ### Release Plan (only on the founder's word, DEC-007)
@@ -212,7 +208,7 @@ No AutoByteus beta and no SDK release (DEC-010). The real-search and real-key ch
 ### Change Scope
 
 - Lead Radar: `index.html`, `styles.css`, the tests named above, `package.json`, `package-lock.json`.
-- Proofline: `index.html`, `style.css`, `main.js`, `test/page.test.js`, `package.json`, `package-lock.json`.
+- Proofline: `style.css`, `package.json`, `package-lock.json`.
 - Left alone:
   - AutoByteus (its bar: DEC-008, a suggestion only);
   - the SDK;

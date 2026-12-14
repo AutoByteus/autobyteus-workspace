@@ -55,3 +55,9 @@
 - Approval: the Solution Designer, within the direction; the founder is informed. The release waits for his new word (DEC-007).
 - Design: the "Round 2" section. Small / Low → implementation engineer.
 - The ticket folder moved back from `tickets/done/` to `tickets/in-progress/` on branch `codex/autobyteus-830-top-row`.
+
+### SR-006: Proofline keeps its row and moves up
+
+- The founder, 2026-12-14, with a desktop screenshot of Proofline: "it seems like a proof line seems to be okay or we can move it a little bit up … not a big problem". So REQ-008, AC-009 and UC-008 are changed. DEC-011 supersedes DEC-009 and sets the amounts: the row's padding 18 → 10 px (phone 12 → 8); the headline's top space 56 → 24 px (phone 12).
+- Found while reading: a later rule overrides the phone's 24 px, so phones show 56 px too.
+- Lead Radar is unchanged: its row goes. Still Small / Low.
