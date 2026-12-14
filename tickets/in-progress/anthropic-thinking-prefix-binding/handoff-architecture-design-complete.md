@@ -2,7 +2,7 @@
 
 - Package: `anthropic-thinking-prefix-binding` (Project Task autobyteus-102, Project project_f34a9537-07d7-449a-b78f-16368f1aa619)
 - Outcome: `Architecture Design Complete`
-- Solution revision: SR-002 (requirements Approved by the Solution Designer within the direction; design Ready)
+- Solution revision: SR-003 (requirements Approved at SR-002 by the Solution Designer within the direction; design revised for ARCH-REV-001 and Ready)
 - Classification: task size `Medium`, architectural risk `High` (design-spec, Task Size And Architectural Risk)
 - Worktree: `/home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding`, branch `codex/anthropic-thinking-prefix-binding`, base `origin/personal` 2a697882e3 (re-fetch before implementation; merges after it in this area so far were docs only)
 - Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/tickets/in-progress/anthropic-thinking-prefix-binding/`
@@ -42,3 +42,13 @@ R-001 (Anthropic error wording; classifier pinned by tests, proved live), R-002 
 ## Route
 
 - Rule matched (2026-12-14): "Architecture Design Complete with task_size=Large or architectural_risk=High" → `/architecture_reviewer`.
+
+## Round 2 (SR-003, 2026-12-14): revision for ARCH-REV-001
+
+All four findings accepted and fixed in `design-spec.md` (index: `solution-revision-record.md` SR-003):
+- AR-001: removal of unused pinned media is part of `WorkingContextSnapshotStore.write(agentId, payload, mediaInUse)` (required argument), called by both writers (controller `persist`, compaction commit); the dead `RunMemoryFileStore` writer is removed (FU-001 taken into scope).
+- AR-002: `isValidMediaPath` made synchronous; one local-media test for the readers and the store.
+- AR-003: absolute references kept; removal by name under `working_context_media/` (a moved folder never loses bytes); the run-storage contract tells folder-moving migrations to rewrite the strings; Data Migration Guideline § 2 answered.
+- AR-004: `GLOSSARY.md` and `collaboration_model.md` § 3 in the inventory.
+Requirements unchanged. Classification unchanged: Medium / High.
+- Rule matched (2026-12-14, round 2): "Architecture Design Complete with task_size=Large or architectural_risk=High" → `/architecture_reviewer`.

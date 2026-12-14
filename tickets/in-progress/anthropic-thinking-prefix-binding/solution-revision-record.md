@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-102) | N/A | N/A | Approved | UC-001..UC-009, REQ-001..REQ-008, AC-001..AC-009 | Approved by the Solution Designer within the direction, user informed |
 | SR-002 | Mixed | Architecture investigation (AF-002) and the design | AF-002 | SR-001 Approved | Approved; design Ready | REQ-002 | REQ-002 narrowed; design-spec.md written |
+| SR-003 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001, AR-002, AR-003, AR-004 | Design Ready (SR-002) | Design Ready; requirements unchanged (SR-002) | None changed (protects REQ-001, REQ-002, REQ-005, AC-006) | Design revised |
 
 ## Revision Entries
 
@@ -50,3 +51,28 @@
 - Downstream impact: architecture review of `design-spec.md`.
 - Remaining gaps: none.
 - Next action: route by the handoff rules.
+
+### SR-003 — Design revision for ARCH-REV-001
+
+- Phase and classification: Design, `Design Impact`.
+- Trigger: architecture review ARCH-REV-001 (`design-review-report.md`), Fail, score 9.4.
+- Triggering finding IDs: AR-001 (compaction writes the snapshot without pruning), AR-002 (local media test with two owners), AR-003 (absolute references vs. run-folder moves; migration checklist), AR-004 (GLOSSARY and run-storage contract missing from the inventory).
+- Prior status: design Ready at SR-002 (commit d7c15d4506). Current: design Ready at SR-003; requirements SR-002 unchanged.
+- IDs affected: none changed; the fixes protect REQ-001, REQ-002, REQ-005, QR-001, AC-006.
+- Scenario validity: unchanged.
+- Why recorded: all four findings hold against the code (checked: `accepted-compaction-committer.ts:29`, `memory-manager-compaction-coordinator.ts:393-396`, `media-payload-formatter.ts:48-58` and its callers, the migration guideline § 2, `collaboration_model.md` § 3, `GLOSSARY.md` Memory).
+- Changes:
+  - AR-001: removal of unused pinned media moves into `WorkingContextSnapshotStore.write(agentId, payload, mediaInUse)`, a required argument; both live writers (controller `persist`, compaction commit) pass `mediaSourcesOf(messages)`. The dead `RunMemoryFileStore` snapshot writer is removed (the reviewer's FU-001 taken into scope). DS-003, UC-005, the walk and tests updated.
+  - AR-002: `isValidMediaPath` becomes synchronous and is the one local-media test for the readers and the store; the store adds only size, readable and already-pinned. Callers (4 renderers, sanitizer, formatter) drop `await`.
+  - AR-003: references stay absolute; removal matches by name under `working_context_media/`, so a moved folder never loses bytes; the run-storage contract tells migrations that move run folders to rewrite the strings. The Data Migration Guideline checklist is answered in the design spec.
+  - AR-004: `GLOSSARY.md` (Memory; new "Pinned media") and `collaboration_model.md` § 3 added to the inventory.
+  - Investigation notes: AF-004 wording corrected (pre-render protocol repair after capture keeps all media); AF-009..AF-011 added.
+- Canonical sections changed: `design-spec.md` (Basis, Size, Evidence, Change Scope, UC rows, Health, Data Contract and checklist, DS-003, Ownership, Overlap, Boundaries, Dependencies, Interfaces, Mapping, Removal, Examples, Sequence, Tradeoffs, Risks, Walk, Guidance); `investigation-notes.md`; `follow-ups.md` (FU-001 taken into scope).
+- Intended behavior changed: `No`.
+- Approval impact: none (technical design revision; requirements approval at SR-002 stands).
+- Design/review basis invalidated: ARCH-REV-001's reviewed basis (d7c15d4506) is superseded for the changed sections.
+- Post-design classification: Medium / High, unchanged (more files, each change small).
+- Handoff: per `get_handoff_rules`: back to `/architecture_reviewer`.
+- Downstream impact: the Anthropic renderer gets a one-line change (`await` removed); autobyteus-92 also changes that renderer: a trivial merge, noted for the manager.
+- Remaining gaps: none.
+- Next action: architecture re-review.
