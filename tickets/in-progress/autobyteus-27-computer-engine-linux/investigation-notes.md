@@ -486,3 +486,12 @@ L36 test detail: E tests :134–138 `installed()` preserves its setup calls, unl
   - The disk is rotational (`/dev/sdb1`, ROTA=1).
   - With a 600 s deadline all three are healthy at 180.1–180.8 s.
 - Cause: concurrent fsync-bound SQLite migrations on one spinning disk take about 180 s, against the test's 120 s start loop (:67) and hook timeout (:148). Startup includes none of the SR-036/037 files, so the base behaves the same. → [DEC-037](handoff-evidence-sr038.md), FU-27-11.
+
+### L54 · DEC-038: RLY-06 stage 3 restarted the test host on another port · 2026-12-14 UTC
+
+- Attempt 2, W d63fe6cdb8, evidence ab27/harness/logs-13/rly-attempt2-evidence:
+  - The host listened on 127.0.0.1:35393 before the restart and on 127.0.0.1:35371 after it (rly-node-output-1.log:179, -2.log:102).
+  - `EngineTestNode.start` passes no `port` (engine-test-node.ts:95–109), so `startBuiltTestServer` reserves a new one (test-runtime-bootstrap.mjs:314).
+  - Kept starts pair only while `record.node.nodeId === null` (computer-kept.ts:331–336). The computer's node keeps the host address from its first pairing.
+  - The relayed call therefore had nowhere to go: `relay: []`, `upstream: []`. The relay seam was applied in both host processes.
+- The desktop app serves on fixed port 29695 (autobyteus-web/shared/embeddedServerClientEndpoint.ts:2). The product's restart keeps the address, so the failing stage is a harness scenario, not a product one. → [DEC-038](handoff-evidence-sr039.md), FU-27-12.

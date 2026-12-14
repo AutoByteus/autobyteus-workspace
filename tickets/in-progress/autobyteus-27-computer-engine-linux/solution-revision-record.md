@@ -42,6 +42,7 @@
 | SR-036 | Design Impact | DEC-035 V0 clean; RLY-02 intermittent | L51 DI-27-pair | Pairing fails on one transient miss, without a reason | Per-address reasons, preserved code, bounded retry in ComputerPairing | UC-003; AC-002 | Independent architecture review; Small change in a Medium / High package |
 | SR-037 | Design Impact | CRR-007 Fail 9.7, CR27-003 High, C2 | L52 | Request-ID form of an exempt route would reveal per-address probe reasons; peer `code` cast unchecked | Reasons only on the grant form; fixed answer on request-ID form; known-code check | UC-003; AC-002 | ARCH-REV-010 Pass 10.0; then implementation and targeted code review |
 | SR-038 | Evidence Decision | API/E2E stop: pairing-requests-real-servers 3 nodes at 120 s | L53 DEC-037 | Supplementary 661 check cannot start in its budget on this HDD | Cause measured (disk-bound, healthy at about 180 s); scratch-copy run with raised deadlines; primary retest proceeds | UC-003; AC-002 | Evidence Decision to API/E2E; FU-27-11 urgent |
+| SR-039 | Evidence Decision | API/E2E stop: RLY-06 stage 3 no reply | L54 DEC-038 | Test host restarted on another port; kept computer's stored host address stale | Harness keeps the port across RLY-06's restart; rerun from RLY-06 | UC-003; AC-011 | Evidence Decision to API/E2E; FU-27-12 |
 
 ## Revision Entries
 
@@ -339,3 +340,7 @@ Founder directly instructed Linux SD to disregard the Mac-suggested swap thresho
 ### SR-038 — 2026-12-14 · DEC-037, three-node startup on the HDD
 
 [L53](investigation-notes.md), [DEC-037](handoff-evidence-sr038.md). API/E2E stopped on `pairing-requests-real-servers`: three built servers were never healthy in 120 s. The SD measured the cause: concurrent first-start Prisma/SQLite migrations, disk-bound on the rotational scratch disk, with all three healthy at about 180 s. It is not a stall, and the startup path includes no SR-036/037 code. Decision: the primary RLY retest proceeds. The 661 test runs once from an uncommitted copy with only its deadlines at 600 s, and `node-access-model` the same way if it fails the same way. The committed file on the HDD host goes to FU-27-11, urgent, sent at once. Requirements and design are unchanged.
+
+### SR-039 — 2026-12-14 · DEC-038, RLY-06 restart port
+
+[L54](investigation-notes.md), [DEC-038](handoff-evidence-sr039.md). After the retest's RLY-01…05 passed (RLY-02 five times), RLY-06's "after the node's restart" turn got no reply and reached neither the relay nor the provider. Cause: the test host restarted on a new random port, while a kept computer keeps the host address from its first pairing (computer-kept.ts:331–336). The desktop app's port is fixed, so the product never does this. Decision: fix the harness (same port on RLY-06's restart, asserted) and rerun from RLY-06. A host whose address truly changes is FU-27-12. Requirements and design are unchanged.

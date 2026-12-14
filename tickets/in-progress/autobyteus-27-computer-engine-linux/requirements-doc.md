@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for linux-x64 (SR-012); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-037 (CR27-003 revision of DI-27-pair, ARCH-REV-010 Pass, CRR-008 Pass, in API/E2E retest; SR-038 DEC-037 evidence decision; SR-036 ARCH-REV-009 Pass; unchanged x64 intent SR-012, design SR-027, ARCH-REV-007 Pass).
+- Current solution revision ID: SR-037 (CR27-003 revision of DI-27-pair, ARCH-REV-010 Pass, CRR-008 Pass, in API/E2E retest; SR-038 DEC-037, SR-039 DEC-038 evidence decisions; SR-036 ARCH-REV-009 Pass; unchanged x64 intent SR-012, design SR-027, ARCH-REV-007 Pass).
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder
@@ -230,6 +230,7 @@ SR-003…010 history is indexed in the revision record. DEC-004/008 proposals we
 | DEC-035 | AC-002 pairing (RLY-02) | DEC-034 paired once; failure intermittent | Measure H1 (DNAT conntrack race, 5 s glibc retry = probe budget) before design | [SR-035](handoff-evidence-sr035.md) V0–V3 container lookup and HTTP timing with conntrack counters | Linux SD 2026-12-14 | Measurement cleared |
 | DEC-036 | REQ-006 / AC-013 card status (API-15 R4) | The card does not change Running↔Stopped while the page stays open; it is correct on every open | Read AC-013 as correct at open, or require live tracking | **Correct at open.** AC-013 says "Open card … Running or Stopped". Live tracking without a re-fetch is the shared, unchanged store poll gate (stores/extensionsStore.ts) of every extension: FU-27-06, not this ticket. R4 is proven by opening the card while a kept computer runs (Running), then opening it again after it stops (Stopped). | Linux SD 2026-12-14, within the approved wording | Clarification; no behavior change |
 | DEC-037 | Supplementary check `pairing-requests-real-servers` (request-ID and grant pairing across real servers; SR-037) | Three nodes miss the test's 120 s startup budget on this host's HDD; cause measured: concurrent disk-bound first-start migrations, healthy at about 180 s ([L53](investigation-notes.md)) | Arrange a fast disk (not allowed: scratch must stay on the HDD); accept unverified; use other evidence | **Other evidence:** one uncommitted scratch-copy run with only the deadlines raised to 600 s; `node-access-model` likewise if it fails the same way. The primary RLY retest proceeds. Unproven: the committed file passing on this HDD host (FU-27-11). | SD within direction, low risk; [handoff-evidence-sr038.md](handoff-evidence-sr038.md) |
+| DEC-038 | AC-011 RLY-06 "after the node's restart" | The test host came back on a new port, so the kept computer's stored host address went stale and nothing reached the relay ([L54](investigation-notes.md)) | Treat as a product gap and redesign; harness fix; accept unverified | **Harness fix:** RLY-06's restart keeps the host's port, as the desktop app does (fixed 29695), and asserts the same URL. Rerun from RLY-06. A host whose address really changes is FU-27-12, outside AC-011. | SD within direction, low risk; [handoff-evidence-sr039.md](handoff-evidence-sr039.md) |
 
 ## Traceability
 
