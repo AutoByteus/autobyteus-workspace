@@ -407,6 +407,11 @@ describe.skipIf(!READY)("computers With AutoByteus in the real Computer Engine, 
     await until(async () => (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state === "notInstalled", "the engine is removed", 300_000);
     await until(() => machineProcesses().length === 0, "no machine process left", 120_000, 500);
     await until(() => node.recordStates().length === 0, "the kept computer is forgotten after Remove", 30_000, 50).catch(() => undefined);
+    // engineRemoved() forgets the records, then removes each one's peer, in that same fire-and-forget background
+    // task (computer-manager.ts:368-381, `void manager.engineRemoved()` at computer-composition.ts:98) - records
+    // alone settling first does not mean the peer removal that follows it has also landed yet.
+    await until(async () => (await hostPeers()).filter((p) => p.computer === true).length === 0,
+      "the kept computer's peer is forgotten after Remove", 30_000, 200).catch(() => undefined);
     createdIds.delete(lab);
     const left = { records: node.recordStates(), peers: (await hostPeers()).filter((p) => p.computer === true).length,
       machineFolder: fs.existsSync(node.shortDir), extensionFolder: fs.existsSync(node.extensionFolder) };
