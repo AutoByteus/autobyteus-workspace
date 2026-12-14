@@ -43,6 +43,7 @@
 | SR-037 | Design Impact | CRR-007 Fail 9.7, CR27-003 High, C2 | L52 | Request-ID form of an exempt route would reveal per-address probe reasons; peer `code` cast unchecked | Reasons only on the grant form; fixed answer on request-ID form; known-code check | UC-003; AC-002 | ARCH-REV-010 Pass 10.0; then implementation and targeted code review |
 | SR-038 | Evidence Decision | API/E2E stop: pairing-requests-real-servers 3 nodes at 120 s | L53 DEC-037 | Supplementary 661 check cannot start in its budget on this HDD | Cause measured (disk-bound, healthy at about 180 s); scratch-copy run with raised deadlines; primary retest proceeds | UC-003; AC-002 | Evidence Decision to API/E2E; FU-27-11 urgent |
 | SR-039 | Evidence Decision | API/E2E stop: RLY-06 stage 3 no reply | L54 DEC-038 | Test host restarted on another port; kept computer's stored host address stale | Harness keeps the port across RLY-06's restart; rerun from RLY-06 | UC-003; AC-011 | Evidence Decision to API/E2E; FU-27-12 |
+| SR-040 | Evidence Decision + user decision | Delivery DR-001 Blocked | DEC-039, DEC-040 | Final evidence incomplete; QR-001 undecided; no merge authorization | Rerun relay suite at merged base; evidence standard for partial parts; final report; evidence into ticket; QR-001 to founder | AC-005/010/011/012, QR-001 | Evidence Decision to API/E2E; founder asked directly |
 
 ## Revision Entries
 
@@ -344,3 +345,7 @@ Founder directly instructed Linux SD to disregard the Mac-suggested swap thresho
 ### SR-039 — 2026-12-14 · DEC-038, RLY-06 restart port
 
 [L54](investigation-notes.md), [DEC-038](handoff-evidence-sr039.md). After the retest's RLY-01…05 passed (RLY-02 five times), RLY-06's "after the node's restart" turn got no reply and reached neither the relay nor the provider. Cause: the test host restarted on a new random port, while a kept computer keeps the host address from its first pairing (computer-kept.ts:331–336). The desktop app's port is fixed, so the product never does this. Decision: fix the harness (same port on RLY-06's restart, asserted) and rerun from RLY-06. A host whose address truly changes is FU-27-12. Requirements and design are unchanged.
+
+### SR-040 — 2026-12-14 · Closing the evidence after DR-001
+
+[DEC-039/040](handoff-evidence-sr040.md). Delivery merged origin/personal 5b7bc71aea (f5f9e4695e) and blocked finalization on four items. DEC-039 (SD): rerun the relay suite where autobyteus-344 meets the Linux VM (computer node image, kept runtime install, temporary flag). Prove the partial AC parts by cited tests where the code is not Linux-specific, by E tests or a live step where it is, otherwise Not proven to the SD. One final report, API-REV-003, with the evidence copied into the ticket. DEC-040 (QR-001, 34.3 and 31.9 s against 30 s from a stopped engine, VM boot on the HDD): Needs user, recommendation A (keep 30 s, record the HDD result, follow up on SSD). Merge authorization was asked of the founder in the same message.
