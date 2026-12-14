@@ -566,3 +566,69 @@ Unproven on real Linux: folder under /tmp.
 Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
 Unproven on real Linux: packaged Linux desktop app (Electron).
 Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### SR-040/DEC-039: rerun at the merged base, the 8 partial AC parts, API-REV-003 · 2026-12-14 UTC
+
+**Why.** After item 5's CRR-008 retest Pass above, Delivery's DR-001 found `origin/personal` `5b7bc71aea`
+(ticket autobyteus-344, agent-runtime node installs) merged into the ticket branch after that Pass
+(merge `f5f9e4695e`). autobyteus-344 changes the computer-node path that runs inside the Linux VM:
+`computer-container-spec.ts`'s `TEMPORARY_COMPUTER_SWITCH` sets `AUTOBYTEUS_TEMPORARY_COMPUTER=1` only for a
+`run`-owned (temporary) computer's node; a kept computer's node now installs and checks/updates its own agent
+runtimes by default (`agent-runtime-node-policy.ts`'s `installsAgentRuntimesByDefaultOf`), a ~2 GB download
+inside the VM; `docker/Dockerfile.monorepo` adds DeepSeek Harness (`dsh`) to the node image. The merge's own
+proof of this (`computer-live.e2e.test.ts`'s new CMP-09) is gated `process.platform === "darwin"` only, so it
+does not run on Linux. Full detail and the SD's own reasoning: `handoff-evidence-sr040.md`.
+
+**Plan (DEC-039, 4 items).**
+1. Rebuild the node images at the merged base, then rerun RLY-01…07 once (keeping RLY-02's 5 creations and the
+   DEC-038 same-port restart). Record (not gate) whether the kept "With AutoByteus" computer's own runtime
+   install started, finished or failed, and how long it took; readiness and relayed turns must not wait on it.
+   Durable addition: RLY-06 now samples `agentRuntimeInstallMode`/`agentRuntimes{...operation}` from the Lab
+   node at its 3 existing stages (first start, after stop/start, after the node's restart), timestamped from the
+   first `nodeAnswers` — no new assertion, folded into the existing per-stage record. Committed `3666fa94c4`.
+2. Classify the 8 named partial/"Not run" Acceptance-Criteria Proof parts (AC-005 cancelled/failed Remove and
+   Off with a kept computer; AC-010 card Confirm/Later/Cancel; AC-011 idle stop, delete with the engine off,
+   leftover sweep beside foreign containers, lost folder omitted; AC-012 the card for Update): (a) no
+   Linux-specific code — prove via unit/integration tests on this host at the final base, one-line platform
+   rationale, no new VM run; (b) Linux-specific code in E — prove via E's own tests on this host if they reach
+   it, else fold into run 1 if cheap/safe there, else **Not proven** for the SD; see the classification table
+   below.
+3. One final ticket-wide report, `API-REV-003`, covering every AC/QR at the final base; QR-001 written exactly
+   as measured (DEC-040, the founder's own decision on it, is not mine).
+4. Preserve the API-15 card output and the RLY harness logs as ticket evidence before any cleanup, Secret Gate
+   clean, canonical docs repointed at the ticket copies — **done** (commits `176f9ffe97`/`d22f2373d7`,
+   `scripts/check_secrets.sh 176f9ffe97~1..176f9ffe97` → PASS). FU-27-13 (the untracked `test-results/` folder)
+   follows.
+
+**Item 2 — the 8 parts, each classified (a): none of this is Linux-specific (core W domain/store logic, or the
+shared web card/store — identical on every platform), so every part below is proven on this Linux host by an
+existing or newly-added unit/integration test, with no new VM run.**
+
+| AC part | Citation | Note |
+| --- | --- | --- |
+| AC-005 Off with a kept computer | `autobyteus-server-ts/tests/unit/computers/computer-kept.test.ts:302` "the provider stops (Off, Update, Remove): kept computers become stopped, temporary ones are removed; a start in flight ends" | Pre-existing; distinguished from `computer-manager.test.ts:465`'s run-owned-only version of the same name. |
+| AC-005 failed Remove | `autobyteus-server-ts/tests/unit/computers/extension-manager.test.ts:509` "autobyteus-770 DS-004 step 5: a part that does not stop: Remove deletes nothing (EXTENSION_STOP_FAILED)…" | Pre-existing. |
+| AC-005 cancelled Remove | `autobyteus-web/components/settings/extensions/__tests__/ExtensionDialogs.spec.ts` "AC-005: Cancel closes the dialog and removes nothing" | Added this round (commit `dc9a0fcbaf`); no existing test exercised the Cancel button's click wiring, only Confirm. |
+| AC-010 card Confirm/Cancel | `autobyteus-web/components/settings/sharedFolders/__tests__/EngineRestartDialog.spec.ts` (new) "Confirm asks the store to restart, naming what closes" / "Cancel closes the card and restarts nothing" | Added this round; no component-level test existed for this dialog at all (only its own store action, `managedComputersStore.spec.ts`). |
+| AC-010 card Later | `autobyteus-web/stores/__tests__/computers/sharedFoldersStore.spec.ts:135-138` (`store.later = true`; `removedWaiting`/`later` reset) | Pre-existing. |
+| AC-011 idle stop of a kept computer | `computer-kept.test.ts:293` "unused for 30 minutes: a kept computer is stopped, never removed" | Pre-existing. |
+| AC-011 delete with the engine off | `computer-kept.test.ts:250` "Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record" | Pre-existing. |
+| AC-011 leftover sweep: unkept owned removed, kept spared | `autobyteus-server-ts/tests/unit/computers/computer-engine.test.ts:57` "starts once with the host folders, connects Docker, then removes what this node left in it except the kept computers'" (`listHostComputers` returns `["cmp_old1","cmp_kept","cmp_old2"]`; only the two old ones are `rm`'d) | Pre-existing; also proves the labelled-volume half (`autobyteus-cmp_kept-home` spared, `autobyteus-cmp_gone-home` removed). |
+| AC-011 leftover sweep: peer/record level | `computer-manager.test.ts:394` "stops the engine first, then removes every temporary computer and every computer peer no kept computer names; the containers go at the engine's next start" | Pre-existing. |
+| AC-011 leftover sweep: foreign/unlabelled spared | `computer-docker.ts:249-254`'s `listHostComputers` — `docker ps --filter label=<COMPUTER_HOST_LABEL>=<hostNodeId>` | Architectural, not an application-code branch: the Docker daemon's own server-side label filter never returns a foreign or unlabelled container to this code at all, so there is nothing for a unit test to exercise beyond the command's own construction (cited above); unchanged by this ticket. |
+| AC-011 lost folder omitted at a start | `computer-kept.test.ts:142` "a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows" (asserts `note:{code:"foldersLeftOut",names:["Gone"]}`) | Pre-existing. |
+| AC-012 the card for Update: display states | `autobyteus-web/components/settings/extensions/__tests__/ExtensionCard.spec.ts:69` "Update available, failed update and an update that needs a newer AutoByteus" | Pre-existing; extended this round with one assertion that the failed-update case still offers the same retry text (kept state). |
+| AC-012 the card for Update: opens the engine's confirm card vs. direct update | `ExtensionCard.spec.ts` (new) "an ordinary extension's Update goes straight to the store; the Computer Engine's opens its confirm card instead" | Added this round; `ExtensionCard.vue`'s `onUpdate()` branches on `item.id==='computer-engine'` and this branch had no test. |
+| AC-012 the card for Update: that card's Confirm/Cancel | `ExtensionDialogs.spec.ts` (new) "Confirm asks the computers store to update…" / "Cancel closes the card and starts no update…" | Added this round. |
+| AC-012 the card for Update: the store action | `autobyteus-web/stores/__tests__/computers/managedComputersStore.spec.ts:182-194` "counts as running while the engine restarts, and marks the restart when it is done" (`confirmUpdate()` calls the real `updateExtension` mutation, advances `restartedAt`) | Pre-existing. The real engine-side VM version transition itself is the separate "real QEMU version transition" column of AC-012, a live/E2E concern, not part of "the card" DEC-039 named here. |
+
+All four new/extended test files pass (`pnpm vitest run` on this host) and the web package's `pnpm typecheck`
+stays at its existing baseline (production errors 0; test-file errors 85 in 35 files, unchanged). Committed
+`dc9a0fcbaf`.
+
+**Item 1 — execution.** Node images rebuilt at `3666fa94c4` (`zz-prep-node-images.e2e.test.ts`'s `PREP-images`:
+both `ab27-local/autobyteus-server:1.5.16-skl{1,2}` tags, `sharesBaseLayers:true`, `changedOutsideTheOverlay:[]`,
+`hostDockerCalls:[]`, archive sha256 `de4a0b0709af5d0a5e53e264849b930c229b49df29fefb4f44675894e67cc22f`). RLY-01…07
+relaunched once at the merged base (`install-13.py`/`checks-13.sh` CHECKS OK/`verify-sr036.sh` PRE-LAUNCH OK,
+all at `3666fa94c4`); result: Pass, 7/7, clean `TERMINAL` — full per-case durations, RLY-06's 3-stage runtime-install
+sample and the evidence paths are in `api-e2e-execution-coverage-report.md`'s API-REV-003 Item 1.
