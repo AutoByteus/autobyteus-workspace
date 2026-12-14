@@ -293,3 +293,31 @@ it('names the button each Windows screen has, in Chinese too (O-1)', async () =>
     expect(view.get('[data-testid="windows-restart"]').text()).toBe('重启 AutoByteus')
   } finally { await setPreference('en') }
 })
+
+it('says plainly when Windows did not restart, keeping both buttons and the details to copy (FU-792-14)', async () => {
+  const pending = (detail: string): WindowsSetupState => ({ ...state(), failure: { code: 'RESTART_PENDING', detail } })
+  view = mount(WindowsFirstStartView, { props: { state: pending('') } })
+  const step = () => view.get('[data-testid="windows-step-wsl"]')
+  expect(view.find('[data-testid="windows-restart-failed"]').exists()).toBe(false)
+  expect(step().text()).not.toContain('Copy details')
+
+  await view.setProps({ state: pending('shutdown.exe refused (203)') })
+  const line = view.get('[data-testid="windows-restart-failed"]')
+  expect(line.text()).toBe('Windows did not restart. Restart your PC from the Start menu; AutoByteus continues after you sign in.')
+  expect(line.attributes('role')).toBe('alert')
+  expect(step().text()).not.toContain('(203)')
+  await step().findAll('button').find(button => button.text() === 'Copy details')!.trigger('click')
+  expect(view.emitted('copy')).toEqual([['shutdown.exe refused (203)']])
+  await view.get('[data-testid="windows-restart-now"]').trigger('click')
+  expect(act).toHaveBeenCalledExactlyOnceWith('restartNow')
+
+  await step().findAll('button').find(button => button.text() === 'Later')!.trigger('click')
+  expect(view.find('[data-testid="windows-restart-failed"]').exists()).toBe(true)
+
+  const { setPreference } = useLocalization()
+  await setPreference('zh-CN')
+  try {
+    expect(view.get('[data-testid="windows-restart-failed"]').text()).toBe('Windows 未能重新启动。请从“开始”菜单重新启动电脑；登录后 AutoByteus 会继续。')
+  } finally { await setPreference('en') }
+})
+

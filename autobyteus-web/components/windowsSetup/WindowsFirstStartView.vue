@@ -28,10 +28,12 @@
             <div v-if="step.percent !== null" class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" :aria-label="step.label" :aria-valuenow="step.percent" aria-valuemin="0" aria-valuemax="100">
               <div class="h-full rounded-full bg-blue-600 transition-[width] duration-500" :style="{ width: `${step.percent}%` }" />
             </div>
+            <p v-if="step.status === 'problem' && failure?.code === 'RESTART_PENDING' && failure.detail" class="mt-2 text-sm font-medium leading-6 text-amber-800" role="alert" data-testid="windows-restart-failed">{{ t('windowsFirstStart.restartFailed') }}</p>
             <div v-if="step.status === 'problem'" class="mt-3 flex flex-wrap items-center gap-4">
               <template v-if="failure?.code === 'RESTART_PENDING'">
                 <button type="button" :class="primary" data-testid="windows-restart-now" @click="setup.act('restartNow')">{{ t('windowsFirstStart.restartNow') }}</button>
                 <button v-if="!later" type="button" class="text-sm font-medium text-slate-600" @click="later = true; setup.act('later')">{{ t('windowsFirstStart.later') }}</button>
+                <button v-if="failure.detail" type="button" class="text-sm font-medium text-blue-700" @click="emit('copy', failure.detail)">{{ t('windowsSetup.notAnswering.copyDetails') }}</button>
               </template>
               <template v-else>
                 <button type="button" :class="primary" data-testid="windows-try-again" @click="setup.act('tryAgain')">{{ t('windowsFirstStart.tryAgain') }}</button>

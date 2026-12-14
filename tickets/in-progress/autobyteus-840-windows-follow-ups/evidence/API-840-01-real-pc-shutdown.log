@@ -1,0 +1,37 @@
+# API-840-01 (AC-1) and API-840-02 (AC-2) — restart asked 600 s ahead and cancelled, on the founder's PC
+# command: scheduled task (logged-on user, not elevated) running API-840-01-run.ps1: D:\Program Files\AutoByteus\AutoByteus.exe (ELECTRON_RUN_AS_NODE=1) API-840-01-probe.js <installed beta.2 wslHost.js>
+# commit: 309b61f9e9 (source ced93e8ea9), compiled with tsc -p electron/tsconfig.json; control: the installed v1.5.17-beta.2
+# environment: Windows 11 Home 10.0.22631, DESKTOP-2SCELKI, WSL just turned on by the app, restart pending; date: 2026-12-14 (PC time = UTC+1); founder approved
+# the last 'shutdown.exe : Unable to abort' block is the launcher's safety /a finding nothing scheduled (expected)
+
+2026-12-14T08:55:29.708Z runtime electron 42.11.16 | session is not elevated (medium integrity)
+2026-12-14T08:55:29.813Z A installed beta.2 | run() failed: exit 203 The system could not find the environment option that was entered.(203)
+2026-12-14T08:55:29.841Z B fix, AC-1 | run() returned: Windows accepted the restart
+2026-12-14T08:55:29.872Z C fix, AC-2 | Restart now while Windows must refuse (one is already scheduled) | step wsl needsUser RESTART_PENDING | detail: "A system shutdown has already been scheduled.(1190)" | app log: ["Windows did not restart: A system shutdown has already been scheduled.(1190)"]
+2026-12-14T08:55:29.907Z D | shutdown /a: exit 0, a scheduled restart is now cancelled
+2026-12-14T08:55:29.947Z E fix, AC-1 | Restart now with nothing scheduled | step wsl needsUser RESTART_PENDING | detail: "" | app log: []
+2026-12-14T08:55:29.984Z F | shutdown /a: exit 0, a scheduled restart is now cancelled
+2026-12-14T08:55:30.020Z G end | shutdown /a: exit 1116 (1116 = no restart was scheduled)
+shutdown.exe : Unable to abort the system shutdown because no shutdown was in progress.(1116)
+At D:\autobyteus-test\clean792\840\run-840.ps1:4 char:11
++ finally { & "$env:SystemRoot\System32\shutdown.exe" /a 2>&1 | Out-Fil ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unable to abort...progress.(1116):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+--- Windows System log, restart requests (1074) and cancellations (1075) in the last 5 minutes:
+--- hashes:
+f2e0a5ab88450473079d35c404bdc1bc10766597e2c2f5d6f0f1efc3934d9ce4 windowsSetup.js
+5960f52ec6785d9df78083d6b23eecf5d663d5ac61c489b1ad9290df886bd17a wslArchive.js
+126aa95151662c7d6b7eef04167f610ac766eddcea8753efa032a5712c49f35b wslHost.js
+
+=== System log (ev.ps1: ids 1074 restart requested, 1075 cancelled; the 09:29 pair is the Solution Designer's P-1 probe) ===
+now: 2026-12-14 09:55:39 +01:00
+12-14 09:29:10 id=1074 User32: The process C:\Windows\System32\shutdown.exe (DESKTOP-2SCELKI) has initiated the restart of computer DESKTOP-2SCELKI on behalf of user DESKTOP-2SCELKI\happy for the following reason: No title for this reason could be found Reason Code: 0x800000ff Shut-down Type: restart Comment: ab840 probe
+12-14 09:29:10 id=1075 User32: The last restart/shutdown request of computer DESKTOP-2SCELKI was aborted by user DESKTOP-2SCELKI\happy 
+12-14 09:29:24 id=1074 User32: The process C:\Windows\System32\shutdown.exe (DESKTOP-2SCELKI) has initiated the restart of computer DESKTOP-2SCELKI on behalf of user DESKTOP-2SCELKI\happy for the following reason: No title for this reason could be found Reason Code: 0x800000ff Shut-down Type: restart Comment: ab840 probe
+12-14 09:29:24 id=1075 User32: The last restart/shutdown request of computer DESKTOP-2SCELKI was aborted by user DESKTOP-2SCELKI\happy 
+12-14 09:55:29 id=1074 User32: The process C:\Windows\System32\shutdown.exe (DESKTOP-2SCELKI) has initiated the restart of computer DESKTOP-2SCELKI on behalf of user DESKTOP-2SCELKI\happy for the following reason: No title for this reason could be found Reason Code: 0x800000ff Shut-down Type: restart Comment: 
+12-14 09:55:29 id=1075 User32: The last restart/shutdown request of computer DESKTOP-2SCELKI was aborted by user DESKTOP-2SCELKI\happy 
+12-14 09:55:29 id=1074 User32: The process C:\Windows\System32\shutdown.exe (DESKTOP-2SCELKI) has initiated the restart of computer DESKTOP-2SCELKI on behalf of user DESKTOP-2SCELKI\happy for the following reason: No title for this reason could be found Reason Code: 0x800000ff Shut-down Type: restart Comment: 
+12-14 09:55:29 id=1075 User32: The last restart/shutdown request of computer DESKTOP-2SCELKI was aborted by user DESKTOP-2SCELKI\happy 

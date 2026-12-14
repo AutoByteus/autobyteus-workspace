@@ -1,0 +1,11 @@
+# IMP-07-restart-view 2026-12-14T08:44:11Z macOS 26.5.2 arm64 Node v22.23.1 load { 68.93 68.24 55.27 }
+# commit ced93e8ea9527ea4d4d6a11a7dfe7444339ac1a7; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ cd autobyteus-web && node ../tickets/in-progress/autobyteus-840-windows-follow-ups/evidence/IMP-07-restart-view.mjs IMP-07
+PASS [ 'pending-en', 'refused-en', 'refused-zh', 'later-zh' ]
+{
+  checks: [ 'pending-en', 'refused-en', 'refused-zh', 'later-zh' ],
+  errors: [],
+  cleanup: { scratchRemoved: true, browserClosed: true }
+}
+# exit 0
