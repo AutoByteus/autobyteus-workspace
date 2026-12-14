@@ -2,6 +2,7 @@
 
 ## Solution and approval basis
 
+- **SR-037 · Design Impact (CRR-007 CR27-003, C2)**: revision inside the SR-036 section. Per-address pairing reasons go only to a grant holder; the request-ID form keeps the fixed text; a peer's entry `code` is checked against the known codes. For architecture review. Approved intent unchanged.
 - **SR-036 · Design Impact DI-27-pair**: see the section below. Revised for ARCH-REV-008 Fail (AR27-009/010/011); for re-review. Unchanged approved SR-012 intent (AC-002: a computer With AutoByteus starts paired).
 - **SR-027 · Design Impact DI-27-probe · ARCH-REV-007 Pass.** Unchanged Approved SR-012. L36. No further live execution under DEC-026.
 - **SR-019 · Design Impact DI-27-boot · ARCH-REV-006 Pass** (2026-12-13). L28, DEC-020. SR-012 x64 intent unchanged. The SR-013 architecture stands except for the VM description, integration order and proof updated here. E19 = Linux 93885237a9 on corrected main 331725ecd9. W19 = API-11b checkout 83ff948238, paused evidence ebd7337685. Mac -792 Part A2 owns the shared Ubuntu setting. SR-020 receipt [L29](investigation-notes.md): A2 c279b6aa56 verified and rebased to Linux 612257306e. Exact root setting after ssh; no second edit. Review covers the design, not the rebased source. No old-build retry. See [execution gate](handoff-execution-gate.md).
@@ -25,6 +26,46 @@ So any momentary miss while a computer's node has just started fails the whole c
 
 **Revision for ARCH-REV-008 (AR27-009/010/011), 2026-12-14.** The changes below replace the first draft's Changes 1–3, walk and file list.
 
+**SR-037 revision for CRR-007 (CR27-003 High, C2), 2026-12-14.** This revision replaces "on **every** path into `receivePair`" in Change 1 and the `code` rule in Change 2. Everything else in SR-036 stands: the retry, cancellation, edges, and the files and their tests.
+
+*The mistake.* Change 1 treated `receivePair` as one path. It has **two entry forms with different trust**, and the design traced them as one (Principle 1, several entry forms):
+
+| Entry form (peer-pairing.ts) | Who can use it | What is checked before the probe |
+| --- | --- | --- |
+| **Grant** (:290–296) | Only the node this node's owner asked to pair. The owner's app made the grant (`createGrant`) for exactly that asking node ID, and for its machine when set. Computer pairing (computer-pairing.ts, `pair` with a grant) and one-click own-node pairing always use this form. | The grant exists, is unexpired, and matches `forNodeId` and `forMachine`. Otherwise 403 `PAIRING_GRANT_INVALID`, and nothing is probed. |
+| **Request ID** (:297–298) | Anyone who reaches the node. `POST /rest/remote/pair` is exempt from node permissions (node-route-permissions.ts:61–65). | Identity syntax and the request-ID pattern only. |
+
+On the request-ID form, the node probes up to 8 addresses the caller chooses (:301, `PAIR_ADDRESSES_MAX`). Per-address reasons would let any party that reaches an exposed node learn things about addresses on that node's loopback and LAN:
+- closed against filtered;
+- a host name that does not resolve;
+- an HTTP service that is not AutoByteus;
+- relay detail.
+
+The fixed text before SR-036 did not reveal any of these. Established by reading the cited lines (CRR-007), not reproduced live.
+
+*The rule (owner: `PeerPairing.receivePair`, one explicit decision at :302).*
+- **Grant form:** when no offered address answers, return `noAddressAnswered(failures)`: the SR-036 answer with `addresses` and the joined reasons.
+- **Request-ID form:** return exactly the answer from before SR-036, `refused(409, "PAIR_ADDRESS_UNREACHABLE", "This node reaches the asking node at none of the addresses it gave.")`. No `addresses`, and no reasons in `message`. The failures are not logged on this form either: an unauthenticated request must not write per-address detail anywhere.
+- Common to both: `answeringAddress` is unchanged on both forms, with the same probe, timeout and order. A failed grant check still answers 403 before any probe. The grant is still consumed only after an address answers.
+
+Examples:
+```json
+// Request-ID form, no address answered (identical to the answer before SR-036)
+{ "code": "PAIR_ADDRESS_UNREACHABLE", "message": "This node reaches the asking node at none of the addresses it gave." }
+// Grant form, no address answered
+{ "code": "PAIR_ADDRESS_UNREACHABLE",
+  "message": "This node reaches the asking node at none of the addresses it gave: http://host.docker.internal:8000 could not be reached: it did not answer in time.",
+  "addresses": [ { "address": "http://host.docker.internal:8000", "code": "PEER_UNREACHABLE", "reason": "timeout",
+                   "message": "http://host.docker.internal:8000 could not be reached: it did not answer in time." } ] }
+```
+
+*What SR-036 still delivers.* The computer retry reads only `refusedCode === "PAIR_ADDRESS_UNREACHABLE"`, which both forms carry (Change 2), and computers always pair with a grant. So the retry, the warning log with reasons, and `COMPUTER_START_FAILED` with reasons are unchanged. Pairing with a node this app does not control (request ID) shows the same single message as before SR-036.
+
+*C2, the asking side's `code` (Change 2).* `refusalDetails` (peer-pairing.ts:129–140) casts each entry's `code` to `RemoteCollaborationSettingsErrorCode` (:134). That conflicts with the design's "existing codes only". Decision: an entry is valid only when its `code` is one of the union's codes. The check uses a complete `Readonly<Record<RemoteCollaborationSettingsErrorCode, true>>` placed beside `FAILURE_REASONS` (:38), so the compiler refuses a missing or extra code. The cast is removed.
+- Any entry with another code makes the list invalid, and the whole `addresses` field is dropped. This follows the all-or-nothing reading CRR-007 accepted for every other invalid entry.
+- `refusedCode` and `message` are kept, so the retry still works.
+- A newer peer with a code this node does not know therefore still shows its reasons in `message`.
+
 **Change 1, answering side (`PeerPairing`, shared): say why, with a closed contract (AR27-010).** `answeringAddress` keeps its result (the first answering address, in offered order) and also yields one **`PairAddressFailure`** per address that did not answer as the asking node:
 
 ```ts
@@ -47,7 +88,7 @@ The entry comes from the probe's own outcome, with a single fallback:
 | The probe answered with another node ID | `{ address, code: "PEER_IDENTITY_MISMATCH", message: "A different node answered at <address>." }` (existing code and wording, as in `pair`) |
 | Any other thrown value (fallback) | `{ address, code: "PEER_UNREACHABLE", message: "<address> could not be reached: <error message, or String(error)>." }` |
 
-The 409 answer becomes `{ code: "PAIR_ADDRESS_UNREACHABLE", message, addresses: PairAddressFailure[] }`. `message` reads "This node reaches the asking node at none of the addresses it gave: " followed by the entries' messages joined with "; ". This applies on **every** path into `receivePair`, including the private-network form with a `caller` (the relay-unavailable row above). The asking-side `pair()` with `nodeId` keeps its current single error; only the shared helper's shape changes for it. There is no new probe, timeout or order, and `PROBE_FAILURE_TEXT` stays private to peer-client.
+The 409 answer becomes `{ code: "PAIR_ADDRESS_UNREACHABLE", message, addresses: PairAddressFailure[] }`. `message` reads "This node reaches the asking node at none of the addresses it gave: " followed by the entries' messages joined with "; ". **(SR-037: this applies only on the grant form of `receivePair`, including the private-network grant form with a `caller` (the relay-unavailable row above). The request-ID form keeps the fixed text; see the SR-037 revision above.)** The asking-side `pair()` with `nodeId` keeps its current single error; only the shared helper's shape changes for it. There is no new probe, timeout or order, and `PROBE_FAILURE_TEXT` stays private to peer-client.
 
 **Change 2, asking side (`refusalOf`, shared): keep the code, validate the peer's input.** `RemoteCollaborationSettingsErrorDetails` gains two optional fields: `refusedCode?: string` (the answering node's `code` when it is a string of at most 64 characters) and `addresses?: readonly PairAddressFailure[]`. `refusalOf` fills them. `addresses` comes from another node, so it is accepted only as an array of at most 16 objects whose `address`, `code` and `message` are strings, with `message` truncated to 300 characters and `reason` kept only if it is a known `TransportFailureReason`. Anything else is dropped, never thrown. `PEER_PAIRING_REFUSED` and its message stay as they are. Settings GraphQL spreads `details` into extensions (graphql/types/remote-collaboration-settings.ts:109), so the web client also receives `refusedCode` and `addresses`. That is intended and harmless: it ignores unknown extensions, and the Nodes page reads only `reason`, `address`, `loopbackInContainer` and `host`.
 
@@ -66,16 +107,21 @@ The 409 answer becomes `{ code: "PAIR_ADDRESS_UNREACHABLE", message, addresses: 
 | Grant invalid, key conflict, identity mismatch, transport error to the computer's node | No retry; same error as today. |
 | Kept start cancelled (stop, remove, Off) during the pause | Pause ends at once; no further attempt; the kept sequence's existing aborted outcome. |
 | Temporary computer removed during the retries | Retries finish (≤ about 14 s); then the existing removed-while-starting outcome. |
-| User or private-network pairing in Settings → Nodes | Same single attempt. The answering node's 409 now lists every address with code and message, and the GraphQL error's extensions carry `refusedCode` and `addresses`. |
-| Malformed or oversized `addresses` from a peer | Dropped or truncated per Change 2; the refusal still has its code and message. |
+| One-click own-node pairing (grant) in Settings → Nodes, local or private network | Same single attempt. The answering node's 409 lists every address with code and message, and the GraphQL error's extensions carry `refusedCode` and `addresses`. |
+| Pairing with a node this app does not control (request ID), or any party posting a request-ID pair | Same single attempt. On a miss the answering node returns the fixed 409 from before SR-036, with no `addresses` and no reasons, and logs nothing per address. The asking AutoByteus node gets `PEER_PAIRING_REFUSED` with `refusedCode` only (SR-037). |
+| Grant invalid, expired, or for another node or machine | 403 `PAIRING_GRANT_INVALID` before any probe; no reasons (unchanged). |
+| Malformed or oversized `addresses` from a peer, or an entry with a code outside `RemoteCollaborationSettingsErrorCode` | `addresses` dropped, or `message` truncated, per Change 2 and SR-037 C2. The refusal still has its `refusedCode` and message, so the retry still works. |
 
 **Files (W `autobyteus-server-ts`).** Implementation changes only these four files and their tests:
 - `src/remote-collaboration/domain/remote-collaboration-settings-error.ts`: `PairAddressFailure`, plus the two optional detail fields.
-- `src/remote-collaboration/pairing/peer-pairing.ts`: `answeringAddress` failures, the 409 answer, `refusalOf` validation.
+- `src/remote-collaboration/pairing/peer-pairing.ts`: `answeringAddress` failures, the 409 answer, `refusalOf` validation. SR-037: the answer depends on the entry form, and the known-code check replaces the cast. This round changes only this file and its tests.
 - `src/computers/computer-pairing.ts`: the `signal` parameter, the retry, the warning log and the final message.
 - `src/computers/computer-kept.ts`: pass `signal` at :333 (one argument).
 
-Tests: unit tests next to each file. Each table row in Change 1, including the relay-unavailable and fallback rows. `refusalOf` validation (non-array, 17 entries, long message, unknown reason). Retry on attempt 2 with the same grant. Three misses. No retry for each other refusal. Kept abort during the pause (fake timers). Temporary path runs to its bound. Settings GraphQL extensions carrying the new fields.
+Tests: unit tests next to each file. Each table row in Change 1, including the relay-unavailable and fallback rows (on the grant form). **SR-037:**
+- The same unreachable addresses sent on both forms. The grant form answers with `addresses` and the reasons. The request-ID form answers `toStrictEqual` the fixed body, with no `addresses` key and the exact pre-SR-036 message. This is the negative control.
+- An invalid grant answers 403 and probes nothing.
+- An entry with an unknown `code` drops `addresses` and keeps `refusedCode`. `refusalOf` validation (non-array, 17 entries, long message, unknown reason). Retry on attempt 2 with the same grant. Three misses. No retry for each other refusal. Kept abort during the pause (fake timers). Temporary path runs to its bound. Settings GraphQL extensions carrying the new fields.
 
 **Dependency edges (AR27-011).** New: `computers/computer-pairing.ts → remote-collaboration/domain/remote-collaboration-settings-error.ts` (instance and details check) and `computers/computer-pairing.ts → logging/server-app-logger.ts` (`createServerLogger`, as computer-temporary.ts does). Existing, now also used for the type: `peer-pairing.ts → domain/remote-collaboration-settings-error.ts`. No edge to `channel/peer-client.ts` is added, because the message comes from the probe's error. All three are acyclic (ARCH-REV-008).
 
@@ -83,7 +129,7 @@ No change to the Computer Engine extension, lima.yaml, the probe timeout or the 
 
 **Real proof after review and implementation.** API/E2E rebuilds the node images from the implemented W, so the answering side carries Change 1. In one run, create a computer With AutoByteus **at least five times** (RLY-02 repeated), recording attempts per creation and every logged reason. Then run RLY-03…07 and programme item 5. Pass means every creation pairs, and any miss is shown with its reason.
 
-**Classification.** task_size Small (four source files and their tests; AR27-012). The change is additive and bounded, but it is on the shared cross-platform pairing path inside a Medium / High package, so it goes to independent architecture review as SR-027 did.
+**Classification.** task_size Small (four source files and their tests; AR27-012). SR-037 keeps Small. It changes one file, and it decides a security boundary on an exempt route, so architectural_risk stays High. The change is additive and bounded, but it is on the shared cross-platform pairing path inside a Medium / High package, so it goes to independent architecture review as SR-027 did.
 
 ## SR-027 · DI-27-probe · Guest Docker readiness without host plugin discovery
 

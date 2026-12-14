@@ -731,3 +731,12 @@ Principle 4 (reuse the owner that already does the work) and Principle 11 (one o
 - **The fix:** a switch and a Settings Save change the same launch. Reuse Settings' model controls, restricting their choices to models that can run now. Report a committed switch through the same row-change feed as Save, including when posting the next message failed after commit.
 - **Why a notice alone was not enough:** Settings can hold edits to several agents, and the notice can be about a different row. Compare each new launch with the original for that scope. Follow clean changes; keep and flag only edits whose launch changed. For a delegated run, compare when the held tree publishes its new rows, not when it starts reading them.
 - **Notice it by:** list every command that changes the value, then trace each view to the read it actually holds. Test an open editor with an unrelated notice, a change to an edited row, and a change to another row.
+
+### Case 54: A Richer Answer Given On Every Entry Form Of An Open Route (autobyteus-27 SR-036/SR-037, CRR-007 CR27-003)
+
+Principle 1 (trace each entry form of a mechanism), Principle 3 (each field's reader).
+
+- **The design said (SR-036):** when no address the asking node offers answers, the pairing answer lists each address's failure (code, transport reason, message), "on every path into `receivePair`". The aim was to let a computer's pairing say why it missed.
+- **What it missed:** `receivePair` has two entry forms. The grant form is used only by the node this node's owner made a grant for, and computer pairing always uses it. The request-ID form is open to anyone who reaches the node, because `POST /rest/remote/pair` is exempt. On that form the per-address reasons let any caller find out, for up to 8 addresses on the node's loopback or LAN: closed or filtered, whether a name resolves, and whether an HTTP service is AutoByteus. The fixed text before SR-036 revealed none of this. Architecture review passed it; code review found it by reading the route permissions.
+- **The fix (SR-037):** the answer depends on the entry form. A grant holder gets the reasons; the request-ID form keeps the fixed answer and logs nothing per address. The retry needed only the code, which both forms carry.
+- **Notice it by:** when an answer, error or log line gains detail, list every entry form that reaches it and who can use each: authenticated, granted, or open. Write the reader of the new field for each form. A form whose caller is not the party the detail is about should not get it.
