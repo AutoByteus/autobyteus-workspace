@@ -10,6 +10,8 @@
 
 1. **FU-792-14 now** (this round), then a new beta (the founder's word above).
 2. Later rounds of the same Task, in the Task's order: verification (FU-792-11 running; FU-792-12 before stable), the two small product bugs (FU-792-09, FU-792-13), the improvements (FU-792-01…06, 08), and FU-792-07 with the founder.
+3. Defects the FU-792-11 run finds are part of this Task: they are what the run is for. They join the bugs round, not the beta after part 1.
+   - **840-F1** (API/E2E, 2026-12-14, v1.5.17-beta.2): a typed Windows path (`D:\…`) in "Open another folder…" is accepted, then Send is refused with "Enter a full path, starting with a drive like C:\." The typed path reaches the Linux node unmapped; only Browse maps it. Not urgent; Browse works. Evidence: investigation-notes P-4.
 
 ## Part 1: "Restart now" on the Windows first start
 

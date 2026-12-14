@@ -1,0 +1,23 @@
+# FU-792-11 finding F1 — a typed Windows path cannot be used as a workspace (v1.5.17-beta.2)
+# steps: Agents > Run > Workspace control > 'Open another folder…' > type a full Windows path > 'Use folder' > Send
+# environment: founder's PC, Windows 11 Home 10.0.22631, installed v1.5.17-beta.2, app driven over its debugging port; date: 2026-12-14 (times UTC)
+# paths typed: D:\autobyteus-test\clean792\share\project (inside a shared folder) and D:\autobyteus-test\clean792\outside (not shared)
+
+=== screen ===
+Send shows 'Starting Clean check agent on AutoByteus…', then 'Enter a full path, starting with a drive like C:\.'; the message stays unsent (same for both paths)
+
+=== app.log ===
+[2026-12-14T09:16:57.837Z] [INFO] [electron.embedded-server.stdout] GraphQL mutation to create workspace metadata
+[2026-12-14T09:16:57.839Z] [INFO] [electron.embedded-server.stdout] Creating new workspace for rootPath: D:/autobyteus-test/clean792/share/project
+[2026-12-14T09:16:57.839Z] [INFO] [electron.embedded-server.stdout] Created metadata-only FileSystemWorkspace at /opt/autobyteus/server-package/D:/autobyteus-test/clean792/share/project.
+[2026-12-14T09:16:57.839Z] [INFO] [electron.embedded-server.stdout] Workspace path refused (not_absolute): Workspace path must be an absolute path. (D:/autobyteus-test/clean792/share/project)
+[2026-12-14T09:16:57.842Z] [INFO] [electron.embedded-server.stdout] {"level":30,"time":1797239817841,"pid":1554,"hostname":"DESKTOP-2SCELKI","reqId":"req-1o","err":{"type":"GraphQLError","message":"Workspace path must be an absolute path. (D:/autobyteus-test/c
+[2026-12-14T09:17:07.350Z] [INFO] [electron.embedded-server.stdout] GraphQL mutation to create workspace metadata
+[2026-12-14T09:17:07.351Z] [INFO] [electron.embedded-server.stdout] Creating new workspace for rootPath: D:/autobyteus-test/clean792/outside
+[2026-12-14T09:17:07.351Z] [INFO] [electron.embedded-server.stdout] Created metadata-only FileSystemWorkspace at /opt/autobyteus/server-package/D:/autobyteus-test/clean792/outside.
+[2026-12-14T09:17:07.351Z] [INFO] [electron.embedded-server.stdout] Workspace path refused (not_absolute): Workspace path must be an absolute path. (D:/autobyteus-test/clean792/outside)
+[2026-12-14T09:17:07.351Z] [INFO] [electron.embedded-server.stdout] {"level":30,"time":1797239827351,"pid":1554,"hostname":"DESKTOP-2SCELKI","reqId":"req-20","err":{"type":"GraphQLError","message":"Workspace path must be an absolute path. (D:/autobyteus-test/c
+[2026-12-14T09:17:31.397Z] [INFO] [electron.embedded-server.stdout] GraphQL mutation to create workspace metadata
+[2026-12-14T09:17:31.398Z] [INFO] [electron.embedded-server.stdout] Creating new workspace for rootPath: D:/autobyteus-test/clean792/outside
+[2026-12-14T09:17:31.398Z] [INFO] [electron.embedded-server.stdout] Created metadata-only FileSystemWorkspace at /opt/autobyteus/server-package/D:/autobyteus-test/clean792/outside.
+[2026-12-14T09:17:31.398Z] [INFO] [electron.embedded-server.stdout] Workspace path refused (not_absolute): Workspace path must be an absolute path. (D:/autobyteus-test/clean792/outside)
