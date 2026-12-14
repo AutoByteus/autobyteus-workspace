@@ -5,8 +5,8 @@
 - Current solution revision ID: `SR-002`
 - Approved requirements baseline: `requirements-doc.md` at SR-001, approved by `User` (the founder, in the Solution Designer conversation, 2026-12-14: DEC-002, DEC-004), with the SR-002 wording alignment of UC-007, DEC-005 and QR-003 to DEC-002 (no change of intent)
 - Behavior-defining supplements: None
-- User approval of the design: `Pending`. The Task asks for it: "Design first; show him"
-- Design status: `Ready` (for the founder's look, then architecture review)
+- User approval of the design: `Obtained`. The founder, in the Solution Designer conversation, 2026-12-14, after the plain-words summary and a clarification (Windows is the app's own WSL node, not a computer; the Mac/Linux desktop keeps user installs with automatic updates off by default): "That's great … sent for architecture review kick off it"
+- Design status: `Ready`
 - Canonical investigation notes: `tickets/in-progress/autobyteus-344-harnesses-on-every-node/investigation-notes.md`
 - Authorities read (design reading gate, 2026-12-14): `references/design-principles.md` (in full); superrepo `DESIGN.md` (in full: rules 1–13, rule 9's exceptions, rule 12, rule 13, Data Migration Guideline); `templates/design-spec-template.md`; `references/handoff.md`; `references/design-examples.md` (headings only, no example applied)
 - Conflicts or discrepancies: none between the project and the general principles. One project-rule tension, decided in Key Tradeoffs T-1: the image's system level (F-13).
@@ -140,7 +140,7 @@ Every long-lived node that runs the AutoByteus image installs, updates and, when
 ## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
 
 - Contract location: this section. On implementation, `docs/modules/agent_runtimes.md` gets a "Node installs" section, the owner's document.
-- Shown to the user: in the design summary to the founder (pending).
+- Shown to the user: in the design summary to the founder, 2026-12-14; approved with the design.
 
 ### C-1 The store layout (`<data>/agent-runtimes/`, `<data>` = `AUTOBYTEUS_DATA_DIR`, `/home/autobyteus/data` in every image)
 
