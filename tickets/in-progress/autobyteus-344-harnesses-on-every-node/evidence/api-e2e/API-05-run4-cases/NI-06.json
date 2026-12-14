@@ -1,0 +1,152 @@
+{
+  "before": {
+    "codex_app_server": {
+      "runtimeKind": "codex_app_server",
+      "installed": true,
+      "installedVersion": "0.174.0",
+      "previousVersion": null,
+      "skippedVersion": {
+        "version": "0.177.4",
+        "reason": "FAILED_CHECK"
+      },
+      "updates": {
+        "state": "UPDATE_AVAILABLE",
+        "latestVersion": "0.177.4"
+      },
+      "operation": null
+    },
+    "claude_agent_sdk": {
+      "runtimeKind": "claude_agent_sdk",
+      "installed": true,
+      "installedVersion": "2.1.337",
+      "previousVersion": "2.1.346",
+      "skippedVersion": {
+        "version": "2.1.346",
+        "reason": "WENT_BACK"
+      },
+      "updates": {
+        "state": "UPDATE_AVAILABLE",
+        "latestVersion": "2.1.346"
+      },
+      "operation": null
+    },
+    "antigravity_cli": {
+      "runtimeKind": "antigravity_cli",
+      "installed": true,
+      "installedVersion": "1.5.30",
+      "previousVersion": "1.5.26",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "1.5.30"
+      },
+      "operation": null
+    },
+    "grok_build": {
+      "runtimeKind": "grok_build",
+      "installed": true,
+      "installedVersion": "1.0.112",
+      "previousVersion": "1.0.106",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "1.0.112"
+      },
+      "operation": null
+    },
+    "deepseek_harness": {
+      "runtimeKind": "deepseek_harness",
+      "installed": true,
+      "installedVersion": "0.3.0-rc.2",
+      "previousVersion": null,
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "0.3.0-rc.2"
+      },
+      "operation": {
+        "kind": "INSTALL",
+        "state": "SUCCEEDED",
+        "fromVersion": null,
+        "toVersion": "0.3.0-rc.2",
+        "error": null
+      }
+    }
+  },
+  "after": {
+    "codex_app_server": {
+      "runtimeKind": "codex_app_server",
+      "installed": true,
+      "installedVersion": "0.174.0",
+      "previousVersion": null,
+      "skippedVersion": {
+        "version": "0.177.4",
+        "reason": "FAILED_CHECK"
+      },
+      "updates": {
+        "state": "UPDATE_AVAILABLE",
+        "latestVersion": "0.177.4"
+      },
+      "operation": null
+    },
+    "claude_agent_sdk": {
+      "runtimeKind": "claude_agent_sdk",
+      "installed": true,
+      "installedVersion": "2.1.337",
+      "previousVersion": "2.1.346",
+      "skippedVersion": {
+        "version": "2.1.346",
+        "reason": "WENT_BACK"
+      },
+      "updates": {
+        "state": "UPDATE_AVAILABLE",
+        "latestVersion": "2.1.346"
+      },
+      "operation": null
+    },
+    "antigravity_cli": {
+      "runtimeKind": "antigravity_cli",
+      "installed": true,
+      "installedVersion": "1.5.30",
+      "previousVersion": "1.5.26",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "1.5.30"
+      },
+      "operation": null
+    },
+    "grok_build": {
+      "runtimeKind": "grok_build",
+      "installed": true,
+      "installedVersion": "1.0.112",
+      "previousVersion": "1.0.106",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "1.0.112"
+      },
+      "operation": null
+    },
+    "deepseek_harness": {
+      "runtimeKind": "deepseek_harness",
+      "installed": true,
+      "installedVersion": "0.3.0-rc.2",
+      "previousVersion": null,
+      "skippedVersion": null,
+      "updates": {
+        "state": "CHECKING",
+        "latestVersion": null
+      },
+      "operation": null
+    }
+  },
+  "markers": [
+    "ab344",
+    "ab344",
+    "ab344",
+    "ab344"
+  ],
+  "stateBefore": "{\n  \"runtimes\": {\n    \"codex\": {\n      \"active\": {\n        \"source\": \"image\",\n        \"version\": \"0.174.0\"\n      },\n      \"skipped\": {\n        \"version\": \"0.177.4\",\n        \"reason\": \"failedCheck\"\n      }\n    },\n    \"claude\": {\n      \"active\": {\n        \"source\": \"image\",\n        \"version\": \"2.1.337\"\n      },\n      \"previous\": {\n        \"source\": \"store\",\n        \"version\": \"2.1.346\"\n      },\n      \"skipped\": {\n        \"version\": \"2.1.346\",\n        \"reason\": \"wentBack\"\n      }\n    },\n    \"agy\": {\n      \"active\": {\n        \"source\": \"store\",\n        \"version\": \"1.5.30\"\n      },\n      \"previous\": {\n        \"source\": \"image\",\n        \"version\": \"1.5.26\"\n      }\n    },\n    \"grok\": {\n      \"active\": {\n        \"source\": \"store\",\n        \"version\": \"1.0.112\"\n      },\n      \"previous\": {\n        \"source\": \"image\",\n        \"version\": \"1.0.106\"\n      }\n    },\n    \"dsh\": {\n      \"active\": {\n        \"source\": \"store\",\n        \"version\": \"0.3.0-rc.2\"\n      }\n    }\n  }\n}",
+  "stateAfter": "{\n  \"runtimes\": {\n    \"codex\": {\n      \"active\": {\n        \"source\": \"image\",\n        \"version\": \"0.174.0\"\n      },\n      \"skipped\": {\n        \"version\": \"0.177.4\",\n        \"reason\": \"failedCheck\"\n      }\n    },\n    \"claude\": {\n      \"active\": {\n        \"source\": \"image\",\n        \"version\": \"2.1.337\"\n      },\n      \"previous\": {\n        \"source\": \"store\",\n        \"version\": \"2.1.346\"\n      },\n      \"skipped\": {\n        \"version\": \"2.1.346\",\n        \"reason\": \"wentBack\"\n      }\n    },\n    \"agy\": {\n      \"active\": {\n        \"source\": \"store\",\n        \"version\": \"1.5.30\"\n      },\n      \"previous\": {\n        \"source\": \"image\",\n        \"version\": \"1.5.26\"\n      }\n    },\n    \"grok\": {\n      \"active\": {\n        \"source\": \"store\",\n        \"version\": \"1.0.112\"\n      },\n      \"previous\": {\n        \"source\": \"image\",\n        \"version\": \"1.0.106\"\n      }\n    },\n    \"dsh\": {\n      \"active\": {\n        \"source\": \"store\",\n        \"version\": \"0.3.0-rc.2\"\n      }\n    }\n  }\n}"
+}

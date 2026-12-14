@@ -1,0 +1,15 @@
+staging: []
+agy
+bin
+claude
+codex
+dsh
+grok
+node
+.staging
+state.json
+codex: codex-cli 0.177.4
+claude: 2.1.346 (Claude Code)
+agy: 1.5.30
+grok: grok 1.0.112 (87734434fd21)
+dsh: 0.3.0-rc.2

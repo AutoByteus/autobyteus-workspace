@@ -28,3 +28,9 @@
 | 2026-12-14 | API-02 | Completed | Pass | run 49308090787 success incl. Windows Linux archive |
 | 2026-12-14 | API-04 | Completed | Pass | smoke, login PATH, dsh Node; GraphQL five installed via API-06/API-08 |
 | 2026-12-14 | — | Completed | Fail | round result Fail (API-10, API-05 NI-02); evidence decisions AC-001 (U-02), AC-003 sent to the Solution Designer |
+| 2026-12-14 | — | Started | | round 2 (CRR-004, CR-002 fix `6405ebe65a`); server package rebuilt from `101dad6637` |
+| 2026-12-14 | API-10 | Completed | Pass | fresh default node: five operations SUCCEEDED, AUTO_UPDATED, `.staging` empty, no `.npm-cache` |
+| 2026-12-14 | API-10b | Completed | Pass | killed during two npm installs (351 MB staging and caches); empty after start; all five SUCCEEDED next pass |
+| 2026-12-14 | API-07 | Completed | Pass | uid 1000, default settings: concurrent first pass, five SUCCEEDED, store owned by 1000 |
+| 2026-12-14 | API-05 | Completed | Pass | run 4: 6/6; NI-02 grok RUNNING when the others finished, all three SUCCEEDED |
+| 2026-12-14 | — | Completed | Blocked | waiting for evidence decisions AC-001 (U-02), AC-003 |

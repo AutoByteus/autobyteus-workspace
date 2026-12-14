@@ -3,11 +3,11 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-002`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: round 1, code review CRR-002 Pass (Large / High)
-- Prior round reviewed: N/A
-- Base merged since the prior round: `No`
+- Round and trigger: round 2, code review CRR-004 Pass of the CR-002 fix (`6405ebe65a`, evidence `101dad6637`); round 1 was triggered by CRR-002
+- Prior round reviewed: round 1 (API-REV-001, Fail: API-10, API-05 NI-02)
+- Base merged since the prior round: `No`. Rerun by impact: the fix changes only `agent-runtime-installs` (install, staging, per-install npm cache, start-time leftovers) and its tests. Rerun: API-05 (all cases, NI-02 first), API-10, API-07 (with default settings, so concurrent), new API-10b (leftovers after a killed server). Reused from round 1: API-01…API-04, API-04b, API-06 (reconcile also covered by the rerun NI-06), API-08 (no installs on computers; built-image facts unchanged).
 - Deviations from the investigation's plan, and why:
   - API-05 was reworked after its first run. On a node with node installs, the newest version comes from the vendor
     itself (`readNewest`: `https://registry.npmjs.org/<pkg>/latest`), so a test registry cannot offer test versions
@@ -38,6 +38,7 @@
 | --- | --- | --- | --- | --- |
 | ENV-1 | `9eb7b53e5b` (code `3260c9deb0`) | GitHub runners (ubuntu amd64/arm64, Windows Server 2025, macOS) | release workflows, build-only | `build_only=true`, nothing published or tagged |
 | ENV-2 | `9eb7b53e5b` | macOS 26 arm64, Docker Desktop (linux/arm64) | `ab344-built-image:arm64` = Server Docker build-only arm64 digest `sha256:01841871…ddd7a` (server package 1.5.17-beta.3) | test-owned containers on `127.0.0.1:<free port>`, fresh volumes |
+| ENV-3R2 | `101dad6637` (code `6405ebe65a`) | same | as ENV-3 with the server package rebuilt from `101dad6637` (`/tmp/ab344/server-package-r2`) | round 2 |
 | ENV-3 | `9eb7b53e5b` | same | `autobyteus/autobyteus-server:beta` (1.5.16-beta.1: codex 0.174.0, claude 2.1.337, agy 1.5.26, grok 1.0.106, no dsh) + this worktree's server package (`--target server-package`, linux/arm64) mounted over `/opt/autobyteus/server-package` | the "Docker node updated in place" (T-1); real npm, nodejs.org and vendor sources |
 | ENV-4 | `9eb7b53e5b` | same, Chrome via the browser tool | `autobyteus-web` Nuxt dev server, proxy to an ENV-3 node with its owner credential | `AUTOBYTEUS_ALLOWED_ORIGINS` = the frontend origin |
 | ENV-5 | `9eb7b53e5b` | arm64 container (`:beta`) | PowerShell 7.4.6 linux-arm64 | `Write-LauncherRevisionNotice` against a local manifest server |
@@ -53,22 +54,23 @@
 | API-03b | AC-011, UC-011 | `Write-LauncherRevisionNotice` under pwsh | `API-03b-probe.ps1` against a local manifest: revision 2, 1, bad JSON, unreachable | ENV-5 | Pass | `API-03b-pwsh-revision-notice.log`, `API-03b-probe.ps1` | `A newer AutoByteus Docker launcher is available (revision 2; this one is 1).` once; 0 lines for the other three | The workflow's smoke has no positive notice path. |
 | API-04 | AC-001, AC-009, UC-001 | the built arm64 image | `python3 scripts/tests/server_docker_cli_smoke.py --image ab344-built-image:arm64 --platform linux/arm64`; offline login-shell probe as root and vncuser | ENV-2 | Pass | `API-04-image-pull.log`, `API-04-cli-smoke.log`, `API-04-login-path.txt` | `PASS: clean/reused-home default and login shells; offline versions; preserved fixtures`; `VERSION dsh 0.3.0-rc.2`; `login PATH: /home/autobyteus/data/agent-runtimes/bin:/usr/local/sbin:…`; `dsh node: v24.24.0` | GraphQL "five installed with versions" on this image: API-08 (kept) and API-06. vncuser's `~/.local/bin` is empty, so nothing hides the store's shims. |
 | API-04b | AC-006 (web), UC-005, UC-006 | Settings → Agent Runtimes, rendered | ENV-3 node (automatic off, claude updated once); open the page; read the DOM; click "Use previous version (2.1.337)" | ENV-4 | Pass | `API-04b-agent-runtimes-page.txt`, `API-04b-agent-runtimes-page-after-use-previous.png` | `Use previous version (2.1.337)` only on Claude; after the click `Version 2.1.346 skipped: you went back from it.` and `Went back from 2.1.346 to 2.1.337.`; dsh `Not installed` with `This node installs it at its next check while automatic updates are on` | Header "Embedded Node · This computer" is the dev-mode harness (the window's node is the frontend origin). |
-| API-05 | AC-005, AC-006, AC-007, T-1, C-10, C-11, UC-001, UC-004, UC-006…UC-009 | real image node through GraphQL, real vendor versions | `RUN_NODE_INSTALLS_CONTAINER_E2E=1 NODE_INSTALLS_CONTAINER_SERVER_PACKAGE=/tmp/ab344/server-package NODE_INSTALLS_CONTAINER_EVIDENCE_DIR=<evidence>/API-05-run3-cases pnpm exec vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch` (in `autobyteus-server-ts`) | ENV-3 | Fail | `API-05-run3-node-installs-container-e2e.log`, `API-05-run3-cases/*.json`; run 2: `API-05-run2-*` | run 3: `Tests  1 failed \| 5 passed (6)`; NI-02 grok `npm error ENOENT: no such file or directory, rename '/home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/tmp/***' -> '…/content-v2/sha512/ce/21/…'` | NI-02 fails on the product defect of API-10. Run 2 (same cases, no held download) passed 6/6 because the timing happened to miss the race. Run 3 holds Grok's tarball download open for 120 s, so Claude Code's and Antigravity's updates finish first (`grokWhenOtherFinished: RUNNING`): deterministic. NI-01 (AC-007), NI-03 (AC-006), NI-04 (AC-005: `codex 0.177.4 did not start on this node; 0.174.0 stays in use.`, `FAILED_CHECK`, shim `codex-cli 0.174.0`), NI-05 (T-1: dsh INSTALL `SUCCEEDED` 0.3.0-rc.2, private Node `24.24.0`, availability `enabled: true`), NI-06 (restart) pass in both runs. Run 1 (first design, test versions as "newest") is in the progress log. |
+| API-05 | AC-005, AC-006, AC-007, T-1, C-10, C-11, UC-001, UC-004, UC-006…UC-009 | real image node through GraphQL, real vendor versions | `RUN_NODE_INSTALLS_CONTAINER_E2E=1 NODE_INSTALLS_CONTAINER_SERVER_PACKAGE=/tmp/ab344/server-package-r2 NODE_INSTALLS_CONTAINER_EVIDENCE_DIR=<evidence>/API-05-run4-cases pnpm exec vitest run tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts --no-watch` (in `autobyteus-server-ts`) | ENV-3R2 | Pass | `API-05-run4-node-installs-container-e2e.log`, `API-05-run4-cases/*.json`; round 1: `API-05-run3-*` (Fail), `API-05-run2-*` | run 4: `Tests  6 passed (6)`; NI-02 `grokWhenOtherFinished: RUNNING`, grok/claude/agy `UPDATE` `SUCCEEDED`, `left []` | Round 1 run 3 failed NI-02 on the shared cache (CR-002); the same deterministic overlap now passes. NI-01 (AC-007), NI-03 (AC-006), NI-04 (AC-005: broken newest Codex rolled back, `FAILED_CHECK`), NI-05 (T-1: dsh INSTALL, private Node, available), NI-06 (restart) pass. |
 | API-05b | UC-001 alternate (no network to the source) | dsh install on a check with an unreachable npm registry | ENV-3 node with `npm_config_registry=http://host.docker.internal:9/…` | ENV-3 | Pass | `API-05b-install-failure-unreachable-registry.json` | dsh `INSTALL` `FAILED`, error `npm error code ECONNREFUSED …` | The row shows the failure with its reason. |
 | API-06 | AC-008, UC-009 | the same volumes moved from `:beta` + new server to the built image | node on named volumes (automatic off), markers in the four home folders, claude updated to 2.1.346; container removed; recreated from `ab344-built-image:arm64` on the same volumes; check | ENV-3 → ENV-2 | Pass | `API-06-upgrade.txt` | after: codex `image 0.177.4`, claude `store 2.1.346`, agy/grok/dsh image `1.5.30`/`1.0.112`/`0.3.0-rc.2`; four `ab344` markers; all `UP_TO_DATE` after a check | Newer image copies win; no downgrade. Before the first check the rows read `installed:false`/`NOT_CHECKED` for 1–2 min (the status service's start state, unchanged by this ticket). |
-| API-07 | AC-002, UC-002 | the server as vncuser (uid 1000) | `:beta` + package, `docker run --user 1000:1000 -e HOME=/home/vncuser`, data volume owned by 1000, automatic off; Update claude, agy, codex, grok one at a time; then automatic on and a check | ENV-3 | Pass | `API-07-vncuser-store.txt`, `API-07-vncuser-graphql.json` | `uid=1000(vncuser)`; four `UPDATE SUCCEEDED`; dsh `INSTALL SUCCEEDED` 0.3.0-rc.2; store owned `1000 1000`; five shims print the versions; `.staging` empty | Updates one at a time on purpose (API-10). |
+| API-07 | AC-002, UC-002 | the server as vncuser (uid 1000) | `:beta` + round-2 package, `docker run --user 1000:1000 -e HOME=/home/vncuser`, data volume owned by 1000, default settings: the first pass updates four and installs dsh at once (round 1: automatic off, one at a time) | ENV-3R2 | Pass | `API-07-r2-vncuser-concurrent.txt`; round 1: `API-07-vncuser-store.txt`, `API-07-vncuser-graphql.json` | `uid=1000(vncuser)`; four `UPDATE` `SUCCEEDED`, dsh `INSTALL` `SUCCEEDED`; `staging: []`; store owned `1000 1000`; five shims print the versions | — |
 | API-08 | AC-003, UC-003 | temporary and kept computer nodes | `ab344-built-image:arm64` with `CHROMIUM_NO_SANDBOX=1`, `AUTOBYTEUS_TEMP_WORKSPACE_DIR`, and `AUTOBYTEUS_TEMPORARY_COMPUTER=1` for the temporary one; check; wait a pass | ENV-2 | Pass | `API-08-temporary-computer.txt`, `API-08-kept-computer.txt` | temporary: `checksAgentRuntimes:false`, `automaticUpdates:false`; both: five installed from the image, store holds only `bin`/`state.json` | No Computer Engine; evidence decision requested. |
 | API-09 | AC-013, UC-013 | user installs | Reused: IMP-10 | — | Pass | — | — | Unchanged path. |
-| API-10 | UC-001, UC-004, C-10, AC-001, AC-004 (REQ-003) | concurrent installs on a real image node | fresh ENV-3 node, default settings (automatic on): its first pass updates four and installs dsh at once; read every row; list `.staging`; Update codex and agy together; install `@openai/codex@0.177.4` alone in a temp folder with the private Node | ENV-3 | Fail | `API-10-concurrent-installs-enotempty.json`, `API-10-staging-leftovers.txt`, `API-10-manual-retry.txt`, `API-10-codex-isolated-install.txt` | codex and agy: `ENOTEMPTY: directory not empty, rmdir '/home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/content-v2/sha512'` (notifications `AUTO_FAILED`); `402M …/.staging/codex-41BqCX`, `310M …/.staging/agy-VYq0BX`; retry: `codex 0.177.4 did not start on this node; 0.174.0 stays in use.`, `skippedVersion {'version': '0.177.4', 'reason': 'FAILED_CHECK'}`; alone: `codex-cli 0.177.4` | See Preliminary Classification. |
+| API-10 | UC-001, UC-004, C-10, AC-001, AC-004 (REQ-003) | concurrent installs on a real image node | fresh node, default settings (automatic on): its first pass updates four and installs dsh at once; read every row and notification; list `.staging` | ENV-3R2 | Pass | `API-10-r2-first-pass.json`, `API-10-r2-store.txt`; round 1 (Fail): `API-10-concurrent-installs-enotempty.json`, `API-10-staging-leftovers.txt`, `API-10-manual-retry.txt`, `API-10-codex-isolated-install.txt` | five operations `SUCCEEDED`, notifications `AUTO_UPDATED`, no `skippedVersion`; `staging: []`; no `.npm-cache` in the store; five shims print 0.177.4 / 2.1.346 / 1.5.30 / 1.0.112 / 0.3.0-rc.2 | Round 1: `ENOTEMPTY … .npm-cache/_cacache/content-v2/sha512`, 712 MB left, a good codex skipped. Fixed by CR-002. |
+| API-10b | C-10, UC-009 (start after a crash) | per-install caches left by a killed server | fresh node, default settings; while two npm installs run (`.staging` holds `codex-*`, `codex-*.npm-cache`, `dsh-*`, `dsh-*.npm-cache`, 351 MB) `docker kill`; `docker start`; wait for the next pass | ENV-3R2 | Pass | `API-10b-killed-mid-install.txt` | after the restart `.staging` empty; then all five `SUCCEEDED`, no skip, `staging: []` | New in round 2 (the fix's start-time cleanup). |
 
 ## Acceptance-Criteria Proof
 
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
 | --- | --- | --- | --- | --- |
-| AC-001 | Yes | API-01, API-04, API-05 (NI-05), API-05b, API-06, API-08; API-10 fails | Not Proven | The first pass on an older image (what installs dsh and updates the rest) fails under concurrency (API-10). The dsh agent run (U-02) is waiting for an evidence decision. |
-| AC-002 | Yes | API-07, API-02 | Proven | Windows PC itself not run (the plan's evidence: the WSL image as `vncuser`). |
-| AC-003 | Yes | API-08 | Proven (computer environment emulated) | Computer Engine create not run; evidence decision requested. |
-| AC-004 | Yes | API-00 (IMP-08/IMP-09, server e2e with fake sources and CLIs); API-10 fails | Not Proven | Automatic updates fail when they overlap (API-10); the waiting rule itself is proven by the reused server e2e. |
+| AC-001 | Yes | API-01, API-04, API-05 (NI-05), API-05b, API-06, API-08, API-10 | Not Proven (one part waiting for an evidence decision) | Five installed with versions and the first pass proven; the dsh agent run (U-02) needs the vault's DeepSeek key and the founder's consent: decision requested 2026-12-14. |
+| AC-002 | Yes | API-07 (rounds 1 and 2), API-02 | Proven | Windows PC itself not run (the plan's evidence: the WSL image as `vncuser`). |
+| AC-003 | Yes | API-08 | Not Proven (waiting for an evidence decision) | The node side is proven with the computer's exact environment; whether that suffices or the Computer Engine create must run is requested from the Solution Designer. |
+| AC-004 | Yes | API-00 (IMP-08/IMP-09, server e2e with fake sources and CLIs), API-10, API-05 NI-02 | Proven | Real automatic updates (concurrent) on real nodes; the waiting-while-running rule by the design's planned server e2e with fakes. |
 | AC-005 | Yes | API-05 (NI-04), API-00 | Proven | — |
 | AC-006 | Yes | API-05 (NI-03), API-04b, API-00 | Proven | — |
 | AC-007 | Yes | API-05 (NI-01, NI-05), API-00 | Proven | — |
@@ -83,21 +85,21 @@
 
 | Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 70% | 60% | API-00…API-09 | AC-001/AC-004 fail under concurrent installs (API-10); dsh run waits for a decision | the fix, then API-05 NI-02 and API-10 rerun |
-| Changed-boundary execution directness | 60% | 90% | API-04…API-08, API-10 | Computer Engine create | evidence decision |
-| Cross-boundary integration realism and mock gap | 55% | 85% | real images, real vendor versions, GraphQL, page | AC-004 only with fakes | — |
-| Environment, configuration, identity, and fixture fidelity | 60% | 85% | root and vncuser, temporary/kept, upgrade | WSL on Windows, Computer Engine | — |
-| Failure, edge-case, lifecycle, and recovery evidence | 60% | 50% | NI-04, API-05b, NI-06, API-06 | concurrent installs fail and leave staging behind | fix + NI-02 |
+| Requirement and acceptance-criteria proof | 70% | 90% | API-00…API-10b | AC-001's dsh run and AC-003's Computer Engine create wait for decisions | the decisions |
+| Changed-boundary execution directness | 60% | 92% | API-04…API-08, API-10, API-10b | Computer Engine create | evidence decision |
+| Cross-boundary integration realism and mock gap | 55% | 90% | real images, real vendor versions, GraphQL, page | AC-004's wait rule only with fakes | — |
+| Environment, configuration, identity, and fixture fidelity | 60% | 90% | root and vncuser, temporary/kept, upgrade, crash | WSL on Windows itself | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 60% | 93% | NI-02, NI-04, API-05b, API-10b, NI-06, API-06 | — | — |
 | User-surface, browser, and desktop-shell confidence | 70% | 90% | API-04b, IMP-07 | desktop window not opened (dev page) | — |
-| Durable regression coverage quality and relevance | 70% | 85% | API-05 (gated container e2e, deterministic NI-02) | gated, needs Docker and network | — |
+| Durable regression coverage quality and relevance | 70% | 92% | API-05 (gated container e2e, deterministic NI-02, red before CR-002, green after) | gated: Docker and network | — |
 
 - Overall post-repository confidence: 63%
-- Overall final confidence: 60% (the failing critical criteria cap it)
-- Calculation method: the lowest-scoring critical category bounds the result; categories averaged otherwise (79% before the cap)
-- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `No` (AC-001, AC-004)
-- Any final applicable category below `90%`: `Yes` — requirement proof 60%, integration 85%, fidelity 85%, failure evidence 50%, durable coverage 85%
+- Overall final confidence: 91%
+- Calculation method: average of the categories; no category below 90%; the pending decisions keep the result from `Pass`
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `No` (AC-001 U-02 part, AC-003 Computer Engine part: decisions pending)
+- Any final applicable category below `90%`: `No`
 - Default final confidence target of `95%` met: `No`
-- Confidence-limiting residual risks: API-10 (product failure); U-02; Computer Engine create.
+- Confidence-limiting residual risks: U-02 (a real dsh turn on an image node); the Computer Engine create path for AC-003.
 
 ## Broader Validation Decision (Mandatory)
 
@@ -151,26 +153,21 @@
 | image `ab344-built-image:arm64` | Yes | kept until the next round (API-04/06/08 rerun), then `docker rmi ab344-built-image:arm64` | kept |
 | `/tmp/ab344` (server package, node client, credentials mode 600, temp Docker config) | Yes | kept for the next round; removed at the ticket's end | kept |
 | Nuxt dev server, browser tab | Yes | stopped, closed | done |
+| round 2: containers `ab344-r2a`, `ab344-r2b`, `ab344-vnc2`, `ab344-node-installs-*`; volume `ab344-vnc2-data`; `/tmp/ab344/server-package-r2` | Yes | `docker rm -f -v <name>`, `docker volume rm <name>`; the package folder kept for later rounds | none left (`docker ps -a`, `docker volume ls`) |
 | founder's nodes `autobyteus-server-0/1/2`, `:beta` tag, buildx builder | No | not touched | untouched |
 
 ## Preliminary Classification (On `Fail`)
 
-- `Local Fix` (implementation). `AgentRuntimeNodeInstalls` queues work per command, so installs of different runtimes run at the same time (`enqueue(command, …)`, `agent-runtime-node-installs.ts:392`). They share one npm cache (`layout.npmCache` = `<store>/.npm-cache`, passed as `npm_config_cache`). Every install, npm or script, ends `installIntoStaging` with `removeFolder(this.layout.npmCache)` (`:246`), whether or not another install is using it. Three observed outcomes:
-  1. The finishing install throws `ENOTEMPTY` from `rmSync`. Its operation fails; its staging folder is left (712 MB until the next start).
-  2. A running npm install loses its cache. Either its `rename` fails (`ENOENT`, NI-02) or its copy is incomplete, which then fails the check and records a good version as `skipped(failedCheck)` until a newer one (API-10 retry).
-  3. A node's first pass on an older image, which updates several runtimes and installs dsh at once, hits this routinely: 2 of 5 operations failed on a fresh node.
-- If the design intended one install at a time in the store, this is `Design Impact`. The layout comment "the npm cache of an install in `.npm-cache/`" reads that way, while C-10 queues per command.
+Round 1's failure (API-10, API-05 NI-02) was confirmed as CR-002 by failure-origin review (CRR-003). The fix `6405ebe65a` (each npm install with its own `<staging>.npm-cache`, removed in a `finally`; staging removed on every failure path; leftovers removed at start) passes NI-02, API-10, API-10b and API-07 this round. No failure is open.
 
 ## Latest Authoritative Result
 
-- Result: `Fail`
-- Criteria not proven: AC-001, AC-004 (API-10). Evidence decisions pending: AC-001's dsh agent run (U-02), AC-003's Computer Engine create.
-- Evidence decisions requested: AC-001 (U-02) and AC-003, sent 2026-12-14 to the Solution Designer.
-- Preliminary classification and recommended owner: `Local Fix`, implementation engineer (see above).
-- Next recipient from `get_handoff_rules`: `/code_reviewer` (failure-origin review)
+- Result: `Blocked` (waiting for an evidence decision)
+- Criteria not proven, parts only the user can check, or accepted as unverified risk: AC-001 (the dsh agent run, U-02), AC-003 (the Computer Engine create): both wait for the Solution Designer's decision.
+- Evidence decisions requested: AC-001 (U-02) and AC-003, sent 2026-12-14 to the Solution Designer; no `DEC-*` yet.
+- Preliminary classification and recommended owner: N/A (no failure)
+- Next recipient from `get_handoff_rules`: none until the decisions return; then, on `Pass`, `/code_reviewer` for the test-code review of `agent-runtime-node-installs-container.e2e.test.ts`.
 - Notes:
-  - Next round:
-    - API-05 with NI-02 first, and API-10 on a fresh default node (its first pass), on a rebuilt server package. Both rerun because the fix touches the install path.
-    - API-07 if the fix changes how an install runs as a user.
-    - The rest is reused unless the fix touches it.
+  - If the decision is (a) for AC-001: one dsh turn on a test-owned node from the built image, key from the vault, never printed.
+  - If the Computer Engine is required for AC-003: `computer-live.e2e.test.ts` on the test engine with an image carrying this package.
   - Observation, not a failure of this ticket: right after a start, rows read `installed:false`/`NOT_CHECKED` until their first check (API-06), the status service's existing start state.

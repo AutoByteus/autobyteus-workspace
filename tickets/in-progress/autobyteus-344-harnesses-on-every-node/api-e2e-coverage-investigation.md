@@ -16,9 +16,10 @@ The plan. Results, confidence and the broader-validation decision are in `api-e2
 - Code Review Report / Revision Record: `code-review-report.md`, `code-review-revision-record.md` (CRR-002, Pass)
 - Delivery Revision Record: N/A
 - API/E2E Revision Record: `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: code review CRR-002 Pass (Large / High)
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: code review CRR-004 Pass of the CR-002 fix (`6405ebe65a`); round 1: CRR-002 Pass (Large / High)
+- Round 2 rerun plan: the fix changes only `autobyteus-server-ts/src/runtime-management/agent-runtime-installs/` (and its tests, docs); rerun API-05 (NI-02 first), API-10, API-07 (default settings), new API-10b; reuse API-01…API-04, API-04b, API-06, API-08
 - Prior Investigation Reviewed: N/A
 - Latest Authoritative Investigation: this file
 
@@ -163,6 +164,7 @@ Union, after reading the Test Impact Plan:
 | API-04 | AC-001, AC-009, REQ-001/002, UC-001 | the arm64 image from API-01 | Journey | pull by digest; `scripts/tests/server_docker_cli_smoke.py`; a test node: five commands and versions, `dsh --version`, a login shell's `PATH`, the private Node, GraphQL `agentRuntimes` five installed, `agentRuntimeInstallMode NODE`; the page rendered | the built image itself |
 | API-05 | AC-005…AC-007, T-1, C-10, C-11, UC-001, UC-004…UC-007, UC-009 (restart), UC-008 (home markers) | today's `:beta` image + this server package, through GraphQL, real vendor versions | Durable (gated container E2E) | build the server package (`--target server-package`, linux/arm64); new test `tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts`: NI-01 switch off, NI-02 three updates at once, NI-03 use previous, NI-04 broken newest Codex, NI-05 switch on installs dsh, NI-06 restart | design's AC-005…AC-007 server e2e; only a Linux container runs node installs |
 | API-10 | UC-001, UC-004, C-10 (found in execution) | `:beta` + this server package, default settings (automatic on) | Journey | a fresh test node; its first pass updates four runtimes and installs dsh at once; every operation's outcome, the store's `.staging`, a manual retry of two together, Codex's newest installed alone in a temporary folder | a node's first pass on an older image runs installs of several runtimes at the same time |
+| API-10b | C-10, UC-009 (round 2: the fix's start-time cleanup) | `:beta` + the fixed package, default settings | Journey | kill the node (`docker kill`) while npm installs run; start it; `.staging` at start and after the next pass | a server killed mid-install must not leave staging or caches, nor skip versions |
 | API-06 | AC-008, UC-009 | a node's volumes moved from `:beta` + new server to the image of API-01 | Journey | recreate the API-05 node on the new image with the same volumes | upgrade keeps store, versions (no downgrade) and logins |
 | API-07 | AC-002, UC-002 | the new image's server run as `vncuser` (uid 1000) | Journey | `docker run --user 1000:1000` of the new image with `/home/autobyteus/data` volume; an install/update through GraphQL | updates as `vncuser` |
 | API-08 | AC-003, UC-003 | a temporary and a kept computer from the new image | Journey | a test-owned host (in-process studio server) with `AUTOBYTEUS_COMPUTER_NODE_IMAGE` = the new image | the computer path |
@@ -199,4 +201,4 @@ None planned.
 
 - Proceed To API/E2E Execution: `Yes`
 - Durable coverage added: `Yes` (API-05)
-- Reroute Required: `Yes` (API-10, failure-origin review)
+- Reroute Required: round 1 `Yes` (API-10, failure-origin review: CR-002, fixed in `6405ebe65a`); round 2 `No`
