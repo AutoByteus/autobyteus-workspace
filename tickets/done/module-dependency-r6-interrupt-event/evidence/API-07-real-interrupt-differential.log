@@ -1,0 +1,54 @@
+# API-07-real-interrupt-differential | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:44:33Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/real-interrupt-diff.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+=== CANDIDATE (HEAD 7c57d3bb8e)
+vitest[cand] exit 0:  Tests 3 passed (3)
+  A_interrupt_open_call_then_next_message: 10 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEvent tool_error=api-stop-with-open-call"]; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 2; note-like messages in the last request: 1
+  B_runtime_stop_open_call: 8 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEvent tool_error=runtime_stop"]; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 1; note-like messages in the last request: n/a (no next request)
+  C_interrupt_midstream_then_next_message: 6 stored records; tool_result []; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 2; note-like messages in the last request: 1
+--- the boundary note text and the next request's note message (candidate, scenario A):
+  stored boundary content: "System note: turn 'turn_0001' was interrupted before normal completion. Reason: api-stop-with-open-call. Preserve accepted user input and completed facts as history, but treat the interrupted request as cancelled. Do not retry, resume, or execute any incomplete tool-call protocol or requested actions from that turn unless a later user message explicitly asks to perform them again. Treat the next user message as the active instruction."
+  last request messages:
+    system "You are the API-07 agent."
+    user "Check Berlin."
+    assistant "Calling."
+    tool "null"
+    tool "null"
+    system "System note: turn 'turn_0001' was interrupted before normal completion. Reason: api-stop-with-open-call. Preserve accepted user input and completed facts as history, but
+    user "Are you still there?"
+=== BASE (the three core files at 64ff07346d, the leaf file unused; same probe)
+ autobyteus-ts/src/agent/loop/agent-turn-runner.ts    | 5 ++---
+ autobyteus-ts/src/memory/memory-manager.ts           | 3 +--
+ autobyteus-ts/src/memory/operation-boundary-trace.ts | 3 +--
+ 3 files changed, 4 insertions(+), 7 deletions(-)
+vitest[base] exit 0:  Tests 3 passed (3)
+  A_interrupt_open_call_then_next_message: 10 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEvent tool_error=api-stop-with-open-call"]; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 2; note-like messages in the last request: 1
+  B_runtime_stop_open_call: 8 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEvent tool_error=runtime_stop"]; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 1; note-like messages in the last request: n/a (no next request)
+  C_interrupt_midstream_then_next_message: 6 stored records; tool_result []; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 2; note-like messages in the last request: 1
+=== COMPARE (stored lines, masked, and the requests of every scenario)
+candidate vs base: probe output IDENTICAL (10413 bytes, sha256 94b16bc83c1fcc77)
+=== CONTROLS (mutations on the candidate; each marked as expected)
+  [MA-reader-value] detected (expected: detected)
+      stored/next-request change, summary:
+        A_interrupt_open_call_then_next_message: 10 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEvent tool_error=api-stop-with-open-call"]; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 2; note-like messages in the last request: 0
+        B_runtime_stop_open_call: 8 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEvent tool_error=runtime_stop"]; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 1; note-like messages in the last request: n/a (no next request)
+        C_interrupt_midstream_then_next_message: 6 stored records; tool_result []; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 2; note-like messages in the last request: 0
+  [MB-manager-default] undetected (expected: undetected here: the runner always passes its own source, so the default is not reached by a real run)
+  [MC-runner-tool-result-source] detected (expected: detected)
+      stored/next-request change, summary:
+        A_interrupt_open_call_then_next_message: 10 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEventX tool_error=api-stop-with-open-call"]; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 2; note-like messages in the last request: 1
+        B_runtime_stop_open_call: 8 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEventX tool_error=runtime_stop"]; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 1; note-like messages in the last request: n/a (no next request)
+        C_interrupt_midstream_then_next_message: 6 stored records; tool_result []; boundary ["source_event=AgentTurnInterruptedEvent"]; requests 2; note-like messages in the last request: 1
+  [MD-runner-boundary-source-event] detected (expected: detected)
+      stored/next-request change, summary:
+        A_interrupt_open_call_then_next_message: 10 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEvent tool_error=api-stop-with-open-call"]; boundary ["source_event=AgentTurnInterruptedEventX"]; requests 2; note-like messages in the last request: 0
+        B_runtime_stop_open_call: 8 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEvent tool_error=runtime_stop"]; boundary ["source_event=AgentTurnInterruptedEventX"]; requests 1; note-like messages in the last request: n/a (no next request)
+        C_interrupt_midstream_then_next_message: 6 stored records; tool_result []; boundary ["source_event=AgentTurnInterruptedEventX"]; requests 2; note-like messages in the last request: 0
+  [ME-leaf-value] detected (expected: detected)
+      stored/next-request change, summary:
+        A_interrupt_open_call_then_next_message: 10 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEventX tool_error=api-stop-with-open-call"]; boundary ["source_event=AgentTurnInterruptedEventX"]; requests 2; note-like messages in the last request: 1
+        B_runtime_stop_open_call: 8 stored records; tool_result ["call_a: source_event=ToolResultEvent tool_error=Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a').","call_b: source_event=AgentTurnInterruptedEventX tool_error=runtime_stop"]; boundary ["source_event=AgentTurnInterruptedEventX"]; requests 1; note-like messages in the last request: n/a (no next request)
+        C_interrupt_midstream_then_next_message: 6 stored records; tool_result []; boundary ["source_event=AgentTurnInterruptedEventX"]; requests 2; note-like messages in the last request: 1
+cleanup: probe file removed; tracked changes now: 0; staged: 0; probe leftovers: 0
+# exit 0  (2026-12-14T09:44:56Z)

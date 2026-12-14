@@ -1,0 +1,32 @@
+# IMP-01-inventory-before | c8009c30ca | 2026-12-14T09:02:27Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r6-interrupt-event/tickets/in-progress/module-dependency-r6-interrupt-event/evidence/IMP-scripts/imp-inventory.sh
+## quoted value (single, double or backtick quotes) in C/S/web source, files
+autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts
+autobyteus-ts/src/memory/memory-manager.ts
+autobyteus-ts/src/memory/operation-boundary-trace.ts
+## quoted value, lines
+autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts:13: *   interrupt) writes `source: "AgentTurnInterruptedEvent"`. That package cannot import this file, so it keeps its own
+autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts:24:  "AgentTurnInterruptedEvent",
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:121:            source: 'AgentTurnInterruptedEvent',
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:128:            sourceEvent: 'AgentTurnInterruptedEvent'
+autobyteus-ts/src/memory/memory-manager.ts:393:      source: options.source ?? 'AgentTurnInterruptedEvent',
+autobyteus-ts/src/memory/operation-boundary-trace.ts:11:  && item.sourceEvent === 'AgentTurnInterruptedEvent').at(-1)?.content ?? null;
+## identifier AgentTurnInterruptedEvent, all hits in C/S src
+autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts:13: *   interrupt) writes `source: "AgentTurnInterruptedEvent"`. That package cannot import this file, so it keeps its own
+autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts:24:  "AgentTurnInterruptedEvent",
+autobyteus-ts/src/agent/events/agent-events.ts:63:export class AgentTurnInterruptedEvent extends LifecycleEvent {
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:3:  AgentTurnInterruptedEvent,
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:121:            source: 'AgentTurnInterruptedEvent',
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:128:            sourceEvent: 'AgentTurnInterruptedEvent'
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:137:        await this.applyStatusEvent(new AgentTurnInterruptedEvent(turnId, reason));
+autobyteus-ts/src/agent/status/status-deriver.ts:8:  AgentTurnInterruptedEvent,
+autobyteus-ts/src/agent/status/status-deriver.ts:67:    if (event instanceof AgentTurnInterruptedEvent) {
+autobyteus-ts/src/agent/status/status-update-utils.ts:6:  AgentTurnInterruptedEvent,
+autobyteus-ts/src/agent/status/status-update-utils.ts:42:  if (newStatus === AgentStatus.IDLE && event instanceof AgentTurnInterruptedEvent) {
+autobyteus-ts/src/memory/memory-manager.ts:393:      source: options.source ?? 'AgentTurnInterruptedEvent',
+autobyteus-ts/src/memory/operation-boundary-trace.ts:11:  && item.sourceEvent === 'AgentTurnInterruptedEvent').at(-1)?.content ?? null;
+## constant AGENT_TURN_INTERRUPTED_SOURCE_EVENT, all hits in C/S src
+## frozen migration copy (excluded above), for the record
+(none)
+# exit 0

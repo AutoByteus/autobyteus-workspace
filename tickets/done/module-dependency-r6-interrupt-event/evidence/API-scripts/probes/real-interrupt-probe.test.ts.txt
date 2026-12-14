@@ -1,0 +1,149 @@
+// API-07 temporary probe (copied into the clone, removed afterwards): a REAL native agent (AgentFactory, real AgentTurnRunner,
+// real MemoryManager + FileMemoryStore) with a scripted LLM, stopped in three ways with reasons that are not `user_interrupt`.
+// It writes the stored raw-trace lines (ids, clocks and random tokens masked) and the next LLM request's messages to PROBE_OUT,
+// and keeps each run's memory folder under PROBE_KEEP for the server-side read-back (API-08).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { AgentConfig } from '../../../src/agent/context/agent-config.js';
+import { AgentFactory } from '../../../src/agent/factory/agent-factory.js';
+import { AgentInputUserMessage } from '../../../src/agent/message/agent-input-user-message.js';
+import { AgentStatus } from '../../../src/agent/status/status-enum.js';
+import type { Agent } from '../../../src/agent/agent.js';
+import { BaseLLM, type LLMInvocationOptions } from '../../../src/llm/base.js';
+import { LLMModel } from '../../../src/llm/models.js';
+import { LLMProvider } from '../../../src/llm/providers.js';
+import { LLMConfig } from '../../../src/llm/utils/llm-config.js';
+import { buildFinish, type LlmFinishReason } from '../../../src/llm/utils/llm-response-finish.js';
+import { buildLlmTokenUsageObservation } from '../../../src/llm/utils/llm-token-usage-observation.js';
+import type { Message } from '../../../src/llm/utils/messages.js';
+import { ChunkResponse, CompleteResponse } from '../../../src/llm/utils/response-types.js';
+import { ParameterDefinition, ParameterSchema, ParameterType } from '../../../src/utils/parameter-schema.js';
+import { FunctionalTool } from '../../../src/tools/functional-tool.js';
+import { defaultToolRegistry } from '../../../src/tools/registry/tool-registry.js';
+import { resetAgentFactory, waitForCondition, waitForStatus } from './runtime/runtime-test-harness.js';
+import type { FileMemoryStore } from '../../../src/memory/store/file-store.js';
+
+type Step = (ctx: { callIndex: number }) => AsyncGenerator<ChunkResponse>;
+const usage = () => buildLlmTokenUsageObservation({ inputTokens: 10, outputTokens: 5, totalTokens: 15, rawUsage: null });
+const text = (content: string) => new ChunkResponse({ content });
+const toolDelta = (callId: string, args: string, name: string, index = 0) =>
+  new ChunkResponse({ content: '', tool_calls: [{ index, call_id: callId, name, arguments_delta: args }] });
+const end = (reason: LlmFinishReason, providerReason: string) =>
+  new ChunkResponse({ content: '', is_complete: true, usage: usage(), finish: buildFinish(reason, providerReason) });
+
+class Llm extends BaseLLM {
+  callIndex = 0;
+  readonly requests: Array<Array<{ role: string; content: unknown }>> = [];
+  constructor(private readonly steps: Step[]) {
+    super(new LLMModel({ name: 'api07', value: 'api07', canonicalName: 'api07', provider: LLMProvider.OPENAI, maxOutputTokens: 4096 }), new LLMConfig({ maxTokens: 256 }));
+  }
+  protected async _sendMessagesToLLM(): Promise<CompleteResponse> { return new CompleteResponse({ content: 'unused' }); }
+  protected async *_streamMessagesToLLM(messages: Message[], _kwargs: Record<string, unknown> = {}, _options: LLMInvocationOptions = {}): AsyncGenerator<ChunkResponse, void, unknown> {
+    this.callIndex += 1;
+    this.requests.push(messages.map((m) => ({ role: String(m.role), content: m.content })));
+    const step = this.steps[Math.min(this.callIndex - 1, this.steps.length - 1)]!;
+    yield* step({ callIndex: this.callIndex });
+  }
+}
+
+const gate = { started: false, release: () => undefined as void, promise: Promise.resolve() };
+const hold = () => { gate.started = false; gate.promise = new Promise<void>((resolve) => { gate.release = resolve; }); };
+const blockTool = () => new FunctionalTool(
+  (city: unknown) => { gate.started = true; return gate.promise.then(() => ({ city, ok: true })); },
+  'block_tool', 'A tool that stays open', new ParameterSchema([
+    new ParameterDefinition({ name: 'city', type: ParameterType.STRING, description: 'City', required: true }),
+  ]), null, false, false, false, ['city'], ['city'],
+);
+
+const results: Record<string, unknown> = {};
+const tokens = new Map<string, string>();
+// Masks are constant per kind (not numbered in first-seen order): the order in which random ids appear can differ between runs.
+const tok = (_raw: string, prefix: string) => `<${prefix}>`;
+const norm = (value: unknown, agentId: string, key?: string): unknown => {
+  if (typeof value === 'number') return key && /(^ts$|timestamp|_at$|At$)/i.test(key) ? '<clock>' : (value > 1e9 && !Number.isInteger(value) ? '<clock>' : value);
+  if (typeof value === 'string') {
+    if (key && /(^ts$|timestamp|_at$|At$)/i.test(key)) return '<clock>';
+    return value.split(agentId).join('<agent>')
+      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, (r) => tok(r, 'uuid'))
+      .replace(/[0-9a-f]{32}/gi, (r) => tok(r, 'hex')).replace(/\d{13}/g, (r) => tok(r, 'ms'))
+      .replace(/(llm_recovery|compaction_operation)_([0-9a-z]{6,})_/g, (_r, p: string, t: string) => `${p}_${tok(t, 't')}_`)
+      .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g, '<iso>');
+  }
+  if (Array.isArray(value)) return value.map((v) => norm(v, agentId));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, norm(v, agentId, k)]));
+  return value;
+};
+
+let current: { agent: Agent; dir: string } | null = null;
+const start = async (steps: Step[]) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'api07-run-'));
+  const llm = new Llm(steps);
+  const config = new AgentConfig('api07', 'tester', 'API-07 real interrupted run', llm, 'You are the API-07 agent.', [blockTool()]);
+  config.memoryDir = dir;
+  const agent = new AgentFactory().createAgent(config);
+  agent.start();
+  expect(await waitForStatus(agent.context, (s) => s === AgentStatus.IDLE)).toBe(true);
+  current = { agent, dir };
+  return { agent, llm, dir };
+};
+const capture = (name: string, agent: Agent, llm: Llm, dir: string) => {
+  const store = agent.context.state.memoryManager!.store as FileMemoryStore;
+  const records = store.listRawTraceDicts();
+  results[name] = { records: norm(records, agent.agentId), requests: norm(llm.requests, agent.agentId) };
+  const keep = process.env.PROBE_KEEP;
+  if (keep) fs.cpSync(store.agentDir, path.join(keep, name), { recursive: true });
+};
+const settle = () => new Promise((r) => setTimeout(r, 80));
+const turnEnded = (agent: Agent) => waitForCondition(() => agent.context.state.activeTurn === null, 8000);
+// Two calls in one response: the tool phase runs them one after the other, so a stop while call_a runs leaves call_b open (never started).
+const toolStep: Step = async function* () {
+  yield text('Calling.');
+  yield toolDelta('call_a', '{"city":"Berlin"}', 'block_tool', 0);
+  yield toolDelta('call_b', '{"city":"Paris"}', 'block_tool', 1);
+  yield end('tool_calls', 'tool_calls');
+};
+const answer: Step = async function* () { yield text('Next answer.'); yield end('stop', 'stop'); };
+
+describe('API-07 a real native agent stopped with an open tool call', () => {
+  beforeEach(() => { resetAgentFactory(); tokens.clear(); hold(); defaultToolRegistry.snapshot();
+    for (const m of ['debug', 'info', 'warn', 'error'] as const) vi.spyOn(console, m).mockImplementation(() => undefined); });
+  afterEach(async () => { gate.release(); if (current?.agent.isRunning) await current.agent.stop(2); if (current) fs.rmSync(current.dir, { recursive: true, force: true }); current = null; resetAgentFactory(); vi.restoreAllMocks(); });
+
+  it('A: interrupt (reason api-stop-with-open-call) while call_a runs and call_b has not started, then the next message', async () => {
+    const { agent, llm, dir } = await start([toolStep, answer]);
+    await agent.postUserMessage(new AgentInputUserMessage('Check Berlin.'));
+    expect(await waitForCondition(() => gate.started, 8000)).toBe(true);
+    await agent.interrupt({ reason: 'api-stop-with-open-call' });
+    expect(await turnEnded(agent)).toBe(true);
+    gate.release(); await settle();
+    await agent.postUserMessage(new AgentInputUserMessage('Are you still there?'));
+    expect(await waitForCondition(() => llm.callIndex >= 2, 8000)).toBe(true);
+    expect(await turnEnded(agent)).toBe(true); await settle();
+    capture('A_interrupt_open_call_then_next_message', agent, llm, dir);
+  });
+
+  it('B: runtime stop (agent.stop, reason runtime_stop) while call_a runs and call_b has not started', async () => {
+    const { agent, llm, dir } = await start([toolStep, answer]);
+    await agent.postUserMessage(new AgentInputUserMessage('Check Berlin.'));
+    expect(await waitForCondition(() => gate.started, 8000)).toBe(true);
+    const stopping = agent.stop(2);
+    await settle(); gate.release(); await stopping; await settle();
+    capture('B_runtime_stop_open_call', agent, llm, dir);
+  });
+
+  it('C: interrupt (reason api-stop-midstream) mid-stream with no call open, then the next message', async () => {
+    let release!: () => void; const midGate = new Promise<void>((r) => { release = r; });
+    const { agent, llm, dir } = await start([async function* () { yield text('partial answer'); await midGate; yield end('stop', 'stop'); }, answer]);
+    await agent.postUserMessage(new AgentInputUserMessage('Start something long.'));
+    expect(await waitForCondition(() => llm.callIndex >= 1, 8000)).toBe(true); await settle();
+    await agent.interrupt({ reason: 'api-stop-midstream' });
+    expect(await turnEnded(agent)).toBe(true); release(); await settle();
+    await agent.postUserMessage(new AgentInputUserMessage('Are you still there?'));
+    expect(await waitForCondition(() => llm.callIndex >= 2, 8000)).toBe(true);
+    expect(await turnEnded(agent)).toBe(true); await settle();
+    capture('C_interrupt_midstream_then_next_message', agent, llm, dir);
+    fs.writeFileSync(process.env.PROBE_OUT!, JSON.stringify(results, null, 1));
+  });
+});
