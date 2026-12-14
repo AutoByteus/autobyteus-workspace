@@ -89,3 +89,13 @@ See requirements-doc.md once written; the list as reported to the founder on 202
   - Provider relay (GLOSSARY): a relayed node holds no provider credential; its runtimes' calls go through its relay node, which attaches the key. This is where a company's key can sit while employees use relayed nodes: the only place a limit cannot be bypassed by the employee's own node. Whether the relay can read usage from the provider responses it forwards is not yet known (needs a probe).
   - Usage and cost are known only after a call (per-call usage); a limit can stop the next call, not the one already running.
 - Classification: new behavior beyond the approved 687 scope (Out of Scope lists the budget, 668) → scope decision for the founder (DEC-009).
+
+## Budget Investigation (2026-12-14, base origin/personal b8485fcf1b after rebase)
+
+| Source | Finding |
+| --- | --- |
+| `tickets/done/usage-limit-fallback-646/design-spec.md` (C-1, DS-001–DS-005) | The run event hub (`run-events/run-event-hub.ts`) publishes kinds to listeners; `UsageLimitDetector` publishes `usage_limit_reached`; `RuntimeExhaustionView` keeps the exhausted runtimes/models that fallback and delegation skip; `UsageLimitSwitchListener` stops and switches a run (Model Router first, then history) when the fallback setting is on, else the run stays stopped with a notice. A used-up budget can be one more kind on this hub, and a key whose budget is used up can be "exhausted" in the same view. |
+| `follow-ups.md` FU-646-01 | The founder's earlier sketch: cost detector on `TOKEN_USAGE_UPDATED` → `cost_budget_reached {agentRunId, runtime, spent, budget}` → stop or switch. |
+| `secret-management/catalog/provider-credential-catalog.ts` l.25-40, 85-95 | One vault key per provider (`provider.anthropic.api-key`, `provider.openai.api-key`, `provider.grok.api-key`, `provider.google.ai-studio.api-key`, …); Claude Agent SDK in API-key mode uses `provider.anthropic.api-key`; provider relays attach the relay node's vault key. So "which key paid" is: this node's vault key for the provider, or a relay node's key. |
+| `llm-management/provider-usage/*` | Provider balance reads exist for DeepSeek and Kimi (money balance) and Anthropic (only "credit balance too low"); OpenAI, Google, xAI report no balance. A budget cannot rely on provider-reported spend; it counts AutoByteus's price-list estimate. |
+| Per-call usage (token-meter-accuracy D-1) | Cost is known after each model call; a budget can stop the next call, not the running one. |
