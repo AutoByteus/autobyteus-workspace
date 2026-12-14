@@ -1,0 +1,69 @@
+# API-08-emit-compare | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:59:19Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/emit-compare.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+=== HEAD build (7e539c2497a35d77621f97bcebb1eb90098c54c0)
+HEAD tsc exit 0
+=== detached at 5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2 (the base)
+base tsc exit 0
+files: base 7134, HEAD 7134; HEAD .js: 2378; .d.ts: 2378; maps: 2378
+--- paths only in one of the two builds:
+(end)
+--- paths whose content differs (all kinds):
+./private-network/node-visibility.d.ts
+./private-network/node-visibility.d.ts.map
+(end)
+--- of those, .js files that differ: 0
+--- of those, .js.map files that differ: 1
+--- the emitted JS of the changed module (hash in each build):
+/tmp/api106r11/gate/tmp/h-base.txt:d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd  ./private-network/node-visibility.js
+/tmp/api106r11/gate/tmp/h-head.txt:d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd  ./private-network/node-visibility.js
+--- the emitted JS diff, private-network/node-visibility.js (empty = identical):
+(end)
+--- the emitted d.ts diff, private-network/node-visibility.d.ts:
+--- autobyteus-server-ts/dist-base/private-network/node-visibility.d.ts	2026-12-14 20:59:58.464833012 +0000
++++ autobyteus-server-ts/dist-head/private-network/node-visibility.d.ts	2026-12-14 20:59:37.119833001 +0000
+@@ -1,4 +1,3 @@
+-import type { ServerSettingsService } from "../services/server-settings-service.js";
+ /** "Visible on my private network" (contract §1 `visible`). Absent means off. */
+ export declare const PRIVATE_NETWORK_VISIBLE_SETTING = "PRIVATE_NETWORK_VISIBLE";
+ /** "Visible on my local network" (contract §1 `visibleOnLocalNetwork`, D-6). Absent means off. */
+@@ -11,6 +10,11 @@
+     privateNetwork: boolean;
+     localNetwork: boolean;
+ }>;
++/** The two settings NodeVisibility reads and writes (the server settings service provides them). */
++type VisibilitySettings = Readonly<{
++    getBooleanSetting(key: string): boolean | null;
++    setBooleanSetting(key: string, enabled: boolean): void;
++}>;
+ /**
+  * Whether other nodes may find this node (autobyteus-661 contract §1, §4, §4b; REQ-005, REQ-018): two owner
+  * switches in `<data>/.env`, off by default. Turning the local one on needs this node to accept connections from its
+@@ -19,7 +23,7 @@
+ export declare class NodeVisibility {
+     private readonly dependencies;
+     constructor(dependencies: Readonly<{
+-        settings: Pick<ServerSettingsService, "getBooleanSetting" | "setBooleanSetting">;
++        settings: VisibilitySettings;
+         /** Whether this node accepts connections from the local network it is on now. */
+         localNetworkAllowed(): Promise<boolean>;
+         /** Told after every change (the local network announcement follows the switch). */
+@@ -31,4 +35,5 @@
+         localNetwork?: boolean | null;
+     }>): Promise<NodeVisibilityState>;
+ }
++export {};
+ //# sourceMappingURL=node-visibility.d.ts.map
+\ No newline at end of file
+(end)
+--- the composition's emitted d.ts and js (the caller): identical? yes-js yes-dts
+--- HEAD emit: any 'services/' specifier in dist-head/private-network (js and d.ts): 5 lines (0 = none); base emit: 6 lines
+autobyteus-server-ts/dist-base/private-network/private-network-role.d.ts:1:import type { ExtensionManager } from "../extensions/services/extension-manager.js";
+autobyteus-server-ts/dist-base/private-network/private-network-role.d.ts:2:import type { HostVpn } from "../remote-access/services/vpn-facts.js";
+autobyteus-server-ts/dist-base/private-network/found-nodes.js:2:import { parseIpv4Network } from "../remote-access/services/ipv4-networks.js";
+autobyteus-server-ts/dist-base/private-network/node-visibility.d.ts:1:import type { ServerSettingsService } from "../services/server-settings-service.js";
+autobyteus-server-ts/dist-base/private-network/provider-switch.d.ts:1:import type { ExtensionManager } from "../extensions/services/extension-manager.js";
+autobyteus-server-ts/dist-base/private-network/vpn-scanner.js:1:import { ipv4NetworkContains, ipv4ToNumber, numberToIpv4, parseIpv4Network } from "../remote-access/services/ipv4-networks.js";
+returned to 7e539c2497a35d77621f97bcebb1eb90098c54c0; tracked changes: 0
+# exit 0  (2026-12-14T21:00:03Z)

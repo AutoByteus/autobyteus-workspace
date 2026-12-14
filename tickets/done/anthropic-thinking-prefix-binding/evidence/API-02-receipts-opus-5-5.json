@@ -1,0 +1,604 @@
+{
+ "_header": {
+  "case": "API-02",
+  "command": "PM102_E2E_ANTHROPIC_MODEL=claude-opus-5-5 vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts -t PM102-E2E-002",
+  "commit": "code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence",
+  "environment": "Linux (root container), node v22.23.5; built server from 'pnpm -C autobyteus-server-ts build'; env -i, NODE_ENV=development; live gate + test vault (Anthropic key only)",
+  "date": "2026-12-14T16:52:23Z"
+ },
+ "data": {
+  "PM102_E2E_002": {
+   "model": "claude-opus-5-5",
+   "calls": [
+    {
+     "index": 0,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [],
+     "thinkingBlocks": 0,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 1
+    },
+    {
+     "index": 1,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [],
+     "thinkingBlocks": 0,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 3
+    },
+    {
+     "index": 2,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      }
+     ],
+     "thinkingBlocks": 0,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 6
+    },
+    {
+     "index": 3,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      }
+     ],
+     "thinkingBlocks": 1,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 8
+    },
+    {
+     "index": 4,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      }
+     ],
+     "thinkingBlocks": 1,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 11
+    },
+    {
+     "index": 5,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      }
+     ],
+     "thinkingBlocks": 2,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 13
+    },
+    {
+     "index": 6,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      },
+      {
+       "panel": 2,
+       "digest": "ecb8b036a7f0"
+      }
+     ],
+     "thinkingBlocks": 2,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 16
+    },
+    {
+     "index": 7,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      },
+      {
+       "panel": 2,
+       "digest": "ecb8b036a7f0"
+      }
+     ],
+     "thinkingBlocks": 3,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 18
+    },
+    {
+     "index": 8,
+     "status": 200,
+     "stopReasons": [
+      "end_turn"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      },
+      {
+       "panel": 2,
+       "digest": "ecb8b036a7f0"
+      },
+      {
+       "panel": 3,
+       "digest": "65ffc1eb5741"
+      }
+     ],
+     "thinkingBlocks": 3,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 21
+    }
+   ],
+   "frames": [
+    {
+     "type": "AGENT_STATUS",
+     "status": "initializing",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_COMMAND_ACK",
+     "status": {
+      "status": "initializing",
+      "background_tasks_running": 0,
+      "last_turn_failed": false,
+      "recoverableBlock": null,
+      "agent_id": "pm102_live_1797267126663_31b872b294b74b7eb372a4e06a72a631"
+     }
+    },
+    {
+     "type": "SYSTEM_INSTRUCTIONS_SUPPLIED"
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "running",
+     "last_turn_failed": false
+    },
+    {
+     "type": "TURN_STARTED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "USER_MESSAGE",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "ASSISTANT_COMPLETE"
+    },
+    {
+     "type": "TURN_COMPLETED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "idle",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "initializing",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "idle",
+     "last_turn_failed": false
+    }
+   ],
+   "pinned": 4,
+   "mediaStrings": [
+    "working_context_media/faa8434c951ee8d26a41b9ffd05df3c630b5cb3a1de20ff9b54ab9d428a061a9.png",
+    "working_context_media/2973f72387e2e7b20004b62027bb634ea4e2ad453ea86a5a9853dc85fd0d1922.png",
+    "working_context_media/ecb8b036a7f0505c89baaff30331dde0de7df04954aa46e3819ede7655459d6b.png",
+    "working_context_media/65ffc1eb57414b5aa69dd07edf883b8c9e941ac2f9711eefe7989cefd7864b1d.png"
+   ]
+  }
+ }
+}

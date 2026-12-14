@@ -1,0 +1,6 @@
+# IMP-10-licensing | e846f0ec03 | 2026-12-14T20:31:44Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: iso python3 scripts/check_licensing.py
+Private net: loopback only
+Licensing is consistent.
+Tracked files scanned: 9916
+# exit 0

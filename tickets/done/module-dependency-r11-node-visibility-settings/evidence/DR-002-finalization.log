@@ -1,0 +1,130 @@
+# DR-002 finalization evidence | autobyteus-98 Round 11 (autobyteus-106) | module-dependency-r11-node-visibility-settings | delivery engineer | 2026-12-14 UTC
+# Gates ran as env -i with a disposable HOME and TMPDIR; the file-reading gates outside the network namespace, the Secret Gate with gitleaks on PATH.
+
+=== 1. Base re-fetches (expected f8e276e709439c885f872b2fcf18a45f722b85bb every time)
+21:42:03 start of delivery; 21:43:43 before the gates; 21:51:19 before the archive commit; 21:51:39 before the finalize branch; 21:52:27 immediately before the push: origin/personal unchanged at f8e276e709439c885f872b2fcf18a45f722b85bb (scripted: the fetch exits 1 and prints the new sha when it differs)
+
+=== 2. Archive commit and merge
+ticket branch tip (archive commit): 5782b1d652bd85165b4f78ef719995a546adcd2c; its parent is the DR-001 integration merge 2328c984d2264145ce30852b7c7c8978bda1f3d8
+archive commit contents: 133 files changed, 451 insertions(+), 1 deletion(-)
+  renames: 127  additions: 6  other: 0
+  only ticket paths staged: 0 paths outside tickets/ (0 = none; the untracked dist/ folders were not staged)
+merge commit: 2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f  [git merge --no-ff -F <message file> codex/module-dependency-r11-node-visibility-settings on finalize/module-dependency-r11-node-visibility-settings from origin/personal; no -q]
+  parent 1: f8e276e709439c885f872b2fcf18a45f722b85bb (origin/personal)
+  parent 2: 5782b1d652bd85165b4f78ef719995a546adcd2c (ticket branch tip)
+  tree: 71155094e1b567b59a96f0290545bf0b735b14d9  ticket tree: 71155094e1b567b59a96f0290545bf0b735b14d9  (equal: the base was already part of the ticket branch)
+  tracked modifications listed at checkout: none; 'git stash create' exit 0 before the merge; no error printed by the merge
+  scope oracle (git diff --name-status -M f8e276e709 HEAD -- . ':!tickets'; origin/personal is now the merge itself):
+    M	autobyteus-server-ts/src/private-network/node-visibility.ts
+    M	autobyteus-server-ts/tests/unit/private-network/node-info.test.ts
+  product diff 2328c984d2..merge outside tickets: 0 paths (the validated and typechecked product tree)
+
+=== 3. Gates on the merge commit (raw run logs)
+
+--- gate log: g2-strict-cycles-merge
+Mon Dec 14 09:52:01 PM UTC 2026
+2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f
+# pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/module-dependency-r11-node-visibility-settings
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = f8e276e709439c885f872b2fcf18a45f722b85bb
+base:      f8e276e709439c885f872b2fcf18a45f722b85bb
+candidate: 2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4801 source files in 17 scopes (base), 4801 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2378; depth 1 83/673/77 -> 83/672/76; depth 2 306/1944/114 -> 306/1943/113; depth 3 397/2485/134 -> 397/2484/133
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1650; depth 1 21/72/11; depth 2 169/977/70; depth 3 212/1227/79
+  total pairs: depth 1 91 -> 90; depth 2 226 -> 225; depth 3 260 -> 259
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-server-ts/src depth 1: private-network <-> services
+  gone autobyteus-server-ts/src depth 2: private-network <-> services
+  gone autobyteus-server-ts/src depth 3: private-network <-> services
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+Mon Dec 14 09:52:10 PM UTC 2026
+
+--- gate log: g2-licensing
+Mon Dec 14 09:52:15 PM UTC 2026
+2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9926
+# exit 0
+Mon Dec 14 09:52:17 PM UTC 2026
+
+--- gate log: g2-hygiene
+Mon Dec 14 09:52:17 PM UTC 2026
+2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 123007
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+Mon Dec 14 09:52:20 PM UTC 2026
+
+--- gate log: g2-catalog
+Mon Dec 14 09:52:20 PM UTC 2026
+2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f
+# pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r11-node-visibility-settings
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3614 test files in 65 groups, 718 folder lines; OK
+# exit 0
+Mon Dec 14 09:52:22 PM UTC 2026
+
+--- gate log: g2-secrets
+Mon Dec 14 21:52:22 UTC 2026
+2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f
+# scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 13 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+Mon Dec 14 21:52:23 UTC 2026
+
+--- git diff --check f8e276e709 HEAD -- . ':!tickets/done/module-dependency-r11-node-visibility-settings/evidence': exit 0 (clean)
+
+=== 4. Push
+git push origin HEAD:personal (normal push, no force): f8e276e709..2ad3fbc71b  HEAD -> personal, exit 0 (21:52:27 UTC)
+git ls-remote origin refs/heads/personal: 2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f (21:52:31 UTC) = the merge commit
+no workflow was started by the ticket: no ticket branch was pushed, and the push to personal matched no SDK path filter
+
+=== 5. The user's own checkout (/home/autobyteus/workspace/autobyteus-workspace)
+before: branch personal, HEAD f8e276e709439c885f872b2fcf18a45f722b85bb, local-only commits 0, stash 0; git status --porcelain:
+    ?? .claude/
+    ?? autobyteus-application-sdk-contracts/dist/
+    ?? task-plans/
+    ?? web-ui-sites/
+git merge --ff-only origin/personal: exit 0, HEAD 2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f; git status --porcelain after (identical to before: no tracked modification, no stash):
+    ?? .claude/
+    ?? autobyteus-application-sdk-contracts/dist/
+    ?? task-plans/
+    ?? web-ui-sites/

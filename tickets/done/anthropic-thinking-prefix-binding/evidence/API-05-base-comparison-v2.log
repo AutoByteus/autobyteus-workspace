@@ -1,0 +1,16 @@
+# Case ID: API-05c
+# Command: scripts/base-compare2.sh (swap to the base, rebuild, run OLR-E2E-008, restore with absolute paths, verify)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence
+# Environment: Linux (root container), node v22.23.5; in-process studio server (vitest); env -i; AUTOBYTEUS_TEST_VAULT=<test-vault> (Anthropic key only), RUN_NATIVE_OUTPUT_LIMIT_E2E=1
+# Date: 2026-12-14T20:05:41Z
+
+== base swap: 19 modified, 2 added moved aside
+base build exit=0
+base dist reasoningRefused count: 0
+exit=124  <- base-olr-008
+BASEDONE
+== restoring the fix (absolute paths)
+rebuild fix exit=0
+files differing from 4f386fb71d under autobyteus-ts + autobyteus-server-ts: 0
+added files present: 2 of 2
+dist has reasoningRefused: 1

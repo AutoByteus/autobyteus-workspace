@@ -1,0 +1,15 @@
+# Case ID: API-05
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts --no-watch
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; in-process studio server harness (vitest); env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development
+# Date: 2026-12-14T17:16:13Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (1313 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts (7 tests) 1884ms
+     ✓ AC-778 native delegation reports the selected launch (codex)  359ms
+     ✓ AC-778 native delegation reports the selected launch (api)  463ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  17:15:56
+   Duration  17.45s (transform 11.05s, setup 204ms, import 14.71s, tests 1.88s, environment 0ms)
+exit=0

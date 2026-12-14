@@ -1,0 +1,8 @@
+# IMP-05-emit-after | e846f0ec03 | 2026-12-14T20:25:42Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: bash /tmp/98r11-imp-vvjN/emit.sh after
+Private net: loopback only
+tsc-exit 0
+files: js 2378, d.ts 2378
+e13307e34cbb9c70c148ce80f5daaa69d2100708eb5278da7189759c9fb7c082  ./private-network/node-visibility.d.ts
+d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd  ./private-network/node-visibility.js
+# exit 0

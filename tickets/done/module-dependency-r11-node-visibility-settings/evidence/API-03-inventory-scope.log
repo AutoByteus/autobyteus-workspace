@@ -1,0 +1,128 @@
+# API-03-inventory-scope | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:47:16Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/inventory.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+=== HEAD 7e539c2497a35d77621f97bcebb1eb90098c54c0; base 5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2
+
+== 1. private-network imports nothing from services (AC-001, REQ-001, UC-001)
+-- the task's own grep: git grep -n -E "from ['\"](\.\./)+services/" -- autobyteus-server-ts/src/private-network
+grep exit 1 (1 = nothing found)
+-- wider: any import / export-from / require / dynamic import naming services/ (any quoting, type imports included) anywhere in src/private-network:
+autobyteus-server-ts/src/private-network/found-nodes.ts:3:import { parseIpv4Network } from "../remote-access/services/ipv4-networks.js";
+autobyteus-server-ts/src/private-network/private-network-role.ts:1:import type { ExtensionManager } from "../extensions/services/extension-manager.js";
+autobyteus-server-ts/src/private-network/private-network-role.ts:2:import type { HostVpn } from "../remote-access/services/vpn-facts.js";
+autobyteus-server-ts/src/private-network/provider-switch.ts:1:import type { ExtensionManager } from "../extensions/services/extension-manager.js";
+autobyteus-server-ts/src/private-network/vpn-scanner.ts:1:import { ipv4NetworkContains, ipv4ToNumber, numberToIpv4, parseIpv4Network } from "../remote-access/services/ipv4-networks.js";
+grep exit 0 (1 = nothing found)
+-- at the base, the same wider grep:
+5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2:autobyteus-server-ts/src/private-network/found-nodes.ts:3:import { parseIpv4Network } from "../remote-access/services/ipv4-networks.js";
+5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2:autobyteus-server-ts/src/private-network/node-visibility.ts:1:import type { ServerSettingsService } from "../services/server-settings-service.js";
+5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2:autobyteus-server-ts/src/private-network/private-network-role.ts:1:import type { ExtensionManager } from "../extensions/services/extension-manager.js";
+5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2:autobyteus-server-ts/src/private-network/private-network-role.ts:2:import type { HostVpn } from "../remote-access/services/vpn-facts.js";
+5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2:autobyteus-server-ts/src/private-network/provider-switch.ts:1:import type { ExtensionManager } from "../extensions/services/extension-manager.js";
+5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2:autobyteus-server-ts/src/private-network/vpn-scanner.ts:1:import { ipv4NetworkContains, ipv4ToNumber, numberToIpv4, parseIpv4Network } from "../remote-access/services/ipv4-networks.js";
+-- node-visibility.ts imports at HEAD:
+(no output above = no import at all)
+-- node-visibility.ts imports at the base:
+1:import type { ServerSettingsService } from "../services/server-settings-service.js";
+
+== 2. the source diff is exactly one file, with exactly these changed lines (U0)
+M	autobyteus-server-ts/src/private-network/node-visibility.ts
++++ b/autobyteus-server-ts/src/private-network/node-visibility.ts
+-import type { ServerSettingsService } from "../services/server-settings-service.js";
++/** The two settings NodeVisibility reads and writes (the server settings service provides them). */
++type VisibilitySettings = Readonly<{
++  getBooleanSetting(key: string): boolean | null;
++  setBooleanSetting(key: string, enabled: boolean): void;
++}>;
+-    settings: Pick<ServerSettingsService, "getBooleanSetting" | "setBooleanSetting">;
++    settings: VisibilitySettings;
+--- shortstat src:  1 file changed, 7 insertions(+), 3 deletions(-)
+
+== 3. the new type: local, not exported, two methods, the service's exact signatures
+15-/** The two settings NodeVisibility reads and writes (the server settings service provides them). */
+16:type VisibilitySettings = Readonly<{
+17-  getBooleanSetting(key: string): boolean | null;
+18-  setBooleanSetting(key: string, enabled: boolean): void;
+19-}>;
+20-
+21-/**
+22- * Whether other nodes may find this node (autobyteus-661 contract §1, §4, §4b; REQ-005, REQ-018): two owner
+exports of VisibilitySettings in src: 0 (0 = not exported)
+uses of VisibilitySettings in src: 2:
+autobyteus-server-ts/src/private-network/node-visibility.ts:16:type VisibilitySettings = Readonly<{
+autobyteus-server-ts/src/private-network/node-visibility.ts:28:    settings: VisibilitySettings;
+-- the service's two signatures:
+505:  getBooleanSetting(key: string): boolean | null {
+514:  setBooleanSetting(key: string, enabled: boolean): void {
+-- calls on this.dependencies.settings in node-visibility.ts (only these two methods may appear): 
+      1 37:settings.getBooleanSetting
+      1 38:settings.getBooleanSetting
+      1 47:settings.setBooleanSetting
+      1 48:settings.setBooleanSetting
+-- Pick<ServerSettingsService / ServerSettingsService mentions in private-network at HEAD: 0 (0 = none)
+
+== 4. the reverse edge stays (services -> private-network, the two keys), and the composition is the one production construction
+12:import { LOCAL_NETWORK_VISIBLE_SETTING, PRIVATE_NETWORK_VISIBLE_SETTING } from "../private-network/node-visibility.js";
+autobyteus-server-ts/src/compositions/private-network-composition.ts:142:  const visibility = new NodeVisibility({ settings: getServerSettingsService(), localNetworkAllowed, changed: () => v
+autobyteus-server-ts/tests/unit/private-network/local-network.test.ts:52:    const visibility = new NodeVisibility({ settings: settingsStore(), localNetworkAllowed: async () => allowed, chan
+autobyteus-server-ts/tests/unit/private-network/local-network.test.ts:170:    const visibility = new NodeVisibility({ settings: settingsStore({ [LOCAL_NETWORK_VISIBLE_SETTING]: false }), loc
+autobyteus-server-ts/tests/unit/private-network/node-info.test.ts:37:    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => true });
+autobyteus-server-ts/tests/unit/private-network/node-info.test.ts:46:    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => false });
+autobyteus-server-ts/tests/unit/private-network/node-info.test.ts:53:    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => true });
+autobyteus-server-ts/tests/unit/private-network/node-info.test.ts:65:    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => true, changed: (state)
+autobyteus-server-ts/tests/unit/private-network/node-info.test.ts:75:    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => false, changed: (state
+autobyteus-server-ts/tests/unit/private-network/node-info.test.ts:85:    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => { asked += 1; return t
+  await listener.start();
+  const localNetworkAllowed = async () => (await getNodeNetworkService().readAdmissionFacts()).localNetwork?.allowed === true;
+  const ownNodeId = () => getNodeIdentityService().getNodeId();
+  let announcer: LocalNetworkAnnouncer | null = null;
+  const visibility = new NodeVisibility({ settings: getServerSettingsService(), localNetworkAllowed, changed: () => void announcer?.sync() });
+  announcer = new LocalNetworkAnnouncer({
+    visibility, localNetworkAllowed, ownNodeId, ownName: () => readComputerName(),
+    port: () => { const address = input.httpServer().address(); return address && typeof address === "object" ? address.port : null; },
+  });
+  const announcing = announcer;
+  const resync = setInterval(() => void announcing.sync(), 60_000);
+  resync.unref();
+  const onListening = () => void announcing.sync();
+
+== 5. users of NodeVisibility and its error (by name)
+autobyteus-server-ts/src/api/graphql/types/private-network.ts:5:import { NodeVisibilityError } from "../../../private-network/node-visibility.js";
+autobyteus-server-ts/src/api/graphql/types/private-network.ts:13:export class NodeVisibilityGql {
+autobyteus-server-ts/src/api/graphql/types/private-network.ts:162:  @Query(() => NodeVisibilityGql)
+autobyteus-server-ts/src/api/graphql/types/private-network.ts:163:  nodeVisibility(@Ctx() context: GraphqlRequestContext): NodeVisibilityGql {
+autobyteus-server-ts/src/api/graphql/types/private-network.ts:218:  @Mutation(() => NodeVisibilityGql)
+autobyteus-server-ts/src/api/graphql/types/private-network.ts:219:  async setNodeVisibility(
+autobyteus-server-ts/src/api/graphql/types/private-network.ts:223:  ): Promise<NodeVisibilityGql> {
+autobyteus-server-ts/src/api/graphql/types/private-network.ts:228:      if (error instanceof NodeVisibilityError) throw new GraphQLError(error.message, { extensions: { code: error.code } });
+autobyteus-server-ts/src/compositions/private-network-composition.ts:9:import { NodeVisibility } from "../private-network/node-visibility.js";
+autobyteus-server-ts/src/compositions/private-network-composition.ts:29:  visibility: NodeVisibility;
+autobyteus-server-ts/src/compositions/private-network-composition.ts:142:  const visibility = new NodeVisibility({ settings: getServerSettingsService(), localNetworkAllowed, changed: () => void announ
+autobyteus-server-ts/src/private-network/local-network-announcer.ts:2:import type { NodeVisibilityState } from "./node-visibility.js";
+autobyteus-server-ts/src/private-network/local-network-announcer.ts:31:    visibility: Readonly<{ state(): NodeVisibilityState }>;
+autobyteus-server-ts/src/private-network/node-info-responder.ts:2:import type { NodeVisibility } from "./node-visibility.js";
+autobyteus-server-ts/src/private-network/node-info-responder.ts:19:    visibility: Pick<NodeVisibility, "state">;
+autobyteus-server-ts/src/private-network/provider-switch.ts:2:import type { NodeVisibility } from "./node-visibility.js";
+autobyteus-server-ts/src/private-network/provider-switch.ts:69:    visibility: Pick<NodeVisibility, "set">;
+
+== 6. scope and manifests
+M	autobyteus-server-ts/src/private-network/node-visibility.ts
+M	autobyteus-server-ts/tests/unit/private-network/node-info.test.ts
+product paths: 2
+composition / settings service / docs / package.json / lockfile / tsconfig / workflow / script / md paths changed: 0
+server version at HEAD:   "version": "0.1.1",  base:   "version": "0.1.1",
+local tags in the clone: 528
+-- docs naming the visibility module (docs stay true, no edit):
+GLOSSARY.md:91:  owner switches, off by default (`PRIVATE_NETWORK_VISIBLE`,
+GLOSSARY.md:92:  `LOCAL_NETWORK_VISIBLE`). While one is on, other nodes on that network find
+autobyteus-server-ts/docs/modules/private_network.md:30:| `NodeVisibility` | The two owner switches, off by default: `PRIVATE_NETWORK_VISIBLE` ("Visible on my private network") and `LOCAL_NETWORK_VISIBLE` ("Visible on my
+autobyteus-server-ts/docs/modules/private_network.md:59:| GraphQL `nodeVisibility`, `setNodeVisibility(privateNetwork, localNetwork)` | owner | the two switches |
+
+== 7. test file: deleted lines in the existing test file (U0): only the settingsStore helper may change
++++ b/autobyteus-server-ts/tests/unit/private-network/node-info.test.ts
+-const settingsStore = (initial: Record<string, boolean> = {}) => {
+-  const values = new Map(Object.entries(initial));
+-  return { values, settings: { getBooleanSetting: (key: string) => values.get(key) ?? null, setBooleanSetting: (key: string, on: boolean) => { values.set(key, on); } } };
+48	3	autobyteus-server-ts/tests/unit/private-network/node-info.test.ts
+# exit 0  (2026-12-14T20:47:16Z)

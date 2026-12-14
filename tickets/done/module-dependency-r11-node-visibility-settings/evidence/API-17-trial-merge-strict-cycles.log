@@ -1,0 +1,18 @@
+# API-17-trial-merge-strict-cycles | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T21:31:08Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/trial-merge.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+origin/personal in the clone -> f8e276e709439c885f872b2fcf18a45f722b85bb
+HEAD before: 7e539c2497a35d77621f97bcebb1eb90098c54c0; merge-base: 5b7bc71aea
+trial merge exit 0; HEAD now 0e4395f186 (a scratch merge in the disposable clone, never pushed); tracked changes: 0
+origin/personal contained in HEAD: yes
+files of the merge result that differ from origin/personal: autobyteus-server-ts/src/private-network/node-visibility.ts autobyteus-server-ts/tests/unit/private-network/node-info.test.ts 
+=== pnpm check:module-cycles   (strict default: origin/personal vs HEAD, HEAD must contain origin/personal)
+
+> autobyteus-workspace@ check:module-cycles /tmp/api106r11/gate/clone
+> node scripts/module-cycles/check.mjs
+
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-server-ts/dist-base/agent-collaboration/collaborators/available-collaborator-entry.js, autobyteus-server-ts/dist-base/agent-collaboration/collaborators/catalog-address-map.js, autobyteus-server-ts/dist-base/agent-collaboration/collaborators/catalog-delegation.js, autobyteus-server-ts/dist-base/agent-collaboration/collaborators/collaborator-admission.js, autobyteus-server-ts/dist-base/agent-collaboration/collaborators/collaborator-candidate-policy.js, autobyteus-server-ts/dist-base/agent-collaboration/collaborators/collaborator-definition-catalog.js, autobyteus-server-ts/dist-base/agent-collaboration/collaborators/collaborator-entry-builder.js, autobyteus-server-ts/dist-base/agent-collaboration/collaborators/collaborator-errors.js, autobyteus-server-ts/dist-base/agent-collaboration/collaborators/collaborator-launch-resolver.js, autobyteus-server-ts/dist-base/agent-collaboration/collaborators/collaborator-root-port.js, and 2368 more; commit or stash them and rerun
+ ELIFECYCLE  Command failed with exit code 2.
+strict exit: 2
+# exit 0  (2026-12-14T21:31:10Z)

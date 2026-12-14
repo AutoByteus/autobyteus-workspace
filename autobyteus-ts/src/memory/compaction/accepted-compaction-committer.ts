@@ -1,5 +1,5 @@
 import type { MemoryStore, PreparedCompactionArchive } from '../store/base-store.js';
-import type { WorkingContextSnapshotStore } from '../store/working-context-snapshot-store.js';
+import { mediaSourcesOf, type WorkingContextSnapshotStore } from '../store/working-context-snapshot-store.js';
 import { WorkingContextSnapshotSerializer } from '../working-context-snapshot-serializer.js';
 import { collectMessageRawTraceIds } from '../working-context-provenance.js';
 import type { AcceptedWorkingContextCompaction } from './working-context-compaction-proposal.js';
@@ -26,7 +26,7 @@ export class AcceptedCompactionCommitter {
     const archive = this.store.prepareCompactionArchive(accepted.selectedNewRawTraceIds);
     const committed = { context, archive, retainedRawTraceIds };
     signal.throwIfAborted();
-    this.snapshotStore.write(this.agentId, payload);
+    this.snapshotStore.write(this.agentId, payload, mediaSourcesOf(context.buildMessages()));
     return committed;
   }
 

@@ -1,0 +1,18 @@
+# IMP-11-scope-oracle | e846f0ec03 | 2026-12-14T20:34:22Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: bash /tmp/98r11-imp-vvjN/scope-oracle.sh
+PASS  the product diff against 5b7bc71aea is exactly node-visibility.ts and node-info.test.ts
+PASS  the diff under autobyteus-server-ts/src is exactly private-network/node-visibility.ts
+PASS  the src diff is only the removed import (and its blank line), the added local type and the changed settings line
+PASS  git grep -n -E "from ['\"](\.\./)+services/" -- autobyteus-server-ts/src/private-network finds nothing
+PASS  VisibilitySettings: two occurrences (the type and its one use), not exported
+PASS  server-settings-service.ts untouched
+PASS  private-network-composition.ts untouched
+PASS  no package.json, lockfile, Markdown, docs, workflow or rule-file change outside tickets/
+INFO  numstat: 7 3 autobyteus-server-ts/src/private-network/node-visibility.ts;48 3 autobyteus-server-ts/tests/unit/private-network/node-info.test.ts;
+INFO  node-visibility.ts non-empty lines base 43 -> now 47
+PASS  no untracked file under autobyteus-server-ts
+INFO  untracked outside it (build output of the shared packages, never staged):      16 autobyteus-application-backend-sdk/dist;     72 autobyteus-application-sdk-contracts/dist;
+INFO  tracked-file diff in the working tree: 
+INFO  origin/personal 5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2 merge-base 5b7bc71aea5e5fc3f53bec5aeca6b758890b8aa2
+RESULT all checks pass
+# exit 0

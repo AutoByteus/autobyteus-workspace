@@ -1,0 +1,21 @@
+# Check ID: IMP-10
+# Command: AB_SRC=<worktree>/autobyteus-ts/src AB_RESTORE=1 AB_EFFORT=high AB_MAX=14 AB_TASK=<overwrite task of probe-run3> AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault node vite-node probes/turn-replay-probe.ts <outdir> (model claude-sonnet-5-5, synthetic panels)
+# Commit: 4f386fb71d
+# Environment: Linux 6.12.54-linuxkit (root), node v22.23.5, pnpm 10.28.2, NODE_ENV=development
+# Date: 2026-12-14
+
+{"turnId":"turn_0001","request":1,"ok":true,"apiMessages":1,"thinkingAt":[],"blocks":["thinking","tool_use","tool_use"],"textOnly":false}
+{"turnId":"turn_0001","request":2,"ok":true,"apiMessages":4,"thinkingAt":[1],"blocks":["thinking","text","tool_use","tool_use"],"textOnly":false}
+{"turnId":"turn_0001","request":3,"ok":true,"apiMessages":7,"thinkingAt":[1,4],"blocks":["thinking","text","tool_use","tool_use"],"textOnly":false}
+{"turnId":"turn_0001","request":4,"ok":true,"apiMessages":10,"thinkingAt":[1,4,7],"blocks":["text","tool_use","tool_use"],"textOnly":false}
+{"turnId":"turn_0001","request":5,"ok":true,"apiMessages":13,"thinkingAt":[1,4,7],"blocks":["thinking","text","tool_use","tool_use"],"textOnly":false}
+{"turnId":"turn_0001","request":6,"ok":true,"apiMessages":16,"thinkingAt":[1,4,7,13],"blocks":["thinking","text","tool_use","tool_use"],"textOnly":false}
+{"turnId":"turn_0001","request":7,"ok":true,"apiMessages":19,"thinkingAt":[1,4,7,13,16],"blocks":["thinking","text","tool_use","tool_use"],"textOnly":false}
+{"turnId":"turn_0001","request":8,"ok":true,"apiMessages":22,"thinkingAt":[1,4,7,13,16,19],"blocks":["thinking","text","tool_use","tool_use"],"textOnly":false}
+{"turnId":"turn_0001","request":9,"ok":true,"apiMessages":25,"thinkingAt":[1,4,7,13,16,19,22],"blocks":[],"textOnly":true}
+
+## structure of the run's memory folder after the probe (counts only)
+working_context_media files: 8
+snapshot messages: 35 | image strings: 8 | distinct: 8
+every image string names working_context_media/: True
+original overwritten path (work/screen.png) still named: False

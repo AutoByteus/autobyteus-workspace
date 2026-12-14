@@ -1,0 +1,9 @@
+Mon Dec 14 09:00:35 PM UTC 2026
+3cf1b29c90ea0deed4da08154f29e3be33fe211f
+# env -u AUTOBYTEUS_APPLICATIONS_LISTING_URL -u AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY node tickets/done/applications-catalog/probes/api-post-release-check.mjs
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.3.1
+  autobyteus/lead-radar 1.2.2
+PASS: a built node verifies the released listing
+# exit 0

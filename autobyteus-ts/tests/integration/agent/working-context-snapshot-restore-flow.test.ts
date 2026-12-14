@@ -108,7 +108,7 @@ describe('Working context snapshot restore flow (agent)', () => {
     expect(WorkingContextSnapshotSerializer.validate(payload)).toBe(true);
 
     const snapshotStore = new WorkingContextSnapshotStore(tempDir, agentId);
-    snapshotStore.write(agentId, payload);
+    snapshotStore.write(agentId, payload, []);
 
     const model = new LLMModel({
       name: 'dummy',

@@ -1,0 +1,29 @@
+# Check ID: IMP-02 (the new and changed tests, green)
+# Command: pnpm -C autobyteus-ts exec vitest run --no-watch <the 18 files below>; pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/unit/memory-sync
+# Commit: 4f386fb71d (clean tree)
+# Environment: Linux 6.12.54-linuxkit (root), node v22.23.5, pnpm 10.28.2, NODE_ENV=development
+# Date: 2026-12-14
+
+## autobyteus-ts: 18 files, 160 tests, 160 passed, 0 failed
+1/1  tests/integration/agent/incomplete-tool-call-resume-recovery.test.ts
+6/6  tests/integration/agent/reasoning-refusal-recovery.test.ts
+1/1  tests/integration/agent/working-context-snapshot-restore-flow.test.ts
+8/8  tests/unit/agent/loop/agent-turn-runner.test.ts
+3/3  tests/unit/llm/api/anthropic-pinned-media-flow.test.ts
+13/13  tests/unit/llm/errors/context-length-refusal.test.ts
+23/23  tests/unit/llm/errors/prefix-bound-reasoning-refusal.test.ts
+6/6  tests/unit/llm/errors/provider-error.test.ts
+12/12  tests/unit/llm/utils/media-payload-formatter.test.ts
+4/4  tests/unit/memory/durable-file-replace.test.ts
+15/15  tests/unit/memory/pinned-media-history.test.ts
+5/5  tests/unit/memory/retained-reasoning-discard.test.ts
+11/11  tests/unit/memory/run-memory-file-store-damaged-end.test.ts
+7/7  tests/unit/memory/run-memory-file-store.test.ts
+2/2  tests/unit/memory/system-instruction-trace.test.ts
+11/11  tests/unit/memory/working-context-snapshot-bootstrapper.test.ts
+30/30  tests/unit/memory/working-context-snapshot-store-media.test.ts
+2/2  tests/unit/memory/working-context-snapshot-store.test.ts
+
+## autobyteus-server-ts tests/unit/memory-sync (includes the new local-memory-export-scanner-working-context-media.test.ts)
+Test Files  16 passed (16)
+Tests  70 passed (70)

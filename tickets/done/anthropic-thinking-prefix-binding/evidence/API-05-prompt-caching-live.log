@@ -1,0 +1,18 @@
+# Case ID: API-05
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts --no-watch (RUN_ANTHROPIC_CACHE_E2E=1)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; in-process studio server harness (vitest); env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development; AUTOBYTEUS_TEST_VAULT=<test-vault> (Anthropic key only)
+# Date: 2026-12-14T17:15:23Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (2160 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts (7 tests) 154069ms
+     ✓ APC-E2E-001: a new turn reads the whole previous history from cache, writes only new input and keeps earlier thinking  86872ms
+     ✓ APC-E2E-002: an interruption note is appended after the history and leaves the top-level system unchanged  8458ms
+     ✓ APC-E2E-005: Stop and reopen a run holding thinking: the first request strips once, is accepted, then append-only  24189ms
+     ✓ APC-E2E-004: a Settings media-model change while a thinking tool_use awaits approval leaves the tools unchanged; the continuation keeps the thinking  30471ms
+     ✓ APC-E2E-008: control — the strict harness accepts the unchanged request and rejects kept thinking under a changed tool  3476ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  17:12:30
+   Duration  172.46s (transform 12.63s, setup 249ms, import 17.27s, tests 154.07s, environment 0ms)
+exit=0

@@ -1,0 +1,927 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:60764) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/skill-links-live-OXCSQq/app-data
+Updated config file path to /tmp/skill-links-live-OXCSQq/app-data/.env
+Loading environment from: /tmp/skill-links-live-OXCSQq/app-data/.env
+◇ injected env (2) from ../../../../../../../tmp/skill-links-live-OXCSQq/app-data/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/skill-links-live-OXCSQq/app-data
+DB DIRECTORY: /tmp/skill-links-live-OXCSQq/app-data/db
+LOGS DIRECTORY: /tmp/skill-links-live-OXCSQq/app-data/logs
+DOWNLOAD DIRECTORY: /tmp/skill-links-live-OXCSQq/app-data/download
+MEMORY DIRECTORY: /tmp/skill-links-live-OXCSQq/app-data/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mCreating temp workspace at: /tmp/skill-links-live-OXCSQq/app-data/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/app-data/temp_workspace.
+Initialized TempWorkspace at /tmp/skill-links-live-OXCSQq/app-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mSuccessfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mAdded new custom server setting: AUTOBYTEUS_AGENT_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude
+[22m[39mSKILL_LINKS_LIVE_MODEL {"runtime":"claude","model":"haiku"}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/claude-run-ws-oLSG08
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/claude-run-ws-oLSG08.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreated and registered workspace ID: agent_ws_7d0f6a52badbe6ca11da28e166c889c03aa464333278ec68d975ad0355643de8
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/claude-run-ws-oLSG08
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/claude-run-ws-oLSG08.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mReusing registered workspace ID: agent_ws_7d0f6a52badbe6ca11da28e166c889c03aa464333278ec68d975ad0355643de8
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mAgent websocket attached for run link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreated agent session 7889ed96-7fa6-4403-8400-f66b855afc67 for run link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709
+Agent WebSocket connected: session=7889ed96-7fa6-4403-8400-f66b855afc67, run=link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709/raw_traces_manifest.json
+
+(node:60764) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: Skill. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mSKILL_LINKS_LIVE_NEW_RUN claude {"runId":"link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709","text":"LINKCODE-f4b3a448","tools":["Skill"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mClosed agent session 7889ed96-7fa6-4403-8400-f66b855afc67
+Agent WebSocket disconnected: 7889ed96-7fa6-4403-8400-f66b855afc67
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/claude-run-ws-oLSG08
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/claude-run-ws-oLSG08.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mReusing registered workspace ID: agent_ws_7d0f6a52badbe6ca11da28e166c889c03aa464333278ec68d975ad0355643de8
+
+(node:60764) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: Skill. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mAgent websocket attached for run link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreated agent session 7e1bd2cf-673a-4d54-9341-de6eb1e4d17d for run link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709
+Agent WebSocket connected: session=7e1bd2cf-673a-4d54-9341-de6eb1e4d17d, run=link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mSKILL_LINKS_LIVE_RESTORED_RUN claude {"runId":"link_probe_agent_f4b3a448_c69a7539d2dc4a6fbb928aab95445709","text":"RESTORECODE-f4b3a448","tools":["Read"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mClosed agent session 7e1bd2cf-673a-4d54-9341-de6eb1e4d17d
+Agent WebSocket disconnected: 7e1bd2cf-673a-4d54-9341-de6eb1e4d17d
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent Team Definition created successfully with ID: link-probe-team-claude-f4b3a448
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/claude-team-ws-jLqLEC
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/claude-team-ws-jLqLEC.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreated and registered workspace ID: agent_ws_28534af19e3852f2350017405eb3948cc1b5561d12ad7c58ae2a5e9a75ad6951
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mSKILL_LINKS_LIVE_TEAM_MEMORY_BEFORE claude {"teamRunId":"link_probe_team_claude_f4b3a448_5af5a2d51dcf487ca6fc6e96330b1e5c","designerRunId":"link_probe_agent_f4b3a448_a399c3747841497e9b8c5fbc4b69ceff","memberFoldersBefore":["team_communication_messages_active.jsonl","team_run_execution_tree.json"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent team websocket attached for team run link_probe_team_claude_f4b3a448_5af5a2d51dcf487ca6fc6e96330b1e5c
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreated agent session 54955d4b-651b-4e7e-a54d-667797681b8f for run link_probe_team_claude_f4b3a448_5af5a2d51dcf487ca6fc6e96330b1e5c
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent Team WebSocket connected: session=54955d4b-651b-4e7e-a54d-667797681b8f, run=link_probe_team_claude_f4b3a448_5af5a2d51dcf487ca6fc6e96330b1e5c
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent websocket attached for run link_probe_agent_f4b3a448_a399c3747841497e9b8c5fbc4b69ceff (member of agent_team link_probe_team_claude_f4b3a448_5af5a2d51dcf487ca6fc6e96330b1e5c)
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreated agent session f26f4f11-b131-4eb7-8660-e5a7f0480eae for run link_probe_agent_f4b3a448_a399c3747841497e9b8c5fbc4b69ceff
+Agent WebSocket connected: session=f26f4f11-b131-4eb7-8660-e5a7f0480eae, run=link_probe_agent_f4b3a448_a399c3747841497e9b8c5fbc4b69ceff
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agent_teams/link_probe_team_claude_f4b3a448_5af5a2d51dcf487ca6fc6e96330b1e5c/link_probe_agent_f4b3a448_a399c3747841497e9b8c5fbc4b69ceff/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/claude-team-ws-jLqLEC
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/claude-team-ws-jLqLEC.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mReusing registered workspace ID: agent_ws_28534af19e3852f2350017405eb3948cc1b5561d12ad7c58ae2a5e9a75ad6951
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agent_teams/link_probe_team_claude_f4b3a448_5af5a2d51dcf487ca6fc6e96330b1e5c/link_probe_agent_f4b3a448_a399c3747841497e9b8c5fbc4b69ceff/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agent_teams/link_probe_team_claude_f4b3a448_5af5a2d51dcf487ca6fc6e96330b1e5c/link_probe_agent_f4b3a448_a399c3747841497e9b8c5fbc4b69ceff/raw_traces_manifest.json
+
+(node:60764) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: Skill. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mSKILL_LINKS_LIVE_TEAM_MEMBER claude {"designerRunId":"link_probe_agent_f4b3a448_a399c3747841497e9b8c5fbc4b69ceff","text":"LINKCODE-f4b3a448","tools":["Skill"],"memberFoldersAfter":["link_probe_agent_f4b3a448_a399c3747841497e9b8c5fbc4b69ceff","team_communication_messages_active.jsonl","team_run_execution_tree.json"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mClosed agent session 54955d4b-651b-4e7e-a54d-667797681b8f
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mClosed agent session f26f4f11-b131-4eb7-8660-e5a7f0480eae
+Agent WebSocket disconnected: f26f4f11-b131-4eb7-8660-e5a7f0480eae
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreated and registered workspace ID: agent_ws_46242bc9b8061f5823de452500312ba3e759bb48ec0007e433685456c93cd5dc
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mReusing registered workspace ID: agent_ws_46242bc9b8061f5823de452500312ba3e759bb48ec0007e433685456c93cd5dc
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mError in createAgentRun: Error: Workspace skill path collision for Claude Agent SDK skill 'link-probe-f4b3a448': path '/tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi/.claude/skills/link-probe-f4b3a448' already exists as a directory.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mSKILL_LINKS_LIVE_COLLISION claude {"success":false,"refusal":"Error: Workspace skill path collision for Claude Agent SDK skill 'link-probe-f4b3a448': path '/tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi/.claude/skills/link-probe-f4b3a448' already exists as a directory."}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mReusing registered workspace ID: agent_ws_46242bc9b8061f5823de452500312ba3e759bb48ec0007e433685456c93cd5dc
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mReusing registered workspace ID: agent_ws_46242bc9b8061f5823de452500312ba3e759bb48ec0007e433685456c93cd5dc
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mClaude Agent SDK workspace skill reconciliation: run='link_probe_all_f4b3a448_f0168ae59ef94af2b1b5644df185cc11', skill='link-probe-f4b3a448', path='/tmp/skill-links-live-OXCSQq/claude-collision-ws-0x2Fsi/.claude/skills/link-probe-f4b3a448', previousTarget='none', currentSource='/tmp/skill-links-live-OXCSQq/package/agents/link-probe-agent-f4b3a448/skills/link-probe-f4b3a448', disposition='skipped-workspace-owned'.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_all_f4b3a448_f0168ae59ef94af2b1b5644df185cc11/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mAgent websocket attached for run link_probe_all_f4b3a448_f0168ae59ef94af2b1b5644df185cc11
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreated agent session d583846a-9133-455f-8ba7-bf5718820c5d for run link_probe_all_f4b3a448_f0168ae59ef94af2b1b5644df185cc11
+Agent WebSocket connected: session=d583846a-9133-455f-8ba7-bf5718820c5d, run=link_probe_all_f4b3a448_f0168ae59ef94af2b1b5644df185cc11
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_all_f4b3a448_f0168ae59ef94af2b1b5644df185cc11/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mSKILL_LINKS_LIVE_ALL_INSTALLED claude {"text":"OWNCODE-f4b3a448","tools":["Skill"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mclaude[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mClosed agent session d583846a-9133-455f-8ba7-bf5718820c5d
+Agent WebSocket disconnected: d583846a-9133-455f-8ba7-bf5718820c5d
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex
+[22m[39m[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/skill-links-live-OXCSQq/codex-home" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex
+[22m[39mSKILL_LINKS_LIVE_MODEL {"runtime":"codex","model":"gpt-5.6-luna"}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/codex-run-ws-Hp8dcB
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/codex-run-ws-Hp8dcB.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreated and registered workspace ID: agent_ws_599d5d42659388f44d29f78bbce75729e8fd6ec29e96a19e954efb4ccfb92ca1
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/codex-run-ws-Hp8dcB
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/codex-run-ws-Hp8dcB.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mReusing registered workspace ID: agent_ws_599d5d42659388f44d29f78bbce75729e8fd6ec29e96a19e954efb4ccfb92ca1
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39m[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/skill-links-live-OXCSQq/codex-home" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-14T21:02:06.077910Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. /tmp/skill-links-live-OXCSQq/codex-run-ws-Hp8dcB/.codex
+       To load project-local config, hooks, and exec policies, add /tmp/skill-links-live-OXCSQq/codex-run-ws-Hp8dcB as a trusted project in /tmp/skill-links-live-OXCSQq/codex-home/config.toml.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39m[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/skill-links-live-OXCSQq/codex-home" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-14T21:02:06.211624Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. /tmp/skill-links-live-OXCSQq/codex-run-ws-Hp8dcB/.codex
+       To load project-local config, hooks, and exec policies, add /tmp/skill-links-live-OXCSQq/codex-run-ws-Hp8dcB as a trusted project in /tmp/skill-links-live-OXCSQq/codex-home/config.toml.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_3dec661402e54ec59e2668ca0b6c25f5/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mAgent websocket attached for run link_probe_agent_f4b3a448_3dec661402e54ec59e2668ca0b6c25f5
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreated agent session be8b3fe8-5ff3-41ef-ad57-c19490b34e14 for run link_probe_agent_f4b3a448_3dec661402e54ec59e2668ca0b6c25f5
+Agent WebSocket connected: session=be8b3fe8-5ff3-41ef-ad57-c19490b34e14, run=link_probe_agent_f4b3a448_3dec661402e54ec59e2668ca0b6c25f5
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_3dec661402e54ec59e2668ca0b6c25f5/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mUsage limit reached by agent run 'link_probe_agent_f4b3a448_3dec661402e54ec59e2668ca0b6c25f5'; Model Routing is off, so it stays in Error.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mUsage limit reached by agent run 'link_probe_agent_f4b3a448_3dec661402e54ec59e2668ca0b6c25f5'; Model Routing is off, so it stays in Error.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mSKILL_LINKS_LIVE_NEW_RUN codex {"runId":"link_probe_agent_f4b3a448_3dec661402e54ec59e2668ca0b6c25f5","text":"","tools":[]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent Team Definition created successfully with ID: link-probe-team-codex-f4b3a448
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreated and registered workspace ID: agent_ws_ac371ea56651cf9ae66891e88234723873638a691ef3484cdcd8eaccf085ad12
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mSKILL_LINKS_LIVE_TEAM_MEMORY_BEFORE codex {"teamRunId":"link_probe_team_codex_f4b3a448_81bb982308e14fbea0df22c308f174d3","designerRunId":"link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066","memberFoldersBefore":["team_communication_messages_active.jsonl","team_run_execution_tree.json"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent team websocket attached for team run link_probe_team_codex_f4b3a448_81bb982308e14fbea0df22c308f174d3
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreated agent session 6fe43c66-9e7b-443a-a45b-7bbae51dbe39 for run link_probe_team_codex_f4b3a448_81bb982308e14fbea0df22c308f174d3
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent Team WebSocket connected: session=6fe43c66-9e7b-443a-a45b-7bbae51dbe39, run=link_probe_team_codex_f4b3a448_81bb982308e14fbea0df22c308f174d3
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent websocket attached for run link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066 (member of agent_team link_probe_team_codex_f4b3a448_81bb982308e14fbea0df22c308f174d3)
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreated agent session 4474c5dc-bc81-4518-a376-24d3084d02d4 for run link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066
+Agent WebSocket connected: session=4474c5dc-bc81-4518-a376-24d3084d02d4, run=link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agent_teams/link_probe_team_codex_f4b3a448_81bb982308e14fbea0df22c308f174d3/link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mReusing registered workspace ID: agent_ws_ac371ea56651cf9ae66891e88234723873638a691ef3484cdcd8eaccf085ad12
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39m[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/skill-links-live-OXCSQq/codex-home" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-14T21:02:09.012729Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2/.codex
+       To load project-local config, hooks, and exec policies, add /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2 as a trusted project in /tmp/skill-links-live-OXCSQq/codex-home/config.toml.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39m[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/skill-links-live-OXCSQq/codex-home" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-14T21:02:09.133471Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2/.codex
+       To load project-local config, hooks, and exec policies, add /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2 as a trusted project in /tmp/skill-links-live-OXCSQq/codex-home/config.toml.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39m[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/skill-links-live-OXCSQq/codex-home" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-14T21:02:09.260777Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2/.codex
+       To load project-local config, hooks, and exec policies, add /tmp/skill-links-live-OXCSQq/codex-team-ws-ax5Wz2 as a trusted project in /tmp/skill-links-live-OXCSQq/codex-home/config.toml.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agent_teams/link_probe_team_codex_f4b3a448_81bb982308e14fbea0df22c308f174d3/link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agent_teams/link_probe_team_codex_f4b3a448_81bb982308e14fbea0df22c308f174d3/link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mUsage limit reached by agent run 'link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066'; Model Routing is off, so it stays in Error.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mUsage limit reached by agent run 'link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066'; Model Routing is off, so it stays in Error.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mSKILL_LINKS_LIVE_TEAM_MEMBER codex {"designerRunId":"link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066","text":"","tools":[],"memberFoldersAfter":["link_probe_agent_f4b3a448_09e568acce5a4e1a9ffa220688610066","team_communication_messages_active.jsonl","team_run_execution_tree.json"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreated and registered workspace ID: agent_ws_7cd4654d4f1df433e240cf7304fb81c8baa3f94164b6fce20339e1f4951a70ee
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mReusing registered workspace ID: agent_ws_7cd4654d4f1df433e240cf7304fb81c8baa3f94164b6fce20339e1f4951a70ee
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39m[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/skill-links-live-OXCSQq/codex-home" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-14T21:02:11.966454Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw/.codex
+       To load project-local config, hooks, and exec policies, add /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw as a trusted project in /tmp/skill-links-live-OXCSQq/codex-home/config.toml.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mcodex-runtime-duplicate: skill='link-probe-f4b3a448', codexPaths='/tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw/.codex/skills/link-probe-f4b3a448', chosenPath='/tmp/skill-links-live-OXCSQq/package/agents/link-probe-agent-f4b3a448/skills/link-probe-f4b3a448'; exposing the chosen copy in the workspace.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mError in createAgentRun: Error: Workspace skill path collision for Codex App Server skill 'link-probe-f4b3a448': path '/tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw/.codex/skills/link-probe-f4b3a448' already exists as a directory.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mSKILL_LINKS_LIVE_COLLISION codex {"success":false,"refusal":"Error: Workspace skill path collision for Codex App Server skill 'link-probe-f4b3a448': path '/tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw/.codex/skills/link-probe-f4b3a448' already exists as a directory."}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mReusing registered workspace ID: agent_ws_7cd4654d4f1df433e240cf7304fb81c8baa3f94164b6fce20339e1f4951a70ee
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mReusing registered workspace ID: agent_ws_7cd4654d4f1df433e240cf7304fb81c8baa3f94164b6fce20339e1f4951a70ee
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39m[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/skill-links-live-OXCSQq/codex-home" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-14T21:02:12.101589Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw/.codex
+       To load project-local config, hooks, and exec policies, add /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw as a trusted project in /tmp/skill-links-live-OXCSQq/codex-home/config.toml.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mcodex-runtime-duplicate: skill='link-probe-f4b3a448', codexPaths='/tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw/.codex/skills/link-probe-f4b3a448', chosenPath='/tmp/skill-links-live-OXCSQq/package/agents/link-probe-agent-f4b3a448/skills/link-probe-f4b3a448'; exposing the chosen copy in the workspace.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCodex App Server workspace skill reconciliation: run='link_probe_all_f4b3a448_8d71df77f16348f8a0b74d99d87ba369', skill='link-probe-f4b3a448', path='/tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw/.codex/skills/link-probe-f4b3a448', previousTarget='none', currentSource='/tmp/skill-links-live-OXCSQq/package/agents/link-probe-agent-f4b3a448/skills/link-probe-f4b3a448', disposition='skipped-workspace-owned'.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39m[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/skill-links-live-OXCSQq/codex-home" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-14T21:02:12.221752Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw/.codex
+       To load project-local config, hooks, and exec policies, add /tmp/skill-links-live-OXCSQq/codex-collision-ws-2S3CJw as a trusted project in /tmp/skill-links-live-OXCSQq/codex-home/config.toml.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_all_f4b3a448_8d71df77f16348f8a0b74d99d87ba369/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mAgent websocket attached for run link_probe_all_f4b3a448_8d71df77f16348f8a0b74d99d87ba369
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreated agent session 854d5fee-c806-4efa-899a-f152736cf889 for run link_probe_all_f4b3a448_8d71df77f16348f8a0b74d99d87ba369
+Agent WebSocket connected: session=854d5fee-c806-4efa-899a-f152736cf889, run=link_probe_all_f4b3a448_8d71df77f16348f8a0b74d99d87ba369
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_all_f4b3a448_8d71df77f16348f8a0b74d99d87ba369/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mUsage limit reached by agent run 'link_probe_all_f4b3a448_8d71df77f16348f8a0b74d99d87ba369'; Model Routing is off, so it stays in Error.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mUsage limit reached by agent run 'link_probe_all_f4b3a448_8d71df77f16348f8a0b74d99d87ba369'; Model Routing is off, so it stays in Error.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mcodex[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mSKILL_LINKS_LIVE_ALL_INSTALLED codex {"text":"","tools":[]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok
+[22m[39mSKILL_LINKS_LIVE_MODEL {"runtime":"grok","model":"grok-4.7"}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/grok-run-ws-8GnFjz
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/grok-run-ws-8GnFjz.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreated and registered workspace ID: agent_ws_bb8bf1e85dd8131b6f8bcccbfe1e20db4423d77e48b349a1c829a89a962f6d7d
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/grok-run-ws-8GnFjz
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/grok-run-ws-8GnFjz.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mReusing registered workspace ID: agent_ws_bb8bf1e85dd8131b6f8bcccbfe1e20db4423d77e48b349a1c829a89a962f6d7d
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mAgent websocket attached for run link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreated agent session b7185a96-6fd6-462f-b150-bd72a140b269 for run link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8
+Agent WebSocket connected: session=b7185a96-6fd6-462f-b150-bd72a140b269, run=link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mSKILL_LINKS_LIVE_NEW_RUN grok {"runId":"link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8","text":"The user wants me to follow the link-probe skill and reply with only the code. Let me read the skill.The user asked for the new-run link probe code and to reply with only the code. The skill says it's","tools":["read_file"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mClosed agent session b7185a96-6fd6-462f-b150-bd72a140b269
+Agent WebSocket disconnected: b7185a96-6fd6-462f-b150-bd72a140b269
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/grok-run-ws-8GnFjz
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/grok-run-ws-8GnFjz.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mReusing registered workspace ID: agent_ws_bb8bf1e85dd8131b6f8bcccbfe1e20db4423d77e48b349a1c829a89a962f6d7d
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mAgent websocket attached for run link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mCreated agent session f9970b36-2157-4c76-8a1e-a3b5c75639a2 for run link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8
+Agent WebSocket connected: session=f9970b36-2157-4c76-8a1e-a3b5c75639a2, run=link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[22m[39mSKILL_LINKS_LIVE_RESTORED_RUN grok {"runId":"link_probe_agent_f4b3a448_f2fa8f017397497bad9cb5a148be89d8","text":"The user wants the restore link probe code. The skill says to read restore-code.md in the skill's folder.Reply with only the code.RESTORECODE-f4b3a448","tools":["read_file"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mClosed agent session f9970b36-2157-4c76-8a1e-a3b5c75639a2
+Agent WebSocket disconnected: f9970b36-2157-4c76-8a1e-a3b5c75639a2
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent Team Definition created successfully with ID: link-probe-team-grok-f4b3a448
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/grok-team-ws-fnPMXy
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/grok-team-ws-fnPMXy.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreated and registered workspace ID: agent_ws_5e7c322e897919714e89dfb4aac8031eb44cb97fbe040f77db9c2f3f9156408c
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mSKILL_LINKS_LIVE_TEAM_MEMORY_BEFORE grok {"teamRunId":"link_probe_team_grok_f4b3a448_0d05cb5b1b2d4ad78e5efa4cb7a43c34","designerRunId":"link_probe_agent_f4b3a448_51511238f7c747aaa111a957d38ffa10","memberFoldersBefore":["team_communication_messages_active.jsonl","team_run_execution_tree.json"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent team websocket attached for team run link_probe_team_grok_f4b3a448_0d05cb5b1b2d4ad78e5efa4cb7a43c34
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreated agent session b6b255a2-408c-41b8-beed-75bb44b9006a for run link_probe_team_grok_f4b3a448_0d05cb5b1b2d4ad78e5efa4cb7a43c34
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent Team WebSocket connected: session=b6b255a2-408c-41b8-beed-75bb44b9006a, run=link_probe_team_grok_f4b3a448_0d05cb5b1b2d4ad78e5efa4cb7a43c34
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mAgent websocket attached for run link_probe_agent_f4b3a448_51511238f7c747aaa111a957d38ffa10 (member of agent_team link_probe_team_grok_f4b3a448_0d05cb5b1b2d4ad78e5efa4cb7a43c34)
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreated agent session 4b35dd23-2a9b-4f1a-b85d-274b5f8e9179 for run link_probe_agent_f4b3a448_51511238f7c747aaa111a957d38ffa10
+Agent WebSocket connected: session=4b35dd23-2a9b-4f1a-b85d-274b5f8e9179, run=link_probe_agent_f4b3a448_51511238f7c747aaa111a957d38ffa10
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agent_teams/link_probe_team_grok_f4b3a448_0d05cb5b1b2d4ad78e5efa4cb7a43c34/link_probe_agent_f4b3a448_51511238f7c747aaa111a957d38ffa10/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/grok-team-ws-fnPMXy
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/grok-team-ws-fnPMXy.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mReusing registered workspace ID: agent_ws_5e7c322e897919714e89dfb4aac8031eb44cb97fbe040f77db9c2f3f9156408c
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agent_teams/link_probe_team_grok_f4b3a448_0d05cb5b1b2d4ad78e5efa4cb7a43c34/link_probe_agent_f4b3a448_51511238f7c747aaa111a957d38ffa10/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agent_teams/link_probe_team_grok_f4b3a448_0d05cb5b1b2d4ad78e5efa4cb7a43c34/link_probe_agent_f4b3a448_51511238f7c747aaa111a957d38ffa10/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mstarts a brand-new team member with configured skills on its first message (AC-105)
+[22m[39mSKILL_LINKS_LIVE_TEAM_MEMBER grok {"designerRunId":"link_probe_agent_f4b3a448_51511238f7c747aaa111a957d38ffa10","text":"The user wants me to follow the link-probe skill and reply with only the code. Let me read the skill.The skill says the new-run link probe code is LINKCODE-f4b3a448. Reply with only the code.LINKCODE-","tools":["read_file"],"memberFoldersAfter":["link_probe_agent_f4b3a448_51511238f7c747aaa111a957d38ffa10","team_communication_messages_active.jsonl","team_run_execution_tree.json"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mClosed agent session b6b255a2-408c-41b8-beed-75bb44b9006a
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mClosed agent session 4b35dd23-2a9b-4f1a-b85d-274b5f8e9179
+Agent WebSocket disconnected: 4b35dd23-2a9b-4f1a-b85d-274b5f8e9179
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreated and registered workspace ID: agent_ws_3cf4ba8c43ce065dee79fc7ad92954326143764f8acb3e45736f848f1e8ec6ad
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mReusing registered workspace ID: agent_ws_3cf4ba8c43ce065dee79fc7ad92954326143764f8acb3e45736f848f1e8ec6ad
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mError in createAgentRun: Error: Workspace skill path collision for Grok Build skill 'link-probe-f4b3a448': path '/tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU/.grok/skills/link-probe-f4b3a448' already exists as a directory.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mSKILL_LINKS_LIVE_COLLISION grok {"success":false,"refusal":"Error: Workspace skill path collision for Grok Build skill 'link-probe-f4b3a448': path '/tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU/.grok/skills/link-probe-f4b3a448' already exists as a directory."}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mReusing registered workspace ID: agent_ws_3cf4ba8c43ce065dee79fc7ad92954326143764f8acb3e45736f848f1e8ec6ad
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreating new workspace for rootPath: /tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU
+Created metadata-only FileSystemWorkspace at /tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mReusing registered workspace ID: agent_ws_3cf4ba8c43ce065dee79fc7ad92954326143764f8acb3e45736f848f1e8ec6ad
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mGrok Build workspace skill reconciliation: run='link_probe_all_f4b3a448_4649a048aff74803b06f47be8be249d8', skill='link-probe-f4b3a448', path='/tmp/skill-links-live-OXCSQq/grok-collision-ws-3jtuOU/.grok/skills/link-probe-f4b3a448', previousTarget='none', currentSource='/tmp/skill-links-live-OXCSQq/package/agents/link-probe-agent-f4b3a448/skills/link-probe-f4b3a448', disposition='skipped-workspace-owned'.
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_all_f4b3a448_4649a048aff74803b06f47be8be249d8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mAgent websocket attached for run link_probe_all_f4b3a448_4649a048aff74803b06f47be8be249d8
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mCreated agent session 56dfd480-c744-41e5-8571-e381ac226a69 for run link_probe_all_f4b3a448_4649a048aff74803b06f47be8be249d8
+Agent WebSocket connected: session=56dfd480-c744-41e5-8571-e381ac226a69, run=link_probe_all_f4b3a448_4649a048aff74803b06f47be8be249d8
+
+[90mstderr[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mMemory file missing: /tmp/skill-links-live-OXCSQq/app-data/memory/agents/link_probe_all_f4b3a448_4649a048aff74803b06f47be8be249d8/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mSKILL_LINKS_LIVE_ALL_INSTALLED grok {"text":"The user wants me to follow the link-probe skill and reply with only the code. Let me read the skill.The skill says the new-run link probe code is OWNCODE-f4b3a448. Reply with only the code.OWNCODE-f4","tools":["read_file"]}
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)[2m > [22m[2mgrok[2m > [22m[2mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[22m[39mClosed agent session 56dfd480-c744-41e5-8571-e381ac226a69
+Agent WebSocket disconnected: 56dfd480-c744-41e5-8571-e381ac226a69
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mClosed agent session 854d5fee-c806-4efa-899a-f152736cf889
+Agent WebSocket disconnected: 854d5fee-c806-4efa-899a-f152736cf889
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mClosed agent session 4474c5dc-bc81-4518-a376-24d3084d02d4
+Agent WebSocket disconnected: 4474c5dc-bc81-4518-a376-24d3084d02d4
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mClosed agent session 6fe43c66-9e7b-443a-a45b-7bbae51dbe39
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mClosed agent session be8b3fe8-5ff3-41ef-ad57-c19490b34e14
+Agent WebSocket disconnected: be8b3fe8-5ff3-41ef-ad57-c19490b34e14
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mAgent Team Definition with ID link-probe-team-grok-f4b3a448 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mAgent Team Definition with ID link-probe-team-codex-f4b3a448 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22m[2mworkspace skill links with real runtimes (REQ-105)
+[22m[39mAgent Team Definition with ID link-probe-team-claude-f4b3a448 deleted successfully.
+
+ [31m❯[39m tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 65397[2mms[22m[39m
+       [33m[2m✓[22m[39m starts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102) [33m 8794[2mms[22m[39m
+       [33m[2m✓[22m[39m starts a brand-new team member with configured skills on its first message (AC-105) [33m 4528[2mms[22m[39m
+       [33m[2m✓[22m[39m refuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104) [33m 3406[2mms[22m[39m
+[31m       [31m×[31m starts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)[39m[33m 2855[2mms[22m[39m
+[31m       [31m×[31m starts a brand-new team member with configured skills on its first message (AC-105)[39m[33m 3026[2mms[22m[39m
+[31m       [31m×[31m refuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)[39m[33m 3331[2mms[22m[39m
+       [33m[2m✓[22m[39m starts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102) [33m 16321[2mms[22m[39m
+       [33m[2m✓[22m[39m starts a brand-new team member with configured skills on its first message (AC-105) [33m 10124[2mms[22m[39m
+       [33m[2m✓[22m[39m refuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104) [33m 3132[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22mworkspace skill links with real runtimes (REQ-105)[2m > [22mcodex[2m > [22mstarts a new run in the linked workspace and continues it after restore, using the skill both times (AC-101, AC-102)
+[31m[1mAssertionError[22m: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.","error_scope":"turn","error_effect":"terminal","turn_id":"01a2765c-da11-76a0-93c3-672677043db6","occurred_at":"2026-12-14T21:02:08.192Z"} | {"code":"CODEX_TURN_FAILED","message":"You’ve hit your usage limit. Visit https://chatgp: expected [ …(2) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "{\"code\":\"RUNTIME_ERROR\",\"message\":\"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.\",\"error_scope\":\"turn\",\"error_effect\":\"terminal\",\"turn_id\":\"01a2765c-da11-76a0-93c3-672677043db6\",\"occurred_at\":\"2026-12-14T21:02:08.192Z\"}",[39m
+[31m+   "{\"code\":\"CODEX_TURN_FAILED\",\"message\":\"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.\",\"error_scope\":\"turn\",\"error_effect\":\"terminal\",\"turn_id\":\"01a2765c-da11-76a0-93c3-672677043db6\",\"occurred_at\":\"2026-12-14T21:02:08.199Z\"}",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts:[2m253:54[22m[39m
+    [90m251|[39m       const first = await ask(stream, runId, `What is the new-run link…
+    [90m252|[39m       console.info(`SKILL_LINKS_LIVE_NEW_RUN ${name}`, JSON.stringify(…
+    [90m253|[39m       [34mexpect[39m(first[33m.[39merrors[33m,[39m [34mturnErrors[39m(first[33m.[39merrors))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                                                      [31m^[39m
+    [90m254|[39m       [34mexpect[39m(first[33m.[39mtext)[33m.[39m[34mtoContain[39m(newRunCode)[33m;[39m
+    [90m255|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22mworkspace skill links with real runtimes (REQ-105)[2m > [22mcodex[2m > [22mstarts a brand-new team member with configured skills on its first message (AC-105)
+[31m[1mAssertionError[22m: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.","error_scope":"turn","error_effect":"terminal","turn_id":"01a2765c-e5a6-7f30-9317-214c8dd6d7df","occurred_at":"2026-12-14T21:02:11.232Z"} | {"code":"CODEX_TURN_FAILED","message":"You’ve hit your usage limit. Visit https://chatgp: expected [ …(2) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "{\"code\":\"RUNTIME_ERROR\",\"message\":\"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.\",\"error_scope\":\"turn\",\"error_effect\":\"terminal\",\"turn_id\":\"01a2765c-e5a6-7f30-9317-214c8dd6d7df\",\"occurred_at\":\"2026-12-14T21:02:11.232Z\"}",[39m
+[31m+   "{\"code\":\"CODEX_TURN_FAILED\",\"message\":\"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.\",\"error_scope\":\"turn\",\"error_effect\":\"terminal\",\"turn_id\":\"01a2765c-e5a6-7f30-9317-214c8dd6d7df\",\"occurred_at\":\"2026-12-14T21:02:11.236Z\"}",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts:[2m312:54[22m[39m
+    [90m310|[39m       console.info(`SKILL_LINKS_LIVE_TEAM_MEMBER ${name}`, JSON.string…
+    [90m311|[39m         tools[33m:[39m reply[33m.[39mtools[33m,[39m memberFoldersAfter }))[33m;[39m
+    [90m312|[39m       [34mexpect[39m(reply[33m.[39merrors[33m,[39m [34mturnErrors[39m(reply[33m.[39merrors))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                                                      [31m^[39m
+    [90m313|[39m       [34mexpect[39m(reply[33m.[39mtext)[33m.[39m[34mtoContain[39m(newRunCode)[33m;[39m
+    [90m314|[39m       designerStream[33m.[39msocket[33m.[39m[34mclose[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts[2m > [22mworkspace skill links with real runtimes (REQ-105)[2m > [22mcodex[2m > [22mrefuses a configured-skill run on a different same-named workspace skill and lets an all-installed agent use it (AC-104)
+[31m[1mAssertionError[22m: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.","error_scope":"turn","error_effect":"terminal","turn_id":"01a2765c-f12e-7bc1-863e-eff537747bd0","occurred_at":"2026-12-14T21:02:14.570Z"} | {"code":"CODEX_TURN_FAILED","message":"You’ve hit your usage limit. Visit https://chatgp: expected [ …(2) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "{\"code\":\"RUNTIME_ERROR\",\"message\":\"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.\",\"error_scope\":\"turn\",\"error_effect\":\"terminal\",\"turn_id\":\"01a2765c-f12e-7bc1-863e-eff537747bd0\",\"occurred_at\":\"2026-12-14T21:02:14.570Z\"}",[39m
+[31m+   "{\"code\":\"CODEX_TURN_FAILED\",\"message\":\"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.\",\"error_scope\":\"turn\",\"error_effect\":\"terminal\",\"turn_id\":\"01a2765c-f12e-7bc1-863e-eff537747bd0\",\"occurred_at\":\"2026-12-14T21:02:14.577Z\"}",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts:[2m347:54[22m[39m
+    [90m345|[39m         `What is the new-run link probe code? Use your ${skillName} sk…
+    [90m346|[39m       console.info(`SKILL_LINKS_LIVE_ALL_INSTALLED ${name}`, JSON.stri…
+    [90m347|[39m       [34mexpect[39m(reply[33m.[39merrors[33m,[39m [34mturnErrors[39m(reply[33m.[39merrors))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                                                      [31m^[39m
+    [90m348|[39m       [34mexpect[39m(reply[33m.[39mtext)[33m.[39m[34mtoContain[39m(workspaceOwnCode)[33m;[39m
+    [90m349|[39m       [34mexpect[39m(reply[33m.[39mtext)[33m.[39mnot[33m.[39m[34mtoContain[39m(newRunCode)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 21:01:31
+[2m   Duration [22m 81.77s[2m (transform 10.78s, setup 192ms, import 15.41s, tests 65.40s, environment 0ms)[22m
+
+JSON report written to /tmp/release-smoke-f4xhv7t9/live.json

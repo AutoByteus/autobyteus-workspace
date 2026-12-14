@@ -1,0 +1,4 @@
+typescript 5.9.3
+before emit sha256 90f16b0bb60d40ca8a39faed411d0396c4a01641c269048efb6d8d877f087662 20006 bytes
+after  emit sha256 90f16b0bb60d40ca8a39faed411d0396c4a01641c269048efb6d8d877f087662 20006 bytes
+IDENTICAL emitted JavaScript (comments removed)

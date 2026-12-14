@@ -1,0 +1,13 @@
+# IMP-08c | 5152f96fcc (product code at e846f0ec03) | 2026-12-14T20:38Z | everything after 'counts' in IMP-08-cycles-after.log compared with the designer's SD-01 experiment (read-only text comparison)
+# cmd: diff <(sed -n '/^counts/,$p' SD-01-node-visibility-experiment-cycle-check.log | grep -v '^# exit') <(sed -n '/^counts/,$p' IMP-08-cycles-after.log | grep -v '^# exit')  (the lines before 'counts' hold the inputs and commits; the '# exit' trailer is the run helper's own line)
+counts, totals, new pairs, gone pairs and result identical to SD-01: yes
+# lines compared that matter:
+  autobyteus-server-ts/src: files 2378; depth 1 83/673/77 -> 83/672/76; depth 2 306/1944/114 -> 306/1943/113; depth 3 397/2485/134 -> 397/2484/133
+  total pairs: depth 1 91 -> 90; depth 2 226 -> 225; depth 3 260 -> 259
+new reciprocal folder pairs: 0
+  gone autobyteus-server-ts/src depth 1: private-network <-> services
+  gone autobyteus-server-ts/src depth 2: private-network <-> services
+  gone autobyteus-server-ts/src depth 3: private-network <-> services
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0

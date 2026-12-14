@@ -1,0 +1,22 @@
+# Check ID: IMP-08
+# Command: pnpm check:module-cycles --ticket
+# Commit: 4f386fb71d (HEAD, clean commit)
+# Environment: Linux 6.12.54-linuxkit (root), node v22.23.5, pnpm 10.28.2, NODE_ENV=development
+# Date: 2026-12-14
+
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 2bd95c6998750fdf118f10490f58db23273f50f1
+base:      2a697882e3493be3b0a62ad779542493ad2f7c52
+candidate: 4f386fb71d45ac067bf2450409013267e6512705 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4786 source files in 17 scopes (base), 4788 in 17 (candidate); the working tree and the index are not read
+
+...
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding

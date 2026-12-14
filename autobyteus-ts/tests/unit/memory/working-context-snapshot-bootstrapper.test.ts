@@ -47,7 +47,7 @@ describe('WorkingContextSnapshotBootstrapper current-only restore', () => {
     });
     snapshotStore.write(agentId, { schema_version: 5, ...WorkingContextSnapshotSerializer.serialize(expected, {
       agent_id: agentId,
-    }) });
+    }) }, []);
 
     new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(
       manager,
@@ -65,7 +65,7 @@ describe('WorkingContextSnapshotBootstrapper current-only restore', () => {
 
   it('puts the current system prompt first when the snapshot has no system message (autobyteus-789 DEC-017)', () => {
     const stored = new WorkingContextFinalizer().finalize({ messages: [createCompactedMemoryUserMessage('Current M1')] });
-    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(stored, { agent_id: agentId }));
+    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(stored, { agent_id: agentId }), []);
 
     new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(manager, 'Current prompt', { maxItemChars: null });
 
@@ -78,7 +78,7 @@ describe('WorkingContextSnapshotBootstrapper current-only restore', () => {
     const stored = new WorkingContextFinalizer().finalize({
       messages: [new Message(MessageRole.SYSTEM, { content: 'Stored system' }), createCompactedMemoryUserMessage('M1')],
     });
-    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(stored, { agent_id: agentId }));
+    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(stored, { agent_id: agentId }), []);
 
     new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(manager, '  ', { maxItemChars: null });
 
@@ -101,7 +101,7 @@ describe('WorkingContextSnapshotBootstrapper current-only restore', () => {
       schema_version: 4,
       agent_id: agentId,
       messages: [{ role: 'user', content: 'legacy without provenance' }],
-    });
+    }, []);
 
     expect(() => new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(
       manager,
@@ -119,7 +119,7 @@ describe('WorkingContextSnapshotBootstrapper current-only restore', () => {
     });
     snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(inconsistent, {
       agent_id: agentId,
-    }));
+    }), []);
 
     expect(() => new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(
       manager,
@@ -134,7 +134,7 @@ describe('WorkingContextSnapshotBootstrapper current-only restore', () => {
     });
     snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(expected, {
       agent_id: 'different-agent',
-    }));
+    }), []);
 
     expect(() => new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(
       manager,

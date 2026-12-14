@@ -1,0 +1,229 @@
+# API-07-mutants | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:53:09Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/mutations.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+=== control: unmutated, same command
+   result: exit 1; Test Files  1 failed | 9 passed (10) Tests  2 failed | 105 passed (107) 
+   failing cases: 2 (of which the two known NAS-08 container failures: 2)
+   SURVIVED (no case other than the two known failures failed)
+
+=== A1: read: the private switch reads a stored null as on (!== false)
+   diff: -      privateNetwork: this.dependencies.settings.getBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING) === true, +      privateNetwork: this.dependencies.settings.getBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING) !== false, 
+   result: exit 1; Test Files  3 failed | 7 passed (10) Tests  7 failed | 100 passed (107) 
+   failing cases: 7 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   reverted; tracked changes: 0
+
+=== A2: read: the local switch reads a stored null as on (!== false)
+   diff: -      localNetwork: this.dependencies.settings.getBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING) === true, +      localNetwork: this.dependencies.settings.getBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING) !== false, 
+   result: exit 1; Test Files  3 failed | 7 passed (10) Tests  6 failed | 101 passed (107) 
+   failing cases: 6 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > AC-013 announces this node (`_autobyteus._tcp`, its name, port, TXT id) while the switch is on and the node accepts its local network; off
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   reverted; tracked changes: 0
+
+=== A3: read: the private switch reads the local key
+   diff: -      privateNetwork: this.dependencies.settings.getBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING) === true, +      privateNetwork: this.dependencies.settings.getBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING) === true, 
+   result: exit 1; Test Files  3 failed | 7 passed (10) Tests  7 failed | 100 passed (107) 
+   failing cases: 7 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== A4: read: the local switch reads the private key
+   diff: -      localNetwork: this.dependencies.settings.getBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING) === true, +      localNetwork: this.dependencies.settings.getBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING) === true, 
+   result: exit 1; Test Files  3 failed | 7 passed (10) Tests  8 failed | 99 passed (107) 
+   failing cases: 8 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > AC-013 announces this node (`_autobyteus._tcp`, its name, port, TXT id) while the switch is on and the node accepts its local network; off
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== A5: read: the returned state is not frozen
+   diff: -    return Object.freeze({ +    return ({ 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  3 failed | 104 passed (107) 
+   failing cases: 3 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+   reverted; tracked changes: 0
+
+=== A6: read: the private switch is always off
+   diff: -      privateNetwork: this.dependencies.settings.getBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING) === true, +      privateNetwork: false, 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  5 failed | 102 passed (107) 
+   failing cases: 5 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== B1: write: a null private switch is written (loose != undefined)
+   diff: -    if (typeof change.privateNetwork === "boolean") this.dependencies.settings.setBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING, change.privateNetwork); +    if (change.privateNetwork !== undefined) this.dependencies.settings.setBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING, change.privateNetwork as boolean); 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  3 failed | 104 passed (107) 
+   failing cases: 3 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   reverted; tracked changes: 0
+
+=== B2: write: a null local switch is written (loose != undefined)
+   diff: -    if (typeof change.localNetwork === "boolean") this.dependencies.settings.setBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING, change.localNetwork); +    if (change.localNetwork !== undefined) this.dependencies.settings.setBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING, change.localNetwork as boolean); 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  3 failed | 104 passed (107) 
+   failing cases: 3 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   reverted; tracked changes: 0
+
+=== B3: write: the private switch is stored under the local key
+   diff: -    if (typeof change.privateNetwork === "boolean") this.dependencies.settings.setBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING, change.privateNetwork); +    if (typeof change.privateNetwork === "boolean") this.dependencies.settings.setBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING, change.privateNetwork); 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  4 failed | 103 passed (107) 
+   failing cases: 4 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== B4: write: the local switch is stored under the private key
+   diff: -    if (typeof change.localNetwork === "boolean") this.dependencies.settings.setBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING, change.localNetwork); +    if (typeof change.localNetwork === "boolean") this.dependencies.settings.setBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING, change.localNetwork); 
+   result: exit 1; Test Files  3 failed | 7 passed (10) Tests  6 failed | 101 passed (107) 
+   failing cases: 6 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > AC-013 announces this node (`_autobyteus._tcp`, its name, port, TXT id) while the switch is on and the node accepts its local network; off
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== B5: write: the local switch is stored inverted
+   diff: -    if (typeof change.localNetwork === "boolean") this.dependencies.settings.setBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING, change.localNetwork); +    if (typeof change.localNetwork === "boolean") this.dependencies.settings.setBooleanSetting(LOCAL_NETWORK_VISIBLE_SETTING, !change.localNetwork); 
+   result: exit 1; Test Files  3 failed | 7 passed (10) Tests  6 failed | 101 passed (107) 
+   failing cases: 6 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > AC-013 announces this node (`_autobyteus._tcp`, its name, port, TXT id) while the switch is on and the node accepts its local network; off
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== B6: write: the private write is dropped
+   diff: -    if (typeof change.privateNetwork === "boolean") this.dependencies.settings.setBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING, change.privateNetwork); +     
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  4 failed | 103 passed (107) 
+   failing cases: 4 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== C1: refusal: asked for every change (not only local on)
+   diff: -    if (change.localNetwork === true && !await this.dependencies.localNetworkAllowed()) { +    if (!await this.dependencies.localNetworkAllowed()) { 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  4 failed | 103 passed (107) 
+   failing cases: 4 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== C2: refusal: asked also when the local switch is absent (!== false)
+   diff: -    if (change.localNetwork === true && !await this.dependencies.localNetworkAllowed()) { +    if (change.localNetwork !== false && !await this.dependencies.localNetworkAllowed()) { 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  3 failed | 104 passed (107) 
+   failing cases: 3 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on
+   reverted; tracked changes: 0
+
+=== C3: refusal: inverted (refused when allowed)
+   diff: -    if (change.localNetwork === true && !await this.dependencies.localNetworkAllowed()) { +    if (change.localNetwork === true && await this.dependencies.localNetworkAllowed()) { 
+   result: exit 1; Test Files  3 failed | 7 passed (10) Tests  8 failed | 99 passed (107) 
+   failing cases: 8 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > AC-013 announces this node (`_autobyteus._tcp`, its name, port, TXT id) while the switch is on and the node accepts its local network; off
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== C4: refusal: the private switch is written before the check
+   diff: +    if (typeof change.privateNetwork === "boolean") this.dependencies.settings.setBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING, change.privateNetwork); 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  3 failed | 104 passed (107) 
+   failing cases: 3 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   reverted; tracked changes: 0
+
+=== C5: refusal: the announcement is made before the refusal
+   diff: +    this.dependencies.changed?.(this.state()); 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  4 failed | 103 passed (107) 
+   failing cases: 4 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   reverted; tracked changes: 0
+
+=== C6: refusal: a plain Error instead of NodeVisibilityError
+   diff: -      throw new NodeVisibilityError("LOCAL_NETWORK_NOT_ALLOWED", +      throw new Error( 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  4 failed | 103 passed (107) 
+   failing cases: 4 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== C7: refusal: the refusal is dropped
+   diff: -      throw new NodeVisibilityError("LOCAL_NETWORK_NOT_ALLOWED", -        "To be visible on the local network, this node must accept connections from this local network first."); +      void 0; 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  4 failed | 103 passed (107) 
+   failing cases: 4 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== D1: announce: not told after a change
+   diff: -    this.dependencies.changed?.(state); +     
+   result: exit 1; Test Files  3 failed | 7 passed (10) Tests  4 failed | 103 passed (107) 
+   failing cases: 4 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   reverted; tracked changes: 0
+
+=== D2: announce: told only when something was written
+   diff: -    this.dependencies.changed?.(state); +    if (change.privateNetwork != null || change.localNetwork != null) this.dependencies.changed?.(state); 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  3 failed | 104 passed (107) 
+   failing cases: 3 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   reverted; tracked changes: 0
+
+=== D3: announce: told a fixed state instead of the new state
+   diff: -    this.dependencies.changed?.(state); +    this.dependencies.changed?.({ privateNetwork: false, localNetwork: false }); 
+   result: exit 1; Test Files  3 failed | 7 passed (10) Tests  4 failed | 103 passed (107) 
+   failing cases: 4 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   reverted; tracked changes: 0
+
+=== D5: result: the returned state is not the new state
+   diff: -    return state; +    return Object.freeze({ privateNetwork: false, localNetwork: false }); 
+   result: exit 1; Test Files  2 failed | 8 passed (10) Tests  5 failed | 102 passed (107) 
+   failing cases: 5 (of which the two known NAS-08 container failures: 2)
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+   KILLED BY: × tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed
+   reverted; tracked changes: 0
+
+=== E1: key constant: the private key renamed
+   diff: -export const PRIVATE_NETWORK_VISIBLE_SETTING = "PRIVATE_NETWORK_VISIBLE"; +export const PRIVATE_NETWORK_VISIBLE_SETTING = "PRIVATE_NETWORK_VISIBLE_X"; 
+   result: exit 1; Test Files  1 failed | 9 passed (10) Tests  2 failed | 105 passed (107) 
+   failing cases: 2 (of which the two known NAS-08 container failures: 2)
+   SURVIVED (no case other than the two known failures failed)
+   reverted; tracked changes: 0
+
+=== E2: key constant: the local key renamed
+   diff: -export const LOCAL_NETWORK_VISIBLE_SETTING = "LOCAL_NETWORK_VISIBLE"; +export const LOCAL_NETWORK_VISIBLE_SETTING = "LOCAL_NETWORK_VISIBLE_X"; 
+   result: exit 1; Test Files  1 failed | 9 passed (10) Tests  2 failed | 105 passed (107) 
+   failing cases: 2 (of which the two known NAS-08 container failures: 2)
+   SURVIVED (no case other than the two known failures failed)
+   reverted; tracked changes: 0
+
+=== restore: the unmutated control again
+   result: exit 1; Test Files  1 failed | 9 passed (10) Tests  2 failed | 105 passed (107) 
+   failing cases: 2 (of which the two known NAS-08 container failures: 2)
+   SURVIVED (no case other than the two known failures failed)
+final: HEAD 7e539c2497a35d77621f97bcebb1eb90098c54c0; tracked changes 0
+# exit 0  (2026-12-14T20:56:45Z)

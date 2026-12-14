@@ -1,0 +1,1060 @@
+# API-05b-remote-collab-server-unit | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:49:42Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/group-layer.sh remote-collaboration server-unit
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+group remote-collaboration layer server-unit: 43 files (the catalog's list)
+  tests/unit/api/rest/remote-collaboration/remote-peer-activity-hook.test.ts
+  tests/unit/api/rest/remote-collaboration/remote-run-observations-route.test.ts
+  tests/unit/node-files/node-file-reader.test.ts
+  tests/unit/private-network/found-nodes.test.ts
+  tests/unit/private-network/local-network.test.ts
+  tests/unit/private-network/node-info.test.ts
+  tests/unit/private-network/private-network-gate.test.ts
+  tests/unit/private-network/private-network-listener.test.ts
+  tests/unit/private-network/private-network-resolver.test.ts
+  tests/unit/private-network/private-network-role.test.ts
+  tests/unit/private-network/provider-switch.test.ts
+  tests/unit/private-network/vpn-scanner.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-agent-stream.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-started-run-launches.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/peer-store.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/private-network-reachability.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/remote-catalog-lister.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/remote-child-output-projection.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/remote-message-view-sequence.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts
+  tests/unit/remote-collaboration/remote-collaboration/transport-failure-reason.test.ts
+$ pnpm exec vitest run <remote-collaboration server-unit files> --no-watch --reporter=verbose
+
+ RUN  v4.1.12 /tmp/api106r11/gate/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:40934) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > A delegates to B's shared Agent by its catalog address; B prepares a standalone run with the back-link, A links it, then sends the work packet 23ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > the two runs message each other both ways by run ID; each message is in both logs once, with one ID, and the headers name the node 37ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > refuses a file outside the workspace on a follow-up and messages from a run that is not linked (AC-107, AR-003); a saved Task goes to the remote run with node, its own context file with it (DEC-009, SR-011)
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > autobyteus-587 AC-001, AC-002, AC-010: files go with the delegation and both ways with messages, read-only in the receiver's own folder; a newer file of one name replaces the older 55ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > autobyteus-587 AC-010 (RF-14): a message to the delegated run without node is refused with the node to pass, a node not paired with the peer's refusal; with the right node, delivered 19ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > autobyteus-587 AC-012 (DEC-009): a saved Task with a context file outside the workspace goes to a new copy on B with node (task_id + node); B's work packet has the Task's text and the received path 16ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > keeps working after both nodes restart: A restores the link from its tree and B the back-link from run_metadata.json (REQ-108) 22ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > refuses before anything is sent: files, a saved Task, an unknown node; and B's refusals leave nothing on A (AC-104, AC-108) 6ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-001: closing the Task on A stops the run on B and records it there; the closed Task still fences it on A
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stderr | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004: B unreachable at the close: the notice stays owed; once B is back, the next send stops the run
+TASK_PEER_NOTICE_OWED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false,
+  code: 'PEER_UNREACHABLE',
+  reason: 'Node "docker" could not be reached (fetch failed).'
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004: B unreachable at the close: the notice stays owed; once B is back, the next send stops the run
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stderr | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004's alternate: given a Task again before B is reachable, the owed notice is sent as open; B never stops the run
+TASK_PEER_NOTICE_OWED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false,
+  code: 'PEER_UNREACHABLE',
+  reason: 'Node "docker" could not be reached (fetch failed).'
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004's alternate: given a Task again before B is reachable, the owed notice is sent as open; B never stops the run
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped run: B lists it again, and it wakes with the work over the link
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped run: B lists it again, and it wakes with the work over the link
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > a reopen alone changes nothing on B; a message to the run is refused on A, as locally (AC-007)
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > refuses a file outside the workspace on a follow-up and messages from a run that is not linked (AC-107, AR-003); a saved Task goes to the remote run with node, its own context file with it (DEC-009, SR-011) 41ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > closing the Task on A fences the remote run: messages to and from it are refused with the closed-Task reason (AC-109, DEC-107) 8ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > writes nothing when the peer refuses a message, and admits a message ID once (N-5) 14ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > remote delegation between two standalone runs, in process (slice 1 step 5) > SR-066: A follows its peer child by its own identity (status and its node's answer), and the user reaches it: message and Stop, through B's link check 16ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-001: closing the Task on A stops the run on B and records it there; the closed Task still fences it on A 11ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004: B unreachable at the close: the notice stays owed; once B is back, the next send stops the run 10ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-004's alternate: given a Task again before B is reachable, the owed notice is sent as open; B never stops the run 9ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped run: B lists it again, and it wakes with the work over the link 21ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > AC-007: after the reopen, the assigner's run-ID message with node reopens A's entry, tells B open, then is delivered; the run wakes. Without node (autobyteus-587 RF-14) it is refused with the node to pass, before anything is reopened or sent
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > AC-007: after the reopen, the assigner's run-ID message with node reopens A's entry, tells B open, then is delivered; the run wakes. Without node (autobyteus-587 RF-14) it is refused with the node to pass, before anything is reopened or sent
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > another sender's message is refused CLOSED before anything is sent; the Task still DONE refuses the assigner too
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stderr | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > an owed "closed" (B unreachable at the close) never stops the run once the assigner continued it: open is sent instead
+TASK_PEER_NOTICE_OWED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false,
+  code: 'PEER_UNREACHABLE',
+  reason: 'Node "docker" could not be reached (fetch failed).'
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > an owed "closed" (B unreachable at the close) never stops the run once the assigner continued it: open is sent instead
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > autobyteus-587 x 591 (SR-010 R1): the assigner continues a closed remote run with a file: the file first, then reopened and B told open, then delivered; a refusal after the upload delivers nothing (the bytes wait for the cleanup)
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > autobyteus-587 x 591 (SR-010 R1): the assigner continues a closed remote run with a file: the file first, then reopened and B told open, then delivered; a refusal after the upload delivers nothing (the bytes wait for the cleanup)
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > a reopen alone changes nothing on B; a message to the run is refused on A, as locally (AC-007) 9ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > S-5: an accepted linked message from the delegating node clears B's record; a run of B no Task of B names takes no Task there (U-1) 22ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process > AC-005, NAS-41: a third node's notice for B's run is refused by B's link check; nothing is recorded or stopped 8ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > AC-007: after the reopen, the assigner's run-ID message with node reopens A's entry, tells B open, then is delivered; the run wakes. Without node (autobyteus-587 RF-14) it is refused with the node to pass, before anything is reopened or sent 20ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > another sender's message is refused CLOSED before anything is sent; the Task still DONE refuses the assigner too 11ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > an owed "closed" (B unreachable at the close) never stops the run once the assigner continued it: open is sent instead 14ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > autobyteus-587 SR-010 R1 (CR-587-01): the assigner continues a closed remote run with a file it may not send: refused before anything changes; the Task's entry stays closed and B is told nothing
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > the same continuation with node: reopened, open confirmed, then sent to that node
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > the same continuation with node: reopened, open confirmed, then sent to that node
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: 'publisher_r1' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > autobyteus-587 x 591 (SR-010 R1): the assigner continues a closed remote run with a file: the file first, then reopened and B told open, then delivered; a refusal after the upload delivers nothing (the bytes wait for the cleanup) 27ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > autobyteus-587 SR-010 R1 (CR-587-01): the assigner continues a closed remote run with a file it may not send: refused before anything changes; the Task's entry stays closed and B is told nothing 12ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts > autobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process > the same continuation with node: reopened, open confirmed, then sent to that node 17ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41104) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-8i5fHQ/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-8i5fHQ/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+Created and registered workspace ID: agent_ws_11e722676b7fb7ae5cf747e3eda1dc525523c02a23e2ee3f2680e6f82e7e2cab
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-oHhqSn/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-oHhqSn/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+Created and registered workspace ID: agent_ws_4df1bdfa3e507696f0758762d02d5933456bf571a612b29fe42559153f34c4d0
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-oHhqSn/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-oHhqSn/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+Reusing registered workspace ID: agent_ws_4df1bdfa3e507696f0758762d02d5933456bf571a612b29fe42559153f34c4d0
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator 50ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-DSupTq/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-DSupTq/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too
+Created and registered workspace ID: agent_ws_828eec0c79b84c7b091b14ed1091f6b49d210fe7941c2d36939c0cb7316c9b7b
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-wX02k1/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-wX02k1/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+Created and registered workspace ID: agent_ws_8773afac4f31452501737091bc74c1a40cf46fe6c501d0214d4e7378cc8d5617
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-wX02k1/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-wX02k1/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+Reusing registered workspace ID: agent_ws_8773afac4f31452501737091bc74c1a40cf46fe6c501d0214d4e7378cc8d5617
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-305: closing the Task on A refuses messages to and from the remote Team at once, both ways
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-YJLvwC/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-YJLvwC/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-305: closing the Task on A refuses messages to and from the remote Team at once, both ways
+Created and registered workspace ID: agent_ws_d68ee4e126be45cb5fd30745f1d419f50e2cf5440f480953141bf524702fe453
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator 63ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > autobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too 43ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused 36ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-305: closing the Task on A refuses messages to and from the remote Team at once, both ways 18ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-L0A1QH/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-L0A1QH/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+Created and registered workspace ID: agent_ws_3da0f937e3399a905861abdd4affd762b703dc82422c4fa520c53798f9c66c35
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-L0A1QH/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-L0A1QH/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+Reusing registered workspace ID: agent_ws_3da0f937e3399a905861abdd4affd762b703dc82422c4fa520c53798f9c66c35
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > N-303: an inactive Team root is checked against its stored links before a restore; an unlinked sender restores nothing
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-ZIaNyN/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-ZIaNyN/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > N-303: an inactive Team root is checked against its stored links before a restore; an unlinked sender restores nothing
+Created and registered workspace ID: agent_ws_2e1d51c5116138a0b2f7daa2c78806bdc01ca10ddc2db770fe9bd3d341e8ea24
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-OrXMKn/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-OrXMKn/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+Created and registered workspace ID: agent_ws_043633f9bafe306bab8b1da91990f962547a7696a19020ec6dcb4c29bad697dc
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-OrXMKn/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-OrXMKn/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+Reusing registered workspace ID: agent_ws_043633f9bafe306bab8b1da91990f962547a7696a19020ec6dcb4c29bad697dc
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-6rd2iG/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-6rd2iG/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+Created and registered workspace ID: agent_ws_01f6cc9c6d0d10c60272fa50bb48e57509b3be3b68a0fbf1c79e5953fa848ce0
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-6rd2iG/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-6rd2iG/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+Reusing registered workspace ID: agent_ws_01f6cc9c6d0d10c60272fa50bb48e57509b3be3b68a0fbf1c79e5953fa848ce0
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > AC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator 38ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > remote delegation to a shared Agent Team, in process (autobyteus-247) > N-303: an inactive Team root is checked against its stored links before a restore; an unlinked sender restores nothing 18ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed 33ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-MPLNDG/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-MPLNDG/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+Created and registered workspace ID: agent_ws_fd43644d483510836e738749eeaed5e0ae77b4f06962d956c8e3b3b3f2f1de1a
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-MPLNDG/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-MPLNDG/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+Reusing registered workspace ID: agent_ws_fd43644d483510836e738749eeaed5e0ae77b4f06962d956c8e3b3b3f2f1de1a
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-73lAoz/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-73lAoz/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+Created and registered workspace ID: agent_ws_727923fc0be5190ca145eec90b206e5dcb178f95e4454cc91003c59a65ec6078
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: false
+}
+
+stderr | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+TASK_PEER_NOTICE_OWED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true,
+  code: 'PEER_UNREACHABLE',
+  reason: 'Node "docker" could not be reached (fetch failed).'
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+TASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: 'studio_team_b' },
+  nodeId: 'srv_node_b_000000000000000000000000000',
+  open: true
+}
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > discovery, then delegation, in process (autobyteus-261 AC-402, AC-408) > A lists its peers, lists B's offer and delegates to the listed Team without being told its address
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-joJ32y/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-joJ32y/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > discovery, then delegation, in process (autobyteus-261 AC-402, AC-408) > A lists its peers, lists B's offer and delegates to the listed Team without being told its address
+Created and registered workspace ID: agent_ws_e0e374ff3aedd9bb26f4c94f2349ddc876c837774a89b7d5bc7f03b59bf41f04
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > all members quiet for the grace period: the root ends, keeping its package (no member interrupted)
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-LkEvva/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-LkEvva/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > all members quiet for the grace period: the root ends, keeping its package (no member interrupted)
+Created and registered workspace ID: agent_ws_b92bc85eeaff0e046a08b2aa3dd9f117ae9f2cae18debed88b4e9e8efde502f4
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a member that is not quiet (waiting for tool approval, or a running background task) keeps the whole Team; its end re-arms
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-0oKqYs/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-0oKqYs/temp_workspace.
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again 34ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > AC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team 30ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > autobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process > a follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered 25ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > discovery, then delegation, in process (autobyteus-261 AC-402, AC-408) > A lists its peers, lists B's offer and delegates to the listed Team without being told its address 15ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > all members quiet for the grace period: the root ends, keeping its package (no member interrupted) 20ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a member that is not quiet (waiting for tool approval, or a running background task) keeps the whole Team; its end re-arms
+Created and registered workspace ID: agent_ws_9d6cffd6bd509601e1b534b131a261e7073ac8e9a712f100a49b4a43a770e3fa
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a message during the grace period cancels it: the member runs, and the grace starts again when it is idle
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-8pIXnn/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-8pIXnn/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a message during the grace period cancels it: the member runs, and the grace starts again when it is idle
+Created and registered workspace ID: agent_ws_ff2674bccbc6e978822c36fe91385a0c31b8cefd25410a71c296b64b1ab3ac5f
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > CR-461-061 (F-43, DTL-005): a member in error (the run's open work) does not keep the Team, as base's task Team; a local Team run (no back-link) has no idle shutdown at all
+Creating new workspace for rootPath: /tmp/api106r11/gate/tmp/remote-team-b-GTOCfe/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api106r11/gate/tmp/remote-team-b-GTOCfe/temp_workspace.
+
+stdout | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > CR-461-061 (F-43, DTL-005): a member in error (the run's open work) does not keep the Team, as base's task Team; a local Team run (no back-link) has no idle shutdown at all
+Created and registered workspace ID: agent_ws_4dd7c0cc142346d2cfb75c57cdc6a0a3e482d6e3633afe420a4be6234e1f698a
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a member that is not quiet (waiting for tool approval, or a running background task) keeps the whole Team; its end re-arms 23ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > a message during the grace period cancels it: the member runs, and the grace starts again when it is idle 19ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts > DS-004: a peer-started Team root's quiet idle shutdown (AR-301) > CR-461-061 (F-43, DTL-005): a member in error (the run's open work) does not keep the Team, as base's task Team; a local Team run (no back-link) has no idle shutdown at all 22ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > NAS-48 AC-004 a grant from B pairs A and B at once: both store the other's key, relation own; signed requests work both ways 16ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > NAS-48 a grant works once; a used, expired, unknown or other-machine grant is refused and nothing is stored 17ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > NAS-46 a host pairs its computer's node: that node names it `host`, the host saves it marked `computer` 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > refuses another node answering at the address, and pairing with this node itself 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > contract §2: B keeps the first offered address that answers as A, skipping one that does not answer or answers as another node 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > contract §2: when A answers at none of its addresses, B refuses and stores nothing; the grant stays unused 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > CR-002 one click: A pairs at the first of the window's address and B's own addresses that answers as B 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > NAS-53 CR-001 a node held with a key is not taken over: another key is refused with or without a grant, no pending request; the same key pairs again 15ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > NAS-23 Pair again: a pair made before node keys is replaced in place, its name kept 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: a node this app does not control (contract §3 case 2) > NAS-49 AC-005 AC-007 Pair waits for the other owner; Accept stores both sides as teammates after A confirms 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: a node this app does not control (contract §3 case 2) > AC-005 Reject: A shows declined and nothing is stored; Cancel: a later Accept is refused and B keeps nothing 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: a node this app does not control (contract §3 case 2) > NAS-50 an acceptance or rejection this node did not ask for is refused, and nothing is stored 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: a node this app does not control (contract §3 case 2) > NAS-51 a forged acceptance naming A's request is not confirmed by the node A asked: nothing stored, the real Accept still works 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: a node this app does not control (contract §3 case 2) > keeps at most 20 pending requests, one per asking node: a repeat replaces it and the oldest is dropped 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: Unpair (contract §2) > NAS-52 AC-008 Unpair tells the other node with a signed message; both records are gone and requests are refused 10ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: Unpair (contract §2) > an unreachable peer is still unpaired here; its own record stays until its next request is refused 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: Unpair (contract §2) > an unsigned unpaired or pair-confirm is not taken (the routes are PEER; the handlers need the peer identity) 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: a node found on the private network (design DS-3, contract §4) > one click for an own node: A asks B through its relay and offers only its private address; B reaches A back through its relay; both records keep the other's machine and account 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: a node found on the private network (design DS-3, contract §4) > PC-F2 one click with a machine, where the window and the grant name only plain addresses: A asks first at B's private address from its own machine list, through its relay; both records keep the machine 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: a node found on the private network (design DS-3, contract §4) > someone else's node: Pair, then their Accept, both over the private network; the records say who added the machine 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: a node found on the private network (design DS-3, contract §4) > refuses pairing over the private network while this node has not joined it, or with a machine the network does not list; nothing is sent 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: over Your VPN (autobyteus-736 C-4, DS-4) > one click at a VPN address: both records keep the routed provider without a machine, and signed requests work both ways 9ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: over Your VPN (autobyteus-736 C-4, DS-4) > Pair and Accept over the VPN: the waiting request and both records name the routed provider 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: over Your VPN (autobyteus-736 C-4, DS-4) > a pair at an address outside the VPN, while Your VPN is in use, records no provider (reached by plain address) 6ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41130) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts > the run ID is the address (autobyteus-492), in process > PRB-002 / AC-005 (DS-003): two PMs a person started on one node message each other by run ID; both logs hold both messages; each is published once, as unrelated (autobyteus-565: each PM's own view shows it) 29ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts > the run ID is the address (autobyteus-492), in process > AC-007 (REQ-010, DEC-003): a stopped run is refused not running and is not woken 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts > the run ID is the address (autobyteus-492), in process > AC-001, AC-004 (DS-001, DS-002): A's PM lists A's other PM (not itself), and B's running PM with node 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts > the run ID is the address (autobyteus-492), in process > AC-006 (DS-004, DS-005): A's PM messages B's PM with node; B's PM answers with node from the header; each node's logs hold both 18ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts > the run ID is the address (autobyteus-492), in process > autobyteus-587 AC-001 (RF-1, RF-7): two PMs no Task links send each other files with node; each lands in the receiver's own folder under the sender's run ID 30ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts > the run ID is the address (autobyteus-492), in process > org-teams-follow-definition SR-016: an Org's agent unit (a run of its own with containedIn) gets a file by run ID with node in its own folder 19ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts > the run ID is the address (autobyteus-492), in process > entry-form row 8: a run ID that does not run on the peer is refused with this node's name for it; the peer wakes nothing; nothing is logged 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts > the run ID is the address (autobyteus-492), in process > a run ID of a peer without node is not running here, and the refusal says to pass node 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts > the run ID is the address (autobyteus-492), in process > autobyteus-80 UC-017: an application's run is not running for a run-ID message from this node or a peer, and is not listed; before, it was reached 17ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > NAS-20 sends the envelope and the request to the peer's pinned address, signed with this node's key (which the peer verifies), and returns the peer's run ID 5ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > NAS-20 a peer at a gateway base path: the request goes to the base path and the signature covers the node route 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > NAS-23 refuses locally, sending nothing, when this node holds no key of the peer (paired before node keys: Pair again) 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > NAS-23 reads the peer's 401 (it holds no key of this node) as not paired 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > NAS-36 reads a 401 from another node now at the peer's address as an identity mismatch, not as unpaired 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > autobyteus-247 G-7: reads a started Team (its coordinator and members); an answer without the run it started is unreachable 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > G-2: a message names the root that receives it on the peer 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > autobyteus-587: reference files (RFC-001 § 6) > a message carries its files as the peer holds them: {sha256, size, name} 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > autobyteus-587: reference files (RFC-001 § 6) > status is read strictly: one entry per file asked, in order, with counts; anything else is unreachable 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > autobyteus-587: reference files (RFC-001 § 6) > a piece is a signed PUT of raw bytes: the envelope, offset and size in the signed query, the body's hash in the signature 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > autobyteus-261: availability and available agents send only the envelope to their routes 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > autobyteus-261 N-401: reads a peer's list strictly; any entry with another field, or a bad one, makes the answer malformed 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > refuses an answer from a server that is not the pinned peer (identity mismatch) 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > words a peer's refusal for the agent, naming the peer by this owner's label 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > maps a transport failure, an HTTP error and a timeout to PEER_UNREACHABLE within the bound (QR-102) 22ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > sends nothing to a node that is not a peer, and never reaches a private-network peer around the network relay 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > reads a URL's server identity from its public status route, and refuses what is not an AutoByteus node 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > one-nodes-tab REQ-707: an identity probe that gets no answer names its cause, never 'fetch failed' 21ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > one-nodes-tab REQ-707: an unreachable peer's refusal carries the reason; the agent's text is unchanged 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > calls a server that answered with a page, or with another status, not an AutoByteus node, never unreachable (CR-002) 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts > PeerClient > autobyteus-426 REQ-020: names a host name the node's Host gate refuses; another 403 stays not an AutoByteus node 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > autobyteus-591 DN-2, NAS-41: a delegated run's state goes to its handler with the calling peer; a malformed one is refused before it 5ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > FU-003 (org-teams-follow-definition DS-007): a Team run's members go to their handler with the calling peer; a malformed one is refused before it 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > dispatches an admitted request to the one handler of its kind, with the calling peer; every answer names this node 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > checks the target node first, then the pairing, before any dispatch (autobyteus-661 D-4: no switch) 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > NAS-21 refuses a request whose fromNodeId is not the peer its signature proved, before any dispatch 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > answers 400 for a malformed body and dispatches nothing 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > passes a handler's refusal through with this node's ID 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > autobyteus-261: availability is the admission itself; available agents dispatch to the one lister; both name this node 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > autobyteus-261: both kinds keep the admission order (target node, pairing) and refuse a malformed body 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > autobyteus-492: run-messages and running-agents > a message by run ID is parsed without a root and handed to the receiver's acceptRunMessage, with the calling peer 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > autobyteus-492: run-messages and running-agents > a malformed message by run ID is 400; nothing is dispatched 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > autobyteus-492: run-messages and running-agents > QR-003: both new requests pass the same admission first: an unauthenticated caller and a node that is not a peer are refused before any handler 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > autobyteus-492: run-messages and running-agents > the running runs: the envelope only, answered with this node's ID 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > autobyteus-587: reference files (RFC-001 § 6) > a message and a run message carry their files strictly: each {sha256 of 64 hex, size, name}; a malformed one is 400 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts > PeerGateway > autobyteus-587: reference files (RFC-001 § 6) > status and pieces pass the same admission first, then reach the node's received files 1ms
+stdout | tests/unit/private-network/node-info.test.ts > POST /rest/remote/info > is exempt (no credential: an asking node is no peer yet), and answers over each network by its own switch
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/relay from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/private-network/relay from 127.0.0.1
+
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time 2ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed 1ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeInfoResponder > REQ-004 REQ-005 answers on the private network only while visible there, and elsewhere only while visible on the local network 1ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeInfoResponder > autobyteus-736 SCN-003: over Your VPN it answers a caller inside the VPN in use while visible on the private network, nobody else 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > POST /rest/remote/info > is exempt (no credential: an asking node is no peer yet), and answers over each network by its own switch 86ms
+stderr | tests/unit/private-network/node-info.test.ts > /rest/private-network/provider-switch (autobyteus-736 C-5) > NAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/provider-switch?to=x from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > /rest/private-network/provider-switch (autobyteus-736 C-5) > NAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/provider-switch from 127.0.0.1
+
+ ✓ tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused 14ms
+ ✓ tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > says no private network is set up (409), and passes on an extension that cannot answer (502) 8ms
+ ✓ tests/unit/private-network/node-info.test.ts > /rest/private-network/provider-switch (autobyteus-736 C-5) > NAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code 9ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts > PeerConnector > reaches a private-network peer only through the network relay: CONNECT to its private address with the relay credential; request, pairing message and run-view upgrade arrive signed and unchanged 90ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts > PeerConnector > one dispatcher per relay start; a stale credential is refused by the relay and the request fails; a peer paired by plain address goes directly 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts > PeerConnector > without the relay a private-network peer is unavailable with the reason, never reached directly 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts > PeerConnector > AC-017: a peer paired over Tailscale while Tailscale is not on is unavailable, the reason naming its provider; the relay is never asked 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts > PeerConnector > autobyteus-736 C-4: a peer paired over Your VPN (provider, no machine) is reached directly while Your VPN is on, never through the relay; otherwise it is unavailable 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts > direct peers' dispatcher > a direct target's fetch options carry one no-keep-alive dispatcher, the same for every direct target, never a relay's 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts > direct peers' dispatcher > each direct request opens its own connection; Node's shared dispatcher reuses one (the control) 18ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts > direct peers' dispatcher > a peer WebSocket still opens directly through it 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts > direct peers' dispatcher > closes with the connector 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > RemoteMessageReceiver resolves targetRoot by kind (G-2) > a message for a Team member goes to that Team root, with the message as sent 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > RemoteMessageReceiver resolves targetRoot by kind (G-2) > each root kind, both directions: a run on this node for a peer (agent, agent_team) or a coordinating run (any kind) 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > RemoteMessageReceiver resolves targetRoot by kind (G-2) > a work packet starts the Agent run or the Team's coordinator; an Org is never started for a peer 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > RemoteMessageReceiver resolves targetRoot by kind (G-2) > a root that is gone, or that cannot be restored, is not found 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > autobyteus-591 S-5: the delegating node's accepted message or work clears B's closed record > an accepted message or work packet clears it for the sending node; a refused one, or an Org, does not 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > autobyteus-591 S-5: the delegating node's accepted message or work clears B's closed record > a failure to write the record still answers accepted, and is logged 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > the stored-link check before a restore (N-303, N-304) > asks the directory first, with who sends it from which node to which agent 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > the stored-link check before a restore (N-303, N-304) > an unlinked sender is refused without restoring anything; a root with no stored package is not found 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > an accepted work packet's content is the run's title (autobyteus-269) > records the packet's description for its root, Agent or Team, once the root accepted it 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > an accepted work packet's content is the run's title (autobyteus-269) > records nothing for a refused packet, for a refused link, or for a message 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > an accepted work packet's content is the run's title (autobyteus-269) > a failure to record the title still answers accepted, and is logged 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > autobyteus-492 DS-004: a message by run ID only (acceptRunMessage) > a running agent: its active root (never restored) accepts it with the sender's node; no stored-link check, no restore 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > autobyteus-492 DS-004: a message by run ID only (acceptRunMessage) > entry-form row 8: a run ID no running agent here has is refused not running; nothing is resolved or restored 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > autobyteus-492 DS-004: a message by run ID only (acceptRunMessage) > entry-form row 11 (BEH-006, AR-006): a team run's ID that runs here is refused with its coordinator's run ID 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > autobyteus-587 (RF-5): a request's files are complete here before any root sees it > a message or work packet naming a file this node does not hold complete is refused, after the link check, and reaches no root 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts > autobyteus-587 (RF-5): a request's files are complete here before any root sees it > complete files go with the message and the work packet to the root, which places them 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > AC-201 / AC-205: prepares a run of the Agent at its catalog address with its default, the temp workspace and auto-approve on 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > autobyteus-32 CR-001: with Model Routing on, B holds the copy's records naming the delegating node only (no run ID or agent name of A) 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > with Model Routing off, B holds no records 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > autobyteus-455 AC-004: prepares a run of the Daily Assistant like any shared Agent 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > AC-204: refuses an address with no delegable Agent (unknown, the Model Router, team-local, application-owned) and prepares nothing 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > autobyteus-247 BEH-301: hands a shared Agent Team's resolved source to the Team starter, with the back-link; prepares no Agent run 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > REQ-302 / AC-302: refuses a Team with an agent covered by no default, naming the Team, before anything starts 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > AC-202: refuses an Agent with no default, or an incomplete one, as NO_DEFAULT_RUNTIME, and prepares nothing 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > AC-203: refuses a default that can't run here with its reason, and a run that could not be prepared 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > RemoteDelegationReceiver resolves through the shared catalog admission > autobyteus-22 SR-004 (AC-B6): a default on a signed-out runtime is refused with the shared detail, which A words in full 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts > peerRefusalText words B's refusals on A (design § Contract Between Nodes) > names the node, the address or the target, with the target's kind (autobyteus-261 DEC-407) 0ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41206) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > remote endpoint kinds (AR-006) > a delegated run (on the delegating node): only its delegator, the link's Task, a plain message request 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > remote endpoint kinds (AR-006) > autobyteus-247 G-1: a delegated Team is one endpoint per member; only its delegator, the Team's Task, the Team as the root there 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > remote endpoint kinds (AR-006) > a delegator (on the node that runs the delegated run): only the host, no Task here, the coordinating run echoed, the work packet 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > remote endpoint kinds (AR-006) > G-8: a Team root's delegator pairs with every member; the work packet is for a member, from the delegator on its node 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > remote endpoint kinds (AR-006) > autobyteus-492: an unlinked run is named by node and run ID only, pairs with the one local agent of its message, and asks for a run_message (no root) 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > remote endpoint kinds (AR-006) > RemoteRunLinks holds membership only: both kinds by run ID, and the inbound link check by node, sender and target 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > RemoteMessageSend: the one owner of the outbound sequence (AR-005, AR-008; autobyteus-587 SR-010) > prepares, delivers with the files the caller uploaded, then commits; the result names the node and the files sent; the line keeps the sender's paths 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > RemoteMessageSend: the one owner of the outbound sequence (AR-005, AR-008; autobyteus-587 SR-010) > autobyteus-492 DS-004, DS-006: the root's link when the sender is paired on that node, else an unlinked run_message to the same run 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > RemoteMessageSend: the one owner of the outbound sequence (AR-005, AR-008; autobyteus-587 SR-010) > a link applies only on its own node: the same run ID on another node goes as a one-message unlinked_run there (the node rule is PeerRunNodes', before) 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts > RemoteMessageSend: the one owner of the outbound sequence (AR-005, AR-008; autobyteus-587 SR-010) > a refusal of the engine or of the peer stops there: nothing is delivered or written 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts > StandaloneRunAgentAccess (a remote Agent) > presents the host's events and follows a restored host through the root's agent-ready hook 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts > StandaloneRunAgentAccess (a remote Agent) > ends when the run ends by any path (not on idle shutdown): onEnded once, and every subscription released (F-004) 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts > StandaloneRunAgentAccess (a remote Agent) > posts the owner's message as user input under the owner heading, interrupts the agent and stops the root 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts > TeamRunAgentAccess (a remote Team) > sends its members' output only, and follows the root across a quiet shutdown (each member then offline, CR-461-061) and a restore 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts > TeamRunAgentAccess (a remote Team) > ends when the Team run is stopped by any path (lifecycle ending 'stopped'), but not on idle shutdown (F-004) 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts > TeamRunAgentAccess (a remote Team) > posts and interrupts through the member command path and terminates the Team run 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts > TeamRunAgentAccess (a remote Team) > presents a member's status and token usage only: its conversation and its input are its own stream's (autobyteus-688 C-6) 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: pieces and status (DS-003, RF-11) > appends pieces at the bytes held, completes the file on the last one, and answers what it holds 27ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: pieces and status (DS-003, RF-11) > a piece at another offset writes nothing and answers the bytes held (two uploads of one content resume from there) 8ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: pieces and status (DS-003, RF-11) > two senders of the same content at once: every piece lands once, both see it complete 25ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: pieces and status (DS-003, RF-11) > enforces the per-file limit on every piece, refuses a piece past the size, and removes a file whose content does not match 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: pieces and status (DS-003, RF-11) > an empty file is one empty piece 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: verify and placement (RF-5, RF-7, RF-12) > verify: every file complete with its size, else the first that is not 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: verify and placement (RF-5, RF-7, RF-12) > names the files first, then places read-only hard links by sender; the same sender's same name is replaced, another sender's is not 11ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: verify and placement (RF-5, RF-7, RF-12) > a file the store no longer holds fails the placement by name; a delivery without files names and places nothing 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: verify and placement (RF-5, RF-7, RF-12) > only into an agent folder inside the node's memory, with safe names (RF-12) 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: sweep (DS-004, RF-10) > removes an entry no agent folder links to only after 24 h untouched; a linked one stays; old .partials go, recent ones stay 23ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: sweep (DS-004, RF-10) > a status touches a complete entry, so a file a call in flight deduplicated is not swept 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts > ReceivedFiles: sweep (DS-004, RF-10) > a multi-file call while a history delete sweeps: the file it deduplicated and the one still arriving stay, and both are placed 28ms
+stdout | tests/unit/private-network/found-nodes.test.ts > FoundNodes over a network > AC-003 finds the other node through the relay and its caller socket while it is visible, and not after it turns Visible off
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes > REQ-004 asks each online machine but this one at its private address; lists visible nodes that are neither this node nor paired, marked yours or someone else's 3ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes > REQ-004 lists nothing found on the private network unless joined; says so without a private network or when the extension cannot answer 1ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes > REQ-018 local network: leaves out this node, paired nodes and a node already found on the private network (shown once, from there) 0ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes over Your VPN (autobyteus-736 DS-3, C-5) > scans the range of the VPN in use (from this node's own address) and lists the visible nodes with no machine, under the routed provider 1ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes over Your VPN (autobyteus-736 DS-3, C-5) > says rangeUnknown or tooLarge (wider than /24) with no nodes and no scan; not in use reads as notJoined 1ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes over a network > AC-003 finds the other node through the relay and its caller socket while it is visible, and not after it turns Visible off 75ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41289) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts > RemoteRunViewProvider behind the gateway > answers summaries only for runs the calling node's delegation started, with the stored title and live statuses 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts > RemoteRunViewProvider behind the gateway > a command is checked for the paired agent; the run's end, by any path, closes its observation 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts > RemoteRunViewProvider behind the gateway > CR-461-090: an observation opens with each running agent's current status, read after its listener is attached; a stopped run sends none 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts > RemoteRunViewProvider behind the gateway > an observation of a run another node started is refused before anything is observed 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts > RemoteRunViewProvider behind the gateway > SR-088: an agent's own stream snapshot and its numbered frames, each behind the link check, for the paired agent only 3ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > a stand-in overlay that never joins: Your VPN is put back with its choice after the bounded wait; a VPN client is admitted before, during and after 157ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > a stand-in overlay that joins: switched; the hold is released (the VPN is no longer accepted) and visibility is off 3ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > to Your VPN: it uses the chosen VPN at once (ready without waiting) and the VPN is accepted without a restart 3ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > a routed target with no VPN connected, or several and none chosen, is refused before any change 1ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > the preview names the old provider, the peers paired over it and the overlay target's readiness as unknown 0ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41307) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts > RemoteTeamRunStarter: a resolved Team source → createTeamRun (G-9) > creates the Team run with every member's resolved launch, the Team default, the temp workspace, auto-approve and the back-link 8ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts > RemoteTeamRunStarter: a resolved Team source → createTeamRun (G-9) > N-302: a member added to the definition between resolution and creation is refused; nothing is created 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts > RemoteTeamRunStarter: a resolved Team source → createTeamRun (G-9) > N-302: a member removed, or of another Agent, is refused the same way 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts > RemoteTeamRunStarter: a resolved Team source → createTeamRun (G-9) > N-302: a created Team whose coordinator is not the resolved one is terminated, then refused 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts > RemoteTeamRunStarter: a resolved Team source → createTeamRun (G-9) > any other creation failure is AGENT_CANNOT_RUN with its reason 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts > PeerDirectory > NAS-19 saves a pair in peers.json (mode 0600, exact keys: contract §1); lists it as paired, never with its key 9ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts > PeerDirectory > NAS-46 a computer node's record carries `computer: true` on disk; a private-network pair keeps its machine and account 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts > PeerDirectory > autobyteus-736 C-4: a pair over Your VPN keeps its routed provider without a machine, on disk and after a new read 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts > PeerDirectory > NAS-23 a pair made before node keys reads as not paired (Pair again); pairing again keeps its name and mark and sets key, address and relation 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts > PeerDirectory > NAS-53 CR-001 never replaces a held key: another key for a paired node is PEER_KEY_CONFLICT; the same key renews the record 5ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts > PeerDirectory > refuses pairing this node itself; a wanted name is made valid and unique 8ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts > PeerDirectory > renames (the name only); removing a peer forgets its key and publishes the revocation that closes its sockets (NA-11) 8ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts > PeerDirectory > one-nodes-tab TR-711: changes a plain-address peer's address only when the same node answers there; a private-network peer's is fixed 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts > PeerDirectory > one-nodes-tab REQ-708: an unreachable loopback address says loopbackInContainer only when this node runs in a container 5ms
+stdout | tests/unit/private-network/private-network-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41331) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+Initialized server settings service with 39 predefined settings
+
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on 9ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists 2ms
+ × tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 9ms
+   → expected { …(6) } to deeply equal { state: 'notSetUp', …(5) }
+ × tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 3ms
+   → expected { …(6) } to deeply equal { state: 'joined', …(5) }
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code 3ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing 2ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41377) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts > FU-003: the delegating node's record of a peer Team run follows its members > the Task side: every entry naming that run on that node takes the members; the same again changes nothing; another node's is not linked 20ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts > FU-003: the delegating node's record of a peer Team run follows its members > in process: B's Team run tells A after its change, through the signed peer request; A takes it only for its own delegation 14ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts > FU-003: the delegating node's record of a peer Team run follows its members > one notice at a time, members read when sent: a change while one is on its way sends once more, never out of order 54ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts > FU-003: the delegating node's record of a peer Team run follows its members > reconcile at the next contact: B's summary of a Team run carries its members; a malformed one is left out, not the summary 2ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > autobyteus-737: names the provider that is on, and a provider by its item's name, else by its id 3ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > says no private network is set up when no extension that is on provides it 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > calls the provider's role actions and reads their answers 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > refuses an answer in another form instead of guessing 0ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > T-6 overview: state, this machine and the network's machines while joined; never throws 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > knows a provider's kind from its installed description 0ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > the card's VPN state, in the rule order container → not routed → in use → changed → off → offer → none 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > the VPN in use takes its accepted ranges from core's facts, matched by address; none when not in use or the VPN is gone 0ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > useNetwork and stopUsing: only a connected VPN, only on a routed provider; admission is told after each 1ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > AC-013 announces this node (`_autobyteus._tcp`, its name, port, TXT id) while the switch is on and the node accepts its local network; off withdraws it 3ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > announces again under a new name or port, shortens a name to one DNS label, and withdraws on close 1ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > a failure of the network stack is reported and leaves the node unannounced; it never throws 54ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkBrowser > AC-013 lists each node announced on the local network as name, node ID and address; reads strictly 5ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkBrowser > stops browsing when nobody looked for a while; a failure lists nothing and is reported 2ms
+ ✓ tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-view-sequence.test.ts > messages with a remote endpoint keep the root view stream consecutive (CR-001) > Team root: no COMMUNICATION event for them; the member-input of the reply follows without a gap 9ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-message-view-sequence.test.ts > messages with a remote endpoint keep the root view stream consecutive (CR-001) > 'Agent root (standalone)': the messages its view shows are published, with consecutive sequences 3ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts > PeerClient run views (autobyteus-278) > N-401: an observation accepts frames only after the first frame names the pinned node; close() ends it silently
+An observation frame from node 'docker' was not readable; it was dropped.
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts > PeerClient run views (autobyteus-278) > asks one node for its runs' summaries and reads the answer strictly 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts > PeerClient run views (autobyteus-278) > passes an owner command; a refusal stays a refusal 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts > PeerClient run views (autobyteus-278) > NAS-20 an observation of a peer at a gateway base path opens the base path and signs the node route 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts > PeerClient run views (autobyteus-278) > N-401: an observation accepts frames only after the first frame names the pinned node; close() ends it silently 16ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts > PeerClient run views (autobyteus-278) > a refusal, another node's first frame, no first frame in time or the peer closing ends the stream once 82ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts > ClosedDelegations > absence means open: no file is an empty record; close writes a plain list, reloaded after a restart; open removes it 15ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts > ClosedDelegations > is idempotent: a closed run keeps its first time; opening an open run writes nothing 8ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts > ClosedDelegations > S-5: only the run's delegating node opens it by a message; another node's message leaves it closed 5ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts > ClosedDelegations > a run deleted on this node leaves the record (ARCH-REV-004 note 1); an Org is never in it 61ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts > ClosedDelegations > reads tolerantly: an unreadable file is an empty record with a warning; unknown fields and invalid entries are skipped 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts > DelegatedRunStateHandler > closed: checks the caller's own delegation, records the run, then stops it (team or agent); answered after the Stop 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts > DelegatedRunStateHandler > open: removes the record and starts nothing 6ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts > DelegatedRunStateHandler > REQ-003: a run that is not the caller's delegation, or no run, is refused; nothing is recorded or stopped 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts > DelegatedRunStateHandler > a Stop that failed is refused (the delegating node sends it again); a run opened during its Stop answers open 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts > PeerNodeDiscovery.listPeerNodes (DS-001) > AC-401: each registered peer, in registration order, with its status now; only an accepted answer is available 60ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts > PeerNodeDiscovery.listPeerNodes (DS-001) > an empty list, with nothing sent, when this node has no peer (autobyteus-661 D-4: no switch; pairing decides) 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts > PeerNodeDiscovery.listAvailableAgents (DS-002) > an available peer's offer, entries as sent (no empty description) 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts > PeerNodeDiscovery.listAvailableAgents (DS-002) > an unavailable peer gives the specific reason, worded as for delegate_task (SCN-402) 55ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts > PeerNodeDiscovery.listAvailableAgents (DS-002) > AC-404: a node that is not a peer is refused here, with nothing sent 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts > PeerNodeDiscovery.listAvailableAgentsOf (autobyteus-267: the Nodes page) > a peer's offer by node ID, with the same answers and refusals as by name 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts > PeerNodeDiscovery.listAvailableAgentsOf (autobyteus-267: the Nodes page) > the name-based method (the agent tools) goes through it: one path 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts > PeerNodeDiscovery.listAvailableAgentsOf (autobyteus-267: the Nodes page) > one-nodes-tab DS-004: checkAvailabilityOf asks one peer whether it admits this node now; an unreachable one says why 53ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > REQ-003 AR-005: a handed-over connection is served by the node's HTTP server, with the caller its preamble names 11ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > autobyteus-737: the node stamps the provider that is on; a provider the program's line claims is ignored; with none on the connection is closed 4ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > REQ-003: the node's TCP port gives no caller, whatever the client writes (a forged preamble or header) 2ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > a connection without a valid preamble is closed before the HTTP server sees it 2ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > a preamble split across writes, and a request body right after it, are read intact 26ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > a data folder path too long for a Unix socket is reported, and the node starts without the socket 1ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > caller preamble and socket location > reads only a well-formed preamble 0ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > caller preamble and socket location > AR-005: on Windows a named pipe, new at every start; elsewhere <data>/private-network/caller.sock 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts > PeerAgentRun / PeerTeamRun > a message keeps its text and window identity; an interrupt stays one; a tool approval has no remote form 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts > PeerAgentRun / PeerTeamRun > a command goes to the node with the run that names it there; a Team member's goes to the Team run 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts > PeerAgentRun / PeerTeamRun > N-13: a first-input-only post (restart resume) is refused; nothing reaches the node 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts > PeerAgentRun / PeerTeamRun > Stop terminates the run on its node, a Team through its coordinator; an offline node and remote collaboration off are refused 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts > PeerAgentRun / PeerTeamRun > SR-067 G-1: status() asks its node; an unanswered node is not reachable 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts > peerRunOf > finds a peer run by its own ID or by a member's, through the tree; never through a root; a local run is null 0ms
+stdout | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > autobyteus-737 NAS-47: the paired machine ID arriving through another provider's network is another machine, and is refused
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > REQ-003 the private network's admission is its own: the TCP port from this computer is refused here, a handed-over connection is not
+Node request refused NODE_NETWORK_REFUSED /rest/remote/availability from 127.0.0.1
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > credentials still apply on the private network: an unsigned request to a peer route is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/remote/availability from unknown
+
+ ✓ tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route 55ms
+ ✓ tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > autobyteus-737 NAS-47: the paired machine ID arriving through another provider's network is another machine, and is refused 7ms
+ ✓ tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > REQ-003 the private network's admission is its own: the TCP port from this computer is refused here, a handed-over connection is not 6ms
+ ✓ tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > credentials still apply on the private network: an unsigned request to a peer route is refused 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/private-network-reachability.test.ts > PrivateNetworkReachability with the peer client (REQ-017) > online but not answering → possiblyBlocked; offline → offline; not listed → timeout; answering → normal 7ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/private-network-reachability.test.ts > PrivateNetworkReachability with the peer client (REQ-017) > a peer not on the private network is never asked about; a blocked peer that answers again leaves the list 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/private-network-reachability.test.ts > PrivateNetworkReachability with the peer client (REQ-017) > CR-T5-003: the list is read against the current peers: renamed → the new name; unpaired, removed or off the network → gone 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/private-network-reachability.test.ts > PrivateNetworkReachability with the peer client (REQ-017) > without a private network the transport's reason stays 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/private-network-reachability.test.ts > PrivateNetworkReachability with the peer client (REQ-017) > CR-661-01: explain gives the reason with the words an agent reads; the transport's own detail stands otherwise 0ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41488) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts > this node's identity held back > the status route answers 503 with NODE_IDENTITY_NOT_MIGRATED and writes no identity
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts > this node's identity held back > the status route answers 503 with NODE_IDENTITY_NOT_MIGRATED and writes no identity 41ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts > this node's identity held back > the gateway answers inbound requests 503 with the code and dispatches nothing 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts > this node's identity held back > the client refuses outbound requests with the code and sends nothing 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts > this node's identity held back > pairing is refused with the code (settings error), before anything is sent 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts > another node's identity held back (it answers 503 with the code) > a request to it is refused with the code and its name, not as unreachable 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts > another node's identity held back (it answers 503 with the code) > its identity probe says so, not 'not an AutoByteus node'; any other 503 keeps today's meaning 0ms
+stdout | tests/unit/api/rest/remote-collaboration/remote-run-observations-route.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41500) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/api/rest/remote-collaboration/remote-run-observations-route.test.ts > the run-observations route > sends {nodeId} before a frame the live run produces while being subscribed, then that frame
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/api/rest/remote-collaboration/remote-run-observations-route.test.ts > the run-observations route > sends {nodeId} before a frame the live run produces while being subscribed, then that frame 152ms
+ ✓ tests/unit/api/rest/remote-collaboration/remote-run-observations-route.test.ts > the run-observations route > A's real client accepts the stream and receives the immediate frame and later ones; nothing ends it 169ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-catalog-lister.test.ts > RemoteCatalogLister (autobyteus-261) > AC-402: shared Agents then shared Teams, with only name, kind, address and a description when there is one 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-catalog-lister.test.ts > RemoteCatalogLister (autobyteus-261) > REQ-402: every listed address is one a delegation from a peer accepts, at the same definition 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-catalog-lister.test.ts > RemoteCatalogLister (autobyteus-261) > reads the catalog on every call: a Team added between two calls is in the second (AC-405, REQ-407) 1ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41516) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts > pairing GraphQL (autobyteus-661) > NAS-08 every pairing change and the request lists are refused to a phone 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts > pairing GraphQL (autobyteus-661) > a grant for a known relation only; Pair answers paired with the peer, or waiting with the request ID 2ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts > pairing GraphQL (autobyteus-661) > a refused pair is a GraphQL error with the settings code and details 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-store.test.ts > PeerStore (peers.json) > NAS-23 reads a migrated row (no key) and a current row; unknown fields are dropped and absent ones written as null 9ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-store.test.ts > PeerStore (peers.json) > reads only the current shape: a released row (baseUrl, peerSecret) is not read, and an unknown relation is refused 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-store.test.ts > PeerStore (peers.json) > AC-013 (autobyteus-737): a row with a machine and no provider is left out with a warning, and kept exactly on write until the migration converts it 9ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-store.test.ts > PeerStore (peers.json) > a missing file has no peers 1ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/peer-agent-stream.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-agent-stream.test.ts > node B's agent stream for the peer that started its run > serves a peer team's coordinator and member: each snapshot, then each live frame once 4ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-agent-stream.test.ts > node B's agent stream for the peer that started its run > follows an agent across a stop and a restore: its frames name the new sequence; a stopped agent's snapshot is its stored window 1ms
+stdout | tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:41544) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts > peerNodeOffer > maps an accepted offer to entries: name, kind, description or null; no address 3ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts > peerNodeOffer > maps a refusal to its code only (the window words the reason), and an empty offer to no entries 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts > peerNodeOffer > one-nodes-tab REQ-707: an unreachable peer's offer carries the classified reason 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts > one-nodes-tab settings operations > peerNodeAvailability answers whether a peer admits this node now, or its refusal and reason 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts > one-nodes-tab settings operations > changePeerAddress goes through the peer directory 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-started-run-launches.test.ts > PeerStartedRunLaunches (node B) > an agent run's own launch and a team's members' launches, from their own files; a changed launch reads changed 15ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-started-run-launches.test.ts > a run summary's launches (node A, strict) > parsed when sent; none from a peer that does not send them; a malformed one makes the answer malformed 1ms
+ ✓ tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > NAS-39 checks a regular file by absolute path, read-only, with its type and version 6ms
+ ✓ tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > follows a symbolic link to its target and types it by the real path 3ms
+ ✓ tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > refuses a relative path, a '..' segment, a NUL byte and a missing value with NODE_FILE_PATH_INVALID 3ms
+ ✓ tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > answers a missing file (and a file below a file) 404 NODE_FILE_NOT_FOUND, a folder 400 NODE_FILE_IS_FOLDER 3ms
+ × tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > answers a path the operating system refuses, or a link loop, 400 NODE_FILE_UNREADABLE, with no path in the message 8ms
+   → expected { ok: true, …(3) } to match object { ok: false, statusCode: 400, …(1) }
+(17 matching properties omitted from actual)
+stdout | tests/unit/api/rest/remote-collaboration/remote-peer-activity-hook.test.ts > the remote routes' peer activity hook > reports the peer's node ID for its request; an owner's request beside the remote routes reports nothing
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/api/rest/remote-collaboration/remote-peer-activity-hook.test.ts > the remote routes' peer activity hook > reports the peer's node ID for its request; an owner's request beside the remote routes reports nothing 52ms
+ ✓ tests/unit/api/rest/remote-collaboration/remote-peer-activity-hook.test.ts > the remote routes' peer activity hook > a failing report never fails the request 7ms
+ ✓ tests/unit/private-network/vpn-scanner.test.ts > vpnScanAddresses > every host of a /24 but this node's own; none wider than /24 or malformed; /31 and /32 as they are 3ms
+ ✓ tests/unit/private-network/vpn-scanner.test.ts > VpnScanner > asks each address on both ports directly (no network machine), keeps who answered once per node, the first port first 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/transport-failure-reason.test.ts > transportFailureReason > classifies the measured shapes: refused, refused on localhost (AggregateError), unknown host, timeout 1ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/transport-failure-reason.test.ts > transportFailureReason > reads a temporary name failure as not found, a connect timeout as timeout, and anything else as unreachable 0ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-child-output-projection.test.ts > a peer run in a delegator's view > the Team root's idle shutdown follows its own agents' status (a peer run's frames never reach the root: SR-066) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/node-files/node-file-reader.test.ts > NodeFileReader (autobyteus-436) > answers a path the operating system refuses, or a link loop, 400 NODE_FILE_UNREADABLE, with no path in the message
+AssertionError: expected { ok: true, …(3) } to match object { ok: false, statusCode: 400, …(1) }
+(17 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "NODE_FILE_UNREADABLE",
+-   "ok": false,
+-   "statusCode": 400,
++   "ok": true,
+  }
+
+ ❯ tests/unit/node-files/node-file-reader.test.ts:65:72
+     63|     if (process.platform !== "win32" && process.getuid?.() !== 0) {
+     64|       await fs.chmod(path.join(root, "folder"), 0o000);
+     65|       expect(await reader.open(path.join(root, "folder", "notes.md")))…
+       |                                                                        ^
+     66|     }
+     67|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+AssertionError: expected { …(6) } to deeply equal { state: 'notSetUp', …(5) }
+
+- Expected
++ Received
+
+@@ -5,9 +5,9 @@
+    "possiblyBlocked": [],
+    "state": "notSetUp",
+    "vpn": {
+      "inUse": null,
+      "previous": null,
+-     "state": "notRouted",
++     "state": "container",
+      "vpns": [],
+    },
+  }
+
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:72:59
+     70|     await expect(resolver.privateNetwork(context("phone"))).rejects.to…
+     71|     // Not joined: no peer is read as possibly blocked (REQ-017).
+     72|     await expect(resolver.privateNetwork(context("owner"))).resolves.t…
+       |                                                           ^
+     73|       machine: null, machines: [], possiblyBlocked: [], vpn: NOT_ROUTE…
+     74|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+AssertionError: expected { …(6) } to deeply equal { state: 'joined', …(5) }
+
+- Expected
++ Received
+
+@@ -15,9 +15,9 @@
+    ],
+    "state": "joined",
+    "vpn": {
+      "inUse": null,
+      "previous": null,
+-     "state": "notRouted",
++     "state": "container",
+      "vpns": [],
+    },
+  }
+
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:93:81
+     91|     bindProcessRemoteCollaboration(services);
+     92|     try {
+     93|       await expect(new PrivateNetworkResolver().privateNetwork(context…
+       |                                                                                 ^
+     94|         machine, machines: [], possiblyBlocked: [{ nodeId: "srv_b", na…
+     95|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 41 passed (43)
+      Tests  3 failed | 324 passed (327)
+   Start at  20:49:45
+   Duration  30.09s (transform 6.03s, setup 1.81s, import 20.53s, tests 3.37s, environment 3ms)
+
+# exit 1  (2026-12-14T20:50:15Z)

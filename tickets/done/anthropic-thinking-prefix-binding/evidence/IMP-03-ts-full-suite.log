@@ -1,0 +1,27 @@
+# Check ID: IMP-03 (full autobyteus-ts suite, compared with the base)
+# Command: pnpm -C autobyteus-ts exec vitest run --no-watch   (base run: the same command on 6f7a8654d9 before any edit)
+# Commit: 4f386fb71d (clean tree for autobyteus-ts and autobyteus-server-ts)
+# Environment: Linux 6.12.54-linuxkit (root), node v22.23.5, pnpm 10.28.2, NODE_ENV=development
+# Date: 2026-12-14
+
+## base (6f7a8654d9, before any edit)
+ Test Files  6 failed | 410 passed | 24 skipped (440)
+      Tests  9 failed | 2695 passed | 111 skipped (2815)
+
+## after (4f386fb71d)
+ Test Files  6 failed | 416 passed | 24 skipped (446)
+      Tests  9 failed | 2784 passed | 111 skipped (2904)
+   Duration  125.85s (transform 15.97s, setup 13.44s, import 187.21s, tests 398.79s, environment 28ms)
+
+## failing tests after: identical to the base's nine (diff of the two sorted lists is empty)
+tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio
+tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should return a completion for a text model
+tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should stream responses from a text model
+tests/integration/tools/terminal/isolated-pty-session.test.ts > IsolatedPtySession integration > repairs non-executable node-pty spawn-helper before starting the bridge
+tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before background spawning starts
+tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before foreground execution starts
+
+## why these nine fail on the base too: LM Studio server not reachable (6), node-pty spawn helper in this container (1), and two cwd-permission tests that need a non-root user (2); none exercises this ticket

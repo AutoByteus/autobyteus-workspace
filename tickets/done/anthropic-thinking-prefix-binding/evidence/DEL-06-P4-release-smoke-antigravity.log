@@ -1,0 +1,1086 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:64614) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/agy-linked-skills-e2e-7MWHjI
+Updated config file path to /tmp/agy-linked-skills-e2e-7MWHjI/.env
+Loading environment from: /tmp/agy-linked-skills-e2e-7MWHjI/.env
+◇ injected env (2) from ../../../../../../../tmp/agy-linked-skills-e2e-7MWHjI/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/agy-linked-skills-e2e-7MWHjI
+DB DIRECTORY: /tmp/agy-linked-skills-e2e-7MWHjI/db
+LOGS DIRECTORY: /tmp/agy-linked-skills-e2e-7MWHjI/logs
+DOWNLOAD DIRECTORY: /tmp/agy-linked-skills-e2e-7MWHjI/download
+MEMORY DIRECTORY: /tmp/agy-linked-skills-e2e-7MWHjI/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mCreating temp workspace at: /tmp/agy-linked-skills-e2e-7MWHjI/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/temp_workspace.
+Initialized TempWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-chat
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-chat.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mCreated and registered workspace ID: agent_ws_f3940f04100fdf1aa5820ca4b29c848f409f0570f7efddb7f3e6325a182c96b1
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mAgent websocket attached for run daily_assistant_26d5433e809248f4bf7d3387583c4cef
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mCreated agent session 476fe6cc-0200-4791-9e38-8b561a8f9ce4 for run daily_assistant_26d5433e809248f4bf7d3387583c4cef
+Agent WebSocket connected: session=476fe6cc-0200-4791-9e38-8b561a8f9ce4, run=daily_assistant_26d5433e809248f4bf7d3387583c4cef
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/daily_assistant_26d5433e809248f4bf7d3387583c4cef/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-chat
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-chat.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_f3940f04100fdf1aa5820ca4b29c848f409f0570f7efddb7f3e6325a182c96b1
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mAGY compaction detection off for run daily_assistant_26d5433e809248f4bf7d3387583c4cef: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/daily_assistant_26d5433e809248f4bf7d3387583c4cef/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/daily_assistant_26d5433e809248f4bf7d3387583c4cef/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006)
+[22m[39mClosed agent session 476fe6cc-0200-4791-9e38-8b561a8f9ce4
+Agent WebSocket disconnected: 476fe6cc-0200-4791-9e38-8b561a8f9ce4
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mAgent Definition created successfully with ID: all-installed-1ddb4f15
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-owned
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-owned.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mCreated and registered workspace ID: agent_ws_67ad0302427099ed6e6646387fa60b078c4cd63cb5d49642b108f5267b95f921
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mAgent websocket attached for run all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mCreated agent session 13d48b1d-effe-4a60-b87a-00daec7725ad for run all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790
+Agent WebSocket connected: session=13d48b1d-effe-4a60-b87a-00daec7725ad, run=all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-owned
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-owned.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mReusing registered workspace ID: agent_ws_67ad0302427099ed6e6646387fa60b078c4cd63cb5d49642b108f5267b95f921
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mAGY configured skill skipped: run=all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790, agent=all-installed-1ddb4f15, skill=owned-skill, disposition=skipped-workspace-owned, reason=workspace_owned
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mAGY compaction detection off for run all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004)
+[22m[39mClosed agent session 13d48b1d-effe-4a60-b87a-00daec7725ad
+Agent WebSocket disconnected: 13d48b1d-effe-4a60-b87a-00daec7725ad
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mAgent Definition created successfully with ID: named-2fe4cf6f
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-named
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-named.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mCreated and registered workspace ID: agent_ws_1010d6e7d12e0aa35df0cd98dcb64e3856158e459ef62afa36a491f59b299c6f
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mAgent websocket attached for run named_2fe4cf6f_8a6277cfea554883aafbc4aa8742d95c
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mCreated agent session 5bad07fa-514d-49e2-97e8-8c49433d065f for run named_2fe4cf6f_8a6277cfea554883aafbc4aa8742d95c
+Agent WebSocket connected: session=5bad07fa-514d-49e2-97e8-8c49433d065f, run=named_2fe4cf6f_8a6277cfea554883aafbc4aa8742d95c
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/named_2fe4cf6f_8a6277cfea554883aafbc4aa8742d95c/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-named
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-named.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mReusing registered workspace ID: agent_ws_1010d6e7d12e0aa35df0cd98dcb64e3856158e459ef62afa36a491f59b299c6f
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mSEND_MESSAGE command not accepted for agent run named_2fe4cf6f_8a6277cfea554883aafbc4aa8742d95c: [ACTIVATION_FAILED] Antigravity could not use skill 'env-skill': the selected workspace already has a skill with this name.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mClosed agent session 5bad07fa-514d-49e2-97e8-8c49433d065f
+Agent WebSocket disconnected: 5bad07fa-514d-49e2-97e8-8c49433d065f
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-named
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-named.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mReusing registered workspace ID: agent_ws_1010d6e7d12e0aa35df0cd98dcb64e3856158e459ef62afa36a491f59b299c6f
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-named
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-named.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mReusing registered workspace ID: agent_ws_1010d6e7d12e0aa35df0cd98dcb64e3856158e459ef62afa36a491f59b299c6f
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006)
+[22m[39mError in createAgentRun: AgentCreationError: Antigravity could not use skill 'env-skill': the selected workspace already has a skill with this name.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mAgent Definition created successfully with ID: lead-b7a1a089
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mAgent Definition created successfully with ID: blocked-7019f68d
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mAgent Team Definition created successfully with ID: agy-linked-team-3e13f599
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mCreated and registered workspace ID: agent_ws_7622c149fd03231f6fb639c6c8cc4997922fe68bc44725e6bc6e47aec3304c32
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mAgent team websocket attached for team run agy_linked_team_3e13f599_a78fb9d1e921426aa9c8e8b57a2ed1f2
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mCreated agent session c92d0166-3d99-4ca8-b2e9-5c899c0ebfa2 for run agy_linked_team_3e13f599_a78fb9d1e921426aa9c8e8b57a2ed1f2
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mAgent Team WebSocket connected: session=c92d0166-3d99-4ca8-b2e9-5c899c0ebfa2, run=agy_linked_team_3e13f599_a78fb9d1e921426aa9c8e8b57a2ed1f2
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_7622c149fd03231f6fb639c6c8cc4997922fe68bc44725e6bc6e47aec3304c32
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mAgent websocket attached for run lead_b7a1a089_9651630eabb741d1a50f6521ae871666 (member of agent_team agy_linked_team_3e13f599_a78fb9d1e921426aa9c8e8b57a2ed1f2)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mCreated agent session 6bf9d3d7-307d-4f22-b43e-36d6483f6499 for run lead_b7a1a089_9651630eabb741d1a50f6521ae871666
+Agent WebSocket connected: session=6bf9d3d7-307d-4f22-b43e-36d6483f6499, run=lead_b7a1a089_9651630eabb741d1a50f6521ae871666
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agent_teams/agy_linked_team_3e13f599_a78fb9d1e921426aa9c8e8b57a2ed1f2/lead_b7a1a089_9651630eabb741d1a50f6521ae871666/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_7622c149fd03231f6fb639c6c8cc4997922fe68bc44725e6bc6e47aec3304c32
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mAGY compaction detection off for run lead_b7a1a089_9651630eabb741d1a50f6521ae871666: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agent_teams/agy_linked_team_3e13f599_a78fb9d1e921426aa9c8e8b57a2ed1f2/lead_b7a1a089_9651630eabb741d1a50f6521ae871666/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agent_teams/agy_linked_team_3e13f599_a78fb9d1e921426aa9c8e8b57a2ed1f2/lead_b7a1a089_9651630eabb741d1a50f6521ae871666/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mClosed agent session c92d0166-3d99-4ca8-b2e9-5c899c0ebfa2
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mClosed agent session 6bf9d3d7-307d-4f22-b43e-36d6483f6499
+Agent WebSocket disconnected: 6bf9d3d7-307d-4f22-b43e-36d6483f6499
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mAgent Definition created successfully with ID: director-02b4cc1d
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-org
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-org.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mCreated and registered workspace ID: agent_ws_43bedccac4ff708b9903717958a03b19a3bc574bc5413d1e09158267cec0d098
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-org
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-org.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_43bedccac4ff708b9903717958a03b19a3bc574bc5413d1e09158267cec0d098
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mAgent websocket attached for run director_02b4cc1d_1e4e6b08a1d24c41bdc4b49171178ac7 (member of agent_org agy_linked_org_8b871795_9df0b362603b409a98581dff5bc0858a)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mCreated agent session c81e059b-dc65-4c6b-b37a-22a20758dfc4 for run director_02b4cc1d_1e4e6b08a1d24c41bdc4b49171178ac7
+Agent WebSocket connected: session=c81e059b-dc65-4c6b-b37a-22a20758dfc4, run=director_02b4cc1d_1e4e6b08a1d24c41bdc4b49171178ac7
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/director_02b4cc1d_1e4e6b08a1d24c41bdc4b49171178ac7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-org
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-org.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_43bedccac4ff708b9903717958a03b19a3bc574bc5413d1e09158267cec0d098
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mAGY compaction detection off for run director_02b4cc1d_1e4e6b08a1d24c41bdc4b49171178ac7: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/director_02b4cc1d_1e4e6b08a1d24c41bdc4b49171178ac7/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/director_02b4cc1d_1e4e6b08a1d24c41bdc4b49171178ac7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mClosed agent session c81e059b-dc65-4c6b-b37a-22a20758dfc4
+Agent WebSocket disconnected: c81e059b-dc65-4c6b-b37a-22a20758dfc4
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mAgent Definition created successfully with ID: coordinator-a122dc28
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mAgent Definition created successfully with ID: helper-0349625b
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mAgent Team Definition created successfully with ID: agy-delegation-team-3a2fdd1d
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-delegation
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-delegation.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mCreated and registered workspace ID: agent_ws_240f420b7f710306739c7ce969a026e8a9f5992ec3c98a9a2b8380717b373e27
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mAgent team websocket attached for team run agy_delegation_team_3a2fdd1d_32ffd129a89e4186be415737e59e0a89
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mCreated agent session 87679709-148e-4c63-844f-e55627de862c for run agy_delegation_team_3a2fdd1d_32ffd129a89e4186be415737e59e0a89
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mAgent Team WebSocket connected: session=87679709-148e-4c63-844f-e55627de862c, run=agy_delegation_team_3a2fdd1d_32ffd129a89e4186be415737e59e0a89
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mAgent Definition created successfully with ID: outsider-9733329e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mAgent websocket attached for run coordinator_a122dc28_40c91e2435264dcba25335cca1fd1a7f (member of agent_team agy_delegation_team_3a2fdd1d_32ffd129a89e4186be415737e59e0a89)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mCreated agent session 1f2d2d3a-850c-416a-976b-0f643291b0fb for run coordinator_a122dc28_40c91e2435264dcba25335cca1fd1a7f
+Agent WebSocket connected: session=1f2d2d3a-850c-416a-976b-0f643291b0fb, run=coordinator_a122dc28_40c91e2435264dcba25335cca1fd1a7f
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agent_teams/agy_delegation_team_3a2fdd1d_32ffd129a89e4186be415737e59e0a89/coordinator_a122dc28_40c91e2435264dcba25335cca1fd1a7f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-delegation
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-delegation.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_240f420b7f710306739c7ce969a026e8a9f5992ec3c98a9a2b8380717b373e27
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mAGY compaction detection off for run coordinator_a122dc28_40c91e2435264dcba25335cca1fd1a7f: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agent_teams/agy_delegation_team_3a2fdd1d_32ffd129a89e4186be415737e59e0a89/coordinator_a122dc28_40c91e2435264dcba25335cca1fd1a7f/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agent_teams/agy_delegation_team_3a2fdd1d_32ffd129a89e4186be415737e59e0a89/coordinator_a122dc28_40c91e2435264dcba25335cca1fd1a7f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-delegation
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-delegation.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_240f420b7f710306739c7ce969a026e8a9f5992ec3c98a9a2b8380717b373e27
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-delegation
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-delegation.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_240f420b7f710306739c7ce969a026e8a9f5992ec3c98a9a2b8380717b373e27
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mAGY compaction detection off for run outsider_9733329e_fe4d44a41275408ea8da6b86558816c1: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/outsider_9733329e_fe4d44a41275408ea8da6b86558816c1/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mClosed agent session 87679709-148e-4c63-844f-e55627de862c
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mClosed agent session 1f2d2d3a-850c-416a-976b-0f643291b0fb
+Agent WebSocket disconnected: 1f2d2d3a-850c-416a-976b-0f643291b0fb
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mAgent Definition created successfully with ID: resume-deleted-1f749aac
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-deleted
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-deleted.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mAGY configured skill skipped: run=all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790, agent=all-installed-1ddb4f15, skill=owned-skill, disposition=skipped-workspace-owned, reason=workspace_owned
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mCreated and registered workspace ID: agent_ws_a48b9f576cd5030c8a531840a994c83427887675c11d55ecd320852bbd24e515
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mAgent websocket attached for run resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mCreated agent session edbd2919-eb0a-43ea-8d9a-9a65f043134f for run resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944
+Agent WebSocket connected: session=edbd2919-eb0a-43ea-8d9a-9a65f043134f, run=resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-deleted
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-deleted.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_a48b9f576cd5030c8a531840a994c83427887675c11d55ecd320852bbd24e515
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mAGY compaction detection off for run resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mClosed agent session edbd2919-eb0a-43ea-8d9a-9a65f043134f
+Agent WebSocket disconnected: edbd2919-eb0a-43ea-8d9a-9a65f043134f
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mAgent websocket attached for run resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mCreated agent session dce7c62d-5ed0-45a1-9963-ab961501f398 for run resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944
+Agent WebSocket connected: session=dce7c62d-5ed0-45a1-9963-ab961501f398, run=resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-deleted
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-deleted.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_a48b9f576cd5030c8a531840a994c83427887675c11d55ecd320852bbd24e515
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mAGY configured skill skipped on restore: run=resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944, skill=doomed-skill, disposition=skipped-missing-source
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mAGY compaction detection off for run resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mSkill 'doomed-skill' defined in agent definition 'resume-deleted-1f749aac' could not be resolved. Recording an unresolved binding for workspace reconciliation.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006)
+[22m[39mClosed agent session dce7c62d-5ed0-45a1-9963-ab961501f398
+Agent WebSocket disconnected: dce7c62d-5ed0-45a1-9963-ab961501f398
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mAgent Definition created successfully with ID: resume-legacy-c1c5d4d9
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-legacy
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-legacy.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mAGY configured skill skipped: run=all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790, agent=all-installed-1ddb4f15, skill=owned-skill, disposition=skipped-workspace-owned, reason=workspace_owned
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mCreated and registered workspace ID: agent_ws_da8c5ab556acf261f9639cb23d707da553e114998b8892776eb6aaed96abefe7
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mSkill 'doomed-skill' defined in agent definition 'resume-deleted-1f749aac' could not be resolved. Recording an unresolved binding for workspace reconciliation.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mAgent websocket attached for run resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mCreated agent session 82770b85-0623-45c2-a3fb-be240bcf762c for run resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649
+Agent WebSocket connected: session=82770b85-0623-45c2-a3fb-be240bcf762c, run=resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-legacy
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-legacy.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_da8c5ab556acf261f9639cb23d707da553e114998b8892776eb6aaed96abefe7
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mAGY compaction detection off for run resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mClosed agent session 82770b85-0623-45c2-a3fb-be240bcf762c
+Agent WebSocket disconnected: 82770b85-0623-45c2-a3fb-be240bcf762c
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mAgent websocket attached for run resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mCreated agent session 7b4e8898-b356-49ca-b019-a8e9926e5356 for run resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649
+Agent WebSocket connected: session=7b4e8898-b356-49ca-b019-a8e9926e5356, run=resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-legacy
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-resume-legacy.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mReusing registered workspace ID: agent_ws_da8c5ab556acf261f9639cb23d707da553e114998b8892776eb6aaed96abefe7
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mAGY compaction detection off for run resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/resume_legacy_c1c5d4d9_1ba5e407d02a458db790c1cc9c23b649/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006)
+[22m[39mClosed agent session 7b4e8898-b356-49ca-b019-a8e9926e5356
+Agent WebSocket disconnected: 7b4e8898-b356-49ca-b019-a8e9926e5356
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mAdded new custom server setting: AUTOBYTEUS_AGENT_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mAGY configured skill skipped: run=all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790, agent=all-installed-1ddb4f15, skill=owned-skill, disposition=skipped-workspace-owned, reason=workspace_owned
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mSkill 'doomed-skill' defined in agent definition 'resume-deleted-1f749aac' could not be resolved. Recording an unresolved binding for workspace reconciliation.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-new-run-links
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-new-run-links.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mCreated and registered workspace ID: agent_ws_6951c95caa34fdc12952e9a70af736a04279a8c95c74cc3c1c97067cdcbb6ebb
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mAgent websocket attached for run agy_package_agent_7d7f5f98_2ffe920608584c4e909d902b4df63f53
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mCreated agent session 72cd1e73-f163-4cdd-8c7a-b736dbb3194b for run agy_package_agent_7d7f5f98_2ffe920608584c4e909d902b4df63f53
+Agent WebSocket connected: session=72cd1e73-f163-4cdd-8c7a-b736dbb3194b, run=agy_package_agent_7d7f5f98_2ffe920608584c4e909d902b4df63f53
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/agy_package_agent_7d7f5f98_2ffe920608584c4e909d902b4df63f53/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-new-run-links
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-new-run-links.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mReusing registered workspace ID: agent_ws_6951c95caa34fdc12952e9a70af736a04279a8c95c74cc3c1c97067cdcbb6ebb
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mAGY compaction detection off for run agy_package_agent_7d7f5f98_2ffe920608584c4e909d902b4df63f53: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/agy_package_agent_7d7f5f98_2ffe920608584c4e909d902b4df63f53/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agents/agy_package_agent_7d7f5f98_2ffe920608584c4e909d902b4df63f53/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mClosed agent session 72cd1e73-f163-4cdd-8c7a-b736dbb3194b
+Agent WebSocket disconnected: 72cd1e73-f163-4cdd-8c7a-b736dbb3194b
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mAgent Team Definition created successfully with ID: agy-package-team-33fd277e
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mSkill 'doomed-skill' defined in agent definition 'resume-deleted-1f749aac' could not be resolved. Recording an unresolved binding for workspace reconciliation.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team-links
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team-links.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mCreated and registered workspace ID: agent_ws_c24dc25536597165dd4a98595f03882ce44d991eab8a3c071ab2b9af962c12c9
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mAgent team websocket attached for team run agy_package_team_33fd277e_509549d307f14d84a1733ebd5213c063
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mCreated agent session 1db8398e-bc68-4228-a07d-49f62a2e351a for run agy_package_team_33fd277e_509549d307f14d84a1733ebd5213c063
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mAgent Team WebSocket connected: session=1db8398e-bc68-4228-a07d-49f62a2e351a, run=agy_package_team_33fd277e_509549d307f14d84a1733ebd5213c063
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mAgent websocket attached for run agy_package_agent_7d7f5f98_1099c32bf50e451e8f0a2da3ae6c642d (member of agent_team agy_package_team_33fd277e_509549d307f14d84a1733ebd5213c063)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mCreated agent session 45f00be5-cb75-4fb4-92e9-4ea2381b2de9 for run agy_package_agent_7d7f5f98_1099c32bf50e451e8f0a2da3ae6c642d
+Agent WebSocket connected: session=45f00be5-cb75-4fb4-92e9-4ea2381b2de9, run=agy_package_agent_7d7f5f98_1099c32bf50e451e8f0a2da3ae6c642d
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agent_teams/agy_package_team_33fd277e_509549d307f14d84a1733ebd5213c063/agy_package_agent_7d7f5f98_1099c32bf50e451e8f0a2da3ae6c642d/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mCreating new workspace for rootPath: /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team-links
+Created metadata-only FileSystemWorkspace at /tmp/agy-linked-skills-e2e-7MWHjI/workspace-team-links.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mReusing registered workspace ID: agent_ws_c24dc25536597165dd4a98595f03882ce44d991eab8a3c071ab2b9af962c12c9
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mAGY compaction detection off for run agy_package_agent_7d7f5f98_1099c32bf50e451e8f0a2da3ae6c642d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agent_teams/agy_package_team_33fd277e_509549d307f14d84a1733ebd5213c063/agy_package_agent_7d7f5f98_1099c32bf50e451e8f0a2da3ae6c642d/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mMemory file missing: /tmp/agy-linked-skills-e2e-7MWHjI/memory/agent_teams/agy_package_team_33fd277e_509549d307f14d84a1733ebd5213c063/agy_package_agent_7d7f5f98_1099c32bf50e451e8f0a2da3ae6c642d/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mClosed agent session 1db8398e-bc68-4228-a07d-49f62a2e351a
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)[2m > [22m[2mE10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke)
+[22m[39mClosed agent session 45f00be5-cb75-4fb4-92e9-4ea2381b2de9
+Agent WebSocket disconnected: 45f00be5-cb75-4fb4-92e9-4ea2381b2de9
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Team Definition with ID agy-package-team-33fd277e deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mSkill 'doomed-skill' defined in agent definition 'resume-deleted-1f749aac' could not be resolved. Recording an unresolved binding for workspace reconciliation.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Skill 'doomed-skill' defined in agent definition 'resume-deleted-1f749aac' could not be resolved. Recording an unresolved binding for workspace reconciliation.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID resume-legacy-c1c5d4d9 deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Skill 'doomed-skill' defined in agent definition 'resume-deleted-1f749aac' could not be resolved. Recording an unresolved binding for workspace reconciliation.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mTOOL_LIST_UPDATE_APPLY_FAILED:resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944: Error: Agent run 'resume_deleted_1f749aac_b9a8cdfca75644509d2ad9728f656944' is not active.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID resume-deleted-1f749aac deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID outsider-9733329e deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mTOOL_LIST_UPDATE_APPLY_FAILED:coordinator_a122dc28_40c91e2435264dcba25335cca1fd1a7f: Error: Agent run 'coordinator_a122dc28_40c91e2435264dcba25335cca1fd1a7f' is not active.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Team Definition with ID agy-delegation-team-3a2fdd1d deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID helper-0349625b deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID coordinator-a122dc28 deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mTOOL_LIST_UPDATE_APPLY_FAILED:director_02b4cc1d_1e4e6b08a1d24c41bdc4b49171178ac7: Error: Agent run 'director_02b4cc1d_1e4e6b08a1d24c41bdc4b49171178ac7' is not active.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID director-02b4cc1d deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mTOOL_LIST_UPDATE_APPLY_FAILED:lead_b7a1a089_9651630eabb741d1a50f6521ae871666: Error: Agent run 'lead_b7a1a089_9651630eabb741d1a50f6521ae871666' is not active.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Team Definition with ID agy-linked-team-3e13f599 deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID blocked-7019f68d deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID lead-b7a1a089 deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID named-2fe4cf6f deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+TOOL_LIST_UPDATE_APPLY_FAILED:all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790: Error: Agent run 'all_installed_1ddb4f15_753c59dfbbd34982a72f8e9cd6581790' is not active.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+Agent package root path does not exist or is not a directory: /tmp/agy-linked-package-YBPwXI
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts[2m > [22m[2mAGY linked skills and always auto-approve through the server (scripted CLI)
+[22m[39mAgent Definition with ID all-installed-1ddb4f15 deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 6823[2mms[22m[39m
+     [33m[2m✓[22m[39m E01: Chat (Daily Assistant, all installed skills) starts with a skill holding a local environment and reads it through the link (AC-001, AC-002, AC-006) [33m 551[2mms[22m[39m
+     [33m[2m✓[22m[39m E02: an all-installed run skips a skill the workspace already owns, with a warning, and keeps the others (AC-004) [33m 363[2mms[22m[39m
+     [33m[2m✓[22m[39m E03: a named skill that cannot be used fails the run with the skill and reason, not a generic error (AC-005, REQ-006) [33m 460[2mms[22m[39m
+     [33m[2m✓[22m[39m E04: in a Team with auto-approve stored off, a member's named-skill failure names the skill and reason, and the other member runs with skip-permissions (REQ-006, AC-006) [33m 824[2mms[22m[39m
+     [33m[2m✓[22m[39m E05: an Org member launched with auto-approve stored off runs with skip-permissions (AC-006) [33m 359[2mms[22m[39m
+     [33m[2m✓[22m[39m E06: a child started by an AGY agent's delegate_task call, configured with auto-approve off, runs with skip-permissions (AC-006) [33m 633[2mms[22m[39m
+     [33m[2m✓[22m[39m E07: a linked run resumes after its skill folder was deleted, without that skill and with a warning (AC-008, AC-006) [33m 861[2mms[22m[39m
+     [33m[2m✓[22m[39m E08: a run created before this change, with a copied skill folder and auto-approve stored off, resumes as before (AC-009, AC-006) [33m 890[2mms[22m[39m
+     [33m[2m✓[22m[39m E09: a brand-new run of an imported agent with a configured skill starts in a workspace with same-skill links and reaches the skill (release smoke) [33m 410[2mms[22m[39m
+     [33m[2m✓[22m[39m E10: a brand-new team member with a configured skill starts on its first message in a workspace with same-skill links and reaches the skill (release smoke) [33m 518[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 21:02:53
+[2m   Duration [22m 22.15s[2m (transform 10.69s, setup 233ms, import 14.41s, tests 6.82s, environment 0ms)[22m
+
+JSON report written to /tmp/release-smoke-f4xhv7t9/antigravity.json

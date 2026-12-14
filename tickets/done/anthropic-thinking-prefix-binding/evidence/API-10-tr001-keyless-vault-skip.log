@@ -1,0 +1,15 @@
+# Case ID: TR-001
+# Command: cd autobyteus-server-ts && env -i PATH HOME TMPDIR NODE_ENV=development AUTOBYTEUS_TEST_VAULT=<e2e-scratch>/tmp/keyless-vault RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1 ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts --no-watch --reporter=verbose
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the durable test file carries the TR-001 fix (vault open + per-case key check), committed with API-REV-002
+# Environment: built server; a throwaway test vault holding only a synthetic provider.openai.api-key (no Anthropic key), made by scripts/make-keyless-vault.mjs; gate set; no provider call
+# Date: 2026-12-14T20:17:19Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (120 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media on the built server, OpenAI-compatible provider (autobyteus-102 PM102-E2E-001) > PM102-E2E-001: every request carries the panel the model saw, not the file's current content; the run folder holds one pinned file per image; a restart keeps them; sync skips the folder; deleting the run removes it 9376ms
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-002: Anthropic accepts every request of an overwrite workload with kept thinking, and each request carries the panels as first seen 1ms [missing capability provider.anthropic.api-key (test vault <e2e-scratch>/tmp/keyless-vault); add it with pnpm test-vault setup]
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-003: a run written before the upgrade is restored, overwrites its old image path under fresh thinking, is refused by Anthropic, and continues in the same turn 0ms [missing capability provider.anthropic.api-key (test vault <e2e-scratch>/tmp/keyless-vault); add it with pnpm test-vault setup]
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  20:16:46
+   Duration  33.15s (transform 935ms, setup 296ms, import 1.12s, tests 30.51s, environment 0ms)
+exit=0

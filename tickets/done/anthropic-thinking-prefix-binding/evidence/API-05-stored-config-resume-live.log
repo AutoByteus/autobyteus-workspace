@@ -1,0 +1,17 @@
+# Case ID: API-05
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts --no-watch (RUN_ANTHROPIC_STORED_CONFIG_LIVE=1)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; in-process studio server harness (vitest); env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development; AUTOBYTEUS_TEST_VAULT=<test-vault> (Anthropic key only)
+# Date: 2026-12-14T17:15:55Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (1743 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts (4 tests) 13250ms
+     ✓ claude-opus-5-5: restore succeeds and the request after restore carries no stored stale key  2794ms
+     ✓ claude-sonnet-5-5: restore succeeds and the request after restore carries no stored stale key  1677ms
+     ✓ team run: restore succeeds and every member's request after restore carries no stored stale key  2777ms
+     ✓ Org run: restore succeeds and the member requests after restore carry no stored stale key  3889ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  17:15:23
+   Duration  31.91s (transform 14.45s, setup 202ms, import 17.77s, tests 13.25s, environment 0ms)
+exit=0

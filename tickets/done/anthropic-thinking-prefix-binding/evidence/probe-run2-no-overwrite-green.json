@@ -1,0 +1,89 @@
+{
+  "at": "2026-12-14T13:58:20.460Z",
+  "modelId": "claude-sonnet-5-5",
+  "log": [
+    {
+      "turnId": "turn_0001",
+      "request": 1,
+      "ok": true,
+      "apiMessages": 1,
+      "thinkingAt": [],
+      "blocks": [
+        "tool_use"
+      ],
+      "textOnly": false
+    },
+    {
+      "turnId": "turn_0001",
+      "request": 2,
+      "ok": true,
+      "apiMessages": 3,
+      "thinkingAt": [],
+      "blocks": [
+        "tool_use",
+        "tool_use"
+      ],
+      "textOnly": false
+    },
+    {
+      "turnId": "turn_0001",
+      "request": 3,
+      "ok": true,
+      "apiMessages": 6,
+      "thinkingAt": [],
+      "blocks": [
+        "thinking",
+        "thinking",
+        "tool_use",
+        "tool_use"
+      ],
+      "textOnly": false
+    },
+    {
+      "turnId": "turn_0001",
+      "request": 4,
+      "ok": true,
+      "apiMessages": 9,
+      "thinkingAt": [
+        6
+      ],
+      "blocks": [
+        "thinking",
+        "thinking",
+        "tool_use",
+        "tool_use"
+      ],
+      "textOnly": false
+    },
+    {
+      "turnId": "turn_0001",
+      "request": 5,
+      "ok": true,
+      "apiMessages": 12,
+      "thinkingAt": [
+        6,
+        9
+      ],
+      "blocks": [
+        "thinking",
+        "thinking",
+        "tool_use",
+        "tool_use"
+      ],
+      "textOnly": false
+    },
+    {
+      "turnId": "turn_0001",
+      "request": 6,
+      "ok": true,
+      "apiMessages": 15,
+      "thinkingAt": [
+        6,
+        9,
+        12
+      ],
+      "blocks": [],
+      "textOnly": true
+    }
+  ]
+}

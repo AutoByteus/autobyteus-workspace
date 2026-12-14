@@ -1,0 +1,512 @@
+# API-06b-picked-set-at-head | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:52:48Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# pnpm -C autobyteus-server-ts exec vitest run tests/unit/private-network tests/unit/services/settings/server-settings-service.test.ts tests/unit/api/graphql/types/settings/server-settings.test.ts --no-watch --reporter=verbose
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+
+ RUN  v4.1.12 /tmp/api106r11/gate/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/private-network/private-network-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:44625) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+Initialized server settings service with 39 predefined settings
+
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on 8ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists 2ms
+ × tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 8ms
+   → expected { …(6) } to deeply equal { state: 'notSetUp', …(5) }
+ × tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 4ms
+   → expected { …(6) } to deeply equal { state: 'joined', …(5) }
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code 3ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing 1ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > a stand-in overlay that never joins: Your VPN is put back with its choice after the bounded wait; a VPN client is admitted before, during and after 159ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > a stand-in overlay that joins: switched; the hold is released (the VPN is no longer accepted) and visibility is off 4ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > to Your VPN: it uses the chosen VPN at once (ready without waiting) and the VPN is accepted without a restart 3ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > a routed target with no VPN connected, or several and none chosen, is refused before any change 2ms
+ ✓ tests/unit/private-network/provider-switch.test.ts > ProviderSwitch (autobyteus-736 C-6) > the preview names the old provider, the peers paired over it and the overlay target's readiness as unknown 1ms
+stdout | tests/unit/private-network/node-info.test.ts > POST /rest/remote/info > is exempt (no credential: an asking node is no peer yet), and answers over each network by its own switch
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/relay from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/private-network/relay from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > /rest/private-network/provider-switch (autobyteus-736 C-5) > NAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/provider-switch?to=x from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > /rest/private-network/provider-switch (autobyteus-736 C-5) > NAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/provider-switch from 127.0.0.1
+
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 REQ-018 both switches are off by default and set one at a time 2ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local switch turns on only while this node accepts connections from its local network; off is always allowed 1ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeInfoResponder > REQ-004 REQ-005 answers on the private network only while visible there, and elsewhere only while visible on the local network 1ms
+ ✓ tests/unit/private-network/node-info.test.ts > NodeInfoResponder > autobyteus-736 SCN-003: over Your VPN it answers a caller inside the VPN in use while visible on the private network, nobody else 0ms
+ ✓ tests/unit/private-network/node-info.test.ts > POST /rest/remote/info > is exempt (no credential: an asking node is no peer yet), and answers over each network by its own switch 50ms
+ ✓ tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused 9ms
+ ✓ tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > says no private network is set up (409), and passes on an extension that cannot answer (502) 7ms
+ ✓ tests/unit/private-network/node-info.test.ts > /rest/private-network/provider-switch (autobyteus-736 C-5) > NAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code 8ms
+stdout | tests/unit/private-network/found-nodes.test.ts > FoundNodes over a network > AC-003 finds the other node through the relay and its caller socket while it is visible, and not after it turns Visible off
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes > REQ-004 asks each online machine but this one at its private address; lists visible nodes that are neither this node nor paired, marked yours or someone else's 3ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes > REQ-004 lists nothing found on the private network unless joined; says so without a private network or when the extension cannot answer 1ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes > REQ-018 local network: leaves out this node, paired nodes and a node already found on the private network (shown once, from there) 0ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes over Your VPN (autobyteus-736 DS-3, C-5) > scans the range of the VPN in use (from this node's own address) and lists the visible nodes with no machine, under the routed provider 1ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes over Your VPN (autobyteus-736 DS-3, C-5) > says rangeUnknown or tooLarge (wider than /24) with no nodes and no scan; not in use reads as notJoined 1ms
+ ✓ tests/unit/private-network/found-nodes.test.ts > FoundNodes over a network > AC-003 finds the other node through the relay and its caller socket while it is visible, and not after it turns Visible off 75ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > AC-013 announces this node (`_autobyteus._tcp`, its name, port, TXT id) while the switch is on and the node accepts its local network; off withdraws it 3ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > announces again under a new name or port, shortens a name to one DNS label, and withdraws on close 1ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkAnnouncer > a failure of the network stack is reported and leaves the node unannounced; it never throws 58ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkBrowser > AC-013 lists each node announced on the local network as name, node ID and address; reads strictly 5ms
+ ✓ tests/unit/private-network/local-network.test.ts > LocalNetworkBrowser > stops browsing when nobody looked for a while; a failure lists nothing and is reported 2ms
+ ✓ tests/unit/private-network/local-network.test.ts > NodeVisibility > REQ-018 tells its listener after each change 0ms
+stdout | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Platform detection: Windows=false
+App root directory: /tmp/api106r11/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > autobyteus-737 NAS-47: the paired machine ID arriving through another provider's network is another machine, and is refused
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > REQ-003 the private network's admission is its own: the TCP port from this computer is refused here, a handed-over connection is not
+Node request refused NODE_NETWORK_REFUSED /rest/remote/availability from 127.0.0.1
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > credentials still apply on the private network: an unsigned request to a peer route is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/remote/availability from unknown
+
+ ✓ tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route 54ms
+ ✓ tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > autobyteus-737 NAS-47: the paired machine ID arriving through another provider's network is another machine, and is refused 6ms
+ ✓ tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > REQ-003 the private network's admission is its own: the TCP port from this computer is refused here, a handed-over connection is not 5ms
+ ✓ tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > credentials still apply on the private network: an unsigned request to a peer route is refused 3ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > REQ-003 AR-005: a handed-over connection is served by the node's HTTP server, with the caller its preamble names 13ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > autobyteus-737: the node stamps the provider that is on; a provider the program's line claims is ignored; with none on the connection is closed 5ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > REQ-003: the node's TCP port gives no caller, whatever the client writes (a forged preamble or header) 2ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > a connection without a valid preamble is closed before the HTTP server sees it 3ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > a preamble split across writes, and a request body right after it, are read intact 24ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > PrivateNetworkListener (Unix socket; named pipe on Windows) > a data folder path too long for a Unix socket is reported, and the node starts without the socket 1ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > caller preamble and socket location > reads only a well-formed preamble 0ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts > caller preamble and socket location > AR-005: on Windows a named pipe, new at every start; elsewhere <data>/private-network/caller.sock 0ms
+stdout | tests/unit/services/settings/server-settings-service.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:44749) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists available settings excluding API keys
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > sorts settings by key
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > includes predefined settings from effective runtime values even when not persisted in config data
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes compaction predefined settings with typed descriptions
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > saves and reads the nonsecret numeric context override, including clearing it
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting OPENAI_API_KEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_APIKEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_API-KEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_ACCESS_TOKEN write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting customPassword write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_SECRET write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_PRIVATE_KEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_PRIVATE-KEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_CREDENTIAL write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_TOKENS write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE_SECRET write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting PREFIX_AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes Codex sandbox mode as predefined editable metadata
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes media default model settings as predefined editable metadata
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes and validates the live response update interval
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > updates settings successfully
+Initialized server settings service with 39 predefined settings
+Added new custom server setting: CUSTOM_SETTING
+Server setting 'CUSTOM_SETTING' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > treats a leftover compaction-model value as an inert, deletable custom setting
+Initialized server settings service with 39 predefined settings
+Added new custom server setting: AUTOBYTEUS_COMPACTION_MODEL_SETTINGS
+Server setting 'AUTOBYTEUS_COMPACTION_MODEL_SETTINGS' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined)
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB' deleted
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined)
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB' deleted
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover remote AutoByteus host value as an ordinary deletable custom setting
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_LLM_SERVER_HOSTS' deleted
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes the Claude one-hour prompt cache toggle and accepts only true or false
+Initialized server settings service with 39 predefined settings
+Server setting 'CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes "Show internal agents" (autobyteus-308) and persists only true or false
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_SHOW_INTERNAL_AGENTS' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects invalid predefined Codex sandbox values before persistence
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > preserves custom setting values without predefined normalization
+Initialized server settings service with 39 predefined settings
+Added new custom server setting: CUSTOM_SETTING
+Server setting 'CUSTOM_SETTING' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > persists dynamic media model identifiers without static allowed-value validation
+Initialized server settings service with 39 predefined settings
+Server setting 'DEFAULT_IMAGE_EDIT_MODEL' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes featured catalog items as predefined editable metadata
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > normalizes valid featured catalog settings before persistence
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_FEATURED_CATALOG_ITEMS' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects duplicate featured catalog identities before persistence
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects invalid featured catalog JSON before persistence
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_IMAGE_EDIT_MODEL
+Initialized server settings service with 39 predefined settings
+Server setting 'DEFAULT_IMAGE_EDIT_MODEL' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_IMAGE_GENERATION_MODEL
+Initialized server settings service with 39 predefined settings
+Server setting 'DEFAULT_IMAGE_GENERATION_MODEL' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_SPEECH_GENERATION_MODEL
+Initialized server settings service with 39 predefined settings
+Server setting 'DEFAULT_SPEECH_GENERATION_MODEL' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas after successful unrelated setting updates
+Initialized server settings service with 39 predefined settings
+Added new custom server setting: CUSTOM_SETTING
+Server setting 'CUSTOM_SETTING' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when an update fails before persistence
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when media default persistence fails
+Initialized server settings service with 39 predefined settings
+
+stderr | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when media default persistence fails
+Error updating server setting 'DEFAULT_IMAGE_GENERATION_MODEL'
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when update fails
+Initialized server settings service with 39 predefined settings
+
+stderr | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when update fails
+Error updating server setting 'CUSTOM_SETTING'
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects updating system-managed settings
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > accepts any setting key
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > deletes custom settings successfully
+Initialized server settings service with 39 predefined settings
+Server setting 'CUSTOM_SETTING' deleted
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects deleting predefined settings
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when deleting missing settings
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reads a boolean setting as true, false, or null for the requested key
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > persists a boolean setting as normalized strings for the requested key
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a stored retired ENABLE_PROJECTS value as an ordinary, deletable custom setting
+Initialized server settings service with 39 predefined settings
+Server setting 'ENABLE_PROJECTS' deleted
+
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists available settings excluding API keys 3ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > sorts settings by key 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > includes predefined settings from effective runtime values even when not persisted in config data 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes compaction predefined settings with typed descriptions 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > saves and reads the nonsecret numeric context override, including clearing it 2ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting OPENAI_API_KEY write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_APIKEY write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_API-KEY write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_ACCESS_TOKEN write-only and absent from ordinary reads 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting customPassword write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_SECRET write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_PRIVATE_KEY write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_PRIVATE-KEY write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_CREDENTIAL write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_TOKENS write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE_SECRET write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting PREFIX_AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes Codex sandbox mode as predefined editable metadata 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes media default model settings as predefined editable metadata 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes and validates the live response update interval 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > updates settings successfully 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > treats a leftover compaction-model value as an inert, deletable custom setting 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined) 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined) 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover remote AutoByteus host value as an ordinary deletable custom setting 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes the Claude one-hour prompt cache toggle and accepts only true or false 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes "Show internal agents" (autobyteus-308) and persists only true or false 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects invalid predefined Codex sandbox values before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > preserves custom setting values without predefined normalization 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > persists dynamic media model identifiers without static allowed-value validation 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes featured catalog items as predefined editable metadata 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > normalizes valid featured catalog settings before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects duplicate featured catalog identities before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects invalid featured catalog JSON before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_IMAGE_EDIT_MODEL 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_IMAGE_GENERATION_MODEL 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_SPEECH_GENERATION_MODEL 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas after successful unrelated setting updates 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when an update fails before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when media default persistence fails 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when update fails 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects updating system-managed settings 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > accepts any setting key 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > deletes custom settings successfully 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects deleting predefined settings 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when deleting missing settings 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reads a boolean setting as true, false, or null for the requested key 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > persists a boolean setting as normalized strings for the requested key 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a stored retired ENABLE_PROJECTS value as an ordinary, deletable custom setting 0ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > autobyteus-737: names the provider that is on, and a provider by its item's name, else by its id 3ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > says no private network is set up when no extension that is on provides it 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > calls the provider's role actions and reads their answers 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > refuses an answer in another form instead of guessing 0ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > T-6 overview: state, this machine and the network's machines while joined; never throws 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > knows a provider's kind from its installed description 0ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > the card's VPN state, in the rule order container → not routed → in use → changed → off → offer → none 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > the VPN in use takes its accepted ranges from core's facts, matched by address; none when not in use or the VPN is gone 0ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > useNetwork and stopUsing: only a connected VPN, only on a routed provider; admission is told after each 1ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > maps available server settings from service 2ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > forwards updateServerSetting to service 1ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > forwards deleteServerSetting to service 0ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > returns the rich, value-free search configuration status 1ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > rejects removed or unsupported search providers without provisioning 0ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > forwards only the selected provider credential and serving configuration 0ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > returns a value-free stable rejection when provisioning fails 0ms
+ ✓ tests/unit/private-network/vpn-scanner.test.ts > vpnScanAddresses > every host of a /24 but this node's own; none wider than /24 or malformed; /31 and /32 as they are 3ms
+ ✓ tests/unit/private-network/vpn-scanner.test.ts > VpnScanner > asks each address on both ports directly (no network machine), keeps who answered once per node, the first port first 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+AssertionError: expected { …(6) } to deeply equal { state: 'notSetUp', …(5) }
+
+- Expected
++ Received
+
+@@ -5,9 +5,9 @@
+    "possiblyBlocked": [],
+    "state": "notSetUp",
+    "vpn": {
+      "inUse": null,
+      "previous": null,
+-     "state": "notRouted",
++     "state": "container",
+      "vpns": [],
+    },
+  }
+
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:72:59
+     70|     await expect(resolver.privateNetwork(context("phone"))).rejects.to…
+     71|     // Not joined: no peer is read as possibly blocked (REQ-017).
+     72|     await expect(resolver.privateNetwork(context("owner"))).resolves.t…
+       |                                                           ^
+     73|       machine: null, machines: [], possiblyBlocked: [], vpn: NOT_ROUTE…
+     74|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+AssertionError: expected { …(6) } to deeply equal { state: 'joined', …(5) }
+
+- Expected
++ Received
+
+@@ -15,9 +15,9 @@
+    ],
+    "state": "joined",
+    "vpn": {
+      "inUse": null,
+      "previous": null,
+-     "state": "notRouted",
++     "state": "container",
+      "vpns": [],
+    },
+  }
+
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:93:81
+     91|     bindProcessRemoteCollaboration(services);
+     92|     try {
+     93|       await expect(new PrivateNetworkResolver().privateNetwork(context…
+       |                                                                                 ^
+     94|         machine, machines: [], possiblyBlocked: [{ nodeId: "srv_b", na…
+     95|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  2 failed | 112 passed (114)
+   Start at  20:52:49
+   Duration  7.58s (transform 2.65s, setup 560ms, import 4.70s, tests 592ms, environment 1ms)
+
+# exit 1  (2026-12-14T20:52:57Z)

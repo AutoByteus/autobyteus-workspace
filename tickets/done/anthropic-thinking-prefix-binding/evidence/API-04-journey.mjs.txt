@@ -1,0 +1,190 @@
+# Case ID: API-04
+# Command: (script text, run 5)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence
+# Environment: Linux (root container), node v22.23.5; scratch node = built server (dist/app.js, fix at 4f386fb71d) on a scratch data dir under tests/.tmp (deleted after); HOME=<scratch>/home; live test vault (Anthropic key only); every member autoExecuteTools=false in the COPY
+# Date: 2026-12-14T17:07:23Z
+
+// API-04 (AC-004, DEC-005): Continue on a COPY of the founder's operator run, on a scratch node built from the fix.
+// Safety: tools never run (autoExecuteTools=false on every member of the copy; every approval request is DENIED; the journey stops at
+// the first sign of a tool execution). The founder's source files are checksummed before and after. Output = ids, statuses, counts only.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+
+const WT = '<worktree>';
+const BOOT = await import(`${WT}/test-support/live-e2e/test-runtime-bootstrap.mjs`);
+const require = createRequire(`${WT}/autobyteus-server-ts/package.json`);
+const WebSocket = require('ws');
+
+const SRC_TEAM = '<live-data-dir>/memory/agent_teams/job_application_team_6d8ce7da9f0f4b77845114b2c0c01d2b';
+const TEAM = path.basename(SRC_TEAM);
+const OPERATOR = 'computer_use_operator_3ac50820b8ae409a9116a647f68d494b';
+const SCRATCH = path.join(WT, 'autobyteus-server-ts/tests/.tmp/api04-scratch');
+const OUT = '<e2e-scratch>/api04';
+const RECORDER = path.join(WT, 'autobyteus-server-ts/tests/fixtures/provider-call-recorder.mjs');
+const RECORDER_FILE = path.join(OUT, 'provider-calls.jsonl');
+const VAULT = process.env.AUTOBYTEUS_TEST_VAULT;
+if (!VAULT) throw new Error('AUTOBYTEUS_TEST_VAULT is required');
+fs.rmSync(RECORDER_FILE, { force: true });
+
+const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16);
+const sources = ['working_context_snapshot.json', 'raw_traces_active.jsonl', 'raw_traces_manifest.json'].map((name) => path.join(SRC_TEAM, OPERATOR, name));
+const checksums = () => Object.fromEntries(sources.map((file) => [path.basename(file), sha(file)]));
+const before = checksums();
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const until = async (probe, label, ms = 60_000) => {
+  const deadline = Date.now() + ms;
+  for (;;) {
+    const value = await probe();
+    if (value) return value;
+    if (Date.now() > deadline) throw new Error(`timeout: ${label}`);
+    await wait(250);
+  }
+};
+
+const result = { case: 'API-04', teamRunId: TEAM, operatorRunId: OPERATOR, steps: {} };
+const note = (key, value) => { result.steps[key] = value; console.log(`## ${key}: ${JSON.stringify(value)}`); };
+
+const server = await BOOT.startBuiltTestServer({
+  runtimeRoot: SCRATCH,
+  testVaultSetting: VAULT,
+  environment: {
+    HOME: path.join(SCRATCH, 'home'),
+    AUTOBYTEUS_AGENT_PACKAGE_ROOTS: path.join(SCRATCH, 'pkg'),
+    NODE_OPTIONS: `--import ${RECORDER}`,
+    PROVIDER_CALL_RECORDER_FILE: RECORDER_FILE,
+  },
+});
+const serverPid = server.child.pid;
+fs.writeFileSync(path.join(OUT, 'server.pid'), String(serverPid));
+note('scratchServer', { pid: serverPid, port: server.port, runtimeRootInsideTestsTmp: true });
+const gql = (query, variables = {}) => BOOT.executeGraphql(server.serverUrl, query, variables);
+const sockets = [];
+const frameTypes = (parsed) => {
+  const types = [parsed.type];
+  const inner = parsed.payload?.event?.message ?? parsed.payload?.message;
+  if (inner?.type) types.push(inner.type);
+  return types;
+};
+const connect = async (streamPath) => {
+  const url = new URL(server.serverUrl);
+  const socket = new WebSocket(`ws://${url.host}${streamPath}`);
+  const frames = [];
+  socket.on('message', (raw) => { try { frames.push({ at: Date.now(), parsed: JSON.parse(String(raw)) }); } catch { /* ignore */ } });
+  await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
+  sockets.push(socket);
+  await until(() => frames.some((f) => f.parsed.type === 'CONNECTED' || f.parsed.type === 'TEAM_EXECUTION_VIEW_SNAPSHOT'), `connected ${streamPath.split('?')[0].replace(/[0-9a-f]{32}/g, '<id>')}`, 90_000);
+  return { frames, socket, send: (message) => socket.send(JSON.stringify(message)) };
+};
+const countBy = (items) => items.reduce((acc, key) => { acc[key] = (acc[key] ?? 0) + 1; return acc; }, {});
+
+let exitCode = 0;
+try {
+  // ---- the copy as the node lists it ----
+  const listing = (await gql(`{listWorkspaceRunHistory{teamDefinitions{runs{teamRunId members{agentRunId memberAddress status lastTurnFailed}}}}}`)).listWorkspaceRunHistory;
+  const teamRun = listing.flatMap((w) => w.teamDefinitions).flatMap((d) => d.runs).find((r) => r.teamRunId === TEAM);
+  note('listedTeam', teamRun ? { found: true, members: teamRun.members.map((m) => ({ memberAddress: m.memberAddress, status: m.status, lastTurnFailed: m.lastTurnFailed })) } : { found: false });
+  if (!teamRun) throw new Error('the copied team run is not listed by the scratch node');
+
+  const historyPage = (await gql(`query($id:String!,$root:AgentRunHistoryRoot){page: agentRunHistoryPage(agentRunId:$id, root:$root){frames}}`,
+    { id: OPERATOR, root: { kind: 'agent_team', runId: TEAM } })).page.frames ?? [];
+  const failed = historyPage.filter((frame) => frame.type === 'TURN_FAILED');
+  note('storedHistory', { frames: historyPage.length, byType: countBy(historyPage.map((f) => f.type)), turnFailedFrames: failed.length,
+    lastFailure: failed.length ? { turn_id: failed.at(-1).payload.turn_id, code: failed.at(-1).payload.code, message: String(failed.at(-1).payload.message ?? '').slice(0, 140) } : null });
+
+  const root = await connect(`/ws/agent-team/${TEAM}`);
+  const own = await connect(`/ws/agent/${OPERATOR}?root_kind=agent_team&root_run_id=${TEAM}`);
+  note('streams', { rootFrames: root.frames.length, ownFrames: own.frames.length });
+
+  // ---- the user's Continue on the stored failure ----
+  const mark = own.frames.length;
+  const rootMark = root.frames.length;
+  let continueOutcome = null;
+  if (failed.length) {
+    root.send({ type: 'CONTINUE_TURN', payload: { agent_run_id: OPERATOR, turn_id: failed.at(-1).payload.turn_id, switch_to: null } });
+    const answer = await until(() => root.frames.slice(rootMark).find((f) => f.parsed.type === 'CONTINUE_TURN_RESULT'), 'CONTINUE_TURN_RESULT', 120_000);
+    continueOutcome = answer.parsed.payload.outcome;
+  }
+  note('continue', { used: failed.length ? 'CONTINUE_TURN on the stored failure' : 'none (no stored TURN_FAILED)', outcome: continueOutcome });
+  if (continueOutcome !== 'accepted') {
+    // fallback: the user's message on the member's stream (a stopped run is restored by it)
+    own.send({ type: 'SEND_MESSAGE', payload: { agent_run_id: OPERATOR, content: 'Continue the task where it was left off.', context_file_paths: [], image_urls: [], message_id: `e2e-${crypto.randomUUID()}`, dedupe_key: `agent_run_input:e2e:${crypto.randomUUID()}` } });
+    note('fallbackMessage', { sent: true });
+  }
+
+  // ---- observe: provider calls, approvals (always denied), the turn ----
+  let denied = 0; let toolStarted = 0; const decided = new Set();
+  const readCalls = () => {
+    if (!fs.existsSync(RECORDER_FILE)) return [];
+    const calls = new Map();
+    for (const line of fs.readFileSync(RECORDER_FILE, 'utf8').split('\n').filter(Boolean)) {
+      const entry = JSON.parse(line);
+      if (entry.event === 'request') calls.set(entry.index, { index: entry.index, body: entry.body });
+      const call = calls.get(entry.index); if (!call) continue;
+      if (entry.event === 'headers') call.status = entry.status;
+      if (entry.event === 'end') Object.assign(call, { status: entry.status, stopReasons: entry.stopReasons, errorBody: entry.errorBody });
+    }
+    return [...calls.values()].sort((a, b) => a.index - b.index);
+  };
+  const imageBlocks = (body) => { let n = 0; const visit = (v) => { if (Array.isArray(v)) v.forEach(visit); else if (v && typeof v === 'object') { if (v.type === 'image') n += 1; if (Array.isArray(v.content)) visit(v.content); } }; for (const m of body.messages ?? []) visit(m.content); return n; };
+  const thinking = (body) => (body.messages ?? []).reduce((n, m) => n + (Array.isArray(m.content) ? m.content.filter((b) => b.type === 'thinking' || b.type === 'redacted_thinking').length : 0), 0);
+  const deadline = Date.now() + 300_000;
+  let stopWhy = 'timeout';
+  for (;;) {
+    for (const f of own.frames.slice(mark)) {
+      const p = f.parsed;
+      if (p.type === 'TOOL_APPROVAL_REQUESTED' && p.payload?.invocation_id && !decided.has(p.payload.invocation_id) && denied < 3) {
+        decided.add(p.payload.invocation_id); denied += 1;
+        root.send({ type: 'DENY_TOOL', payload: { agent_run_id: OPERATOR, invocation_id: p.payload.invocation_id, reason: 'API-04: tools must not run on the copy (DEC-005)' } });
+      }
+      if (p.type === 'TOOL_EXECUTION_STARTED') toolStarted += 1;
+    }
+    if (toolStarted > 0) { stopWhy = 'TOOL_EXECUTION_STARTED seen (safety stop)'; break; }
+    const calls = readCalls();
+    const ended = calls.filter((c) => c.status !== undefined);
+    const tail = own.frames.slice(mark).map((f) => f.parsed.type);
+    if (tail.includes('ERROR')) { stopWhy = 'ERROR frame'; break; }
+    if (tail.includes('TURN_COMPLETED')) { stopWhy = 'TURN_COMPLETED'; break; }
+    if (ended.length >= 4 && ended.length === calls.length) { stopWhy = `bounded (4 provider calls ended; denied=${denied}; the 4th approval request stays pending, nothing runs)`; break; }
+    if (Date.now() > deadline) break;
+    await wait(500);
+  }
+  await wait(3000);
+  const calls = readCalls();
+  note('providerCalls', calls.map((c) => ({ index: c.index, status: c.status ?? null, stopReasons: c.stopReasons ?? [], messages: (c.body.messages ?? []).length,
+    thinkingBlocksSent: thinking(c.body), imageBlocksSent: imageBlocks(c.body), thinkingParameter: c.body.thinking ?? null, effort: c.body.output_config?.effort ?? null,
+    errorBody: c.status && c.status >= 400 ? String(c.errorBody ?? '').slice(0, 200) : null })));
+  const tail = own.frames.slice(mark).map((f) => f.parsed.type);
+  note('turn', { stoppedBecause: stopWhy, ownFrameTypes: countBy(tail), toolApprovalRequests: denied, toolExecutionsStarted: toolStarted,
+    errorFrames: tail.filter((t) => t === 'ERROR').length, turnStarted: tail.filter((t) => t === 'TURN_STARTED').length, turnCompleted: tail.filter((t) => t === 'TURN_COMPLETED').length });
+  note('errorFrames', own.frames.slice(mark).filter((f) => f.parsed.type === 'ERROR').map((f) => ({ code: f.parsed.payload?.code ?? null, message: String(f.parsed.payload?.message ?? '').slice(0, 240), source: f.parsed.payload?.source ?? null })));
+  note('serverLogErrorLines', server.output().split('\n').filter((l) => /error|denied|deny/i.test(l)).slice(-8).map((l) => l.replace(/\/home\/autobyteus\/[^\s'"]*/g, '<path>').slice(0, 260)));
+  const approvals = own.frames.slice(mark).filter((f) => f.parsed.type === 'TOOL_APPROVAL_REQUESTED').map((f) => f.parsed.payload?.tool_name ?? f.parsed.payload?.toolName).filter(Boolean);
+  note('toolsRequested', countBy(approvals));
+
+  // ---- the copy's own files after the turn ----
+  const opFolder = path.join(SCRATCH, 'memory/agent_teams', TEAM, OPERATOR);
+  const snapshot = JSON.parse(fs.readFileSync(path.join(opFolder, 'working_context_snapshot.json'), 'utf8'));
+  const media = (snapshot.messages ?? []).flatMap((m) => [...(m.image_urls ?? []), ...(m.audio_urls ?? []), ...(m.video_urls ?? [])]);
+  const pinnedDir = path.join(opFolder, 'working_context_media');
+  const traces = fs.readFileSync(path.join(opFolder, 'raw_traces_active.jsonl'), 'utf8');
+  note('copyAfter', { snapshotMessages: (snapshot.messages ?? []).length, mediaStrings: media.length,
+    mediaStringsPinned: media.filter((s) => s.includes('/working_context_media/')).length,
+    pinnedFilesOnDisk: fs.existsSync(pinnedDir) ? fs.readdirSync(pinnedDir).length : 0,
+    reasoningRefusedTraces: (traces.match(/LlmPhase\.reasoningRefused/g) ?? []).length });
+
+  // ---- stop: the team run is terminated; nothing else is touched ----
+  try { note('terminate', (await gql(`mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success}}`, { id: TEAM })).terminateAgentTeamRun); } catch (error) { note('terminate', { error: String(error.code ?? error.message) }); }
+} catch (error) {
+  exitCode = 1;
+  note('FAILED', { message: String(error.message ?? error).slice(0, 300) });
+} finally {
+  for (const socket of sockets) { try { socket.terminate(); } catch { /* closed */ } }
+  try { await server.stop(); note('serverStopped', { pid: serverPid }); } catch (error) { note('serverStop', { error: String(error.code ?? error.message) }); try { process.kill(serverPid, 'SIGKILL'); } catch { /* gone */ } }
+  const after = checksums();
+  note('founderSourceUnchanged', { before, after, identical: JSON.stringify(before) === JSON.stringify(after) });
+  if (JSON.stringify(before) !== JSON.stringify(after)) exitCode = 2;
+  fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify(result, null, 1));
+}
+process.exit(exitCode);
