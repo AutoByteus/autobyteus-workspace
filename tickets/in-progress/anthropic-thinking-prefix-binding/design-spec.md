@@ -36,7 +36,7 @@ Constraints the design keeps: append-only history (prompt caching); the request 
 | AF-001 | investigation notes | One writer of new media: `MemoryManagerWorkingContextController.append` | Pin there, before the finalizer merges | None |
 | AF-002 | investigation notes | Readers resolve local media by extension + existing regular file; mime from the extension; sanitizer works on a copy | A pinned file keeps the original extension; pinning keeps the url string shape (an absolute path) so no reader changes | None |
 | AF-003 | investigation notes | `WorkingContextSnapshotStore` owns the run's working-context folder | The store owns the pinned media folder too | None |
-| AF-004 | investigation notes | Recovery snapshot captured after inputs; only appends until settle; `drop` removes urls by constituent index | Prune at persist against the current context; pinning keeps url count and order | Invariant guarded by a test |
+| AF-004 | investigation notes | Recovery snapshot captured after inputs; between capture and settle no message or media is removed (the pre-render protocol repair keeps every message and its media); `drop` removes urls by constituent index | `WorkingContextSnapshotStore.write` removes unused media against the context it writes; pinning keeps url count and order | Invariant guarded by a test |
 | AF-005 | investigation notes | `settleFailed` → `size_refused` → runner resend with `llmUserMessage: null`; `llm-phase.ts` 495 lines; outcome union imported only by the runner | New `reasoning_refused` outcome of the same shape; union moves to its own file | None |
 | AF-006 | investigation notes | `textsOf` is file-local in `context-length-refusal.ts` | Share it from `provider-error.ts` | None |
 | AF-009 (ARCH-REV-001 AR-001) | investigation notes | Two live snapshot writers: `controller.persist` and `AcceptedCompactionCommitter.commit` (`memory/compaction/accepted-compaction-committer.ts:29`), whose coordinator installs without persist (`memory-manager-compaction-coordinator.ts:393-396`); a third, `RunMemoryFileStore.writeWorkingContextSnapshot(State)`, is dead (tests only) | Prune inside `WorkingContextSnapshotStore.write`, which every writer must call with the media in use; remove the dead writer | None |
@@ -53,7 +53,7 @@ Pin each local media file of a new history message into the run's own folder whe
 
 - In scope: UC-001 (pinning), UC-002 (recovery), UC-003 (stuck run continues), UC-009 (other providers read pinned bytes); UC-004..UC-008 preserved. Areas: the working-context controller, snapshot store and compaction committer (pin; removal of unused media at every snapshot write), the readers' local media test (one synchronous predicate), the dead snapshot writer (removed), the retained-reasoning binding (discard), the LLM phase and turn runner (refusal → resend), the provider error classifiers, the memory-sync exclusion, and the memory docs.
 - Derived consumers of the changed stored structure (a message's media url strings now often point into the run's media folder; Principle 14):
-  - Provider renderers and the media sanitizer: read the pinned path like any local path. No change.
+  - Provider renderers and the media sanitizer: read the pinned path like any local path. Changed only by dropping the `await` on the now synchronous `isValidMediaPath` (one line each; no behavior change).
   - Compaction (token estimate, message units, summary port): carry/sanitize url strings. No change.
   - Request recovery's media drop: removes urls by constituent index; pinning keeps count and order. No change.
   - Restore bootstrapper: loads url strings. No change.
@@ -191,7 +191,7 @@ Pin each local media file of a new history message into the run's own folder whe
 | DS-002 | Return-Event | UC-002, UC-003 | DS-001 at `LlmPhase.settleFailed` | provider error | the turn's next call (resend) or the turn's error end | `LlmPhase` (classify and settle), `AgentTurnRunner` (loop) | The class fix |
 | DS-003 | Bounded Local | UC-005, UC-006, UC-001 | DS-001 at `controller.persist`; also the compaction commit (`AcceptedCompactionCommitter.commit`) | a snapshot write | media folder holds only named files | `WorkingContextSnapshotStore` | REQ-005 / QR-001 |
 
-**Area:** `LLMRequestAssembler`, `MemoryManager`, `MemoryManagerWorkingContextController`, `WorkingContextSnapshotStore`, `memory-file-names.ts`, `RetainedReasoningPrefixBinding`, `LlmRequestRecoveryBoundary` (unchanged), `LlmPhase`, `llm-phase-outcome.ts`, `AgentTurnRunner`, `provider-error.ts`, `context-length-refusal.ts`, `prefix-bound-reasoning-refusal.ts`, `media-input-sanitizer.ts` and `media-file-kind.ts` (reused), renderers (unchanged), server `memory-sync-path-policy.ts`.
+**Area:** `LLMRequestAssembler`, `MemoryManager`, `MemoryManagerWorkingContextController`, `WorkingContextSnapshotStore`, `AcceptedCompactionCommitter` (passes `mediaSourcesOf` to `write`), `memory-file-names.ts`, `durable-file-replace.ts`, `RetainedReasoningPrefixBinding`, `LlmRequestRecoveryBoundary` (unchanged), `LlmPhase`, `llm-phase-outcome.ts`, `AgentTurnRunner`, `provider-error.ts`, `context-length-refusal.ts`, `prefix-bound-reasoning-refusal.ts`, `media-payload-formatter.ts` (`isValidMediaPath` made synchronous), `media-input-sanitizer.ts` and the four provider renderers (drop one `await` each), `media-file-kind.ts` (reused), `RunMemoryFileStore` (dead snapshot writer removed), server `memory-sync-path-policy.ts`.
 
 ## Primary Execution Spine(s)
 
@@ -360,6 +360,7 @@ Nothing new in pass 2.
 | store | `llm/utils/media-payload-formatter.ts` (`isValidMediaPath`) | pinnable rule (AR-002) | Allowed (`llm/` imports nothing from `memory/`) |
 | store | `utils/media-file-kind.ts` (`getMediaFileExtension`) | pinned file name | Allowed |
 | store | `llm/utils/media-input-sanitizer.ts` (`INLINE_MEDIA_MAX_BYTES`) | pinnable rule | Allowed (memory already imports from `llm/`) |
+| store | `llm/utils/messages.ts` (`Message` type) | `mediaSourcesOf` | Allowed (same folder pair as the rows above; `llm/` imports nothing from `memory/`) |
 | store | `memory/store/durable-file-replace.ts`, `memory-file-names.ts` | durable write, folder name | Allowed |
 | `agent/loop/llm-phase.ts` | `llm/errors/prefix-bound-reasoning-refusal.ts` | DS-002 | Allowed |
 | `agent/loop/llm-phase.ts`, `agent-turn-runner.ts` | `agent/loop/llm-phase-outcome.ts` | outcome contract | Allowed |

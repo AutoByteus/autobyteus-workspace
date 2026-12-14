@@ -1,0 +1,12 @@
+# Check ID: IMP-07
+# Command: pnpm -C autobyteus-web typecheck
+# Commit: 4f386fb71d (working tree identical)
+# Environment: Linux 6.12.54-linuxkit (root), node v22.23.5, pnpm 10.28.2, NODE_ENV=development
+# Date: 2026-12-14
+
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 84.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 5.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 48.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

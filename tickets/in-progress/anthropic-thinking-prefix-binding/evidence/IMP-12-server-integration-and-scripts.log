@@ -1,0 +1,16 @@
+# Check ID: IMP-12 (narrow server integration tests of the affected groups; node --test of the others group scripts)
+# Command: pnpm -C autobyteus-server-ts exec vitest run --no-watch <the four files below>; node --test scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs
+# Commit: 4f386fb71d
+# Environment: Linux 6.12.54-linuxkit (root), node v22.23.5, pnpm 10.28.2, NODE_ENV=development
+# Date: 2026-12-14
+
+## server integration (native runtime backend factory and active-turn append, user attachment history, restart reminder preface)
+tests/integration/agent-execution/autobyteus-runtime/autobyteus-active-turn-append.integration.test.ts
+tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.integration.test.ts
+tests/integration/agent-memory/user-attachment-history.integration.test.ts
+tests/integration/restart-resume/restart-reminder-preface.integration.test.ts
+ Test Files  4 passed (4)
+      Tests  23 passed (23)
+
+## others group, scripts-node layer: scripts/module-cycles and scripts/test-catalog
+# tests 116 | # pass 116 | # fail 0
