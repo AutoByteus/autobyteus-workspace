@@ -5,7 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | API/E2E Pass, part 1 (direct route) | N/A | Delivery Completed (part 1), v1.5.17-beta.3 | docs-sync-report, handoff-summary, release-notes, release-deployment-report |
-| DR-002 | CRR-002, parts 2 to 4 (reviewed route) | DR-001 Delivery Completed (part 1) | Verified and merged; the beta waits for the founder | docs-sync-report, handoff-summary, release-notes, release-deployment-report |
+| DR-002 | CRR-002, parts 2 to 4 (reviewed route) | DR-001 Delivery Completed (part 1) | Delivery Completed (parts 2 to 4), v1.5.17-beta.4 | docs-sync-report, handoff-summary, release-notes, release-deployment-report |
 
 ## Revision Entries
 
@@ -29,3 +29,4 @@
 - Verification: evidence judged sufficient; AC-11's server-update clause needs a published newer version.
 - Release: not decided. The founder was asked for a beta and a Codex waiver.
 - Ticket stays open.
+- Outcome (2026-12-14): the founder ordered the beta and waived Codex ("Release beta please waive codex", "And possibly grok"; Grok passed). Tagged `v1.5.17-beta.4` at `86b9de4161`; all four pipelines succeeded after platform reruns; files checked. **Delivery Completed** for parts 2 to 4.
