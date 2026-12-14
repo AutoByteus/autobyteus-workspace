@@ -1,0 +1,72 @@
+# API-09h-composer-voice-lifetime | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T12:13:26Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/fixture-probe.sh composer-voice-lifetime
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+probe composer-voice-lifetime at 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 (head); module at: autobyteus-web/utils/chat/chatComposerMenus.ts 
+
+> autobyteus@1.5.17-beta.3 test:e2e:composer-voice-lifetime /tmp/api100r7/gate/clone/autobyteus-web
+> node tests/e2e/extensions/composer-voice-lifetime-probe.mjs --output-dir /tmp/api100r7/gate/home/../out/API-09-composer-voice-lifetime-head --browser-executable /usr/bin/chromium
+
+{
+  "result": "Pass",
+  "evidencePath": "/tmp/api100r7/gate/out/API-09-composer-voice-lifetime-head/evidence.json",
+  "cases": {
+    "B-001": "Pass",
+    "B-002": "Pass",
+    "B-003": "Pass",
+    "B-004": "Pass",
+    "B-005": "Pass",
+    "B-006": "Pass",
+    "B-007": "Pass"
+  },
+  "cleanup": {
+    "renderer": {
+      "kind": "run",
+      "visible": false,
+      "focused": "lead",
+      "starting": false,
+      "recording": false,
+      "transcribing": false,
+      "captureStats": false,
+      "level": 0,
+      "pendingMedia": false,
+      "pendingTranscribe": false,
+      "publications": 0,
+      "wrappersChanged": 0,
+      "sends": 0,
+      "stops": 0,
+      "cancellations": 1,
+      "transcribe": 0,
+      "tracks": [
+        "ended"
+      ],
+      "audioContexts": [
+        "closed"
+      ],
+      "wavs": [],
+      "diagnostics": null,
+      "outcome": "recording",
+      "error": null,
+      "leadDraft": "existing draft",
+      "reviewerDraft": ""
+    },
+    "browser": {
+      "result": "closed",
+      "pid": 53788
+    },
+    "dev": {
+      "result": "terminated",
+      "pid": 53726,
+      "exitCode": null,
+      "signal": "SIGTERM",
+      "groupExited": true,
+      "portClosed": true
+    },
+    "page": "removed"
+  }
+}
+probe exit: 0
+output files: B-001-recording.png B-001.png B-002.png B-003.png B-004.png B-005-transcribing.png B-005.png B-006.png B-007.png evidence.json nuxt-dev.log synthetic-microphone.wav 
+after: tracked changes 0; leftover probe pages 0
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+# exit 0  (2026-12-14T12:13:50Z)

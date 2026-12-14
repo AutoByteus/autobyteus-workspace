@@ -53,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ChatTargetOption } from '~/components/chat/chatComposerMenus'
+import type { ChatTargetOption } from '~/utils/chat/chatComposerMenus'
 
 withDefaults(defineProps<{
   listId: string

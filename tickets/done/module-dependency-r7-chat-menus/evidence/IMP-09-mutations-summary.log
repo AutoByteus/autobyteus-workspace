@@ -1,0 +1,13 @@
+# IMP-09 mutation runner summary | commit f1c24425b7 | 2026-12-14 | each: reverted + KILLED
+# exit 1
+m1-three-initials reverted: tracked tree clean
+m1-three-initials KILLED (exit 1; expected failing case matched: initialsFor > more than two words give the first two)
+# exit 1
+m2-fallback-text reverted: tracked tree clean
+m2-fallback-text KILLED (exit 1; expected failing case matched: initialsFor > an empty name gives AI)
+# exit 1
+m3-no-upper-case reverted: tracked tree clean
+m3-no-upper-case KILLED (exit 1; expected failing case matched: initialsFor > a lower-case name is upper-cased)
+# exit 1
+m4-no-blank-filter reverted: tracked tree clean
+m4-no-blank-filter KILLED (exit 1; expected failing case matched: initialsFor > extra whitespace is ignored)

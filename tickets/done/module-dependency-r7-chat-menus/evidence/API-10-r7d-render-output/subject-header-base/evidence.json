@@ -1,0 +1,87 @@
+{
+  "startedAt": "2026-12-14T12:22:07.119Z",
+  "cases": {
+    "two-words": {
+      "id": "two-words",
+      "avatar": "BP",
+      "hasIcon": false,
+      "name": "Browser Probe Agent",
+      "expected": "BP",
+      "result": "Pass"
+    },
+    "many-words": {
+      "id": "many-words",
+      "avatar": "PR",
+      "hasIcon": false,
+      "name": "Product Review Team Lead",
+      "expected": "PR",
+      "result": "Pass"
+    },
+    "extra-space": {
+      "id": "extra-space",
+      "avatar": "RL",
+      "hasIcon": false,
+      "name": "research   lead",
+      "expected": "RL",
+      "result": "Pass"
+    },
+    "one-word": {
+      "id": "one-word",
+      "avatar": "C",
+      "hasIcon": false,
+      "name": "codex",
+      "expected": "C",
+      "result": "Pass"
+    },
+    "lower-case": {
+      "id": "lower-case",
+      "avatar": "CR",
+      "hasIcon": false,
+      "name": "code reviewer",
+      "expected": "CR",
+      "result": "Pass"
+    },
+    "blank": {
+      "id": "blank",
+      "avatar": "AI",
+      "hasIcon": false,
+      "name": "",
+      "expected": "AI",
+      "result": "Pass"
+    },
+    "empty": {
+      "id": "empty",
+      "avatar": "AI",
+      "hasIcon": false,
+      "name": "",
+      "expected": "AI",
+      "result": "Pass"
+    },
+    "team": {
+      "id": "team",
+      "avatar": "",
+      "hasIcon": true,
+      "name": "Approval Team",
+      "expected": "(icon, no initials)",
+      "result": "Pass"
+    },
+    "org": {
+      "id": "org",
+      "avatar": "",
+      "hasIcon": true,
+      "name": "Platform Org",
+      "expected": "(icon, no initials)",
+      "result": "Pass"
+    }
+  },
+  "consoleErrors": [
+    "WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+  ],
+  "cleanup": {
+    "browser": "closed",
+    "nuxt": "stopped",
+    "page": "removed"
+  },
+  "finishedAt": "2026-12-14T12:22:20.912Z"
+}

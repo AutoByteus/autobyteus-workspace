@@ -193,7 +193,7 @@ server, which rejects run input with empty text.
   share), so a skill's or a semantic memory folder's workspace, which is a view, never appears. Its search box (the
   model-menu search styling, placeholder "Search workspaces") is always shown and
   focused on open, and sits outside the listbox. `filterWorkspaceOptions`
-  (`chatComposerMenus.ts`) filters the temp workspace and user workspaces by
+  (`utils/chat/chatComposerMenus.ts`) filters the temp workspace and user workspaces by
   case-insensitive name or path. No match shows an empty state, while "Open
   another folder…" stays available. ArrowDown moves from the search box into the
   results, ArrowUp moves back, Enter picks the highlighted or first match (never

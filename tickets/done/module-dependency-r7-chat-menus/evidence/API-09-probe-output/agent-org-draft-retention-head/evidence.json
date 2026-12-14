@@ -1,0 +1,678 @@
+{
+  "startedAt": "2026-12-14T12:06:30.580Z",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "fixturePath": "/tmp/api100r7/gate/clone/autobyteus-web/tests/e2e/fixtures/agent-org-draft-retention.page.vue",
+  "scenarios": {
+    "API-E2E-003-A": {
+      "result": "Pass",
+      "description": "Delayed Org upload stays with the captured owner while another root is visible",
+      "startedAt": "2026-12-14T12:06:43.599Z",
+      "details": {
+        "upload": {
+          "sequence": 1,
+          "method": "POST",
+          "url": "/rest/context-files/upload",
+          "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryfsuVflFDUTzKAeaf",
+          "bodyByteLength": 382,
+          "ownerIsOrgA": true,
+          "filenamePresent": true,
+          "receivedAt": "2026-12-14T12:06:43.627Z"
+        },
+        "snapshot": {
+          "route": {
+            "probeSurface": "org",
+            "rootSubjectKind": "agent_org",
+            "mode": "history",
+            "orgRunId": "org-b",
+            "memberAddress": "/reviewer",
+            "agentRunId": "org-b-reviewer"
+          },
+          "currentSurface": "org-b:org-b-reviewer",
+          "orgA": {
+            "retainedRoot": true,
+            "director": {
+              "retainedContext": true,
+              "requirement": "Org A director exact draft",
+              "files": [
+                {
+                  "kind": "uploaded",
+                  "id": "ctx_probe__org-a-notes.txt",
+                  "locator": "/rest/drafts/agent-org-runs/org-a/agent-runs/org-a-director/context-files/ctx_probe__org-a-notes.txt",
+                  "displayName": "org-a-notes.txt",
+                  "phase": "draft"
+                }
+              ]
+            },
+            "writer": {
+              "retainedContext": true,
+              "requirement": "",
+              "files": []
+            }
+          },
+          "orgB": {
+            "retainedRoot": true,
+            "reviewer": {
+              "retainedContext": true,
+              "requirement": "Org B reviewer independent draft",
+              "files": []
+            }
+          },
+          "agents": {
+            "new": {
+              "requirement": "",
+              "files": []
+            },
+            "existing": {
+              "requirement": "",
+              "files": []
+            }
+          },
+          "teams": {
+            "new": {
+              "requirement": "",
+              "files": []
+            },
+            "existing": {
+              "requirement": "",
+              "files": []
+            }
+          }
+        }
+      }
+    },
+    "API-E2E-003-B": {
+      "result": "Pass",
+      "description": "Cross-root and same-root member navigation restore exact independent Org drafts",
+      "startedAt": "2026-12-14T12:06:43.797Z",
+      "details": {
+        "snapshot": {
+          "route": {
+            "probeSurface": "org",
+            "rootSubjectKind": "agent_org",
+            "mode": "history",
+            "orgRunId": "org-a",
+            "memberAddress": "/director",
+            "agentRunId": "org-a-director"
+          },
+          "currentSurface": "org-a:org-a-director",
+          "orgA": {
+            "retainedRoot": true,
+            "director": {
+              "retainedContext": true,
+              "requirement": "Org A director exact draft",
+              "files": [
+                {
+                  "kind": "uploaded",
+                  "id": "ctx_probe__org-a-notes.txt",
+                  "locator": "/rest/drafts/agent-org-runs/org-a/agent-runs/org-a-director/context-files/ctx_probe__org-a-notes.txt",
+                  "displayName": "org-a-notes.txt",
+                  "phase": "draft"
+                }
+              ]
+            },
+            "writer": {
+              "retainedContext": true,
+              "requirement": "Org A writer independent draft",
+              "files": []
+            }
+          },
+          "orgB": {
+            "retainedRoot": true,
+            "reviewer": {
+              "retainedContext": true,
+              "requirement": "Org B reviewer independent draft",
+              "files": []
+            }
+          },
+          "agents": {
+            "new": {
+              "requirement": "",
+              "files": []
+            },
+            "existing": {
+              "requirement": "",
+              "files": []
+            }
+          },
+          "teams": {
+            "new": {
+              "requirement": "",
+              "files": []
+            },
+            "existing": {
+              "requirement": "",
+              "files": []
+            }
+          }
+        }
+      }
+    },
+    "API-E2E-003-C": {
+      "result": "Pass",
+      "description": "Unmounting the Org view for standalone Agent navigation retains both new/existing Agent drafts",
+      "startedAt": "2026-12-14T12:06:44.371Z",
+      "details": {
+        "snapshot": {
+          "route": {
+            "probeSurface": "org",
+            "rootSubjectKind": "agent_org",
+            "mode": "history",
+            "orgRunId": "org-a",
+            "memberAddress": "/director",
+            "agentRunId": "org-a-director"
+          },
+          "currentSurface": "org-a:org-a-director",
+          "orgA": {
+            "retainedRoot": true,
+            "director": {
+              "retainedContext": true,
+              "requirement": "Org A director exact draft",
+              "files": [
+                {
+                  "kind": "uploaded",
+                  "id": "ctx_probe__org-a-notes.txt",
+                  "locator": "/rest/drafts/agent-org-runs/org-a/agent-runs/org-a-director/context-files/ctx_probe__org-a-notes.txt",
+                  "displayName": "org-a-notes.txt",
+                  "phase": "draft"
+                }
+              ]
+            },
+            "writer": {
+              "retainedContext": true,
+              "requirement": "Org A writer independent draft",
+              "files": []
+            }
+          },
+          "orgB": {
+            "retainedRoot": true,
+            "reviewer": {
+              "retainedContext": true,
+              "requirement": "Org B reviewer independent draft",
+              "files": []
+            }
+          },
+          "agents": {
+            "new": {
+              "requirement": "New Agent retained draft",
+              "files": []
+            },
+            "existing": {
+              "requirement": "Existing Agent retained draft",
+              "files": []
+            }
+          },
+          "teams": {
+            "new": {
+              "requirement": "",
+              "files": []
+            },
+            "existing": {
+              "requirement": "",
+              "files": []
+            }
+          }
+        }
+      }
+    },
+    "API-E2E-003-D": {
+      "result": "Pass",
+      "description": "New/existing Team root navigation retains independent member drafts",
+      "startedAt": "2026-12-14T12:06:44.662Z",
+      "details": {
+        "snapshot": {
+          "route": {
+            "probeSurface": "team",
+            "rootTeamRunId": "team-existing"
+          },
+          "currentSurface": "team:team-existing",
+          "orgA": {
+            "retainedRoot": true,
+            "director": {
+              "retainedContext": true,
+              "requirement": "Org A director exact draft",
+              "files": [
+                {
+                  "kind": "uploaded",
+                  "id": "ctx_probe__org-a-notes.txt",
+                  "locator": "/rest/drafts/agent-org-runs/org-a/agent-runs/org-a-director/context-files/ctx_probe__org-a-notes.txt",
+                  "displayName": "org-a-notes.txt",
+                  "phase": "draft"
+                }
+              ]
+            },
+            "writer": {
+              "retainedContext": true,
+              "requirement": "Org A writer independent draft",
+              "files": []
+            }
+          },
+          "orgB": {
+            "retainedRoot": true,
+            "reviewer": {
+              "retainedContext": true,
+              "requirement": "Org B reviewer independent draft",
+              "files": []
+            }
+          },
+          "agents": {
+            "new": {
+              "requirement": "New Agent retained draft",
+              "files": []
+            },
+            "existing": {
+              "requirement": "Existing Agent retained draft",
+              "files": []
+            }
+          },
+          "teams": {
+            "new": {
+              "requirement": "New Team retained draft",
+              "files": []
+            },
+            "existing": {
+              "requirement": "Existing Team retained draft",
+              "files": []
+            }
+          }
+        }
+      }
+    },
+    "API-E2E-003-E": {
+      "result": "Pass",
+      "description": "Final narrow Org return remains exact with no cross-surface leakage",
+      "startedAt": "2026-12-14T12:06:44.969Z",
+      "details": {
+        "snapshot": {
+          "route": {
+            "probeSurface": "org",
+            "rootSubjectKind": "agent_org",
+            "mode": "history",
+            "orgRunId": "org-a",
+            "memberAddress": "/director",
+            "agentRunId": "org-a-director"
+          },
+          "currentSurface": "org-a:org-a-director",
+          "orgA": {
+            "retainedRoot": true,
+            "director": {
+              "retainedContext": true,
+              "requirement": "Org A director exact draft",
+              "files": [
+                {
+                  "kind": "uploaded",
+                  "id": "ctx_probe__org-a-notes.txt",
+                  "locator": "/rest/drafts/agent-org-runs/org-a/agent-runs/org-a-director/context-files/ctx_probe__org-a-notes.txt",
+                  "displayName": "org-a-notes.txt",
+                  "phase": "draft"
+                }
+              ]
+            },
+            "writer": {
+              "retainedContext": true,
+              "requirement": "Org A writer independent draft",
+              "files": []
+            }
+          },
+          "orgB": {
+            "retainedRoot": true,
+            "reviewer": {
+              "retainedContext": true,
+              "requirement": "Org B reviewer independent draft",
+              "files": []
+            }
+          },
+          "agents": {
+            "new": {
+              "requirement": "New Agent retained draft",
+              "files": []
+            },
+            "existing": {
+              "requirement": "Existing Agent retained draft",
+              "files": []
+            }
+          },
+          "teams": {
+            "new": {
+              "requirement": "New Team retained draft",
+              "files": []
+            },
+            "existing": {
+              "requirement": "Existing Team retained draft",
+              "files": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "uploadRequests": [
+    {
+      "sequence": 1,
+      "method": "POST",
+      "url": "/rest/context-files/upload",
+      "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryfsuVflFDUTzKAeaf",
+      "bodyByteLength": 382,
+      "ownerIsOrgA": true,
+      "filenamePresent": true,
+      "receivedAt": "2026-12-14T12:06:43.627Z"
+    }
+  ],
+  "memberStreams": [
+    {
+      "agentRunId": "org-a-director",
+      "rootKind": "agent_org",
+      "rootRunId": "org-a",
+      "openedAt": "2026-12-14T12:06:43.501Z"
+    },
+    {
+      "agentRunId": "org-b-reviewer",
+      "rootKind": "agent_org",
+      "rootRunId": "org-b",
+      "openedAt": "2026-12-14T12:06:43.731Z"
+    },
+    {
+      "agentRunId": "org-a-writer",
+      "rootKind": "agent_org",
+      "rootRunId": "org-a",
+      "openedAt": "2026-12-14T12:06:43.848Z"
+    },
+    {
+      "agentRunId": "org-a-director",
+      "rootKind": "agent_org",
+      "rootRunId": "org-a",
+      "openedAt": "2026-12-14T12:06:43.965Z"
+    },
+    {
+      "agentRunId": "org-a-writer",
+      "rootKind": "agent_org",
+      "rootRunId": "org-a",
+      "openedAt": "2026-12-14T12:06:44.180Z"
+    },
+    {
+      "agentRunId": "org-a-director",
+      "rootKind": "agent_org",
+      "rootRunId": "org-a",
+      "openedAt": "2026-12-14T12:06:44.265Z"
+    }
+  ],
+  "otherRequests": [
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "receivedAt": "2026-12-14T12:06:42.707Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/agent-package-definitions",
+      "receivedAt": "2026-12-14T12:06:42.715Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/update-notifications",
+      "receivedAt": "2026-12-14T12:06:42.728Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/agent/org-a-director?root_kind=agent_org&root_run_id=org-a",
+      "receivedAt": "2026-12-14T12:06:43.501Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetPersonProfile",
+      "variables": {},
+      "receivedAt": "2026-12-14T12:06:43.514Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "receivedAt": "2026-12-14T12:06:43.528Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/agent-org/org-a",
+      "receivedAt": "2026-12-14T12:06:43.530Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/applications/running",
+      "receivedAt": "2026-12-14T12:06:43.543Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "ListWorkspaceRunHistory",
+      "variables": {
+        "limitPerAgent": 6
+      },
+      "receivedAt": "2026-12-14T12:06:43.562Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "ListCollaborationRootHistory",
+      "variables": {},
+      "receivedAt": "2026-12-14T12:06:43.562Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAllWorkspaces",
+      "variables": {},
+      "receivedAt": "2026-12-14T12:06:43.563Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAgentDefinitions",
+      "variables": {},
+      "receivedAt": "2026-12-14T12:06:43.566Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAgentTeamDefinitions",
+      "variables": {},
+      "receivedAt": "2026-12-14T12:06:43.567Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAgentOrgDefinitions",
+      "variables": {},
+      "receivedAt": "2026-12-14T12:06:43.569Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAgentOrgMemberFileChanges",
+      "variables": {
+        "orgRunId": "org-a",
+        "memberAddress": "/director",
+        "agentRunId": "org-a-director"
+      },
+      "receivedAt": "2026-12-14T12:06:43.577Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/agent/org-b-reviewer?root_kind=agent_org&root_run_id=org-b",
+      "receivedAt": "2026-12-14T12:06:43.731Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAgentOrgMemberFileChanges",
+      "variables": {
+        "orgRunId": "org-b",
+        "memberAddress": "/reviewer",
+        "agentRunId": "org-b-reviewer"
+      },
+      "receivedAt": "2026-12-14T12:06:43.734Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/agent-org/org-b",
+      "receivedAt": "2026-12-14T12:06:43.743Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/agent/org-a-writer?root_kind=agent_org&root_run_id=org-a",
+      "receivedAt": "2026-12-14T12:06:43.847Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAgentOrgMemberFileChanges",
+      "variables": {
+        "orgRunId": "org-a",
+        "memberAddress": "/writer",
+        "agentRunId": "org-a-writer"
+      },
+      "receivedAt": "2026-12-14T12:06:43.851Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/agent/org-a-director?root_kind=agent_org&root_run_id=org-a",
+      "receivedAt": "2026-12-14T12:06:43.964Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAgentOrgMemberFileChanges",
+      "variables": {
+        "orgRunId": "org-a",
+        "memberAddress": "/director",
+        "agentRunId": "org-a-director"
+      },
+      "receivedAt": "2026-12-14T12:06:43.968Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/agent/org-a-writer?root_kind=agent_org&root_run_id=org-a",
+      "receivedAt": "2026-12-14T12:06:44.179Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAgentOrgMemberFileChanges",
+      "variables": {
+        "orgRunId": "org-a",
+        "memberAddress": "/writer",
+        "agentRunId": "org-a-writer"
+      },
+      "receivedAt": "2026-12-14T12:06:44.182Z"
+    },
+    {
+      "method": "UPGRADE",
+      "url": "/ws/agent/org-a-director?root_kind=agent_org&root_run_id=org-a",
+      "receivedAt": "2026-12-14T12:06:44.265Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetAgentOrgMemberFileChanges",
+      "variables": {
+        "orgRunId": "org-a",
+        "memberAddress": "/director",
+        "agentRunId": "org-a-director"
+      },
+      "receivedAt": "2026-12-14T12:06:44.268Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "receivedAt": "2026-12-14T12:06:44.429Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "receivedAt": "2026-12-14T12:06:44.613Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "receivedAt": "2026-12-14T12:06:44.692Z"
+    },
+    {
+      "method": "POST",
+      "url": "/graphql",
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "receivedAt": "2026-12-14T12:06:45.030Z"
+    }
+  ],
+  "browserEvents": [
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    },
+    {
+      "type": "console:log",
+      "text": "Agent WebSocket connected"
+    }
+  ],
+  "cleanup": {
+    "browserContext": "closed",
+    "browser": "closed",
+    "nuxt": {
+      "status": "terminated",
+      "pid": 48180,
+      "exitCode": null,
+      "signalCode": null,
+      "finalExitCode": 0,
+      "finalSignalCode": null
+    },
+    "restServer": "closed",
+    "nuxtLog": "closed",
+    "installedFixture": "removed"
+  },
+  "failures": [],
+  "restBaseUrl": "http://127.0.0.1:42235",
+  "port": 34373,
+  "baseUrl": "http://127.0.0.1:34373",
+  "result": "Pass",
+  "finishedAt": "2026-12-14T12:06:45.221Z",
+  "artifacts": {
+    "evidencePath": "/tmp/api100r7/gate/out/API-09-agent-org-draft-retention-head/evidence.json",
+    "nuxtLogPath": "/tmp/api100r7/gate/out/API-09-agent-org-draft-retention-head/nuxt.log",
+    "orgScreenshotPath": "/tmp/api100r7/gate/out/API-09-agent-org-draft-retention-head/org-cross-root-retention.png",
+    "parityScreenshotPath": "/tmp/api100r7/gate/out/API-09-agent-org-draft-retention-head/agent-team-parity.png",
+    "narrowScreenshotPath": "/tmp/api100r7/gate/out/API-09-agent-org-draft-retention-head/org-return-narrow.png"
+  }
+}

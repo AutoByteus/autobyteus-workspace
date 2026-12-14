@@ -1,0 +1,38 @@
+# API-08a-mention-probe-head-unmodified | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T11:49:24Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/mention-probe.sh plain head API-08a
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+probe at 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 (head), mode=plain; module present at: autobyteus-web/utils/chat/chatComposerMenus.ts 
+B01 Pass: capability gating and native exact copy across supported scope shapes
+B02 Pass: chosen-only selection, caret, native deletion/undo/whole-token/name-edit and paste
+Error: Accepted send clearing/history failed
+    at assert (file:///tmp/api100r7/gate/clone/autobyteus-web/tests/e2e/composer/composer-mention-discoverability-probe.mjs:24:79)
+    at file:///tmp/api100r7/gate/clone/autobyteus-web/tests/e2e/composer/composer-mention-discoverability-probe.mjs:192:37
+    at async runCase (file:///tmp/api100r7/gate/clone/autobyteus-web/tests/e2e/composer/composer-mention-discoverability-probe.mjs:58:25)
+    at async file:///tmp/api100r7/gate/clone/autobyteus-web/tests/e2e/composer/composer-mention-discoverability-probe.mjs:164:3 {
+  details: {
+    kind: 'agent',
+    scope: {
+      rootKind: 'agent',
+      rootRunId: 'probe-agent',
+      focusedAgentRunId: 'probe-agent',
+      focusedName: 'Research Assistant'
+    },
+    text: '',
+    chosen: [],
+    attachments: [],
+    skills: [],
+    messages: [],
+    failure: null,
+    sends: [ [Object], [Object] ]
+  }
+}
+ ELIFECYCLE  Command failed with exit code 1.
+probe exit: 1
+browser: 156.0.8078.129 | cases: B01=Pass B02=Pass B03=Fail | pageErrors: 0 | cleanup: {"browser":"closed","nuxt":{"pid":43475,"exitCode":0,"signal":null},"http":"closed","page":"removed"}
+FAIL B03 Accepted send clearing/history failed
+  details: messages=[] pending=undefined text="" chosen=0 attachments=0
+failure: Accepted send clearing/history failed
+empty-1024.png empty-1512.png evidence.json nuxt.log selected-1024.png selected-1512.png selected-zh-1024.png 
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3; tracked changes: 0; leftover probe pages: 0
+# exit 0  (2026-12-14T11:49:49Z)

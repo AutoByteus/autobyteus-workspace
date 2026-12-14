@@ -187,7 +187,7 @@
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { initialsFor } from '~/components/chat/chatComposerMenus'
+import { initialsFor } from '~/utils/chat/chatComposerMenus'
 import { setModelOptionLabels } from '~/utils/runSettings/modelOptions'
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
 import type { RunMemberSettingChange, RunMemberSettingReset, RunSettingFlags } from '~/types/runSettings/RunSettings'

@@ -1,0 +1,15 @@
+# API-12b-open-upward-U01-U02-base | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T12:26:37Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/open-upward.sh base a
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+open-upward U01,U02 at 4d7ac9f562f97fced3f83d7f5911ba2452bb2c2b (base); module at: autobyteus-web/components/chat/chatComposerMenus.ts 
+
+> autobyteus@1.5.17-beta.3 test:e2e:chat-composer-menus-open-upward /tmp/api100r7/gate/clone/autobyteus-web
+> node tests/e2e/composer/chat-composer-menus-open-upward-probe.mjs --output-dir /tmp/api100r7/gate/home/../out/API-12-base-a --cases U01,U02 --browser-executable /usr/bin/chromium
+
+U01 Fail Layout at four wide viewports: pt-[14vh] pb-10, centered, 10vh−40px lower, hint under the composer (AC-003) — AC-003: 1512x952: heading top 345.1 is not the reference 355; 1280x720: heading top 212.9 is not the reference 223
+U02 Pass @ and / open above the composer card at four wide viewports; scroll, keyboard, choose, Escape, outside click (AC-001, AC-004, AC-005)
+ ELIFECYCLE  Command failed with exit code 1.
+probe exit: 1
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3; tracked changes 0; leftover pages 0
+# exit 0  (2026-12-14T12:27:34Z)

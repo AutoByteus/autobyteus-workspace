@@ -1,0 +1,15 @@
+# API-09i-background-contention | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T12:13:55Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/fixture-probe.sh background-contention
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+probe background-contention at 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 (head); module at: autobyteus-web/utils/chat/chatComposerMenus.ts 
+
+> autobyteus@1.5.17-beta.3 test:e2e:background-contention /tmp/api100r7/gate/clone/autobyteus-web
+> node tests/e2e/streaming/background-agent-renderer-contention-probe.mjs --output-dir /tmp/api100r7/gate/home/../out/API-09-background-contention-head --browser-executable /usr/bin/chromium
+
+Background contention browser probe passed. Evidence: /tmp/api100r7/gate/out/API-09-background-contention-head/evidence.json
+probe exit: 0
+output files: desktop-hierarchy.png evidence.json mobile-composer.png nuxt.log 
+after: tracked changes 0; leftover probe pages 0
+restored: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+# exit 0  (2026-12-14T12:14:53Z)

@@ -1,0 +1,96 @@
+# API-07-mutations | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T11:43:41Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api100r7/probes/mutations.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+=== control: unmutated owner spec
+      Tests  11 passed (11)
+ Test Files  1 passed (1)
+
+=== MUT-01: initialsFor takes three words, not two
+   diff: -  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'AI' +  name.split(/\s+/).filter(Boolean).slice(0, 3).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'AI' 
+      Tests  1 failed | 10 passed (11)
+ FAIL  components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > more than two words give the first two
+ Test Files  1 failed (1)
+AssertionError: expected 'PRT' to be 'PR' // Object.is equality
+   restored; tracked changes: 0
+
+=== MUT-02: initialsFor no longer upper-cases
+   diff: -  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'AI' +  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0] ?? '').join('') || 'AI' 
+      Tests  1 failed | 10 passed (11)
+ FAIL  components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > a lower-case name is upper-cased
+ Test Files  1 failed (1)
+AssertionError: expected 'cr' to be 'CR' // Object.is equality
+   restored; tracked changes: 0
+
+=== MUT-03: initialsFor empty fallback AI -> XX
+   diff: -  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'AI' +  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'XX' 
+      Tests  2 failed | 9 passed (11)
+ FAIL  components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > a blank name gives AI
+ FAIL  components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > an empty name gives AI
+ Test Files  1 failed (1)
+AssertionError: expected 'XX' to be 'AI' // Object.is equality
+   restored; tracked changes: 0
+
+=== MUT-04: initialsFor stops dropping empty parts
+   diff: -  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'AI' +  name.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'AI' 
+      Tests  1 failed | 10 passed (11)
+ FAIL  components/chat/__tests__/composer/chatComposerMenus.spec.ts > initialsFor > extra whitespace is ignored
+ Test Files  1 failed (1)
+AssertionError: expected 'P' to be 'PR' // Object.is equality
+   restored; tracked changes: 0
+
+=== MUT-05: filterTargets stops matching by id
+   diff: -  return targets.filter((target) => target.name.toLowerCase().includes(q) || target.id.toLowerCase().includes(q)) +  return targets.filter((target) => target.name.toLowerCase().includes(q)) 
+      Tests  11 passed (11)
+ Test Files  1 passed (1)
+   restored; tracked changes: 0
+
+=== MUT-06: filterTargets stops trimming the query (first trim only)
+   diff: -  const q = query.trim().toLowerCase() +  const q = query.toLowerCase() 
+      Tests  11 passed (11)
+ Test Files  1 passed (1)
+   restored; tracked changes: 0
+
+=== MUT-07: filterWorkspaceOptions stops matching by path
+   diff: -  return items.filter((item) => item.name.toLowerCase().includes(q) || item.path.toLowerCase().includes(q)) +  return items.filter((item) => item.name.toLowerCase().includes(q)) 
+      Tests  1 failed | 10 passed (11)
+ FAIL  components/chat/__tests__/composer/chatComposerMenus.spec.ts > filterWorkspaceOptions > matches name or path case-insensitively and returns everything for a blank query
+ Test Files  1 failed (1)
+AssertionError: expected [ 'autobyteus_mcps' ] to deeply equal [ 'autobyteus_mcps', 'web' ]
+   restored; tracked changes: 0
+
+=== MUT-08: filterWorkspaceOptions blank query returns nothing
+   diff: -  if (!q) return [...items] +  if (!q) return [] 
+      Tests  1 failed | 10 passed (11)
+ FAIL  components/chat/__tests__/composer/chatComposerMenus.spec.ts > filterWorkspaceOptions > matches name or path case-insensitively and returns everything for a blank query
+ Test Files  1 failed (1)
+AssertionError: expected [] to deeply equal [ …(3) ]
+   restored; tracked changes: 0
+
+=== consumer-level reach of the initialsFor mutations (MUT-01, MUT-03) and filterWorkspaceOptions (MUT-07): do consumer specs catch them too?
+--- MUT-01 against the consumer specs
+      Tests  36 passed (36)
+ Test Files  6 passed (6)
+   restored; tracked changes: 0
+--- MUT-03 against the consumer specs
+      Tests  36 passed (36)
+ Test Files  6 passed (6)
+   restored; tracked changes: 0
+--- MUT-07 against the consumer specs
+      Tests  2 failed | 34 passed (36)
+ FAIL  components/chat/__tests__/workspaces/ChatWorkspaceMenu.spec.ts > ChatWorkspaceMenu search > ArrowDown moves into the results and Enter picks the highlighted workspace (AC-008)
+ FAIL  components/chat/__tests__/workspaces/ChatWorkspaceMenu.spec.ts > ChatWorkspaceMenu search > filters by name or path, hides the temp workspace unless it matches, and shows an empty sta
+ Test Files  1 failed | 5 passed (6)
+AssertionError: expected [ 'chat-workspace-option-ws_mcps' ] to deeply equal [ …(2) ]
+   restored; tracked changes: 0
+
+=== MUT-09 wiring: RunMemberRow.vue imports the old components/chat path again
+   diff: -import { initialsFor } from '~/utils/chat/chatComposerMenus' +import { initialsFor } from '~/components/chat/chatComposerMenus' 
+      Tests  no tests
+ FAIL  components/run-settings/__tests__/RunMemberRow.runtime.spec.ts [ components/run-settings/__tests__/RunMemberRow.runtime.spec.ts ]
+ Test Files  1 failed (1)
+Error: Failed to resolve import "~/components/chat/chatComposerMenus" from "components/run-settings/RunMemberRow.vue". Does the file exist?
+   restored; tracked changes: 0
+
+final: HEAD 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3; tracked changes 0
+# exit 0  (2026-12-14T11:46:18Z)

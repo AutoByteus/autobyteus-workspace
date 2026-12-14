@@ -1,0 +1,369 @@
+# DR-001 integration evidence | autobyteus-98 Round 7 (autobyteus-100) | module-dependency-r7-chat-menus | delivery engineer | 2026-12-14 UTC
+# Plan: delivery-coverage-investigation.md (written before any check ran; the Refresh 1 section was written before the gates were rerun on the second merge).
+# Environment: gates ran as env -i with a disposable HOME and TMPDIR inside a private user and network namespace (loopback only, no routes); the Secret Gate ran with gitleaks on PATH outside the namespace (it needs no network).
+
+=== 1. Refresh and integration
+ticket head before the first merge: df50ca3e3afb4ae45cc2d18a4bfcb21f39e43587
+bootstrap base (merge-base):        4d7ac9f562f97fced3f83d7f5911ba2452bb2c2b
+first merge:  a48c0e19cc0a252072f83152f0c3f0ccd39afb9e  parents df50ca3e3a eb703e6295  (origin/personal eb703e6295, no conflict)
+second merge: 584b3906e4d48c7bab669235fde4b1d145a3aab1  parents a48c0e19cc 86b9de4161  (origin/personal 86b9de4161, no conflict)
+origin/personal commits since the bootstrap base: 45 (6 merges)
+second move (eb703e6295..86b9de4161): 1 commit, files: autobyteus-web/package.json
+-  "version": "1.5.17-beta.3",
++  "version": "1.5.17-beta.4",
+
+=== 2. Sets
+own (git diff --no-renames --name-only 4d7ac9f562 df50ca3e3a): 179 paths, 10 product, 169 ticket folder
+  product: autobyteus-web/components/chat/chatComposerMenus.ts
+  product: autobyteus-web/components/chat/ChatTargetMenu.vue
+  product: autobyteus-web/components/chat/ChatWorkspaceMenu.vue
+  product: autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+  product: autobyteus-web/components/run-settings/RunMemberRow.vue
+  product: autobyteus-web/components/run-settings/RunSubjectHeader.vue
+  product: autobyteus-web/components/run-settings/RunTargetSwitcher.vue
+  product: autobyteus-web/composables/agentInput/useComposerMentionMenu.ts
+  product: autobyteus-web/composables/chat/useChatComposerOptions.ts
+  product: autobyteus-web/utils/chat/chatComposerMenus.ts
+incoming, first merge (df50ca3e3a..a48c0e19cc): 367 paths (332 in tickets/, 35 outside)
+md5 sorted incoming (ticket head -> first merge):   dd48e4b424065be87768676012215c72
+md5 sorted old base -> new base (4d7ac9f562 -> eb703e6295): dd48e4b424065be87768676012215c72
+incoming, second merge (a48c0e19cc..584b3906e4): autobyteus-web/package.json
+md5 sorted whole incoming (ticket head -> second merge): 8f6fa73a6e0f4e7c0241641f0a57a0ba
+md5 sorted old base -> new base (4d7ac9f562 -> 86b9de4161): 8f6fa73a6e0f4e7c0241641f0a57a0ba
+both (own and incoming, incl. the second merge): 0
+guides, lockfile, package.json, tsconfig, vitest and nuxt configs changed by the first move (git diff --stat 4d7ac9f562 a48c0e19cc over them): 0 lines (empty = none); the second move changes autobyteus-web/package.json's version line only
+
+=== 3. Import-closure scan (evidence/DR-scripts/closure.py, closure_all.py; run from /tmp over the worktree; relative imports and the ~/ alias)
+--- scan on the final merge tree 584b3906e4 (same sources as a48c0e19cc plus one version line)
+# group 4: each incoming test file's import closure, intersected with the ten product paths
+autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs 2 files -> none
+autobyteus-server-ts/docker/wsl/tests/layer.test.mjs 1 files -> none
+autobyteus-server-ts/docker/wsl/tests/start.test.mjs 1 files -> none
+autobyteus-server-ts/docker/wsl/tests/wait-for-x.test.mjs 1 files -> none
+autobyteus-web/electron/server/__tests__/WindowsServerManagerLayer.spec.ts 31 files -> none
+autobyteus-web/electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts 31 files -> none
+autobyteus-web/electron/server/__tests__/WindowsServerManagerShutdown.spec.ts 32 files -> none
+autobyteus-web/electron/updater/__tests__/appUpdater.spec.ts 23 files -> none
+autobyteus-web/electron/updater/__tests__/appUpdaterAutomatic.spec.ts 23 files -> none
+autobyteus-web/electron/updater/__tests__/appUpdaterAutomaticMac.spec.ts 23 files -> none
+autobyteus-web/electron/updater/__tests__/windowsInstallerUpdate.spec.ts 1 files -> none
+autobyteus-web/electron/windows/__tests__/desktop-shell/wslHost.spec.ts 7 files -> none
+autobyteus-web/electron/windows/__tests__/desktop-shell/wslLayer.spec.ts 8 files -> none
+autobyteus-web/scripts/__tests__/build-release/wslLayerBundle.spec.ts 2 files -> none
+# group 3: the ticket's own test (chatComposerMenus.spec.ts) closure, intersected with the incoming non-ticket paths
+starts 1 closure files 3
+ticket tests closure ∩ incoming: NONE
+# all web test files: closure reaches a ticket product file / an incoming file / both
+web test files scanned: 983
+tests whose closure reaches a ticket product file: 68
+tests whose closure reaches an incoming non-ticket file: 20
+tests in both: 0
+# the 68 tests that reach a ticket product file, minus the 131 specs API/E2E ran (evidence/API-scripts/probes/union-specs.txt): 0 (0 = all 68 are among the 131)
+
+=== 4. Gates, first merge a48c0e19cc (origin/personal eb703e6295). Raw run logs follow, each with its own header.
+
+--- gate log: cycles
+Mon Dec 14 12:44:14 UTC 2026
+a48c0e19cc0a252072f83152f0c3f0ccd39afb9e
+# pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = eb703e6295ffa2da1808f85d30f4483272163d07
+base:      eb703e6295ffa2da1808f85d30f4483272163d07
+candidate: a48c0e19cc0a252072f83152f0c3f0ccd39afb9e (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4786 source files in 17 scopes (base), 4786 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 49; depth 1 12/29/2; depth 2 12/29/2; depth 3 12/29/2
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2366; depth 1 83/672/77; depth 2 305/1936/114; depth 3 396/2476/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 468; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1650; depth 1 21/72/11; depth 2 169/978/72 -> 169/977/70; depth 3 212/1228/81 -> 212/1227/79
+  total pairs: depth 1 94; depth 2 231 -> 229; depth 3 265 -> 263
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 4
+  gone autobyteus-web depth 2: components/chat <-> composables/agentInput
+  gone autobyteus-web depth 2: components/chat <-> composables/chat
+  gone autobyteus-web depth 3: components/chat <-> composables/agentInput
+  gone autobyteus-web depth 3: components/chat <-> composables/chat
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+Mon Dec 14 12:44:24 UTC 2026
+
+--- gate log: licensing
+Mon Dec 14 12:44:25 UTC 2026
+a48c0e19cc0a252072f83152f0c3f0ccd39afb9e
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9889
+# exit 0
+Mon Dec 14 12:44:28 UTC 2026
+
+--- gate log: hygiene
+Mon Dec 14 12:44:28 UTC 2026
+a48c0e19cc0a252072f83152f0c3f0ccd39afb9e
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 122189
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+Mon Dec 14 12:44:31 UTC 2026
+
+--- gate log: catalog
+Mon Dec 14 12:44:31 UTC 2026
+a48c0e19cc0a252072f83152f0c3f0ccd39afb9e
+# pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3595 test files in 65 groups, 718 folder lines; OK
+# exit 0
+Mon Dec 14 12:44:35 UTC 2026
+
+--- gate log: web-typecheck
+Mon Dec 14 12:44:46 UTC 2026
+a48c0e19cc0a252072f83152f0c3f0ccd39afb9e
+# pnpm -C autobyteus-web typecheck
+
+> autobyteus@1.5.17-beta.3 typecheck /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+
+> autobyteus@1.5.17-beta.3 prepare:shared-types /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 186ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 80.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 46.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0
+Mon Dec 14 12:47:15 UTC 2026
+
+--- gate log: server-typecheck
+Mon Dec 14 12:47:15 UTC 2026
+a48c0e19cc0a252072f83152f0c3f0ccd39afb9e
+# pnpm -C autobyteus-server-ts typecheck
+
+> autobyteus-server-ts@0.1.1 pretypecheck /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 208ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Help us improve the Prisma ORM for everyone. Share your feedback in a short 2-min survey: https://pris.ly/orm/survey/release-5-22
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.0s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 60.3s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0
+Mon Dec 14 12:48:45 UTC 2026
+
+--- gate log: secrets (first attempt, inside the isolated namespace, whose PATH has no gitleaks): scripts/check_secrets.sh origin/personal..HEAD
+secret gate: gitleaks is not installed (brew install gitleaks)
+# exit 2 (the log file was replaced by the rerun below; this is the printed output)
+
+--- gate log: secrets (rerun with gitleaks on PATH, outside the namespace)
+Mon Dec 14 12:45:01 UTC 2026
+a48c0e19cc0a252072f83152f0c3f0ccd39afb9e
+# scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 14 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+Mon Dec 14 12:45:03 UTC 2026
+
+=== 5. Gates, second merge 584b3906e4 (origin/personal 86b9de4161). The typechecks are not rerun (Refresh 1 in the plan).
+
+--- gate log: cycles2
+Mon Dec 14 12:49:55 UTC 2026
+584b3906e4d48c7bab669235fde4b1d145a3aab1
+# pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 86b9de4161942a96b6085bc472e8c4d4271ec715
+base:      86b9de4161942a96b6085bc472e8c4d4271ec715
+candidate: 584b3906e4d48c7bab669235fde4b1d145a3aab1 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4786 source files in 17 scopes (base), 4786 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 49; depth 1 12/29/2; depth 2 12/29/2; depth 3 12/29/2
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2366; depth 1 83/672/77; depth 2 305/1936/114; depth 3 396/2476/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 468; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1650; depth 1 21/72/11; depth 2 169/978/72 -> 169/977/70; depth 3 212/1228/81 -> 212/1227/79
+  total pairs: depth 1 94; depth 2 231 -> 229; depth 3 265 -> 263
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 4
+  gone autobyteus-web depth 2: components/chat <-> composables/agentInput
+  gone autobyteus-web depth 2: components/chat <-> composables/chat
+  gone autobyteus-web depth 3: components/chat <-> composables/agentInput
+  gone autobyteus-web depth 3: components/chat <-> composables/chat
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+Mon Dec 14 12:50:04 UTC 2026
+
+--- gate log: licensing2
+Mon Dec 14 12:50:04 UTC 2026
+584b3906e4d48c7bab669235fde4b1d145a3aab1
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9889
+# exit 0
+Mon Dec 14 12:50:07 UTC 2026
+
+--- gate log: hygiene2
+Mon Dec 14 12:50:07 UTC 2026
+584b3906e4d48c7bab669235fde4b1d145a3aab1
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 122189
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+Mon Dec 14 12:50:10 UTC 2026
+
+--- gate log: catalog2
+Mon Dec 14 12:50:10 UTC 2026
+584b3906e4d48c7bab669235fde4b1d145a3aab1
+# pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3595 test files in 65 groups, 718 folder lines; OK
+# exit 0
+Mon Dec 14 12:50:14 UTC 2026
+
+--- gate log: secrets2
+Mon Dec 14 12:50:14 UTC 2026
+584b3906e4d48c7bab669235fde4b1d145a3aab1
+# scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 15 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+Mon Dec 14 12:50:14 UTC 2026
+
+--- git diff --check origin/personal HEAD -- . ':!tickets/in-progress/module-dependency-r7-chat-menus/evidence' (other roles' captured logs excluded)
+exit 0
+
+--- scope oracle: git diff --name-status -M origin/personal HEAD -- . ':!tickets'
+M	autobyteus-web/components/chat/ChatTargetMenu.vue
+M	autobyteus-web/components/chat/ChatWorkspaceMenu.vue
+M	autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+M	autobyteus-web/components/run-settings/RunMemberRow.vue
+M	autobyteus-web/components/run-settings/RunSubjectHeader.vue
+M	autobyteus-web/components/run-settings/RunTargetSwitcher.vue
+M	autobyteus-web/composables/agentInput/useComposerMentionMenu.ts
+M	autobyteus-web/composables/chat/useChatComposerOptions.ts
+R100	autobyteus-web/components/chat/chatComposerMenus.ts	autobyteus-web/utils/chat/chatComposerMenus.ts
+
+=== 6. Base check immediately after the second merge: origin/personal = 86b9de4161942a96b6085bc472e8c4d4271ec715 (fetched 12:49:54 UTC)
