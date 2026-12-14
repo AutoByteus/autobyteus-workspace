@@ -1,0 +1,36 @@
+# B-SHELL-010 | 2026-12-14T03:57:21Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | Darwin arm64, packaged app from run 49205296751 | env -i PATH, HOME and TMPDIR under scratch; node <mac-launch.mjs> <scratch> from autobyteus-web
+2026-12-14T03:57:21.883Z contract 2 isolated e2e {
+  executablePath: '<scratch>/mac/AutoByteus.app/Contents/MacOS/AutoByteus',
+  port: 52205,
+  dataRoot: '<scratch>/mac-tmp/autobyteus-e2e-p4e44T',
+  ownsDataRoot: true,
+  clientBaseUrl: 'http://127.0.0.1:52205',
+  healthUrl: 'http://127.0.0.1:52205/rest/health'
+}
+2026-12-14T03:57:22.203Z isolated desktop pid 56335
+2026-12-14T03:57:24.589Z original status [ 'running', '' ] diagnostic ok GET 200 ok listen [ 56341 ]
+2026-12-14T03:57:24.678Z click Nodes
+2026-12-14T03:57:24.759Z click node-manager-tab-phoneSetup
+2026-12-14T03:57:24.785Z Phone Setup Off network { code: 200, mode: null, container: false }
+2026-12-14T03:57:24.809Z click Settings
+2026-12-14T03:57:24.862Z click settings-nav-server-settings
+2026-12-14T03:57:24.914Z click settings-nav-server-settings-advanced
+2026-12-14T03:57:24.936Z click Server Status & Logs
+2026-12-14T03:57:24.959Z click server-monitor-refresh-button
+2026-12-14T03:57:24.976Z click server-monitor-restart-button
+2026-12-14T03:57:25.218Z transition restarting 259
+2026-12-14T03:57:27.883Z transition running 2924
+2026-12-14T03:57:28.279Z restarted status [ 'running', 'Healthy' ] diagnostic ok GET 200 ok listen [ 56507 ]
+2026-12-14T03:57:28.283Z old server gone; same port, different child
+2026-12-14T03:57:31.295Z page after restart #/settings restart button visible false
+2026-12-14T03:57:31.300Z visible ids settings-page-layout settings-page-navigation settings-nav-back settings-nav-profile settings-nav-agent-runtimes settings-nav-model-routing settings-nav-display settings-nav-language settings-nav-agent-packages settings-nav-server-settings settings-nav-extensions settings-nav-updates settings-navigation-separator-line settings-navigation-separator-feedback settings-navigation-resize-handle settings-page-content
+2026-12-14T03:57:31.339Z click settings-nav-server-settings
+2026-12-14T03:57:31.367Z click settings-nav-server-settings-advanced
+2026-12-14T03:57:31.388Z click Server Status & Logs
+2026-12-14T03:57:31.412Z click server-monitor-restart-button
+2026-12-14T03:57:31.428Z another program (node, pid 56553) holds the port
+2026-12-14T03:57:37.288Z error screen: ❌ | Application Error | Backend port 52205 is already in use. | node (PID 56553) | Restart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process. | Resetting server data will not free this port. Your data does not need to be reset. | Restart Server | Check Server Health | Show technical details
+2026-12-14T03:57:37.938Z click Restart Server
+2026-12-14T03:57:39.859Z after the port was released status [ 'running', 'Healthy' ] diagnostic ok GET 200 ok listen [ 56634 ]
+2026-12-14T03:57:40.474Z closed complete forced false desktop exit 0 signal null port available listeners [] root gone true child pids gone true
+exit=0

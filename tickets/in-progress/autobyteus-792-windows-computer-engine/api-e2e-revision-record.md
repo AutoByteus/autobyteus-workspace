@@ -11,6 +11,7 @@
 | API-REV-007 | /code_reviewer, IR-009 after hosted archive failure | CRR-007/008, Large / High, SR-023/024 evidence decisions | API-REV-006 Fail (65.0%) | Fail, 81.9%; residual guest sessions and false implicit share state |
 | API-REV-008 | /code_reviewer, IR-010 after PC findings | CRR-009/010, SR-025, ARCH-REV-008, Large / High | API-REV-007 Fail (81.9%) | Fail, 80.4%; mirrored bind and error-state quit |
 | API-REV-009 | /code_reviewer, IR-011 after the CR-15 / CR-16 findings | CRR-011/012, SR-026/027, ARCH-REV-009, DEC-026 (SR-028), Large / High | API-REV-008 Fail (80.4%) | Fail, 81.4%; both prior failures resolved; Restart Server fails after the mirrored switch |
+| API-REV-010 | /code_reviewer, IR-012/IR-013 after CR-17…CR-20 | CRR-013/014/015, SR-029/030, ARCH-REV-011, Large / High | API-REV-009 Fail (81.4%) | Pass, 95.4%; both prior failures resolved on the PC |
 
 ## API-REV-001 — preserve setup data on read errors (Part A only)
 
@@ -72,3 +73,11 @@ IR-011 5f2444b299 → CRR-012 110d5077873a03486ddc71da9f6c64a73399a9c6, Large / 
 Prior failures: F-792-B15-bind resolved (the switch reaches a healthy node), F-792-B6-error resolved (quit from the failed screen, also after a post-health server death, stops the Linux without force).
 
 80.6% repository → 81.4% final. **Fail**: F-792-B5-restart (AC-B5; preliminary Design Impact): after the NAT → mirrored switch, Restart Server ends on "Backend port 42817 is in use" 5 of 5, from the desktop's own Windows-side check; the refusal lasts while the WSL VM stays up, and a Linux listener is still reachable then. F-792-B15-ws (AC-B15, DS-B12; preliminary Design Impact): `closeAllConnections` leaves WebSockets open, so the switch takes about 2 minutes. No durable test changed. PC test resources removed; four original distributions Stopped, no setting or rule left. See the API-REV-009 Cases, Findings and Acceptance-Criteria Proof.
+
+## API-REV-010 — Part B, Windows port check and waiting note (2026-12-14)
+
+IR-012 and IR-013 → CRR-015 ab74281aebd4dc53683c52a84272fba3e3a69165, Large / High, reviewed; no merge. Desktop 49205296751 and Server Docker 49205299916 (build_only) through Delivery. Rerun delta: whole starter and Electron suites, server and web runs of the six earlier test changes, new artifacts, Mac shell with a port conflict added, and on the PC two isolated setups: a Windows program on 42817 (first install, later opening, NAT and mirrored), WSL's relay, slow start, the switch, restarts, a failed start, reopens, restore and cleanup.
+
+Prior failures: F-792-B5-restart resolved (Restart Server after the switch 3 of 3; was 0 of 5). F-792-B15-ws resolved as CR-18 decided (the wait stays, announced, inside 300 s).
+
+72.0% repository → 95.4% final. **Pass**, no failing case. Observations O-1…O-4 (wording of the shared guidance on Windows; the wait after a foreign program releases the port; Windows refusing that program the port while the VM is up; SO_REUSEPORT no help). B2 and B10 remain accepted unverified (DEC-023(c)). No durable test changed this round; proportional review requested for the six earlier ones. PC test resources removed; four original distributions Stopped, no setting or rule left. See the API-REV-010 Cases, Findings and Acceptance-Criteria Proof.

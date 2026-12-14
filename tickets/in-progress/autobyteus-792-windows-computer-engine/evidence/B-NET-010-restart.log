@@ -1,0 +1,98 @@
+# B-NET-010-restart | 2026-12-14T04:02:05Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | mirrored (after the switch): Settings restart with a root sleep in the test Linux keeping the WSL VM up (as another running distribution would); recheck of F-792-B5-restart
+Mon Dec 14 04:02:05 UTC 2026
+"clicked Settings"
+exit=0
+Mon Dec 14 04:02:06 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Mon Dec 14 04:02:07 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Mon Dec 14 04:02:08 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Mon Dec 14 04:02:09 UTC 2026
+{"restartButton":true}
+exit=0
+Mon Dec 14 04:02:16 UTC 2026
+UTC=2026-12-14T04:02:19.7839024Z netstat rows for local port 42817:
+LISTEN 0      511           0.0.0.0:42817 0.0.0.0:* users:(("node",pid=112,fd=35))
+mirrored
+exit=0
+Mon Dec 14 04:02:19 UTC 2026
+{"clicked":"[data-testid=server-monitor-restart-button]","label":"Restart Server"}
+exit=0
+Mon Dec 14 04:02:21 UTC 2026
+04:02:22.4Z "restarting ; Restarting AutoByteus… ;  ;  ; "
+04:02:34.5Z "running ;  ;  ;  ; "
+watched 12 s
+exit=0
+Mon Dec 14 04:02:38 UTC 2026
+exit=1
+Mon Dec 14 04:02:39 UTC 2026
+04:02:40.7Z "running ;  ;  ;  ; "
+watched 26 s
+exit=0
+Mon Dec 14 04:03:06 UTC 2026
+app.log lines=1467 from=1300
+[2026-12-14T04:02:21.585Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T04:02:30.128Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T04:02:30.448Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T04:02:30.447Z","starter":"server-started","pid":609,"version":"1.5.16","source":"builtIn"}
+exit=0
+Mon Dec 14 04:03:12 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Mon Dec 14 04:03:13 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Mon Dec 14 04:03:14 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Mon Dec 14 04:03:15 UTC 2026
+{"clicked":"[data-testid=server-monitor-restart-button]","label":"Restart Server"}
+exit=0
+Mon Dec 14 04:03:16 UTC 2026
+04:03:17.9Z "restarting ; Restarting AutoByteus… ;  ;  ; "
+04:03:24.7Z "running ;  ;  ;  ; "
+watched 7 s
+exit=0
+Mon Dec 14 04:03:24 UTC 2026
+app.log lines=1604 from=1467
+[2026-12-14T04:03:16.924Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T04:03:20.224Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T04:03:20.511Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T04:03:20.510Z","starter":"server-started","pid":792,"version":"1.5.16","source":"builtIn"}
+exit=0
+Mon Dec 14 04:02:15 UTC 2026
+UTC=2026-12-14T04:02:16.6872490Z keep-alive: a root sleep in the test Linux only, so the WSL VM stays up
+UTC=2026-12-14T04:08:11.0834292Z keep-alive ended exit=1
+exit=0
+Mon Dec 14 04:11:31 UTC 2026
+test guards restored: e2e-guard-skipped=False precheck-skipped=False
+exit=0
+# B-NET-010-restart (second part) | 2026-12-14T04:11:32Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | mirrored, no extra process holding the VM: Settings Restart Server
+Mon Dec 14 04:11:32 UTC 2026
+"clicked Settings"
+exit=0
+Mon Dec 14 04:11:33 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Mon Dec 14 04:11:34 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Mon Dec 14 04:11:35 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Mon Dec 14 04:11:39 UTC 2026
+{"clicked":"[data-testid=server-monitor-restart-button]","label":"Restart Server"}
+exit=0
+Mon Dec 14 04:11:40 UTC 2026
+04:11:41.5Z "restarting ; Restarting AutoByteus… ;  ;  ; "
+04:11:54.9Z "running ;  ;  ;  ; "
+watched 14 s
+exit=0
+Mon Dec 14 04:11:54 UTC 2026
+app.log lines=447 from=294
+[2026-12-14T04:11:40.498Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T04:11:51.027Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T04:11:51.321Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T04:11:51.321Z","starter":"server-started","pid":601,"version":"1.5.16","source":"builtIn"}
+exit=0

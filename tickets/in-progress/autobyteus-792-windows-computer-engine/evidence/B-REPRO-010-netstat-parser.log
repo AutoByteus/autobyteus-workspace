@@ -1,0 +1,11 @@
+# B-REPRO-010-netstat-parser | 2026-12-14T03:26:23Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | real netstat/tasklist output of the test PC (English Windows 11 Home) with a 15 s node listener on 0.0.0.0:42817 and [::]:42817, fed to windowsPortHolder.ts with node --experimental-strip-types on the Mac; only the port 42817 rows are kept here
+rows TCP/TCPv6: 26 35 CRLF: true
+rows for :42817 -> [
+  'TCP 0.0.0.0:42817 0.0.0.0:0 LISTENING 5712',
+  'TCP [::]:42817 [::]:0 LISTENING 5712'
+]
+listeningPids TCP: [ 5712 ] TCPv6: [ 5712 ] test listener pid: 5712
+tasklist row: "node.exe","5712","Services","0","33.048 K" | no-match row: INFO: No tasks are running which match the specified criteri
+holders (real task row): {"owners":[{"pid":5712,"executable":"node.exe"}]}
+holders (no-match sentence): {"owners":[{"pid":5712}]}
+holders on 42999: {"owners":[]}

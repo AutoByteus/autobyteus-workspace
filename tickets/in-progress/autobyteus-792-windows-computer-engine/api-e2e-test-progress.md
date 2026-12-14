@@ -348,3 +348,40 @@ Part A / API-REV-001. Plan: api-e2e-coverage-investigation.md. Cases and results
 | 2026-12-13 21:30:40 | API-REV-009 | Completed | Fail | Result recorded; PC cleaned; focused failure-origin review requested. |
 | 2026-12-13 21:31:25 | B-ART-009-cleanup | Completed | Pass | B-ART-009-cleanup.log: test distro, task and folder removed; four original distributions Stopped; no setting or rule. |
 | 2026-12-13 21:31:25 | B-ART-009-checks | Completed | Pass | diff check, licensing and artifact hygiene pass. |
+| 2026-12-14 04:34:37 | API-REV-010 | Started |  | Plan recorded; build runs 49205296751 and 49205299916 waiting. |
+| 2026-12-14 04:34:43 | B-ENGINE-010-starter | Started |  | whole starter suite |
+| 2026-12-14 04:35:16 | B-ENGINE-010-electron | Started |  | whole Electron suite |
+| 2026-12-14 04:36:14 | B-ENGINE-010-starter | Completed | Pass | 55/55 |
+| 2026-12-14 04:36:14 | B-ENGINE-010-electron | Completed | Pass | 688/688 |
+| 2026-12-14 04:36:14 | B-REPRO-010-netstat-parser | Completed | Pass | real PC output parsed |
+| 2026-12-14 04:36:14 | B-PC-010-ready | Completed | Pass | clean |
+| 2026-12-14 04:49:03 | B-PC-010-first-holder | Started |  | Windows program on 0.0.0.0:42817, both test guards skipped, first install from the fixture |
+| 2026-12-14 04:52:03 | B-PC-010-first-holder | Completed | Pass | B-PC-010-first-holder.log refused at Start with 'Backend port 42817 is already in use' and port-holder-792.exe (PID 14256); log 'Windows listeners on port 42817' 246 ms after the start began; after the program stopped, Try again reached ready in 13 s. Screen: B-PC-010-first-holder.png; holder run: B-PC-010-holder-program.log |
+| 2026-12-14 04:52:26 | B-PC-010-relay | Started |  | NAT: WSL relay on 42817 while running; Restart Server |
+| 2026-12-14 04:52:52 | B-PC-010-relay | Completed | Pass | B-PC-010-relay.log wslrelay.exe listens on 127.0.0.1:42817 while the node runs; Restart Server reached running in 6 s (the relay had gone by the check: 'Windows listeners on port 42817: nothing'). The check with a relay present is in B-NET-010-slow-note. |
+| 2026-12-14 04:52:52 | B-PC-010-later-holder | Started |  | quit; Windows program on 42817; reopen; Restart AutoByteus with and without it |
+| 2026-12-14 04:54:04 | B-PC-010-later-holder | Completed | Pass | B-PC-010-later-holder.log refused 0.2 s after start with port-holder-792.exe (PID 11216) on the 'AutoByteus isn't responding' screen (B-PC-010-later-holder.png); Restart AutoByteus refused again in 0.1 s; after the program stopped, running in 7 s. Holder run: B-PC-010-holder-program.log |
+| 2026-12-14 04:54:05 | B-NET-010-slow-note | Started |  | quit; Linux listener in the guest; reopen; release after 170 s |
+| 2026-12-14 04:55:45 | B-SHELL-010 | Started |  | packaged Mac app, isolated e2e: launch, restart, port conflict during restart, quit |
+| 2026-12-14 04:58:39 | B-NET-010-slow-note | Completed | Pass | B-NET-010-slow-note.log relay not counted ('Windows listeners on port 42817: nothing' with wslrelay pid listening); starter server-port-busy from remainingMs 299992; 'Still starting. This can take a few minutes.' at 101 s (B-NET-010-slow-note.png); running 174 s after launch, past the old 150 s bound |
+| 2026-12-14 04:58:39 | B-MAC-010 | Completed | Pass | B-MAC-010-fetch.log built from a fresh checkout at the reviewed commit; digests match; extracted only |
+| 2026-12-14 04:58:39 | B-SHELL-010 | Completed | Pass | B-SHELL-010-launch.log running/health 200; no wsl card, wslNetworking null; conflict screen names node (PID) with the shared guidance and recovers (B-SHELL-010-port-conflict.png); clean quit, nothing left. Attempts 1-2 stopped on a test-harness click and are kept as -attempt logs |
+| 2026-12-14 04:58:49 | B-NET-010-switch | Started |  | NAT to mirrored: saved setting + firewall rule, restart WSL from Phone Setup |
+| 2026-12-14 05:00:21 | B-REPRO-010-reuseport | Completed | Pass | B-REPRO-010-reuseport.log probe answered: both EADDRINUSE with no Linux socket on the port, while the control shares a free port with reusePort. SO_REUSEPORT does not shorten the wait (not a product failure) |
+| 2026-12-14 05:01:38 | B-NET-010-switch | Completed | Pass | B-NET-010-switch.log 'Restarting WSL and AutoByteus… / This can take about two minutes.' from the first second (B-NET-010-switch-note.png); starter waited 114 s for the port (server-port-busy from remainingMs 299990) and the app was running 126 s after the confirm; Windows lists no listener on 42817 in mirrored mode; health 200 from the Mac over the LAN |
+| 2026-12-14 05:02:05 | B-NET-010-restart | Started |  | mirrored: Restart Server with and without the VM held; Restart AutoByteus held; reopen held |
+| 2026-12-14 05:03:37 | B-NET-010-restart | Completed | Pass | B-NET-010-restart.log running in 12 s and 7 s; each check read 'Windows listeners on port 42817: nothing' and the node bound at once (no server-port-busy). Last round 5 of 5 ended at 'port in use' |
+| 2026-12-14 05:03:37 | B-NET-010-start-failure | Started |  | kill the new node before health |
+| 2026-12-14 05:04:16 | B-NET-010-start-failure | Completed | Pass | B-NET-010-start-failure.log screen and status show the node's own failure 'Server process exited before health was available (code 137)', no port-conflict block ('Windows listeners on port 42817: nothing'); Restart AutoByteus with the VM held reached running in 7 s (B-NET-010-start-failure.png) |
+| 2026-12-14 05:04:16 | B-NET-010-reopen | Started |  | quit and reopen with the VM held |
+| 2026-12-14 05:04:41 | B-NET-010-reopen | Completed | Pass | B-NET-010-reopen.log starting then running 5 s after launch; 'Windows listeners on port 42817: nothing' and server-started 0.4 s later |
+| 2026-12-14 05:04:41 | B-NET-010-mirrored-holder | Started |  | Windows program on 42817 in mirrored mode |
+| 2026-12-14 05:11:31 | B-NET-010-mirrored-holder | Completed | Pass | B-NET-010-mirrored-holder.log refused 0.2 s after start by name (PID 1896); after release the check read nothing, the node waited 106 s for the port (inside 300 s) and the app is running. While the VM was held up, Windows gave the program no bind for 171 s, so the conflict arises when the program has the port first. The log notes an application restart on the test Mac that cut the watch; the state was read afterwards |
+| 2026-12-14 05:12:06 | B-NET-010-restore | Started |  | quit, restore network settings, reopen NAT |
+| 2026-12-14 05:12:40 | B-NET-010-restore | Completed | Pass | B-NET-010-restore.log config absent, rule count 0; NAT again, running 10 s after launch, only WSL's relay on 42817 |
+| 2026-12-14 05:12:56 | B-ART-010-cleanup | Started |  | PC cleanup |
+| 2026-12-14 05:13:53 | B-NET-010-clean | Started |  | rebuild the isolated copy; mirrored reopen after the VM has shut down |
+| 2026-12-14 05:22:12 | B-NET-010-clean | Completed | Pass | B-NET-010-clean.log starting then running about 10 s after launch; 'Windows listeners on port 42817: nothing', node started 3 s later with no port wait; guest listens on 0.0.0.0:42817, networking mirrored |
+| 2026-12-14 05:23:34 | B-API-010 | Started |  | the three earlier server E2E test changes on ab74281aeb |
+| 2026-12-14 05:26:11 | B-API-010 | Completed | Pass | 25 server E2E across 3 files, incl. PN-08/PN-10 with the scripted runtime gate |
+| 2026-12-14 05:26:11 | B-UI-010 | Completed | Pass | 49/49 |
