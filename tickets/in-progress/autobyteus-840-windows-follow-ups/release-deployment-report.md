@@ -206,3 +206,76 @@ risks: none.
 - Delivery worktree, `delivery/` and `finalize/` branches and scratch: removed after this record is pushed.
 
 **Status: merged; not released.** The beta waits for the founder's word.
+
+### Release (the founder's word, 2026-12-14)
+
+This replaces "Not decided" and "not released" above. Requirements DEC-10: the
+founder, directly to delivery: "Release beta please waive codex", then "And possibly grok". Read as:
+release v1.5.17-beta.4, waive Codex, and waive Grok only if it refuses on its
+usage limit; this release only. **Grok passed, so no Grok waiver was used.**
+
+Tickets in the range since v1.5.17-beta.3: this one (parts 2 to 4) and
+module-dependency-r6-interrupt-event; autobyteus-792 and -839 are ticket files
+only. None has a "What you need to do" section.
+
+#### Checks before tagging, on `eb703e6295`
+
+| Check | Result |
+| --- | --- |
+| Licensing, artifact hygiene | Passed |
+| Secret Gate `v1.5.17-beta.3..HEAD` | Passed (61 commits) |
+| Desktop signing readiness | Passed (witness run 49262025321) |
+| Extensions catalog | Passed: keys equal, release `catalog` complete, lists `voice-input` |
+| Applications listing | Passed: keys equal, built node prints `status: verified`, 2 entries |
+| Release smoke | **Only Codex failed** (3 of 3, usage limit, waived). Claude 3/3, Grok 3/3, Antigravity 2/2, AutoByteus 2/2 passed |
+
+[Smoke summary](evidence/DEL-02-release-smoke-eb703e6295.txt).
+
+#### Tag, pipelines and published files
+
+`v1.5.17-beta.4` (annotated) at release commit
+`86b9de4161942a96b6085bc472e8c4d4271ec715`, pushed 2026-12-14 13:46 CET; it
+differs from `eb703e6295` only in the version in `autobyteus-web/package.json`. A
+[pre-release](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.17-beta.4);
+stable is still v1.5.16.
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 49289568497 | Success, attempt 2 |
+| Android APK Release | 49289568453 | Success, attempt 2 |
+| iOS App Store Connect Release | 49289568696 | Success, attempt 3; uploaded to TestFlight ("UPLOAD SUCCEEDED with no errors") |
+| Server Docker Release | 49289568345 | Success, attempt 1 |
+
+Failed jobs, all the platform's; nothing in the repository was changed:
+
+| Job | Log | Action |
+| --- | --- | --- |
+| Android, Build APK | `repo.maven.apache.org … Received status code 429 from server: Too Many Requests` | `rerun --failed`: success |
+| Desktop, Build macOS ARM64 (cancelled after 15 min, no step run) | `The job was not acquired by Runner of type hosted even after multiple attempts` | Rerun of the job once the run had ended, as the founder also asked: success, and the release was published |
+| iOS, Archive And Upload (cancelled after 15 min, no step run) | the same message | Rerun of the job; still queued after 9 minutes, so on the founder's request ("Maybe you can retrigger the iOS archive and upload?") cancelled before any machine had it and triggered again: success |
+
+Published files checked:
+
+- 30 of 30 expected, all `uploaded`. The four `latest*.yml` (13:41:35Z or later)
+  are newer than all six server files (13:02:04Z or earlier).
+- The Windows `.exe`: SHA-512 equal to `latest.yml`. The macOS sizes in
+  `latest-mac.yml` equal the uploaded files.
+- Windows Linux archive, downloaded with the app's own `WslArchive`:
+  2,433,241,542 bytes, `29ceb7c2…`; part 001 1,900,000,000 bytes, `9faf057f…`;
+  part 002 533,241,542 bytes, `32a35470…`. Every part and the joined file passed.
+- **AC-10 on the published files:** the layer in the installer and the mark in
+  the archive are both `76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2`,
+  the validated id; the installer's layer files equal the tagged source, with no
+  carriage return.
+- Docker Hub: `autobyteus/autobyteus-server:1.5.17-beta.4` for amd64 and arm64
+  (`sha256:c89eecfd974b…`), `:beta` on the same digest, `:latest` unchanged.
+- Notes: "Known gap in this beta" (Codex) added; one "Full Changelog" line kept.
+
+Not tested: the update from beta.3 to beta.4 on a real PC (AC-11's last clause).
+The founder's PC is the first place it can be seen.
+
+After publishing, the founder's Mac updated itself to v1.5.17-beta.4 and restarted
+(platform notice, 14:17 UTC). That shows the macOS update, not the Windows one.
+
+**Status: merged and released as a beta.** The ticket stays open.
+

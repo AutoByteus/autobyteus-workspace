@@ -2,7 +2,9 @@
 
 ## DR-002 · Parts 2 to 4: black desktop, Linux layer update, silent Windows update
 
-**Status: merged to `personal`; not released.** A beta waits for the founder's word.
+**Status: released.** Merged to `personal` (`9f6359f1f8`) and published as the
+pre-release `v1.5.17-beta.4` (`86b9de4161`). The founder ordered it and waived
+Codex (release-deployment-report.md DR-002).
 
 Medium / High, reviewed route. SR-006, IR-005, CRR-001 (source Pass 9.95),
 API-REV-002 (Pass, 94.6%), CRR-002 (test-code review not applicable).
