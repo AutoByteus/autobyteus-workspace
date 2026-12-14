@@ -21,6 +21,10 @@
           <div class="min-w-0 flex-1">
             <p class="text-sm font-medium" :class="step.status === 'waiting' ? 'text-slate-500' : 'text-slate-900'">{{ step.label }}</p>
             <p v-if="step.line" class="mt-0.5 text-sm leading-6" :class="step.status === 'problem' ? 'text-amber-800' : 'text-slate-600'">{{ step.line }}</p>
+            <div v-if="conflict && step.id === 'start' && step.status === 'problem'" class="mt-2 break-words text-sm leading-6 text-slate-600" data-testid="windows-port-conflict">
+              <p class="mb-3">{{ t('server.conflict.summary', { port: conflict.port }) }}</p>
+              <PortConflictDetails :conflict="conflict" />
+            </div>
             <div v-if="step.percent !== null" class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" :aria-label="step.label" :aria-valuenow="step.percent" aria-valuemin="0" aria-valuemax="100">
               <div class="h-full rounded-full bg-blue-600 transition-[width] duration-500" :style="{ width: `${step.percent}%` }" />
             </div>
@@ -101,11 +105,13 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import PortConflictDetails from '~/components/common/PortConflictDetails.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import type { WindowsSetupState, WindowsSetupStep } from '~/shared/windows'
 import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
+import type { PortConflictDiagnostic } from '~/types/serverStatus'
 
-const props = defineProps<{ state: WindowsSetupState }>()
+const props = defineProps<{ state: WindowsSetupState; conflict?: PortConflictDiagnostic | null }>()
 const emit = defineEmits<{ copy: [text: string] }>()
 const setup = useWindowsSetupStore()
 const { t } = useLocalization()

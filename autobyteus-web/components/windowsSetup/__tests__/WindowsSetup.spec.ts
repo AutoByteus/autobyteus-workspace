@@ -239,3 +239,36 @@ it('names the Windows program that holds the port, as Mac and Linux do (CR-17)',
   await card.get('[data-testid="windows-restart"]').trigger('click')
   expect(restartServer).toHaveBeenCalledOnce()
 })
+
+/** A first install whose node did not start: the window still shows the setup, at its last step. */
+async function firstStartFailed(diagnostic?: Record<string, unknown>) {
+  window.electronAPI.getWindowsSetupState = async () => ({
+    ...state(), step: 'start', status: 'failed', failure: { code: 'START_FAILED', detail: 'technical detail' },
+    steps: { wsl: 'done', download: 'done', setUp: 'done', start: 'running' },
+  })
+  const server = useServerStore()
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<div />' } }] })
+  view = mount(WindowsSetup, { global: { plugins: [router] } })
+  await flushPromises()
+  server.updateServerStatus({ status: ServerStatus.ERROR, message: 'Backend port 42817 is in use', diagnostic } as any)
+  await flushPromises()
+  return view.get('[data-testid="windows-step-start"]')
+}
+
+it('names the program that holds the port on a first install too (CR-20)', async () => {
+  const step = await firstStartFailed({
+    kind: 'port-conflict', port: 42817, inspection: 'available', observedAt: 'now', owners: [{ pid: 912, executable: 'node.exe' }],
+  })
+  expect(step.text()).toContain("Your AutoByteus didn't start.")
+  expect(step.get('[data-testid="windows-port-conflict"]').text()).toContain('Backend port 42817 is already in use.')
+  expect(step.findAll('li').map(line => line.text())).toEqual(['node.exe (PID 912)'])
+  expect(step.text()).toContain('stop or reconfigure it, then retry')
+  expect(step.find('[data-testid="windows-try-again"]').exists()).toBe(true)
+  expect(view.find('[data-testid="windows-not-answering"]').exists()).toBe(false)
+})
+
+it('adds nothing to a first install that failed for another reason (CR-20)', async () => {
+  const step = await firstStartFailed()
+  expect(step.text()).toContain("Your AutoByteus didn't start.")
+  expect(view.find('[data-testid="windows-port-conflict"]').exists()).toBe(false)
+})

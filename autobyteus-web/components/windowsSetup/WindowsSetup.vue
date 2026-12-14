@@ -1,7 +1,7 @@
 <template>
   <div v-if="visible" class="fixed inset-0 z-50 overflow-y-auto bg-white text-slate-900" data-testid="windows-setup">
     <div v-if="first && setup.state" class="flex min-h-full items-center justify-center">
-      <WindowsFirstStartView class="w-full" :state="setup.state" @copy="copy" />
+      <WindowsFirstStartView class="w-full" :state="setup.state" :conflict="conflict" @copy="copy" />
     </div>
     <div v-else-if="!failed" class="flex min-h-full flex-col items-center justify-center gap-4" role="status" aria-live="polite" data-testid="windows-starting">
       <p class="text-base font-medium text-slate-700">{{ line }}</p>
