@@ -1,0 +1,64 @@
+yarn run v1.22.22
+$ vitest run --config vitest.browser.config.ts tests/browser/apps-page/ tests/browser/homepage-apps/ --reporter=default --reporter=json --outputFile.json=/tmp/ab839-w-browser/browser.json
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing
+
+ ✓ tests/browser/homepage-apps/homepage-apps.test.ts (25 tests) 249256ms
+     ✓ TR-009: arriving at /#proofline stops on Proofline; /#lead-radar on Lead Radar; /#sdk and an unknown fragment select nothing  15516ms
+     ✓ TR-009: a changed fragment selects and stops; the hero link to the fragment already in the address selects again  1924ms
+     ✓ TR-010/004: in view, a new screen every 7 s with the wrap; holds off screen and while the screen is hovered, not the controls  24973ms
+     ✓ TR-011/012: Previous, Next, the bars and the arrow keys wrap and stop, keeping focus; Start gives a full interval; Stop stays  16964ms
+     ✓ TR-013/016, AC-004: reduced motion starts stopped; the full screen loads at its own size; no visible position; Tab order Stop/Start → Previous → Next → All apps → SDK guide  916ms
+     ✓ AC-004: a screen that fails to load keeps its text alternative and caption  654ms
+     ✓ UXJ-001 (Apps page): "All apps →" links to /apps/, right-aligned under the controls and above Build your own  692ms
+     ✓ TR-014/015: Build your own jumps to the SDK guide, which opens alone in a new tab; this page stays  754ms
+     ✓ TR-009: arriving at /#proofline stops on Proofline; /#lead-radar on Lead Radar; /#sdk and an unknown fragment select nothing  21662ms
+     ✓ TR-009: a changed fragment selects and stops; the hero link to the fragment already in the address selects again  2309ms
+     ✓ TR-010/004: in view, a new screen every 7 s with the wrap; holds off screen and while the screen is hovered, not the controls  34889ms
+     ✓ TR-011/012: Previous, Next, the bars and the arrow keys wrap and stop, keeping focus; Start gives a full interval; Stop stays  24286ms
+     ✓ TR-013/016, AC-004: reduced motion starts stopped; the full screen loads at its own size; no visible position; Tab order Stop/Start → Previous → Next → All apps → SDK guide  1135ms
+     ✓ AC-004: a screen that fails to load keeps its text alternative and caption  740ms
+     ✓ UXJ-001 (Apps page): "All apps →" links to /apps/, right-aligned under the controls and above Build your own  780ms
+     ✓ TR-014/015: Build your own jumps to the SDK guide, which opens alone in a new tab; this page stays  945ms
+     ✓ TR-009: arriving at /#proofline stops on Proofline; /#lead-radar on Lead Radar; /#sdk and an unknown fragment select nothing  24728ms
+     ✓ TR-009: a changed fragment selects and stops; the hero link to the fragment already in the address selects again  2196ms
+     ✓ TR-010/004: in view, a new screen every 7 s with the wrap; holds off screen and while the screen is hovered, not the controls  37670ms
+     ✓ TR-011/012: Previous, Next, the bars and the arrow keys wrap and stop, keeping focus; Start gives a full interval; Stop stays  26578ms
+     ✓ TR-013/016, AC-004: reduced motion starts stopped; the full screen loads at its own size; no visible position; Tab order Stop/Start → Previous → Next → All apps → SDK guide  1313ms
+     ✓ AC-004: a screen that fails to load keeps its text alternative and caption  831ms
+     ✓ UXJ-001 (Apps page): "All apps →" links to /apps/, right-aligned under the controls and above Build your own  946ms
+     ✓ TR-014/015: Build your own jumps to the SDK guide, which opens alone in a new tab; this page stays  1011ms
+     ✓ TR-011: a swipe on the screen moves to the next app and stops  1154ms
+ ✓ tests/browser/apps-page/apps-page.test.ts (24 tests) 35397ms
+     ✓ AC-001, AC-012: cards in list order per row width, equal heights per row, steps per width, nothing past the screen edge  1887ms
+     ✓ AC-005: a card shows its website screen, or its own icon in the screen's place; every image loads  458ms
+     ✓ TR-001: /apps/#<listing ID> scrolls that card to the top and outlines it, on desktop and phone; encoded too  1763ms
+     ✓ TR-002, TR-003: an unknown fragment leaves the page at the top; a changed fragment moves the outline, or removes it  557ms
+     ✓ UC-006: without a verified list the box and its GitHub link take the cards' place; install and Build your own stay  941ms
+     ✓ TR-004: the header marks the current section: Articles on /blog/ and on an article (by a click and directly), Apps on /apps/, nothing on the homepage  1423ms
+     ✓ TR-005: in the phone menu Apps comes first and is marked on /apps/, Articles on an article; from the homepage it opens /apps/ and closes the menu  936ms
+     ✓ TR-006: "All apps →" under the homepage gallery opens /apps/ at the top  606ms
+     ✓ AC-001, AC-012: cards in list order per row width, equal heights per row, steps per width, nothing past the screen edge  2930ms
+     ✓ AC-005: a card shows its website screen, or its own icon in the screen's place; every image loads  582ms
+     ✓ TR-001: /apps/#<listing ID> scrolls that card to the top and outlines it, on desktop and phone; encoded too  2298ms
+     ✓ TR-002, TR-003: an unknown fragment leaves the page at the top; a changed fragment moves the outline, or removes it  651ms
+     ✓ UC-006: without a verified list the box and its GitHub link take the cards' place; install and Build your own stay  1092ms
+     ✓ TR-004: the header marks the current section: Articles on /blog/ and on an article (by a click and directly), Apps on /apps/, nothing on the homepage  1806ms
+     ✓ TR-005: in the phone menu Apps comes first and is marked on /apps/, Articles on an article; from the homepage it opens /apps/ and closes the menu  1142ms
+     ✓ TR-006: "All apps →" under the homepage gallery opens /apps/ at the top  860ms
+     ✓ AC-001, AC-012: cards in list order per row width, equal heights per row, steps per width, nothing past the screen edge  2766ms
+     ✓ AC-005: a card shows its website screen, or its own icon in the screen's place; every image loads  654ms
+     ✓ TR-001: /apps/#<listing ID> scrolls that card to the top and outlines it, on desktop and phone; encoded too  2255ms
+     ✓ TR-002, TR-003: an unknown fragment leaves the page at the top; a changed fragment moves the outline, or removes it  790ms
+     ✓ UC-006: without a verified list the box and its GitHub link take the cards' place; install and Build your own stay  1057ms
+     ✓ TR-004: the header marks the current section: Articles on /blog/ and on an article (by a click and directly), Apps on /apps/, nothing on the homepage  1632ms
+     ✓ TR-005: in the phone menu Apps comes first and is marked on /apps/, Articles on an article; from the homepage it opens /apps/ and closes the menu  1222ms
+     ✓ TR-006: "All apps →" under the homepage gallery opens /apps/ at the top  722ms
+
+ Test Files  2 passed (2)
+      Tests  49 passed (49)
+   Start at  12:55:35
+   Duration  285.37s (transform 68ms, setup 0ms, import 527ms, tests 284.65s, environment 0ms)
+
+JSON report written to /tmp/ab839-w-browser/browser.json
+Done in 285.98s.

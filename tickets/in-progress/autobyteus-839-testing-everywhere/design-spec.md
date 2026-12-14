@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-002
+- Current solution revision ID: SR-003 (CR-002 Design Impact: Lead Radar's What Runs; CR-001's `apps-page` group recorded)
 - Approved requirements baseline: [requirements-doc.md](requirements-doc.md) SR-001, approved by the founder on 2026-12-14 in the conversation ("…I trust your solution go ahead").
 - Behavior-defining supplement: [testing-approach-proposal.md](testing-approach-proposal.md), approved with SR-001 (DEC-001).
 - User approval of the design: `Not required` (the Task asks for his approval of the approach, given; not of the design).
@@ -470,6 +470,7 @@ Changes that reach other features (Proofline):
 | `homepage-tutorials`: The homepage tutorial carousel | slides, timing, holds, play in place / `TutorialCarousel.vue`, `useAutoAdvance.ts`, `useSwipe.ts`, `app/utils/tutorialSlides.ts` | `tests/browser/homepage-tutorials/` |
 | `homepage-animation`: The homepage animation | the background network's pauses and backing store; the frog layer / `AnimatedCollaborationNetwork.vue`, `JumpingFrogAnimation.vue`, `useMobileMenu.ts` | `tests/app/homepage-animation/`, `tests/browser/homepage-animation/` |
 | `homepage-diagrams`: The homepage diagrams | network and team diagrams, player, holds, heights; `yarn validate:homepage-runtime-support` / `app/utils/flow/`, `agentTeams.ts`, `networkCase.ts` | `tests/browser/homepage-diagrams/` |
+| `apps-page`: The Apps page (SR-003, CR-001: added on the website's `main` at `19b5f83` during implementation) | `/apps/` from the signed application listing: the server's verified listing, the page, arrival by fragment / `app/pages/apps/`, `server/api/applications.get.ts` and its listing logic (website DESIGN.md "Apps page") | the Apps-page tests' layer folders: `tests/server/apps-page/`, `tests/built/apps-page/`, `tests/browser/apps-page/` (from `tests/server/applications/`, `tests/built/applications.test.ts`, `tests/browser/apps-page.test.ts`) |
 | `others`: Others (always run) | the catalog's check / `TEST-CATALOG.md` | `tests/others/` |
 
 Changes that reach other features (website):
@@ -483,6 +484,9 @@ Changes that reach other features (website):
 8. The download catalog or the offered release: `downloads`, `homepage-downloads`.
 9. A route, an address or the slash policy: `site`, and every group with a built or browser test that requests it.
 10. A behavior removed or replaced: every group with a test that asserts the old behavior.
+11. The application listing or the app identities (`server/api/applications.get.ts` and its listing logic, `app/utils/homeAppSlides.ts`, the "All apps" link): `apps-page`, `homepage-apps` (SR-003).
+
+The implementation engineer checks the folder names and item 11 against the merged `main` (the Apps-page tests' own imports and headers) and adjusts the names only, under the catalog's procedure.
 
 ## Folder Boundary Check
 
@@ -587,6 +591,8 @@ Per repository, one commit per step, in its own worktree:
 | UC-005: Proofline, a page change | Pass | `npm test` whole; the node journey, since `page` is in What Runs' node row |
 | UC-005: release candidate | Fixed | the website had no whole-browser run before a tag (R17): `RELEASE.md` line added |
 | UC-006 | Pass | `vitest list` covers the slow suites (R15) |
+| UC-005: Lead Radar, a `database` or `page` change (SR-003, CR-002) | Fixed | The SR-002 command skipped the upgrade suite (missing `AUTOBYTEUS_BASE_SERVER_DIR`, `LEAD_RADAR_110_RELEASE_FILE`) and the phone suite (missing phone bundle), and still exited 0. It also ran the UI and phone suites together. Now each suite's inputs are named, a skipped suite counts as not run, and `--no-file-parallelism` runs one file at a time |
+| Base drift (SR-003, CR-001) | Fixed | The website's `main` gained the Apps page during implementation. Group `apps-page` added, and item 11. Before each handoff, every role checks each repository's branch against a fresh `origin/main` |
 | Overlap check | Pass | — |
 | Dependencies | Pass | every edge used by DS-002 |
 | Change inventory | Pass | every test file of R3 appears once; helpers and documents listed |
@@ -666,10 +672,33 @@ without its last two sentences on machine load and Rule 9, which name main-produ
 | {check path} | `tests/others/test-catalog.test.ts` | `test/others/test-catalog.test.js` | `tests/others/test-catalog.test.ts` |
 | {test command} | `npm test` (and CI) | `npm test` (and CI) | `env -u DATABASE_URL yarn test` |
 
-**What Runs, Lead Radar:**
-- Every change: typecheck and `npm test`, whole (seconds; every unit group and `others`). Picking groups still decides which tests the ticket changes, adds or removes.
-- By picked group: the real-node suites. For each picked group with a folder under `tests/e2e/`, run that folder whole: `RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<built autobyteus-server-ts> npx vitest run tests/e2e/<group>/ --no-watch` (with `AUTOBYTEUS_WEB_DIR` for `page`). A suite runs whole, never filtered with `-t` (Rules).
-- Whole: every real-node suite once per release candidate, against a server built from the AutoByteus branch the release targets, and for a stated reason (below).
+**What Runs, Lead Radar** (SR-003: revised for CR-002; this replaces the SR-002 text word for word):
+
+```markdown
+- Every change: typecheck and `npm test`, whole (seconds; every unit group and `others`). Picking groups still
+  decides which tests the ticket changes, adds or removes.
+- By picked group: the real-node suites. For each picked group with a folder under `tests/e2e/`, run every suite in
+  that folder, whole and one file at a time (Rules: one heavy run at a time; never filtered with `-t`):
+  `RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<built autobyteus-server-ts> <the suite's inputs below> npx vitest run tests/e2e/<group>/ --no-watch --no-file-parallelism`.
+  Every suite also needs the inputs every gated suite needs (Test Layers, "Gated suites": the release file, a Codex
+  login). A suite whose inputs are missing is skipped, and the command still exits 0. **A skipped suite or case has not
+  run:** read the summary, and supply the missing input, or record that suite as not run, with the reason.
+
+  | Group folder | Suite | Inputs beyond the shared ones (the file's header has the rest) |
+  | --- | --- | --- |
+  | `tests/e2e/real-node/` | `lead-radar.e2e.test.ts` | none |
+  | `tests/e2e/deletion/` | `search-deletion.e2e.test.ts` | none; run it as a user that cannot ignore folder modes (its one folder-mode case otherwise skips, saying so) |
+  | `tests/e2e/page/` | `lead-radar.ui.e2e.test.ts` | `AUTOBYTEUS_WEB_DIR` (an `autobyteus-web` folder with `node_modules`) |
+  | `tests/e2e/page/` | `lead-radar.phone.e2e.test.ts` | `AUTOBYTEUS_WEB_DIR` with the phone bundle built in it (`pnpm -C autobyteus-web build:mobile-web`, giving `dist/public/index.html`) |
+  | `tests/e2e/database/` | `upgrade-from-1.1.0.e2e.test.ts` | `AUTOBYTEUS_BASE_SERVER_DIR` (a built server of the AutoByteus the upgrade starts from) and `LEAD_RADAR_110_RELEASE_FILE` (the 1.1.0 release file) |
+
+  A ticket that adds a suite adds its row here.
+- Whole: every real-node suite once per release candidate, with every input above, one file at a time, against a
+  server built from the AutoByteus branch the release targets, and for a stated reason ("After A Merge And Whole
+  Suites").
+```
+
+The skip conditions behind the table: `harness.ts:22` (`e2eEnabled`); upgrade `upgrade-from-1.1.0.e2e.test.ts:47` and header lines 15–17; phone `lead-radar.phone.e2e.test.ts:67` (`webDir` and the `dist/public/index.html` bundle); UI `lead-radar.ui.e2e.test.ts:168`; deletion `search-deletion.e2e.test.ts:367`. `--no-file-parallelism` is in Vitest 3.2's options (`npx vitest --help`). This table also covers FU-002 (the two of five suites in Test Layers): every real-node suite is now named with its group and inputs, and "Test Layers" stays as it was apart from moved paths (AC-003).
 - "After A Merge And Whole Suites" becomes: "After every merge: typecheck, `npm test`, `npm run build`, `npm run package:release`. The real-node suites run once per release candidate, against a server built from the AutoByteus branch the release targets, and for a change by its picked groups (What Runs)." Then the "Expand only for a stated reason" paragraph.
 
 **What Runs, Proofline:**

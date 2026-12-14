@@ -7,12 +7,12 @@ T = `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-testing-eve
 - Upstream review applicability and handoff-rule result: architecture review not selected (Medium / Low, direct route), per `handoff-architecture-design-complete.md`.
 - Requirements doc: `T/requirements-doc.md` (approved, SR-001)
 - Investigation notes: `T/investigation-notes.md` (R1–R20)
-- Solution revision record: `T/solution-revision-record.md` (SR-001, SR-002)
-- Design spec (required on every route): `T/design-spec.md` (SR-002)
-- Supplemental task artifacts: `T/testing-approach-proposal.md`, `T/follow-ups.md` (FU-001, FU-002; none added)
+- Solution revision record: `T/solution-revision-record.md` (SR-001, SR-002, SR-003)
+- Design spec (required on every route): `T/design-spec.md` (SR-003)
+- Supplemental task artifacts: `T/testing-approach-proposal.md`, `T/follow-ups.md` (FU-001, FU-002 absorbed by SR-003, FU-003 added this round)
 - Design review report: `N/A — not applicable`
 - Architecture review revision record: `N/A — not applicable`
-- Triggering rework report, revision record, or evidence: `N/A`
+- Triggering rework report, revision record, or evidence: `T/handoff-design-revision-sr-003.md` (SR-003), after `T/code-review-report.md` (CRR-001: CR-001 Local Fix, CR-002 Design Impact) and `T/api-e2e-execution-coverage-report.md` (API-REV-001, Fail)
 
 ## Current Implementation Summary
 
@@ -25,16 +25,24 @@ Each repository has, on its branch `codex/autobyteus-839-testing`:
 
 | Repository | Worktree | Base → head | Commits |
 | --- | --- | --- | --- |
-| Lead Radar (public) | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar` | `93fdd25` → `bba0c63` | `fa4c321` moves · `650f589` catalog and check · `0e398aa` TESTING.md · `e7b6a12` DESIGN.md, RELEASE.md · `bba0c63` reader without unchecked indexes |
-| Proofline (public) | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-proofline` | `bed662f` → `8197053` | `18a74c3` moves and `package.json` globs · `51794da` catalog and check · `e1c9edb` TESTING.md · `b37b297` DESIGN.md · `8197053` the repository's own ticket folder `tickets/in-progress/test-catalog/` |
-| Website (private) | `/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing` | `5827380` → `5705a4f` | `2406532` moves · `2a45daf` catalog, check, `vitest.config.ts` · `b23a41c` TESTING.md · `62b72bf` DESIGN.md, README.md, RELEASE.md · `5705a4f` the repository's own ticket folder `tickets/in-progress/test-catalog/` |
+| Lead Radar (public) | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-lead-radar` | `93fdd25` → `4e1d1e6` | `fa4c321` moves · `650f589` catalog and check · `0e398aa` TESTING.md · `e7b6a12` DESIGN.md, RELEASE.md · `bba0c63` reader without unchecked indexes · **`4e1d1e6` What Runs from SR-003 (CR-002)** |
+| Proofline (public) | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-proofline` | `bed662f` → `8197053` | `18a74c3` moves and `package.json` globs · `51794da` catalog and check · `e1c9edb` TESTING.md · `b37b297` DESIGN.md · `8197053` the repository's own ticket folder `tickets/in-progress/test-catalog/` (unchanged this round) |
+| Website (private) | `/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing` | `5827380` → `634860b` (merged `origin/main` `6346051`) | `2406532` moves · `2a45daf` catalog, check, `vitest.config.ts` · `b23a41c` TESTING.md · `62b72bf` DESIGN.md, README.md, RELEASE.md · `5705a4f` the repository's own ticket folder · **`3e0fb1d` merge of `origin/main` `6346051` with the `apps-page` group (CR-001)** · `634860b` the ticket folder's merge evidence |
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (round 2)
 - Implementation revision record: `T/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-001`, `SR-002`
-- Related architecture-review, code-review, API/E2E and delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: `SR-001`, `SR-002`, `SR-003`
+- Related code-review and API/E2E revision IDs: `CRR-001`, `API-REV-001`; architecture review and delivery: `N/A`
+- Triggering finding IDs: `CR-001` (Local Fix), `CR-002` (Design Impact, resolved by SR-003)
+
+### IR-002 — this round (CR-001, CR-002)
+
+- **CR-002, Lead Radar `4e1d1e6`.** TESTING.md "What Runs" is design-spec Appendix B "What Runs, Lead Radar" (SR-003) word for word: 21 lines replacing the 3 bullets at 127–129. Each picked group's real-node suites run one file at a time (`--no-file-parallelism`), a table names each suite's inputs, and a skipped suite or case counts as not run. Nothing else changed; lines 15–17 and 28 are as they were (IMP-33). I checked the facts it states: vitest 3.2.7 has `--no-file-parallelism`, TESTING.md:30 has "Gated suites", the phone suite's header names `build:mobile-web`, and the upgrade suite reads `AUTOBYTEUS_BASE_SERVER_DIR` and `LEAD_RADAR_110_RELEASE_FILE`.
+- **CR-001, website merge `3e0fb1d`** (parents `5705a4f`, `6346051`):
+  - The 5 Apps-page tests moved, relative imports only (IMP-29): `tests/server/applications/{application-listing-reader,application-listing-source,listing-signature}.test.ts` → `tests/server/apps-page/`; `tests/built/applications.test.ts` → `tests/built/apps-page/`; `tests/browser/apps-page.test.ts` → `tests/browser/apps-page/`. The server tests sit at the same depth, so they kept their imports. `shift-clock.mjs` stays in `tests/built/`: the built test names it root-relative (`resolve('tests/built/shift-clock.mjs')`), so that literal still holds. Main's own edits to `homepage-apps.test.ts`, `blog-publishing.test.ts` and `load-built-app.ts` merged into the moved paths without conflict.
+  - `TEST-CATALOG.md`: group `apps-page` (folders as in the design; Proves taken from the 5 test headers), and item 11 with the design's text. The only name adjustments are that item 11 names the listing logic folder `server/applications/` and `app/utils/appScreens.ts` (the screens by listing ID, read by both the homepage gallery and the Apps page). **One addition beyond the design's text: item 2 (the phone menu or the header) also names `apps-page`**, because `tests/browser/apps-page/apps-page.test.ts` asserts the header's current-section mark, desktop and phone menu (its header lines 7–8). This follows the catalog's own rule for item lists ("tests there build, assert or read the changed thing").
+  - DESIGN.md, README.md and TESTING.md: the conflicts were taken from main's side, then the branch's wording was applied again to main's new lines (IMP-30, `probes/docs_website_merge.py`): the Unit row's `tests/others/` and the catalog check, the Type check row's `tests/others/`, README's tree line, `tests/server/applications/` → `tests/server/apps-page/` in DESIGN.md and TESTING.md, and the full `homepage-apps` path in DESIGN.md "Homepage offers and app slides", which main's change to that line had replaced. A search outside `tickets/` for every old path in both move lists, and for `tests/server/(blog|auth|applications)/`, finds nothing.
 
 **Re-authored commits.** The Lead Radar and Proofline commits were first made under the machine's default git identity, which carries this Mac's Tailscale host name. Before anything was pushed, I recommitted them under the role identity that earlier implementation commits in these repositories use (`AutoByteus Implementation Engineer <implementation-engineer@autobyteus.local>`). Trees, messages and order are unchanged. Some evidence files name the first hashes. `IMP-27` pairs every old commit with its new one and shows the trees are identical (Lead Radar `ad29678`=`e7b6a12`, `ce91ba0`=`bba0c63`; Proofline `3212643`=`b37b297`), so each result holds for the new commit. The website is private and its history uses the machine identity; its commits are unchanged.
 
@@ -47,7 +55,8 @@ Each repository has, on its branch `codex/autobyteus-839-testing`:
 - Evidence and rationale:
   - Test files moved and new files were added; no product source changed.
   - The only runner changes are the ones the design names: Proofline's two globs and the website's unit `include`.
-  - Every layer's test names, counts and results are equal before and after (IMP-05/13/20/24).
+  - Every layer's test names, counts and results are equal before and after (IMP-05/13/20/24), and between the website's `main` and the merge (IMP-34).
+  - IR-002 changes one Lead Radar document section and merges the website's `main`; it adds one group and no new kind of change.
 - Selected route: `Direct API/E2E`
 - Lightweight implementation self-review completed for the direct route: `Yes` (below)
 - New design impact or escalation trigger: `None`
@@ -60,10 +69,10 @@ Each repository has, on its branch `codex/autobyteus-839-testing`:
 | UC-002 | API/E2E picks independently, works from the union | Same sections, "Where the record goes" | Done |
 | UC-003 | Code reviewer compares picked groups with the diff | Same sections; "Keeping The Catalog True" | Done |
 | UC-004 | A stray test file or a wrong catalog line fails the normal test command | Lead Radar `tests/others/test-catalog.test.ts` (`npm test`); Proofline `test/others/test-catalog.test.js` (`npm test`); website `tests/others/test-catalog.test.ts` (`yarn test`, `vitest.config.ts` include) | Pass: IMP-25, IMP-15, IMP-22 (stray file and broken line fail, naming them; restored passes) |
-| UC-005 | Fast layers whole; slow layers by picked group; whole slow suites once per release candidate | Each TESTING.md "What Runs" and "After A Merge And Whole Suites"; website `RELEASE.md` "Checks Before Tagging" | Done. Lead Radar: real-node suites by `tests/e2e/<group>/`. Proofline: live suite, node and link journeys by group. Website: `yarn test:browser tests/browser/<group>/` (the folder filter was checked with `vitest list`) |
-| UC-006 | Existing tests keep running and passing, only moved | The moves (`T/moves/*.tsv`) | Pass: names, counts and statuses equal (IMP-05, IMP-13, IMP-20, IMP-24); moved files differ only in relative paths (IMP-21, IMP-24, IMP-14) |
+| UC-005 | Fast layers whole; slow layers by picked group; whole slow suites once per release candidate | Each TESTING.md "What Runs" and "After A Merge And Whole Suites"; website `RELEASE.md` "Checks Before Tagging" | Done. Lead Radar: the picked group's real-node suites one file at a time, with each suite's inputs named and a skipped suite counted as not run (SR-003, `4e1d1e6`, IMP-33). Proofline: live suite, node and link journeys by group. Website: `yarn test:browser tests/browser/<group>/`, run for `apps-page` and `homepage-apps` this round (IMP-35) |
+| UC-006 | Existing tests keep running and passing, only moved | The moves (`T/moves/*.tsv`; `website-merged.tsv` for the merge) | Pass: names, counts and statuses equal (IMP-05, IMP-13, IMP-20, IMP-24, and main against the merge IMP-34); moved files differ only in relative paths (IMP-21, IMP-24, IMP-14, IMP-31) |
 
-- Changes stayed within the requirements doc's Scope Guardrail: `Yes`. FU-001 (Lead Radar `RELEASE.md` step 3) and FU-002 are untouched. No product source, CI file, role skill or main-product file changed.
+- Changes stayed within the requirements doc's Scope Guardrail: `Yes`. FU-001 (Lead Radar `RELEASE.md` step 3) is untouched; FU-002 is absorbed by SR-003's "What Runs" table as the design decided. No product source, CI file, role skill or main-product file changed; the merge brings main's own product changes (the Apps page) unchanged.
 
 ## Key Files Or Areas
 
@@ -79,8 +88,9 @@ Each repository has, on its branch `codex/autobyteus-839-testing`:
 - **Runner selection:**
   - Proofline `package.json`: `test` = `node --test "test/!(live)/**/*.test.js"`, `test:live` = `node --test "test/live/**/*.test.js"`;
   - website `vitest.config.ts`: `include` gains `tests/others/**/*.test.ts`.
+- **Website catalog after the merge:** 14 groups (`apps-page` added), 26 folder lines, 11 items in "Changes that reach other features".
 - **Documents:**
-  - Lead Radar: TESTING.md, DESIGN.md:37, RELEASE.md:28 (the gitleaks hits keep their committed paths, with the new ones named);
+  - Lead Radar: TESTING.md (What Runs from SR-003), DESIGN.md:37, RELEASE.md:28 (the gitleaks hits keep their committed paths, with the new ones named);
   - Proofline: TESTING.md, DESIGN.md:50;
   - website: TESTING.md, DESIGN.md, README.md, RELEASE.md.
 - **Ticket folders in the repositories:**
@@ -134,7 +144,8 @@ Each repository has, on its branch `codex/autobyteus-839-testing`:
 - macOS, Node 22.23.1, yarn 1.22.22. No dependency changed.
 - **Proofline.** `npm test` ran with the normal `HOME`, Chrome through `CHROME_BIN` and a short `TMPDIR`. The fresh-start run used a scratch `HOME` with no browser reachable: the script refuses to run if a browser name the helper looks for is on `PATH`.
 - **Website.** Every command ran with `DATABASE_URL` unset. `yarn typecheck` regenerated `.nuxt`, and `yarn build` rebuilt `.output` before the built tests.
-- **Machine load.** Load was high from other work (load average 25–65). Each of my heavy runs ran alone.
+- **Machine load.** Load was high from other work (load average 25–75). Each of my heavy runs ran alone. In IR-002 I waited for another agent's Playwright sweep to end before the first build.
+- **Website `main` measured in a temporary worktree.** The detached worktree at `6346051` borrowed the branch's `node_modules` through a symlink. Its type check, unit run and listings are valid. Its `yarn build` failed in prerender because nuxt resolves package imports from the symlink's real path, so the built layer was compared by names. The worktree was removed afterwards. The branch was then rebuilt before the browser run.
 
 ## Test Impact Plan
 
@@ -174,13 +185,28 @@ Evidence files are in `T/evidence/`. Probes are in `T/probes/`; moves are in `T/
 | IMP-26 | `public_diff_scan.sh`: added lines, file names, commit messages and identities over base..head for private paths, account, workspace names, internal ticket ids, key shapes; the repository's key scan; `gitleaks git --redact` | LR `bba0c63`, PL `8197053` | macOS | the whole public diffs | AC-006, REQ-007 | Pass | `IMP-26-public-diff-scan.txt` | every `matches: 0`; identity `AutoByteus Implementation Engineer`; `No secret-like value`; `no secret values found`; `no leaks found` |
 | IMP-27 | `commit_map.sh`: each old commit vs its re-authored commit | LR, PL | — | — | evidence continuity | Pass | `IMP-27-reauthored-commits.txt` | every `tree same: yes` |
 | IMP-28 | `tsc_website_tests.sh`: the new test files with TESTING.md's temporary strict tsconfig | Web `5705a4f` | macOS | `tests/others/test-catalog*.ts` (the same reader as Lead Radar) | website TESTING.md type-check rule | Pass | `IMP-28-website-tests-typecheck.txt` | `exit 0` |
+| IMP-29 | `apply_moves.py … moves/website-apps.tsv --apply` during the merge | Web merge `3e0fb1d` | macOS | the 5 Apps-page tests | CR-001, REQ-002 | Pass | `IMP-29-website-apps-moves.txt` | 8 rewrites; `problems 0` |
+| IMP-30 | `replace_old_paths.py` with both move lists on the merged DESIGN.md and TESTING.md; then `docs_website_merge.py` (the branch's wording on main's lines) | Web merge `3e0fb1d` | macOS | DESIGN.md, TESTING.md, README.md | CR-001, AC-003 | Pass | `IMP-30-website-merge-doc-paths.txt` | each replaced line; old-path search outside `tickets/` empty |
+| IMP-31 | `check_moved_diff.py … moves/website-merged.tsv 6346051 3e0fb1d` | Web `6346051..3e0fb1d` | — | 45 moved files | CR-001, AC-005 | Pass | `IMP-31-website-merge-moved-diff.txt` | `files 45; changed lines 98; problems 0` |
+| IMP-32 | `tsc_website_tests.sh` on the 5 moved Apps-page tests, and on `main`'s originals | Web merge (tree of `3e0fb1d`); `6346051` | macOS | the 5 moved tests | website TESTING.md type-check rule | Pre-existing on `main`: one TS2345 at `application-listing-source.test.ts:41`, identical on `main`'s byte-identical original → FU-003 | `IMP-32-website-apps-tsc.txt` | the same error in both sections |
+| IMP-33 | the design block against Lead Radar TESTING.md "What Runs"; `git diff bba0c63 4e1d1e6`; `npx vitest run tests/others/` | LR `4e1d1e6` | macOS | TESTING.md | CR-002, UC-005 | Pass | `IMP-33-lead-radar-what-runs.txt` | `identical: True`; one hunk at 127; `22 passed` |
+| IMP-34 | `measure_website.sh` on the merge and on `main` (temporary worktree); `vitest list` of the built layer on both; `compare_website_merge.sh` | Web `3e0fb1d`; `6346051` | `DATABASE_URL` unset | all website tests + check | CR-001, AC-005 (where the two sides meet) | Pass | `IMP-34-website-merge-vs-main/` (`compare.txt`, `main-6346051/`, `merged-3e0fb1d/`) | merge: typecheck 0, unit `28 passed`/`300 passed`, build 0, built `9`/`129 passed`; each layer `missing 0; unexpected extra 0`, unit `expected extra 15` |
+| IMP-35 | `browser_groups_website.sh … tests/browser/apps-page/ tests/browser/homepage-apps/` (on the build of `3e0fb1d`) | Web `3e0fb1d` | `DATABASE_URL` unset | `apps-page`, `homepage-apps` browser tests | CR-001 (where the two sides meet) | Pass | `IMP-35-website-browser-apps-groups/` | `Test Files 2 passed`, `Tests 49 passed`; exit 0 |
+| IMP-36 | `public_diff_scan.sh` Lead Radar `93fdd25..4e1d1e6` | LR `4e1d1e6` | macOS | the whole public diff | AC-006, REQ-007 | Pass | `IMP-36-lead-radar-public-diff-scan.txt` | every `matches: 0`; 6 commits, role identity; `No secret-like value`; `no leaks found` |
+| IMP-37 | `base_check.sh`: `git fetch origin main` in each repository; commits main has that the branch lacks | LR `4e1d1e6`, PL `8197053`, Web `634860b` | — | — | SR-003 base check | Pass | `IMP-37-base-check.txt` | `main commits not on the branch: 0` three times; `uncommitted paths: 0` |
 
-- Base merged this round: `No`.
-- The last commits, Proofline `8197053` and website `5705a4f`, change only `tickets/`, which no test layer reads.
+- Base merged this round: `Yes`, the website's `origin/main` `6346051` (10 commits: the Apps page). Lead Radar and Proofline had nothing new on `main` (IMP-37).
+- **Rerun plan for the merge** (where the two sides meet, as `reusing-test-results.md` and CR-001 ask):
+  - the website's every-change layers on the merge (typecheck, unit with the catalog check, build, built), compared with `main` (IMP-34);
+  - the moved diff from `main` (IMP-31);
+  - the browser folders of `apps-page` (main's new tests in their new place) and `homepage-apps` (changed on both sides) (IMP-35).
+  - IMP-17–IMP-22 and IMP-28 stand for the branch's own moves; the merge did not change those files apart from main's edits, which IMP-31 and IMP-34 cover.
+- Proofline is unchanged this round (IMP-09–IMP-16 stand). Lead Radar changed only TESTING.md "What Runs", which no test reads. IMP-23–IMP-25 stand, and the catalog check was rerun (IMP-33).
+- The last website commit `634860b` changes only `tickets/`, which no test layer reads.
 - Not run, and why:
-  - **Slow suites.** Lead Radar real-node, Proofline live and website browser are listed, not run. Their files changed only in relative paths, and the listing proves they load and keep every test. API/E2E decides on running them; the website browser layer takes about 26 minutes.
+  - **Slow suites.** Lead Radar real-node, Proofline live and the website's whole browser layer are listed, not run (the website's `apps-page` and `homepage-apps` folders ran, IMP-35). Their files changed only in relative paths, and the listing proves they load and keep every test. API/E2E decides on running them; the website browser layer takes about 26 minutes.
   - **Proofline Linux steps.** The `ci.yml` engine step needs the Linux AppImage, and the GNU tar tests need Linux. The branch's GitHub `ci` run proves them after a push.
-  - **Website Docker build.** Not due: tests, `vitest.config.ts` and documents changed, none of the image, production-dependency or migration inputs.
+  - **Website Docker build.** Not due: this ticket changes tests, `vitest.config.ts` and documents, none of the image, production-dependency or migration inputs. The merge brings `main`'s Apps page as `main` delivered it.
 
 ## Lightweight Self-Review (direct route)
 
@@ -204,7 +230,13 @@ Evidence files are in `T/evidence/`. Probes are in `T/probes/`; moves are in `T/
 - **TESTING.md text.**
   - It is the Appendix A text, shared through one probe for all three repositories.
   - The marked adaptations and the Appendix B values were applied; the earlier sections changed only in moved paths and the replacements the design lists.
-- **Public repositories.** Nothing private in content, file names, messages or identity (IMP-26). The ticket folder's evidence copy was sanitized by `probes/public_evidence.py`, which fails on anything private left.
+- **Public repositories.** Nothing private in content, file names, messages or identity (IMP-26, and IMP-36 for this round's Lead Radar commit). The ticket folder's evidence copy was sanitized by `probes/public_evidence.py`, which fails on anything private left.
+- **IR-002.**
+  - The merged DESIGN.md, README.md and TESTING.md were compared word by word with both parents. Against the branch, they add only main's text. Against main, they add only the branch's edits.
+  - DESIGN.md:83 ("… and `homepage-downloads-streamed.test.ts`") and TESTING.md:380 (`homepage-downloads.test.ts`) still give a bare file name. That is the same as on the branch before the merge: a sibling named right after a full path, and a name in prose.
+  - The catalog check passes on the merge: 15 tests, inside the unit run of IMP-34.
+  - The strict type check of the 5 moved tests (IMP-32) finds one error, which main's identical original also has. It is FU-003, not changed here (REQ-006).
+  - No test assertion changed.
 
 ## Frontend Rendered-Result Check (When Applicable)
 
@@ -213,8 +245,10 @@ Evidence files are in `T/evidence/`. Probes are in `T/probes/`; moves are in `T/
 ## Downstream Coverage Hints / Suggested Scenarios
 
 - **Independent group pick.** Record it first: for this ticket every test moved, so every group is touched.
+- **CR-001 recheck.** The `apps-page` group and item 11 (and item 2's `apps-page`); main's Apps-page text in DESIGN.md, README.md and TESTING.md naming the moved paths; the `apps-page` and `homepage-apps` browser folders ran here (IMP-35).
+- **CR-002 recheck.** Lead Radar "What Runs" per group, one file at a time, with each suite's inputs; a skipped suite counts as not run.
 - **Slow suites.** Decide whether to run them:
-  - Lead Radar real-node (`tests/e2e/<group>/`);
+  - Lead Radar real-node (`tests/e2e/<group>/`, `--no-file-parallelism`, the inputs in the What Runs table);
   - Proofline live (`npm run test:live`, gated);
   - website browser (`yarn test:browser tests/browser/<group>/`, about 26 minutes whole).
   - Their files changed only in relative paths. A run of one picked group per layer would prove the new folder commands from the documents.

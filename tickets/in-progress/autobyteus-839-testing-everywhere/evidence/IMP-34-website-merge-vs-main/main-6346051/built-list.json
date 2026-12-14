@@ -1,0 +1,518 @@
+[
+  {
+    "name": "a verified list (AC-001, AC-003, AC-006, AC-007, AC-012) > /api/applications answers the verified list in its order, with only the fields the page shows",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "a verified list (AC-001, AC-003, AC-006, AC-007, AC-012) > /apps/ renders a card per application in the list order, its listing ID as id, with no link or button",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "a verified list (AC-001, AC-003, AC-006, AC-007, AC-012) > /apps/ shows exactly the UI-SPEC text with the list's entries, as text (AC-001, AC-006, AC-007, QR-004)",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "a verified list (AC-001, AC-003, AC-006, AC-007, AC-012) > /apps/ has its page metadata and the header marks Apps as the current page (AC-012, TR-004)",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "a verified list (AC-001, AC-003, AC-006, AC-007, AC-012) > the homepage marks no header section (TR-004)",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "a verified list (AC-001, AC-003, AC-006, AC-007, AC-012) > names no price, purchase, paid kind, licence or payment, and no contact, in what a visitor reads (AC-010, DEC-003)",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "a verified list (AC-001, AC-003, AC-006, AC-007, AC-012) > /apps answers 301 to /apps/",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "a verified list (AC-001, AC-003, AC-006, AC-007, AC-012) > shows a newly released list once the 5-minute cache has passed, without a rebuild (AC-003)",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "a verified list (AC-001, AC-003, AC-006, AC-007, AC-012) > keeps the last verified list when a later one fails its signature or cannot be fetched (AC-002)",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "no verified list since the server started (AC-002, UC-006) > answers available: false and the page shows the message and the listing repository, no card",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "no verified list since the server started (AC-002, UC-006) > does not ask again within a minute of a failure, then shows the list once one verifies",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "no verified list since the server started (AC-002, UC-006) > a verified list without applications shows \"No apps yet.\"",
+    "file": "/private/tmp/ab839-wmain/tests/built/applications.test.ts"
+  },
+  {
+    "name": "during the release window (window) > answers filtered listings from the offered release, never with a server bundle (SCN-A1)",
+    "file": "/private/tmp/ab839-wmain/tests/built/download-release-window.test.ts"
+  },
+  {
+    "name": "during the release window (window) > redirects …/latest on every offered platform to its v1.5.11 installer, counting each once (REQ-005)",
+    "file": "/private/tmp/ab839-wmain/tests/built/download-release-window.test.ts"
+  },
+  {
+    "name": "during the release window (dmg-open) > answers filtered listings from the offered release, never with a server bundle (SCN-A1)",
+    "file": "/private/tmp/ab839-wmain/tests/built/download-release-window.test.ts"
+  },
+  {
+    "name": "during the release window (dmg-open) > redirects …/latest on every offered platform to its v1.5.11 installer, counting each once (REQ-005)",
+    "file": "/private/tmp/ab839-wmain/tests/built/download-release-window.test.ts"
+  },
+  {
+    "name": "versioned links to the incomplete release (SCN-A2) > never resolve a Linux link to a server bundle, while a published APK still resolves by tag (preserved)",
+    "file": "/private/tmp/ab839-wmain/tests/built/download-release-window.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/downloads",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/downloads?platform=macos",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/downloads?platform=android",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/downloads?platform=linux",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/downloads?distribution_channel=frontend",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/downloads?platform=solaris",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/downloads?distribution_channel=bogus",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/download/autobyteus/windows/latest",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/download/autobyteus/macos-silicon/latest",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/download/autobyteus/macos-intel/1.5.11",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/download/autobyteus/linux-amd64/v1.5.11",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/download/autobyteus/android/latest",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/download/autobyteus/linux/latest",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/download/autobyteus/windows/9.9.9",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/download/autobyteus/solaris/latest",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > /rest/download/nonexistent/windows/latest",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download routes answer like the Python service (AC-006, AC-007) > fetched the release list from GitHub only once (5-minute cache, QR-001)",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "download count (REQ-DL-002, REQ-DL-004, AC-007) > counts exactly one per successful redirect and none for refused ones",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "rate limit (REQ-DL-003, AC-008) > refuses the 11th redirect within a minute from one client; another client is unaffected",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "rate limit (REQ-DL-003, AC-008) > ignores forwarded headers from a peer that is not a trusted proxy",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "GitHub failure (REQ-DL-001/002, AC-006, AC-007) > answers 502 for the listing and the redirect and counts nothing",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "during a product release (download-release-continuity) > keeps v1.5.11 on all six platforms (window; AC-001, AC-002, AC-011), and …/latest follows it (AC-007)",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "during a product release (download-release-continuity) > keeps v1.5.11 on all six platforms (failed; AC-001, AC-002, AC-011), and …/latest follows it (AC-007)",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "during a product release (download-release-continuity) > keeps v1.5.11 on all six platforms (dmg-open; AC-001, AC-002, AC-011), and …/latest follows it (AC-007)",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "during a product release (download-release-continuity) > offers v1.5.12 on all six platforms once it is complete (AC-003)",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "during a product release (download-release-continuity) > answers \"No downloads available\" without a complete stable release, and counts nothing (AC-008)",
+    "file": "/private/tmp/ab839-wmain/tests/built/downloads.test.ts"
+  },
+  {
+    "name": "importing a finished article (AC-001, AC-002, AC-005, QR-001) > imports a v6-shaped folder as a draft: title once, subtitle first, all four images, nothing to fix",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "importing a finished article (AC-001, AC-002, AC-005, QR-001) > publishes it: the public page shows the title once and serves every image",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "importing a finished article (AC-001, AC-002, AC-005, QR-001) > imports the same package as a .zip into a new article the same way (AC-002)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "importing a finished article (AC-001, AC-002, AC-005, QR-001) > updates its own draft from the same folder or its zip without asking (AC-005)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "packages that are not imported (AC-003) > refuses Markdown without a title line (also one only inside code) and creates nothing",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "packages that are not imported (AC-003) > accepts the import only from the logged-in admin on the site's own origin (QR-003)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "packages that are not imported (AC-003) > has no \"new empty article\" route any more",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "image problems in a package (AC-004) > creates the draft, uploads only the good image, and lists each problem with its line",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "image problems in a package (AC-004) > is fixed by dropping the fixed folder: draft updated, nothing blocks, publishes",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "same title, other source (AC-006, AC-007, AC-008, AC-009) > asks before replacing a draft that came from somewhere else (AC-007)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "same title, other source (AC-006, AC-007, AC-008, AC-009) > refuses a live update whose package has a problem, before any upload, and leaves the page unchanged (AC-008)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "same title, other source (AC-006, AC-007, AC-008, AC-009) > asks before replacing the published article, then updates it live at the same address (AC-006)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "same title, other source (AC-006, AC-007, AC-008, AC-009) > the header marks Articles, not Apps, as the current page on a published article (Apps page UI-SPEC TR-004)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "same title, other source (AC-006, AC-007, AC-008, AC-009) > applies only the settings a package states (AC-009)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "a Chinese article and its address (AC-010) > gets the address of its own characters, reachable however the client percent-encodes it",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "a Chinese article and its address (AC-010) > redirects the address without its slash to the encoded slash URL",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "the public Blog (AC-011, AC-013, AC-018) > lists published articles with title, opening and date, never a draft; the description is the opening",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "the public Blog (AC-011, AC-013, AC-018) > renders highlighted code, table, quote and list, and never author HTML or unsafe links",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "the public Blog (AC-011, AC-013, AC-018) > has no archive or tag pages, and the output validator passes (AC-011)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "editing and the lifecycle (AC-015, AC-018) > saves the editor's fields; the address is fixed once published; the import notes go with a changed text",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "editing and the lifecycle (AC-015, AC-018) > refuses a save without a title and names the problem",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "editing and the lifecycle (AC-015, AC-018) > refuses media over 10 MiB, without a length, SVG and fake PNGs on upload, and serves draft media to the admin only",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "editing and the lifecycle (AC-015, AC-018) > refuses to delete a published article; unpublishing hides it and its images; then the draft deletes with its images",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "images an article no longer uses (article-rename-media-cleanup AC-005, AC-006, AC-008) > a live re-import deletes the image the new version no longer uses; the rest and the cover stay served (AC-005)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "images an article no longer uses (article-rename-media-cleanup AC-005, AC-006, AC-008) > a refused save or import deletes nothing, also an image uploaded for it (AC-008)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "images an article no longer uses (article-rename-media-cleanup AC-005, AC-006, AC-008) > a save deletes an image whose reference was removed, also the one uploaded and never used (AC-006)",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "the previous names answer 404 (article-rename-media-cleanup AC-004) > has no admin page, admin API or public API under the old paths",
+    "file": "/private/tmp/ab839-wmain/tests/built/blog-publishing.test.ts"
+  },
+  {
+    "name": "route guards (REQ-ADM-001, AC-018) > answers 401 on every admin route without a session",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "route guards (REQ-ADM-001, AC-018) > answers 401 to a made-up session cookie",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "admin account command (REQ-ADM-002, AC-019) > stores only a scrypt verifier, and the session only as a token hash",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "admin account command (REQ-ADM-002, AC-019) > refuses missing values and a database that is not the app's",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "admin account command (REQ-ADM-002, AC-019) > changes the password when run again, and ends the old sessions",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "session cookie and logout (REQ-ADM-003, AC-020) > sets an HttpOnly, Secure, SameSite=Lax cookie for 14 days, stored with a 14-day expiry",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "session cookie and logout (REQ-ADM-003, AC-020) > ends the session on the server at logout",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "login throttle (REQ-ADM-003, AC-020, CR-001) > lets the owner log in after 4 wrong passwords",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "login throttle (REQ-ADM-003, AC-020, CR-001) > refuses even the right password for 15 minutes after 5 wrong ones; another IP is unaffected",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "login throttle (REQ-ADM-003, AC-020, CR-001) > verifies at most 5 passwords from a parallel burst of 20 (CR-001)",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "same-origin rule for admin mutations (REQ-ADM-004, AC-021) > answers 403 to a foreign or missing Origin, and accepts the site origin or its Referer",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "same-origin rule for admin mutations (REQ-ADM-004, AC-021) > applies to login and logout too",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "the session by request context (REQ-008, SR-005, DC-003) > ignores a valid session on a request from another site's context, and leaves the cookie alone",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "the session by request context (REQ-008, SR-005, DC-003) > refuses an admin change from a cross-site context even with the site's Origin (401)",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "the session by request context (REQ-008, SR-005, DC-003) > opens an admin page reached by a link from another site (top-level navigation), not one a frame navigates to",
+    "file": "/private/tmp/ab839-wmain/tests/built/admin-auth.test.ts"
+  },
+  {
+    "name": "trailing-slash redirect on the built server (AC-032, DC-001) > is the first layer of the h3 stack after startup",
+    "file": "/private/tmp/ab839-wmain/tests/built/trailing-slash.test.ts"
+  },
+  {
+    "name": "trailing-slash redirect on the built server (AC-032, DC-001) > redirects GET and HEAD of a page with a relative Location, keeping the query",
+    "file": "/private/tmp/ab839-wmain/tests/built/trailing-slash.test.ts"
+  },
+  {
+    "name": "trailing-slash redirect on the built server (AC-032, DC-001) > runs before the Tutorials forward: /tutorials → /tutorials/ → /#tutorials (homepage-show-what-you-can-do DEC-201)",
+    "file": "/private/tmp/ab839-wmain/tests/built/trailing-slash.test.ts"
+  },
+  {
+    "name": "trailing-slash redirect on the built server (AC-032, DC-001) > redirects a server-rendered page the same way (stage-5 gate)",
+    "file": "/private/tmp/ab839-wmain/tests/built/trailing-slash.test.ts"
+  },
+  {
+    "name": "trailing-slash redirect on the built server (AC-032, DC-001) > does not redirect other methods, files, API routes or the removed GraphQL paths",
+    "file": "/private/tmp/ab839-wmain/tests/built/trailing-slash.test.ts"
+  },
+  {
+    "name": "trailing-slash redirect on the built server (AC-032, DC-001) > never sends an off-site Location (MP-005)",
+    "file": "/private/tmp/ab839-wmain/tests/built/trailing-slash.test.ts"
+  },
+  {
+    "name": "trailing-slash redirect on the built server (AC-032, DC-001) > logs no error or warning for the redirected requests",
+    "file": "/private/tmp/ab839-wmain/tests/built/trailing-slash.test.ts"
+  },
+  {
+    "name": "the import route (REQ-001, REQ-003, AC-001, AC-002) > requires the admin session (401) and the site origin (403); a bundle request (Origin: null) is refused",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "the import route (REQ-001, REQ-003, AC-001, AC-002) > requires Content-Length (411) and refuses more than 10 MiB before reading (413)",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "the import route (REQ-001, REQ-003, AC-001, AC-002) > refuses a hostile ZIP with every problem and stores nothing",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a draft HTML article (AC-001, AC-003, AC-012, AC-015) > imports as a draft: settings from article.json, files left out named, bundle at an unguessable address",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a draft HTML article (AC-001, AC-003, AC-012, AC-015) > serves the document only to the admin, never cached; other files at their address, never cached",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a draft HTML article (AC-001, AC-003, AC-012, AC-015) > serves names with a space and non-ASCII letters (N-1); never a left-out file or article.json",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a draft HTML article (AC-001, AC-003, AC-012, AC-015) > answers its own 404 with the sandbox policy, not the site error page (N-2), and never redirects",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a draft HTML article (AC-001, AC-003, AC-012, AC-015) > shows the article page with the frame but no Markdown editor; the editor page leads back to it",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a published HTML article (AC-005 server side, AC-010, AC-011, AC-013, AC-020) > publishes: the page has the header once, one sandboxed frame, the head tags, and the list names no bundle",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a published HTML article (AC-005 server side, AC-010, AC-011, AC-013, AC-020) > serves the document to everyone, revalidated; other files cached for good",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a published HTML article (AC-005 server side, AC-010, AC-011, AC-013, AC-020) > replaces the bundle on a confirmed re-import: new address, old files 404 and gone, same page address (AC-004)",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a published HTML article (AC-005 server side, AC-010, AC-011, AC-013, AC-020) > on Unpublish every formerly public address answers 404; the admin sees the bundle at its new address (AC-012)",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a published HTML article (AC-005 server side, AC-010, AC-011, AC-013, AC-020) > a same-title Markdown package turns it into a Markdown article and removes its bundle (AC-016)",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "a published HTML article (AC-005 server side, AC-010, AC-011, AC-013, AC-020) > a ZIP of the same title turns it back into an HTML article; deleting the draft removes its folder (AC-016, AC-017)",
+    "file": "/private/tmp/ab839-wmain/tests/built/html-articles.test.ts"
+  },
+  {
+    "name": "health route (REQ-PLAT-003, AC-002) > answers OK with the database reachable",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "health route (REQ-PLAT-003, AC-002) > answers 503 when the database is unavailable, and keeps serving",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > /prompts/ answers 404",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > /agents/ answers 404",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > /graphql answers 404",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > /graphql/admin answers 404",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > /rest/prompts answers 404",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > /rest/validate-api-key answers 404",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > /rest/auth-callback/google answers 404",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > /rest/alipay/notify answers 404",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > /api/graphql answers 404",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "removed legacy URLs (REQ-SITE-002, REQ-RM-001, AC-005) > answers 404 to a GraphQL POST",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "prerendered pages (REQ-SITE-001, DEC-016) > serves the homepage with its metadata and the Articles link, and no Tutorials link",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "the Tutorials page forwards to the homepage carousel (homepage-show-what-you-can-do D-13, AC-106) > /tutorials/ answers 301 to /#tutorials for GET and HEAD",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "the Tutorials page forwards to the homepage carousel (homepage-show-what-you-can-do D-13, AC-106) > no page links to the Tutorials address any more",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "admin pages (REQ-ADM-001, REQ-ADM-012, AC-018, AC-027) > redirects /admin/ to the login page without a session",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "admin pages (REQ-ADM-001, REQ-ADM-012, AC-018, AC-027) > marks admin pages and admin routes private and noindex",
+    "file": "/private/tmp/ab839-wmain/tests/built/site.test.ts"
+  },
+  {
+    "name": "package shapes (REQ-001, SCN-A2) > imports Markdown in a subfolder whose images sit in sibling and nested folders (../, ./, deeper)",
+    "file": "/private/tmp/ab839-wmain/tests/built/article-packages.test.ts"
+  },
+  {
+    "name": "package shapes (REQ-001, SCN-A2) > treats a reference that leaves the package as a missing image, with its line, and uploads nothing for it",
+    "file": "/private/tmp/ab839-wmain/tests/built/article-packages.test.ts"
+  },
+  {
+    "name": "package shapes (REQ-001, SCN-A2) > refuses a live update whose package references an image outside the package, before any upload (AC-008)",
+    "file": "/private/tmp/ab839-wmain/tests/built/article-packages.test.ts"
+  },
+  {
+    "name": "package shapes (REQ-001, SCN-A2) > imports a zip made from inside the folder (no top folder); the folder of the same name is the same source",
+    "file": "/private/tmp/ab839-wmain/tests/built/article-packages.test.ts"
+  },
+  {
+    "name": "a revised package that states another address (REQ-005, REQ-008, SCN-A3) > keeps the address of a published article when a re-import states a different slug",
+    "file": "/private/tmp/ab839-wmain/tests/built/article-packages.test.ts"
+  },
+  {
+    "name": "a revised package that states another address (REQ-005, REQ-008, SCN-A3) > on a draft whose stated slug is another article's address, leaves the draft without an address and names the clash",
+    "file": "/private/tmp/ab839-wmain/tests/built/article-packages.test.ts"
+  }
+]

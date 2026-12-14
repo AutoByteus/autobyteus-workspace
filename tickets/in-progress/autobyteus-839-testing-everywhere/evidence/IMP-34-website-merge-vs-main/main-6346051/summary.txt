@@ -1,0 +1,29 @@
+# Website fast layers and browser-layer names
+worktree: /tmp/ab839-wmain; commit: 6346051; dirty paths: 1
+date: 2026-12-14T11:07:27Z; load: { 58.27 46.24 47.94 }; node v22.23.1; yarn 1.22.22
+env: the user's shell environment with DATABASE_URL unset
+
+== yarn typecheck: exit 0; 7s
+== yarn test (unit): exit 0; 17s
+   Test Files  27 passed (27)
+        Tests  285 passed (285)
+== yarn build: exit 1; 7s
+   ERROR  [request error] [unhandled] [GET] http://localhost/
+   ERROR  [request error] [unhandled] [GET] http://localhost/__nuxt_error?error=true&url=%2F&statusCode=500&statusMessage=Server+Error&message=Server+Error
+   ERROR  Exiting due to prerender errors.
+== yarn test:built: exit 1; 2s
+   FAIL  tests/built/admin-auth.test.ts [ tests/built/admin-auth.test.ts ]
+   FAIL  tests/built/applications.test.ts > a verified list (AC-001, AC-003, AC-006, AC-007, AC-012)
+   FAIL  tests/built/applications.test.ts > no verified list since the server started (AC-002, UC-006)
+   FAIL  tests/built/article-packages.test.ts [ tests/built/article-packages.test.ts ]
+   FAIL  tests/built/blog-publishing.test.ts [ tests/built/blog-publishing.test.ts ]
+   FAIL  tests/built/download-release-window.test.ts [ tests/built/download-release-window.test.ts ]
+   FAIL  tests/built/downloads.test.ts [ tests/built/downloads.test.ts ]
+   FAIL  tests/built/html-articles.test.ts [ tests/built/html-articles.test.ts ]
+== vitest list (browser layer, names only): exit 0; 4s
+  browser layer: 263 tests in 10 files
+
+Note (added after the run): the build and built steps above failed because of this measurement's setup, not main.
+The temporary worktree's node_modules was a symlink to the branch worktree's, and nuxt's prerender resolves package
+imports from the symlink's real path (build.log). The failed built run's files are not kept. The built layer is
+compared by names instead: built-list.json (vitest list --config vitest.built.config.ts), 129 tests in 9 files.
