@@ -1,0 +1,28 @@
+# API-840-12 (AC-11), all-users install: beta.3 installed for all users, running; the build's installer started with --updated --force-run from the user's session, not elevated; the app closed. The founder clicked Yes on Windows' permission prompt. PC time.
+# commit built: 51c036ad56 (47bc6d250f merged with origin/personal 76002e753d); 2026-12-14; founder's PC, Windows 11 Home 10.0.22631 x64
+consent.exe (the prompt) 13:16:40; elevated installer process 13:16:48; AutoByteus reopened 13:17:00 with --updated; no installer window in windows.log.
+now 13:17:35
+installer processes: 0; consent: 0
+app running since 13:17:00: "D:\Program Files\AutoByteus\AutoByteus.exe" --updated
+app processes: 6
+exe written 12:33:38; layer bundle present True
+apps entry: AutoByteus 1.5.17-beta.3 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /allusers
+--- windows.log
+watch start 13:16:37.180
+13:16:37.243 window pid=7896 process=SystemSettings title=Settings
+13:16:37.243 window pid=2860 process=ApplicationFrameHost title=Settings
+13:16:37.243 window pid=8440 process=ShellExperienceHost title=Windows Shell Experience Host
+13:16:37.259 window pid=8048 process=AutoByteus title=autobyteus
+13:16:37.261 window pid=7196 process=explorer title=Program Manager
+13:16:39.968 process ab840-build pid=10040
+13:16:40.399 process consent pid=6336
+13:16:48.441 process ab840-build pid=2524
+13:16:48.769 process old-uninstaller pid=9448
+13:17:00.612 window pid=8856 process=AutoByteus title=autobyteus
+--- app.log
+[2026-12-14T12:17:00.322Z] [INFO] [electron] Application started
+[2026-12-14T12:17:02.707Z] [INFO] [electron] Linux layer unchanged 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+[2026-12-14T12:17:08.692Z] [INFO] [electron.embedded-server.stdout] {"level":30,"time":1797250628694,"pid":1276,"hostname":"DESKTOP-2SCELKI","msg":"Server listening at http://127.0.0.1:29695"}
+--- rights of the reopened app
+6 AutoByteus processes: normal
+this SSH shell (for comparison): elevated

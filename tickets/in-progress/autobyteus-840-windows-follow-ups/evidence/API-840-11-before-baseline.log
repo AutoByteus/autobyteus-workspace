@@ -1,0 +1,21 @@
+# API-840-11 baseline (before the update): released beta.3, fresh setup of 2026-12-14 12:54, mirrored mode, second start (quit and reopen). PC time.
+# commit built: 51c036ad56 (47bc6d250f merged with origin/personal 76002e753d); 2026-12-14; founder's PC, Windows 11 Home 10.0.22631 x64
+time 12:58:42
+mode: mirrored   distro up 309.77 s
+    566     192 Mon Dec 14 12:55:29 2026 node
+    592     191 Mon Dec 14 12:55:29 2026 supervisord
+    602     191 Mon Dec 14 12:55:29 2026 node
+    611     190 Mon Dec 14 12:55:30 2026 Xvnc
+    612     190 Mon Dec 14 12:55:30 2026 xfce4-session
+    767     164 Mon Dec 14 12:55:56 2026 node
+    887      56 Mon Dec 14 12:57:45 2026 xfwm4
+    917      56 Mon Dec 14 12:57:45 2026 xfsettingsd
+    921      56 Mon Dec 14 12:57:45 2026 xfce4-panel
+    933      56 Mon Dec 14 12:57:45 2026 xfdesktop
+AFTER-X xfce4-session 0 s
+AFTER-X xfwm4 134 s
+AFTER-X xfce4-panel 134 s
+AFTER-X xfdesktop 134 s
+srwxrwxrwx 1 vncuser vncuser 0 Dec 14 12:55 /tmp/.X11-unix/X99
+--- waiting connection seen at 12:55:35
+xrdb (pid 624) SYN-SENT 127.0.0.1:6099

@@ -1,0 +1,14 @@
+# API-840-09 (AC-10): layer in the Windows installer of Desktop Release run 49274491169 (commit 51c036ad56), unpacked with 7za, not run.
+installer: AutoByteus_personal_windows-1.5.17-beta.3.exe 144283320 bytes, sha256 50e8cc18bb60dc9c414f3d6985b4f4772b4644338c510f13fee3fa62dfe12b6f
+resources/wsl-layer.tar entries:
+-rw-r--r--  0 0      0        8305 Dec 14 12:24 autobyteus-wsl-start
+-rw-r--r--  0 0      0        2189 Dec 14 12:24 desktop-programs.mjs
+-rw-r--r--  0 0      0        4162 Dec 14 12:24 install-wsl-layer.sh
+-rw-r--r--  0 0      0         363 Dec 14 12:24 supervisord-wsl.conf
+-rw-r--r--  0 0      0         605 Dec 14 12:24 wait-for-x-wsl.sh
+-rw-r--r--  0 0      0         135 Dec 14 12:24 wsl.conf
+install-wsl-layer.sh --id <folder from the installer>: 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+install-wsl-layer.sh --id <checkout layer folder>:     76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+CR bytes in the installer's layer files: 0
+diff -r installer layer, checkout layer: no difference
+The archive's mark equals the checkout's id: check-archive.sh line 'test "$(cat /etc/autobyteus/wsl-layer-id)" = ...--id /archive-check/layer', in job build-wsl (API-840-07).
