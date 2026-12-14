@@ -333,26 +333,93 @@ try {
     return response.json();
   };
 
-  await kase('R4', 'Running vs Stopped: a real kept computer starts the virtual machine, the card follows it both ways (REQ-006)', async () => {
+  await kase('R4', 'Running vs Stopped: opening the card shows the real current state, en and zh-CN (REQ-006, AC-013, DEC-036)', async () => {
+    // DEC-036 (evidence decision on the round-6 finding): AC-013 is satisfied by the status being correct when
+    // the card is opened, not by it changing live while the page stays open — that gap is pre-existing, shared by
+    // every extension (FU-27-06, extensionsStore's own isBusy-gated poll, unchanged by this ticket) and is not
+    // this case's job to prove or fix. So: wait for the real backend state (GET /rest/computers' own `state`),
+    // not the page's cached text, before each open; open fresh (navigate away and back) for every reading.
     const created = await createKeptComputer('api-15-probe');
     evidence.computerId = created.computerId;
     const startResponse = await fetch(`${node.url}/rest/computers/${created.computerId}/start`, { method: 'POST' });
     assert(startResponse.ok, `start: HTTP ${startResponse.status}`);
+    // Open the page now (not after the wait): this is the VM's first-ever boot for this install, so if the wait
+    // below times out, the auto-captured failure screenshot and the last-seen `state`/`progress`/`note` in the
+    // thrown message (not just a bare true/false) actually show what the computer was doing, instead of leftover
+    // R3 state (round-7 gap: the prior version waited before opening anything, so its failure screenshot was just
+    // a byte-identical copy of R3's own last screenshot).
     await openExtensions();
-    // The pill stays "On" the whole time (the engine answers ready in both Running and Stopped); the card's own
-    // message line is where Running vs Stopped shows (server/index.mjs's TEXT.running / TEXT.stopped).
-    await waitFor('running', async () => (await text(`extension-message-${ID}`)) === 'Running', 180000);
-    assert(await card() === 'On', `pill stays On while the virtual machine runs: ${await card()}`);
-    await shot('R4-running');
-    const stopResponse = await fetch(`${node.url}/rest/computers/${created.computerId}/stop`, { method: 'POST' });
-    assert(stopResponse.ok, `stop: HTTP ${stopResponse.status}`);
-    // server/index.mjs's LIMITS gives the virtual machine up to stopGraceful (60s) then stopForced (10s), but a
-    // real guest's own ACPI shutdown (systemd, Docker's own stop) adds real wall-clock on top of those per-call
-    // budgets: round 2 (150s) still timed out, yet the next cases' own screenshot (taken ~15-20s later) showed
-    // "Stopped" already reached, bounding real completion at roughly 150-165s. 150s was still short; this gives
-    // real, confirmed margin above the observed window (R4 harness fix, round 3).
-    await waitFor('stopped again', async () => (await text(`extension-message-${ID}`)) === 'Stopped: starts when a computer starts', 240000);
-    await shot('R4-stopped-again');
+    await waitFor('the computer really running (backend truth)', async () => {
+      const view = await (await fetch(`${node.url}/rest/computers`)).json();
+      const item = view.computers.find(entry => entry.computerId === created.computerId);
+      evidence.r4RunningLastSeen = item ? { state: item.state, progress: item.progress, note: item.note } : 'not found';
+      if (!item) throw new Error('the computer is missing from GET /rest/computers');
+      if (item.state !== 'ready') throw new Error(`state is ${item.state}${item.progress ? ` progress=${JSON.stringify(item.progress)}` : ''}${item.note ? ` note=${JSON.stringify(item.note)}` : ''}`);
+      return true;
+    }, 420000); // round-8 fix: the first "plain" computer on a fresh install pulls its own ~1.1 GiB image (the
+    // card's own documented "about 1.2 GB" first-download cost, R1) on top of the VM's own boot — round 8's own
+    // diagnostics measured 802,970,952 of 1,182,242,279 bytes done within the old 180 s budget (~5.2 MB/s observed),
+    // projecting ~215-220 s for the full image alone plus the VM's own ~20-25 s boot; this gives real margin above
+    // that measured, documented cost, not a blind guess.
+
+    // en: the card once the computer is really running (reopen now that the backend truth is settled).
+    await openExtensions();
+    assert(await card() === 'On', `pill On while the virtual machine runs: ${await card()}`);
+    assert((await text(`extension-message-${ID}`)) === 'Running', `running shown on open (en): ${await text(`extension-message-${ID}`)}`);
+    await shot('R4-running-en');
+
+    // zh-CN: same running state, opened fresh in its own app context. The message itself stays English by
+    // design (ExtensionCard.vue's `lang="en"` span, same as R5/R6's package page) — only the surrounding card
+    // text is translated; DEC-036 asks to cover both locales, not to expect a translated message. One zh-CN
+    // context is reused for both the running and the stopped reading below; a single outer try/finally closes it
+    // exactly once no matter where anything throws in between (round-9 fix: the previous version's own separate
+    // try/finally around only the running check never closed `zh` at all — closing happened only inside the
+    // stopped check's own finally, which a throw anywhere before it, as happened this round, skipped entirely,
+    // leaking an open browser context for the rest of the run).
+    const zh = await openContext('zh-CN', { width: 1440, height: 900 });
+    const outerPage = page;
+    try {
+      try {
+        page = zh;
+        await openExtensions();
+        assert((await text(`extension-message-${ID}`)) === 'Running', `running shown on open (zh-CN): ${await text(`extension-message-${ID}`)}`);
+        await shot('R4-running-zh');
+      } finally { page = outerPage; }
+
+      const stopResponse = await fetch(`${node.url}/rest/computers/${created.computerId}/stop`, { method: 'POST' });
+      assert(stopResponse.ok, `stop: HTTP ${stopResponse.status}`);
+      await waitFor('the computer really stopped (backend truth)', async () => {
+        const view = await (await fetch(`${node.url}/rest/computers`)).json();
+        const item = view.computers.find(entry => entry.computerId === created.computerId);
+        evidence.r4StoppedLastSeen = item ? { state: item.state, progress: item.progress, note: item.note } : 'not found';
+        if (!item) throw new Error('the computer is missing from GET /rest/computers');
+        if (item.state !== 'stopped') throw new Error(`state is ${item.state}`);
+        return true;
+      }, 240000);
+
+      // en: navigate away and back (DEC-036's "or reload"), retrying the reopen itself — the computer's own
+      // record can read "stopped" (just confirmed above) while the shared virtual machine's own separate,
+      // slower shutdown (the one measured at ~150-165 s in earlier rounds) is still finishing, so the message
+      // can still briefly read "Running" on the very next reopen (round-9 finding: this is exactly what
+      // happened — "really stopped" passed, then the immediate single reopen still read "Running"). Each retry
+      // here is itself a genuine fresh navigate-away-and-back, not a live in-page poll.
+      await waitFor('stopped shown on reopen (en)', async () => {
+        await openExtensions();
+        return (await text(`extension-message-${ID}`)) === 'Stopped: starts when a computer starts';
+      }, 240000);
+      await shot('R4-stopped-en');
+
+      // zh-CN: same reopen; the virtual machine's own shutdown is already confirmed finished by the en check
+      // above, so a short bound is enough — this is just the zh-CN app's own fresh fetch catching up.
+      try {
+        page = zh;
+        await waitFor('stopped shown on reopen (zh-CN)', async () => {
+          await openExtensions();
+          return (await text(`extension-message-${ID}`)) === 'Stopped: starts when a computer starts';
+        }, 30000);
+        await shot('R4-stopped-zh');
+      } finally { page = outerPage; }
+    } finally { await zh.close(); }
   });
 
   await kase('R5', 'Package page: both sections load in the frame, height follows its resize contract, no stuck Loading overlay (AC-013)', async () => {
@@ -373,19 +440,30 @@ try {
   await kase('R6', 'Chinese app: translated card title and description; the package page still loads and resizes (its own content stays English by design)', async () => {
     const zh = await openContext('zh-CN', { width: 1440, height: 900 });
     const previous = page;
-    page = zh;
-    await openExtensions();
-    assert((await page.locator(`#extension-title-${ID}`).innerText()).trim() === '计算机引擎', 'translated name');
-    const description = await text(`extension-card-${ID}`);
-    assert(description.includes('0.90 GiB') && description.includes('QEMU') && description.includes('KVM'), `translated description: ${description}`);
-    await page.locator(`[data-testid="extension-toggle-page-${ID}"]`).click();
-    const frame = page.frameLocator(`[data-testid="extension-page-${ID}"] iframe`);
-    await frame.getByText('How it works').waitFor({ timeout: 30000 });
-    const frameHeight = await page.locator(`[data-testid="extension-page-${ID}"] iframe`).evaluate(element => element.getBoundingClientRect().height);
-    assert(frameHeight > 120, `zh-CN frame resized to its page (${frameHeight})`);
-    await shot('R6-zh-page');
-    await page.close();
-    page = previous;
+    // try/finally (round-7 fix): without it, a thrown assertion below left `page` pointing at this zh-CN context
+    // for every later case (R7's own Remove dialog then read in Chinese, and its English-only "Not installed"
+    // check timed out on a translated state string) — a real, provable gap in this pre-existing code, not a guess.
+    try {
+      page = zh;
+      await openExtensions();
+      assert((await page.locator(`#extension-title-${ID}`).innerText()).trim() === '计算机引擎', 'translated name');
+      const description = await text(`extension-card-${ID}`);
+      assert(description.includes('0.90 GiB') && description.includes('QEMU') && description.includes('KVM'), `translated description: ${description}`);
+      await page.locator(`[data-testid="extension-toggle-page-${ID}"]`).click();
+      const frame = page.frameLocator(`[data-testid="extension-page-${ID}"] iframe`);
+      await frame.getByText('How it works').waitFor({ timeout: 30000 });
+      // Wait for the resize postMessage to actually land before measuring (round-7 fix): R5 already waits for "no
+      // stuck loading overlay" before measuring; R6 measured immediately after the text appeared, racing the
+      // iframe's own ResizeObserver/postMessage and occasionally catching the still-120px placeholder height.
+      await waitFor('no stuck loading overlay (zh-CN)', async () =>
+        (await page.locator(`[data-testid="extension-page-${ID}"]`).getByText('Loading…').count()) === 0, 15000);
+      const frameHeight = await page.locator(`[data-testid="extension-page-${ID}"] iframe`).evaluate(element => element.getBoundingClientRect().height);
+      assert(frameHeight > 120, `zh-CN frame resized to its page (${frameHeight})`);
+      await shot('R6-zh-page');
+    } finally {
+      await page.close();
+      page = previous;
+    }
   });
 
   await kase('R7', 'Remove: the confirmation names the kept computer before confirming (UC-005, autobyteus-808 DS-016b), then Not installed and the extension folder gone', async () => {

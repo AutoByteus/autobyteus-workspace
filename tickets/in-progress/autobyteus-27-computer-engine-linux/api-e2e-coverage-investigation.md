@@ -413,7 +413,7 @@ existing `extensions-page-probe.mjs` convention for this kind of card/dialogs/pa
 default CI-run suite, per that file's own precedent), kept in the repository at
 `autobyteus-web/tests/e2e/computer-engine-extensions-page-probe.mjs`.
 
-### API-15 result · 2026-12-14 UTC (R1/R2/R3/R5/R6/R7 Pass; R4 — ambiguity, reported, waiting)
+### API-15 result · 2026-12-14 UTC (R1-R3/R5-R7 Pass throughout; R4 — ambiguity reported, resolved by DEC-036, rerun Pass — full Pass, item 5 complete)
 
 R1, R2, R3, R5, R6, R7 all passed, each confirmed stable across the attempts that reran them (two harness-only
 fixes along the way, both fully explained and proven inertly before their one rerun each, recorded in
@@ -466,3 +466,59 @@ attempts' `evidence.json`/`backend.log`/`R4-running.png`/`R4-failure.png` under
 `test-results/api-15-computer-engine-extensions-page{,-attempt4-superseded,-attempt5-superseded}/`, and the sixth
 (current, canonical) attempt's full R1-R3/R5-R7 Pass plus R4 Fail, kept at
 `test-results/api-15-computer-engine-extensions-page/`.
+
+**DEC-036 resolution (2026-12-14, after the sixth attempt above):** the SD read AC-013 as satisfied by the status
+being correct when the card is opened — "Running" while a kept computer runs, "Stopped: starts when a computer
+starts" after it stops — not by continuous live tracking while the same page stays mounted. The live-tracking gap
+this investigation traced above is recorded as a follow-up, not this ticket's defect: `follow-ups.md` FU-27-06
+("The Extensions card does not follow a provider's Running/Stopped change while the page stays open… Pre-existing
+and shared by every extension… Low"). R1-R3/R5-R7 stand as already proven; R4 was redefined and rewritten to match
+this reading — open the card while the computer is really running (`GET /rest/computers`'s own `state==='ready'`,
+not the page's cached text) → assert "Running"; stop it, wait for the real backend `state==='stopped'`, then
+navigate away and back (a fresh `openExtensions()`) → assert "Stopped: starts when a computer starts"; cover en
+and zh-CN. One rerun was authorized under DEC-033 rules.
+
+That rerun took three more attempts (seventh, eighth, ninth — recorded in full in
+`api-e2e-test-progress.md`'s 11:08/11:19/11:32 UTC checkpoints) before the tenth attempt passed cleanly, each time
+for a reason fully traced from source or from this run's own measured evidence, never a blind bigger-number guess:
+a pre-existing R6 timing gap (no stabilization wait before measuring the zh-CN iframe's resize, unlike R5) whose
+thrown assertion, with no `finally`, leaked the zh-CN `page` into every later case including R7 — fixed with the
+same stabilization wait R5 already has, plus a `try/finally`; the "really running" wait undershooting because a
+brand-new plain computer's *first-ever* image pull (~1.1 GiB, exactly the cost R1's own card text names, measured
+directly via the computer's own `progress` field, `{"what":"desktop","doneBytes":802970952,"totalBytes":1182242279}`,
+never exercised to completion anywhere else in this ticket) was still in progress at timeout — fixed by projecting
+the real measured rate (≈5.18 MB/s) to a real total (≈253 s) and setting the budget well above it (420 s); and a
+genuine two-stage stop (the computer/container-level stop settling before the shared virtual machine's own
+slower stop, ~150-165 s, finishes) compounded by a resource leak of my own (the zh-CN context closed in the wrong
+`finally`) — fixed by restructuring R4 around one outer `finally` and `waitFor`-driven retry-reopen loops for the
+stopped reads instead of a single read. Each fix was proven inertly (replayed against the exact leak/race/rate
+shape, or computed from this run's own measured bytes) before its one rerun, per the standing DEC-033 discipline;
+none of this touched product code.
+
+**Final result, tenth attempt (2026-12-14 11:48 UTC): full Pass, all seven cases.** `evidence.json`:
+`"result":"Pass"`; `r4RunningLastSeen:{"state":"ready","progress":null,"note":null}`,
+`r4StoppedLastSeen:{"state":"stopped","progress":null,"note":null}`, both read via a genuine fresh
+`openExtensions()` each time, exactly matching DEC-036's redefinition. Four distinct screenshots
+(`R4-running-en.png`, `R4-running-zh.png`, `R4-stopped-en.png`, `R4-stopped-zh.png`) were viewed directly and
+confirm the card pill ("On"/已开启) and message ("Running" / "Stopped: starts when a computer starts") in both
+locales at both points — the message itself stays English in zh-CN by design, the same already-established,
+out-of-scope behavior as R6's own card description/title translation versus its English package-page content.
+R5 did not recur as a failure in this attempt, confirming round 9's call that its one occurrence was a timing
+flake, not a bug. AC-001 and the rest of AC-013/REQ-006 (R1,R2,R3,R5,R6,R7) remain fully proven as recorded above;
+R4 is now fully proven under DEC-036's reading. One correction recorded for the record, found while re-checking
+evidence for this writeup, that changes no result: `computersAfterRemove.firstDownload` reads
+`{"plain":true,"autobyteus":true}` even in this fully-passing run; that field (`computer-views.ts`'s `hasCurrent`)
+asks whether a *currently active* computer record exists with the pinned image, not whether a download ever
+completed, and `computersAfterRemove` is captured after R7 removes the extension (and so its only computer) — so
+it reads `true` regardless of download history. My rounds-8/9 notes describing it as "the download never
+completed" were a misreading of the field, not a finding about the product; R4's own pass used the computer's
+real `state` (`ready`/`stopped`), never this field, so no rerun was needed for this correction.
+
+Evidence (full trail kept, nothing overwritten): `test-results/api-15-computer-engine-extensions-page/` (canonical,
+tenth/final attempt — `evidence.json`, all screenshots, `backend.log`) plus nine superseded attempt folders
+(`-attempt4-superseded` … `-attempt9-superseded`) holding every prior attempt's own evidence.
+
+**Item 5 is complete**: API-15 + AC-001 (this case, full Pass), API-05/06 and API-09/10's plain-computer parts
+(already Pass — `api-e2e-test-progress.md` 08:50-09:55 UTC rows). RLY-02…07 and item 5's remaining
+paired-computer/With-AutoByteus parts stay on hold pending SR-036 (DI-27-pair), per the SD's own standing
+direction.
