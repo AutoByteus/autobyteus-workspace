@@ -8,6 +8,7 @@
 | IR-002 | Solution Designer, part 2 (840-F3); note during the round on part 3 | N/A | Small / Low | SR-002, SR-003 | Implemented and checked; goes on with part 3 |
 | IR-003 | Architecture Reviewer, part 3 pass | AR-003 (noted; fixed by SR-005) | Medium / High | SR-004, SR-005, ARCH-REV-002 | Ready for source review |
 | IR-004 | Solution Designer, part 4 (840-F4) | P-9 | Design Impact (part 4 Small / Low; package Medium / High) | SR-006 | Implemented as designed; AC-11 returned to the Solution Designer |
+| IR-005 | Solution Designer, answer to IR-004 (option B) | P-9 | Small / Low (part 4); Medium / High (package) | SR-007 | Ready for source review |
 
 ## IR-001 — Restart now restarts Windows, and says so when Windows refuses
 
@@ -45,3 +46,14 @@
 - Result: **Design Impact.** The installed app chooses the installer's arguments, so beta.3 → next beta (AC-11) still runs interactively. Options A and B are in the handoff.
 - Next: `/solution_designer`; the cumulative package goes to source review after the decision.
 - Limits: no real update run on any platform.
+
+## IR-005 — The Windows installer makes itself silent when it is an update
+
+- Trigger: the Solution Designer's answer to IR-004's Design Impact: option B, design SR-007 (`84f1769831`). Prior result: IR-004, implemented as designed with AC-11 unmet. ARCH-REV for part 4, CRR, API-REV, DR: N/A.
+- Behavior: UC-4, REQ-11, AC-11.
+- Delta (`bbc6d242a3`): `build/windows/uninstall.nsh` gets `customInit` (`--updated` → `SetSilent silent`); new `electron/updater/__tests__/windowsInstallerUpdate.spec.ts`. The app-side change of IR-004 stays.
+- Validation: [handoff](implementation-handoff.md), Checks Run (IMP-22…25).
+- Result: Ready for source review.
+- Next: `/code_reviewer` (parts 2, 3 and 4 together).
+- Limits: the include is compiled on macOS around a dummy app; no Windows build, no installer run.
+

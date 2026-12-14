@@ -1,0 +1,50 @@
+# IMP-22 — the installer spec before the customInit macro
+HEAD 84f1769831; 2026-12-14T10:57:23Z; node v22.23.1; load { 27.36 40.84 51.89 }
+uncommitted source:
+?? electron/updater/__tests__/windowsInstallerUpdate.spec.ts
+$ pnpm test:electron --run updater/__tests__/windowsInstallerUpdate.spec
+
+> autobyteus@1.5.17-beta.2 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run updater/__tests__/windowsInstallerUpdate.spec
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/electron
+
+ ❯ updater/__tests__/windowsInstallerUpdate.spec.ts (2 tests | 1 failed) 7ms
+   × Windows installer of an app update > makes itself silent when it is an update, and only then 5ms
+     → expected undefined to deeply equal [ '${If} ${isUpdated}', …(2) ]
+   ✓ Windows installer of an app update > is built with the include that holds the hook 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  updater/__tests__/windowsInstallerUpdate.spec.ts > Windows installer of an app update > makes itself silent when it is an update, and only then
+AssertionError: expected undefined to deeply equal [ '${If} ${isUpdated}', …(2) ]
+
+- Expected: 
+[
+  "${If} ${isUpdated}",
+  "SetSilent silent",
+  "${EndIf}",
+]
+
++ Received: 
+undefined
+
+ ❯ updater/__tests__/windowsInstallerUpdate.spec.ts:14:18
+     12|     const code = macro?.split(/\r?\n/).map((line) => line.trim()).filt…
+     13| 
+     14|     expect(code).toEqual(['${If} ${isUpdated}', 'SetSilent silent', '$…
+       |                  ^
+     15|   })
+     16| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  11:57:24
+   Duration  450ms (transform 28ms, setup 0ms, collect 17ms, tests 7ms, environment 0ms, prepare 85ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
