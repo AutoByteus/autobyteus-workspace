@@ -2,7 +2,7 @@
 
 ## Solution and approval basis
 
-- **SR-036 · Design Impact DI-27-pair**: see the section below. For independent architecture review. Unchanged approved SR-012 intent (AC-002: a computer With AutoByteus starts paired).
+- **SR-036 · Design Impact DI-27-pair**: see the section below. Revised for ARCH-REV-008 Fail (AR27-009/010/011); for re-review. Unchanged approved SR-012 intent (AC-002: a computer With AutoByteus starts paired).
 - **SR-027 · Design Impact DI-27-probe · ARCH-REV-007 Pass.** Unchanged Approved SR-012. L36. No further live execution under DEC-026.
 - **SR-019 · Design Impact DI-27-boot · ARCH-REV-006 Pass** (2026-12-13). L28, DEC-020. SR-012 x64 intent unchanged. The SR-013 architecture stands except for the VM description, integration order and proof updated here. E19 = Linux 93885237a9 on corrected main 331725ecd9. W19 = API-11b checkout 83ff948238, paused evidence ebd7337685. Mac -792 Part A2 owns the shared Ubuntu setting. SR-020 receipt [L29](investigation-notes.md): A2 c279b6aa56 verified and rebased to Linux 612257306e. Exact root setting after ssh; no second edit. Review covers the design, not the rebased source. No old-build retry. See [execution gate](handoff-execution-gate.md).
 - SR-013. **ARCH-REV-005 Pass**, after Linux ARCH-REV-004 Fail. **SR-014 landing note** (evidence only; corrects earlier -819 attribution): the actual carrier was Mac -792 Part A. E at SR-014 was d46741823d. The genuine 770 writer (ac4ed3d:31–52,232,431) wrote all four hashes, including pins.image; the mere absence of top-level image does not identify it. See investigation L19–20. Unrecognized shapes must still refuse per DS-007. SR-015 receipt (L21): E rebased to corrected 331725ecd9; both isolated findings cleared. SR-016 [execution gate](handoff-execution-gate.md): PTM cleared Linux x64 port/build/static/unit and bounded keyless validation after review. DEC-014/015 supersede older environment instructions. Stop at once on any new I/O error or timeout. No host changes, credentials, founder services/data, merge or publication. No approval of d46741823d as a candidate. J and its cited lines still denote the 808 review basis, not this new landing.
@@ -23,28 +23,63 @@
 
 So any momentary miss while a computer's node has just started fails the whole computer start, and leaves no evidence of which address failed or why. The design fixes both, without guessing at the cause.
 
-**Change 1, answering side (`PeerPairing`, shared): say why.** `answeringAddress` keeps its result (the first answering address in offered order) and also yields one failure per address: `{ address, reason }`. The reason is the transport reason from `transportFailureReason` (`refused | timeout | not_found | unreachable`), or `other_node` when a different node ID answered, or `not_autobyteus`, `host_refused` or `identity_pending` from the existing `fetchNodeId` refusal codes. The 409 `PAIR_ADDRESS_UNREACHABLE` answer gains an additive `addresses: [{ address, reason }]` field. Its message names each address with the existing `PROBE_FAILURE_TEXT` wording, for example "…none of the addresses it gave: http://host.docker.internal:8000 (it did not answer in time); http://192.168.1.5:8000 (nothing answers at that address and port)." The asking-side `pair()` with `nodeId` (:185–189) is unchanged apart from the shared helper. No new probe, timeout or order. Old askers ignore the field.
+**Revision for ARCH-REV-008 (AR27-009/010/011), 2026-12-14.** The changes below replace the first draft's Changes 1–3, walk and file list.
 
-**Change 2, asking side (`refusalOf`, shared): keep the code.** `PEER_PAIRING_REFUSED` keeps its code and message, and its `details` gains `refusedCode` (the answering node's `code`, when a string) and `addresses` (when present). This is additive; no caller that reads the current code changes.
+**Change 1, answering side (`PeerPairing`, shared): say why, with a closed contract (AR27-010).** `answeringAddress` keeps its result (the first answering address, in offered order) and also yields one **`PairAddressFailure`** per address that did not answer as the asking node:
 
-**Change 3, computer pairing (`ComputerPairing.pair`): bounded retry of only this refusal.** Grant creation is unchanged and happens once. The pair call is retried **only** when the refusal's `refusedCode` is `PAIR_ADDRESS_UNREACHABLE`: at most **3 attempts**, with a **2 s** pause between them, reusing the same grant (worst case about 2 × (5 + 2) s ≈ 14 s added, within a computer start that already takes about 95 s). Every other refusal (`PAIRING_GRANT_INVALID`, `PEER_KEY_CONFLICT`, identity mismatch, transport errors to the computer's node itself) fails at once, as today. Each failed attempt is logged by the host as a warning with the computer ID, attempt number and the answering node's per-address reasons. After the last attempt, `COMPUTER_START_FAILED` carries that message, so the user and the log see which address failed and why. If the computer start is cancelled or stopped, the pause and remaining attempts end immediately. No retry is added to user-initiated peer pairing.
+```ts
+// domain/remote-collaboration-settings-error.ts (new exported type)
+export type PairAddressFailure = Readonly<{
+  address: string;                              // the offered address, as normalized
+  code: RemoteCollaborationSettingsErrorCode;   // existing codes only, no new vocabulary
+  reason?: TransportFailureReason;              // only when the probe's error carries one
+  message: string;                              // the probe error's own message, at most 300 characters
+}>;
+```
 
-**Why this is not masking.** The steady-state path is proven healthy, and the grant is designed to survive a 409. A persistent fault, such as a wrong address, a closed port or a refused host name, still fails within about 14 s, now with a reason. Every transient miss is logged with its reason, so the next occurrence identifies its cause.
+The entry comes from the probe's own outcome, with a single fallback:
+
+| Source | Entry |
+| --- | --- |
+| `fetchNodeId` throws `RemoteCollaborationSettingsError` (unreachable with reason) | `{ address: "http://host.docker.internal:8000", code: "PEER_UNREACHABLE", reason: "timeout", message: "http://host.docker.internal:8000 could not be reached: it did not answer in time." }` |
+| Same, without reason (relay target unavailable on the private-network path, peer-client.ts:372) | `{ address, code: "PEER_UNREACHABLE", message: "<address> could not be reached: <target detail>." }` (no `reason`) |
+| Same, other codes (`PEER_NOT_AUTOBYTEUS`, `PEER_HOST_REFUSED`, `NODE_IDENTITY_NOT_MIGRATED`) | `{ address, code: <that code>, message: <its message> }`, plus `reason` only if present |
+| The probe answered with another node ID | `{ address, code: "PEER_IDENTITY_MISMATCH", message: "A different node answered at <address>." }` (existing code and wording, as in `pair`) |
+| Any other thrown value (fallback) | `{ address, code: "PEER_UNREACHABLE", message: "<address> could not be reached: <error message, or String(error)>." }` |
+
+The 409 answer becomes `{ code: "PAIR_ADDRESS_UNREACHABLE", message, addresses: PairAddressFailure[] }`. `message` reads "This node reaches the asking node at none of the addresses it gave: " followed by the entries' messages joined with "; ". This applies on **every** path into `receivePair`, including the private-network form with a `caller` (the relay-unavailable row above). The asking-side `pair()` with `nodeId` keeps its current single error; only the shared helper's shape changes for it. There is no new probe, timeout or order, and `PROBE_FAILURE_TEXT` stays private to peer-client.
+
+**Change 2, asking side (`refusalOf`, shared): keep the code, validate the peer's input.** `RemoteCollaborationSettingsErrorDetails` gains two optional fields: `refusedCode?: string` (the answering node's `code` when it is a string of at most 64 characters) and `addresses?: readonly PairAddressFailure[]`. `refusalOf` fills them. `addresses` comes from another node, so it is accepted only as an array of at most 16 objects whose `address`, `code` and `message` are strings, with `message` truncated to 300 characters and `reason` kept only if it is a known `TransportFailureReason`. Anything else is dropped, never thrown. `PEER_PAIRING_REFUSED` and its message stay as they are. Settings GraphQL spreads `details` into extensions (graphql/types/remote-collaboration-settings.ts:109), so the web client also receives `refusedCode` and `addresses`. That is intended and harmless: it ignores unknown extensions, and the Nodes page reads only `reason`, `address`, `loopbackInContainer` and `host`.
+
+**Change 3, computer pairing: bounded retry with cancellation where a start has it (AR27-009).**
+- Signature: `ComputerPairing.pair(session, peerName, signal?: AbortSignal)`, matching `connect(…, signal?)`.
+- Retry only when the error is `RemoteCollaborationSettingsError` with `details.refusedCode === "PAIR_ADDRESS_UNREACHABLE"`. At most **3 attempts** with a **2 s** pause, reusing the same grant (not consumed on 409; ARCH-REV-008 confirmed sequential reuse). Every other refusal fails at once, as today.
+- `signal` is checked before each attempt and during the pause; an abort during the pause ends it at once and throws `signal.reason`. An attempt already in flight is not cut short: the single attempt today is not either, and its send has its own 20 s bound.
+- Each failed attempt is logged as a warning: `Computer <peerName> pairing attempt <n>/3 refused: <message>`. After the last attempt, `COMPUTER_START_FAILED` carries "The computer's node could not pair with this node: <message>" (the same prefix as today, followed by the reasons).
+- **Kept start** (computer-kept.ts:333): passes its existing `signal` (from :288). A kept start's cancellation then behaves as it does in its other steps (`check()` and the sequence's catch).
+- **Temporary start** (computer-temporary.ts:190–191) has no signal today and does not get one. The retry runs to its bound (≤ about 14 s added), after which the existing removed-while-starting handling (:120–134) applies unchanged. No new cancellation path is added to temporary starts.
 
 | Walk (W lines) | Required result |
 | --- | --- |
-| Computer With AutoByteus, first probe misses, second answers | Attempt 1 is logged with reasons; attempt 2 pairs; the computer starts. One saved peer, grant consumed once. |
-| All three attempts miss | `COMPUTER_START_FAILED` with the per-address reasons; existing failed-start cleanup unchanged. |
-| Grant invalid, key conflict, identity mismatch | No retry; same error as today. |
-| User pairing in Settings → Nodes (`pair` without the computer path) | Same single attempt; the refusal now carries reasons in its message and `details`. |
-| Cancel or stop during the pause | Returns at once with the existing cancellation outcome; no further attempt. |
+| Computer With AutoByteus (kept or temporary): attempt 1 misses, attempt 2 answers | Attempt 1 logged with reasons; attempt 2 pairs; one saved peer; grant consumed once. |
+| All three attempts miss | `COMPUTER_START_FAILED` with the reasons; existing failed-start cleanup (temporary :112–134, kept sequence catch) unchanged. |
+| Grant invalid, key conflict, identity mismatch, transport error to the computer's node | No retry; same error as today. |
+| Kept start cancelled (stop, remove, Off) during the pause | Pause ends at once; no further attempt; the kept sequence's existing aborted outcome. |
+| Temporary computer removed during the retries | Retries finish (≤ about 14 s); then the existing removed-while-starting outcome. |
+| User or private-network pairing in Settings → Nodes | Same single attempt. The answering node's 409 now lists every address with code and message, and the GraphQL error's extensions carry `refusedCode` and `addresses`. |
+| Malformed or oversized `addresses` from a peer | Dropped or truncated per Change 2; the refusal still has its code and message. |
 
-**Files and tests (W `autobyteus-server-ts`).** Implementation owns these files and changes nothing else:
-- `src/remote-collaboration/pairing/peer-pairing.ts`: `answeringAddress` result, the 409 answer, `refusalOf` details.
-- `src/computers/computer-pairing.ts`: the bounded retry, the attempt log and the final message.
-- Unit tests next to both files. Required cases: each reason kind in the 409 answer (with fake probes for timeout, not_found, refused, other node, host refused); `refusalOf` preserving `refusedCode` and addresses; retry success on attempt 2 with the same grant; three misses → `COMPUTER_START_FAILED` with reasons; no retry for each other refusal; cancellation during the pause; timing bound using fake timers.
+**Files (W `autobyteus-server-ts`).** Implementation changes only these four files and their tests:
+- `src/remote-collaboration/domain/remote-collaboration-settings-error.ts`: `PairAddressFailure`, plus the two optional detail fields.
+- `src/remote-collaboration/pairing/peer-pairing.ts`: `answeringAddress` failures, the 409 answer, `refusalOf` validation.
+- `src/computers/computer-pairing.ts`: the `signal` parameter, the retry, the warning log and the final message.
+- `src/computers/computer-kept.ts`: pass `signal` at :333 (one argument).
 
-No change to the Computer Engine extension, lima.yaml, the probe timeout or the candidate list. Messages are server English, as today. The Mac parity check before merge stays in force.
+Tests: unit tests next to each file. Each table row in Change 1, including the relay-unavailable and fallback rows. `refusalOf` validation (non-array, 17 entries, long message, unknown reason). Retry on attempt 2 with the same grant. Three misses. No retry for each other refusal. Kept abort during the pause (fake timers). Temporary path runs to its bound. Settings GraphQL extensions carrying the new fields.
+
+**Dependency edges (AR27-011).** New: `computers/computer-pairing.ts → remote-collaboration/domain/remote-collaboration-settings-error.ts` (instance and details check) and `computers/computer-pairing.ts → logging/server-app-logger.ts` (`createServerLogger`, as computer-temporary.ts does). Existing, now also used for the type: `peer-pairing.ts → domain/remote-collaboration-settings-error.ts`. No edge to `channel/peer-client.ts` is added, because the message comes from the probe's error. All three are acyclic (ARCH-REV-008).
+
+No change to the Computer Engine extension, lima.yaml, the probe timeout or the candidate list. The Mac parity check before merge stays in force.
 
 **Real proof after review and implementation.** API/E2E rebuilds the node images from the implemented W, so the answering side carries Change 1. In one run, create a computer With AutoByteus **at least five times** (RLY-02 repeated), recording attempts per creation and every logged reason. Then run RLY-03…07 and programme item 5. Pass means every creation pairs, and any miss is shown with its reason.
 

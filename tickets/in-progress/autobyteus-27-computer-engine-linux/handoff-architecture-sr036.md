@@ -6,6 +6,10 @@
 - Approved requirements: SR-012 x64 (AC-002 With AutoByteus), unchanged. No new behavior decision; the user-visible change is a refusal message that names reasons.
 - W /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux · design/autobyteus-27-computer-engine-linux. E (extensions) unchanged by this revision.
 
+## Re-review after ARCH-REV-008 Fail (2026-12-14)
+
+AR27-009, AR27-010 and AR27-011 are addressed in [design-spec.md § SR-036](design-spec.md) under "Revision for ARCH-REV-008": signal ownership and the temporary-path rule, the closed `PairAddressFailure` contract with a fallback and examples per source (including relay-unavailable and peer-input validation), the four-file list and the dependency edges. Everything else is unchanged.
+
 ## What to review
 
 [design-spec.md § SR-036 · DI-27-pair](design-spec.md), with the evidence in [investigation-notes.md L49–L51](investigation-notes.md):
