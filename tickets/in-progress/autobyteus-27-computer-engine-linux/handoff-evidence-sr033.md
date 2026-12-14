@@ -110,3 +110,21 @@ API-14a (W c687eb9478, extensions b837020) passed SKL-01…10 and stopped at SKL
 DEC-033 rules otherwise unchanged. The four added update failure cases (86/86, b837020) go to code review with the round's result.
 
 Route: 2026-12-14 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision clarification).
+
+### 2026-12-14 · API-14b update-boot fstab decision (same DEC-033)
+
+API-14b (W 1b569006cd, extensions b837020) passed SKL-01…10 again. On SKL-11's DS-015 update boot, the six stale lines met the conditions, and the guest had no 9p mounts and nothing at the six paths. However, /etc/fstab kept the previous start's six `comment=cloudconfig, nofail` entries. Likely cause (from source, not instrumented): Lima writes no `mounts` key when there are none, and cloud-init's cc_mounts returns before rewriting fstab without mount configuration.
+
+**Classification: not a product defect for this ticket; option (a).** Reasoning:
+- No exposure. Each leftover entry names a content-hash tag that does not exist on that boot, so it can only fail (`no channels available`), as observed. Access level is enforced host-side: the Read folder stayed unwritable after `remount,rw` in API-11j/k. A stale `rw` option therefore cannot widen access even where a tag still exists.
+- Same mechanism as FU-27-05: the saved table is applied before cloud-init rewrites it. The update boot only carries the table one boot further. The intended behavior (808 row 005, Linux AC-007) concerns what a computer start grants. That is checked on normal starts and is unchanged.
+- Emptying the table on the update boot would need a Computer Engine change shared with the Mac (for example an explicit empty mount configuration). That is outside this ticket's scope, so it is recorded under FU-27-05.
+
+**Rerun the API-14 chain once, start now:**
+- Update boot: require no 9p mounts and nothing at the previous paths; the leftover fstab entries are recorded, not a stop. The per-path stale-line rule is unchanged.
+- First normal start after the update: its stale-line baseline is the **last normal start before the update**, because that is the table the guest still holds. Allow one line per path mounted then and absent now, under the four conditions. Then require mounts equal to this start's configuration and fstab rewritten to it. Failure of either is a product finding: stop and report.
+- Prove the baseline change on inert input first (API-14b console and fstab plus a synthetic next start).
+
+Items 4 and 5 follow API-14 as planned.
+
+Route: 2026-12-14 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision clarification).

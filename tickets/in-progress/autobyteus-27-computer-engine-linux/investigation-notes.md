@@ -444,3 +444,7 @@ L36 test detail: E tests :134–138 `installed()` preserves its setup calls, unl
 ### L47 · API-14a · Update boot runs without shared folders by design · 2026-12-14 UTC
 
 - SD read API-14a stop and results. The update boot has `mounts: []` and logs "the virtual machine is kept", matching 808 DS-015 (`updateInPlace` → `vmYaml(..., [])`). The stop was the monitor's planned-folder rule. Decision ([section 2026-12-14](handoff-evidence-sr033.md)): on the update boot only, at most one stale line per previously mounted path under the four conditions, plus guest checks of zero 9p mounts and entries, and of exact mounts on the next normal start. Requirements and design are unchanged.
+
+### L48 · API-14b · fstab not rewritten on the folderless update boot · 2026-12-14 UTC
+
+- Update boot: no 9p mounts, six stale lines within the rule, the old six cloudconfig entries remain in fstab (cc_mounts skips without mount config; source reading, not instrumented). No exposure: the tags are absent and the Read folder is enforced host-side. SD classifies this as the FU-27-05 mechanism, not a defect in this ticket's intended behavior. Rerun with the first normal start after the update compared against the last pre-update normal start, then exact mounts and a rewritten fstab required ([section](handoff-evidence-sr033.md)). FU-27-05 extended.
