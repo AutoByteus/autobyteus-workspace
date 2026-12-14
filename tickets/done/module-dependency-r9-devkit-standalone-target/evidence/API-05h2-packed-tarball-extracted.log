@@ -1,0 +1,64 @@
+# API-05h2-packed-tarball-extracted | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:15:39Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/packed-extracted.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+packed package: @autobyteus/application-devkit@0.4.2
+packed dist/standalone/standalone-application-target.js sha256: 8f40b1c2c7da28b74df61e115c492b880d48588d260d7d232e5696fab769b3cd
+workspace built dist/standalone/standalone-application-target.js sha256: 8f40b1c2c7da28b74df61e115c492b880d48588d260d7d232e5696fab769b3cd
+--- the packed CLI (no args):
+Usage: autobyteus-app <command> [options]
+
+Commands:
+  create <dir> --id <local-id> --name <name>   Create a starter custom app project
+  typecheck [--project-root <path>]            Type-check the project (tsc -b over its tsconfig.json)
+  pack [--project-root <path>] [--out <path>] [--source-maps]
+                                               Type-check (with a tsconfig.json), then build
+                                               dist/importable-package; --source-maps adds inline maps
+  release [--project-root <path>]              Type-check and write dist/<app-id>-<version>.tar.gz, the package
+                                               file to share, and print its listing entry; publishes nothing
+  validate [--package-root <path>] [--target package|standalone] [--autobyteus <path>]
+                                               Validate a generated package root
+  dev [--host standalone|studio] [--autobyteus <path>] [options]
+                                               Build/watch in a real application host
+exit 0
+--- load the packed resolver as an importer would, with a plain-object state:
+resolver module exports: resolveStandaloneApplicationTarget
+package index (the only public export) exposes the resolver? false
+start: {"packageRoot":"/p/out/package","appDataDir":"/p/.autobyteus/standalone-data","localApplicationId":"probe-app"}
+dev:   {"packageRoot":"/p/.autobyteus/dev/package","appDataDir":"/p/.autobyteus/dev/data","localApplicationId":"probe-app"}
+dev + dataDir refusal: --dev cannot be combined with --package-root or --data-dir.
+--- the packed resolver's .d.ts:
+/** The standalone application a devkit command works on: its package, its standalone data dir and its local id. */
+export type StandaloneApplicationTarget = Readonly<{
+    packageRoot: string;
+    appDataDir: string;
+    localApplicationId: string;
+}>;
+/** What the target needs from the project state the caller resolved: the manifest's id and the built package's root. */
+type StandaloneTargetProjectState = Readonly<{
+    manifest: Readonly<{
+        id: string;
+    }>;
+    outputPackageRoot: string;
+}>;
+/**
+ * The one owner of the standalone target paths (autobyteus-39):
+ * - `start`: the project's built package (`output.packageRoot`) and `.autobyteus/standalone-data`, each overridable;
+ * - `dev`: the `dev` session's own package and data dir, `.autobyteus/dev/package` and `.autobyteus/dev/data`.
+ * It reads nothing: the caller passes the project state it resolved once for its action, so the config and the manifest
+ * are read once per `start`, per `config` run and per `dev` rebuild.
+ */
+export declare const resolveStandaloneApplicationTarget: (input: {
+    projectRoot: string;
+    state: StandaloneTargetProjectState;
+    mode: "start" | "dev";
+    packageRoot?: string | null;
+    dataDir?: string | null;
+}) => StandaloneApplicationTarget;
+export {};
+//# sourceMappingURL=standalone-application-target.d.ts.map--- create a starter with the packed CLI:
+Created AutoByteus application project at /tmp/api103r9/gate/tmp/packed-extracted/starter
+Application id: probe-app
+Next: install its packages (npm install or pnpm install), then run it with npm run dev or pnpm dev.
+create exit 0
+# exit 0  (2026-12-14T16:15:40Z)

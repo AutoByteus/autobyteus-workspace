@@ -1,0 +1,39 @@
+# API-08b-caller-wiring-mutations | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:21:27Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/wiring.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+(the server is already built by API-09b; the config-command file needs it)
+
+=== W1: start.ts asks the resolver for mode 'dev' instead of 'start'
+   diff: -    mode: 'start', +    mode: 'dev', 
+   devkit test script exit: 1
+   result: # tests 126 # pass 120 # fail 6 
+   KILLED BY: validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+   KILLED BY: an installation older than the devkit minimum is refused before any engine work, by validate and start
+   KILLED BY: start serves through the engine and Ctrl-C stops the host once and leaves no process
+   KILLED BY: Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+   KILLED BY: closing the terminal that runs dev or start closes the host once and leaves no process
+   KILLED BY: start exits 1 when the engine stops by itself
+   reverted; tracked changes: 0
+
+=== W2: the dev session asks the resolver for mode 'start' instead of 'dev'
+   diff: -    const target = resolveStandaloneApplicationTarget({ projectRoot, state, mode: 'dev' }); +    const target = resolveStandaloneApplicationTarget({ projectRoot, state, mode: 'start' }); 
+   devkit test script exit: 0
+   result: # tests 126 # pass 126 # fail 0 
+   SURVIVED (no case failed)
+   reverted; tracked changes: 0
+
+=== W3: config --dev asks for mode 'start' (the --dev flag is ignored by the resolver call)
+   diff: -    mode: dev ? 'dev' : 'start', +    mode: 'start', 
+   devkit build exit: 0
+   application-config-command test exit: 1
+   result: # tests 4 # pass 1 # fail 3 
+   KILLED BY: config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+   KILLED BY: config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+   KILLED BY: config --dev works on the dev session data dir and leaves the start data dir alone
+   reverted; tracked changes: 0
+
+=== restore: rebuild at HEAD
+devkit build at HEAD exit 0
+final: HEAD 655c6c05bd81de64a19e734174951feda9fd465d; tracked changes 0; .tmp-tests: absent
+# exit 0  (2026-12-14T16:25:33Z)

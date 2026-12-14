@@ -1,11 +1,16 @@
 import path from 'node:path';
-import type { ApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
 
 /** The standalone application a devkit command works on: its package, its standalone data dir and its local id. */
 export type StandaloneApplicationTarget = Readonly<{
   packageRoot: string;
   appDataDir: string;
   localApplicationId: string;
+}>;
+
+/** What the target needs from the project state the caller resolved: the manifest's id and the built package's root. */
+type StandaloneTargetProjectState = Readonly<{
+  manifest: Readonly<{ id: string }>;
+  outputPackageRoot: string;
 }>;
 
 /**
@@ -17,7 +22,7 @@ export type StandaloneApplicationTarget = Readonly<{
  */
 export const resolveStandaloneApplicationTarget = (input: {
   projectRoot: string;
-  state: ApplicationDevelopmentProjectState;
+  state: StandaloneTargetProjectState;
   mode: 'start' | 'dev';
   packageRoot?: string | null;
   dataDir?: string | null;

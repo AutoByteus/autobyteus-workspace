@@ -1,0 +1,114 @@
+# API-07-resolver-mutations | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:18:07Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/mutations.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+=== control: unmutated, same command
+   result: # tests 5 # pass 5 # fail 0 
+   SURVIVED (no case failed)
+
+=== MUT-A: start: a --package-root override is not made absolute
+   diff: -    packageRoot: path.resolve(input.packageRoot ?? input.state.outputPackageRoot), +    packageRoot: (input.packageRoot ?? input.state.outputPackageRoot), 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: start overrides replace each path on its own and are made absolute against the working directory
+   reverted; tracked changes: 0
+
+=== MUT-B: start: a --data-dir override is not made absolute
+   diff: -    appDataDir: path.resolve(input.dataDir ?? path.join(projectRoot, '.autobyteus', 'standalone-data')), +    appDataDir: (input.dataDir ?? path.join(projectRoot, '.autobyteus', 'standalone-data')), 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: start overrides replace each path on its own and are made absolute against the working directory
+   reverted; tracked changes: 0
+
+=== MUT-C: start: the default data dir folder name changed
+   diff: -    appDataDir: path.resolve(input.dataDir ?? path.join(projectRoot, '.autobyteus', 'standalone-data')), +    appDataDir: path.resolve(input.dataDir ?? path.join(projectRoot, '.autobyteus', 'data')), 
+   result: # tests 5 # pass 3 # fail 2 
+   KILLED BY: standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+   KILLED BY: standalone target: start overrides replace each path on its own and are made absolute against the working directory
+   reverted; tracked changes: 0
+
+=== MUT-D: start: the default package ignores the state's output package root
+   diff: -    packageRoot: path.resolve(input.packageRoot ?? input.state.outputPackageRoot), +    packageRoot: path.resolve(input.packageRoot ?? path.join(projectRoot, 'dist', 'importable-package')), 
+   result: # tests 5 # pass 3 # fail 2 
+   KILLED BY: standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+   KILLED BY: standalone target: start overrides replace each path on its own and are made absolute against the working directory
+   reverted; tracked changes: 0
+
+=== MUT-E: dev: the refusal ignores a --data-dir given alone
+   diff: -  if (input.mode === 'dev' && (input.packageRoot || input.dataDir)) { +  if (input.mode === 'dev' && (input.packageRoot)) { 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: dev refuses a package root or a data dir, each alone and together
+   reverted; tracked changes: 0
+
+=== MUT-F: dev: the refusal needs both overrides
+   diff: -  if (input.mode === 'dev' && (input.packageRoot || input.dataDir)) { +  if (input.mode === 'dev' && (input.packageRoot && input.dataDir)) { 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: dev refuses a package root or a data dir, each alone and together
+   reverted; tracked changes: 0
+
+=== MUT-G: dev: the refusal message loses its full stop
+   diff: -    throw new Error('--dev cannot be combined with --package-root or --data-dir.'); +    throw new Error('--dev cannot be combined with --package-root or --data-dir'); 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: dev refuses a package root or a data dir, each alone and together
+   reverted; tracked changes: 0
+
+=== MUT-H: dev: package folder renamed
+   diff: -      packageRoot: path.join(projectRoot, '.autobyteus', 'dev', 'package'), +      packageRoot: path.join(projectRoot, '.autobyteus', 'dev', 'pkg'), 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id
+   reverted; tracked changes: 0
+
+=== MUT-I: dev: data folder moved
+   diff: -      appDataDir: path.join(projectRoot, '.autobyteus', 'dev', 'data'), +      appDataDir: path.join(projectRoot, '.autobyteus', 'dev-data'), 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id
+   reverted; tracked changes: 0
+
+=== MUT-J: dev: the result is not frozen
+   diff: -    return Object.freeze({ +    return ({ 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: the resolved target is frozen in both modes
+   reverted; tracked changes: 0
+
+=== MUT-K: start: the result is not frozen
+   diff: -  return Object.freeze({ +  return ({ 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: the resolved target is frozen in both modes
+   reverted; tracked changes: 0
+
+=== MUT-L: dev: the local id is a constant instead of the manifest id
+   diff: -      localApplicationId: input.state.manifest.id, +      localApplicationId: 'dev-app', 
+   result: # tests 5 # pass 4 # fail 1 
+   KILLED BY: standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id
+   reverted; tracked changes: 0
+
+=== MUT-M: start: the local id is a constant instead of the manifest id
+   diff: -    localApplicationId: input.state.manifest.id, +    localApplicationId: 'start-app', 
+   result: # tests 5 # pass 3 # fail 2 
+   KILLED BY: standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+   KILLED BY: standalone target: start overrides replace each path on its own and are made absolute against the working directory
+   reverted; tracked changes: 0
+
+=== MUT-N: the dev refusal fires in start mode instead of dev mode
+   diff: -  if (input.mode === 'dev' && (input.packageRoot || input.dataDir)) { +  if (input.mode === 'start' && (input.packageRoot || input.dataDir)) { 
+   result: # tests 5 # pass 3 # fail 2 
+   KILLED BY: standalone target: start overrides replace each path on its own and are made absolute against the working directory
+   KILLED BY: standalone target: dev refuses a package root or a data dir, each alone and together
+   reverted; tracked changes: 0
+
+=== MUT-O: informational: an empty-string package root counts as given (?? -> ||); the callers' readStringFlag maps '' to null
+   diff: -    packageRoot: path.resolve(input.packageRoot ?? input.state.outputPackageRoot), +    packageRoot: path.resolve(input.packageRoot || input.state.outputPackageRoot), 
+   result: # tests 5 # pass 5 # fail 0 
+   SURVIVED (no case failed)
+   reverted; tracked changes: 0
+
+=== MUT-P: informational: the resolver's own path.resolve of the project root is dropped; every caller passes an already resolved root
+   diff: -  const projectRoot = path.resolve(input.projectRoot); +  const projectRoot = input.projectRoot; 
+   result: # tests 5 # pass 5 # fail 0 
+   SURVIVED (no case failed)
+   reverted; tracked changes: 0
+
+=== restore: rebuild at HEAD and rerun the same command (control)
+   result: # tests 5 # pass 5 # fail 0 
+   SURVIVED (no case failed)
+dist rebuilt at HEAD (exit 0)
+final: HEAD 655c6c05bd81de64a19e734174951feda9fd465d; tracked changes 0
+# exit 0  (2026-12-14T16:18:51Z)

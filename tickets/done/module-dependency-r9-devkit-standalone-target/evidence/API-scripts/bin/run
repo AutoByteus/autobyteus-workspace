@@ -1,0 +1,19 @@
+#!/bin/bash
+# run CASE-NAME command... : run in the fresh clone via the isolated runner; log = header + output + exit, written to the ticket evidence folder
+set -u
+D=/tmp/api103r9
+E=/home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/tickets/in-progress/module-dependency-r9-devkit-standalone-target/evidence
+name=$1; shift
+H=$(git -c safe.directory=$D/gate/clone -C $D/gate/clone rev-parse HEAD)
+rc=0
+{
+echo "# $name | $H | $(date -u +%FT%TZ) | Linux $(uname -m), Node $(env -i PATH=/usr/bin:/usr/local/bin node -v), pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME"
+echo "# $*"
+"$D/bin/fresh" gate "$@"
+rc=$?
+echo "# exit $rc  ($(date -u +%FT%TZ))"
+} > "$E/$name.log" 2>&1
+rc=$(tail -1 "$E/$name.log" | sed -E 's/^# exit ([0-9]+).*/\1/')
+echo "$name exit=$rc"
+tail -${TAILN:-8} "$E/$name.log" | cut -c1-260
+exit $rc

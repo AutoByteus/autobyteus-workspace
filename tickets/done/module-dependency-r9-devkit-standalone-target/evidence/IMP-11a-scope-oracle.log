@@ -1,0 +1,45 @@
+# IMP-11a-scope-oracle | 094187f893 | 2026-12-14T15:50:44Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/tickets/in-progress/module-dependency-r9-devkit-standalone-target/evidence/IMP-scripts/imp-scope-oracle.sh 2bd95c6998
+base: 2bd95c6998   HEAD: 094187f893
+
+--- changed paths outside tickets/ (name-status)
+M	autobyteus-application-devkit/src/standalone/standalone-application-target.ts
+M	autobyteus-application-devkit/tests/application-devkit.test.mjs
+PASS  exactly the two planned paths, both modified
+
+--- the diff under autobyteus-application-devkit/src (AC-001: only the resolver file)
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts
+PASS  src diff touches only the resolver file
+PASS  unchanged: autobyteus-application-devkit/src/commands/start.ts
+PASS  unchanged: autobyteus-application-devkit/src/commands/config.ts
+PASS  unchanged: autobyteus-application-devkit/src/development/standalone-development-session.ts
+PASS  unchanged: autobyteus-application-devkit/src/development/application-development-project-state.ts
+
+--- the resolver diff
+-import type { ApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
++/** What the target needs from the project state the caller resolved: the manifest's id and the built package's root. */
++type StandaloneTargetProjectState = Readonly<{
++  manifest: Readonly<{ id: string }>;
++  outputPackageRoot: string;
++}>;
++
+-  state: ApplicationDevelopmentProjectState;
++  state: StandaloneTargetProjectState;
+PASS  removed lines are exactly the type import and the old state type
+PASS  added lines are only the narrow type (comment, 4 lines) and the new state type (0 others)
+PASS  no development/ mention in autobyteus-application-devkit/src/standalone
+exports of the resolver file: 2; mentions of StandaloneTargetProjectState in autobyteus-application-devkit: 2
+PASS  the new type is not exported (no unused export)
+
+--- the test file
+PASS  test file: no line removed (0)
+PASS  test file: exactly five 'standalone target:' cases added (5)
+PASS  test file: the only new imports are node:os and the built resolver
+
+PASS  no manifest, script, tsconfig, doc, rule file or other package changed (0 other paths)
+PASS  no devkit version change (package.json unchanged)
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts: 43 non-empty lines (base: 39)
+PASS  resolver file stays within 500 non-empty lines
+
+scope oracle: PASS
+# exit 0
