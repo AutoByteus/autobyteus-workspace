@@ -1,0 +1,12 @@
+# IMP-01 server-typecheck
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: 0aa8dca914 (rerun on the committed content)
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 14:50 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-server-typecheck.log (excerpt: 4 of 36 lines matching /\[typecheck\]/; full log not committed)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.9s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 37.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
