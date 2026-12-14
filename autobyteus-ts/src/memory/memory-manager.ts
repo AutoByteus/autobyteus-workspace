@@ -504,8 +504,9 @@ export class MemoryManager {
 
   getWorkingContextMessages(): Message[] { return this.workingContextController.getMessages(); }
 
-  /** Removes all prefix-bound reasoning once if `digest` (leading system + tools) differs from the previous request's, or now on `discard` after a provider refused it; see `RetainedReasoningPrefixBinding`. */
+  /** Removes all prefix-bound reasoning once if `digest` (leading system + tools) differs from the previous request's; see `RetainedReasoningPrefixBinding`. */
   bindRetainedReasoningToRequestPrefix(digest: string): boolean { return this.retainedReasoningBinding.bind(digest); }
+  /** Removes all prefix-bound reasoning now, after a provider refused it; returns whether any was removed (when none was, a resend would be refused again). */
   discardPrefixBoundReasoning(): boolean { return this.retainedReasoningBinding.discard(); }
 
   getWorkingContext(): WorkingContext {

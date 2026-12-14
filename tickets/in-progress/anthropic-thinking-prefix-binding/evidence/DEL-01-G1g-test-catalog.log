@@ -1,0 +1,10 @@
+Mon Dec 14 20:49:36 UTC 2026
+98c9fdcead6dec7dd348ec3c71ecd3517e77297a
+# pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3614 test files in 65 groups, 718 folder lines; OK
+# exit 0
+Mon Dec 14 20:49:44 UTC 2026

@@ -658,10 +658,12 @@ same way until the run is restored.
 
 `LlmPhase.settleFailed` handles it after the size refusal and before the generic error
 path, and only while the call is not yet settled: it restores the request keeping its
-media (the media did not cause the refusal), then asks the memory manager to
+media (the media did not cause the refusal), which records the rollback as an
+`llm_request_recovery` trace with source `LlmPhase.reasoningRefused` for every reasoning
+refusal the phase handles, whether or not reasoning is then removed (a failed turn can
+carry that trace beside its error). It then asks the memory manager to
 discard all prefix-bound reasoning (`MemoryManager.discardPrefixBoundReasoning`, persisted
-like the digest strip). When some was removed it records the rollback as an
-`llm_request_recovery` trace with source `LlmPhase.reasoningRefused`, abandons the call's
+like the digest strip). When some was removed it abandons the call's
 output and returns `reasoning_refused`: no error event is emitted. `AgentTurnRunner`
 sends again in the same turn with the inputs already in the context, and the resend carries
 no kept reasoning. When none was left to remove, the same request would be refused
