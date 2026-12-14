@@ -1,5 +1,66 @@
 # Delivery report — autobyteus-792
 
+## DR-005 · Part B final delivery · 2026-12-14
+
+Large / High, reviewed route. Candidate: ticket branch after IR-014
+(`7def4fb3e0`), API-REV-011, CRR-017 and CRR-018. Release guide: `RELEASE.md`
+at the root (as this branch changes it). Deviations: none so far.
+
+### Integration refresh
+
+- origin/personal checked at `a3492e07f0`; it had advanced (6 commits since the
+  validated base). Merged into the ticket branch as `7e3e4b2a23`; no conflict.
+  No checkpoint needed: the candidate was already committed.
+- Rerun plan, by what the incoming commits touch (TESTING.md one line, the
+  server's `tsconfig.tests.json` paths, ticket files):
+  `pnpm -C autobyteus-server-ts typecheck` passed (production 0, tests 848 in
+  275 files, equal to the baseline; load average about 38-44);
+  `pnpm check:test-catalog` passed (3588 files, 65 groups);
+  `python3 scripts/check_licensing.py` and
+  `python3 scripts/check_repository_artifact_hygiene.py` passed. All web,
+  Electron, starter, WSL and CI results of API-REV-011 stand.
+
+### Verification
+
+Evidence judged **sufficient**. Relied on: the execution report's proof tables
+for API-REV-010 (real Windows 11 PC) and API-REV-011 (the merged tree), the
+final confidence 95.1%, and these files, opened and read:
+`B-NET-010-clean.log`, `-reopen.log`, `-switch.log`, `-switch-note.png`,
+`B-PC-010-ready.log`, `-first-holder.png`, `B-PC-007-isolation.log`,
+`B-PC-009-idle.log`, `B-ART-010-cleanup.log`, `B-UI-011-card-en.png`.
+
+| AC | Judgement | Basis and limit |
+| --- | --- | --- |
+| B1 | Proven (DEC-022) | First install to ready on D: with a test artifact; the real release retrieval is checked at the beta |
+| B2 | Accepted Risk (DEC-023(c)) | WSL was already on; FU-792-11 |
+| B3, B8 | Proven, reused | Only loopback server listeners, uid vncuser, only the shared mount; mount code unchanged |
+| B4 | Proven | The app chose D: |
+| B5 | Proven for reopen and restart | 4 to 14 s; the version switch waits for a newer beta (DEC-022) |
+| B6 | Proven | Quit exits 0 and the Linux stops; the nested part waits for 800 |
+| B7 | Proven | The PC's other distributions unchanged; no rule or `.wslconfig` left |
+| B9 | Proven | Port holder shown and recovered on the real PC; the newer button text only with a stubbed bridge |
+| B10 | Accepted Risk (DEC-023(c)) | FU-792-11 |
+| B11 | Proven | All platforms build and start; `entrypoint.sh` in a real container accepted (DEC-026) |
+| B12 | Proven | Installer 144,280,580 B, no `resources/server` |
+| B13 | Proven (DEC-025) | Reused |
+| B14 | Proven (DEC-022) | Archive check on the runner; completing a provider sign-in untested |
+| B15 | Proven | Saved, restarted, unpaired Mac refused 403, back to NAT; Docker, Tailscale, automount accepted (DEC-024/025) |
+
+No user check needed. More evidence requested: none.
+
+### Release decision
+
+**Beta.** The founder, DEC-016: "for this ticket, we need to do a beta release".
+Stable release, the devkit's npm publication and the engine's catalog entry are
+separate decisions and are not taken here.
+
+### Finalization and release
+
+Docs, release notes and records are written. Finalization, release and
+cleanup results are added to this section when they are done.
+
+---
+
 ## Part B · DEC-023(a) IR-014 branch checks · 2026-12-14
 
 **Build-only passed.** [Detailed receipt and digests](evidence/DEL-B-CI-r8.md)

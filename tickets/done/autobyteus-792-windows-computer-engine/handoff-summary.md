@@ -1,5 +1,40 @@
 # autobyteus-792 — delivery handoff
 
+## DR-005 · Part B — Windows: AutoByteus in its own WSL Linux
+
+Large / High, reviewed route. SR-031, IR-014, API-REV-011 (Pass, 95.1%),
+CRR-017 (Pass, 9.95) and CRR-018 (test-code review Not Applicable; CRR-016
+stands). No open code-review findings.
+
+**What changes for users.** On Windows 11 x64 the app no longer runs AutoByteus
+natively and carries no server. It sets up its own WSL Linux from the release's
+WSL archive and runs there; agents see only shared Windows folders. macOS and
+Linux are unchanged.
+
+**Integrated state.** origin/personal `a3492e07f0` merged as `7e3e4b2a23`.
+Server typecheck, test catalog, licensing and hygiene passed. Docs synced
+(docs-sync-report.md DR-005). Verified from evidence; no user check needed
+(release-deployment-report.md DR-005).
+
+**Release.** DEC-016, the founder: a beta, `v1.5.17-beta.2`, after the merge,
+with the WSL archive assets. Windows users must act:
+release-notes.md, "What you need to do".
+
+**Accepted unverified risks.** AC-B2 (first start with WSL off) and AC-B10
+(uninstall Keep/Remove): DEC-023(c), planned as the founder's clean-machine
+check (DEC-027…030, FU-792-11), where his PC leaves AC-B2 unproven (DEC-029)
+unless WSL is turned off first (DEC-030). AC-B11 `entrypoint.sh` in a real
+container: DEC-026. AC-B15 Docker publishing, Tailscale and an automount Linux:
+DEC-024/025, FU-792-12.
+
+**Open after this delivery.** AC-B5's version switch on Windows (needs a beta
+newer than this one and a Windows PC: checklist step 5). The new Windows
+port-conflict text has not been seen inside the installed app. Computers inside
+Windows wait for 800's `linux-x64` engine (UC-B6). FU-792-11 and FU-792-12
+before any stable release.
+
+---
+
 ## DR-003 · Part A2 only — current integration for Linux and 801
 
 SR-003, IR-003 and API-REV-003. Small / Low, direct. Re-fetched both

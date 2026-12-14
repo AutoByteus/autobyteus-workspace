@@ -5,6 +5,8 @@
 | DR-001 | SR-001 Part A, IR-001, API-REV-001 Pass | None | Completed, independent extensions integration only | release-deployment-report.md, docs-sync-report.md, handoff-summary.md |
 | DR-002 | Linux SR-014, SR-002, IR-002, API-REV-002 | DR-001 too broad; do not use d46741823d | Completed, corrective extensions-only integration | release-deployment-report.md, docs-sync-report.md, handoff-summary.md |
 | DR-003 | Ubuntu boot, SR-003 / IR-003 / API-REV-003 | DR-002 record protection retained | Completed, independent extensions integration | release-deployment-report.md, docs-sync-report.md, handoff-summary.md |
+| DR-004 | Part B first arrival, CRR-016 | DR-003 | Blocked, Local Fix to implementation; nothing merged or released | None changed |
+| DR-005 | Part B final package, API-REV-011, CRR-017/018 | DR-004 blocked | Verified; finalization and DEC-016 beta in progress | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md |
 
 ## DR-001 · Part A only (former 819)
 
@@ -34,3 +36,18 @@ not a waiver. Prior Part A criteria stand. No release or Windows signoff.
 Verified remote extensions main **c279b6aa56a791280c6424fb7d74684b047e7d0b**.
 Owner extension checkout updated, netplan cleanup complete. Workspace
 ticket and worktree retained.
+
+## DR-004 · Part B, first arrival (CRR-016)
+
+Large / High. The package arrived while finding O-1 waited for a decision, so
+finalization was held. A trial merge of the then current personal showed three
+conflicts in specs, one delete/modify of `npm-before` and nine test files that
+needed a place. Sent to the implementation engineer as a Local Fix; resolved in
+IR-014 (merge `17e97c25ce`). O-1 was resolved by SR-031 and IR-014.
+
+## DR-005 · Part B, final delivery
+
+Large / High, reviewed route. Base `a3492e07f0` integrated as `7e3e4b2a23`;
+checks passed. Docs synced, evidence judged sufficient, release notes written
+with the Windows user actions. Beta release decided by DEC-016.
+
