@@ -1,0 +1,70 @@
+release-application-sdk.yml run 49203775253 (branch codex/autobyteus-830-sdk-0.4.2 @ 78c7186c83, 2026-12-14)
+job: Verify the four packages; step: Test the four packages; result: failure (publish skipped)
+
+--- failing test 1
+not ok 1 - openConfigureEngine: the capability is known first; run returns the result; the announcement goes to stderr
+  ---
+  duration_ms: 71.610684
+  type: 'test'
+  location: '/home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/tests/application-config-engine.test.mjs:89:1'
+  failureType: 'testCodeFailure'
+  error: 'This devkit needs AutoByteus 1.5.17-beta.1 or later; /tmp/abx-config-engine-open-YS1vnW/AutoByteus.app is 1.5.16. Update AutoByteus.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    checkMinimumAutobyteusVersion (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/dist/engine/autobyteus-engine-controller.js:33:15)
+    EngineProcess.announceAndCheck (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/dist/engine/autobyteus-engine-controller.js:160:9)
+    EngineProcess.handshake (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/dist/engine/autobyteus-engine-controller.js:96:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async openConfigureEngine (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/dist/engine/autobyteus-engine-controller.js:234:53)
+    async file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/tests/application-config-engine.test.mjs:92:20
+    async captureConsole (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/tests/application-config-engine.test.mjs:45:22)
+    async TestContext.<anonymous> (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/tests/application-config-engine.test.mjs:91:32)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: an engine without configureStandaloneApplication: canConfigure is false, and the runner refuses at run too
+ok 2 - an engine without configureStandaloneApplication: canConfigure is false, and the runner refuses at run too
+  ---
+  duration_ms: 54.189499
+  type: 'test'
+  ...
+
+--- failing test 2
+not ok 65 - validate runs the engine check in a separate process and reports the installation version
+  ---
+  duration_ms: 70.35811
+  type: 'test'
+  location: '/home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/tests/autobyteus-engine.test.mjs:96:1'
+  failureType: 'testCodeFailure'
+  error: 'This devkit needs AutoByteus 1.5.17-beta.1 or later; /tmp/abx-engine-validate-nAwpmt/AutoByteus.app is 1.5.16. Update AutoByteus.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    checkMinimumAutobyteusVersion (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/dist/engine/autobyteus-engine-controller.js:33:15)
+    EngineProcess.announceAndCheck (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/dist/engine/autobyteus-engine-controller.js:160:9)
+    EngineProcess.handshake (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/dist/engine/autobyteus-engine-controller.js:96:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async EngineProcess.execute (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/dist/engine/autobyteus-engine-controller.js:108:39)
+    async validateWithEngine (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/dist/engine/autobyteus-engine-controller.js:192:9)
+    async captureConsole (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/tests/autobyteus-engine.test.mjs:66:22)
+    async TestContext.<anonymous> (file:///home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-application-devkit/tests/autobyteus-engine.test.mjs:101:21)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: validate rejects with the engine message when the engine refuses the package
+ok 66 - validate rejects with the engine message when the engine refuses the package
+  ---
+  duration_ms: 78.073027
+  type: 'test'
+  ...
+
+--- devkit totals
+# tests 116
+# suites 0
+# pass 114
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40608.235505
+ ELIFECYCLE  Test failed. See above for more details.
+##[error]Process completed with exit code 1.

@@ -1,0 +1,323 @@
+// autobyteus-830 delivery: AC-006 / AC-007 on RELEASED AutoByteus servers, isolated data only (adapted from the
+// autobyteus-816 API-05/06 journeys). Synthetic model, Tavily stand-in and test keys. Never a real node or real key.
+// usage: node journey.mjs seed | update-test | fresh-test | update-live | fresh-live
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
+import fs from 'node:fs';
+import https from 'node:https';
+import { DatabaseSync } from 'node:sqlite';
+
+const { CODE, SERVER, WEB, ROOT, SHOTS, LABEL, ASSET_URL, ASSET_SHA } = process.env;
+const mode = process.argv[2];
+const { startStudioNode } = await import(`${CODE}/studio-node.js`);
+const { startScriptedModel, scriptedModelIdentifier } = await import(`${CODE}/scripted-model.js`);
+const { startTavilyStub, answerFromCorpus } = await import(`${CODE}/tavily-stub.js`);
+const { ALL_POSTS, POSTS, quoteOf } = await import(`${CODE}/corpus.js`);
+const { findFiles, PROFILE, SLOT_KEY, playSteps, callTool, closing, waitFor, appRows } = await import(`${CODE}/harness.js`);
+const { startStudioWeb, reserveLoopbackPort, loadBrowser, warmStudioWeb } = await import(`${CODE}/studio-web.js`);
+
+const LR = 'autobyteus/lead-radar';
+const TEST = 'test-key-not-real';
+const LIVE_LIST = 'https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json';
+const fresh = mode.startsWith('fresh');
+const dataDir = `${ROOT}/${fresh ? `${mode}-data` : 'node-data'}`;
+const snapshot = `${ROOT}/seeded-1.2.0`;
+const hash = (data) => createHash('sha256').update(data).digest('hex');
+const note = (...parts) => console.log(`[${LABEL} ${mode}]`, ...parts);
+fs.mkdirSync(`${ROOT}/codex`, { recursive: true });
+fs.mkdirSync(`${ROOT}/workspace`, { recursive: true });
+fs.mkdirSync(SHOTS, { recursive: true });
+// The package's default runtime is Codex: a synthetic login only; every run uses the scripted model on the slot.
+fs.writeFileSync(`${ROOT}/codex/auth.json`, JSON.stringify({ auth_mode: 'apikey', OPENAI_API_KEY: TEST, tokens: null, last_refresh: null }), { mode: 0o600 });
+
+const model = await startScriptedModel(() => ({ kind: 'text', text: 'Done.' }));
+fs.writeFileSync(`${ROOT}/port`, new URL(model.origin).port);
+const tavily = await startTavilyStub(ALL_POSTS);
+tavily.setBehavior(answerFromCorpus);
+
+// A test-signed listing that is the live one with Lead Radar's entry replaced by the released 1.2.1 file.
+let publisher;
+const testListing = async () => {
+  // ASSET_FILE (before the release exists): the checked release file itself, served by the test publisher.
+  const { ASSET_FILE } = process.env;
+  const asset = ASSET_FILE ? fs.readFileSync(ASSET_FILE) : null;
+  const sha = asset ? hash(asset) : ASSET_SHA;
+  assert((asset || ASSET_URL) && sha, 'the 1.2.1 release file, or its URL and SHA-256');
+  if (ASSET_SHA) assert.equal(sha, ASSET_SHA);
+  const live = await (await fetch(LIVE_LIST)).json();
+  const entry = live.applications.find((item) => item.id === LR);
+  Object.assign(entry, { version: '1.2.1', packageUrl: ASSET_URL, sha256: sha });
+  assert.equal(entry.minimumAutoByteus, '1.5.16-beta.9');
+  const tls = fs.mkdtempSync(`${ROOT}/tls-`);
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2', '-keyout', `${tls}/key`, '-out', `${tls}/cert`, '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1'], { stdio: 'ignore' });
+  const keys = generateKeyPairSync('ed25519');
+  const files = new Map();
+  publisher = https.createServer({ key: fs.readFileSync(`${tls}/key`), cert: fs.readFileSync(`${tls}/cert`) }, (request, response) => {
+    const body = files.get(request.url);
+    if (!body) return response.writeHead(404).end();
+    response.writeHead(200, { 'content-length': body.length }).end(body);
+  });
+  await new Promise((resolve) => publisher.listen(0, '127.0.0.1', resolve));
+  if (asset) {
+    entry.packageUrl = `https://127.0.0.1:${publisher.address().port}/lead-radar-1.2.1.tar.gz`;
+    files.set('/lead-radar-1.2.1.tar.gz', asset);
+  }
+  const list = Buffer.from(JSON.stringify(live));
+  files.set('/applications-listing.json', list);
+  files.set('/applications-listing.json.sig', Buffer.from(sign(null, list, keys.privateKey).toString('base64')));
+  note('test-signed listing offers', entry.version, entry.sha256.slice(0, 12), 'minimum', entry.minimumAutoByteus);
+  return {
+    AUTOBYTEUS_APPLICATIONS_LISTING_URL: `https://127.0.0.1:${publisher.address().port}/applications-listing.json`,
+    AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY: keys.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+    NODE_EXTRA_CA_CERTS: `${tls}/cert`,
+  };
+};
+
+let node, web, browser, page;
+const gql = async (query, variables = {}) => {
+  const result = await node.graphql(query, variables);
+  if (result.errors?.length) throw new Error(result.errors.map((error) => error.message).join('; '));
+  return result.data;
+};
+const view = async () => (await gql('{ applicationListing(refresh:true){status items{listingId installedVersion version installedPackageId updateAvailable needsNewerAutoByteus minimumAutoByteus}}}')).applicationListing;
+const appId = async () => (await gql('{listApplications{id localApplicationId}}')).listApplications.find((app) => app.localApplicationId === 'lead-radar')?.id;
+const call = async (method, route, body) => {
+  const result = await node.rest(method, route, body);
+  if (result.status !== 200) throw new Error(`${method} ${route} ${result.status} ${result.body?.message ?? result.body?.code ?? ''}`);
+  return result.body;
+};
+const query = async (id, name, input = {}) => {
+  const reply = await node.query(id, name, input);
+  if (reply.status !== 200) throw new Error(`${name} ${reply.status} ${reply.body?.message ?? reply.body?.code ?? ''}`);
+  return reply.body.result ?? reply.body;
+};
+const reload = () => gql('mutation{ reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}');
+const configure = async (id) => {
+  const route = `/applications/${encodeURIComponent(id)}`;
+  await call('PUT', `${route}/configuration`, { changes: [
+    { key: 'tavilyApiKey', action: 'SET_SECRET', secret: TEST },
+    { key: 'disclosureName', action: 'SET_VALUE', value: 'Ryan' },
+    { key: 'maxLeads', action: 'SET_VALUE', value: 8 },
+  ] });
+  await reload();
+  await call('PUT', `${route}/execution-resource-configurations/${SLOT_KEY}`, {
+    executionResourceRef: { source: 'bundle', kind: 'AGENT', localId: 'lead-radar' },
+    launchOverride: { kind: 'AGENT', runtimeKind: 'autobyteus', llmModelIdentifier: scriptedModelIdentifier(model.origin), workspaceRootPath: `${ROOT}/workspace` },
+  });
+};
+const search = async (id, index) => {
+  const q = 'scheduling tool double booking';
+  const leads = [POSTS.redditAsk, POSTS.redditPain, POSTS.hnAsk].map((post, j) => ({ url: post.url, platform: post.url.includes('reddit') ? 'reddit' : 'hackernews', title: post.title, quote: quoteOf(post, 0, 10), reason: `Reason ${9 - j}`, score: 9 - j, kind: 'asking' }));
+  model.setScript(playSteps([
+    () => callTool('submit_profile', PROFILE),
+    () => callTool('search_tavily', { query: q, scope: 'posts' }),
+    () => callTool('submit_leads', { queriesRun: [q], leads }),
+    () => callTool('submit_drafts', { drafts: leads.map((lead, j) => ({ leadUrl: lead.url, text: `Reply ${index}.${j}. disclosure: I'm Ryan and I work on Cal.com` })) }),
+    () => closing,
+  ]));
+  const reply = await node.command(id, 'startSearch', { request: `cal.com: agencies that lose calls to double booking (${index})` });
+  assert.equal(reply.status, 200, JSON.stringify(reply.body));
+  const { searchId } = reply.body.result ?? reply.body;
+  const detail = await waitFor('search to finish', async () => {
+    const current = await query(id, 'getSearch', { searchId });
+    return current.status === 'running' ? null : current;
+  }, 180_000);
+  assert.equal(detail.status, 'done', JSON.stringify(detail).slice(0, 400));
+  await waitFor('the run to be freed', () => findFiles(dataDir, (file) => file.endsWith('lead-radar/db/platform.sqlite')).some((file) => appRows(file, 'SELECT status FROM __autobyteus_run_bindings WHERE launch_request_id = ?', searchId)[0]?.status !== 'ATTACHED'), 60_000);
+  note('search', index, detail.status, detail.leads.length, 'leads');
+};
+const capture = async () => {
+  const id = await appId();
+  const details = [];
+  for (const item of await query(id, 'listSearches')) details.push(await query(id, 'getSearch', { searchId: item.searchId }));
+  const settings = await query(id, 'getSettings');
+  const config = Object.fromEntries((await call('GET', `/applications/${encodeURIComponent(id)}/configuration`)).fields.map((field) => [field.field.key, field.state]));
+  const database = new DatabaseSync(`${dataDir}/db/test.db`, { readOnly: true });
+  const rows = database.prepare("SELECT * FROM secret_entries WHERE secret_id LIKE 'app-config.%' ORDER BY secret_id").all();
+  database.close();
+  const records = JSON.parse(fs.readFileSync(`${dataDir}/application-packages/registry.json`, 'utf8')).filter((record) => record.sourceKind === 'LISTING').map((record) => [record.listingId, record.version]);
+  return {
+    id,
+    records,
+    searches: details.map((detail) => ({ searchId: detail.searchId, request: detail.request, status: detail.status, leads: detail.leads })),
+    settings,
+    config,
+    vault: { count: rows.length, digest: hash(JSON.stringify(rows)) },
+  };
+};
+const summary = (data) => JSON.stringify({ records: data.records, searches: data.searches.length, leads: data.searches.flatMap((s) => s.leads).length, drafts: data.searches.flatMap((s) => s.leads).filter((lead) => lead.draft?.text).length, vaultEntries: data.vault.count, detailsDigest: hash(JSON.stringify(data.searches)).slice(0, 16) });
+
+const boot = async (listing = {}) => {
+  const port = await reserveLoopbackPort();
+  node = await startStudioNode({ serverDir: SERVER, dataDir, codexHome: `${ROOT}/codex`, modelOrigin: model.origin, tavilyUrl: tavily.url, allowedOrigin: `http://127.0.0.1:${port}`, environment: listing });
+  web = await startStudioWeb(WEB, port, node.baseUrl, node.credential);
+  const { chromium, executablePath } = loadBrowser(WEB);
+  browser = await chromium.launch({ executablePath, headless: true });
+  await warmStudioWeb(browser, web.url);
+  page = await browser.newPage({ viewport: { width: 1420, height: 910 }, locale: 'en-US' });
+  page.setDefaultTimeout(60_000);
+  await page.addInitScript(() => { try { localStorage.setItem('autobyteus.localization.preference-mode', 'en'); } catch {} });
+  const health = await (await fetch(`${node.baseUrl}/rest/health`)).json().catch(() => ({}));
+  note('node up', JSON.stringify(health).slice(0, 200));
+};
+const shot = (name) => page.screenshot({ path: `${SHOTS}/${LABEL}-${mode}-${name}.png`, animations: 'disabled' });
+const listPage = async () => {
+  await page.goto(`${web.url}/applications`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+  await page.waitForSelector('[data-testid="applications-installed"], [data-testid="applications-available"]', { timeout: 180_000 });
+};
+const openApplication = async (id, searches) => {
+  await page.goto(`${web.url}/applications/${encodeURIComponent(id)}`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+  await page.waitForSelector('[data-testid="application-full-mode"], [data-testid="application-page-enter"]', { timeout: 120_000 });
+  // The full-mode layer is always in the layout and only hidden until the application is entered.
+  if (!(await page.locator('[data-testid="application-full-mode"]').isVisible())) {
+    await waitFor('Enter to open', async () => page.locator('[data-testid="application-page-enter"]').isEnabled().catch(() => false), 60_000);
+    await page.locator('[data-testid="application-page-enter"]').click();
+    await page.waitForSelector('[data-testid="application-full-mode"]', { timeout: 120_000 });
+  }
+  const app = page.frameLocator('iframe').first();
+  await app.locator('header.topbar').waitFor({ timeout: 120_000 });
+  await waitFor('the searches listed', async () => (await app.locator('.history-item').count()) === searches, 60_000);
+  return app;
+};
+// The new look, read from the page the released node serves.
+const look = async (id, searches) => {
+  const app = await openApplication(id, searches);
+  const launcher = app.locator('[data-testid="agent-chat-launcher"]');
+  await launcher.waitFor();
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(600);
+  const facts = await launcher.evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    return { name: button.getAttribute('aria-label'), title: button.title, words: button.innerText.trim(), width: box.width, height: box.height, radius: getComputedStyle(button).borderRadius, icon: Boolean(button.querySelector('svg')) };
+  });
+  const topbar = (await app.locator('header.topbar').innerText()).replace(/\s+/g, ' ').trim();
+  const pill = (await app.locator('body').innerText()).includes('nothing is posted');
+  note('launcher', JSON.stringify(facts), '| title bar', JSON.stringify(topbar), '| grey line', pill);
+  assert.equal(facts.words, '');
+  assert.equal(facts.radius, '50%');
+  assert.equal(facts.width, 48);
+  assert.equal(facts.height, 48);
+  assert(/^Chat with the agent/.test(facts.name), facts.name);
+  assert.equal(facts.title, facts.name);
+  assert.equal(topbar, 'Lead Radar');
+  assert.equal(pill, false);
+  await shot('closed');
+  await launcher.click();
+  const input = app.locator('[data-testid="agent-chat-input"]');
+  await input.waitFor();
+  assert.equal(await input.getAttribute('placeholder'), 'Ask about these leads');
+  await page.waitForTimeout(600);
+  await shot('chat-open');
+  note('chat opens; hint "Ask about these leads"');
+};
+const finishUpdate = async (before) => {
+  await reload();
+  const offered = (await view()).items.find((item) => item.listingId === LR);
+  note('listing item', JSON.stringify(offered));
+  assert.equal(offered.installedVersion, '1.2.0');
+  assert.equal(offered.version, '1.2.1');
+  assert.equal(offered.updateAvailable, true);
+  assert.equal(offered.needsNewerAutoByteus, false);
+  await listPage();
+  const card = page.locator('[data-testid="application-card"]').filter({ hasText: 'Lead Radar' });
+  const button = card.locator('[data-testid="application-card-update"]');
+  await button.waitFor();
+  note('card button', await button.getAttribute('aria-label'), '| card', (await card.innerText()).replace(/\s+/g, ' ').slice(0, 160));
+  assert.match(await button.getAttribute('aria-label'), /1\.2\.1/);
+  await shot('card-update-offered');
+  await button.click();
+  await button.waitFor({ state: 'detached', timeout: 180_000 });
+  await page.waitForTimeout(1_500);
+  note('card after', (await card.innerText()).replace(/\s+/g, ' ').slice(0, 160));
+  await shot('card-after-update');
+  const after = await capture();
+  note('after ', summary(after));
+  assert.equal(after.id, before.id);
+  assert.deepEqual(after.records, [[LR, '1.2.1']]);
+  for (const key of ['searches', 'settings', 'config', 'vault']) assert.deepStrictEqual(after[key], before[key], `${key} changed`);
+  note('kept: app ID, searches, leads, drafts, settings, configuration, stored key');
+  await look(after.id, before.searches.length);
+};
+
+try {
+  if (mode === 'seed') {
+    assert(!fs.existsSync(snapshot), 'never overwrite a seeded snapshot');
+    await boot();
+    const listing = await view();
+    assert.equal(listing.status, 'VERIFIED');
+    const item = listing.items.find((entry) => entry.listingId === LR);
+    assert.equal(item.version, '1.2.0');
+    await gql('mutation($id:String!){installListedApplication(listingId:$id){status}}', { id: LR });
+    const id = await appId();
+    await configure(id);
+    await search(id, 1);
+    await search(id, 2);
+    const data = await capture();
+    assert.deepEqual(data.records, [[LR, '1.2.0']]);
+    note('seeded from the live list', summary(data));
+    fs.writeFileSync(`${ROOT}/before.json`, JSON.stringify(data), { mode: 0o600 });
+    const app = await openApplication(id, 2);
+    note('1.2.0 button words', JSON.stringify((await app.locator('[data-testid="agent-chat-launcher"]').innerText()).trim()), '| title bar', JSON.stringify((await app.locator('header.topbar').innerText()).replace(/\s+/g, ' ')));
+    await shot('closed-1.2.0');
+    await node.stop();
+    node = null;
+    fs.cpSync(dataDir, snapshot, { recursive: true });
+    note('snapshot saved');
+  } else if (mode === 'seed-finish') {
+    // Only the UI look and the snapshot of an already seeded, stopped data folder.
+    assert(!fs.existsSync(snapshot), 'never overwrite a seeded snapshot');
+    await boot();
+    const data = await capture();
+    assert.deepEqual(data.records, [[LR, '1.2.0']]);
+    assert.deepStrictEqual(data.searches, JSON.parse(fs.readFileSync(`${ROOT}/before.json`, 'utf8')).searches);
+    note('seeded state', summary(data));
+    const app = await openApplication(data.id, 2);
+    await app.locator('[data-testid="agent-chat-launcher"]').waitFor();
+    note('1.2.0 button words', JSON.stringify((await app.locator('[data-testid="agent-chat-launcher"]').innerText()).trim()), '| title bar', JSON.stringify((await app.locator('header.topbar').innerText()).replace(/\s+/g, ' ')));
+    await shot('closed-1.2.0');
+    await node.stop();
+    node = null;
+    fs.cpSync(dataDir, snapshot, { recursive: true });
+    note('snapshot saved');
+  } else if (mode === 'update-test' || mode === 'update-live') {
+    // The registry holds absolute paths: restore the stopped snapshot at exactly the same path.
+    assert(fs.existsSync(`${snapshot}/application-packages/registry.json`));
+    if (fs.existsSync(dataDir)) fs.renameSync(dataDir, `${ROOT}/retired-${Date.now()}`);
+    fs.cpSync(snapshot, dataDir, { recursive: true });
+    await boot(mode === 'update-test' ? await testListing() : {});
+    await finishUpdate(JSON.parse(fs.readFileSync(`${ROOT}/before.json`, 'utf8')));
+  } else if (mode === 'fresh-test' || mode === 'fresh-live') {
+    assert(!fs.existsSync(dataDir));
+    await boot(mode === 'fresh-test' ? await testListing() : {});
+    const listing = await view();
+    assert.equal(listing.status, 'VERIFIED');
+    const item = listing.items.find((entry) => entry.listingId === LR);
+    assert.equal(item.version, '1.2.1');
+    assert.equal(item.installedVersion, null);
+    assert.equal(item.needsNewerAutoByteus, false);
+    await gql('mutation($id:String!){installListedApplication(listingId:$id){status}}', { id: LR });
+    const id = await appId();
+    await configure(id);
+    await search(id, 1);
+    const data = await capture();
+    assert.deepEqual(data.records, [[LR, '1.2.1']]);
+    note('fresh install', summary(data));
+    await look(id, 1);
+  } else {
+    throw new Error(`unknown mode ${mode}`);
+  }
+  note('PASS');
+} catch (error) {
+  await page?.screenshot({ path: `${SHOTS}/${LABEL}-${mode}-FAILED.png` }).catch(() => undefined);
+  console.error(`[${LABEL} ${mode}] FAIL`, error.stack?.split('\n').slice(0, 14).join('\n'));
+  process.exitCode = 1;
+} finally {
+  await browser?.close().catch(() => undefined);
+  await web?.stop().catch(() => undefined);
+  await node?.stop().catch(() => undefined);
+  await model.stop().catch(() => undefined);
+  await tavily.stop().catch(() => undefined);
+  publisher?.close();
+  process.exit(process.exitCode ?? 0);
+}

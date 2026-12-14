@@ -1,0 +1,6 @@
+[s1516 fresh-live] node up {"status":"ok","message":"Server is running"}
+[s1516 fresh-live] search 1 done 3 leads
+[s1516 fresh-live] fresh install {"records":[["autobyteus/lead-radar","1.2.1"]],"searches":1,"leads":3,"drafts":3,"vaultEntries":1,"detailsDigest":"0bd28b05a8e2c666"}
+[s1516 fresh-live] launcher {"name":"Chat with the agent","title":"Chat with the agent","words":"","width":48,"height":48,"radius":"50%","icon":true} | title bar "Lead Radar" | grey line false
+[s1516 fresh-live] chat opens; hint "Ask about these leads"
+[s1516 fresh-live] PASS
