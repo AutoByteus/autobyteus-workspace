@@ -4,7 +4,7 @@
 
 - Status: **Approved** by the Solution Designer within the direction (the Task and the PM's message: "do not put design questions to him that you can decide from the two screenshots"). The founder is informed in the Solution Designer's conversation on 2026-12-13. No `Needs user` decision.
 - Requested by: Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`, on the founder's word.
-- Current solution revision: `SR-002` (DEC-005: the releases are in scope, at the founder's word).
+- Current solution revision: `SR-002` (REQ-006 / DEC-005: this ticket releases, at the founder's word).
 - Authorities read: see `investigation-notes.md` (Investigation Meta).
 
 ## Problem And Desired Outcome
@@ -70,6 +70,7 @@ The founder's two screenshots and words; the Solution Designer's decisions below
 | REQ-003 | While the agent works, the round button turns white with the spinner in place of the icon | UC-002 | Must | A visible working state without words | N/A | DEC-002 |
 | REQ-004 | Lead Radar's chat hint is "Ask about these leads", and the panel's hint always stays on one line | UC-005 | Should | The cut-off hint in the founder's screenshot | `hint-probe.mjs` (Chromium) | DEC-003 |
 | REQ-005 | Lead Radar's title bar has no "Runs on your own runtime · nothing is posted" line, on desktop and phone | UC-004 | Must | The founder: "that text can be removed" | N/A | Task |
+| REQ-006 | **This ticket releases.** Publish, in this order: (1) an AutoByteus beta carrying the SDK change; (2) SDK 0.4.2 (the four packages); (3) Lead Radar 1.2.1 (release file and checksum); (4) the listing entry `autobyteus/lead-radar` 1.2.1. Then a 1.2.0 install updates in place to 1.2.1 with its data kept | UC-001, UC-004 | Must | The founder, 2026-12-14: "This ticket should release thanks" | N/A | DEC-005 |
 
 ## Acceptance Criteria
 
@@ -79,7 +80,7 @@ The founder's two screenshots and words; the Solution Designer's decisions below
 | AC-002 | REQ-002 | UC-001..003 | The launcher in its three states | Accessible name / `title`: "Chat with the agent"; "Agent working…"; "Chat with the agent, new reply". It has no visible text | — | SDK controller/view tests |
 | AC-003 | REQ-003 | UC-002 | The agent works with the chat closed | The round button shows the spinner on white; when the turn ends, the icon returns | — | SDK test; e2e screenshot |
 | AC-004 | REQ-004 | UC-005 | The chat opened on a phone, input empty | The hint "Ask about these leads" shows in full on one line. A long hint (test) stays one line | — | Screenshot; CSS check in the SDK tests |
-| AC-006 | DEC-005 | UC-001, UC-004 | After the four releases, an isolated node on the new beta, with Lead Radar 1.2.0 installed from the listing | The card offers Update 1.2.1; after it, the icon-only button and no grey line, with the searches kept | — | Delivery, on an isolated node; never the founder's |
+| AC-006 | REQ-006 | UC-001, UC-004 | After the four releases, an isolated node on the new beta, with Lead Radar 1.2.0 installed from the listing | The card offers Update 1.2.1; after it, the icon-only button and no grey line, with the searches kept | — | Delivery, on an isolated node; never the founder's |
 | AC-005 | — | UC-006 | Lead Radar's existing tests | Lead Radar unit, ui e2e and phone e2e pass; the SDK's tests pass | — | Test runs |
 
 ## Data Continuity And Acceptable Loss
@@ -112,3 +113,4 @@ No stored data changes.
 | REQ-003 | UC-002 | AC-003 |
 | REQ-004 | UC-005 | AC-004 |
 | REQ-005 | UC-004 | AC-001 |
+| REQ-006 | UC-001, UC-004 | AC-006 |

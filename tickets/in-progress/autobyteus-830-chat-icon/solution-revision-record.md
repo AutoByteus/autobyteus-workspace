@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Task autobyteus-830 (the founder's voice note, two screenshots); the PM's go | N/A | N/A | Requirements Approved (Solution Designer, within the direction); Design Complete, Small / Low | UC-001..006, REQ-001..005, AC-001..005, DEC-001..004 | Direct implementation |
 | SR-001a | Design | IR-001 DI-001 | DI-001 | Design Complete | Design Complete, Small / Low | REQ-005, DEC-004 | Direct implementation (correction) |
-| SR-002 | Requirements | The founder: "This ticket should release thanks" (2026-12-14) | — | Approved | Approved (founder) | DEC-005, AC-006 | The releases are in scope; the route is unchanged |
+| SR-002 | Requirements | The founder: "This ticket should release thanks" (2026-12-14) | — | Approved | Approved (founder) | REQ-006, DEC-005, AC-006 | The releases are in scope; the route is unchanged |
 
 ## Revision Entries
 
@@ -33,5 +33,5 @@
 
 ### SR-002: The releases are in scope
 
-- The founder told the Solution Designer on 2026-12-14: "This ticket should release thanks". DEC-005 and AC-006 are added. The scope now holds the four releases, in the design's Release Plan order, plus the check of the update on an isolated node.
+- The founder told the Solution Designer on 2026-12-14: "This ticket should release thanks". REQ-006, DEC-005 and AC-006 are added. The scope now holds the four releases, in the design's Release Plan order, plus the check of the update on an isolated node.
 - The design is otherwise unchanged; Small / Low.
