@@ -7,6 +7,7 @@ The latest docs sync report, handoff summary and release/deployment report remai
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | API-REV-001 (API/E2E Pass, 95.7%) after ARCH-REV-001 Pass 10.0 and CRR-001 Pass 10/10; DEC-005 standing authority | N/A | Verified locally; finalization under DEC-005 in progress | [Docs sync](docs-sync-report.md), [handoff](handoff-summary.md), [report](release-deployment-report.md), [plan](delivery-coverage-investigation.md), [evidence](evidence/DR-001-integration.log) |
+| DR-002 | DEC-005 (standing user rule) and the Task 103 constraints; the guide's SDK dry run; same round, no new evidence | DR-001 verified locally | Merged and pushed to personal | [Handoff](handoff-summary.md), [report](release-deployment-report.md), [finalization evidence](evidence/DR-002-finalization.log) |
 
 ## Revision Entries
 
@@ -27,3 +28,20 @@ The latest docs sync report, handoff summary and release/deployment report remai
 - Why this baseline was recorded: first completed delivery-stage result for this round.
 - Next recipient/action: finalize under DEC-005, then return `Delivery Completed` to the Solution Designer with the two follow-ups (FU-001 for it to send when the ticket leaves the team; FU-002 already sent as Task autobyteus-827) and the merge commit for the Project Task Manager.
 - Remaining blockers, rollback concerns, or untested scope: none for finalization. Not tested: an extracted released AutoByteus, `web-probe` native-video-node, any platform but Linux aarch64; the two registry legs are covered by the dry run, whose result DR-002 records. Rollback: revert the merge against its first parent.
+
+### DR-002 — Finalization
+
+- Delivery round and trigger: the second step of the same round. DEC-005 authorizes finalization without a separate question; API/E2E's message asked for it too. No scope, release or `Needs user` decision was open.
+- Triggering upstream report, verification, or evidence: the DR-001 verification, unchanged. The base moved once more before the push (the fetch at 17:09 UTC found `4367a3156c`, thirty autobyteus-344 commits), which DR-001's second refresh already covers; no new evidence from API/E2E was needed. The guide's SDK dry run (RELEASE.md, "Application SDK packages (npm)") supplied the registry-dependent evidence API/E2E could not produce: run `49342383407` on the pushed ticket branch passed (verify success, publish skipped), as did run `49345921277` on `personal`.
+- Prior authoritative result: DR-001, verified locally, finalization in progress.
+- Current authoritative result: merged and pushed to `personal`. [Finalization evidence](evidence/DR-002-finalization.log): ticket archive `e4b6b040de68d0f7f9480938f94498f7ebb52904`, second base merge `149a9ace1fb5aea5e656b43bc3f3128029543261`, records commit `97ebe4c33c3ee392ee0ea59301553e9f67912da3`, `--no-ff` merge `c3b8d470b1e1b735df65fc6cea70808f7c6eca78` (same tree as the ticket), strict graph, licensing, hygiene, test catalog and Secret Gate passed on the merge commit, remote and checkout verified.
+- Docs sync report: [docs-sync-report.md](docs-sync-report.md), unchanged by finalization.
+- Handoff summary: [handoff-summary.md](handoff-summary.md)
+- Release/publication/deployment report: [release-deployment-report.md](release-deployment-report.md): no release, publish, version change or tag.
+- Integration and post-integration verification: the second refresh (DR-001) merged `4367a3156c` into the ticket branch as `149a9ace1f`; both typechecks and the cheap gates passed. The first final merge `f1acecb346` (built before the base moved) was never pushed and was replaced by `c3b8d470b1` on the new base; the gates were rerun on it. One incident: on the first final merge, `git merge` printed `fatal: stash failed` right after a checkout that listed `M autobyteus-web/docker-compose.yml`; the parents were checked before any gate, the repeat succeeded, cause not found (FU-003).
+- Verification (evidence judgement or user check) and finalization state: evidence `Sufficient` (DR-001), no user check, waiver or accepted risk. Finalization completed as recorded.
+- Task 103 constraints: the base was re-fetched before the dry-run push, before the first merge, again immediately before the first push (where it had moved), and again immediately before the push to `personal`; the merge commit for the Project Task Manager is `c3b8d470b1e1b735df65fc6cea70808f7c6eca78`, given to the Solution Designer in the terminal message with the request to relay it (delivery has no handoff rule to the Project Task Manager).
+- Terminal return to the Solution Designer: `Not yet eligible` while this record is written; the terminal message follows the records-only commit, the checkout update and the cleanup.
+- Why this revision was recorded: DEC-005 replaced the DR-001 "finalization in progress" state with the finished state, and the dry run, the moved base and the incident needed a place.
+- Next recipient/action: Solution Designer verifies the terminal receipt and relays the merge commit. FU-001 and FU-003 are its own to send when the ticket leaves the team; FU-002 is already sent (Task autobyteus-827).
+- Remaining blockers, rollback concerns, or untested scope: none for finalization. Not tested: an extracted released AutoByteus, `web-probe` native-video-node, any platform but Linux aarch64 (the registry legs are now covered by the dry run on ubuntu). Rollback: revert the merge against its first parent.

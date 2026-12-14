@@ -1,5 +1,33 @@
 # Delivery report · Round 9 · autobyteus-98 (autobyteus-103) / module-dependency-r9-devkit-standalone-target
 
+## DR-002 · 2026-12-14 UTC · Finalization
+
+**Authority.** DEC-005 (standing user rule): a round that passes its reviews and validation is archived, merged `--no-ff` and pushed to `personal` without a separate question. No release, publish, version change or tag (DEC-001). Task 103 adds: re-fetch before the merge (done, and it mattered), and tell the Project Task Manager the merge commit (given to the Solution Designer in the terminal message, see below). Scope, release and any `Needs user` decision still go to the user; none was open.
+
+**Review and verification.** Requirements and design unchanged since SR-001 and SR-002. Small / Low direct route plus the standing review rule: [ARCH-REV-001](design-review-report.md) Pass 10.0, [CRR-001](code-review-report.md) Pass 10/10, [API-REV-001](api-e2e-execution-coverage-report.md) Pass 95.7%. AC-001 to AC-004 and REQ-003 Proven. Evidence `Sufficient` (DR-001).
+
+**Refresh and impact.** `origin/personal` was `9d476b17ddaa53c3f2742e2cd65380ae2fbaa6c2` at the DR-001 gates (16:56, 16:58, 17:01 and 17:05 UTC) and **`4367a3156c981ddabcceceb1833bc40d53c205d5`** at 17:09 UTC, when the fetch right before the first push found the base moved by thirty autobyteus-344 commits. The push did not happen (`ls-remote` confirmed `personal` unchanged), the first final merge `f1acecb346` was dropped, and the second refresh in DR-001 above (merge `149a9ace1f`, Refresh 2 in the plan, both typechecks and the cheap gates) covers the new base. `origin/personal` was `4367a3156c` at the next three fetches (17:15, 17:17 and 17:18 UTC, the last one immediately before the push).
+
+**Guide step: the SDK workflow's dry run, completed before the merge.** `RELEASE.md`, "Application SDK packages (npm)", Dry run (line 658). After the Secret Gate over the ticket branch (12 commits, PASS) I pushed `codex/module-dependency-r9-devkit-standalone-target` (tip `e4b6b040de`) and watched run `49342383407` of `release-application-sdk.yml` to the end: `success`; `Verify the four packages` passed in 3 minutes 14 seconds with every step green (the publish-step test with the real npm, install, the four builds and test runs, the version check, pack and install from an empty folder, `npm publish --dry-run` of each tarball, keeping the tarballs); `Publish to npm` was skipped, because a branch run never reaches the credential and no `application-sdk-v*` tag exists. This run is the evidence for the two legs API/E2E listed as `Not Tested` (the registry install in `application-sdk:verify-packed`, and the `npm@^11.5.1` leg of the publish-step unit test). The incoming set touches no SDK package, application or workflow, so it was not repeated after the second merge. The push to `personal` started the same workflow (run `49345921277`, head `c3b8d470b1`): `success` in 3 minutes 34 seconds, publish skipped. No failed job, so no failure classification was needed.
+
+**Repository finalization: completed.** [Finalization evidence](evidence/DR-002-finalization.log).
+
+- Archived the ticket folder under `tickets/done/module-dependency-r9-devkit-standalone-target` (124 renames, 6 additions: the five delivery records and the DR-001 integration log). Only ticket paths were staged; the untracked `dist/` folders were not and no `.tmp-tests/` folder existed.
+- Archive commit `e4b6b040de68d0f7f9480938f94498f7ebb52904`; second base merge `149a9ace1fb5aea5e656b43bc3f3128029543261`; records commit on the ticket branch **`97ebe4c33c3ee392ee0ea59301553e9f67912da3`**; `--no-ff` merge **`c3b8d470b1e1b735df65fc6cea70808f7c6eca78`** (first parent `4367a3156c`, second `97ebe4c33c`) from `finalize/module-dependency-r9-devkit-standalone-target`. Identical ticket and merge trees (`9a31ee1d4e9d`).
+- **One merge incident, no effect on the result (the second of its kind).** On the first final merge, `git checkout -b finalize/... origin/personal` listed `M autobyteus-web/docker-compose.yml` (a tracked symlink with an empty diff), and the `git merge --no-ff -F ... codex/...` that followed printed `fatal: stash failed` and merged nothing (HEAD stayed on the base; no merge commit, no stash entry). I checked the parents before any gate, as the Round 8 lesson says: `HEAD^2` did not exist. The status was clean again afterwards and the repeated merge succeeded; that merge was then dropped because the base had moved. On the real final merge the checkout listed no modification and the first attempt succeeded. The cause was not found; it is follow-up FU-003.
+- On the merge: strict `pnpm check:module-cycles` against the freshly fetched base: devkit 12/28/1 to 12/27/0 at every depth, 93 / 228 / 262 to 92 / 227 / 261 reciprocal pairs, `development <-> standalone` gone at depths 1, 2 and 3, 0 new, no finding. Licensing consistent (9,915 files), artifact hygiene passed (122,614 files), test catalog OK (3,605 files, 65 groups), Secret Gate PASS over 15 commits. The typechecks stand on the second integration merge (the final merge differs from it only in `tickets/` records).
+- Normal `git push origin HEAD:personal` (`4367a3156c..c3b8d470b1`); `ls-remote` confirmed the exact merge at 17:18 UTC.
+- The user's checkout was on `personal`, 0 local-only commits, and was fast-forwarded with `git merge --ff-only` (`2bd95c6998` to `c3b8d470b1`). It listed one tracked modification before, ` M autobyteus-web/docker-compose.yml` (the same symlink; `git diff` and `git diff --numstat` empty), and none after; git raised no error and no stash exists, so nothing was overwritten. Its untracked `.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/` and `web-ui-sites/` were left alone.
+- Deleted the remote and the local ticket branch (the remote one existed only for the dry run; its tip `e4b6b040de` and the local tip `97ebe4c33c` are ancestors of `personal`). The dedicated worktree, the `finalize/` branch and scratch are removed after the records-only commit that carries these updated records.
+- **Merge commit for the Project Task Manager (Task 103): `c3b8d470b1e1b735df65fc6cea70808f7c6eca78`.** Delivery's handoff rules name only the Solution Designer, so the commit goes to it in the terminal message with the request to relay it.
+- No release, publish, version change or tag. If necessary, revert the merge against parent 1 in a reviewed change; no data rollback is required.
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "pending" or "in progress", DR-002 above supersedes it.
+
+---
+
 ## DR-001 · 2026-12-14 UTC · Verified locally; finalization under DEC-005 in progress
 
 ## Release / Publication / Deployment Scope
@@ -69,7 +97,7 @@ Evidence: `Sufficient`. Judged by opening the cited lines of API/E2E's logs, not
 
 ## Repository Finalization
 
-Pending (DR-002).
+See DR-002 at the top of this report.
 
 ## Rollback
 
