@@ -33,12 +33,12 @@ The latest docs sync report, handoff summary and release/deployment report remai
 - Delivery round and trigger: resumed DR-001 on the Solution Designer's message of 2026-12-14 03:21 UTC carrying the user's decision DEC-005 / SR-003: "Yes yes and no need to ask me it's already the pattern" ([round-4-finalization-approval.md](round-4-finalization-approval.md)).
 - Triggering upstream report, verification, or evidence: the DR-001 verification (unchanged) and the approval. No new evidence was needed: `origin/personal` `6ae9c73e53` had not moved since DR-001.
 - Prior authoritative result: DR-001, verified locally, finalization held for the user's decision.
-- Current authoritative result: Repository gates pending at archive preparation.
+- Current authoritative result: merged and pushed to personal. [Finalization evidence](evidence/DR-002-finalization.log): ticket f8748c0db4 and merge f00f0c0671 passed the strict graph and Secret Gate; remote and checkout verified at the merge; deleted the merged ticket branch. The records-only SHA, the final checkout update and worktree and finalize cleanup are in the DR-002 terminal receipt.
 - Docs sync report: [docs-sync-report.md](docs-sync-report.md), unchanged by the approval.
 - Handoff summary: [handoff-summary.md](handoff-summary.md)
 - Release/publication/deployment report: [release-deployment-report.md](release-deployment-report.md): no release.
 - Integration and post-integration verification: refetched at 03:21 UTC, 0 behind; the DR-001 results on `20ef8891ae` stand. Strict graph and Secret Gate rerun on the real ticket and merge commits (see the finalization evidence).
-- Verification (evidence judgement or user check) and finalization state: evidence `Sufficient` (DR-001), no user check, waiver or accepted risk. Finalization authorized; see the receipt for the final state.
+- Verification (evidence judgement or user check) and finalization state: evidence `Sufficient` (DR-001), no user check, waiver or accepted risk. Finalization completed as recorded in the report and the evidence log.
 - Terminal return to the Solution Designer: `Not yet eligible` while this record is written; the DR-002 terminal receipt follows the records-only commit, checkout update and cleanup.
 - Why this revision was recorded: the user's permission replaced the DR-001 hold.
 - Next recipient/action: Solution Designer verifies the terminal receipt and returns the result. Task 98 stays open.

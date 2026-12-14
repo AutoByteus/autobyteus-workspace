@@ -6,7 +6,7 @@
 
 Basis unchanged: Small / Low direct route plus the standing review rule (ARCH-REV-001 Pass 10.0, [CRR-001](code-review-report.md) Pass 10/10, [API-REV-001](api-e2e-execution-coverage-report.md) Pass 95.3%); AC-001–004 proven on the integrated state; no accepted unverified risk, waiver or user test. FU-001 (clean-tree server typecheck) stays open and outside this round.
 
-**Repository gates.** Pending at archive preparation.
+[Finalization evidence](evidence/DR-002-finalization.log): ticket f8748c0db4 and merge **f00f0c06715e3c6f928c89bc80819970f11e0cbb** share a tree and passed the strict graph and secret checks. Verified the remote merge and safely fast-forwarded the user's checkout. See the DR-002 terminal receipt for the subsequent records-only SHA, final checkout and cleanup.
 
 [Report](release-deployment-report.md) · [docs](docs-sync-report.md) · [revision](delivery-revision-record.md) · [integrated gates](evidence/DR-001-integration.log). Everything below is the DR-001 assessment made before the approval; where it says awaiting permission, DR-002 supersedes it.
 
