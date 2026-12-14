@@ -1,0 +1,19 @@
+FU-792-11 step 5, update v1.5.17-beta.2 -> beta.3 on the founder's PC, 2026-12-14. PC time (UTC+1).
+The founder ran the update himself (automatic update); API/E2E read the traces afterwards (read-only), then reopened the app to look.
+
+11:40:50  installer downloaded to %LOCALAPPDATA%\autobyteus-updater (137.6 MB)
+11:41:07  Windows permission prompt: C:\Windows\Prefetch\CONSENT.EXE last run (install is in D:\Program Files, all users)
+          founder: the installer window opened, he clicked through it (relayed by the Solution Designer)
+11:41:24  AutoByteus.exe --updated started (parent explorer.exe): opened by the installer
+11:41:34  app.log: status "updating"; starter update-requested / update-started 1.5.17-beta.3
+11:42:15  server listening again (about 41 s)
+after     update.json state "succeeded"; server-packages current 1.5.17-beta.3, previous 1.5.17-beta.2 (built in)
+11:43:42  desktop appears, 135 s after the screen server started at 11:41:27 (F3 again)
+
+kept: 2 agent run folders and the 2 attached files, run messages, shared folder D:\...\clean792\share,
+      paired phone, .wslconfig, Hyper-V rule "AutoByteus"
+free: C: 40.22 GB, D: 129.13 GB; Your AutoByteus 6.8 GB (was 6.1)
+Updates page: Receive beta updates on, Update automatically on ("...the app restarts by itself")
+note: the update added a server package only; /etc/supervisor/wsl/desktop-wsl.conf is still the one from the installed image
+not observed: the installer window and the "Updating AutoByteus to 1.5.17-beta.3…" screen (the founder saw them);
+              whether he turned "Receive beta updates" on himself
