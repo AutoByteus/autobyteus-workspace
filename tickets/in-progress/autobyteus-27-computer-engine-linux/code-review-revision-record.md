@@ -14,6 +14,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) remains 
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 / IR-005 · DI-27-probe | Blocked (failure origin); prior source Pass | Pass, 10.0/10 (source only) | None new; F27-IMAGE, F27-SUPERVISION separate |
 | CRR-007 | `code-review-report.md` | Implementation Review, round 7 / IR-006 · DI-27-pair | Pass, 10.0/10 (CRR-006, extension delta) | Fail, 9.7/10 · Design Impact | CR27-003 |
 | CRR-008 | `code-review-report.md` | Implementation Review, round 8 / IR-007 · SR-037 | Fail, 9.7/10 | Pass, 10.0/10 | CR27-003 resolved |
+| CRR-009 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 1 / API-REV-002 | N/A (first test review) | Pass | None |
 
 ## Revision Entries
 
@@ -189,6 +190,25 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 | C2 (rejected observation) | Unchecked cast | Settled | SR-037 | `ERROR_CODES` is `Record<RemoteCollaborationSettingsErrorCode, true>` (:41–46), so the typecheck forces it to match the union; `isErrorCode` (:127–128); cast removed (:142). |
 
 - Next: /api_e2e_engineer under the execution gate (rebuilt node images, RLY-02 ×5 or more, RLY-03…07, item 5; include the server e2e `pairing-requests-real-servers` and `node-access-model`, which touch this route), then /implementation_engineer informational. Mac parity is required before merge. No live run, merge or release authorized by review.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### CRR-009 — proportional test-code review after API-REV-002 Pass · 2026-12-14
+
+- /api_e2e_engineer API-REV-002 Pass (RLY-01…07, attempt 4, 93.3%) → [api-e2e-test-review-report.md](api-e2e-test-review-report.md). Source basis CRR-008 Pass 10.0. SR-036/037, DEC-038/SR-039, IR-006/007, DR N/A. Medium / High unchanged.
+- Reviewed W `e7f46ae865..3c707db871` test commits `320809e0aa`, `d63fe6cdb8`, `d38c2fc624`, `21589b6642`. The files are `tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts` and `helpers/engine-test-node.ts`, both in the computers catalog group. The changes: RLY-02's five creations with a valid `agentPackages`; RLY-06's restart on the same port (opt-in `samePort`, reusing the bootstrap's `port`) with an address-equality assertion; RLY-07 also waits for the peer removal before its unchanged strict end-state assertion.
+- Result **Pass**, no findings, no follow-ups added. Read only; nothing rerun.
+
+#### Prior Finding Resolution
+
+None (first test-code review). Source findings CR27-001/002/003 remain resolved.
+
+- Next: /delivery_engineer. Mac parity check required before merge; no release decision by review.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.
