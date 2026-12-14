@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for linux-x64 (SR-012); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-035 (RLY-02 intermittent, DNS hypothesis measurement; unchanged x64 intent SR-012, design SR-027, ARCH-REV-007 Pass).
+- Current solution revision ID: SR-036 (DI-27-pair design for review; unchanged x64 intent SR-012, design SR-027, ARCH-REV-007 Pass).
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder

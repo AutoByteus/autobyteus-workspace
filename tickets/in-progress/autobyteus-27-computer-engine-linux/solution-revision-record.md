@@ -39,6 +39,7 @@
 | SR-033 | Evidence Decision | Founder direct follow-up to DEC-032 | L42 DEC-033 | API-11h disposed | Resume Linux validation; swap observational, cumulative time cutoff superseded | UC-001/003/004/007; AC-001/002/003/007, QR-003, 808:AC-012 | Keep actual fault stops, product checks and isolation |
 | SR-034 | Evidence Decision | API-13 RLY-02 Fail | L49 DEC-034 | Pairing refused on Linux | Diagnostic before design | UC-003; AC-002 | Design revision expected after the result |
 | SR-035 | Evidence Decision | DEC-034 DIAG-02 paired | L50 DEC-035 | RLY-02 intermittent | Measure DNS hypothesis H1 | UC-003; AC-002 | Fix design follows confirmation |
+| SR-036 | Design Impact | DEC-035 V0 clean; RLY-02 intermittent | L51 DI-27-pair | Pairing fails on one transient miss, without a reason | Per-address reasons, preserved code, bounded retry in ComputerPairing | UC-003; AC-002 | Independent architecture review; Small change in a Medium / High package |
 
 ## Revision Entries
 
@@ -320,3 +321,7 @@ Founder directly instructed Linux SD to disregard the Mac-suggested swap thresho
 ### SR-035 — 2026-12-14 · RLY-02 intermittent, H1 measurement
 
 [L50](investigation-notes.md), [DEC-035](handoff-evidence-sr035.md). DIAG-02 paired, so RLY-02 is intermittent. H1 (DNAT conntrack race plus 5 s glibc retry, equal to the 5 s probe budget) is to be measured, together with candidate mitigations, before the design revision.
+
+### SR-036 — 2026-12-14 · DI-27-pair
+
+[L51](investigation-notes.md), [design](design-spec.md), [review handoff](handoff-architecture-sr036.md). The DNS hypothesis is not supported, and the cause of the single RLY-02 miss is not established. The design makes computer pairing tolerate a transient miss (at most 3 attempts with the same unconsumed grant, only for `PAIR_ADDRESS_UNREACHABLE`) and report each address's failure reason. Approved intent SR-012 (AC-002) is unchanged.

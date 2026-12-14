@@ -2,6 +2,7 @@
 
 ## Solution and approval basis
 
+- **SR-036 · Design Impact DI-27-pair**: see the section below. For independent architecture review. Unchanged approved SR-012 intent (AC-002: a computer With AutoByteus starts paired).
 - **SR-027 · Design Impact DI-27-probe · ARCH-REV-007 Pass.** Unchanged Approved SR-012. L36. No further live execution under DEC-026.
 - **SR-019 · Design Impact DI-27-boot · ARCH-REV-006 Pass** (2026-12-13). L28, DEC-020. SR-012 x64 intent unchanged. The SR-013 architecture stands except for the VM description, integration order and proof updated here. E19 = Linux 93885237a9 on corrected main 331725ecd9. W19 = API-11b checkout 83ff948238, paused evidence ebd7337685. Mac -792 Part A2 owns the shared Ubuntu setting. SR-020 receipt [L29](investigation-notes.md): A2 c279b6aa56 verified and rebased to Linux 612257306e. Exact root setting after ssh; no second edit. Review covers the design, not the rebased source. No old-build retry. See [execution gate](handoff-execution-gate.md).
 - SR-013. **ARCH-REV-005 Pass**, after Linux ARCH-REV-004 Fail. **SR-014 landing note** (evidence only; corrects earlier -819 attribution): the actual carrier was Mac -792 Part A. E at SR-014 was d46741823d. The genuine 770 writer (ac4ed3d:31–52,232,431) wrote all four hashes, including pins.image; the mere absence of top-level image does not identify it. See investigation L19–20. Unrecognized shapes must still refuse per DS-007. SR-015 receipt (L21): E rebased to corrected 331725ecd9; both isolated findings cleared. SR-016 [execution gate](handoff-execution-gate.md): PTM cleared Linux x64 port/build/static/unit and bounded keyless validation after review. DEC-014/015 supersede older environment instructions. Stop at once on any new I/O error or timeout. No host changes, credentials, founder services/data, merge or publication. No approval of d46741823d as a candidate. J and its cited lines still denote the 808 review basis, not this new landing.
@@ -11,6 +12,43 @@
 - Evidence: [investigation-notes.md](investigation-notes.md), L1–9 historical, L10–18 landed. M = [merged 808](../../done/autobyteus-808-share-any-folder/design-spec.md). W = workspace 631ac539d6 (paths under autobyteus-server-ts; Web = autobyteus-web), locally rebased ff34f2395a. J = extensions 43c5911aff computer-engine/server/index.mjs; I = parked 4230519 version. Part A stamp/cache protections were not yet present at J; the verified correction is L21.
 
 - Authorities read 2026-12-12 and reused on 2026-12-13 (L10; refreshed Task, handoff, TESTING changes and merged glossary): solution-designer SKILL, references/design-principles.md, design-examples 4/7/11/12, design-spec template, handoff, ticket-scope, finding-the-cause, project-documents; worktree DESIGN.md (shared policy, no closer file), AGENTS, TESTING.md, GLOSSARY.md Computers, design cases 48/49 and server migration guideline sections 1–2. No conflict. Preserve project's single extension module; deviation below. No new glossary entry: Computer Engine still the extension, computer the desktop within it; use 808's kept vs temporary, never conflate engine image with desktop image.
+
+## SR-036 · DI-27-pair · Computer pairing survives a transient miss and says why
+
+**Design Impact, 2026-12-14.** Evidence: [L49–L51](investigation-notes.md), [DEC-034](handoff-evidence-sr034.md), [DEC-035](handoff-evidence-sr035.md). API-13 RLY-02 failed once with `PAIR_ADDRESS_UNREACHABLE`. DEC-034 DIAG-02 then paired on the same commit, image and config. DEC-035 measured the path from a computer container at steady state: `host.docker.internal` resolved 200/200 (max 6 ms), and the host node's status route answered 50/50 with its node ID (2–48 ms). The DNS race hypothesis is not supported. **The cause of the single miss is not established.** What is established from code:
+
+- The answering node (the computer's node, `PeerPairing.receivePair`, peer-pairing.ts:248–250) probes every offered address **once**, in parallel, with `PAIR_ADDRESS_PROBE_TIMEOUT_MS` = 5,000 ms (:28, 383–386). It **discards each address's failure reason** and answers 409 with a fixed text.
+- The asking node (`refusalOf`, :430–438) maps that answer to `PEER_PAIRING_REFUSED` and **drops the code**. `ComputerPairing.pair` (computer-pairing.ts:136–156) turns any failure into `COMPUTER_START_FAILED` at once, with no retry.
+- On a 409 the grant is **not consumed** (deleted only after a reachable address, :252–254; TTL 10 min, :19). So a repeat with the same grant is valid.
+
+So any momentary miss while a computer's node has just started fails the whole computer start, and leaves no evidence of which address failed or why. The design fixes both, without guessing at the cause.
+
+**Change 1, answering side (`PeerPairing`, shared): say why.** `answeringAddress` keeps its result (the first answering address in offered order) and also yields one failure per address: `{ address, reason }`. The reason is the transport reason from `transportFailureReason` (`refused | timeout | not_found | unreachable`), or `other_node` when a different node ID answered, or `not_autobyteus`, `host_refused` or `identity_pending` from the existing `fetchNodeId` refusal codes. The 409 `PAIR_ADDRESS_UNREACHABLE` answer gains an additive `addresses: [{ address, reason }]` field. Its message names each address with the existing `PROBE_FAILURE_TEXT` wording, for example "…none of the addresses it gave: http://host.docker.internal:8000 (it did not answer in time); http://192.168.1.5:8000 (nothing answers at that address and port)." The asking-side `pair()` with `nodeId` (:185–189) is unchanged apart from the shared helper. No new probe, timeout or order. Old askers ignore the field.
+
+**Change 2, asking side (`refusalOf`, shared): keep the code.** `PEER_PAIRING_REFUSED` keeps its code and message, and its `details` gains `refusedCode` (the answering node's `code`, when a string) and `addresses` (when present). This is additive; no caller that reads the current code changes.
+
+**Change 3, computer pairing (`ComputerPairing.pair`): bounded retry of only this refusal.** Grant creation is unchanged and happens once. The pair call is retried **only** when the refusal's `refusedCode` is `PAIR_ADDRESS_UNREACHABLE`: at most **3 attempts**, with a **2 s** pause between them, reusing the same grant (worst case about 2 × (5 + 2) s ≈ 14 s added, within a computer start that already takes about 95 s). Every other refusal (`PAIRING_GRANT_INVALID`, `PEER_KEY_CONFLICT`, identity mismatch, transport errors to the computer's node itself) fails at once, as today. Each failed attempt is logged by the host as a warning with the computer ID, attempt number and the answering node's per-address reasons. After the last attempt, `COMPUTER_START_FAILED` carries that message, so the user and the log see which address failed and why. If the computer start is cancelled or stopped, the pause and remaining attempts end immediately. No retry is added to user-initiated peer pairing.
+
+**Why this is not masking.** The steady-state path is proven healthy, and the grant is designed to survive a 409. A persistent fault, such as a wrong address, a closed port or a refused host name, still fails within about 14 s, now with a reason. Every transient miss is logged with its reason, so the next occurrence identifies its cause.
+
+| Walk (W lines) | Required result |
+| --- | --- |
+| Computer With AutoByteus, first probe misses, second answers | Attempt 1 is logged with reasons; attempt 2 pairs; the computer starts. One saved peer, grant consumed once. |
+| All three attempts miss | `COMPUTER_START_FAILED` with the per-address reasons; existing failed-start cleanup unchanged. |
+| Grant invalid, key conflict, identity mismatch | No retry; same error as today. |
+| User pairing in Settings → Nodes (`pair` without the computer path) | Same single attempt; the refusal now carries reasons in its message and `details`. |
+| Cancel or stop during the pause | Returns at once with the existing cancellation outcome; no further attempt. |
+
+**Files and tests (W `autobyteus-server-ts`).** Implementation owns these files and changes nothing else:
+- `src/remote-collaboration/pairing/peer-pairing.ts`: `answeringAddress` result, the 409 answer, `refusalOf` details.
+- `src/computers/computer-pairing.ts`: the bounded retry, the attempt log and the final message.
+- Unit tests next to both files. Required cases: each reason kind in the 409 answer (with fake probes for timeout, not_found, refused, other node, host refused); `refusalOf` preserving `refusedCode` and addresses; retry success on attempt 2 with the same grant; three misses → `COMPUTER_START_FAILED` with reasons; no retry for each other refusal; cancellation during the pause; timing bound using fake timers.
+
+No change to the Computer Engine extension, lima.yaml, the probe timeout or the candidate list. Messages are server English, as today. The Mac parity check before merge stays in force.
+
+**Real proof after review and implementation.** API/E2E rebuilds the node images from the implemented W, so the answering side carries Change 1. In one run, create a computer With AutoByteus **at least five times** (RLY-02 repeated), recording attempts per creation and every logged reason. Then run RLY-03…07 and programme item 5. Pass means every creation pairs, and any miss is shown with its reason.
+
+**Classification.** task_size Small (two source files and their tests). The change is additive and bounded, but it is on the shared cross-platform pairing path inside a Medium / High package, so it goes to independent architecture review as SR-027 did.
 
 ## SR-027 · DI-27-probe · Guest Docker readiness without host plugin discovery
 
