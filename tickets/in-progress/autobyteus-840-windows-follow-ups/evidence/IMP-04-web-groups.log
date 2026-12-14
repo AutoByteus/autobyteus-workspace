@@ -1,0 +1,331 @@
+# IMP-04-web-groups 2026-12-14T08:37:40Z macOS 26.5.2 arm64 Node v22.23.1 load { 37.15 46.61 42.98 }
+# commit ced93e8ea9527ea4d4d6a11a7dfe7444339ac1a7; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ pnpm -C autobyteus-web test:electron --run; echo "-- electron exit $?"; pnpm -C autobyteus-web test:nuxt --run components/windowsSetup/__tests__/desktop-shell components/workspace/tools/__tests__/desktop-shell shared/__tests__/localFileUrl.spec.ts stores/__tests__/desktop-shell tests/integration/desktop-shell scripts/__tests__/others tests/integration/others
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.17-beta.2 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/electron
+
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts (32 tests) 56ms
+ ✓ browser/__tests__/browser-shell-controller.spec.ts (12 tests) 10ms
+ ✓ browser/__tests__/browser-tab-manager.spec.ts (14 tests) 87ms
+ ✓ updater/__tests__/appUpdaterAutomaticMac.spec.ts (17 tests) 55ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 64ms
+ ✓ updater/__tests__/appUpdaterAutomatic.spec.ts (23 tests) 100ms
+ ✓ updater/__tests__/appUpdateNotificationRecord.spec.ts (19 tests) 43ms
+ ✓ nodeAccess/__tests__/nodeConnectService.spec.ts (15 tests) 14ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (20 tests) 5ms
+ ✓ __tests__/nodeRegistryStore.spec.ts (9 tests) 11ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 644ms
+ ✓ local-file-protocol/__tests__/local-file-response.spec.ts (12 tests) 239ms
+ ✓ server/services/__tests__/AppDataService.spec.ts (13 tests) 8ms
+ ✓ privateNetwork/__tests__/privateNetworkProxy.spec.ts (8 tests) 14ms
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (11 tests) 346ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts (16 tests) 116ms
+ ✓ updater/__tests__/appUpdater.spec.ts (46 tests) 1300ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts (25 tests) 99ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 17ms
+ ✓ application/__tests__/updates/managedUpdateSession.spec.ts (31 tests) 1712ms
+ ✓ updater/__tests__/appUpdaterAutoCheck.spec.ts (9 tests) 32ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 72ms
+ ✓ nodeAutoUpdate/__tests__/decideNodeAutoUpdate.spec.ts (36 tests) 9ms
+ ✓ application/__tests__/updates/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 86ms
+ ✓ updater/__tests__/appUpdateCheckSchedule.spec.ts (9 tests) 29ms
+ ✓ local-file-protocol/__tests__/local-file-protocol.spec.ts (6 tests) 8ms
+ ✓ application/__tests__/desktop-shell/windowsIpc.spec.ts (5 tests) 8ms
+ ✓ launch-profile/__tests__/electronLaunchProfile.spec.ts (6 tests) 17ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts (18 tests) 6ms
+ ✓ windows/__tests__/desktop-shell/wslHost.spec.ts (4 tests) 10ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts (6 tests) 5ms
+ ✓ application/__tests__/remote-collaboration/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 5ms
+ ✓ application/__tests__/updates/ElectronInstallPreparation.spec.ts (3 tests) 6ms
+ ✓ shell/__tests__/workspace-shell-window.spec.ts (4 tests) 3ms
+ ✓ privateNetwork/__tests__/nodeRequestFetch.spec.ts (4 tests) 267ms
+ ✓ launch-profile/__tests__/e2eDataRootSafety.spec.ts (6 tests) 8ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 275ms
+ ✓ nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts (8 tests) 421ms
+   ✓ nodeUpdateClient (C1) > gives up on a node that does not answer within the timeout (real fetch)  416ms
+ ✓ browser/__tests__/browser-file-document-request.spec.ts (25 tests) 4ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdateRecord.spec.ts (10 tests) 13ms
+ ✓ links/__tests__/externalLinkIpc.spec.ts (5 tests) 6ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (10 tests) 130ms
+ ✓ browser/__tests__/browser-tab-page-operations.spec.ts (4 tests) 20ms
+ ✓ browser/__tests__/browser-view-factory.spec.ts (3 tests) 8ms
+ ✓ browser/__tests__/browser-session-profile.spec.ts (3 tests) 4ms
+ ✓ server/__tests__/serverOutputLogging.spec.ts (4 tests) 258ms
+ ✓ server/__tests__/BackendPortBindFaults.spec.ts (5 tests) 8ms
+ ✓ browser/__tests__/browser-runtime.spec.ts (1 test) 3ms
+ ✓ updater/__tests__/disabledAppUpdater.spec.ts (3 tests) 3ms
+ ✓ shell/__tests__/workspace-shell-window-registry.spec.ts (3 tests) 3ms
+ ✓ __tests__/logger.spec.ts (4 tests) 181ms
+ ✓ __tests__/preload.spec.ts (6 tests) 88ms
+ ✓ nodeAccess/__tests__/nodeCredentialAttacher.spec.ts (4 tests) 7ms
+ ✓ application/__tests__/desktop-shell/ApplicationShutdown.spec.ts (5 tests) 8ms
+ ✓ server/__tests__/ManagedBackendShutdown.spec.ts (7 tests) 16ms
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 2037ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  2036ms
+ ✓ updater/__tests__/appUpdateChannelStore.spec.ts (9 tests) 11ms
+ ✓ nodeAccess/__tests__/nodeCredentialStore.spec.ts (3 tests) 11ms
+ ✓ updater/__tests__/electronUpdaterCachedDownload.spec.ts (1 test) 48ms
+ ✓ updater/__tests__/appUpdateErrorClassifier.spec.ts (4 tests) 108ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdateIpc.spec.ts (4 tests) 39ms
+ ✓ server/__tests__/serverProcessTree.spec.ts (5 tests) 147ms
+ ✓ updater/__tests__/appUpdateAutomaticStore.spec.ts (4 tests) 8ms
+ ✓ browser/__tests__/browser-tab-observers.spec.ts (1 test) 2ms
+ ✓ updater/__tests__/appReleasePage.spec.ts (3 tests) 7ms
+ ✓ browser/__tests__/browser-screenshot-artifact-writer.spec.ts (2 tests) 7ms
+ ✓ application/__tests__/desktop-shell/startWindowsNode.spec.ts (4 tests) 8ms
+ ✓ browser/__tests__/register-browser-shell-ipc-handlers.spec.ts (2 tests) 3ms
+ ✓ __tests__/appDataPaths.spec.ts (1 test) 2ms
+ ✓ __tests__/localFileValidation.spec.ts (1 test) 5ms
+ ✓ launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts (3 tests) 3ms
+ ❯ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests | 1 failed) 4424ms
+   ✓ actual advisory inspector faults > missing diagnostic binary returns unavailable without obscuring the conflict 28ms
+   ✓ actual advisory inspector faults > permission-denied executable returns unavailable 29ms
+   × actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child 1021ms
+     → ENOENT: no such file or directory, open '/private/tmp/i840.4i3KMq/port-owner-fault-6QoRm2/child-pid'
+   ✓ actual advisory inspector faults > rejects over-32KiB output rather than publishing a truncated owner  625ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "" does not fabricate an owner  384ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "unstructured text" does not fabricate an owner  405ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p0\ncnode\n" does not fabricate an owner  387ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "pNaN\ncnode\n" does not fabricate an owner  520ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p9007199254740992\ncnode\n" does not fabricate an owner  338ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p12\ncnode\npbad\n" does not fabricate an owner  307ms
+   ✓ actual advisory inspector faults > discards racing/nonzero partial evidence, recovers fresh, then forgets vanished owners  378ms
+ ✓ launch-profile/__tests__/e2eLaunchPreflight.spec.ts (1 test) 8ms
+ ✓ server/__tests__/BackendPortAvailability.spec.ts (4 tests) 2038ms
+   ✓ reports a conflict from an [::] dual-stack holder (the incident shape) without killing it; recovers once it exits (AC-005)  1143ms
+   ✓ reports real loopback conflict without killing listener; fresh retry succeeds  892ms
+ ✓ browser/__tests__/browser-file-document-request.electron.spec.ts (4 tests) 17537ms
+RESULT {"electron":"42.11.16","cases":[{"id":"AC-002","ok":true,"ms":677,"size":{"width":2560,"height":1800},"tabId":"7da0ed"},{"id":"AC-001","ok":true,"ms":180,"size":{"width":2560,"height":1800},"tabId":"7da0ed"},{"id":"AC-005","ok":true,"ms":741,"size":{"width":2560,"height":8000},"tabId":"7da0ed","boundsBefore":{"x":0,"y":0,"width":1280,"height":900},"boundsAfter":{"x":0,"y":0,"width":1280,"height":900}},{"id":"AC-003","ok":true,"ms":334,"size":{"width":810,"height":1800},"tabId":"0f33a3","viewportBefore":[980,2176],"viewportAfter":[980,2176]},{"id":"AC-004","ok":true,"ms":171,"size":{"width":2560,"height":1800},"tabId":"539f25","attachedWhileShown":true,"attachedWhileMinimized":false},{"id":"AC-004-restored","ok":true,"ms":46,"size":{"width":2560,"height":1800},"tabId":"539f25","attachedAfterRestore":true}]}
+ ✓ browser/__tests__/browser-screenshot-capture.electron.spec.ts (7 tests) 18064ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+Error: ENOENT: no such file or directory, open '/private/tmp/i840.4i3KMq/port-owner-fault-6QoRm2/child-pid'
+ ❯ server/__tests__/PortOwnerInspectorFaults.spec.ts:81:24
+     79|     expect(signalSpy).not.toHaveBeenCalled()
+     80|     signalSpy.mockRestore()
+     81|     const pid = Number(readFileSync(receipt, 'utf8'))
+       |                        ^
+     82|     expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining…
+     83|     // Restore guard for the shared sentinel checks; no production cal…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 76 passed (77)
+      Tests  1 failed | 689 passed (690)
+   Start at  09:37:42
+   Duration  20.06s (transform 2.81s, setup 0ms, collect 11.33s, tests 51.49s, environment 27ms, prepare 9.36s)
+
+ ELIFECYCLE  Command failed with exit code 1.
+-- electron exit 1
+
+> autobyteus@1.5.17-beta.2 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run components/windowsSetup/__tests__/desktop-shell components/workspace/tools/__tests__/desktop-shell shared/__tests__/localFileUrl.spec.ts stores/__tests__/desktop-shell tests/integration/desktop-shell scripts/__tests__/others tests/integration/others
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/desktop-shell/browserShellStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | shared/__tests__/localFileUrl.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/others/localization-boundary-guard.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/others/web-boundary-guard.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/others/prompt-engineering-removal.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/localization-boundary-guard.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/desktop-shell/browserShellStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | shared/__tests__/localFileUrl.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/others/prompt-engineering-removal.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/others/web-boundary-guard.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 3ms
+ ✓ shared/__tests__/localFileUrl.spec.ts (4 tests) 4ms
+ ✓ tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts (4 tests | 1 skipped) 5ms
+ ✓ stores/__tests__/desktop-shell/browserShellStore.spec.ts (8 tests) 22ms
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 58ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 254ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 551ms
+ ✓ components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts (11 tests) 532ms
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > says from the start that restarting WSL can take about two minutes (CR-18)
+serverStore: Updating server status with: {
+  status: 'restarting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'starting' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: 'starting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'error', message: 'Backend port 42817 is in use' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'restarting' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: 'restarting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'error', message: 'Backend port 42817 is in use' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > shows no slow-start line while an update runs
+serverStore: Updating server status with: {
+  status: 'starting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+serverStore: Updating server status with: { status: 'updating', targetVersion: '1.6.1' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the Windows program that holds the port, as Mac and Linux do (CR-17)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object], [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the program that holds the port on a first install too (CR-20)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds nothing to a first install that failed for another reason (CR-20)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: undefined
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the button each Windows screen has, in Chinese too (O-1)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the button each Windows screen has, in Chinese too (O-1)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'x',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+ ✓ components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts (27 tests) 398ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 506ms
+   ✓ the demo boundary > has no product file importing demo/  504ms
+stderr | tests/integration/others/md-centric-graphql-documents.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/md-centric-graphql-documents.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 3ms
+
+ Test Files  11 passed (11)
+      Tests  71 passed | 1 skipped (72)
+   Start at  09:38:06
+   Duration  14.92s (transform 6.61s, setup 100.03s, collect 1.26s, tests 2.33s, environment 3.43s, prepare 3.21s)
+
+# exit 0

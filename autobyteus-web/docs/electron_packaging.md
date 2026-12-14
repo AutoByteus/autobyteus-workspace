@@ -254,7 +254,11 @@ WSL's Windows drive automount, `fstab` mounts and Windows interop are off
    keep less than 5 GB. Another drive is preferred when one fits.
 2. Turns on WSL when it is off (`wsl --install --no-distribution`, with Windows's
    permission prompt), then asks for one restart. A `RunOnce` entry reopens the
-   app after it.
+   app after it. **Restart now** restarts the PC; if Windows refuses, the screen
+   says to restart from the Start menu, offers Windows's message under Copy
+   details and keeps Restart now to try again. Windows programs are started with
+   a reduced environment (`wslHost.ts`), which must keep `COMPUTERNAME`:
+   `shutdown.exe` exits 203 without it.
 3. Downloads the archive of the app's own version from the GitHub release:
    `autobyteus-wsl-<version>-x64.json` and the parts it lists
    (`.tar.gz.001`, …). Each part and the joined file are checked against their

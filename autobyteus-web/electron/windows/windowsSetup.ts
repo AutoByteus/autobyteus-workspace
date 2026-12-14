@@ -134,11 +134,21 @@ export class WindowsSetup {
     return this.state
   }
 
+  // A refused restart keeps the restart pending: the screen says so, and Restart now tries again.
+  private async restartWindows() {
+    try { await this.host.run('shutdown.exe', ['/r', '/t', '0']) }
+    catch (error) {
+      const detail = failureDetail(error)
+      this.log(`Windows did not restart: ${detail}`)
+      this.fail('RESTART_PENDING', detail)
+    }
+  }
+
   async act(action: WindowsSetupAction) {
     const { step, status, failure } = this.state
     if (action === 'restartNow') {
       if (failure?.code !== 'RESTART_PENDING') this.log('Ignored restartNow: no pending Windows restart')
-      else await this.host.run('shutdown.exe', ['/r', '/t', '0'])
+      else await this.restartWindows()
     } else if (action === 'turnOnWsl' && step === 'wsl' && status === 'needsUser' && !failure) {
       this.schedule(() => this.proceed())
     } else if ((action === 'checkAgain' && failure && ['NO_DRIVE_FITS', 'WINDOWS_TOO_OLD', 'VIRTUALIZATION_OFF'].includes(failure.code))
