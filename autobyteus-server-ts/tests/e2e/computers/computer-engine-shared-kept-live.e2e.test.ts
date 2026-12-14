@@ -911,10 +911,14 @@ describe.skipIf(!READY)("shared folders and kept computers in the real Computer 
     const removed = await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
     await until(async () => (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state === "notInstalled", "the engine is removed", 300_000);
     await engineStopped();
+    // DS-016b: the node forgets the kept computers once Remove has succeeded, without holding Remove's answer for it.
+    const waitedFrom = Date.now();
+    await until(() => node.recordStates().length === 0, "the kept computers are forgotten after Remove", 30_000, 50).catch(() => undefined);
+    const forgottenWaitMs = Date.now() - waitedFrom;
     const left = { records: node.recordStates(), listed: (await list()).length, machineFolder: fs.existsSync(node.shortDir), extensionFolder: fs.existsSync(node.extensionFolder),
       workspaceKept: fs.existsSync(path.join(node.dataRoot, "computers", research, "workspace")) };
     createdIds.delete(research);
-    evidence("SKL-12", { labVolumes, deleted: deleted.status, labLeft, removed: { errors: removed.errors ?? [] }, left, hostDockerCalls: node.hostDockerCalls() });
+    evidence("SKL-12", { labVolumes, deleted: deleted.status, labLeft, removed: { errors: removed.errors ?? [] }, left, forgottenWaitMs, hostDockerCalls: node.hostDockerCalls() });
     expect(labVolumes).toEqual([`autobyteus-${lab}-data`, `autobyteus-${lab}-home`, `autobyteus-${lab}-root`, `autobyteus-${lab}-server-packages`]);
     expect(deleted.status).toBe(204);
     expect(labLeft).toEqual({ container: false, volumes: [], listed: false });
