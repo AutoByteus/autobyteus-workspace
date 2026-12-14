@@ -337,3 +337,132 @@ in `api-e2e-test-progress.md`'s PLC/DSK/RDC/SMG/CFA rows; evidence under `eviden
 (`ab27/api/API-0910`) fully disposed (VM stopped, folders removed, `docker ps -a`/`volume ls` confirmed empty
 before each stop); `ab27/downloads`/`ab27/images` cache and `ab27/w`'s build kept for the remaining item-5 cases
 (API-15, AC-001). Next: API-15, then the AC-001 failed-download case.
+
+**API-15 (plan, written before execution) + AC-001 failed-download case.** DEC-016's method: "Use existing
+sandboxed headless Chrome with test-owned node and real card, dialogs, bridge and installed package frame, both
+locales." Template: `autobyteus-web/tests/e2e/extensions-page-probe.mjs` (the Voice Input analog: a probe-owned
+real node built from `autobyteus-server-ts/dist/app.js`, a throwaway-ed25519-signed dev catalog on loopback, the
+real Nuxt dev frontend, `window.electronAPI` stubbed as the desktop shell, locale switching, `data-testid`
+locators, screenshot-on-failure, one JSON evidence file). Computer Engine needs none of Voice Input's macOS-only
+microphone (`say`/`ffmpeg`) machinery, so the new probe (`computer-engine-extensions-page-probe.mjs`, same
+directory) runs on this Linux host. Confirmed shared, generic components (`ExtensionCard.vue`,
+`ExtensionDialogs.vue`, `ExtensionsManager.vue`) render Computer Engine the same way as Voice Input; confirmed
+`data-testid`s: `extension-card-computer-engine`, `extension-state-computer-engine`, `extension-install-computer-engine`,
+`extension-reinstall-computer-engine` (shown only in `state==='failed'`), `extension-failed-computer-engine`
+(renders `item.failureMessage`), `extension-progress-computer-engine`, `extension-message-computer-engine`
+(renders the engine's own `status().message`: `TEXT.running`/`TEXT.stopped` from `server/index.mjs`),
+`extension-toggle-page-computer-engine`, `extension-remove-computer-engine`, `extension-remove-dialog` /
+`extension-remove-confirm` (generic, with Computer-Engine-specific "names the kept computers that go with the
+engine" logic per `ExtensionDialogs.vue`'s own comments, autobyteus-808 flow 5.9 / DS-016b).
+
+Traced the exact mechanism to combine AC-001 (UC-001's "download or check fails → Failed with the reason, nothing
+half-installed") into the probe rather than building a second harness: `server/index.mjs`'s `download()`
+(~L551–601) reads `AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS` and, when set, streams each pinned file from that folder
+instead of the network, always hashes the bytes, and on a SHA-256 mismatch does
+`fs.rm(part,{force:true})` then throws `'${pin.label}: the download does not match its SHA-256 pin; nothing was
+changed.'`. `prepare()` (~L673–701) downloads every needed pin first, inside `try{…}finally{removePartials}`, and
+calls `setUp()` (which creates the VM-level `home`/`dockerConfig`/`limaHome` folders and starts the VM) only after
+every download has already succeeded — so a download failure can never reach `setUp()`, let alone VM creation:
+"nothing half-installed" holds structurally, before any VM-level folder exists. `install(ctx)` is a thin wrapper
+(`await prepare(ctx, signal)`, no catch) — the server part itself never renders a card state. Core's
+`extension-manager.ts` catches the rejection: `this.installFailures.set(id, errorMessage(error))` (L434), and the
+next status read returns `state: "failed", failureMessage: installFailure` (L336-338) — the exact same generic
+mechanism `ExtensionCard.vue` renders through `extension-failed-${id}`/`item.failureMessage`. This is core-owned,
+identical for every extension; no computer-engine-specific re-derivation needed.
+
+**Planned mechanism (no process restart, no mutation of `ab27/downloads`):** the probe's own `AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS`
+points at a probe-owned scratch folder seeded with copies of the three Linux x64 pins already cached in
+`ab27/downloads` (`lima-2.3.1-Linux-x86_64.tar.gz`, `ubuntu-26.04-server-cloudimg-amd64-20261129.img`,
+`docker-29.10.2-linux-x86_64.tgz` — confirmed present and matching `LINUX_X64_PINS` in `server/index.mjs`). For
+the failed-download case, flip a byte in the scratch copy of one pin (breaking its SHA-256) immediately before
+clicking Install; `download()` re-reads the file from disk on each call (no caching across installs for a fresh,
+never-installed extension), so no server restart is needed. After observing the Failed card and its exact
+SHA-256-mismatch message, restore the pin's correct bytes from the untouched `ab27/downloads` original and click
+"Install again" for the real, successful install — proving AC-001 ("Failed, nothing left") and part of AC-013
+("actionable failures") together, then continuing the same probe run into the Running/Stopped, page, locale and
+Remove cases on the one successful install.
+
+**Planned cases (probe IDs, all through the real product's own install/status/action paths, no Electron, both
+locales where AC-013 requires it):**
+- R1 — Not installed: card shows platform download cost (~0.90 GiB on Linux) and the Linux prerequisite text
+  before Install (REQ-006, UC-002's "names exactly what is missing" is a separate case below if QEMU/KVM can be
+  hidden safely; otherwise recorded as Not Tested with reason, since removing host KVM access is not a safe
+  per-case toggle in this shared environment).
+- R2 — Install with a corrupted pin: Failed card, exact message, nothing left (no VM folder, no stamp) — AC-001 +
+  part of AC-013.
+- R3 — Install again with the pin restored: phase progression without a stuck Loading overlay, final Installed +
+  `TEXT.stopped` ("Stopped: starts when a computer starts") — rest of AC-013, DEC-016.
+- R4 — Running vs Stopped: `POST /rest/computers` (`kind:"plain"`) to create a kept computer, which starts the
+  VM; card flips to "Running"; delete the computer, card reverts to "Stopped: starts when a computer starts"
+  (REQ-006's "correct stopped status").
+- R5 — Package page: `ui/index.html`'s two sections load in the frame, height follows its `ResizeObserver`/
+  `postMessage({resize:{height}})` contract (contract §5), no stuck loading state (AC-013's "proper height, no
+  Loading overlay").
+- R6 — zh-CN: translated card title ("计算机引擎") and description (`extension.json`'s `translations.zh-CN`);
+  package page content stays English by design (static page, no locale JS) and still loads/resizes.
+- R7 — Remove: create a kept computer first, click Remove, confirm the dialog names the kept computer before
+  confirming (UC-005, autobyteus-808 DS-016b), confirm it is gone afterward and the card returns to Not
+  installed, extension folder removed; no duplicate controls after a repeat open/close (AC-013's
+  Alternate/Failure column).
+- UC-007's "Restart now"/"Later" access-change dialog needs a second kept computer whose folders change while
+  busy; deferred unless R4/R7's setup makes it cheap to add once the probe is running — recorded as Not Tested
+  with the reason if it is not added, not silently dropped.
+
+Durable coverage decision: `Use Temporary Executable Probe Only` — a one-off Node+Playwright script matching the
+existing `extensions-page-probe.mjs` convention for this kind of card/dialogs/page proof (not added to the
+default CI-run suite, per that file's own precedent), kept in the repository at
+`autobyteus-web/tests/e2e/computer-engine-extensions-page-probe.mjs`.
+
+### API-15 result · 2026-12-14 UTC (R1/R2/R3/R5/R6/R7 Pass; R4 — ambiguity, reported, waiting)
+
+R1, R2, R3, R5, R6, R7 all passed, each confirmed stable across the attempts that reran them (two harness-only
+fixes along the way, both fully explained and proven inertly before their one rerun each, recorded in
+`api-e2e-test-progress.md`'s 10:00/10:09/10:16/10:25/10:36 UTC checkpoints): AC-001 ("failed download → Failed,
+nothing left" — the exact SHA-256 message, no setup stamp, no VM folder, no half-installed state) and the rest of
+AC-013 (download cost and Linux prerequisite before Install; phase progression into a real successful install
+with no stuck Loading overlay; the package page's two sections loading and resizing in en and zh-CN; the Remove
+dialog correctly naming the kept computer before confirming, then Not installed with the extension folder gone
+and no duplicate controls after a repeat open/close) are all directly proven on real Linux QEMU/KVM.
+
+**R4 ("Running vs Stopped: the card follows it both ways") did not complete as planned — not a timeout I can
+just enlarge again, and not a product defect I can call a `Fail` on either; it is a genuine requirement-reading
+ambiguity, fully mechanism-explained from source, reported to the SD below.**
+
+What happened, across three attempts with escalating wait budgets (60 s → 150 s → 240 s, each a harness-only fix
+proven inertly before its one rerun per the standing rule): every time, the card's message stayed on "Running"
+for the *entire* wait, no matter how long, and the page's own auto-captured failure screenshot confirms it (still
+"Running" at both the 150 s and the 240 s timeout). Yet the very next cases in the same run (R5, R6, R7), which
+each call `openExtensions()` again, read the card as already "Stopped:" — R7's own screenshot shows the Remove
+dialog correctly naming "api-15-probe" with the background card already reading "Stopped:", taken only seconds
+after R4 gave up. So the real backend state does settle to stopped — just never while the same page instance
+stays mounted and merely waiting, however long I wait.
+
+Root cause, fully traced from source, not a hang: `stores/extensionsStore.ts`'s `refresh()` only re-arms its own
+poll (`EXTENSIONS_POLL_INTERVAL_MS = 1000`) when `this.pageOpen && this.isBusy`, and `isBusy` is
+`item.state === 'installing' || item.state === 'updating' || item.starting` — none of which cover an
+already-installed, already-"On" extension whose kept computer underneath it is merely starting or stopping. The
+Extensions page's own `onMounted`/`onBeforeUnmount` (`ExtensionsManager.vue`) call `store.open()`/`store.close()`,
+so the card's text is fetched exactly once per mount and never again until the component unmounts and remounts —
+confirmed by grepping the whole frontend for any extension-status subscription/push channel (none exists; the
+1 s `isBusy` poll and the one-shot mount fetch are the only two channels). This file is unchanged by this ticket
+(`git diff --stat bf5f0c8b26 -- stores/extensionsStore.ts` is empty): the mechanism is pre-existing, generic to
+every extension, not something autobyteus-27 introduced.
+
+The ambiguity: REQ-006 says "correct stopped status" and AC-013 says "Running or 'Stopped: starts when a computer
+starts'" for the trigger "Open card … in isolated app" — both read naturally as "the status shown when you open
+or look at the card is correct," which the product already satisfies (confirmed: reopening the page always shows
+the true current state). Neither says the text must keep tracking live, second by second, while the same page
+stays open without any re-fetch trigger — but a real user who creates a kept computer and stays on the Extensions
+page watching it stop would, under the current implementation, see it frozen on "Running" indefinitely until they
+navigate away and back. R4's own case title ("the card follows it both ways") was my own stronger framing of
+REQ-006 while planning the case, not a quote from the approved text — so this is a **Requirement Gap**, not a
+confirmed defect: I do not know whether the approved intent for Changed UC-005 was open/view-time correctness
+(already met) or continuous live tracking (not met, by a pre-existing, generic, out-of-this-ticket's-diff
+mechanism shared with every other extension). Recorded here per Coverage Investigation Rules' "If test validity
+cannot be decided from the approved artifacts, classify a `Requirement Gap` … and route it before forcing
+implementation changes" — reported to the SD, not resolved unilaterally, and not patched around in the probe
+(which would hide the real, demonstrated discrepancy rather than prove intended behavior). Evidence: the three
+attempts' `evidence.json`/`backend.log`/`R4-running.png`/`R4-failure.png` under
+`test-results/api-15-computer-engine-extensions-page{,-attempt4-superseded,-attempt5-superseded}/`, and the sixth
+(current, canonical) attempt's full R1-R3/R5-R7 Pass plus R4 Fail, kept at
+`test-results/api-15-computer-engine-extensions-page/`.
