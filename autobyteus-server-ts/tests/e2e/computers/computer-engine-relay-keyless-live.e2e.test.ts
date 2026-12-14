@@ -372,12 +372,22 @@ describe.skipIf(!READY)("computers With AutoByteus in the real Computer Engine, 
       host: (await hostPeers()).filter((p) => p.computer === true).map((p) => ({ name: p.name, paired: p.paired, sameNodeId: p.nodeId === first.nodeId })),
       lab: ((await nodeClient(`http://127.0.0.1:${port}`, credential).gql("{ peerNodes { name paired relation } }")).peerNodes as Json[]),
     });
+    // SR-040/DEC-039 (autobyteus-344): a kept computer's node installs and updates its agent runtimes on its own
+    // (computer-container-spec.ts's temporary-only switch is absent here). Record whether each one started,
+    // finished or failed, and how long it took, from the same three stages already used for the relayed-turn
+    // proof below - readiness and the relayed turns are never made to wait on this, only observed alongside them.
+    const installWatchStart = Date.now();
+    const runtimeInstall = async (label: string) => {
+      const read = await nodeClient(`http://127.0.0.1:${port}`, credential).gql(
+        "{ agentRuntimeInstallMode agentRuntimes { runtimeKind installed installedVersion operation { kind state command error } } }");
+      return { label, elapsedMs: Date.now() - installWatchStart, mode: read.agentRuntimeInstallMode, rows: read.agentRuntimes };
+    };
     const stages: Json[] = [];
     const stage = async (label: string) => {
       const entry = await keptReady(lab, label);
       await nodeAnswers(port, credential);
       stages.push({ label, nodeAddress: entry.nodeAddress, sameNodeId: entry.nodeId === first.nodeId, paired: await paired(),
-        turn: await relayedTurn(port, credential, String(first.nodeId), label) });
+        turn: await relayedTurn(port, credential, String(first.nodeId), label), runtimeInstall: await runtimeInstall(label) });
     };
     await stage("first start");
     expect((await node.rest("POST", `/computers/${lab}/stop`)).status).toBe(200);
