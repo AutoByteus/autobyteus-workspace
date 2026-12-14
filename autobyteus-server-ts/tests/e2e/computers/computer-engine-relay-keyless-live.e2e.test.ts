@@ -187,6 +187,33 @@ describe.skipIf(!READY)("computers With AutoByteus in the real Computer Engine, 
   }, VM_CASE);
 
   it("RLY-02 (AC-002): a computer With AutoByteus is ready, paired, offered the relay, with its package and folder", async () => {
+    // SR-036/037 real proof ("Real proof after review and implementation", design-spec.md § SR-036): create a
+    // computer With AutoByteus at least five times in this one run, recording every attempt and every logged
+    // "pairing attempt" reason. The first four are throwaway (created, confirmed paired, then destroyed); the
+    // fifth is this case's own kept computer, used below and by RLY-03..07.
+    let seenPairingLines = 0;
+    const newPairingLines = () => {
+      const lines = node.outputMatching(/pairing attempt/);
+      const fresh = lines.slice(seenPairingLines);
+      seenPairingLines = lines.length;
+      return fresh;
+    };
+    const repeats: Json[] = [];
+    for (let n = 1; n <= 4; n += 1) {
+      const start = Date.now();
+      const extra = await node.callTool("create_computer", { autobyteus: {} });
+      const readyMsN = Date.now() - start;
+      if (!extra.ok) node.keepOutput();
+      expect(extra.ok, `repeat ${n}/5: ${extra.code}: ${extra.message ?? extra.text}`).toBe(true);
+      const extraId = extra.result!.computerId as string;
+      createdIds.add(extraId);
+      const pairingAttemptLines = newPairingLines();
+      const destroyedExtra = await node.callTool("destroy_computer", { computerId: extraId });
+      createdIds.delete(extraId);
+      expect(destroyedExtra.ok, `repeat ${n}/5 destroy`).toBe(true);
+      repeats.push({ n, ok: extra.ok, readyMs: readyMsN, pairingAttemptLines, destroyed: destroyedExtra.ok });
+    }
+
     const shared = path.join(node.home, "AutoByteus-Shared", "inputs");
     fs.mkdirSync(shared, { recursive: true });
     fs.writeFileSync(path.join(shared, "input.txt"), "shared input\n");
@@ -195,7 +222,8 @@ describe.skipIf(!READY)("computers With AutoByteus in the real Computer Engine, 
     const created = await node.callTool("create_computer", { autobyteus: { agentPackages: [packageDir] }, sharedFolders: [{ name: "inputs" }] });
     const readyMs = Date.now() - started;
     if (!created.ok) node.keepOutput();
-    expect(created.ok, `${created.code}: ${created.message ?? created.text}`).toBe(true);
+    expect(created.ok, `repeat 5/5: ${created.code}: ${created.message ?? created.text}`).toBe(true);
+    const pairingAttemptLines5 = newPairingLines();
     computer = created.result!;
     createdIds.add(computer.computerId);
     record = node.records().find((r) => r.computerId === computer.computerId)!;
@@ -214,9 +242,10 @@ describe.skipIf(!READY)("computers With AutoByteus in the real Computer Engine, 
       argv: ["sh", "-c", "cat /home/autobyteus/shared/inputs/input.txt; touch /home/autobyteus/shared/inputs/x; echo touch=$?"] });
     const release = (await docker("exec", `autobyteus-${computer.computerId}`, "cat", "/opt/autobyteus/server-package/dist/release-identity.json")).stdout.trim();
     const models = await client.nativeModels();
-    evidence("RLY-02", { readyMs, plainDestroyed: destroyed.ok, state: record.state, image: record.image, release,
+    evidence("RLY-02", { repeats, attempt5: { readyMs, pairingAttemptLines: pairingAttemptLines5 }, plainDestroyed: destroyed.ok, state: record.state, image: record.image, release,
       agents: computer.node?.agents, sharedFolders: computer.sharedFolders, hostPeers: peers, computerPeers, availability,
       relayVariables: relays.map((entry) => entry.replace(hostNodeId, "<host node>")), shared: folder.result?.stdout, hasRelayModel: models.includes(RELAY_MODEL) });
+    expect(repeats.every((entry) => entry.ok && entry.destroyed), JSON.stringify(repeats)).toBe(true);
     expect(record).toMatchObject({ state: "ready", image: NODE_IMAGE });
     expect(peers).toEqual([expect.objectContaining({ name: computer.computerId, paired: true, nodeId: record.node.nodeId })]);
     expect(computerPeers).toEqual([expect.objectContaining({ name: "host", paired: true, relation: "own", nodeId: hostNodeId })]);
