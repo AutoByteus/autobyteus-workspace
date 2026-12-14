@@ -3,7 +3,7 @@
 - Ticket: Project Task `autobyteus-344` (project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`), from `/project_task_manager`
 - Outcome: Architecture Design Complete, `SR-002`. Task size `Large`, architectural risk `High` (rationale in `design-spec.md`, Task Size And Architectural Risk)
 - Route: independent architecture review, per the handoff rule for Large or High
-- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node`, branch `codex/autobyteus-344-harnesses-on-every-node`; base `origin/personal` at `3ffdc89654`; finalization target `origin/personal`. Not pushed
+- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node`, branch `codex/autobyteus-344-harnesses-on-every-node`; base `origin/personal` at `76002e753d` (rebased from `3ffdc89654`; no cited code changed upstream); finalization target `origin/personal`. Not pushed
 - Ticket folder: `tickets/in-progress/autobyteus-344-harnesses-on-every-node/`
 
 ## Approvals
