@@ -1,0 +1,5 @@
+[s1516 seed-finish] node up {"status":"ok","message":"Server is running"}
+[s1516 seed-finish] seeded state {"records":[["autobyteus/lead-radar","1.2.0"]],"searches":2,"leads":6,"drafts":6,"vaultEntries":1,"detailsDigest":"1b45193af57d1dde"}
+[s1516 seed-finish] 1.2.0 button words "Chat with the agent" | title bar "Lead Radar Runs on your own runtime · nothing is posted"
+[s1516 seed-finish] snapshot saved
+[s1516 seed-finish] PASS

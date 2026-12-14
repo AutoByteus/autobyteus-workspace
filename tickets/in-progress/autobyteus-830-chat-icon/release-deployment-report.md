@@ -132,4 +132,21 @@ three failures are Codex's usage limit. Known gap: Codex run start was not exerc
 - Merged into `personal`: `2102e534b9` (`--no-ff`); licensing, hygiene, Secret Gate (7 commits) passed; pushed
   `f074d0c795..2102e534b9`; the user's checkout fast-forwarded to it. `verify` run `49208162753` on `personal` passed.
 - Tag `application-sdk-v0.4.2` (annotated) on `2102e534b9`, pushed after the four beta runs succeeded. Run
-  `49209292963`.
+  `49209292963`: `verify` and `publish` succeeded.
+- npm: all four packages at `0.4.2` (`latest`), each `dist.integrity` equal to the sha512 of the tarball the run
+  uploaded. From the tagged commit, `application-sdk:verify-packed --registry` passed with pnpm 10.28.2, 11.29.1 and
+  12.29.0 (a plain pnpm 10.28.2 put first on `PATH`; see FU-004).
+
+### Lead Radar 1.2.1
+
+- Ticket branch: ranges `^0.4.2` and the lockfile from npm (only the four SDK entries changed), README install line;
+  commit `1f3d0c3`.
+- An application restart (update to `v1.5.17-beta.1`, 04:10 UTC) stopped the first fresh-clone check run during
+  `npm ci`; no process was left; rerun from a new clone.
+- Fresh clone of `1f3d0c3`: `npm ci --include=dev`, typecheck, tests (255 passed, 42 gated), build, validate,
+  `package:release` with `COPYFILE_DISABLE=1`, secret gate, file-name checks, checksum and tar listing (22 members, no
+  AppleDouble) passed. Release file sha256 `d963f01ec30e513c32faa5241977117893dc0cb093fab98e42269b9f0e2ae2cf`.
+- UI and phone e2e on that file (DEC-006), attempt 1: UI 9 of 9; **phone failed** (`PHONE-789-01`): the launcher's name
+  was "Chat with the agent, new reply" (unseen-reply dot shown) where the test expects "Chat with the agent"; its
+  other facts matched. Ours (test code, timing); sent to `/api_e2e_engineer`; not rerun, not tagged. Log:
+  `evidence/delivery/lead-radar-e2e-attempt-1-phone-failure.txt`.
