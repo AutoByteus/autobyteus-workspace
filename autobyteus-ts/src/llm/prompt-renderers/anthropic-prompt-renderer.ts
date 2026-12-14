@@ -144,7 +144,7 @@ export class AnthropicPromptRenderer extends BasePromptRenderer {
         }
 
         let mimeType: ValidImageMime = 'image/jpeg';
-        if (source && await isValidMediaPath(source)) {
+        if (source && isValidMediaPath(source)) {
           const detected = getMimeType(source);
           if (VALID_IMAGE_MIMES.has(detected as ValidImageMime)) {
             mimeType = detected as ValidImageMime;

@@ -1,0 +1,8 @@
+# Case ID: API-05-extra
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts --no-watch (RUN_NATIVE_OUTPUT_LIMIT_E2E=1), my timeout 1500 s
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; in-process studio server harness (vitest); env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development; AUTOBYTEUS_TEST_VAULT=<test-vault> (Anthropic key only)
+# Date: 2026-12-14T17:42:36Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (1000 lines in the full log, kept in the run's scratch folder) is not committed
+
+exit=124

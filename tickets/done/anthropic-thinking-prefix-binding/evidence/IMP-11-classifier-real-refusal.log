@@ -1,0 +1,9 @@
+# Check ID: IMP-11
+# Command: vite-node classify.ts: isPrefixBoundReasoningRefusal on the real 400 text recorded in evidence/probe-run3-overwrite-red.json (the product's wrapped message, as the SDK error and nested response data)
+# Commit: 4f386fb71d
+# Environment: Linux 6.12.54-linuxkit (root), node v22.23.5, pnpm 10.28.2, NODE_ENV=development
+# Date: 2026-12-14
+
+plain message: true
+nested response.data.error.message: true
+unrelated 400: false

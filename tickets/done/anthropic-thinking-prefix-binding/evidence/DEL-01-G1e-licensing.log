@@ -1,0 +1,7 @@
+Mon Dec 14 20:49:27 UTC 2026
+98c9fdcead6dec7dd348ec3c71ecd3517e77297a
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9926
+# exit 0
+Mon Dec 14 20:49:32 UTC 2026

@@ -46,6 +46,19 @@ describe('replaceFileDurably', () => {
     expect(fs.readFileSync(filePath, 'utf8')).toBe('x\n');
   });
 
+  it('writes a buffer as its exact bytes (a pinned media file), with the same sync order', () => {
+    const filePath = path.join(tempDir(), 'media', 'picture.png');
+    const bytes = Buffer.from([0xff, 0x00, 0x80, 0xfe, 0x0a]);
+    const order: string[] = [];
+    vi.spyOn(fs, 'fsyncSync').mockImplementation(() => { order.push('fsync'); });
+
+    replaceFileDurably(filePath, bytes);
+
+    expect(order).toEqual(['fsync', 'fsync']);
+    expect(fs.readFileSync(filePath)).toEqual(bytes);
+    expect(fs.existsSync(`${filePath}.tmp`)).toBe(false);
+  });
+
   it('ignores a folder sync the platform does not support', () => {
     const filePath = path.join(tempDir(), 'snapshot.json');
     let calls = 0;

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eo pipefail
+D=$(dirname "$0")
+"$D/fetch" "$2"
+git diff --check "$2" HEAD
+git merge-base --is-ancestor "$2" HEAD
+pnpm check:module-cycles 2>&1 | tee "$D/strict-$1.log" | tail -13
+grep -F "target:    origin/personal = $2" "$D/strict-$1.log"
+grep -F "candidate: $(git rev-parse HEAD)" "$D/strict-$1.log"
+scripts/check_secrets.sh origin/personal..HEAD 2>&1 | tee "$D/secret-$1.log"

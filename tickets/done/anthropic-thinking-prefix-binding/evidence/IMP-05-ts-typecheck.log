@@ -1,0 +1,15 @@
+# Check ID: IMP-05
+# Command: pnpm -C autobyteus-ts exec tsc -p tsconfig.build.json --noEmit (exit 0); pnpm -C autobyteus-ts exec tsc -p tsconfig.json --noEmit (tests included; exit 2, 202 errors, all in files the ticket did not change or on lines it did not change)
+# Commit: 4f386fb71d (working tree identical, only design-spec.md uncommitted)
+# Environment: Linux 6.12.54-linuxkit (root), node v22.23.5, pnpm 10.28.2, NODE_ENV=development
+# Date: 2026-12-14
+
+## src build config: exit 0, no output
+
+## full config (tests included): error count and errors in files this ticket touched
+total: 202 errors
+tests/unit/agent/loop/agent-turn-runner.test.ts(206,76): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.
+tests/unit/agent/loop/agent-turn-runner.test.ts(209,20): error TS2358: The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter.
+tests/unit/agent/loop/agent-turn-runner.test.ts(209,73): error TS2339: Property 'turnId' does not exist on type 'never'.
+tests/unit/agent/loop/agent-turn-runner.test.ts(215,11): error TS2358: The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter.
+tests/unit/memory/direct-compaction-harness.ts(17,7): error TS2741: Property 'usesCachedSummary' is missing in type '{ requestCachedSummary: () => never; requestTranscriptSummary: () => never; fitsInputBudget: () => never; }' but 

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import mime from 'mime-types';
 import { getMediaFileKindFromPath } from '../../utils/media-file-kind.js';
@@ -43,15 +44,13 @@ export function isBase64(s: string): boolean {
 }
 
 /**
- * Check if path exists and has a valid media extension.
+ * Whether `filePath` is a local media file the readers read from disk: a media extension and an existing regular file.
+ * Synchronous (one `stat`), so the run's memory can use the same test when it pins a message's media.
  */
-export async function isValidMediaPath(filePath: string): Promise<boolean> {
+export function isValidMediaPath(filePath: string): boolean {
   try {
     if (!getMediaFileKindFromPath(filePath)) return false;
-    
-    await fs.access(filePath);
-    const stat = await fs.stat(filePath);
-    return stat.isFile();
+    return fsSync.statSync(filePath).isFile();
   } catch {
     return false;
   }
@@ -152,7 +151,7 @@ export async function mediaSourceToBase64(mediaSource: string): Promise<string> 
     return await urlToBase64(mediaSource);
   }
 
-  if (await isValidMediaPath(mediaSource)) {
+  if (isValidMediaPath(mediaSource)) {
     return await fileToBase64(mediaSource);
   }
 

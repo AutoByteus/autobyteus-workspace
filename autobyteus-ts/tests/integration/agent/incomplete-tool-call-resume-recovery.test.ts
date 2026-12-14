@@ -75,7 +75,7 @@ describe('incomplete native Tool protocol restore boundary (API/E2E)', () => {
         agent_id: agentId,
       });
       expect(WorkingContextSnapshotSerializer.validate(invalidPayload)).toBe(false);
-      snapshotStore.write(agentId, invalidPayload);
+      snapshotStore.write(agentId, invalidPayload, []);
       const snapshotPath = path.join(tempDir, 'agents', agentId, 'working_context_snapshot.json');
       const memoryManager = new MemoryManager({ store, workingContextSnapshotStore: snapshotStore });
       new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(

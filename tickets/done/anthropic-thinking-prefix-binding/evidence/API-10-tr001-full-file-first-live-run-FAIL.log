@@ -1,0 +1,38 @@
+# Case ID: TR-001
+# Command: cd autobyteus-server-ts && env -i ... AUTOBYTEUS_TEST_VAULT=<test-vault> RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1 vitest run <file> --no-watch --reporter=verbose
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the durable test file carries the TR-001 fix (vault open + per-case key check) and, where stated, the hardened PM102-E2E-003 assertions; committed with API-REV-002
+# Environment: built server; real test vault (Anthropic key only), RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1, live claude-haiku-5-5; test file with the TR-001 vault edit, assertions not yet hardened. Result: 003 failed 'exactly one refused request' (2 refusals); no receipts were taken for this run
+# Date: 2026-12-14T20:18:49Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (137 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media on the built server, OpenAI-compatible provider (autobyteus-102 PM102-E2E-001) > PM102-E2E-001: every request carries the panel the model saw, not the file's current content; the run folder holds one pinned file per image; a restart keeps them; sync skips the folder; deleting the run removes it 10416ms
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-002: Anthropic accepts every request of an overwrite workload with kept thinking, and each request carries the panels as first seen 19449ms
+ × tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-003: a run written before the upgrade is restored, overwrites its old image path under fresh thinking, is refused by Anthropic, and continues in the same turn 27890ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-003: a run written before the upgrade is restored, overwrites its old image path under fresh thinking, is refused by Anthropic, and continues in the same turn
+AssertionError: exactly one refused request: {"type":"error","error":{"type":"invalid_request_error","message":"messages.8.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \"drop_block\". That setting requires the `thinking-binding-controls-2026-08-01` value in the `anthropic-beta` header. Content before this block differs from when it was created."},"request_id":"req_011Ci2EfWfZ56eww9Gzxuxuf"} | {"type":"error","error":{"type":"invalid_request_error","message":"messages.10.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \"drop_block\". That setting requires the `thinking-binding-controls-2026-08-01` value in the `anthropic-beta` header. Content before this block differs from when it was created."},"request_id":"req_011Ci2EgBnHMDCzeBr6Vk1Hs"}: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts:528:113
+    526|     }
+    527|     // The real refusal, on the real wording the classifier keys on.
+    528|     expect(refused.length, `exactly one refused request: ${refused.map…
+       |                                                                                                                 ^
+    529|     expect(String(refused[0]!.errorBody), "the provider's binding refu…
+    530|     expect(String(refused[0]!.errorBody)).toContain("bound to a differ…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  20:17:39
+   Duration  69.36s (transform 466ms, setup 201ms, import 523ms, tests 67.60s, environment 0ms)
+
+exit=1

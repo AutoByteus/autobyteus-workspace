@@ -1,0 +1,21 @@
+# Case ID: API-04
+# Command: node api04-journey.mjs under env -i (stdout of run 5)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence
+# Environment: Linux (root container), node v22.23.5; scratch node = built server (dist/app.js, fix at 4f386fb71d) on a scratch data dir under tests/.tmp (deleted after); HOME=<scratch>/home; live test vault (Anthropic key only); every member autoExecuteTools=false in the COPY
+# Date: 2026-12-14T17:08:01Z
+
+## scratchServer: {"pid":46189,"port":39169,"runtimeRootInsideTestsTmp":true}
+## listedTeam: {"found":true,"members":[{"memberAddress":"/job_application_agent","status":"offline","lastTurnFailed":false},{"memberAddress":"/computer_use_operator","status":"offline","lastTurnFailed":true},{"memberAddress":"/writing_reviewer","status":"offline","lastTurnFailed":false}]}
+## storedHistory: {"frames":189,"byType":{"SYSTEM_INSTRUCTIONS_SUPPLIED":7,"TURN_STARTED":5,"INTER_AGENT_MESSAGE":4,"TOOL_EXECUTION_STARTED":57,"TOOL_EXECUTION_SUCCEEDED":56,"SEGMENT_START":17,"SEGMENT_CONTENT":17,"SEGMENT_END":17,"TOOL_EXECUTION_FAILED":1,"TURN_COMPLETED":5,"TURN_FAILED":2,"SYSTEM_TASK_NOTIFICATION":1},"turnFailedFrames":2,"lastFailure":{"turn_id":"turn_0025","code":"LLM_PROVIDER_ERROR","message":"Error in Anthropic streaming: Error: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages.293.content.0: Invalid "}}
+## streams: {"rootFrames":4,"ownFrames":3}
+## continue: {"used":"CONTINUE_TURN on the stored failure","outcome":"accepted"}
+## providerCalls: [{"index":0,"status":200,"stopReasons":["tool_use"],"messages":296,"thinkingBlocksSent":0,"imageBlocksSent":20,"thinkingParameter":null,"effort":"medium","errorBody":null},{"index":1,"status":200,"stopReasons":["tool_use"],"messages":298,"thinkingBlocksSent":1,"imageBlocksSent":20,"thinkingParameter":null,"effort":"medium","errorBody":null},{"index":2,"status":200,"stopReasons":["tool_use"],"messages":300,"thinkingBlocksSent":2,"imageBlocksSent":20,"thinkingParameter":null,"effort":"medium","errorBody":null},{"index":3,"status":200,"stopReasons":["end_turn"],"messages":302,"thinkingBlocksSent":3,"imageBlocksSent":20,"thinkingParameter":null,"effort":"medium","errorBody":null}]
+## turn: {"stoppedBecause":"TURN_COMPLETED","ownFrameTypes":{"AGENT_STREAM_SNAPSHOT":1,"AGENT_STATUS":5,"AGENT_INPUT_STATE":4,"SYSTEM_INSTRUCTIONS_SUPPLIED":1,"TURN_STARTED":1,"SYSTEM_TASK_NOTIFICATION":2,"SEGMENT_START":4,"SEGMENT_CONTENT_BATCH":6,"SEGMENT_END":4,"TOKEN_USAGE_UPDATED":4,"TOOL_APPROVAL_REQUESTED":3,"TOOL_DENIED":3,"ASSISTANT_COMPLETE":1,"TURN_COMPLETED":1},"toolApprovalRequests":3,"toolExecutionsStarted":0,"errorFrames":0,"turnStarted":1,"turnCompleted":1}
+## errorFrames: []
+## serverLogErrorLines: ["AgentExternalEventNotifier (NotifierID: 8251dba9-11bf-4a18-bbdd-e915d581aeb5, AgentID: computer_use_operator_3ac50820b8ae409a9116a647f68d494b) emitted agent_tool_denied. Kwarg keys for emit: agent_id,payload","AgentExternalEventNotifier (NotifierID: 8251dba9-11bf-4a18-bbdd-e915d581aeb5, AgentID: computer_use_operator_3ac50820b8ae409a9116a647f68d494b) emitted agent_tool_denied. Kwarg keys for emit: agent_id,payload","AgentExternalEventNotifier (NotifierID: 8251dba9-11bf-4a18-bbdd-e915d581aeb5, AgentID: computer_use_operator_3ac50820b8ae409a9116a647f68d494b) emitted agent_tool_denied. Kwarg keys for emit: agent_id,payload"]
+## toolsRequested: {"run_bash":3}
+## copyAfter: {"snapshotMessages":333,"mediaStrings":20,"mediaStringsPinned":0,"pinnedFilesOnDisk":0,"reasoningRefusedTraces":0}
+## terminate: {"success":true}
+## serverStopped: {"pid":46189}
+## founderSourceUnchanged: {"before":{"working_context_snapshot.json":"ea7b4a01f6424566","raw_traces_active.jsonl":"1b1bea25b17943ec","raw_traces_manifest.json":"20c701b026c1ed10"},"after":{"working_context_snapshot.json":"ea7b4a01f6424566","raw_traces_active.jsonl":"1b1bea25b17943ec","raw_traces_manifest.json":"20c701b026c1ed10"},"identical":true}
+exit=0

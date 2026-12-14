@@ -68,7 +68,7 @@ const diagnostic = (
 
 /** A local media file (the sources the renderers read whole from disk) larger than the inline cap. */
 const isLocalFileOverInlineLimit = async (source: string): Promise<boolean> => {
-  if (!(await isValidMediaPath(source))) return false;
+  if (!isValidMediaPath(source)) return false;
   try {
     return (await fs.stat(source)).size > INLINE_MEDIA_MAX_BYTES;
   } catch {

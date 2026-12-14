@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eo pipefail
+export GIT_TERMINAL_PROMPT=0
+for try in 1 2 3; do
+ if timeout -k 5s 90s git -c http.version=HTTP/1.1 fetch origin personal; then
+   git rev-parse origin/personal
+   date -u
+   test "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse origin/personal)"
+   if [[ -n $1 ]]; then test "$(git rev-parse origin/personal)" = "$1"; fi
+   exit 0
+ fi
+ sleep 3
+done
+exit 1
