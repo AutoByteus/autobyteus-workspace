@@ -2,15 +2,17 @@
 
 ## Document Status
 
-- Status: `Ready for Approval`. One decision needs the founder: DEC-001.
-- Current solution revision ID: `SR-001`
+- Status: `Approved` (SR-002).
+- Current solution revision ID: `SR-002`
 - Package identifier: `autobyteus-844-app-runtime-switch`
 - Request / ticket: Project Task `autobyteus-844` (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's word of 2026-12-14
 - Requirements owner: Solution Designer
 - Date: 2026-12-14
-- Approved by and reference: not yet. DEC-001 is with the founder.
-- Exact approved requirements baseline: —
+- Approved by and reference: Solution Designer within the founder's direction, user informed.
+  - The founder's direction, 2026-12-14, in the Solution Designer's conversation: "enable the runtime model switch for individual apps … otherwise the user is locked to one runtime … very nicely architectured … in the future when we built other vertical AI applications it … becomes … a general feature", and "the majority of vertical AI applications will have … this agent chat window, otherwise we will not … design this universal vertical application framework".
+  - DEC-008 (switch at any time, option B) follows from it. DEC-001 was asked twice and not answered, so I decided it as recommended. The founder was told in the same conversation and can still change it.
+- Exact approved requirements baseline: this document at SR-002.
 - Behavior-defining supplements: the Product Team's design of the app chat card and picker (to be requested after DEC-001; L14).
 
 ## Problem And Desired Outcome
@@ -23,6 +25,7 @@
 - **Desired outcome:** the main product's failed-turn card, with the same wording, behaviour and switch, works in the SDK chat panel.
   - The user continues the same conversation, either on another runtime and model or on the same one after the reset.
   - It is built into the application framework, so every app that uses the panel gets it.
+- **Scope widened at SR-002 (the founder's direction, DEC-008):** the user can also switch the conversation's runtime and model at any time from the chat panel, not only after a failure. An app no longer locks the user to one runtime, and every app with the chat panel gets this from the framework.
 - **Observable success:** on a built server with a scripted usage-limit failure in Lead Radar's chat, on the phone and on the desktop:
   - the card shows "Codex usage limit reached", the reset time, Continue and Switch model;
   - "Switch and continue" with another model makes the agent answer in the same conversation, without the question being resent;
@@ -52,6 +55,8 @@
 | UC-009 | User | A team member's conversation in an app's chat panel (the panel's address names a member) | As UC-001..UC-007 for that member; only that member switches | — | New | — | Same card per member | Supported Normal Scenario by contract (autobyteus-789 contract B: member conversations); no shipped app uses it yet |
 | UC-010 | Contract | An app installed before this change (built with SDK 0.4.2 or older) runs on the new AutoByteus | Nothing changes for it: its chat reads, sends, stops and shows failures as today, with "Try again" | — | Passing through | I-03, I-16 | Same as current | Task constraint (816) |
 | UC-011 | Contract | An app built with the new SDK runs on an AutoByteus that does not offer the switch | Its chat still reads, sends and shows a failure with its reason; nothing breaks | — | New | — | Degrades to showing the failure (design decides the exact card) | Supported: apps are released separately (DESIGN.md rule 9, listing exception) |
+| UC-013 | User | Any time the agent is not working, the user opens the conversation's model from the chat panel's header (it shows the runtime and model the conversation runs on) | The same picker as UC-002, with the main product's model setting, the conversation's current model preselected, and only models that can run now. Choosing another model and confirming switches the conversation (or only that team member). Nothing is sent: the next message goes to the new model with the hand-over, and the main product's "Agent runtime changed" row shows in the conversation. The header then shows the new model | While the agent works, the model can be seen but not changed (as Settings refuses a live run in the main product); a refused switch changes nothing and says why | New | Apps: none (I-08). Main product: the run's Settings (a stopped run) and the card | As the main product's run Settings switch, in the app chat | Supported Normal Scenario: the founder's direction (DEC-008) |
+| UC-014 | User | An empty conversation (no run yet) in the chat panel | The header shows the model the app will start it with (the app's setting); changing it there is not offered: the app's Configure decides new runs (DEC-001) | — | New | — | Read-only before the first message | Supported Normal Scenario (DEC-001) |
 | UC-012 | User | A send refused before any turn started (`during: "send"`, e.g. a runtime not signed in) | "The agent couldn't start" and "Try again" as today: there is no turn to continue | — | Passing through | I-01 | Same as current | 83 DEC-011 |
 
 ### Rejected Or Unclear Scenarios
@@ -66,7 +71,7 @@
 
 ### In Scope
 
-- UC-001..UC-009 and UC-011: the SDK chat panel, the platform contract the panel and an app's backend use, and the server's continue and switch for an app's run.
+- UC-001..UC-009, UC-011, UC-013, UC-014: the SDK chat panel, the platform contract the panel and an app's backend use, and the server's continue and switch for an app's run.
 - Lead Radar's handler (UC-008).
 - What an existing install sees (UC-010).
 
@@ -112,7 +117,8 @@ None found. autobyteus-771 is related work, not a prerequisite: until it merges,
 | REQ-007 | Lead Radar continues like a chat message: in the search's queue it opens chat work, reopens the terminated conversation and follows the run, then continues. Leads and drafts are added as for a chat turn, and the work ends at the turn end. | UC-008 | Must | Lead Radar first | I-12 (`canWork`) | Task |
 | REQ-008 | An app installed before this change keeps reading, sending, stopping and showing failures exactly as today on the new AutoByteus. It is not refused or hidden, and needs no update. | UC-010 | Must | Task constraint (816) | I-03, I-16 | Task |
 | REQ-009 | An app built with the new SDK on an AutoByteus without the switch still shows the failure and its reason, and its chat keeps working. | UC-011 | Must | Apps are released separately | — | DEC-006 |
-| REQ-010 | The pick switches this conversation only. Whether it also changes the app's setting for new runs: DEC-001. | UC-002 | Must | The Task asks to settle it with the founder | — | DEC-001 |
+| REQ-010 | A pick (on the card or in the header) switches this conversation only; it never changes the app's setting for new runs (Lead Radar's Configure and "New searches use"). | UC-002, UC-013 | Must | Settings change only where the user sets them | — | DEC-001 |
+| REQ-012 | The chat panel's header shows the runtime and model the conversation runs on (for a team member: that member's). Whenever the agent is not working, the user can switch it from there with the same picker and model setting as REQ-003, the current model preselected. The switch changes this conversation only, sends nothing, adds the main product's "Agent runtime changed" row, and the next message reaches the new model with the hand-over. While the agent works, changing is not offered. | UC-013, UC-014 | Must | "otherwise the user is locked to one runtime" (founder) | The stored-run switch exists for every run; app runs lack only its sequencing (I-08) | DEC-008 |
 | REQ-011 | Everything above works the same on the desktop (Studio's app view) and on the phone, and in the standalone application host. | UC-001..UC-009 | Must | "on phone and desktop" (Task) | The page routes serve all three (I-11) | Task |
 
 ## Acceptance Criteria
@@ -131,14 +137,17 @@ None found. autobyteus-771 is related work, not a prerequisite: until it merges,
 | AC-010 | REQ-004, REQ-006 | UC-009 | A test app with a team conversation (member address); the member's turn fails; Switch and continue | Only that member switches and continues | — | Built server, test team app or SDK/platform integration test |
 | AC-011 | REQ-003 | UC-002 | Model Routing on, after 771 is merged (or 771's pick source stubbed if not) | The picker preselects the same pick the main product's card shows for that failure | — | Built server, compare both cards |
 | AC-012 | REQ-011 | UC-001, UC-002 | AC-001/AC-002 in the standalone application host | Same outcomes | — | Standalone host test |
-| AC-013 | REQ-010 | UC-002 | After AC-002, start a new Lead Radar search | As DEC-001 decides (recommended: still on the app's configured model; Configure unchanged) | — | Built server |
+| AC-013 | REQ-010 | UC-002, UC-013 | After AC-002 and AC-014, start a new Lead Radar search | It runs on the app's configured model; Configure and "New searches use" are unchanged | — | Built server |
+| AC-014 | REQ-012 | UC-013 | A Lead Radar conversation whose last turn completed; open the model from the header, pick another, confirm; then type a question | Header shows the new runtime and model; an "Agent runtime changed" row; the question's request on the new model carries the hand-over; the answer arrives in the same conversation | A refused switch: nothing changes, the reason shows | Built server, request capture; desktop and phone screenshots |
+| AC-015 | REQ-012 | UC-013, UC-014 | While the agent works; and in an empty conversation | The model shows but cannot be changed | — | Built server; SDK component test |
 
 ## UI, Interaction, And Experience Requirements
 
 - Applicable: `Yes`: the SDK chat panel's failed-turn card and its picker, on the desktop's docked panel and the phone's bottom sheet.
 - The main product's approved card and picker (autobyteus-83 ui-ux-spec, design repository `personal` `0ac618ab`, and 83's SR-005..SR-008 changes) are the source of the wording and the behaviour.
 - The Product Team draws how they fit in the SDK panel, on phone and desktop, so the founder sees it before building (the Task, L14). Its brief is sent after DEC-001.
-- Product decisions that need the founder: DEC-001.
+- The header's model control (UC-013, UC-014) is drawn by the Product Team too.
+- Product decisions that need the founder: none open.
 
 ## Quality And Non-Functional Requirements
 
@@ -174,12 +183,13 @@ None found. autobyteus-771 is related work, not a prerequisite: until it merges,
 
 | Decision ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Decision Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEC-001 | Does the model picked on the card also become the app's setting for new searches (Lead Radar's "New searches use")? | Visible behaviour; the Task asks to settle it with the founder | A: this conversation only. B: also the app's setting. C: a checkbox on the picker | **A.** In the main product, Switch model changes the run, never the agent's defaults. An app's setting is the user's deliberate choice in Configure, and a reset five days away should not silently rewrite it. Every new search that fails the same way gets the same card, one tap away. B would hide a settings change inside a recovery action. C adds a control he did not ask for (L20) | Founder | **Needs user** |
+| DEC-001 | Does the model picked (on the card or in the header) also become the app's setting for new searches (Lead Radar's "New searches use")? | Visible behaviour; the Task asks to settle it with the founder | A: this conversation only. B: also the app's setting. C: a checkbox on the picker | **A.** In the main product, Switch model changes the run, never the agent's defaults. An app's setting is the user's deliberate choice in Configure, and a reset five days away should not silently rewrite it. Every new search that fails the same way gets the same card, one tap away. B would hide a settings change inside a recovery action. C adds a control he did not ask for (L20) | Solution Designer: asked of the founder twice (2026-12-14), not answered; decided as recommended, founder informed | Decided: A, this conversation only |
 | DEC-002 | What does Model Routing do here? | The Task asks; 771 changes the card | Today: nothing for app runs (I-09). 771 DEC-001 (founder): no automatic switch; the router's proposal is preselected on the card | The app card preselects exactly what the main product's card shows for the same failure: Model Routing's proposal when it is on, the history pick when off. It never switches by itself. One source for both cards; agreed with 771's designer | Solution Designer, following the founder's 771 DEC-001 | Decided |
 | DEC-003 | One switching mechanism | The Task: "do not build a second switching mechanism" | The server's `FailedTurnContinuation` and in-place switch serve standalone, Team and Org runs (I-07) | The app's continue reuses `FailedTurnContinuation` and the in-place switch. Only the missing sequencing for an app-owned run is added (design) | Solution Designer | Decided |
 | DEC-004 | "Try again" on a failed turn becomes Continue | "Try again" resends the question as a new message | 83 replaced resending with the continue notice, so an action already done is not repeated | Continue, as the main product. "Try again" stays for a send that never started a turn (UC-012) | Solution Designer | Decided |
 | DEC-005 | Who performs the continue: the page directly, or the app? | Lead Radar's work rules (chat work, reopen, follow) live in its backend | I-12 | Like `send`: the app's handler when it has one, else the framework's default | Solution Designer | Decided |
 | DEC-006 | A new app on an older AutoByteus | Apps release separately; rule 9 says no version fallbacks inside one release | The listing's `minimumAutoByteus` is informational | The panel never breaks: when the switch is not offered by the node, the failure shows with its reason. The design settles the exact card. No version negotiation | Solution Designer | Decided |
+| DEC-008 | Switch only after a failure (A) or also at any time from the chat header (B)? | The founder: "otherwise the user is locked to one runtime … a general feature" | The main product switches a run from its Settings and from the card | **B.** It is what removes the lock-in he described; the card and the header share one picker and one mechanism, so the cost is small | Solution Designer within the founder's direction (his two messages of 2026-12-14), founder informed | Decided |
 | DEC-007 | The page sees the runnable runtime and model names | Privacy (QR-002) | The app already knows its own launch's runtime and model (I-14). Model names and reset times are not secrets | Allowed, read only when the user opens Switch model | Solution Designer | Decided |
 
 ## Traceability
@@ -196,6 +206,7 @@ None found. autobyteus-771 is related work, not a prerequisite: until it merges,
 | REQ-008 | UC-010 | AC-008 |
 | REQ-009 | UC-011 | AC-009 |
 | REQ-010 | UC-002 | AC-013 |
+| REQ-012 | UC-013, UC-014 | AC-013, AC-014, AC-015 |
 | REQ-011 | all | AC-012 |
 
 ## Architecture Phase Input
@@ -220,6 +231,11 @@ None found. autobyteus-771 is related work, not a prerequisite: until it merges,
 - Scope and non-goals are clear: Yes
 - Requirements and acceptance criteria are testable and traceable: Yes
 - Each use case has a supported scenario basis, and rejected scenarios are recorded: Yes
-- Product design: N/A yet (requested after DEC-001)
+- Product design: requested at SR-002; its result is integrated when approved
 - Material decisions are visible, each with reasoning: Yes
-- Content ready for approval: Yes. Remaining: DEC-001 (the founder).
+- Content ready for approval: Yes.
+
+### Approved Basis Ready For Design
+
+- Approval recorded: Yes (SR-002, Solution Designer within the founder's direction, founder informed).
+- Approved package ready for architecture design: Yes.
