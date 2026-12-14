@@ -1,8 +1,9 @@
 {
   // The server tests project of `pnpm typecheck` (scripts/typecheck.mjs): src and tests under the build policy
   // (tsconfig.build.json). rootDir is the repository root because tests import the shared ../test-support.
-  // The frontend SDK is the exception: the server does not depend on it or build it, and the one test that reaches it
-  // compiles it from source, so its public entries resolve to src here and the gate needs no SDK build.
+  // The frontend SDK is the exception: the server does not depend on it and this gate's prepare does not build it (only
+  // the integration prerequisites do). The tests that reach it already compile its source, so its public entries resolve
+  // to src here and the gate needs no SDK build.
   "extends": "./tsconfig.build.json",
   "compilerOptions": {
     "rootDir": "..",
