@@ -20,3 +20,11 @@
 - 771 (the pick service) is not merged. The switch-options service is its one caller here (I-19).
 - `resetsAt` costs a runtime reading. It is limited to the newest open usage-limit failure (Risks).
 - The Team member path is proved by the code read, not by the prototype (Data Contract Validation).
+
+# Round 2 (SR-004, answers to ARCH-REV-001)
+
+- AR-001: `ConversationSwitchOptions` now lives at `model-routing/services/conversation-switch-options.ts`. See the Dependency Rules (the back edge `available-agent-runtimes → model-routing` is listed as forbidden), DS-002, the Subsystem Allocation and the file map.
+- AR-002: contract E has a new "When the panel offers switching" rule: version-2 page and (no custom `send` or `continueTurn` provided); otherwise today's display with "Try again". There is a new walk row with the SDK component tests.
+- AR-003: a new "Reusable Owned Structures Check" with the rule's signature (`RuntimeModelsReading`, `SwitchableModel`, `exclude | null`), its owner, the mapping on each side and type tests; plus a "Shared Structure Tightness Check".
+- Residual notes: the Team end state after a header switch is in the walk and the e2e. Measuring `resetsAt` is under Risks.
+- No requirement changed. The Product Team's drawing is still pending, as in round 1.
