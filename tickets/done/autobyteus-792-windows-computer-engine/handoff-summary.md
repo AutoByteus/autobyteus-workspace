@@ -4,8 +4,8 @@
 
 **Status: merged to `personal` (`b6882cd23a`); the beta release is blocked
 before tagging.** The release smoke check's Codex cases were refused by the
-Codex account's usage limit (reset 2026-12-19 11:26). The founder decides: waive
-Codex for this beta, or wait or buy credits and rerun
+Codex account's usage limit. The founder waived Codex for this beta (2026-12-14)
+and asked to wait for API/E2E's Linux evidence before the release
 (release-deployment-report.md DR-005).
 
 Large / High, reviewed route. SR-031, IR-014, API-REV-011 (Pass, 95.1%),

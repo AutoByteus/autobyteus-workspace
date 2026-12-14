@@ -23,6 +23,10 @@ On Windows only. macOS and Linux need nothing.
 - Uninstalling asks whether to keep or remove your AutoByteus and its data.
 - The Windows installer is about half its earlier size.
 
+## Known gap in this beta
+
+- Starting Codex agent runs was not checked before this beta: the test account had reached its usage limit.
+
 ## Not yet on Windows
 
 - The Computer Engine, which runs computers for you and your agents, is not available on Windows yet.

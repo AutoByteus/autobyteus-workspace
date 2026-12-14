@@ -91,6 +91,15 @@ exists. The founder's decision is needed:
    known gap), then tag at once; or
 2. wait for the reset on 2026-12-19, or buy Codex credits, then rerun the check.
 
+**Codex waiver (2026-12-14).** The founder, asked in the delivery run: "Waive for
+codex of course but wait API e2e provide the evidence for Linux". Codex is waived
+for this beta: only its three rows failed, every other row passed, and the notes
+name it as a known gap.
+
+**Still holding the tag:** API/E2E's Linux evidence (B-LINUX-012: the Linux ARM64
+desktop app of run 49225904656 in an Ubuntu 24.04 VM, and a Linux server node),
+which the founder asked for.
+
 **After the release:** verify all assets and the WSL parts' byte counts and
 digests with the app's own `WslArchive`; prepend the user actions from
 `release-notes.md` to the beta's notes; then remove the finalize and ticket

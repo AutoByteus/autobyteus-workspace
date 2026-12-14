@@ -54,3 +54,6 @@ with the Windows user actions. Beta release decided by DEC-016.
 Result so far: merged to `personal` as `b6882cd23a`. The beta is blocked before
 tagging: the release smoke check's Codex cases hit the account's usage limit.
 Next: the founder's waiver, or a rerun after 2026-12-19 11:26.
+
+2026-12-14: the founder waived Codex for this beta and asked to wait for
+API/E2E's Linux evidence (B-LINUX-012) before tagging.
