@@ -38,6 +38,7 @@
 | SR-032 | Evidence policy | Founder direct / API-11h | L41 DEC-032 | Swap-growth stop and insufficient time | Linux withdraws automatic delta stop only; no launch | UC-001/003/004/007; AC-001/002/003/007, QR-003, 808:AC-012 | No behavior, risk acceptance or release change |
 | SR-033 | Evidence Decision | Founder direct follow-up to DEC-032 | L42 DEC-033 | API-11h disposed | Resume Linux validation; swap observational, cumulative time cutoff superseded | UC-001/003/004/007; AC-001/002/003/007, QR-003, 808:AC-012 | Keep actual fault stops, product checks and isolation |
 | SR-034 | Evidence Decision | API-13 RLY-02 Fail | L49 DEC-034 | Pairing refused on Linux | Diagnostic before design | UC-003; AC-002 | Design revision expected after the result |
+| SR-035 | Evidence Decision | DEC-034 DIAG-02 paired | L50 DEC-035 | RLY-02 intermittent | Measure DNS hypothesis H1 | UC-003; AC-002 | Fix design follows confirmation |
 
 ## Revision Entries
 
@@ -315,3 +316,7 @@ Founder directly instructed Linux SD to disregard the Mac-suggested swap thresho
 ### SR-034 — 2026-12-14 · RLY-02 pairing diagnostic
 
 [L49](investigation-notes.md), [DEC-034](handoff-evidence-sr034.md). The computer node cannot reach the host node from its guest container. Code and pinned Lima analysis say `host.docker.internal` should resolve; the failing step is unknown. One held diagnostic is cleared. A design revision follows its result, with independent architecture review because it touches shared server and engine code.
+
+### SR-035 — 2026-12-14 · RLY-02 intermittent, H1 measurement
+
+[L50](investigation-notes.md), [DEC-035](handoff-evidence-sr035.md). DIAG-02 paired, so RLY-02 is intermittent. H1 (DNAT conntrack race plus 5 s glibc retry, equal to the 5 s probe budget) is to be measured, together with candidate mitigations, before the design revision.
