@@ -113,4 +113,4 @@ Revert on a repository's `main` if the moved layout stops a test run or a releas
 - Archive commit: `b2246a40ae` on `codex/autobyteus-839-testing-everywhere`, pushed. Secret Gate (8 commits), hygiene and licensing passed.
 - `personal`: still `76002e753d` at merge time; merge `59bfbc2b65` (`--no-ff`), nothing outside `tickets/`; Secret Gate passed; pushed.
 - User's superrepo checkout: fast-forwarded on `personal` from `76002e753d` to `59bfbc2b65`; its 7 modified and 43 untracked entries untouched.
-- After this record: push it to `personal` and the document branch, fast-forward the user's checkout again, remove this ticket's four worktrees and local branches (remote ticket branches are kept). Those results are in the terminal message.
+- After this record: push it to `personal` and the document branch, fast-forward the user's checkout again, remove this ticket's four worktrees and local branches. The merged remote ticket branches of Lead Radar, Proofline and the website are deleted (those repositories keep none); the main product's `codex/autobyteus-839-testing-everywhere` is kept. The rest is in the terminal message.
