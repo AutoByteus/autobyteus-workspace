@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Ready for Approval` (DEC-004, Antigravity in the published image, needs the founder; DEC-002/DEC-003 answered by him on 2026-12-14)
+- Status: `Approved`
 - Current solution revision ID: `SR-001`
 - Package identifier: `autobyteus-344-harnesses-on-every-node`
 - Request / ticket: Project Task `autobyteus-344`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's words of 2026-12-14
 - Requirements owner: Solution Designer
 - Date: 2026-12-14
-- Approved by and reference: pending
-- Exact approved requirements baseline / solution revision: pending
+- Approved by and reference: `User` — the founder's answers in the Solution Designer conversation, 2026-12-14 (DEC-002: "for Mac or for Linux, the user normally installed by themselves but for our docker and for the computer feature … we make it available especially … Windows"; DEC-004: "of course anti-gravity should be there"); the other decisions are the Solution Designer's within the direction, founder informed
+- Exact approved requirements baseline / solution revision: this document at SR-001
 - Behavior-defining supplements and their approved versions: None
 
 ## Problem And Desired Outcome
@@ -167,7 +167,7 @@ None.
 | DEC-001 | Which harnesses | Scope | The five Agent Runtimes rows; ZCode is not integrated | The five | Solution Designer | Decided |
 | DEC-002 | On the desktop, does the node install the harnesses on the user's computer? | ≈2 GB of other companies' programs on his computer | (a) automatically; (b) ask once; (c) one-click; (d) not on the Mac/Linux desktop: the harnesses live in the AutoByteus image (Docker nodes, computers, the Windows app's WSL node) | (d), the founder's choice (2026-12-14): "for Mac or for Linux, the user normally installed by themselves but for our docker and for the computer feature … we make it available especially … Windows". It keeps the user's computer untouched, isolates agents' shells, and needs one Linux setup instead of one per OS | Founder | Decided |
 | DEC-003 | Where do the harnesses live in the image, and where do updates go? | Temporary computers start often; updates must survive rebuilds and work as `vncuser` | Baked into the image; updates in a place that persists and the node's user can write | Baked into the image (a computer must not download ≈2 GB at each start; founder agreed to the computer approach). Where updates and the previous version are kept is a design decision (persisting volume or data folder per node kind) | Solution Designer (after the founder's DEC-002) | Decided |
-| DEC-004 | Antigravity inside the published image | Google grants no redistribution that I found; Claude Code allows preinstalling under its conditions (met) | (a) keep `agy` in the image as today, a known risk; (b) leave `agy` out of the image and install it from Google at a node's first start into the node's persisting storage (temporary computers then lack it, or download it at each start) | (a) for now: it is how the image ships today, Antigravity cannot run relayed (so a temporary computer cannot use it anyway), and (b) costs every new node a download. Revisit if Google publishes terms against it | Founder | Needs user |
+| DEC-004 | Antigravity inside the published image | Google grants no redistribution that I found; Claude Code allows preinstalling under its conditions (met) | (a) keep `agy` in the image as today; (b) install it from Google at a node's first start | (a), the founder's decision (2026-12-14): "of course anti-gravity should be there right isn't it because it's also a harness with support". All five harnesses are baked into the image; the terms finding stays recorded (F-08) | Founder | Decided |
 | DEC-005 | Automatic updates default | Founder: "automatically updates" | Off today, desktop only | On by default on every node; waits while agents run; checked after update; previous version restored on failure | Solution Designer (founder's words) | Decided |
 | DEC-006 | FU-004 `<node>-workspace` | User files may be in it | (a) inspect his volumes (needs approval and backup); (b) stop mounting on new nodes only | (b): no existing node or volume is touched, so no approval or backup is needed; existing nodes keep the mount until he decides | Solution Designer | Decided |
 | DEC-007 | FU-006 | Already fixed (`17cb3dc5b8`) | — | Keep the fix; add a pwsh-run test if none exists | Solution Designer | Decided |
@@ -193,7 +193,7 @@ None.
 
 ## Architecture Phase Input
 
-- Approved use cases: pending approval.
+- Approved use cases: UC-001…UC-013.
 - Constraints: running-agent rule; vendor terms; never the founder's nodes, containers or volumes; no image publication without his word.
 - Deferred to design: install locations and layout, Node 24 for dsh, how strategies find node-installed copies, the post-update check, the image's system level.
 - Facts to verify: U-01…U-03, ASM-001.
@@ -211,9 +211,11 @@ None.
 - UI/UX approval basis: `N/A`
 - Decisions visible with reasoning and recommendation: `Yes`
 - Content ready for approval: `Yes`
-- Remaining content blocker: DEC-002, DEC-003, DEC-004 (founder); AC-003's proof environment (evidence decision during design)
+- Remaining content blocker: None (AC-002's Windows run is an evidence question for design)
 
 ### Approved Basis Ready For Design
 
-- Approval recorded: `No`
-- Remaining blocker: the founder's answers
+- Approval recorded: `Yes`
+- Exact requirements and supplement approval basis recorded: `Yes`
+- Approved requirements package ready for architecture design: `Yes`
+- Remaining blocker: None
