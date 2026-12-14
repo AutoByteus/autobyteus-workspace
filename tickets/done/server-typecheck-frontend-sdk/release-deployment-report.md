@@ -1,8 +1,30 @@
 # Delivery report · server-typecheck-frontend-sdk
 
-## DR-001 · 2026-12-14 UTC · Verified locally; finalization under DEC-005 in progress
+## DR-002 · 2026-12-14 UTC · Finalization
 
-This report is updated after the merge by a records-only commit (DR-001 below becomes the finalization record). Where it says "pending", the section is filled in then.
+**Authority.** DEC-005 (standing user rule: "Yes yes and no need to ask me it's already the pattern"): a ticket that passes its reviews and validation is archived, merged `--no-ff` and pushed to `personal` without a separate question. No release. Scope, release and any `Needs user` decision still go to the user; none was open.
+
+**Review and verification.** Requirements and design unchanged (SR-001, SR-002). Small / Low direct route plus the standing review rule: ARCH-REV-001 Pass 10.0, [CRR-001](code-review-report.md) Pass 9.5/10, [API-REV-001](api-e2e-execution-coverage-report.md) Pass 95.2%. AC-001 to AC-004 Proven. The one Low finding (CR-001) was closed by delivery in `53968d28be`; see [docs-sync-report.md](docs-sync-report.md).
+
+**Refresh and impact.** `origin/personal` was `b8485fcf1bd67ed3160addd48419ec5e629d9bc2` at every fetch (06:16, 06:25, 06:30, 06:31 and 06:32 UTC, the last one immediately before the push). Nothing incoming, so the DR-001 results stand and no rerun was needed beyond the gates on the real commits.
+
+**Repository finalization: completed.** [Finalization evidence](evidence/DR-002-finalization.log).
+
+- Archived 102 ticket paths under `tickets/done/server-typecheck-frontend-sdk` (96 renames, 6 additions: the five delivery records and the DR-001 integration log). Only ticket paths were staged; the untracked `dist/` folders were not.
+- Ticket commit **`b5151c80aedf85d4ceddfc5fa50604df5461d4b9`**; `--no-ff` merge **`64f033a60d763934eba64f3c9845382333f11bc3`** (first parent `b8485fcf1b`, second `b5151c80ae`) from `finalize/server-typecheck-frontend-sdk`. Identical ticket and merge trees (`3c48f360f346`).
+- On the merge: strict `pnpm check:module-cycles` against the freshly fetched base: 94 / 231 / 265 reciprocal pairs, 0 new, 0 removed, no finding. Licensing consistent, artifact hygiene passed, test catalog OK (3,574 files, 65 groups), Secret Gate PASS over 16 commits.
+- Normal `git push origin HEAD:personal` (`b8485fcf1b..64f033a60d`); `ls-remote` confirmed the exact merge at 06:32 UTC. No public ticket branch existed.
+- The user's checkout was on `personal`, 0 local-only commits, 0 tracked modifications, and was fast-forwarded with `git merge --ff-only` (`f074d0c795` to `64f033a60d`). Its untracked `.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/` and `web-ui-sites/` were left alone.
+- Deleted the merged local `codex/server-typecheck-frontend-sdk` branch with `git branch -d`. The dedicated worktree, the `finalize/` branch and scratch are removed after the records-only commit that carries these updated records.
+- No release, tag, version change or deployment. If necessary, revert the merge against parent 1 in a reviewed change; no data rollback is required.
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "pending" or "in progress", DR-002 above supersedes it.
+
+---
+
+## DR-001 · 2026-12-14 UTC · Verified locally; finalization under DEC-005 in progress
 
 ## Release / Publication / Deployment Scope
 
@@ -52,7 +74,7 @@ Evidence: `Sufficient`. Judged by opening the cited lines of API/E2E's logs, not
 
 ## Repository Finalization
 
-Pending: filled in after the merge.
+See DR-002 at the top of this report.
 
 ## Rollback
 

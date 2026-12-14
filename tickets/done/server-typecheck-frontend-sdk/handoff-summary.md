@@ -1,5 +1,23 @@
 # server-typecheck-frontend-sdk · The server type gate passes on a clean tree
 
+## DR-002 · 2026-12-14 UTC · Merged and pushed to personal
+
+Finalized under the standing rule DEC-005 ("Yes yes and no need to ask me it's already the pattern"): no separate question, because the ticket passed its reviews and validation and no scope, release or `Needs user` decision was open.
+
+- `origin/personal` was still `b8485fcf1b` at 06:16, 06:25, 06:30, 06:31 and 06:32 UTC, so nothing was merged in and the DR-001 results stand on the merged state.
+- Ticket archive commit **`b5151c80aedf85d4ceddfc5fa50604df5461d4b9`** moved the folder to `tickets/done/server-typecheck-frontend-sdk` (96 renames, 6 additions). The `--no-ff` merge is **`64f033a60d763934eba64f3c9845382333f11bc3`** (first parent `b8485fcf1b`, second `b5151c80ae`), and its tree equals the ticket's tree.
+- On the merge commit: the strict `pnpm check:module-cycles` (94 / 231 / 265, 0 new, 0 removed, no finding), licensing, repository artifact hygiene, `pnpm check:test-catalog` (3,574 files, 65 groups) and the Secret Gate over 16 commits all passed. A normal push (`b8485fcf1b..64f033a60d`) updated `personal`, and `ls-remote` confirmed the exact merge. [Finalization evidence](evidence/DR-002-finalization.log).
+- The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` was on `personal` with 0 local-only commits and 0 tracked modifications, and was fast-forwarded with `git merge --ff-only` (`f074d0c795` to the merge). Its untracked paths (`.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/`, `web-ui-sites/`) were not touched. A records-only commit that follows this one carries the DR-002 records; the checkout and `personal` are fast-forwarded to it too.
+- Cleanup: the merged `codex/server-typecheck-frontend-sdk` branch is deleted (never published); the dedicated worktree, the `finalize/` branch and the scratch folder are removed after the records-only commit. Generated `dist/` folders stay out of Git.
+- No release, tag, version change or deployment. Rollback: revert the merge against its first parent.
+- Follow-ups for the Solution Designer: [FU-001](follow-ups.md) (DESIGN.md rule 12 wording, "to be sent with this ticket's terminal report", now in the Delivery Completed message) and [FU-002](follow-ups.md) (urgent, already sent as autobyteus-823 FU-001 and Task autobyteus-827).
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "finalizing", DR-002 above supersedes it.
+
+---
+
 ## DR-001 · 2026-12-14 UTC · Verified locally; finalizing under DEC-005
 
 Urgent FU-001 of autobyteus-98 Rounds 2 to 4. A fresh clone with only `pnpm install --frozen-lockfile` used to fail `pnpm -C autobyteus-server-ts typecheck` with one production error (TS2307 at `applications/brief-studio/frontend-src/generated/graphql-client.ts(1,40)`) until the frontend SDK had been built. It now passes with no SDK build.

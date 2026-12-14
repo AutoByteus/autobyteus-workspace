@@ -1,0 +1,38 @@
+# DR-002 finalization evidence · server-typecheck-frontend-sdk · delivery engineer · 2026-12-14 UTC
+# Authority: DEC-005 (standing user rule, requirements-doc.md and solution-handoff.md). No release.
+
+## Commits
+base before the merge        origin/personal b8485fcf1bd67ed3160addd48419ec5e629d9bc2 (fetched 06:16, 06:25, 06:30, 06:31, 06:32 UTC; unchanged)
+ticket (archive + records)   b5151c80aedf85d4ceddfc5fa50604df5461d4b9   tickets/in-progress -> tickets/done: 96 renames and 6 additions (the five delivery records and DR-001-integration.log)
+merge (--no-ff)              64f033a60d763934eba64f3c9845382333f11bc3   parents b8485fcf1b (first) and b5151c80ae (second)
+tree of merge 3c48f360f346ac17d3ca772c611304a7b15749cf = tree of ticket 3c48f360f346ac17d3ca772c611304a7b15749cf
+
+## Gates on the real commits
+ticket 53968d28be (final product commit): strict module cycles, licensing, hygiene, test catalog, secret gate, diff --check, typecheck, scope oracle: see DR-001-integration.log
+staged archive: git diff --cached --check clean; hygiene passed (120,611 tracked files); licensing consistent
+merge target:    origin/personal = b8485fcf1bd67ed3160addd48419ec5e629d9bc2
+merge candidate: 64f033a60d763934eba64f3c9845382333f11bc3 (HEAD)
+merge   total pairs: depth 1 94; depth 2 231; depth 3 265
+merge new reciprocal folder pairs: 0
+merge removed pairs (listed, never credited): 0
+merge result: no new reciprocal folder pair (exit 0)
+merge review: no finding
+merge Licensing is consistent.
+merge Repository artifact hygiene check passed.
+merge check:test-catalog: 3574 test files in 65 groups, 715 folder lines; OK
+merge secret gate: scanning 16 commit(s) in origin/personal..HEAD
+merge secret gate: PASS (no secrets found)
+
+## Push (06:32:2x UTC)
+git push origin HEAD:personal  ->  b8485fcf1b..64f033a60d  HEAD -> personal  (normal push, no force)
+git ls-remote origin refs/heads/personal  ->  64f033a60d763934eba64f3c9845382333f11bc3 = merge
+
+## User's checkout /home/autobyteus/workspace/autobyteus-workspace
+on personal, 0 local-only commits, 0 tracked modifications, 34 commits behind (this ticket's 16 plus 18 from other work since f074d0c795)
+git merge --ff-only origin/personal: f074d0c795 -> 64f033a60d763934eba64f3c9845382333f11bc3
+untracked paths unchanged: .claude/ autobyteus-application-sdk-contracts/dist/ task-plans/ web-ui-sites/ (not staged, not touched). No stash, reset, checkout or commit there.
+
+## Cleanup
+git branch -d codex/server-typecheck-frontend-sdk  (merged, deleted)
+remote ticket branches: none existed (the ticket branch was never published)
+generated dist/ folders are untracked build output; never staged
