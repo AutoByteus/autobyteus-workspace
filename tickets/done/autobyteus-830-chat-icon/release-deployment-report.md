@@ -1,70 +1,133 @@
 # Delivery / Release / Deployment Report — autobyteus-830
 
 DR-001 · `task_size` Small · `architectural_risk` Low · direct route (code review `N/A — not applicable`).
+Final: 2026-12-14. Repository finalization and all four releases are complete.
 
 ## Release / Publication / Deployment Scope
 
 REQ-006 / DEC-005 (the founder, 2026-12-14: "This ticket should release thanks"), in the design's Release Plan order:
 AutoByteus beta, application SDK 0.4.2, Lead Radar 1.2.1, listing entry `autobyteus/lead-radar` 1.2.1 (SR-003: minimum
-stays `1.5.16-beta.9`; AC-007 first). No stable AutoByteus release. No change to any user's node.
+stays `1.5.16-beta.9`; AC-007 first). No stable AutoByteus release. No delivery action touched any user's node.
 
 ## Project Release Guide
 
-- AutoByteus `RELEASE.md` and Lead Radar `RELEASE.md`, at the integrated state of this ticket.
-- Deviations from the guide and why: see "Release / Publication / Deployment".
+- AutoByteus `RELEASE.md` and Lead Radar `RELEASE.md`, at the integrated state of this ticket (`2102e534b9`,
+  `3725266`).
+- Deviations from the guide and why:
+  1. Codex was waived in the release smoke check, on the founder's words (a path the guide allows).
+  2. Lead Radar's one real search with a real Tavily key was not run for 1.2.1. DEC-006 (Solution Designer, founder
+     informed) reuses the founder's 1.2.0 confirmation and requires the ui and phone e2e on the release file, AC-006 and
+     AC-007 instead; all four were done.
+  3. The beta's generated notes were edited by hand to add the waiver's known gap (the guide asks for the known gap; its
+     beta-notes steps only describe a user-action section).
+  4. `verify-packed --registry` ran with a plain pnpm 10.28.2 first on `PATH`, because this machine's `pnpm` is a
+     corepack shim (FU-004).
+  5. AC-007's first proof ran before the Lead Radar release existed, with the checked file served by a test-signed
+     listing; both criteria were run again from the published listing.
+- Proposed guide fixes, and whether the user agreed: one small one, not made and not yet put to the user: AutoByteus
+  `RELEASE.md`, "Beta notes with a user action", could say that a smoke waiver's known gap is added by the same edit.
+
+## Handoff Summary
+
+- Handoff summary artifact: `tickets/done/autobyteus-830-chat-icon/handoff-summary.md`
+- Handoff summary status: `Updated`
+- Delivery revision record: `delivery-revision-record.md`, current revision `DR-001`.
 
 ## Initial Delivery Integration Refresh
 
 - Bootstrap base reference: AutoByteus `origin/personal` @ `cc354be40b`; Lead Radar `origin/main` @ `245a813`.
 - Latest tracked remote base checked: `origin/personal` @ `a6116f224e`; `origin/main` @ `245a813`.
 - Base advanced: AutoByteus `Yes` (40 commits: autobyteus-823 test catalog, autobyteus-98 records); Lead Radar `No`.
+- New base commits integrated into the ticket branch: `Yes` (AutoByteus).
 - Checkpoint commit: `Not needed` (clean, committed). Method: `Merge`, `--no-ff`, `b5e54a5f91`, no conflicts.
+- Integration result: `Completed`.
 - Rerun plan (TESTING.md, rerun by impact), own = 7 non-ticket files (SDK chat panel, its tests, devkit test, the
   guide), incoming = test moves, catalog, `package.json` scripts; no file on both sides, no SDK package, lockfile or
   `.github` change:
   - cheap whole-tree checks: `node scripts/test-catalog/check.mjs` (new with 823) → `3573 test files in 65 groups … OK`.
-    Licensing, hygiene and the Secret Gate run at finalization; the SDK `verify` run on the pushed branch builds and
-    tests the four packages on the merged tip.
-  - hand-resolved files: none.
-  - the ticket's tests whose code or fixtures the base changed: none.
+    Licensing, hygiene and the Secret Gate ran at finalization; the SDK `verify` run on the pushed branch built and
+    tested the four packages on the merged tip.
+  - hand-resolved files: none. Ticket tests whose code or fixtures the base changed: none.
   - incoming tests exercising the ticket's code: none new. One moved architecture test
     (`application-agent-addressing-boundaries`) scans the frontend SDK source; its forbidden patterns do not occur in
     the three changed files (searched by hand; the test was not run).
+- Post-integration verification result: `Passed`.
 - Delivery edits started only after the integrated state was current: `Yes`.
+- Handoff state current with the latest tracked remote base: `Yes`.
 
 ## Verification
 
-- Evidence judged: `Sufficient` for AC-001..AC-005 (API-REV-001, 95.7%, lowest category 95%).
+- Evidence judged: `Sufficient`.
+- Evidence relied on: API-REV-001 (95.7%, lowest category 95%), API-REV-002 (95.8%), API-REV-003 (95.9%), the
+  integrated-state checks above, and delivery's own release-stage runs (`evidence/delivery/`).
 
 | Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
 | --- | --- | --- | --- |
 | AC-001 | API-04 (`API-04-06-ui-final-9-of-9.log`, `API-04-UI-830-01-launcher-idle.png`), API-05 (`-02-results.png`, `-03-sheet-half.png`) | 9/9 and 1/1; round blue icon button bottom right; title bar shows "Lead Radar" only, desktop and phone; chat opens | `Proven` |
-| AC-002 | `API-06-facts.log`, `API-07-facts.log`, `IMP-02-sdk-build-test.log` | Name and title in all three states, `words ""`; SDK `ok 4`, `ok 5`, 48/48 | `Proven` |
+| AC-002 | `API-06-facts.log`, `API-07-facts.log`, `IMP-02-sdk-build-test.log`, API-14 | Name and title in all three states, `words ""`; SDK `ok 4`, `ok 5`, 48/48; ", new reply" with the dot on the phone | `Proven` |
 | AC-003 | `API-04-UI-830-02-launcher-working.png`, `-03-launcher-new-reply.png`, `API-07-android-working.png` | White button with spinner; icon back with the dot after the turn | `Proven` |
 | AC-004 | `-03-sheet-half.png`, `API-05-phone.log`, `API-06-ios-overflow.png`, `API-07-facts.log` | "Ask about these leads" on one line (160 ≤ 280); a 516 px hint stays one line with "…" on iOS; Android `scrollHeight` = `clientHeight` = 45 | `Proven` |
-| AC-005 | `API-04`, `API-05`, `API-03-fresh-start.log`, `IMP-02`, `IMP-09` | ui 9/9, phone 1/1, Lead Radar 255 passed / 42 gated; SDK 15, 48, 14, 116 | `Proven` |
-| AC-006, AC-007 | Release stage, proven by delivery | See "Release / Publication / Deployment" | pending |
+| AC-005 | `API-04`, `API-05`, `API-03`, `IMP-02`, `IMP-09`; after the releases' changes `API-10`, `API-14`, `lead-radar-1.2.1-release-checks.txt`, run `49209292963` | Lead Radar 255 passed / 42 gated; ui 9/9 and phone 3/3 on the 1.2.1 release file; SDK suites green on the runner | `Proven` |
+| AC-006 | `evidence/delivery/journeys/b17-update-live.log`, `b17-update-live-*.png` | On a released `v1.5.17-beta.1` server, from the published listing: "Update to 1.2.1"; after it a 48 px round icon with no words, title bar "Lead Radar", no grey line, app ID, 2 searches, settings and stored key unchanged | `Proven` |
+| AC-007 | `journeys/s1516-update-live.log`, `s1516-fresh-live.log`, their screenshots, `published-state.txt` | On a released stable `v1.5.16` server, from the published listing: update keeps all data; fresh install runs a search; same page checks; the published entry's minimum is `1.5.16-beta.9` | `Proven` |
 
-- More evidence requested: `None`. User check needed: `No`.
+- More evidence requested: two release-check failures went to API/E2E (below); both answered with passing evidence.
+- User check needed: `No`.
+- Re-verification after later re-integration: `personal` advanced by autobyteus-98 round 4 (server memory writer, no
+  file in common with this ticket) before the SDK merge; the SDK `verify` run on the merge passed.
+
+**Not tested, or accepted risk:**
+- Codex run start on the state the beta was cut from (founder's waiver, `codex-waiver.md`; no `DEC-*` row yet).
+- No real-key Tavily search for 1.2.1 (DEC-006). No real model provider: the change does not reach it.
+- No physical phone, and not the packaged desktop app's window: AC-006/AC-007 used the released servers with Studio's
+  web run from source at the matching tag or release commit.
 
 ## Release Decision
 
-`Beta` AutoByteus release, SDK, application and listing releases — decided by the founder (DEC-005).
+`Beta` AutoByteus release, plus the SDK, application and listing releases — decided by the founder (DEC-005: "This
+ticket should release thanks"). No stable release.
 
 ## Docs Sync Result
 
-`docs-sync-report.md`: `Updated` (by implementation; version lines at the release steps).
+- Artifact: `docs-sync-report.md`; result `Updated`.
+- Docs: the custom application guide (launcher text, 0.4.2 row), `TESTING.md` rule 15, Lead Radar `README.md`, the
+  listing `README.md`.
 
-## Repository Finalization (before the releases)
+## Ticket State Transition
+
+- Ticket moved to `tickets/done/autobyteus-830-chat-icon`: `Yes`, in the records commit that holds this report (after
+  the releases, because requirements and release evidence were still changing until then).
+
+## Version / Tag / Release Commit
+
+| Repository | What | Commit |
+| --- | --- | --- |
+| AutoByteus | tag `v1.5.17-beta.1` (release commit) | `6ae9c73e53` |
+| AutoByteus | tag `application-sdk-v0.4.2` (SDK merge) | `2102e534b9` |
+| Lead Radar | tag `v1.2.1` | `3725266` |
+| autobyteus-applications | entry for 1.2.1 (PR #8) | `e5044dd` |
+
+## Repository Finalization
+
+- Ticket branches: `codex/autobyteus-830-chat-icon` in both repositories.
+- Finalization targets: AutoByteus `origin/personal`; Lead Radar `origin/main`.
+- AutoByteus: `49738e5299` (ticket), `6ae9c73e53` (beta), `2102e534b9` (SDK), then the records commit with this report.
+  Lead Radar: `245a813..3725266`, fast-forward.
+- Target advanced after verification: `Yes` (autobyteus-98 round 4); re-integration `Completed`.
+- User's checkout `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo` (`personal`): fast-forwarded after each
+  push, its uncommitted entries untouched; updated to the records commit after it is pushed.
+- Lead Radar: no checkout on `main` (its main working tree is on the autobyteus-789 branch); left untouched.
+- Repository finalization status: `Completed`.
+
+## Release / Publication / Deployment
+
+### Gates and merge before the releases
 
 - Gates on the ticket tip: licensing and hygiene passed; Secret Gate passed (13 commits).
 - Ticket branch pushed; SDK `verify` run `49201835353` passed (publish skipped on a branch).
 - Merged into `personal`: `49738e5299` (`--no-ff`, tree equal to the ticket branch); Secret Gate passed (14 commits);
   pushed `a6116f224e..49738e5299`. SDK `verify` run `49202272777` on `personal` passed.
 - The user's checkout: fast-forwarded to `49738e5299`; its uncommitted entries were not touched.
-- The ticket folder stays in `tickets/in-progress/` until the releases are done.
-
-## Release / Publication / Deployment
 
 The smoke check failed on Codex at 04:08 CET and blocked the tag until the founder's waiver (below).
 
@@ -87,10 +150,8 @@ The smoke check failed on Codex at 04:08 CET and blocked the tag until the found
 - What the beta changes in product source since `v1.5.16`: the three frontend SDK agent-chat files, one constant in the
   AutoByteus runtime and the work-journal renderer, one test path in a comment, and web build configuration from the
   test move. No Codex-named source file changed.
-- Waiting on this: every release in the chain (beta, SDK 0.4.2, Lead Radar 1.2.1, listing entry). SDK 0.4.2 needs an
-  AutoByteus release that carries the SDK sources.
-- Done while waiting: the isolated stable `v1.5.16` node for AC-007 is seeded with Lead Radar 1.2.0 from the live
-  listing (2 searches, 6 drafts, stored key) and snapshotted.
+- Blocked by it: every release in the chain, until the waiver. Meanwhile the isolated stable `v1.5.16` node for AC-007
+  was seeded with Lead Radar 1.2.0 from the live listing (2 searches, 6 drafts, stored key) and snapshotted.
 
 ### Codex waiver (2026-12-14)
 
@@ -178,3 +239,53 @@ Logs, scripts and screenshots: `evidence/delivery/journeys/`.
 - "Release the listing" dispatched once, run `49212495345`: passed. The published JSON is byte-identical to the merged
   file, its signature verifies with `listing-public-key.pem`, and a built node reports `verified` with Proofline 0.3.0
   and Lead Radar 1.2.1. The signing key stayed in GitHub Actions.
+
+## Release Results
+
+- Applicable: `Yes`. Method: `Project Release Guide`.
+- Published artifacts checked: beta 27 assets, Docker `:beta`, `latest*.yml` order; npm integrity of the four packages;
+  Lead Radar asset byte-identical; listing bytes and signature (`evidence/delivery/published-state.txt`).
+- Result: `Completed`. Release notes: `Used` (Lead Radar `v1.2.1`); the beta uses generated notes by the guide.
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| Release smoke check, Codex rows (before the beta tag) | Platform (account quota) | "You've hit your usage limit ... try again at Dec 19th, 2026 11:26 AM" | Blocked; founder waived | Tagged |
+| `49203775253`, "Test the four packages" (SDK dry run) | Ours (test code) | "This devkit needs AutoByteus 1.5.17-beta.1 or later; ... is 1.5.16" | API/E2E | Fixed; run `49207575858` passed |
+| Lead Radar phone e2e on the release file (before the tag) | Ours (test code) | `name` "Chat with the agent, new reply", expected without ", new reply" | API/E2E | Fixed (`3725266`), 3/3 |
+
+## Post-Finalization Cleanup
+
+- Removed: the ticket, API/E2E round-2 (`autobyteus-830-sdk-fix`), v1.5.16-web and Lead Radar worktrees; local branches
+  `codex/autobyteus-830-chat-icon` (both repositories), `codex/autobyteus-830-sdk-0.4.2`,
+  `codex/autobyteus-830-sdk-0.4.2-test-fix`, `codex/autobyteus-830-api-e2e-round3`, each after checking it was merged;
+  delivery's scratch `/private/tmp/del830`, its two logs and the smoke temp folder. No process was left.
+- The finalize worktree and branch are removed right after this report's commit is pushed.
+- Remote branches: kept (`codex/autobyteus-830-chat-icon`, `codex/autobyteus-830-sdk-0.4.2`, the listing's
+  `codex/lead-radar-1.2.1`).
+- Not delivery's, left alone: the autobyteus-789 Lead Radar worktree.
+- Result: `Completed`.
+
+## Release Notes Summary
+
+- `release-notes.md` (AutoByteus, for a later stable) and `lead-radar-release-notes.md` (used for `v1.2.1`).
+
+## Environment Or Persisted-Data Transition Notes
+
+- No stored data changes (requirements, "Data Continuity"). Action required: `None`. The 1.2.0 → 1.2.1 update kept
+  searches, leads, drafts, settings, configuration and the stored key on both released servers.
+
+## Rollback Criteria
+
+- A fault in Lead Radar 1.2.1: publish 1.2.2; meanwhile a user can install the 1.2.0 file over it (no schema change).
+  Restoring the 1.2.0 listing entry does not downgrade installed copies.
+- A fault in SDK 0.4.2 or the beta: fix forward (0.4.3, `v1.5.17-beta.2`); never move a published tag.
+
+## Final Status
+
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release and rollout complete: `Yes`
+- Applicable safe cleanup complete: `Yes` (the finalize worktree goes after the last push)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: after this commit is pushed.
