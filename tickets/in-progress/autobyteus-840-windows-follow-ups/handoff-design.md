@@ -7,3 +7,4 @@
 - Classification: Small / Low; direct implementation route. Self-checks and executable validation still apply.
 - Constraints: nothing installed or changed on the founder's PC without his word; the PC is in the middle of the FU-792-11 run (792's API/E2E), so PC checks are coordinated with it; one heavy run at a time.
 - Next: implementation, then API/E2E (AC-1 on the PC, AC-2, AC-3), delivery, then the new beta (DEC-1).
+- Route: sent to `/implementation_engineer` on 2026-12-14 (rule: Architecture Design Complete, Small/Medium, Low risk).
