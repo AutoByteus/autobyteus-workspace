@@ -100,8 +100,28 @@ autobyteus-344: agent runtimes installed and updated on every image node.
 
 ## Finalization Record
 
-(filled after the push to `personal`)
+- Ticket branch `codex/autobyteus-344-harnesses-on-every-node`: Secret Gate PASS before each push; pushed `9a92bb66ad..94f3d8bbbc..44fb6c1716..ea1404ce15`. Hygiene passed before the final commit.
+- After verification, `origin/personal` had moved to `9d476b17dd`: refresh 2, recorded above.
+- `finalize/autobyteus-344-harnesses-on-every-node` from `origin/personal` `9d476b17dd`, `git merge --no-ff` → **`4367a3156c`**. Its tree is identical to the verified ticket head `ea1404ce15`. Secret Gate on the merged state PASS.
+- `origin/personal` fetched again and still `9d476b17dd`; pushed `9d476b17dd..4367a3156c`.
+- The public launcher scripts (`scripts/public/docker/`) are live from `personal` at once (RELEASE.md Deployment).
+- Repository finalization status: `Completed`.
 
 ## Beta Release
 
-(filled during the release)
+- Version: `v1.5.17-beta.5` (`python3 scripts/release_versions.py next-beta`; previous `v1.5.17-beta.4`).
+- Git access for the official-origin checks and pushes: `gh` login `ryan-zheng-teki` (admin, per RELEASE.md). For this session only, an `insteadOf` environment variable presents the SSH alias as `https://github.com/AutoByteus/autobyteus-workspace.git`, and `gh auth git-credential` supplies the credentials (`/tmp/ab344-rel/official`). No repository config was changed.
+- Checks before tagging, on `4367a3156c`:
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Desktop signing readiness | Pass. Witness `v1.5.17-beta.4`, run 49289568497 attempt 2, signing code `2be8978256`. The first attempt without the official-origin environment stopped at "Verify the official origin fetch/push destinations" | `REL-02-signing-readiness.log`, `REL-01-pretag-quick.log` |
+| Licensing / hygiene | Pass | `REL-01-pretag-quick.log` |
+| Secret Gate `v1.5.17-beta.4..HEAD` | Pass (72 commits) | `REL-01-pretag-quick.log` |
+| Extensions catalog | Pass: keys equal, release `catalog` has the json and `.sig`, lists `voice-input` | `REL-01-pretag-quick.log` |
+| Applications listing | Pass: keys equal, release `listing` complete, the built node prints `status: verified`, 2 entries | `REL-04-applications-listing.log` |
+| Release smoke | **Codex failed 3 of 3 on its usage limit** ("try again at Dec 19th, 2026 11:26 AM"). Claude 3/3, Grok 3/3, Antigravity 2/2 and AutoByteus 2/2 passed. Exit 1 | `REL-05-release-smoke.log` |
+
+- Per RELEASE.md, a quota refusal is a runtime that cannot run. No tag until the reset, or until the user waives Codex for this release; the waiver is recorded and the release notes list it as a known gap.
+- Status: **finalized on `personal`; beta not tagged, awaiting the founder's decision**, asked through the Solution Designer.
+- Beta notes with a user action: none. No ticket since `v1.5.17-beta.4` (autobyteus-100, autobyteus-101, autobyteus-840 records, this ticket) has a "What you need to do" section, and this ticket needs none. Existing nodes get dsh with their normal server update, and installed launchers keep working.
