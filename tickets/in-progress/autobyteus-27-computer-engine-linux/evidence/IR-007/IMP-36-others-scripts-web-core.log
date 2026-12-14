@@ -1,0 +1,788 @@
+Check: IMP-36 (IR-007) others group outside the server: script tests, web-nuxt files, autobyteus-ts files
+Command: rc=0; node --test scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs || rc=1; pnpm -C autobyteus-web test:nuxt $(cat /home/ryan-ai/hdd_drive/ab27/ir007/web-others.txt) --run --maxWorkers=2 || rc=1; pnpm -C autobyteus-ts exec vitest run tests/unit/others/setup.test.ts tests/unit/others/test-setup-credential-isolation.test.ts || rc=1; exit $rc
+Commit: f7b6777596
+Environment: Linux x64, Node 22.23.2; env -i, private HOME and TMPDIR under /home/ryan-ai/hdd_drive/ab27/ir007
+Date (UTC, run finished): 2026-12-14T14:54Z
+Exit: 0
+
+TAP version 13
+# Subtest: parseArguments: one mode at most, and nothing unknown
+ok 1 - parseArguments: one mode at most, and nothing unknown
+  ---
+  duration_ms: 3.316641
+  type: 'test'
+  ...
+# Subtest: contract walk: ticket evidence passes, strict is refused until the base is integrated, and a crossing pair fails after the merge
+ok 2 - contract walk: ticket evidence passes, strict is refused until the base is integrated, and a crossing pair fails after the merge
+  ---
+  duration_ms: 784.478464
+  type: 'test'
+  ...
+# Subtest: ticket stage: a ticket that adds both directions itself fails, and its report says it is not delivery evidence
+ok 3 - ticket stage: a ticket that adds both directions itself fails, and its report says it is not delivery evidence
+  ---
+  duration_ms: 173.899027
+  type: 'test'
+  ...
+# Subtest: --base compares an ancestor; a same-commit replay is complete and says nothing new
+ok 4 - --base compares an ancestor; a same-commit replay is complete and says nothing new
+  ---
+  duration_ms: 124.350305
+  type: 'test'
+  ...
+# Subtest: a change that removes a pair is listed as removed and exits 0; the report is deterministic
+ok 5 - a change that removes a pair is listed as removed and exits 0; the report is deterministic
+  ---
+  duration_ms: 160.694425
+  type: 'test'
+  ...
+# Subtest: review findings do not change the exit; a computed import is a site without its expression text
+ok 6 - review findings do not change the exit; a computed import is a site without its expression text
+  ---
+  duration_ms: 103.900388
+  type: 'test'
+  ...
+# Subtest: a candidate cannot allow itself: files that look like an allowance or a baseline change nothing
+ok 7 - a candidate cannot allow itself: files that look like an allowance or a baseline change nothing
+  ---
+  duration_ms: 97.715688
+  type: 'test'
+  ...
+# Subtest: it writes nothing and runs no source: refs, index and files are as they were, and a top-level side effect never happens
+ok 8 - it writes nothing and runs no source: refs, index and files are as they were, and a top-level side effect never happens
+  ---
+  duration_ms: 106.859928
+  type: 'test'
+  ...
+# Subtest: uncommitted check inputs refuse the run: modified, untracked, staged and conflicted; unrelated and test files do not
+ok 9 - uncommitted check inputs refuse the run: modified, untracked, staged and conflicted; unrelated and test files do not
+  ---
+  duration_ms: 94.43837
+  type: 'test'
+  ...
+# Subtest: an unmerged path refuses the run with its name
+ok 10 - an unmerged path refuses the run with its name
+  ---
+  duration_ms: 109.116961
+  type: 'test'
+  ...
+# Subtest: refusals name their cause and keep stdout empty: bad arguments, a missing target, an unrelated target, a non-ancestor base
+ok 11 - refusals name their cause and keep stdout empty: bad arguments, a missing target, an unrelated target, a non-ancestor base
+  ---
+  duration_ms: 146.052542
+  type: 'test'
+  ...
+# Subtest: coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, an alias outside the web scope, syntax error
+ok 12 - coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, an alias outside the web scope, syntax error
+  ---
+  duration_ms: 501.962629
+  type: 'test'
+  ...
+# Subtest: the spawned command exits with the status of the comparison: 0, 1 and 2, with the report on stdout and the refusal on stderr
+ok 13 - the spawned command exits with the status of the comparison: 0, 1 and 2, with the report on stdout and the refusal on stderr
+  ---
+  duration_ms: 737.776537
+  type: 'test'
+  ...
+# Subtest: the parsers come from the tool checkout: a copy of the tool without autobyteus-web/package.json cannot load them and exits 2
+ok 14 - the parsers come from the tool checkout: a copy of the tool without autobyteus-web/package.json cannot load them and exits 2
+  ---
+  duration_ms: 86.912134
+  type: 'test'
+  ...
+# Subtest: the same revision: no difference and exit 0
+ok 15 - the same revision: no difference and exit 0
+  ---
+  duration_ms: 8.81409
+  type: 'test'
+  ...
+# Subtest: a smaller revision: removed pairs are listed, never credited, and the exit is 0
+ok 16 - a smaller revision: removed pairs are listed, never credited, and the exit is 0
+  ---
+  duration_ms: 1.549297
+  type: 'test'
+  ...
+# Subtest: a new reciprocal pair fails at every depth where it exists, with a witness for each direction
+ok 17 - a new reciprocal pair fails at every depth where it exists, with a witness for each direction
+  ---
+  duration_ms: 1.219209
+  type: 'test'
+  ...
+# Subtest: an exchanged pair keeps every total equal and still fails; the old one is only listed as removed
+ok 18 - an exchanged pair keeps every total equal and still fails; the old one is only listed as removed
+  ---
+  duration_ms: 1.096589
+  type: 'test'
+  ...
+# Subtest: a returning pair is a new pair: the base is the only reference, not history
+ok 19 - a returning pair is a new pair: the base is the only reference, not history
+  ---
+  duration_ms: 0.606996
+  type: 'test'
+  ...
+# Subtest: a renamed folder carrying the same pair is a new pair
+ok 20 - a renamed folder carrying the same pair is a new pair
+  ---
+  duration_ms: 0.630862
+  type: 'test'
+  ...
+# Subtest: a new pair inside an existing cyclic group fails and also reports the group finding
+ok 21 - a new pair inside an existing cyclic group fails and also reports the group finding
+  ---
+  duration_ms: 0.755388
+  type: 'test'
+  ...
+# Subtest: a zero-pair revision with one-way imports only is exit 0
+ok 22 - a zero-pair revision with one-way imports only is exit 0
+  ---
+  duration_ms: 1.00977
+  type: 'test'
+  ...
+# Subtest: a pair made only of type-only imports is still a pair
+ok 23 - a pair made only of type-only imports is still a pair
+  ---
+  duration_ms: 0.767976
+  type: 'test'
+  ...
+# Subtest: a three-way loop with no reciprocal pair does not fail, and the new group is a finding
+ok 24 - a three-way loop with no reciprocal pair does not fail, and the new group is a finding
+  ---
+  duration_ms: 0.937029
+  type: 'test'
+  ...
+# Subtest: an enlarged group of the same size as a removed one is judged by membership, not size
+ok 25 - an enlarged group of the same size as a removed one is judged by membership, not size
+  ---
+  duration_ms: 0.677196
+  type: 'test'
+  ...
+# Subtest: a merge of two groups is one finding that names both prior sizes
+ok 26 - a merge of two groups is one finding that names both prior sizes
+  ---
+  duration_ms: 0.961141
+  type: 'test'
+  ...
+# Subtest: a new edge inside a group whose membership is unchanged is a finding with its witness
+ok 27 - a new edge inside a group whose membership is unchanged is a finding with its witness
+  ---
+  duration_ms: 0.452878
+  type: 'test'
+  ...
+# Subtest: a type-only direction that now carries a value import is a finding, not a failure
+ok 28 - a type-only direction that now carries a value import is a finding, not a failure
+  ---
+  duration_ms: 0.558036
+  type: 'test'
+  ...
+# Subtest: a direction that was already a value direction is not a flip
+ok 29 - a direction that was already a value direction is not a flip
+  ---
+  duration_ms: 0.483112
+  type: 'test'
+  ...
+# Subtest: computed sites and tracked assets are findings by identity and multiplicity, not by line
+ok 30 - computed sites and tracked assets are findings by identity and multiplicity, not by line
+  ---
+  duration_ms: 0.896231
+  type: 'test'
+  ...
+# Subtest: removed computed sites and assets are not findings
+ok 31 - removed computed sites and assets are not findings
+  ---
+  duration_ms: 0.31647
+  type: 'test'
+  ...
+# Subtest: package directions: an added and a removed direction are listed with counts and a witness
+ok 32 - package directions: an added and a removed direction are listed with counts and a witness
+  ---
+  duration_ms: 0.766739
+  type: 'test'
+  ...
+# Subtest: an inventory change is a finding: a scope added or removed between the two revisions
+ok 33 - an inventory change is a finding: a scope added or removed between the two revisions
+  ---
+  duration_ms: 0.447619
+  type: 'test'
+  ...
+# Subtest: a blocker and warnings together: the exit is 1 and the findings are still reported
+ok 34 - a blocker and warnings together: the exit is 1 and the findings are still reported
+  ---
+  duration_ms: 0.469918
+  type: 'test'
+  ...
+# Subtest: the witness prefers an occurrence the change introduced over an older one that sorts earlier
+ok 35 - the witness prefers an occurrence the change introduced over an older one that sorts earlier
+  ---
+  duration_ms: 1.077375
+  type: 'test'
+  ...
+# Subtest: the comparison is deterministic: the same inputs give the same JSON
+ok 36 - the comparison is deterministic: the same inputs give the same JSON
+  ---
+  duration_ms: 0.717944
+  type: 'test'
+  ...
+# Subtest: strongly connected components: only groups of more than one node, by member
+ok 37 - strongly connected components: only groups of more than one node, by member
+  ---
+  duration_ms: 2.790925
+  type: 'test'
+  ...
+# Subtest: strongly connected components: a long chain closed by one edge is one group and does not recurse
+ok 38 - strongly connected components: a long chain closed by one edge is one group and does not recurse
+  ---
+  duration_ms: 133.417854
+  type: 'test'
+  ...
+# Subtest: folder views: every depth projects the same files, short paths stay short and the scope folder is "."
+ok 39 - folder views: every depth projects the same files, short paths stay short and the scope folder is "."
+  ---
+  duration_ms: 1.777818
+  type: 'test'
+  ...
+# Subtest: a pair is two directed folder edges; its key is the lexical order of the folders, at its own depth
+ok 40 - a pair is two directed folder edges; its key is the lexical order of the folders, at its own depth
+  ---
+  duration_ms: 4.264972
+  type: 'test'
+  ...
+# Subtest: edges inside one folder are not folder edges, but they are file edges; a pair can exist at depth 3 only
+ok 41 - edges inside one folder are not folder edges, but they are file edges; a pair can exist at depth 3 only
+  ---
+  duration_ms: 0.829115
+  type: 'test'
+  ...
+# Subtest: the same folder names in two scopes are two identities
+ok 42 - the same folder names in two scopes are two identities
+  ---
+  duration_ms: 1.468919
+  type: 'test'
+  ...
+# Subtest: the file view without type-only imports keeps dynamic imports and drops type imports
+ok 43 - the file view without type-only imports keeps dynamic imports and drops type imports
+  ---
+  duration_ms: 0.592997
+  type: 'test'
+  ...
+# Subtest: witness: a value import first, then dynamic, then type-only, then the smallest location; a preferred one before them
+ok 44 - witness: a value import first, then dynamic, then type-only, then the smallest location; a preferred one before them
+  ---
+  duration_ms: 0.390916
+  type: 'test'
+  ...
+# Subtest: package graph: bare package names and cross-scope imports are package directions, never self edges
+ok 45 - package graph: bare package names and cross-scope imports are package directions, never self edges
+  ---
+  duration_ms: 0.865833
+  type: 'test'
+  ...
+# Subtest: computed sites and assets keep multiplicity and drop line offsets from their identity
+ok 46 - computed sites and assets keep multiplicity and drop line offsets from their identity
+  ---
+  duration_ms: 0.950826
+  type: 'test'
+  ...
+# Subtest: a scope with no edge is still counted, and every occurrence is kept for witnesses
+ok 47 - a scope with no edge is still counted, and every occurrence is kept for witnesses
+  ---
+  duration_ms: 0.457003
+  type: 'test'
+  ...
+# Subtest: openRepository: a folder outside any work tree is a diagnostic
+ok 48 - openRepository: a folder outside any work tree is a diagnostic
+  ---
+  duration_ms: 7.528602
+  type: 'test'
+  ...
+# Subtest: strict: the fetched target must be contained in HEAD, and it is the base
+ok 49 - strict: the fetched target must be contained in HEAD, and it is the base
+  ---
+  duration_ms: 93.454145
+  type: 'test'
+  ...
+# Subtest: strict: a target that moved on, or diverged from the branch, is not contained and the diagnostic says what to do
+ok 50 - strict: a target that moved on, or diverged from the branch, is not contained and the diagnostic says what to do
+  ---
+  duration_ms: 102.220055
+  type: 'test'
+  ...
+# Subtest: a missing fetched target is a diagnostic that names the fetch, and the check never fetches
+ok 51 - a missing fetched target is a diagnostic that names the fetch, and the check never fetches
+  ---
+  duration_ms: 68.131887
+  type: 'test'
+  ...
+# Subtest: ticket: the single merge base of the target and HEAD is the base
+ok 52 - ticket: the single merge base of the target and HEAD is the base
+  ---
+  duration_ms: 95.240552
+  type: 'test'
+  ...
+# Subtest: ticket: several merge bases are refused, and the diagnostic names the remedy
+ok 53 - ticket: several merge bases are refused, and the diagnostic names the remedy
+  ---
+  duration_ms: 129.083203
+  type: 'test'
+  ...
+# Subtest: ticket: unrelated histories are refused
+ok 54 - ticket: unrelated histories are refused
+  ---
+  duration_ms: 82.052193
+  type: 'test'
+  ...
+# Subtest: a shallow clone: the ticket merge base is refused; the strict check still works when the target is contained
+ok 55 - a shallow clone: the ticket merge base is refused; the strict check still works when the target is contained
+  ---
+  duration_ms: 393.410048
+  type: 'test'
+  ...
+# Subtest: base: an ancestor of HEAD is accepted (diagnostic only); a non-ancestor and an unknown name are refused
+ok 56 - base: an ancestor of HEAD is accepted (diagnostic only); a non-ancestor and an unknown name are refused
+  ---
+  duration_ms: 93.614924
+  type: 'test'
+  ...
+# Subtest: a ref that looks like a Git option is a name, never an option
+ok 57 - a ref that looks like a Git option is a name, never an option
+  ---
+  duration_ms: 61.870568
+  type: 'test'
+  ...
+# Subtest: dirtyInputs: modified, staged, untracked, renamed and unmerged inputs block; unrelated and test files do not
+ok 58 - dirtyInputs: modified, staged, untracked, renamed and unmerged inputs block; unrelated and test files do not
+  ---
+  duration_ms: 67.422011
+  type: 'test'
+  ...
+# Subtest: dirtyInputs: a merge conflict is reported as a conflict, and an ignored file is not an input
+ok 59 - dirtyInputs: a merge conflict is reported as a conflict, and an ignored file is not an input
+  ---
+  duration_ms: 85.998318
+  type: 'test'
+  ...
+# Subtest: readTree: only the relevant paths come back, with mode, type and object id; spaces and non-ASCII names survive
+ok 60 - readTree: only the relevant paths come back, with mode, type and object id; spaces and non-ASCII names survive
+  ---
+  duration_ms: 61.94676
+  type: 'test'
+  ...
+# Subtest: readTree: a symlink and its mode are visible to the caller, which decides
+ok 61 - readTree: a symlink and its mode are visible to the caller, which decides
+  ---
+  duration_ms: 60.224581
+  type: 'test'
+  ...
+# Subtest: readBlobs: batches, duplicates, empty and binary blobs, and a missing object
+ok 62 - readBlobs: batches, duplicates, empty and binary blobs, and a missing object
+  ---
+  duration_ms: 82.77181
+  type: 'test'
+  ...
+# Subtest: the parsers are the ones autobyteus-web declares
+ok 63 - the parsers are the ones autobyteus-web declares
+  ---
+  duration_ms: 1.11552
+  type: 'test'
+  ...
+# Subtest: a missing parser package is a diagnostic that names the remedy, not a crash
+ok 64 - a missing parser package is a diagnostic that names the remedy, not a crash
+  ---
+  duration_ms: 1.725181
+  type: 'test'
+  ...
+# Subtest: static imports: a type-only declaration or only inline type bindings are T; everything else is V
+ok 65 - static imports: a type-only declaration or only inline type bindings are T; everything else is V
+  ---
+  duration_ms: 7.761359
+  type: 'test'
+  ...
+# Subtest: re-exports follow the same rule; a plain export has no module
+ok 66 - re-exports follow the same rule; a plain export has no module
+  ---
+  duration_ms: 2.643483
+  type: 'test'
+  ...
+# Subtest: import-equals, import types, require and literal dynamic imports
+ok 67 - import-equals, import types, require and literal dynamic imports
+  ---
+  duration_ms: 2.846591
+  type: 'test'
+  ...
+# Subtest: computed targets are review sites with a stable identity, and the expression text is never kept
+ok 68 - computed targets are review sites with a stable identity, and the expression text is never kept
+  ---
+  duration_ms: 2.130624
+  type: 'test'
+  ...
+# Subtest: comments and strings that look like imports are not imports
+ok 69 - comments and strings that look like imports are not imports
+  ---
+  duration_ms: 1.199318
+  type: 'test'
+  ...
+# Subtest: line numbers are those of the statement start, and tsx files parse
+ok 70 - line numbers are those of the statement start, and tsx files parse
+  ---
+  duration_ms: 1.702063
+  type: 'test'
+  ...
+# Subtest: a .vue file contributes its script and script-setup blocks, with their own line offsets, and nothing from the template
+ok 71 - a .vue file contributes its script and script-setup blocks, with their own line offsets, and nothing from the template
+  ---
+  duration_ms: 16.07416
+  type: 'test'
+  ...
+# Subtest: a .vue file with only a template has no import, and unsupported or broken sources stop the check with their path
+ok 72 - a .vue file with only a template has no import, and unsupported or broken sources stop the check with their path
+  ---
+  duration_ms: 3.666663
+  type: 'test'
+  ...
+# Subtest: the reader parses a blob once per script family and hands the same result to every revision
+ok 73 - the reader parses a blob once per script family and hands the same result to every revision
+  ---
+  duration_ms: 0.386022
+  type: 'test'
+  ...
+# Subtest: resolution splits a file into files, packages and assets; externals vanish; a miss names the file and line
+ok 74 - resolution splits a file into files, packages and assets; externals vanish; a miss names the file and line
+  ---
+  duration_ms: 0.449976
+  type: 'test'
+  ...
+# Subtest: path policy: sources are sources, and tests, declarations, configuration, tooling and tickets are not
+ok 75 - path policy: sources are sources, and tests, declarations, configuration, tooling and tickets are not
+  ---
+  duration_ms: 2.139055
+  type: 'test'
+  ...
+# Subtest: path policy: manifests, and the check inputs that include them, tracked assets and sources
+ok 76 - path policy: manifests, and the check inputs that include them, tracked assets and sources
+  ---
+  duration_ms: 1.0217
+  type: 'test'
+  ...
+# Subtest: the inventory of the required scopes: 17 scopes, each with its file, and package names by manifest
+ok 77 - the inventory of the required scopes: 17 scopes, each with its file, and package names by manifest
+  ---
+  duration_ms: 3.840181
+  type: 'test'
+  ...
+# Subtest: the deepest scope owns a file: a nested template package, the web internal marker and a file outside every scope
+ok 78 - the deepest scope owns a file: a nested template package, the web internal marker and a file outside every scope
+  ---
+  duration_ms: 0.716735
+  type: 'test'
+  ...
+# Subtest: the root package.json is the runner and owns no scope; ignored manifests and tests do not count
+ok 79 - the root package.json is the runner and owns no scope; ignored manifests and tests do not count
+  ---
+  duration_ms: 0.570054
+  type: 'test'
+  ...
+# Subtest: a manifest no reviewed rule classifies stops the check instead of being skipped
+ok 80 - a manifest no reviewed rule classifies stops the check instead of being skipped
+  ---
+  duration_ms: 5.841216
+  type: 'test'
+  ...
+# Subtest: bad manifests: empty, invalid JSON, not an object, non-string name, duplicate name, not a regular file
+ok 81 - bad manifests: empty, invalid JSON, not an object, non-string name, duplicate name, not a regular file
+  ---
+  duration_ms: 1.194397
+  type: 'test'
+  ...
+# Subtest: a source symlink or submodule in a scope stops the check
+ok 82 - a source symlink or submodule in a scope stops the check
+  ---
+  duration_ms: 1.0206
+  type: 'test'
+  ...
+# Subtest: a missing required scope is a coverage error; a scope without sources is another; there is no silent switch of owner
+ok 83 - a missing required scope is a coverage error; a scope without sources is another; there is no silent switch of owner
+  ---
+  duration_ms: 1.546767
+  type: 'test'
+  ...
+# Subtest: a new package with a reviewed layout becomes a scope without a rule change
+ok 84 - a new package with a reviewed layout becomes a scope without a rule change
+  ---
+  duration_ms: 1.204031
+  type: 'test'
+  ...
+# Subtest: resolver: relative paths, the .js counterpart of a .ts file, directory indexes, extensions, queries and hashes
+ok 85 - resolver: relative paths, the .js counterpart of a .ts file, directory indexes, extensions, queries and hashes
+  ---
+  duration_ms: 1.454733
+  type: 'test'
+  ...
+# Subtest: resolver: a relative import into another scope resolves to that scope, and a missing local file is a coverage error
+ok 86 - resolver: a relative import into another scope resolves to that scope, and a missing local file is a coverage error
+  ---
+  duration_ms: 1.573815
+  type: 'test'
+  ...
+# Subtest: resolver: a tracked asset resolves as an asset, never as code, and an unresolved asset is an error
+ok 87 - resolver: a tracked asset resolves as an asset, never as code, and an unresolved asset is an error
+  ---
+  duration_ms: 0.867157
+  type: 'test'
+  ...
+# Subtest: resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph
+ok 88 - resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph
+  ---
+  duration_ms: 1.02788
+  type: 'test'
+  ...
+# Subtest: resolver: a bare package name or subpath is a package direction (the longest name wins); anything else is external
+ok 89 - resolver: a bare package name or subpath is a package direction (the longest name wins); anything else is external
+  ---
+  duration_ms: 3.712795
+  type: 'test'
+  ...
+# Subtest: isTestFile: the definition, tickets excluded
+ok 90 - isTestFile: the definition, tickets excluded
+  ---
+  duration_ms: 2.741431
+  type: 'test'
+  ...
+# Subtest: a correct catalog: each file resolves to its one line, no problem
+ok 91 - a correct catalog: each file resolves to its one line, no problem
+  ---
+  duration_ms: 3.478195
+  type: 'test'
+  ...
+# Subtest: refusal: a test file in no line's folder (uncovered)
+ok 92 - refusal: a test file in no line's folder (uncovered)
+  ---
+  duration_ms: 0.60461
+  type: 'test'
+  ...
+# Subtest: refusal: a line under no defined group (unknown group)
+ok 93 - refusal: a line under no defined group (unknown group)
+  ---
+  duration_ms: 0.636678
+  type: 'test'
+  ...
+# Subtest: refusal: a line that names a file
+ok 94 - refusal: a line that names a file
+  ---
+  duration_ms: 0.670199
+  type: 'test'
+  ...
+# Subtest: refusal: a line that names a missing folder
+ok 95 - refusal: a line that names a missing folder
+  ---
+  duration_ms: 0.410938
+  type: 'test'
+  ...
+# Subtest: refusal: a line that covers no test file (empty line)
+ok 96 - refusal: a line that covers no test file (empty line)
+  ---
+  duration_ms: 0.4134
+  type: 'test'
+  ...
+# Subtest: refusal: a line without the trailing slash
+ok 97 - refusal: a line without the trailing slash
+  ---
+  duration_ms: 0.466173
+  type: 'test'
+  ...
+# Subtest: refusal: a repeated line
+ok 98 - refusal: a repeated line
+  ---
+  duration_ms: 0.791231
+  type: 'test'
+  ...
+# Subtest: refusal: a nested line
+ok 99 - refusal: a nested line
+  ---
+  duration_ms: 1.037905
+  type: 'test'
+  ...
+# Subtest: refusal: a group without a line
+ok 100 - refusal: a group without a line
+  ---
+  duration_ms: 0.529099
+  type: 'test'
+  ...
+# Subtest: refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id)
+ok 101 - refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id)
+  ---
+  duration_ms: 0.598301
+  type: 'test'
+  ...
+# Subtest: a group's other prose and the sections after Groups are not read as lines
+ok 102 - a group's other prose and the sections after Groups are not read as lines
+  ---
+  duration_ms: 0.275732
+  type: 'test'
+  ...
+# Subtest: layerOf: each row of the ordered rule, first match wins
+ok 103 - layerOf: each row of the ordered rule, first match wins
+  ---
+  duration_ms: 1.281429
+  type: 'test'
+  ...
+# Subtest: layerOf row 9: a case module by the probe that imports it and the arguments it declares
+ok 104 - layerOf row 9: a case module by the probe that imports it and the arguments it declares
+  ---
+  duration_ms: 0.326439
+  type: 'test'
+  ...
+# Subtest: layerOf row 20: the package's test script, another script that names the file, or no script
+ok 105 - layerOf row 20: the package's test script, another script that names the file, or no script
+  ---
+  duration_ms: 1.067345
+  type: 'test'
+  ...
+# Subtest: runnersIn on a tree: static and dynamic imports, ../ specifiers, a case module imported by a case module, run lines, scripts
+ok 106 - runnersIn on a tree: static and dynamic imports, ../ specifiers, a case module imported by a case module, run lines, scripts
+  ---
+  duration_ms: 10.452128
+  type: 'test'
+  ...
+# Subtest: check: exit 0 and a summary on a tree that agrees with its catalog, from a subfolder too
+ok 107 - check: exit 0 and a summary on a tree that agrees with its catalog, from a subfolder too
+  ---
+  duration_ms: 69.24284
+  type: 'test'
+  ...
+# Subtest: check: exit 1 names an untracked test file outside every line, and a line that covers nothing
+ok 108 - check: exit 1 names an untracked test file outside every line, and a line that covers nothing
+  ---
+  duration_ms: 64.996808
+  type: 'test'
+  ...
+# Subtest: check: a test file deleted from disk but not from the index is not counted (a plain rm)
+ok 109 - check: a test file deleted from disk but not from the index is not counted (a plain rm)
+  ---
+  duration_ms: 57.721301
+  type: 'test'
+  ...
+# Subtest: check: exit 1 names a case module that no probe imports
+ok 110 - check: exit 1 names a case module that no probe imports
+  ---
+  duration_ms: 51.107728
+  type: 'test'
+  ...
+# Subtest: check: exit 1 names a case module of another probe than the phone's with no run line or two; the phone's need none
+ok 111 - check: exit 1 names a case module of another probe than the phone's with no run line or two; the phone's need none
+  ---
+  duration_ms: 221.162259
+  type: 'test'
+  ...
+# Subtest: check: exit 1 on a catalog it cannot parse
+ok 112 - check: exit 1 on a catalog it cannot parse
+  ---
+  duration_ms: 66.739544
+  type: 'test'
+  ...
+# Subtest: check: exit 2 without a catalog, outside a repository, or with an argument
+ok 113 - check: exit 2 without a catalog, outside a repository, or with an argument
+  ---
+  duration_ms: 216.105637
+  type: 'test'
+  ...
+# Subtest: files: each file of the named groups under its layer key, groups in the order named
+ok 114 - files: each file of the named groups under its layer key, groups in the order named
+  ---
+  duration_ms: 62.01547
+  type: 'test'
+  ...
+# Subtest: files: exit 1 on an unknown id, on no id, and on a catalog it cannot parse; a check problem only warns
+ok 115 - files: exit 1 on an unknown id, on no id, and on a catalog it cannot parse; a check problem only warns
+  ---
+  duration_ms: 208.384022
+  type: 'test'
+  ...
+# Subtest: files: exit 2 without a catalog
+ok 116 - files: exit 2 without a catalog
+  ---
+  duration_ms: 51.030726
+  type: 'test'
+  ...
+1..116
+# tests 116
+# suites 0
+# pass 116
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3336.090889
+
+> autobyteus@1.5.17-beta.4 test:nuxt /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web
+> cross-env NUXT_TEST=true vitest scripts/__tests__/others/demoImportBoundary.spec.ts tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts tests/integration/others/localization-boundary-guard.integration.test.ts tests/integration/others/md-centric-graphql-documents.integration.test.ts tests/integration/others/prompt-engineering-removal.integration.test.ts tests/integration/others/web-boundary-guard.integration.test.ts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/others/localization-boundary-guard.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/localization-boundary-guard.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 11ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 354ms
+stderr | tests/integration/others/web-boundary-guard.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/others/prompt-engineering-removal.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/web-boundary-guard.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 126ms
+stdout | tests/integration/others/prompt-engineering-removal.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 4ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 157ms
+stderr | tests/integration/others/md-centric-graphql-documents.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/md-centric-graphql-documents.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 3ms
+
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+   Start at  15:54:25
+   Duration  18.22s (transform 7.21s, setup 30.33s, collect 105ms, tests 656ms, environment 1.59s, prepare 1.07s)
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-ts
+
+ ✓ tests/unit/others/test-setup-credential-isolation.test.ts (2 tests) 5ms
+ ✓ tests/unit/others/setup.test.ts (2 tests) 6ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  15:54:44
+   Duration  266ms (transform 156ms, setup 176ms, import 70ms, tests 11ms, environment 0ms)
+

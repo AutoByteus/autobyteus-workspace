@@ -1,0 +1,172 @@
+Check: IMP-31 (IR-007) the same file with every server source file this ticket changes put back to origin/personal 0de9c32a7c
+Command: cd autobyteus-server-ts && node node_modules/vitest/vitest.mjs run tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts --no-watch
+Commit: f7b6777596 plus uncommitted:  M autobyteus-server-ts/src/computers/computer-kept.ts  M autobyteus-server-ts/src/computers/computer-pairing.ts  M autobyteus-server-ts/src/remote-collaboration/domain/remote-collaboration-settings-error.ts  M autobyteus-server-ts/src/remote-collaboration/pairing/peer-pairing.ts 
+Environment: Linux x64, Node 22.23.2; env -i, private HOME and TMPDIR under /home/ryan-ai/hdd_drive/ab27/ir007
+Date (UTC, run finished): 2026-12-14T14:49Z
+Exit: 1
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:1485181) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts (7 tests | 4 failed) 34398ms
+     × deletes a binding with a ready computer: removed with run_deleted while its lookup row exists, no COMPUTER_REMOVED; then rows and binding go 5087ms
+     × deletes a team binding: its member's computer removed with run_deleted 5095ms
+     ✓ deletes a binding with a starting computer: removed; its create ends COMPUTER_REMOVED_WHILE_STARTING; no event  4711ms
+     × a computer that cannot be removed rejects the delete with the binding and its rows kept; a repeated delete finishes 5385ms
+     × an ended, not deleted binding keeps its computer, its owner and its events (IMP-13's control) 5115ms
+     ✓ a create held before its record write while the backend deletes its binding is refused COMPUTER_RUN_ENDED: no record, no container, rows gone  4634ms
+     ✓ the same with Stop: the held create is refused COMPUTER_RUN_ENDED and Stop finishes with no computer left  4368ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts > run deletion and Stop with the run's computers (autobyteus-752 SR-004, SR-005) > deletes a binding with a ready computer: removed with run_deleted while its lookup row exists, no COMPUTER_REMOVED; then rows and binding go
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts:197:3
+    195|   };
+    196|
+    197|   it("deletes a binding with a ready computer: removed with run_delete…
+       |   ^
+    198|     const h = await buildHarness();
+    199|     await h.bind(agentBinding);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts > run deletion and Stop with the run's computers (autobyteus-752 SR-004, SR-005) > deletes a team binding: its member's computer removed with run_deleted
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts:217:3
+    215|   });
+    216|
+    217|   it("deletes a team binding: its member's computer removed with run_d…
+       |   ^
+    218|     const h = await buildHarness();
+    219|     await h.bind(teamBinding);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts > run deletion and Stop with the run's computers (autobyteus-752 SR-004, SR-005) > a computer that cannot be removed rejects the delete with the binding and its rows kept; a repeated delete finishes
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts:249:3
+    247|   });
+    248|
+    249|   it("a computer that cannot be removed rejects the delete with the bi…
+       |   ^
+    250|     const h = await buildHarness();
+    251|     await h.bind(agentBinding);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts > run deletion and Stop with the run's computers (autobyteus-752 SR-004, SR-005) > an ended, not deleted binding keeps its computer, its owner and its events (IMP-13's control)
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts:268:3
+    266|   });
+    267|
+    268|   it("an ended, not deleted binding keeps its computer, its owner and …
+       |   ^
+    269|     const h = await buildHarness();
+    270|     await h.bind(agentBinding);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)
+   Start at  15:48:23
+   Duration  83.42s (transform 541ms, setup 220ms, import 481ms, tests 34.40s, environment 0ms)
+

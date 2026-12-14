@@ -2,7 +2,7 @@
 
 The current code and `implementation-handoff.md` remain authoritative. This record locates each implementation round.
 
-**2026-12-14: IR-006 (SR-036) awaits independent source review.** No live execution, merge or release from implementation. See [current handoff](implementation-handoff.md) and the [execution gate](handoff-execution-gate.md). IR-001 is historical, not v4 authority. IR-001's original table is at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
+**2026-12-14: IR-007 (SR-037) awaits targeted source review.** No live execution, merge or release from implementation. See [current handoff](implementation-handoff.md) and the [execution gate](handoff-execution-gate.md). IR-001 is historical, not v4 authority. IR-001's original table is at W `769bf454d7:tickets/in-progress/autobyteus-27-computer-engine-linux/implementation-handoff.md`.
 
 ## Revision Index
 
@@ -14,6 +14,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | IR-004 | API-11b → SD SR-019, ARCH-REV-006 Pass, SR-020 exact A2 landing | DI-27-boot | `Design Impact` recovery | SR-012/013, SR-015…021; ARCH-REV-005/006; CRR-003 prior only; API-REV/DR N/A | A2 shared setting inherited; Linux tests and README aligned, E checks passed within scope. Renewed source review required. |
 | IR-005 | API-11f → SD SR-027, ARCH-REV-007 Pass; SR-028 clearance | DI-27-probe, AR27-008 editorial | `Design Impact` recovery | SR-012/013/019/027/028; ARCH-REV-007; CRR-004/005; API-REV-001; DR N/A | Shared readiness change and scoped tests, 79 selected pass. Independent source review only. No live authority. |
 | IR-006 | API-13 RLY-02 → SD SR-036; ARCH-REV-008 Fail, then /architecture_reviewer ARCH-REV-009 Pass | DI-27-pair; AR27-009…012 | `Design Impact` recovery | SR-036; ARCH-REV-008/009; CRR-006 prior; DR N/A | Computer pairing retries a transient miss and reports per-address reasons. 458 affected tests pass. Independent source review next. |
+| IR-007 | /code_reviewer CRR-007 Fail → SD SR-037 → /architecture_reviewer ARCH-REV-010 Pass | CR27-003 High, C2 | `Design Impact` recovery | SR-037; ARCH-REV-010; CRR-007; DR N/A | Per-address reasons only to a grant holder; peer entry codes checked. Feature-group tests pass except one base timeout. Targeted source review next. |
 
 ## Revision Entries
 
@@ -99,6 +100,26 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: IMP-20…27 ([evidence](evidence/IR-006)). Two intended failures (old source; kept start without the signal). Affected tests 47 files / 458 pass. Web typecheck, module cycles, licensing and hygiene pass. Server typecheck fails on FU-27-02 and passes with the frontend SDK built. One integration case hit the 5 s default timeout once; its file passed 7/7 alone. Licensing and hygiene rerun after the evidence commit: pass.
 - Next recipient or routing: `/code_reviewer` (High risk), then API/E2E under the execution gate.
 - Remaining limitations or risks: no real run yet; node images need rebuilding for reasons to appear; Mac parity check before merge; two module docs need the delivery docs sync; early runs used `/tmp` against the gate's scratch rule (disclosed in the handoff). The six "Unproven on real Linux" lines below still apply.
+
+### IR-007 — Pairing reasons only for a grant holder, 2026-12-14
+
+- Triggering role, report path, and round: `/code_reviewer`, [code-review-report.md](code-review-report.md), CRR-007 Fail on IR-006; then SD [SR-037](design-spec.md) and `/architecture_reviewer` [ARCH-REV-010 Pass](design-review-report.md) (round 10).
+- Triggering finding IDs: CR27-003 (High), C2.
+- Classification: Design Impact recovery. This round Small, High risk; package **Medium / High confirmed**.
+- Prior authoritative result: IR-006, CRR-007 Fail.
+- Current authoritative result: W `f7b6777596` on `3df6e4fab7`; extensions repository untouched.
+- Related solution revision IDs: SR-036, SR-037.
+- Related architecture-review revision IDs: ARCH-REV-010.
+- Related code-review revision IDs: CRR-007.
+- Related API/E2E revision IDs: N/A this round.
+- Related delivery revision IDs: N/A.
+- Why recorded: the answer of an unauthenticated route changed after review.
+- Approved behavior or requirement IDs affected: none beyond CR27-003; AC-002 unchanged.
+- Implementation delta: `receivePair` answers a miss with per-address reasons only on the grant form and with the pre-SR-036 fixed text on the request-ID form; the asking side accepts an entry `code` only from a complete record of the error codes.
+- Changed files or areas: `peer-pairing.ts` (+17/−5) and its test (+55/−4).
+- Local validation and result: IMP-28…38 ([evidence](evidence/IR-007)). New cases fail on the old source and pass after. Picked groups: 760 pass, 1 skipped, 1 timeout that also happens on the base (FU-27-08). Both typechecks, test catalog, module cycles, licensing and hygiene pass (gates rerun after the document commit). Two `others` harnesses fail the same way on the base (FU-27-09, FU-27-10). Test Impact Plan written before the change. The base had been merged since IR-006; the rerun plan is in the handoff.
+- Next recipient or routing: `/code_reviewer` (targeted on CR27-003 and C2), then the API/E2E retest.
+- Remaining limitations or risks: no real run; node images need rebuilding; Mac parity check before merge; `peer-pairing.ts` at 491 of 500 lines; module docs need the delivery docs sync. The six "Unproven on real Linux" lines below still apply.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.

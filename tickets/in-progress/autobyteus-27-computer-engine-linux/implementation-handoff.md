@@ -1,44 +1,43 @@
 # Implementation Handoff — autobyteus-27 / Mac -800 · Linux x64
 
-**IR-006 · 2026-12-14 · Ready for independent source review.** SR-036 (DI-27-pair): pairing a computer's node now retries a transient miss and says why each address failed. W source commit `ba5ed1d174751c56c3a90f2bacd1be52e4f89029`. No real run of the retry yet. This handoff authorizes no live execution, merge or release.
+**IR-007 · 2026-12-14 · Ready for targeted source review of CR27-003 and C2.** SR-037: a pair without a grant no longer learns why the offered addresses failed. W source commit `f7b6777596`. No real run of SR-036 or SR-037 yet. This handoff authorizes no live execution, merge or release.
 
 ## Upstream Artifact Package
 
-- Review applicability: independent architecture review selected (High risk). [ARCH-REV-009 Pass](design-review-report.md), [record](architecture-review-revision-record.md). AR27-012 (Low) is fixed in design (`323ac4ec8c`). The next step is source review.
-- [Requirements](requirements-doc.md): approved SR-012 (AC-002: a computer With AutoByteus starts paired). Unchanged.
-- [Investigation](investigation-notes.md) L49–L51; [solution history](solution-revision-record.md) SR-036.
-- [Design](design-spec.md) § SR-036, "Revision for ARCH-REV-008", on SR-027, SR-019 and SR-013.
-- Supplements: [SR-036 review handoff](handoff-architecture-sr036.md), [DEC-034](handoff-evidence-sr034.md), [DEC-035](handoff-evidence-sr035.md), [execution gate](handoff-execution-gate.md), [follow-ups](follow-ups.md).
-- Trigger: API-13 RLY-02 failed once with `PAIR_ADDRESS_UNREACHABLE` ([progress](api-e2e-test-progress.md)). The cause of that single miss is **not established**.
-- The design review, architecture record and both code-review documents have uncommitted changes in W by their owners. I did not commit them.
+- Review applicability: independent architecture review selected (High risk). [ARCH-REV-010 Pass](design-review-report.md), [record](architecture-review-revision-record.md), no open findings. Next: source review.
+- [Requirements](requirements-doc.md): approved SR-012 (AC-002). Unchanged.
+- [Investigation](investigation-notes.md); [solution history](solution-revision-record.md) SR-036, SR-037.
+- [Design](design-spec.md) § SR-036, "SR-037 revision for CRR-007" (with its walk and tests), on SR-027, SR-019 and SR-013.
+- Trigger: [CRR-007 Fail](code-review-report.md), CR27-003 (High) and C2.
+- Supplements: [SR-037 review handoff](handoff-architecture-sr037.md), [base integration](handoff-base-integration-2026-12-14.md), [execution gate](handoff-execution-gate.md), [follow-ups](follow-ups.md).
 
 ## Current Implementation Summary
 
-- Implementation cycle: Rework. Revision record: [implementation-revision-record.md](implementation-revision-record.md), current **IR-006**.
-- Related: SR-036; ARCH-REV-008/009; prior source review CRR-006 (IR-005, Pass); API-REV-001 and later API/E2E progress rows. Delivery: N/A.
-- Triggering findings: DI-27-pair; AR27-009, AR27-010, AR27-011 (design findings, built as revised).
+- Implementation cycle: Rework. Revision record: [implementation-revision-record.md](implementation-revision-record.md), current **IR-007**.
+- Related: SR-036, SR-037; ARCH-REV-009/010; CRR-007; API-REV-001 and later API/E2E progress rows. Delivery: N/A.
+- Triggering findings: CR27-003, C2.
 
-**IR-006 (this delta), server only:**
+**IR-007 (this delta), `peer-pairing.ts` and its test only:**
 
-1. **Answering node** (`PeerPairing.receivePair`): each offered address that does not answer as the asking node now yields a `PairAddressFailure {address, code, reason?, message ≤300}`. The 409 `PAIR_ADDRESS_UNREACHABLE` carries `addresses`, and its message joins their messages. Probe count, order and 5 s timeout are unchanged.
-2. **Asking node** (`refusalOf`): `PEER_PAIRING_REFUSED` details gain `refusedCode` and `addresses`. The other node's input is validated and cut, never thrown on. Code and message are as before.
-3. **Computer pairing** (`ComputerPairing.pair(session, peerName, signal?)`): retries only when `refusedCode` is `PAIR_ADDRESS_UNREACHABLE`: at most 3 attempts, 2 s apart, same grant. Each failed attempt is logged as a warning. The final `COMPUTER_START_FAILED` carries the reasons.
-4. **Kept start** (`computer-kept.ts`): passes its `signal`, so Stop, Remove or Off ends the pause at once. The temporary start has no signal, as designed.
+1. `receivePair`, no offered address answers: the **grant form** answers with `addresses` and the joined reasons (as in IR-006); the **request-ID form** answers the fixed 409 from before SR-036, `{code: "PAIR_ADDRESS_UNREACHABLE", message: "This node reaches the asking node at none of the addresses it gave."}`, with no `addresses`, no reasons and nothing logged. Probe, timeout, order and grant use are unchanged.
+2. The asking side accepts a peer's entry `code` only when it is one of the known error codes (a complete record the compiler checks). An unknown code drops the whole `addresses` field; `refusedCode` and the message stay. The cast is gone.
 
-**Standing implementation (IR-001…005, unchanged here):** the Computer Engine extension has Mac and Linux x64 builds (QEMU/KVM, 9p, host check, program update, guest Docker readiness), plus the W docs and test adapters. See IR-001…005 in the [revision record](implementation-revision-record.md). The extension's server file is the one CRR-006 reviewed (`server/index.mjs` SHA-256 `a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4`). The extensions branch head is `b837020`, a test-only commit by API/E2E after IR-005.
+**Standing from IR-006 (unchanged):** per-address reasons to a grant holder; `refusedCode` and validated `addresses` on the asking side; computer pairing retries `PAIR_ADDRESS_UNREACHABLE` (3 attempts, 2 s apart, same grant, a warning per failed attempt); the kept start passes its cancel signal.
+
+**Standing from IR-001…005:** the Computer Engine extension's Mac and Linux x64 builds, W docs and test adapters ([revision record](implementation-revision-record.md)).
 
 | Repository | Branch and base | State |
 | --- | --- | --- |
-| W `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux` | `design/autobyteus-27-computer-engine-linux`, merge base `de78c96233` with `origin/personal` (`0de9c32a7c`, not merged this round) | Source and tests `ba5ed1d174` on `8e471b5504`. Ticket documents and `evidence/IR-006/` in the following commit. Not pushed. |
+| W `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux` | `design/autobyteus-27-computer-engine-linux`, contains `origin/personal` `0de9c32a7c` (merged by the Solution Designer after IR-006) | Source and test `f7b6777596` on `3df6e4fab7`. Ticket documents and `evidence/IR-007/` in the following commit. Not pushed. |
 | E `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions` | `feat/autobyteus-27-computer-engine-linux` | Not touched. Head `b837020`. |
 
 ## Routing Classification (Mandatory)
 
-- Task size: **Medium** (package). SR-036 alone is Small.
+- Task size: **Medium** (package). This round alone is Small.
 - Architecture risk: **High**.
 - Design reference: design § "Task size and architectural risk" and § SR-036 "Classification".
-- Classification: **Confirmed**. Four source files (+118/−23), one of them a one-argument change, on the pairing path shared by all platforms and by user pairing.
-- Selected route: **Code Review**, then API/E2E under the existing execution gate.
+- Classification: **Confirmed**. One source file (+17/−5), deciding what an unauthenticated route answers.
+- Selected route: **Code Review** (targeted), then the API/E2E retest under the execution gate.
 - Lightweight self-review for the direct route: Not Applicable.
 - New design impact or escalation trigger: None.
 
@@ -46,11 +45,12 @@
 
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| UC-003 (temporary computer With AutoByteus) | A transient miss no longer fails the start; a lasting one says why (AC-002) | temporary start → `ComputerPairing.pair` → `PeerPairing.pair` → `receivePair` | Unit: 2nd attempt pairs; 3 misses fail with reasons and leave nothing behind. No signal: the retry runs to its bound, then the existing removed-while-starting handling applies (unchanged code). |
-| UC-008 (kept computer With AutoByteus) | Same, and Stop during the retry ends the start | `computer-kept.ts` → `pair(session, name, signal)` | Unit: Stop during the pause ends at once, with no further attempt and the existing aborted outcome. |
-| User and private-network pairing (preserved) | Same single attempt, same code and message | `PeerPairing.pair`, `receivePair` with `caller` | Unit: the 409 lists each address, including the relay-unavailable row. GraphQL extensions gain `refusedCode` and `addresses`. |
-| Other refusals (preserved) | No retry, same error | `computer-pairing.ts` | Unit: invalid grant, key conflict, identity mismatch and transport error to the computer's node are tried once. |
-| UC-001, 002, 004, 005, 006, 007, 009 | Unchanged by IR-006 | Computer Engine and computers modules as of IR-005 | No code of these paths changed. Real-Linux results are in the API/E2E documents and are not restated here. |
+| UC-003, UC-008 (computers With AutoByteus) | Retry and reasons (AC-002) | `ComputerPairing.pair` (grant form) → `receivePair` | Unchanged by IR-007; computer tests pass. |
+| Own-node pairing with a grant (preserved) | Same attempt; per-address reasons | `receivePair`, grant branch, with or without `caller` | Unit: the 409 lists each address. |
+| Request-ID pairing, or anyone posting one | Answer as before SR-036 (CR27-003) | `receivePair` :310–314 | Unit: strict equality with the fixed body, direct and private-network caller; nothing saved, no pending request. The asking node gets `refusedCode` only. |
+| Invalid or another node's grant (preserved) | 403 before any probe | `receivePair` grant check | Unit: 403 and no address asked. |
+| A peer's malformed `addresses` | Dropped, never thrown | `refusalDetails`, `isErrorCode` | Unit: unknown code (also `constructor`) drops the list and keeps code and message. |
+| UC-001, 002, 004, 005, 006, 007, 009 | Unchanged by IR-007 | Computer Engine and computers modules | No code of these paths changed. |
 
 - Changes stayed within the requirements doc's Scope Guardrail: **Yes**.
 
@@ -58,119 +58,128 @@
 
 All in W `autobyteus-server-ts/`:
 
-- `src/remote-collaboration/domain/remote-collaboration-settings-error.ts`: `PairAddressFailure`; `refusedCode?`, `addresses?` on the details type.
-- `src/remote-collaboration/pairing/peer-pairing.ts`: `addressFailure`, `probeFailure`, `noAddressAnswered`, `answeringAddress` (now `{address, failures}`), `refusalDetails` and its limits (16 entries, 300-character message, 64-character code).
-- `src/computers/computer-pairing.ts`: the retry loop, the abortable `sleep`, the warning log, the final message.
-- `src/computers/computer-kept.ts`: line 333, one argument.
-- `tests/unit/computers/{computer-pairing,computer-kept,computer-manager}.test.ts`, `computer-manager-harness.ts`, `tests/unit/remote-collaboration/{peer-pairing,pairing-settings-resolver}.test.ts`.
+- `src/remote-collaboration/pairing/peer-pairing.ts`: `ERROR_CODES` beside `FAILURE_REASONS`, `isErrorCode`, `isSentFailure`, the two-form answer in `receivePair`.
+- `tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts`: both forms on the same addresses, invalid grant, unknown codes, and the request-ID ask in the contract §2 case.
+- IR-006 files, unchanged here: `remote-collaboration-settings-error.ts`, `computer-pairing.ts`, `computer-kept.ts` and their tests.
 
 ## Important Assumptions
 
-- Sequential reuse of one unconsumed grant is valid: a 409 does not consume it (confirmed in ARCH-REV-008; the retry is unit-checked with the same grant).
-- Interpretations of design Change 2, for review:
-  - The peer's `addresses` is accepted **all or nothing**: one bad entry drops the whole list; the code and message stay.
-  - Only `message` is cut. A peer's `address` and `code` strings have no length limit, because the design gives none.
-  - A peer's entry `code` is typed as the error-code union but only checked to be a string.
-- Failures that are not retried are logged once too ("Each failed attempt is logged").
+- A grant holder is trusted with what this node saw at the addresses it offered (design: the owner made the grant for exactly that node).
+- The peer's `addresses` is accepted all or nothing; CRR-007 accepted that reading. `address` strings still have no length limit; the design gives none.
 
 ## Known Risks
 
-- **Root cause unknown.** The retry covers a transient miss and records reasons. A lasting fault still fails, after up to two more attempts.
-- Reasons appear only when the answering node runs this code, so the computer's node image must be rebuilt from the implemented W. With an older image there is no `addresses`; the retry still applies, because the old answer already has the code.
-- Added time before a failed start: two 2 s pauses plus two more attempts (about 14 s when probes time out at 5 s; each send keeps its 20 s bound).
-- A temporary computer removed during the retries finishes them first (design walk).
+- **Root cause of the RLY-02 miss is still unknown.**
+- A request-ID asker sees only the fixed text, as before SR-036, so it gets no diagnosis.
+- The answer's timing on the request-ID form still differs between a quick and a slow probe (recorded as FU-27-07).
+- The computer's node image must be rebuilt from the implemented W for reasons to appear.
 - The Mac parity check before merge stays in force: the pairing path is shared.
 
 ## Task Design Health Assessment Implementation Check
 
-- Reviewed change posture: behavior change on an existing shared path (bounded resilience and diagnostics).
-- Reviewed root-cause classification: the single miss is unexplained. The established gaps are one probe per address with the reason discarded, the code dropped by the asking side, and no retry.
-- Reviewed refactor decision: **No Refactor Needed** (SR-036 keeps the owners; no new probe, timeout or order).
-- Implementation matched the reviewed assessment: **Yes**.
+- Reviewed change posture: correction of a security consequence on an existing shared path.
+- Reviewed root-cause classification: `receivePair` has two entry forms with different trust and the design traced them as one.
+- Reviewed refactor decision: **No Refactor Needed**.
+- Implementation matched the reviewed assessment: **Yes** (one explicit decision in `receivePair`).
 - If challenged, routed as Design Impact: N/A.
-- Notes: the probe owner reports the failure; the computer pairing owner decides the retry. The only new import edges are the two the design lists (AR27-011).
+- Notes: `receivePair` is the only received-message handler that returns probe results.
 
 ## Legacy / Compatibility Removal Check
 
-- Backward-compatibility mechanisms introduced: **None**. The new fields are optional data on an existing error.
+- Backward-compatibility mechanisms introduced: **None**. The fixed request-ID answer is the designed behavior, not a fallback for old peers.
 - Legacy old behavior retained in scope: **No**.
-- Dead code in the touched files and modules removed: **Yes** (none left by this change).
+- Dead code in the touched files and modules removed: **Yes** (none left).
 - Dead code found elsewhere, added to `follow-ups.md`: None.
-- Shared structures remain tight: **Yes** (one closed failure type, existing codes and reasons only).
+- Shared structures remain tight: **Yes**.
 - Shared design guidance reapplied: **Yes**.
-- Deviations from a design principle in IR-006: **None**. The approved Principle 15 exception for the extension's single server module (design § File responsibility) is unaffected.
-- Size guardrails: **Yes**. Non-blank lines: `peer-pairing.ts` 479, `computer-kept.ts` 378 (count unchanged), `computer-pairing.ts` 202, settings error 60. No file takes more than 220 changed lines.
-- Notes: `peer-pairing.ts` is close to 500; the next addition there needs a split.
+- Deviations from a design principle in IR-007: **None**.
+- Size guardrails: **Yes**. `peer-pairing.ts` has 491 non-blank lines (479 before); 22 changed lines.
+- Notes: `peer-pairing.ts` is 9 lines under 500; the next addition needs a split.
 
 ## Persisted Data Transition Check (When Applicable)
 
-- IR-006: **Not Affected**. Nothing written or read changes shape; the new fields travel in one error answer.
-- The standing decision for the engine's setup stamp (Directly Usable — No Migration; Discard or Rebuild only for absent setup or exact 770) is unchanged from IR-005.
+- IR-007: **Not Affected**.
+- The standing decision for the engine's setup stamp is unchanged from IR-005.
 
 ## Environment Or Dependency Notes
 
 - The [execution gate](handoff-execution-gate.md) and later SD evidence decisions control any live run.
-- **FU-27-02 open:** the server typecheck fails on this branch until the frontend SDK is built (IMP-23).
-- **Scratch deviation, mine:** the first runs (IMP-20, 21, 23, 24, 26) used the user's HOME and `TMPDIR=/tmp`, and I first put logs, source backups and a `pnpm` wrapper under `/tmp/ab27-sr036.*`. That breaks the gate's "no deliberate files" rule for `/tmp`. I moved them to `/home/ryan-ai/hdd_drive/ab27/ir006` and ran IMP-22, 25 and 27 with private scratch there. Both folders are removed. No host settings changed.
-- Build output: I built the frontend SDK for IMP-23 run 2 and removed its `dist` afterwards. The untracked SDK `dist` folders and `autobyteus-web/test-results/` in W are not from this round.
-- **Docs for delivery sync** (not edited: the design limits this change to four files and tests): `autobyteus-server-ts/docs/modules/remote_collaboration.md` (about lines 74–82; the 409 now lists per-address reasons) and `docs/modules/computers.md` (about lines 188–196; computer pairing now retries). No node admission rule changes.
-- `origin/personal` has since added a test catalog (`TEST-CATALOG.md`); this branch does not have it yet.
+- **FU-27-02 no longer reproduces:** the server typecheck passes on the merged base (IMP-32). The Solution Designer may close it.
+- Dependencies were already installed for the merged base (installed lockfile equals the repository's).
+- All scratch was in `/home/ryan-ai/hdd_drive/ab27/ir007` (about 18 MB), now removed.
+- For IMP-31 and IMP-38 I put the four source files this ticket changes back to the base for the run, then restored them from the commit.
+- `autobyteus-web/test-results/` (API/E2E screenshots) makes the module-cycle check refuse; IMP-35 hid that folder from its dirtiness test with a per-process git setting. Nothing was moved or configured.
+- **Docs for delivery sync** (not edited): `autobyteus-server-ts/docs/modules/remote_collaboration.md` (the 409 answer now lists reasons to a grant holder only) and `docs/modules/computers.md` (computer pairing retries). No node admission rule changes.
 
 ## Test Impact Plan
 
-N/A — no test catalog on this branch. Plan: design § SR-036 "Tests" plus a name and owner search. I did not record the plan before changing code; this is written afterwards.
+Written 2026-12-14 before the IR-007 code change, from [TEST-CATALOG.md](../../../TEST-CATALOG.md) (on this branch since the base merge).
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `remote-collaboration` | The changed file is `src/remote-collaboration/pairing/peer-pairing.ts`. | 3: the request-ID form's miss answer and the accepted `addresses` shape change. |
+| `computers` | A computer pairs through this path (grant form; reads `refusedCode`). | — |
+| `others` | Every ticket. | — |
+
+Unaffected areas: every other group. One server pairing answer and its input check change; no route, admission rule, GraphQL schema, web, Electron, runtime or stored data changes.
 
 | Name Or Owner | Command | Tests Found |
 | --- | --- | --- |
-| `answeringAddress`, `refusalOf`, `PAIR_ADDRESS_UNREACHABLE`, `PEER_PAIRING_REFUSED`, `pairing.pair(` | `rg` over the repository, without `tickets/`, `dist/`, `node_modules/` | unit: `peer-pairing`, `pairing-settings-resolver`, `computer-pairing`, `computer-kept`, `computer-manager` (+harness), `node-identity-hold-back`; e2e: `pairing-requests-real-servers`, `peer-host-refused`. Hits in other files are local helpers with the same name. |
-| `ComputerPairing`, `PeerPairing`, `RemoteCollaborationSettingsError` | `rg -l` over server tests and web | also `peer-connector`, `peer-directory`, `node-route-permissions`. |
-| Computer pairing fakes | `rg -n pairing` on the integration test | `run-binding-deletion-computers`. |
+| `receivePair`, `PeerPairing`, `PAIR_ADDRESS_UNREACHABLE`, `/rest/remote/pair`, `refusedCode` | `rg` over server `tests/` and `src/`, and web sources | unit: `peer-pairing`, `pairing-settings-resolver`, `computer-pairing`, `computer-kept`, `computer-manager`, `private-network-gate` (its own stand-in route); e2e: `pairing-requests-real-servers`, `node-access-model` (group `node-access`). No web reader of `refusedCode`. |
 
 | Test Path Or Case | Group | Decision | Behavior / AC IDs | Reason |
 | --- | --- | --- | --- | --- |
-| `peer-pairing.test.ts` | — | Needs Update + Add | AC-002 | Every source-table row, truncation, peer-input validation. |
-| `computer-pairing.test.ts` | — | Add | UC-003/008 | Retry with the same grant, three misses, no-retry refusals, aborts. |
-| `computer-kept.test.ts` | — | Needs Update + Add | UC-008 | Signal argument; Stop during the pause. |
-| `computer-manager.test.ts`, harness | — | Add | UC-003 | Temporary computer runs to the bound, nothing left behind. |
-| `pairing-settings-resolver.test.ts` | — | Add | AR27-010 | Extensions carry the new fields. |
-| `pairing-requests-real-servers`, `peer-host-refused` (e2e) | — | Still Valid (read, not run) | preserved refusals | They compare code and message only, or use a partial match. |
+| `peer-pairing.test.ts`: same unreachable addresses on both forms | `remote-collaboration` | Add | CR27-003 | Grant form lists reasons; request-ID form equals the fixed body exactly. |
+| `peer-pairing.test.ts`: invalid grant | `remote-collaboration` | Add | CR27-003 | 403 and nothing probed. |
+| `peer-pairing.test.ts`: unknown entry code | `remote-collaboration` | Add | C2 | `addresses` dropped, `refusedCode` kept. |
+| `peer-pairing.test.ts`: existing SR-036 cases | `remote-collaboration` | Still Valid | AC-002 | The per-address cases use the grant form. |
+| `computers` server tests | `computers` | Still Valid | UC-003/008 | Computers pair with a grant; they read `refusedCode` only. |
+| `pairing-requests-real-servers`, `node-access-model` (e2e) | `remote-collaboration`, `node-access` | Still Valid (read, not run) | preserved refusals | Neither asserts a miss answer; the grant check still precedes the probe. |
+| Web tests of the picked groups | `computers`, `remote-collaboration` | Still Valid (not run) | — | No web change, and the web reads neither field. |
+| `local-network-mdns` | `remote-collaboration` | Still Valid (gated off) | — | Uses real multicast; no changed code. |
+| `others` harnesses (`conversation-order`, `native-input-history`) | `others` | Still Valid (run) | — | Always-run group. Both fail on the base too (FU-27-09, FU-27-10). |
+| `native-video-node` web probe | `others` | Still Valid (not run) | — | Phone video case module; no web change. |
 
-- Selected to run: IMP-20…IMP-27.
+- Selected to run: IMP-28…IMP-38.
 
 ## Checks Run
 
-Linux x64, Node 22.23.2, `env -i`. Evidence in [evidence/IR-006](evidence/IR-006); each file's header gives its scratch setup.
+Linux x64, Node 22.23.2, `env -i`, private HOME and `TMPDIR` under `ab27/ir007`. Evidence in [evidence/IR-007](evidence/IR-007). Commit `f7b6777596` unless the row says otherwise.
 
 | Check ID | Command Or Steps | Commit Tested | Code It Exercises | Behavior / Criteria IDs | Result | Evidence File | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-20 | New tests against the old four source files | tests as committed minus one later assertion; sources `8e471b5504` | the changed paths | shows the tests see the change | **Fail, as intended** | [log](evidence/IR-006/IMP-20-negative-control.log) | `22 failed \| 92 passed (114)` |
-| IMP-21 | Stop test with `computer-kept.ts` not passing the signal | `ba5ed1d174` + that temporary edit | kept cancellation | AR27-009 | **Fail, as intended** | [log](evidence/IR-006/IMP-21-stop-signal-mutation.log) | `Test timed out in 15000ms` |
-| IMP-22 | `vitest run tests/unit/computers tests/unit/remote-collaboration` + 3 architecture boundary tests | `ba5ed1d174` | computers, remote collaboration, boundaries | UC-003, UC-008, AC-002 | **Pass** | [log](evidence/IR-006/IMP-22-affected-tests.log) | `Test Files  47 passed (47)`, `Tests  458 passed (458)` |
-| IMP-23 | `pnpm -C autobyteus-server-ts typecheck`, then again with the frontend SDK built | `ba5ed1d174` | server and test graph | DESIGN typecheck gate | **Fail** as the gate stands (FU-27-02); **Pass** with the SDK built | [log](evidence/IR-006/IMP-23-server-typecheck.log) | run 1 `production errors: 1`; run 2 `production errors: 0; test-file errors: 848 in 275 files (baseline 848` |
-| IMP-24 | `pnpm -C autobyteus-web typecheck` | `ba5ed1d174` | web graph | unchanged web | **Pass** | [log](evidence/IR-006/IMP-24-web-typecheck.log) | `production errors: 0; test-file errors: 85` |
-| IMP-25 | `node scripts/module-cycles/check.mjs --ticket`, in a clean shared clone | `ba5ed1d174` | import graph | AR27-011 | **Pass** | [log](evidence/IR-006/IMP-25-module-cycles.log) | `result: no new reciprocal folder pair (exit 0)` |
-| IMP-26 | `check_licensing.py`, `check_repository_artifact_hygiene.py` | `ba5ed1d174` | tracked files | repository gates | **Pass** | [log](evidence/IR-006/IMP-26-licensing-hygiene.log) | `Repository artifact hygiene check passed.` |
-| IMP-27 | `vitest run tests/integration/application-computers tests/unit/node-access`, then the one failing file again | `ba5ed1d174` | other search hits | preserved | First run **Fail** (64 passed, 1 timeout); that file alone **Pass** 7/7 | [log](evidence/IR-006/IMP-27-integration-and-node-access.log) | first run `Test timed out in 5000ms`; rerun `Tests  7 passed (7)` |
+| IMP-28 | `peer-pairing.test.ts` with the new cases, before the source change | `3df6e4fab7` + new test | `peer-pairing.ts` as reviewed in CRR-007 | CR27-003, C2 | **Fail, as intended** | [log](evidence/IR-007/IMP-28-new-tests-old-source.log) | `Tests  4 failed \| 33 passed (37)` |
+| IMP-29 | `vitest run` on the 102 server unit and integration files of `computers`, `remote-collaboration`, `others`, plus `node-route-permissions` | `f7b6777596` | pairing, computers, boundaries | AC-002, UC-003/008 | **Fail** on one timeout (FU-27-08); all else passes | [log](evidence/IR-007/IMP-29-picked-groups-server.log) | `Tests  1 failed \| 760 passed \| 1 skipped (762)` |
+| IMP-30 | The timed-out file alone | `f7b6777596` | that file | preserved | **Fail**, 2 timeouts | [log](evidence/IR-007/IMP-30-run-binding-file-alone.log) | `Tests  2 failed \| 5 passed (7)` |
+| IMP-31 | The same file on the base's server source | base source | that file | base check | **Fail**, 4 timeouts | [log](evidence/IR-007/IMP-31-run-binding-file-base-source.log) | `Tests  4 failed \| 3 passed (7)` |
+| IMP-32 | `pnpm -C autobyteus-server-ts typecheck` | `f7b6777596` | server graph | DESIGN typecheck gate | **Pass** | [log](evidence/IR-007/IMP-32-server-typecheck.log) | `production errors: 0; test-file errors: 848` |
+| IMP-33 | `pnpm -C autobyteus-web typecheck` | `f7b6777596` | web graph | TESTING: both typechecks | **Pass** | [log](evidence/IR-007/IMP-33-web-typecheck.log) | `production errors: 0; test-file errors: 85` |
+| IMP-34 | test catalog, module cycles, licensing, hygiene | `f7b6777596` | repository | gates | catalog, licensing, hygiene **Pass**; module cycles **refused** (untracked screenshots) | [log](evidence/IR-007/IMP-34-repository-gates.log) | `check:test-catalog: 3598 test files in 65 groups` |
+| IMP-35 | module cycles, ticket scope | `f7b6777596` | import graph | AR27-011 | **Pass** | [log](evidence/IR-007/IMP-35-module-cycles.log) | `result: no new reciprocal folder pair (exit 0)` |
+| IMP-36 | `node --test` script tests; `web-nuxt` and `autobyteus-ts` files of `others` | `f7b6777596` | repository checks | every ticket | **Pass** | [log](evidence/IR-007/IMP-36-others-scripts-web-core.log) | `# pass 116`, `Tests  18 passed (18)`, `Tests  4 passed (4)` |
+| IMP-37 | `pnpm test:conversation-order`, `pnpm test:native-input-history` | `f7b6777596` | conversation view | every ticket | **Fail** (FU-27-09, FU-27-10) | [excerpt](evidence/IR-007/IMP-37-others-harnesses.log) | `Tests  6 failed \| 79 passed (85)`, `Failed to resolve import` |
+| IMP-38 | The same two on the base's source | base source | conversation view | base check | **Fail**, the same | [excerpt](evidence/IR-007/IMP-38-harnesses-base-source.log) | the same six cases and import error |
 
-- IMP-25 review items: two, both the one planned edge `computers` → `remote-collaboration/domain`, inside a folder group that was already cyclic. Disposition: accept (design, AR27-011).
-- IMP-27 timeout: the cases in that file take 3.8–4.9 s with scratch on the HDD, at the edge of the 5 s default. The failed case runs none of the changed lines.
-- Base merged this round: **No**.
-- Not run, and why: server E2E and all real runs (API/E2E owns them; no live authority here); image rebuild and the real RLY-02 proof; Mac parity check (before merge); full server and web suites.
+- IMP-35 review items: two, both the one planned edge `computers` → `remote-collaboration/domain`. Disposition: accept (design, AR27-011).
+- IMP-29/30: the timed-out file uses a fake pairing and temporary computers, so none of the ticket's changed lines run; which cases cross 5 s varies.
+- "Base source": the four server source files this ticket changes put back to `origin/personal` `0de9c32a7c`; no other source, web or harness file differs from it.
+- **Base merged this round: Yes** (by the Solution Designer). Merged `0de9c32a7c` (`6386abf894`); validated before it: `ba5ed1d174`. Where the two sides meet: (1) whole-tree checks: IMP-32…35; (2) hand-resolved files: `peer-pairing.test.ts` (IMP-29), the computers application live e2e (gated, left to API/E2E); (3) this ticket's tests near the base's `shared-folders.ts` change: IMP-29; (4) incoming tests on the code this ticket changes: the two picked feature groups, IMP-29. The rest stands on the Solution Designer's merged-tree run (`test:unit`, 10804 passed, [note](handoff-base-integration-2026-12-14.md)). IR-006's IMP-20/21 (retry and signal controls) stand: that code did not change.
+- Not run, and why: server e2e and all real runs (API/E2E owns them); node image rebuild and the real RLY-02 proof; the web tests of the picked groups (no web change); the `native-video-node` probe; Mac parity check (before merge).
 
 ## Frontend Rendered-Result Check (When Applicable)
 
-Not Applicable: server only. The web client receives two more error extensions and ignores unknown keys (design, checked in ARCH-REV-009).
+Not Applicable: server only.
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-- Rebuild the node images from the implemented W first, so the answering side reports reasons.
-- In one run, create a computer With AutoByteus at least five times (RLY-02 repeated). Record attempts per creation and every logged reason: search the host node log for `pairing attempt`.
-- Then RLY-03…07 and programme item 5. Pass means every creation pairs, and any miss is shown with its reason (design § SR-036 "Real proof").
-- A real check of the failure text: a computer whose node cannot reach the host at any address should show `COMPUTER_START_FAILED` with one reason per address, after three logged attempts.
+- Rebuild the node images from the implemented W first.
+- Create a computer With AutoByteus at least five times (RLY-02 repeated), recording attempts and every logged reason (`pairing attempt` in the host node log). Then RLY-03…07 and programme item 5.
+- A cheap real check of CR27-003: a raw `POST /rest/remote/pair` with a `requestId` and an unreachable address returns only the fixed code and message.
+- `pairing-requests-real-servers` and `node-access-model` e2e still apply to the changed route; they were not run here.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-API/E2E owns live fixtures, execution and acceptance evidence, under the [gate](handoff-execution-gate.md). Unit results do not prove real pairing from inside a computer, real probe reasons or timing. The paired-computer cases RLY-02…07 and item 5's With AutoByteus parts were held for this change.
+API/E2E owns live fixtures, execution and acceptance evidence, under the [gate](handoff-execution-gate.md). Unit results do not prove real pairing from inside a computer, real probe reasons or timing.
 
 Carry these exact lines into every milestone, ticket, handoff and release report:
 
