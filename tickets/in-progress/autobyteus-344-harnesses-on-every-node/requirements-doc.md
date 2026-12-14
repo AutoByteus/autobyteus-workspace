@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Ready for Approval` (decisions DEC-002, DEC-003, DEC-004 need the founder)
+- Status: `Ready for Approval` (DEC-004, Antigravity in the published image, needs the founder; DEC-002/DEC-003 answered by him on 2026-12-14)
 - Current solution revision ID: `SR-001`
 - Package identifier: `autobyteus-344-harnesses-on-every-node`
 - Request / ticket: Project Task `autobyteus-344`
@@ -17,8 +17,8 @@
 
 - Problem: a user must install each agent harness himself, on every node, and keep it current himself. A new Docker node lacks DeepSeek Harness, and its image runs Node 22, below dsh's required Node 24.22.3. Only the desktop's own node can update harnesses, automatic updates are off by default, and a broken new version cannot be undone.
 - Affected actors or systems: node owners (desktop app users, Docker node owners, server owners); the five harnesses; the Docker image and launcher.
-- Desired outcome: in the founder's words, every harness AutoByteus supports is "installed … automatic[ally] [on the] node itself so that user don't have to install by themselves", and the harnesses "automatically update". Docker first.
-- Observable definition of success: on a new node, Settings → Agent Runtimes shows all five harnesses installed (only sign-in left to the user), and a newer vendor version is installed without the user acting, never while that harness's agents run. A new version that fails its check is replaced by the previous one.
+- Desired outcome: in the founder's words, every harness AutoByteus supports is "installed … automatic[ally] [on the] node itself so that user don't have to install by themselves", and the harnesses "automatically update". Docker first. Scope as he set it on 2026-12-14: "for Mac or for Linux, the user normally installed by themselves but for our docker and for the computer feature … we make it available especially … Windows … if the computer doesn't have like those harnesses installed then the user will find it really hard to install by themselves". So: every node that runs the AutoByteus image (Docker nodes, computers with AutoByteus, the Windows app's own node in WSL, which is built from the release image, F-12) has all five harnesses; the Mac and Linux desktop's own node and a standalone server stay as today (the user installs).
+- Observable definition of success: on a new node that runs the AutoByteus image, Settings → Agent Runtimes shows all five harnesses installed (only sign-in left to the user), and a newer vendor version is installed without the user acting, never while that harness's agents run. A new version that fails its check is replaced by the previous one.
 
 ## Stakeholders, Actors, And Outcomes
 
@@ -33,14 +33,15 @@
 | UC ID | Kind | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status | Current Behavior (Evidence) | Desired Behavior | Validity |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | Operational | Owner creates a Docker node (launcher `new-container`) | Node starts → all five harnesses are ready to sign in | An install that fails shows that harness as not installed with the reason and is retried; the node and the other harnesses work | Changed | Four harnesses from the image; dsh missing (F-01) | All five, dsh included | Supported Normal Scenario (founder; Task) |
-| UC-002 | Operational | The desktop app's own node starts | All five harnesses become ready without the user installing them (how: DEC-002, DEC-003) | As UC-001; no network → retried later | Changed | User installs each (F-03) | Installed by the node | Supported Normal Scenario (founder: "every node"; Task lead) |
-| UC-003 | Operational | A standalone server node starts | As UC-002 | As UC-001 | Changed | User installs | Installed by the node | Supported Normal Scenario (node kinds, F-05) |
-| UC-004 | System | Background check finds a newer harness version | The node installs it without the user acting; waits while that harness's agents run; then checks it | Check fails → the previous version is restored and the failure shown; download fails → previous version stays, retried at the next pass | Changed | Desktop only, switch off by default, no recovery (F-04) | Every node, on by default, recoverable | Supported Normal Scenario (founder) |
-| UC-005 | User | Owner presses Update on Settings → Agent Runtimes | As UC-004, now | Refused while agents run (preserved wording) | Changed | Desktop's own node only | Every node | Supported Normal Scenario |
+| UC-002 | Operational | The Windows app's own node starts (WSL Linux built from the release image, run as `vncuser`) | All five harnesses ready to sign in | As UC-001 | Changed | Four from the image; dsh missing; updates run as `vncuser`, who cannot write the image's global npm folder (F-12) | All five; updates work as that user | Supported Normal Scenario (founder: Windows) |
+| UC-003 | Operational | An agent or the user creates a computer with AutoByteus (temporary or kept) | All five harnesses are in it from its first start; nothing is downloaded for them at start | — | Changed | Four from the image; dsh missing | All five | Supported Normal Scenario (founder: "the computer feature") |
+| UC-013 | Operational | The Mac or Linux desktop's own node, or a standalone server, starts | Unchanged: the user installs harnesses himself; the page links to the vendors | — | Passing through | agent_runtimes.md | Same as current | Supported Normal Scenario (founder: "for Mac or for Linux, the user normally installed by themselves") |
+| UC-004 | System | Background check on a node running the AutoByteus image (Docker node, kept computer, Windows app's node) finds a newer harness version | The node installs it without the user acting; waits while that harness's agents run; then checks it | Check fails → the previous version is restored and the failure shown; download fails → previous version stays, retried at the next pass | Changed | Desktop's own node only, switch off by default, no recovery (F-04) | Every node running the image, on by default, recoverable. A temporary computer uses the image's versions (it lives briefly; each release image brings current ones) | Supported Normal Scenario (founder) |
+| UC-005 | User | Owner presses Update on Settings → Agent Runtimes | As UC-004, now | Refused while agents run (preserved wording) | Changed | Desktop's own node only | Every node that runs the image, and the Mac/Linux desktop's own node as today | Supported Normal Scenario |
 | UC-006 | User | Owner goes back to the previous version of a harness | Previous version restored; automatic updates skip the version he left until a newer one appears | No previous version → not offered | New | No current supported behavior | Proposed: a "Use previous version" action on the row | Supported Explicit Edge Scenario (Task: "a bad new version must be recoverable") |
 | UC-007 | User | Owner turns automatic harness installs and updates off for a node | The node stops installing and updating; installed harnesses stay | — | Changed | Per-kind switch exists (desktop) | Setting on every node, on by default | Supported Normal Scenario |
 | UC-008 | User | Owner signs in to a harness | Unchanged: the harness's own login (browser, command line or API key) | Unchanged | Passing through | agent_runtimes.md | Same as current | Supported Normal Scenario |
-| UC-009 | Operational | Owner upgrades a Docker node (new image) or updates its server in place | Harnesses and their logins are kept; no harness is downgraded | — | Changed | Upgrade replaces harnesses with the image's (F-01, 305 FU-002) | Harnesses survive both | Supported Normal Scenario |
+| UC-009 | Operational | A Docker node is upgraded (new image) or its server updated in place; a kept computer is rebuilt for a new release; the Windows app is updated | Harnesses and their logins are kept; no harness is downgraded | — | Changed | Upgrade replaces harnesses with the image's (F-01, 305 FU-002) | Harnesses survive both | Supported Normal Scenario |
 | UC-010 | Operational | Owner creates a Docker node with the launcher | `<node>-workspace` is no longer mounted for new nodes (FU-004) | — | Changed | Mounted, likely unused (F-10) | Not mounted on new nodes; existing nodes unchanged | Supported Normal Scenario |
 | UC-011 | Operational | Owner runs the launcher's upgrade, update or status | One line says a newer launcher exists, with the reinstall command (FU-009) | Fetch fails → no line | New | No current supported behavior | Proposed: one line | Supported Normal Scenario (Task comment) |
 | UC-012 | Operational | Windows owner creates or resets a node (PowerShell launcher) | Fresh ports are picked (FU-006) | — | Passing through | Fixed by `17cb3dc5b8` (F-09) | Same as current, with a test run by pwsh | Supported Normal Scenario |
@@ -57,7 +58,7 @@
 
 ### In Scope
 
-UC-001…UC-007, UC-009…UC-012.
+UC-001…UC-007, UC-009…UC-012. UC-013 (Mac/Linux desktop node and standalone servers) is preserved: no installing on the user's own computer.
 
 ### Out Of Scope
 
@@ -90,14 +91,14 @@ None known.
 
 | REQ | Requirement | UC | Priority | Rationale | Feasibility Evidence | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | Every node installs each of the five supported harnesses (Codex, Claude Code, Antigravity, Grok Build, DeepSeek Harness) that it lacks, from the vendor's official source, without the user acting | UC-001…UC-003 | Must | Founder | Each vendor publishes an installer or npm package per OS (F-01, F-03); dsh needs Node ≥ 24.22.3 (F-02) | Task; DEC-002, DEC-003, DEC-004 |
+| REQ-001 | Every node that runs the AutoByteus image (Docker node, computer with AutoByteus, Windows app's node) has each of the five supported harnesses (Codex, Claude Code, Antigravity, Grok Build, DeepSeek Harness) installed, from the vendor's official source, without the user acting | UC-001…UC-003 | Must | Founder | Each vendor publishes an installer or npm package per OS (F-01, F-03); dsh needs Node ≥ 24.22.3 (F-02) | Task; DEC-002, DEC-003, DEC-004 |
 | REQ-002 | A harness the node installed is found and run by AutoByteus exactly as a user-installed one is today | UC-001…UC-003 | Must | Integration unchanged | F-03 | — |
-| REQ-003 | Every node checks for newer harness versions and installs them without the user acting, on by default, with a node setting to turn it off | UC-004, UC-007 | Must | Founder | Existing pass and update path (F-04) | DEC-005 |
+| REQ-003 | Every long-lived node that runs the image (Docker node, kept computer, Windows app's node) checks for newer harness versions and installs them without the user acting, on by default, with a node setting to turn it off; the update works as the user the node runs as | UC-004, UC-007 | Must | Founder | Existing pass and update path (F-04) | DEC-005 |
 | REQ-004 | No harness is updated, rolled back or reinstalled while agents of that harness run; the node waits and tries again | UC-004…UC-006 | Must | Preserved rule | F-03 | Task |
 | REQ-005 | After an update, the node checks the new version (it starts and AutoByteus can read it); a failed check restores the previous version and records the failure on the notification | UC-004 | Must | "A bad new version must be recoverable" | Design probe U-02 | Task |
 | REQ-006 | The owner can go back to the previous version of a harness; automatic updates then skip the version he left until a newer one appears | UC-006 | Should | Recovery a check cannot catch | — | Task |
-| REQ-007 | Harnesses, their versions and their logins survive a Docker node's image upgrade and in-place server update; no downgrade | UC-009 | Must | Otherwise updates are lost | 305 FU-002 | — |
-| REQ-008 | The user's own harness installs and their login folders keep working; AutoByteus never removes or modifies them | UC-002, UC-008 | Must | His computer | — | DEC-003 |
+| REQ-007 | Harnesses, their versions and their logins survive a Docker node's image upgrade and in-place server update, a kept computer's rebuild and a Windows app update; no downgrade | UC-009 | Must | Otherwise updates are lost | 305 FU-002 | — |
+| REQ-008 | Nothing is installed on the Mac or Linux desktop's own computer or a standalone server; harnesses the user installed there work as today | UC-013, UC-008 | Must | Founder | — | DEC-002 |
 | REQ-009 | Each harness is obtained and run as its vendor's terms require: unmodified, users sign in themselves; proprietary binaries are not redistributed without a grant | UC-001…UC-003 | Must | Legal | F-08 | DEC-004 |
 | REQ-010 | New Docker nodes no longer mount `<node>-workspace`; existing nodes and volumes are untouched | UC-010 | Should | FU-004 | F-10 | DEC-006 |
 | REQ-011 | The launcher's upgrade, update and status print one line when a newer launcher is published, with the reinstall command; no API quota; a failed fetch prints nothing | UC-011 | Could | FU-009 | — | DEC-008 |
@@ -108,8 +109,9 @@ None known.
 | AC | REQ | UC | Trigger | Expected Outcome | Alternate / Failure | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001, REQ-002 | UC-001 | A new Docker node from the built image (isolated, test data) | Agent Runtimes lists all five installed with versions; a dsh agent run starts (test key from the vault, isolated) | No network at first start → not installed with a reason; installed later | API/E2E: throwaway node |
-| AC-002 | REQ-001, REQ-002, REQ-008 | UC-002 | Desktop's own node on macOS with a temporary home | All five installed by the node; a pre-existing user install and its login are unchanged | — | API/E2E: isolated app data and HOME |
-| AC-003 | REQ-001 | UC-002, UC-003 | Linux and Windows | Same as AC-002 | — | Evidence decision before approval: CI runners or a VM |
+| AC-002 | REQ-001, REQ-002, REQ-003 | UC-002, UC-004 | The Windows app's node (WSL image built from the release image) | All five installed; an update runs as `vncuser` and succeeds | — | The WSL image built and run in a container as `vncuser` on the Mac; a Windows run per evidence decision |
+| AC-003 | REQ-001 | UC-003 | A computer with AutoByteus (temporary and kept) on the Mac's Computer Engine, from the locally built image | All five in it at first start; no download for them at start | — | Isolated Computer Engine run with a locally built image (no publication) |
+| AC-013 | REQ-008 | UC-013 | Mac desktop's own node | Nothing installed; page unchanged | — | Review and existing tests |
 | AC-004 | REQ-003, REQ-004 | UC-004 | A newer version appears (fake source) while an agent of that harness runs, then stops | No update while it runs; updated after; notification shows it | — | Server e2e with fake sources and CLIs |
 | AC-005 | REQ-005 | UC-004 | The new version fails its check (fake broken version) | Previous version restored and runs; notification shows the failure; not retried for that version until a newer one | — | Server e2e |
 | AC-006 | REQ-006 | UC-006 | Owner chooses the previous version | Previous version runs; the left version is not auto-installed again | No previous version → action not offered | Server + web e2e |
@@ -163,9 +165,9 @@ None.
 | DEC | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | DEC-001 | Which harnesses | Scope | The five Agent Runtimes rows; ZCode is not integrated | The five | Solution Designer | Decided |
-| DEC-002 | On the desktop, does the node install the harnesses on the user's computer without asking? | It puts ≈2 GB of other companies' programs on his computer | (a) Automatically, on by default, can be turned off; (b) ask once at first start; (c) one-click Install per harness | (a): the founder asked that users install nothing. The setting (UC-007) lets an owner say no. Settings → Agent Runtimes shows "Installing…" and the size. The vendors' terms are accepted by the user when he signs in, as today | Founder | Needs user |
-| DEC-003 | Where do node-installed harnesses live? | Updates, rollback, the user's own installs | (a) AutoByteus's own folder on each node (its data folder), one version folder per harness and the previous one kept, used by AutoByteus only; (b) the vendors' system-wide installers, the same as a user's own install | (a): the same mechanism on Docker, desktop and servers; rollback is switching folders; the user's own installs and Homebrew/npm setups are never touched; logins are shared because they live in the home folder (ASM-001). Cost: a harness the user also installed himself exists twice | Founder | Needs user |
-| DEC-004 | Does the published Docker image keep the harnesses inside it? | Antigravity grants no redistribution; Claude Code allows preinstalling under its conditions | (a) Image ships none; the node installs all five at first start from the vendors (DEC-003a); (b) keep shipping four, add dsh | (a): nothing proprietary is redistributed, every node runs the same mechanism, and harnesses are current at first start. Cost: the first start downloads ≈2 GB and needs internet. It also makes the image ≈1.3 GB smaller | Founder | Needs user |
+| DEC-002 | On the desktop, does the node install the harnesses on the user's computer? | ≈2 GB of other companies' programs on his computer | (a) automatically; (b) ask once; (c) one-click; (d) not on the Mac/Linux desktop: the harnesses live in the AutoByteus image (Docker nodes, computers, the Windows app's WSL node) | (d), the founder's choice (2026-12-14): "for Mac or for Linux, the user normally installed by themselves but for our docker and for the computer feature … we make it available especially … Windows". It keeps the user's computer untouched, isolates agents' shells, and needs one Linux setup instead of one per OS | Founder | Decided |
+| DEC-003 | Where do the harnesses live in the image, and where do updates go? | Temporary computers start often; updates must survive rebuilds and work as `vncuser` | Baked into the image; updates in a place that persists and the node's user can write | Baked into the image (a computer must not download ≈2 GB at each start; founder agreed to the computer approach). Where updates and the previous version are kept is a design decision (persisting volume or data folder per node kind) | Solution Designer (after the founder's DEC-002) | Decided |
+| DEC-004 | Antigravity inside the published image | Google grants no redistribution that I found; Claude Code allows preinstalling under its conditions (met) | (a) keep `agy` in the image as today, a known risk; (b) leave `agy` out of the image and install it from Google at a node's first start into the node's persisting storage (temporary computers then lack it, or download it at each start) | (a) for now: it is how the image ships today, Antigravity cannot run relayed (so a temporary computer cannot use it anyway), and (b) costs every new node a download. Revisit if Google publishes terms against it | Founder | Needs user |
 | DEC-005 | Automatic updates default | Founder: "automatically updates" | Off today, desktop only | On by default on every node; waits while agents run; checked after update; previous version restored on failure | Solution Designer (founder's words) | Decided |
 | DEC-006 | FU-004 `<node>-workspace` | User files may be in it | (a) inspect his volumes (needs approval and backup); (b) stop mounting on new nodes only | (b): no existing node or volume is touched, so no approval or backup is needed; existing nodes keep the mount until he decides | Solution Designer | Decided |
 | DEC-007 | FU-006 | Already fixed (`17cb3dc5b8`) | — | Keep the fix; add a pwsh-run test if none exists | Solution Designer | Decided |
@@ -183,7 +185,7 @@ None.
 | REQ-005 | UC-004 | AC-005 |
 | REQ-006 | UC-006 | AC-006 |
 | REQ-007 | UC-009 | AC-008 |
-| REQ-008 | UC-002, UC-008 | AC-002 |
+| REQ-008 | UC-013, UC-008 | AC-013 |
 | REQ-009 | UC-001…UC-003 | AC-009 |
 | REQ-010 | UC-010 | AC-010 |
 | REQ-011 | UC-011 | AC-011 |
