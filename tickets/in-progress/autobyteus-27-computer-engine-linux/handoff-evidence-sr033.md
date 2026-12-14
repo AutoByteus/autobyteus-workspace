@@ -128,3 +128,9 @@ API-14b (W 1b569006cd, extensions b837020) passed SKL-01…10 again. On SKL-11's
 Items 4 and 5 follow API-14 as planned.
 
 Route: 2026-12-14 get_handoff_rules → /api_e2e_engineer only (DEC-033 Evidence Decision clarification).
+
+### 2026-12-14 · API-15 R4 reading (DEC-036)
+
+AC-013 is satisfied by the status being **correct when the card is opened**: "Running" while a kept computer runs, "Stopped: starts when a computer starts" after it stops. Prove R4 by opening the card in each state (navigate away and back, or reload, between them), en and zh-CN. Live change without a re-fetch is not required here; it is FU-27-06, a shared extensions-store behavior. One focused R4 rerun is cleared under DEC-033 rules. R1–R3 and R5–R7 stand.
+
+Route: 2026-12-14 get_handoff_rules → /api_e2e_engineer only (DEC-036 Evidence Decision).
