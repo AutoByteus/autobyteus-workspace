@@ -123,5 +123,9 @@ autobyteus-344: agent runtimes installed and updated on every image node.
 | Release smoke | **Codex failed 3 of 3 on its usage limit** ("try again at Dec 19th, 2026 11:26 AM"). Claude 3/3, Grok 3/3, Antigravity 2/2 and AutoByteus 2/2 passed. Exit 1 | `REL-05-release-smoke.log` |
 
 - Per RELEASE.md, a quota refusal is a runtime that cannot run. No tag until the reset, or until the user waives Codex for this release; the waiver is recorded and the release notes list it as a known gap.
-- Status: **finalized on `personal`; beta not tagged, awaiting the founder's decision**, asked through the Solution Designer.
+- **Waiver (the founder, 2026-12-14, relayed by the Solution Designer): "Waive for codex and grok if they have no limit".**
+  - Applied: **Codex is waived for `v1.5.17-beta.5`.** Reason: the test account's ChatGPT usage limit ("You've hit your usage limit … try again at Dec 19th, 2026 11:26 AM"), not a software fault.
+  - The smoke still exits 1; only the three waived Codex rows failed, and every other row passed (REL-05).
+  - Grok passed 3/3, so no Grok waiver was used. Claude, Antigravity and AutoByteus are not waived and passed.
+  - The beta's release notes list the waiver as a known gap.
 - Beta notes with a user action: none. No ticket since `v1.5.17-beta.4` (autobyteus-100, autobyteus-101, autobyteus-840 records, this ticket) has a "What you need to do" section, and this ticket needs none. Existing nodes get dsh with their normal server update, and installed launchers keep working.
