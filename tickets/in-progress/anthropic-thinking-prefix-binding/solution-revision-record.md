@@ -94,3 +94,7 @@
 - Classification changes: none.
 - Downstream impact: the delivery engineer cuts the beta after the merge (`RELEASE.md`); the manager is told the Task now includes a beta.
 - Next action: the ticket continues on its route; delivery carries out REQ-009.
+
+### Evidence decision DEC-007 (no revision of requirements or design)
+
+- 2026-12-14, on API/E2E round 1's request: AC-009's live non-Anthropic image request is proved by the built-server emulation (custom OpenAI-compatible provider on a test-owned 127.0.0.1 endpoint); a real non-Anthropic provider's acceptance is an `Accepted Unverified Risk` (`requirements-doc.md` DEC-007). Decided by the Solution Designer; user informed. Requirements and design unchanged.
