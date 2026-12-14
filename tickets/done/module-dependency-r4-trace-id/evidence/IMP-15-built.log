@@ -1,0 +1,9 @@
+# IMP-15-built | 4cd43dd36b1fb86b9ea3ae548069b2ec9adf8149 | 2026-12-13T19:18:38Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso node --input-type=module
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+PASS built writer imports createRawTraceId from the built core module; no node:crypto, randomUUID or template left /home/autobyteus/workspace/.codex/worktrees/module-dependency-r4-trace-id/autobyteus-ts/dist/memory/models/raw-trace-item.js
+PASS built writer, one millisecond: rt_1720000000123_78b3b069-3e6f-4429-935d-96d763b20e17 rt_1720000000123_c1e8391f-d746-4da1-afd4-56b6a89592d5 rt_1720000000123_b868eb7d-df2d-4567-8538-2048437b0fa9
+PASS stored line equals the old-template record apart from the uuid; keys and order identical: {"id":"rt_1720000000123_<uuid>","ts":1600000000.5,"turn_id":"turn-1","seq":1,"trace_type":"user","content":"hello","source_event":"test-user"}
+PASS supplied ID kept, build only writes nothing
+PASS a writer recreated on the same folder adds a fourth distinct ID
+# exit 0

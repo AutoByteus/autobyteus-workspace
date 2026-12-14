@@ -1,0 +1,11 @@
+# API-04-module-cycles | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:48:37Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# pnpm check:module-cycles --ticket
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+
+> autobyteus-workspace@ check:module-cycles /tmp/api98r4/gate/clone
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: cannot compare (exit 2): the revision 'refs/remotes/origin/personal' does not name a commit in this repository; the check never fetches; run: git fetch origin personal
+ ELIFECYCLE  Command failed with exit code 2.
+# exit 2  (2026-12-13T19:48:37Z)
