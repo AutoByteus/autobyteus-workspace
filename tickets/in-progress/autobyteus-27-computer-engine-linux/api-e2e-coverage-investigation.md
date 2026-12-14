@@ -275,3 +275,65 @@ T1–T4 are `Add Durable Coverage` on the linux-x64 build: each asserts the unfi
 **Plan.** Per DEC-017/018: a keyless synthetic non-secret native turn through the host-side credential-proxy test boundary, upstream restricted to a test-owned loopback listener with no remote fallback; the matching amd64 node image (reused from API-14p, since the product's server package did not change this round). New durable suite `computer-engine-relay-keyless-live.e2e.test.ts` (RLY-01…07) plus three helpers (`keyless-relay-seam.mjs` — a `node:module` `registerHooks` interception of `createCredentialProxyHost`, applied only to the real built `dist/app.js` process, never a child; `relayed-node-client.ts`; `scripted-anthropic-provider.ts` — an HTTP stand-in for Anthropic's Messages API, recording request/response correlation and credential-presence booleans only, never secret values). Real engine, real pairing, real relay, real import; no mock of any of those paths, per DEC-017. Rehearsed the whole mechanism first on two plain built nodes with no VM (`ab27/harness/zz-rehearse-relay.e2e.test.ts`, scratch, not committed), which found and fixed a real `send_message_to`/`call_tool` scripted-provider bug (the native runtime only exposes `send_message_to` as a searchable tool through `call_tool({name,arguments})`, not declared directly) — committed `e31d57c507` — and a rehearsal-only workspace-env gap not needed by the real suite (a real computer's container already gets `AUTOBYTEUS_TEMP_WORKSPACE_DIR` mapped automatically; the rehearsal's plain node does not). Inert checks (`checks-13.sh`) and pre-launch state (`verify-13.sh`) passed before launch.
 
 **API-13 result (03:32 UTC). Stop at RLY-02.** RLY-01 passed (seam applied, both node images loaded, engine 1.0.0 installed). RLY-02 (AC-002) failed: `create_computer` for a computer With AutoByteus (agent package + shared folder) returned `COMPUTER_START_FAILED`/`PAIR_ADDRESS_UNREACHABLE`: "The computer's node could not pair with this node: This node reaches the asking node at none of the addresses it gave." This is the monitor's own stop (vitest exit 1), not a harness-detected condition; boot 2's guest configuration matched the plan exactly (no removal, no stale-mount question). I have not reproduced the refusal without the product, so the programme's harness-fault rule does not apply. Traced as far as the evidence allows: `ComputerPairing.pair()` has the host offer its own candidate addresses (`ServerAddressCandidateService.listCandidates()`) for the computer's node to call back on (`answeringAddress` in `peer-pairing.ts`); for a loopback seed this adds a `docker-host` alias (`host.docker.internal:<port>`), which the engine's own `lima.yaml` maps on Linux via `hostResolver.hosts` to `host.lima.internal` (`computer-engine/server/index.mjs:325`) — this is the first real-Linux exercise of that path by an automated test (SKL-10's "With AutoByteus" case uses the separate access-code flow, not the eager `autobyteus.agentPackages`-at-creation pairing RLY-02 exercises), and I could not confirm or rule out the DNS hop inside the guest's Docker before the product's own error handling and the test's `afterAll` tore the computer and machine down. My relay-specific environment variables are unrelated to this failure's mechanism. Reported to the Solution Designer per the standing stop rule (product finding / unexplained result); survivor check clean, scratch disposed (peak 16.64 GB, swap to 3.95 GB observed only). Evidence API-13-*. Waiting for the decision before RLY-03…07 or item 5.
+
+### DEC-033 programme, item 5 (API-09/10 plain-computer parts) plan · 2026-12-14 UTC
+
+Per the Solution Designer's direction while SR-036 is reviewed/implemented: PLC, DSK-01…05, RDC, SMG, CFA
+(`design-spec.md:322`'s abbreviation map), excluding CMP and DSK-06/07 (AutoByteus-paired, out of current keyless
+scope). One test engine for all five files (`autobyteus-770`, `helpers/test-engine-host.mjs`), loading the
+Computer Engine package directly (`$E/computer-engine`, unchanged at E b837020e3c), not through the full
+extension-install flow. Scratch: `ab27/api/API-0910/{engine,e,evidence}` under the same owned, HDD-resident `ab27`
+root used throughout this ticket; `ab27/w`'s archived copy (BASE_COMMIT bf5f0c8b26) is confirmed still current
+(`git diff --name-only bf5f0c8b26 HEAD` is empty for `autobyteus-server-ts/src/computers`,
+`autobyteus-server-ts/tests/e2e/computers`, `autobyteus-server-ts/docker/system-level.json` and
+`tests/e2e/applications/application-computers-live.e2e.test.ts` against current W `27a8dc1dea`), so no re-copy.
+
+**Engine.** `AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=ab27/downloads` (the same pinned Lima 2.3.1/Ubuntu 26.04/Docker
+29.10.2 files already used this ticket) `node test-engine-host.mjs --package $E/computer-engine --dir
+ab27/api/API-0910/engine --short-dir ab27/api/API-0910/e`, launched once, kept running for all five files, stopped
+(SIGTERM, no `--remove`; manual teardown checked instead) at the end. No `--share-ro`/`--share-rw`: PLC/DSK stub
+`ComputerEngineRole` and talk to the engine's own Docker directly; RDC/SMG/CFA never call the role's `start` with
+host folders either (RDC/SMG script `docker` from PATH, CFA's plain-computer path does not share folders into the
+provider engine itself). Printed endpoint recorded in `evidence/docker-{host,command,config}.txt`.
+
+**Images.** The real pinned desktop base, `autobyteus/chrome-vnc@sha256:665ba198…` (`system-level.json:4`,
+unchanged in this ticket), pulled into the test engine (a real registry pull: CFA's own header states plain
+computers there "run the release's pinned desktop image … which must be pulled", so this is documented setup, not
+a forbidden substitute; distinct from SR-029/033's no-pre-pull rule, which was specific to proving the Install
+download step itself) and tagged `autobyteus-local/chrome-vnc:739-default` for `PLAIN_COMPUTER_LIVE_E2E_IMAGE` /
+`COMPUTER_DESKTOP_LIVE_E2E_IMAGE`. `busybox:stable` (a trivial real pull, 6.8 MB) for RDC's / SMG's "any image
+with `sleep`" (`REMOVE_DOCKER_DESKTOP_COMPUTERS_LIVE_E2E_IMAGE` / `SANDBOXES_MIGRATION_LIVE_E2E_IMAGE`); confirmed
+it has `sleep`.
+
+**Order (increasing setup weight).** PLC (in-process `ComputerManager`, no build) → DSK-01…05 (in-process Studio
+server, `ANTIGRAVITY_CLI_COMMAND=ab27/w/.../tests/fixtures/agy-failure-cli.mjs`, skip DSK-06/07 by name) → RDC
+(built server, `dist/app.js`, Docker-Desktop-upgrade migration) → SMG (built server, sandboxes migration) → CFA
+(built server, applications, most cases, real plain-computer provisioning with a real pull per case; planned last
+and re-assessed for scope/time once the first four are recorded). `ab27/w`'s existing build (from the DEC-035
+`prep-13.sh` run, same commit) is reused for RDC/SMG/CFA; confirmed unchanged by the same diff above.
+
+**Isolation.** Each file's own `afterAll`/`removeOwnedTestRuntime` cleanup, each container named and removed by
+its `autobyteus-<computerId>` / case-specific name; `docker ps -a` and `docker volume ls` on the test engine
+recorded before and after each file. No host Docker is touched (`DOCKER_HOST`/`DOCKER_COMMAND` always point at the
+test engine, never the ambient environment, which has no Docker at all on this host). No change to KVM or host
+packages. One file run at a time; the next starts only after the previous file's containers are confirmed gone.
+
+**API-09/10 result (2026-12-14 09:46 UTC). Pass.** PLC 4/4, DSK 5/5 (+2 self-skipped, 06/07 out of scope), RDC 3/3,
+SMG 1/1, CFA 11/11 — 24/24 planned cases across the five files, all through the one test engine. Two harness-only
+setup gaps found and fixed in the first two files (PLC, then DSK), each a missing `--share-rw` for a host folder
+the product's own `vmPathOf` convention needs mounted into the VM before any `docker run` bind-mount can resolve:
+`autobyteus-server-ts/tests/.tmp` (the fixed `testRuntimeRoot`, covering PLC/RDC/SMG/CFA's own suffixed
+subfolders) and a dedicated `TMPDIR` (covering DSK's and CFA's `os.tmpdir()`-rooted folders) — both explained
+directly from `test-engine-host.mjs`'s own header and `computer-folders.ts`'s `vmPathOf`, fixed once each, proven
+by the immediate clean rerun, no further recurrence through RDC/SMG/CFA. One pre-existing, ticket-unrelated
+durable-test gap found and fixed in SMG: `sandboxes-migration-live.e2e.test.ts`'s `MIG-01` hardcoded
+`container: false, volume: false` regardless of platform, but the migration's own source
+(`sandboxes-to-computers-migration.ts:132`, from autobyteus-739, untouched by this ticket) unconditionally skips
+container removal off-`darwin` ("Sandboxes ran only on macOS; no sandbox container can exist here") — correct,
+intended behavior, not a product defect; made the one assertion platform-aware in both the scratch and the real
+worktree copy (diffed identical), confirmed by the clean rerun. CFA (the most complex file: applications, a
+test-signed-catalog stand-in provider, 11 cases) passed its first attempt with no fix needed. Full per-case detail
+in `api-e2e-test-progress.md`'s PLC/DSK/RDC/SMG/CFA rows; evidence under `evidence/API-linux/API-09-10-*`. Scratch
+(`ab27/api/API-0910`) fully disposed (VM stopped, folders removed, `docker ps -a`/`volume ls` confirmed empty
+before each stop); `ab27/downloads`/`ab27/images` cache and `ab27/w`'s build kept for the remaining item-5 cases
+(API-15, AC-001). Next: API-15, then the AC-001 failed-download case.
