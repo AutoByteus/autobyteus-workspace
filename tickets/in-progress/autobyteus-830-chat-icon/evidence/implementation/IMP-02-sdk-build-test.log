@@ -1,0 +1,57 @@
+Check: IMP-02 — the four SDK packages: build and test
+Commit: AutoByteus 716f3eb46c (SDK source; unchanged by the later test-only commit 59ebf48f17)
+Environment: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2; scratch clones under $D (a new empty folder), env -i, HOME and TMPDIR inside $D; the Mac is shared, load average at each run is quoted
+Date: 2026-12-13
+Note: test-devkit 115/116: the one failure and its fix are IMP-09
+
+--- deps.log | Sun Dec 13 19:33:58 CET 2026 | load 58.79 43.78 30.96 | commit 716f3eb46c
+$ pnpm install --frozen-lockfile --store-dir ~/Library/pnpm/store
+Done in 8.7s using pnpm v10.28.2
+
+--- build-sdk-contracts.log | Sun Dec 13 19:34:07 CET 2026 | load 68.93 46.43 32.05 | commit 716f3eb46c
+$ pnpm -C autobyteus-application-sdk-contracts build
+
+--- build-frontend-sdk.log | Sun Dec 13 19:34:08 CET 2026 | load 68.93 46.43 32.05 | commit 716f3eb46c
+$ pnpm -C autobyteus-application-frontend-sdk build
+
+--- build-backend-sdk.log | Sun Dec 13 19:34:09 CET 2026 | load 68.93 46.43 32.05 | commit 716f3eb46c
+$ pnpm -C autobyteus-application-backend-sdk build
+
+--- build-devkit.log | Sun Dec 13 19:34:10 CET 2026 | load 68.93 46.43 32.05 | commit 716f3eb46c
+$ pnpm -C autobyteus-application-devkit build
+
+--- test-sdk-contracts.log | Sun Dec 13 19:34:11 CET 2026 | load 68.93 46.43 32.05 | commit 716f3eb46c
+$ pnpm -C autobyteus-application-sdk-contracts test
+# tests 15
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+
+--- test-frontend-sdk.log | Sun Dec 13 19:34:12 CET 2026 | load 66.78 46.35 32.10 | commit 716f3eb46c
+$ pnpm -C autobyteus-application-frontend-sdk test
+# tests 48
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+
+--- test-backend-sdk.log | Sun Dec 13 19:34:15 CET 2026 | load 66.78 46.35 32.10 | commit 716f3eb46c
+$ pnpm -C autobyteus-application-backend-sdk test
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+
+--- test-frontend-sdk.log | Sun Dec 13 19:34:12 CET 2026 | load 66.78 46.35 32.10 | commit 716f3eb46c
+$ pnpm -C autobyteus-application-frontend-sdk test
+ok 4 - the icon-only launcher shows working, then an unseen reply until opened
+ok 5 - a custom launcher label names the button without visible text, and a long hint cannot wrap
+
+--- test-devkit.log | Sun Dec 13 19:34:18 CET 2026 | load 65.99 46.53 32.25 | commit 716f3eb46c
+$ pnpm -C autobyteus-application-devkit test
+not ok 34 - project watcher replaces resolved input subscriptions after config changes
+# tests 116
+# pass 115
+# fail 1
+# cancelled 0
+# skipped 0
+ ELIFECYCLE  Test failed. See above for more details.

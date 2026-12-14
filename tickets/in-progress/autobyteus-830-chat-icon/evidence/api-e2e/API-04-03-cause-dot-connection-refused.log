@@ -1,0 +1,21 @@
+# API-04 cause 2: after an instant scripted search the chat's event connection is refused, so no live turn event can set the dot
+# Commit: AutoByteus 5a84ce2e6f (SDK, server, web), Lead Radar 36404ac plus this round's e2e edits. macOS arm64, 2026-12-13.
+# Temporary diagnostics lived in my scratch copy only (API-04-diag-scripts.txt); never committed.
+
+2026-12-13T19:36:54.179Z WS#2 open 91d40d46-dc38-4b69-9cb7-98b98b1393f7/targets/root
+2026-12-13T19:36:54.184Z WS#2 got {"protocol":"autobyteus.application-agent-communication.v1","type":"ERROR","error":{"code":"RUNTIME_NOT_ACTIVE","message":"The application agent runtime is not
+2026-12-13T19:36:54.185Z WS#2 got {"protocol":"autobyteus.application-agent-communication.v1","type":"CLOSED","close":{"reason":"ESTABLISHMENT_FAILED"}}
+2026-12-13T19:36:54.187Z WS#2 close
+2026-12-13T19:36:59.445Z DOT null
+2026-12-13T19:36:59.741Z WS#3 open 91d40d46-dc38-4b69-9cb7-98b98b1393f7/targets/root
+2026-12-13T19:36:59.743Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"READY","address":{"bindingId":"91d40d46-dc38-4b69-9cb7-98b98b1393f7","memberAddress":null}}
+2026-12-13T19:36:59.771Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":1,"observedAt":"2026-12-13T19:36:59.770Z","applicationId":"bundle
+2026-12-13T19:37:00.111Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":2,"observedAt":"2026-12-13T19:37:00.110Z","applicationId":"bundle
+2026-12-13T19:37:00.137Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":3,"observedAt":"2026-12-13T19:37:00.136Z","applicationId":"bundle
+2026-12-13T19:37:00.159Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":4,"observedAt":"2026-12-13T19:37:00.157Z","applicationId":"bundle
+2026-12-13T19:37:00.190Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":5,"observedAt":"2026-12-13T19:37:00.189Z","applicationId":"bundle
+2026-12-13T19:37:00.214Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":6,"observedAt":"2026-12-13T19:37:00.213Z","applicationId":"bundle
+2026-12-13T19:37:00.230Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":7,"observedAt":"2026-12-13T19:37:00.229Z","applicationId":"bundle
+2026-12-13T19:37:00.231Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":8,"observedAt":"2026-12-13T19:37:00.230Z","applicationId":"bundle
+2026-12-13T19:37:00.259Z WS#3 got {"protocol":"autobyteus.application-agent-communication.v1","type":"CLOSED","close":{"reason":"BINDING_ENDED"}}
+2026-12-13T19:37:00.265Z WS#3 close

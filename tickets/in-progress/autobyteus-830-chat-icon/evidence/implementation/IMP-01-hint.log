@@ -1,0 +1,17 @@
+Check: IMP-01 — the cut-off hint: reproduced before the change, one line with the built styles
+Commit: designer's probe before the change at dabf806489; built SDK styles at 716f3eb46c
+Environment: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2; scratch clones under $D (a new empty folder), env -i, HOME and TMPDIR inside $D; the Mac is shared, load average at each run is quoted
+Date: 2026-12-13
+Note: hint-long: 390 px phone, a hint longer than the box; scrollHeight 45 = one line, 57/68 = a second, clipped line
+
+--- hint.log | Sun Dec 13 19:31:08 CET 2026 | load 40.61 41.85 28.08 | commit dabf806489
+$ node /tmp/imp830.V0F2a5/probe.mjs
+chromium ok 158.0.8127.108
+webkit unavailable: browserType.launch: Executable doesn't exist at /tmp/imp830.V0F2a5/home/Library/Caches/ms-playwright/webkit-2388/pw_run.sh
+
+--- hint-long.log | Sun Dec 13 20:03:12 CET 2026 | load 49.84 41.82 39.73 | commit 59ebf48f17
+$ env PLAYWRIGHT_BROWSERS_PATH=…:$PATH node $D/hint-engines.mjs $D/ab/autobyteus-web $D/ab/autobyteus-application-frontend-sdk $D/hint-long
+chromium 145.0.7632.6 without-the-rule {"clientHeight":45,"scrollHeight":68,"width":308}
+chromium 145.0.7632.6 built-styles {"clientHeight":45,"scrollHeight":45,"width":308}
+webkit 26.0 without-the-rule {"clientHeight":45,"scrollHeight":57,"width":308}
+webkit 26.0 built-styles {"clientHeight":45,"scrollHeight":45,"width":308}

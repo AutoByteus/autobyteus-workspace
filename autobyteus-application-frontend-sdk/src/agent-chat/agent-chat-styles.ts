@@ -10,14 +10,16 @@ export const AGENT_CHAT_STYLES = `
 .abc-launcher, .abc-panel { font: inherit; color: var(--agent-chat-text, #0f172a); -webkit-font-smoothing: antialiased; }
 .abc-launcher[hidden], .abc-panel[hidden], .abc-panel [hidden] { display: none !important; }
 
-/* Launcher: a pill at the bottom right, above the page. */
-.abc-launcher { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px 0 16px; border: 0; border-radius: 999px; background: var(--agent-chat-accent, #2563eb); color: #fff; font-weight: 600; font-size: 15px; box-shadow: 0 6px 20px rgba(15, 23, 42, .22); cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
+/* Launcher: a round button at the bottom right, above the page. */
+.abc-launcher { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--agent-chat-accent, #2563eb); color: #fff; box-shadow: 0 6px 20px rgba(15, 23, 42, .22); cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
+.abc-launcher svg { width: 24px; height: 24px; }
+.abc-launcher .abc-spin { box-sizing: border-box; width: 20px; height: 20px; }
 .abc-launcher:hover { background: var(--agent-chat-accent-hover, #1d4ed8); }
 .abc-launcher:active { transform: scale(.98); }
 .abc-launcher:focus-visible { outline: 2px solid var(--agent-chat-accent, #2563eb); outline-offset: 3px; }
 .abc-launcher-working { background: var(--agent-chat-surface, #fff); color: var(--agent-chat-text, #0f172a); box-shadow: 0 6px 20px rgba(15, 23, 42, .18), inset 0 0 0 1px var(--agent-chat-border, #e2e8f0); }
 .abc-launcher-working:hover { background: var(--agent-chat-subtle, #f8fafc); }
-.abc-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--agent-chat-accent, #2563eb); margin-left: 2px; }
+.abc-dot { position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--agent-chat-accent, #2563eb); }
 
 /* Panel: docked at the right on a wide page. */
 .abc-panel { position: fixed; z-index: 45; top: var(--agent-chat-top, 0px); right: 0; bottom: 0; width: var(--agent-chat-width, 400px); display: flex; flex-direction: column; background: var(--agent-chat-surface, #fff); border-left: 1px solid var(--agent-chat-border, #e2e8f0); box-shadow: -8px 0 24px rgba(15, 23, 42, .06); }
@@ -92,7 +94,7 @@ export const AGENT_CHAT_STYLES = `
 .abc-workbar:not([hidden]) + .abc-composer { border-top: 0; padding-top: 0; }
 .abc-input { flex: 1; min-width: 0; min-height: 44px; max-height: 168px; padding: 11px 14px; border: 1px solid var(--agent-chat-border, #e2e8f0); border-radius: 22px; background: var(--agent-chat-surface, #fff); color: var(--agent-chat-text, #0f172a); font: inherit; font-size: 15px; line-height: 1.45; resize: none; }
 .abc-input:focus { outline: none; border-color: var(--agent-chat-accent, #2563eb); box-shadow: 0 0 0 3px var(--agent-chat-accent-soft, #eff6ff); }
-.abc-input::placeholder { color: var(--agent-chat-muted, #64748b); }
+.abc-input::placeholder { color: var(--agent-chat-muted, #64748b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .abc-send { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--agent-chat-accent, #2563eb); color: #fff; cursor: pointer; }
 .abc-send:hover:not(:disabled) { background: var(--agent-chat-accent-hover, #1d4ed8); }
 .abc-send:disabled { background: var(--agent-chat-border, #e2e8f0); color: #fff; cursor: default; }
@@ -108,7 +110,7 @@ export const AGENT_CHAT_STYLES = `
 /* A phone (narrower than 900 px): a bottom sheet over the page's lower part, so the results stay in view above it;
    taller on request and while typing (the keyboard shrinks the visible height, the sheet stays above it). */
 @media (max-width: 899px) {
-  .abc-launcher { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); height: 52px; }
+  .abc-launcher { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 52px; height: 52px; }
   .abc-room { padding-right: 0; }
   .abc-panel { top: auto; left: 0; width: auto; height: min(58dvh, 520px); border-left: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 32px rgba(15, 23, 42, .18); transition: height 200ms ease; }
   .abc-panel.abc-tall { height: calc(100dvh - 8px); }

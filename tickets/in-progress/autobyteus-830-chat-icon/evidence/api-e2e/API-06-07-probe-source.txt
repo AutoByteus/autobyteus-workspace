@@ -1,0 +1,194 @@
+# API-06 / API-07 probe sources, as run (scratch only; not repository tests). Device: iOS via simctl openurl, Android via am start + adb reverse.
+
+===== device/host.html
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>830 phone host</title>
+<style>html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+.host{flex:none;padding:14px 16px;border-bottom:1px solid #e2e8f0;font-size:18px}
+iframe{flex:1;width:100%;border:0}</style>
+<div class="host">&larr; Applications</div>
+<iframe id="app" title="Lead Radar"></iframe>
+<script>document.getElementById("app").src = "/app.html" + location.search;</script>
+
+===== device/app.html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Radar</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" opacity=".45"/><circle cx="12" cy="12" r="5" opacity=".75"/><path d="M12 12 18.5 5.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span>Lead Radar</div></header>
+<main class="page"><section class="card"><p>API-830 device probe: the built SDK chat panel with a scripted agent. Query: <code id="q"></code></p><p id="facts" style="font:12px/1.4 ui-monospace,monospace;word-break:break-all"></p></section></main>
+<script>window.onerror = (message) => fetch("/facts", { method: "POST", body: JSON.stringify({ error: String(message) }) });</script>
+<script type="module" src="/app.bundle.js"></script>
+</body>
+</html>
+
+===== radar/a830-probe.mjs
+import { mountAgentChat } from "@autobyteus/application-frontend-sdk/agent-chat";
+const state = new URLSearchParams(location.search).get("s") ?? "closed";
+document.getElementById("q").textContent = location.search || "(closed)";
+const ADDRESS = { bindingId: "b1", memberAddress: null };
+const entries = [
+  { kind: "USER_MESSAGE", entryId: "u1", turnId: "t1", at: "2026-12-13T09:00:00.000Z", text: "cal.com: small agencies" },
+  { kind: "AGENT_TEXT", entryId: "a1", turnId: "t1", at: "2026-12-13T09:01:00.000Z", text: "I found 3 leads and wrote 3 drafts." },
+];
+const events = new Set();
+const connection = {
+  state: "connecting", ready: Promise.resolve(),
+  onEvent: (listener) => { events.add(listener); return () => events.delete(listener); },
+  onError: () => () => {}, onClose: () => () => {}, close: () => {}, sendInput: async () => {},
+};
+const agent = {
+  readConversation: async () => ({ address: ADDRESS, entries, earlier: null, working: false, ended: false }),
+  connect: () => { connection.state = "open"; return connection; },
+  reopen: async () => ({ status: "ATTACHED" }), interrupt: async () => {},
+};
+// Lead Radar's own options (src/frontend/app.ts); "long" keeps the pre-1.2.1 hint to show a long one stays on one line.
+const handle = mountAgentChat({
+  client: { agentCommunication: agent }, agentName: "Lead Finder",
+  placeholder: state === "long" ? "Ask about these leads, or ask for more" : state === "overflow" ? "Ask about these leads, or ask for more of them, or for other reply drafts" : "Ask about these leads",
+  suggestions: ["Find 5 more from the last month", "Why is the first lead ranked first?", "Make the drafts shorter", "Show the newest first"],
+  emptyTitle: "Ask Lead Finder about this search", emptyText: "Questions, more leads, other drafts. The results update as it works.",
+  conversation: { address: ADDRESS },
+});
+const later = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const fire = (type) => { for (const listener of events) listener({ event: { type } }); };
+await later(600);
+if (state === "working") fire("TURN_STARTED");
+if (state === "reply") { fire("TURN_STARTED"); await later(200); fire("TURN_COMPLETED"); }
+if (state === "open" || state === "long" || state === "overflow") handle.open();
+await later(900);
+const launcher = document.querySelector('[data-testid="agent-chat-launcher"]');
+const input = document.querySelector('[data-testid="agent-chat-input"]');
+const box = launcher.getBoundingClientRect();
+const facts = { state, userAgent: navigator.userAgent, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio };
+if (!launcher.hidden) facts.launcher = { name: launcher.getAttribute("aria-label"), title: launcher.title, words: launcher.innerText.trim(), size: [box.width, box.height],
+  right: document.documentElement.clientWidth - box.right, bottom: document.documentElement.clientHeight - box.bottom, radius: getComputedStyle(launcher).borderRadius,
+  background: getComputedStyle(launcher).backgroundColor, spinner: Boolean(launcher.querySelector(".abc-spin")), dot: Boolean(launcher.querySelector(".abc-dot")) };
+if (input.offsetParent !== null) {
+  const style = getComputedStyle(input);
+  const context = document.createElement("canvas").getContext("2d");
+  context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  facts.hint = { placeholder: input.placeholder, textWidth: Math.ceil(context.measureText(input.placeholder).width),
+    room: input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), scrollHeight: input.scrollHeight, clientHeight: input.clientHeight, fontSize: style.fontSize };
+}
+facts.topbar = { text: document.querySelector("header.topbar").innerText.trim(), height: document.querySelector("header.topbar").getBoundingClientRect().height };
+document.getElementById("facts").textContent = JSON.stringify({ ...facts, userAgent: undefined });
+await fetch("/facts", { method: "POST", body: JSON.stringify(facts) });
+
+===== device-server.mjs
+// Serves the device probe page and appends what each page measured to a log. Loopback only.
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+const root = "/private/tmp/a830e/device";
+const out = process.argv[2];
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css" };
+http.createServer((request, response) => {
+  const { pathname } = new URL(request.url, "http://x");
+  if (request.method === "POST" && pathname === "/facts") {
+    let body = "";
+    request.on("data", (part) => (body += part));
+    request.on("end", () => { fs.appendFileSync(out, `${new Date().toISOString()} ${body}\n`); response.end("ok"); });
+    return;
+  }
+  const file = path.join(root, path.normalize(pathname));
+  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { response.statusCode = 404; return response.end(); }
+  response.setHeader("content-type", types[path.extname(file)] ?? "application/octet-stream");
+  response.setHeader("cache-control", "no-store");
+  response.end(fs.readFileSync(file));
+}).listen(48830, "127.0.0.1", () => console.log("device probe on 127.0.0.1:48830"));
+
+===== device-bundle.mjs
+// Turns the probe page's inline module into one bundled file, resolving the SDK the way Lead Radar's build does.
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+const R = "/private/tmp/a830e";
+const esbuild = createRequire(path.join(R, "radar/package.json"))("esbuild");
+let html = fs.readFileSync(path.join(R, "device/app.html"), "utf8");
+const inline = /<script type="module">\n([\s\S]*?)<\/script>/.exec(html);
+if (inline) {
+  const source = inline[1].replace('"/sdk/agent-chat/index.js"', '"@autobyteus/application-frontend-sdk/agent-chat"');
+  fs.writeFileSync(path.join(R, "radar/a830-probe.mjs"), source);
+  html = html.replace(inline[0], '<script>window.onerror = (message) => fetch("/facts", { method: "POST", body: JSON.stringify({ error: String(message) }) });</script>\n<script type="module" src="/app.bundle.js"></script>');
+  fs.writeFileSync(path.join(R, "device/app.html"), html);
+}
+await esbuild.build({ entryPoints: [path.join(R, "radar/a830-probe.mjs")], bundle: true, format: "esm", target: "es2022", outfile: path.join(R, "device/app.bundle.js"), logLevel: "warning" });
+console.log("bundle", fs.statSync(path.join(R, "device/app.bundle.js")).size, "bytes");
+
+===== api06.sh
+#!/bin/bash
+# API-06: the built chat panel in real iOS Safari on my own simulator, five states. The probe page posts what it measured.
+set -u
+R=/private/tmp/a830e
+. "$R/log.sh"
+U=$(cat "$R/sim.udid"); facts="$R/logs/API-06-facts.log"; out="$R/logs/API-06-ios-safari.log"
+log API-06 Started — "iOS Simulator Safari; load $(uptime | sed 's/.*averages: //')"
+{
+  echo "# API-06 $(date) iOS Simulator Safari, built @autobyteus/application-frontend-sdk from AutoByteus 5a84ce2e6f (bundled with esbuild as the application build does), Lead Radar CSS 36404ac"
+  echo "# load $(uptime | sed 's/.*averages: //')"
+  xcrun simctl list devices | grep "$U"
+  xcrun simctl bootstatus "$U" -b | tail -1
+  mkdir -p "$R/shots/device"
+  for s in closed working reply open long; do
+    url="http://127.0.0.1:48830/host.html?s=$s"
+    echo "open $url"
+    for try in 1 2 3; do
+      xcrun simctl openurl "$U" "$url" || true
+      for i in $(seq 1 60); do grep -q "\"state\":\"$s\"" "$facts" 2>/dev/null && break 2; sleep 1; done
+      echo "no facts yet for $s (try $try)"
+    done
+    sleep 2
+    xcrun simctl io "$U" screenshot "$R/shots/device/API-06-ios-$s.png" 2>&1 | tail -1
+    grep "\"state\":\"$s\"" "$facts" | tail -1
+  done
+  echo "# end $(date)"
+} > "$out" 2>&1
+log API-06 Checkpoint "script ended" "facts and screenshots written; review before recording."
+grep -cE "\"state\":" "$facts"; grep -E "no facts|rror" "$out" | head
+
+===== api07.sh
+#!/bin/bash
+# API-07: the built chat panel in Android Chrome on my own emulator (emulator-5580), six states.
+set -u
+R=/private/tmp/a830e
+. "$R/log.sh"
+A="/Users/normy/Library/Android/sdk/platform-tools/adb -s emulator-5580"
+facts="$R/logs/API-07-facts.log"; out="$R/logs/API-07-android-chrome.log"
+log API-07 Started — "Android emulator Chrome; load $(uptime | sed 's/.*averages: //')"
+{
+  echo "# API-07 $(date) Android emulator Chrome, built @autobyteus/application-frontend-sdk from AutoByteus 5a84ce2e6f (bundled with esbuild as the application build does), Lead Radar CSS 36404ac"
+  echo "# load $(uptime | sed 's/.*averages: //')"
+  $A wait-for-device
+  for i in $(seq 1 600); do [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+  echo "booted=$($A shell getprop sys.boot_completed | tr -d '\r') at $(date)"
+  echo "device: $($A shell getprop ro.product.model | tr -d '\r'), Android $($A shell getprop ro.build.version.release | tr -d '\r'), $($A shell dumpsys package com.android.chrome | grep -m1 versionName | tr -d ' \r')"
+  $A shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+  $A shell am set-debug-app --persistent com.android.chrome
+  $A reverse tcp:48830 tcp:48830
+  mkdir -p "$R/shots/device"
+  : > "$facts"
+  for s in closed working reply open long overflow; do
+    url="http://127.0.0.1:48830/host.html?s=$s"
+    echo "open $url"
+    for try in 1 2 3 4; do
+      $A shell am start -a android.intent.action.VIEW -d "$url" com.android.chrome >/dev/null 2>&1 || true
+      for i in $(seq 1 90); do grep -q "\"state\":\"$s\".*Android" "$facts" 2>/dev/null && break 2; sleep 1; done
+      echo "no facts yet for $s (try $try)"
+    done
+    sleep 5
+    $A exec-out screencap -p > "$R/shots/device/API-07-android-$s.png"
+    grep "\"state\":\"$s\".*Android" "$facts" | tail -1
+  done
+  echo "# end $(date)"
+} > "$out" 2>&1
+log API-07 Checkpoint "script ended" "facts and screenshots written; review before recording."
+grep -cE "\"state\":" "$facts"; grep -E "booted=|device:|no facts|rror" "$out" | head

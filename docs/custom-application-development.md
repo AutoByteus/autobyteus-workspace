@@ -605,8 +605,8 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
 
 ### The chat panel
 
-`@autobyteus/application-frontend-sdk/agent-chat` gives your page a ready-made chat with one conversation: a launcher,
-a panel docked on wide pages and a sheet on narrow ones, the stored conversation with earlier pages on scroll, live
+`@autobyteus/application-frontend-sdk/agent-chat` gives your page a ready-made chat with one conversation:
+a round chat button (its label is its name and tooltip), a panel docked on wide pages and a sheet on narrow ones, the stored conversation with earlier pages on scroll, live
 text and tool steps, a waiting message while the agent works, Stop, and an error box with Try again.
 
 ```ts

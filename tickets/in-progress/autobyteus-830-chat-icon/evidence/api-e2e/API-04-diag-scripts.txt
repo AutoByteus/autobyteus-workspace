@@ -1,0 +1,107 @@
+# API-04 temporary diagnostics (scratch copy only; never committed): the patch scripts, as run
+
+===== diag-patch.mjs
+// Temporary diagnostics, scratch copy only (never committed): web dev server output, main-frame navigations, 5xx URLs.
+import fs from "node:fs";
+const dir = "/private/tmp/a830e/radar/tests/e2e/";
+const patch = (file, anchor, addition) => {
+  const text = fs.readFileSync(dir + file, "utf8");
+  if (!text.includes(anchor)) throw new Error(`anchor missing in ${file}: ${anchor}`);
+  if (text.includes("A830-DIAG")) return;
+  fs.writeFileSync(dir + file, text.replace(anchor, anchor + "\n" + addition));
+};
+patch("support/studio-web.ts", '  child.stderr?.on("data", (part) => (output += part.toString("utf8")));',
+  '  // A830-DIAG\n  for (const stream of [child.stdout, child.stderr]) stream?.on("data", (part) => { if (process.env.A830_DIAG) fs.appendFileSync(process.env.A830_DIAG, `${new Date().toISOString()} WEB ${part.toString("utf8")}`); });');
+patch("lead-radar.ui.e2e.test.ts", "    page = await context.newPage();",
+  '    // A830-DIAG\n    const diag = (line: string): void => { if (process.env.A830_DIAG) fs.appendFileSync(process.env.A830_DIAG, `${new Date().toISOString()} ${line}\\n`); };\n    page.on("framenavigated", (frame: Json) => { if (frame === page.mainFrame()) diag(`NAV ${new URL(frame.url()).pathname}${new URL(frame.url()).search}`); });\n    page.on("load", () => diag("LOAD"));\n    page.on("response", (response: Json) => { if (response.status() >= 500) diag(`HTTP ${response.status()} ${response.statusText()} ${new URL(response.url()).pathname}${new URL(response.url()).search}`); });\n    page.on("console", (message: Json) => { if (/vite|optimi|reload|dynamically imported|Failed to load/i.test(message.text())) diag(`CONSOLE ${message.text().slice(0, 300)}`); });');
+
+===== diag-dot.mjs
+// Temporary diagnostics, scratch copy only: frames on the application page's WebSockets, and whether the dot shows.
+import fs from "node:fs";
+const file = "/private/tmp/a830e/radar/tests/e2e/lead-radar.ui.e2e.test.ts";
+let text = fs.readFileSync(file, "utf8");
+const patch = (anchor, addition, after = false) => {
+  if (!text.includes(anchor)) throw new Error(`anchor missing: ${anchor}`);
+  text = text.replace(anchor, after ? anchor + addition : addition + anchor);
+};
+patch("  }, 900_000);\n", '    // A830-DIAG\n    const say = (line: string): void => { if (process.env.A830_DIAG) fs.appendFileSync(process.env.A830_DIAG, `${new Date().toISOString()} ${line}\\n`); };\n    let sockets = 0;\n    page.on("websocket", (socket: Json) => { if (!socket.url().includes("/ws/application-pages/")) return; const n = ++sockets; say(`WS#${n} open ${new URL(socket.url()).pathname.split("/").slice(-3).join("/").slice(-80)}`); socket.on("framesent", (frame: Json) => say(`WS#${n} sent ${String(frame.payload).slice(0, 160)}`)); socket.on("framereceived", (frame: Json) => say(`WS#${n} got ${String(frame.payload).slice(0, 160)}`)); socket.on("close", () => say(`WS#${n} close`)); });\n    page.on("response", (response: Json) => { if (/\\/(conversation|agent)/i.test(new URL(response.url()).pathname)) say(`HTTP ${response.status()} ${new URL(response.url()).pathname.slice(-70)}`); });\n');
+patch('    await shot("UI-789-01-01-dated-leads.png");\n', '    // A830-DIAG\n    await sleep(5_000); if (process.env.A830_DIAG) fs.appendFileSync(process.env.A830_DIAG, `${new Date().toISOString()} DOT ${JSON.stringify((await launcherFacts()).dotAt)}\\n`);\n', true);
+fs.writeFileSync(file, text);
+
+===== diag-hover.mjs
+// Temporary diagnostics, scratch copy only: launcher colour and :hover after each way of moving the mouse away, and
+// the time and page address of every console error.
+import fs from "node:fs";
+const file = "/private/tmp/a830e/radar/tests/e2e/lead-radar.ui.e2e.test.ts";
+let text = fs.readFileSync(file, "utf8");
+const patch = (anchor, addition, after = false) => {
+  if (!text.includes(anchor)) throw new Error(`anchor missing: ${anchor}`);
+  text = text.replace(anchor, after ? anchor + addition : addition + anchor);
+};
+const say = 'const say = (line: string): void => { if (process.env.A830_DIAG) fs.appendFileSync(process.env.A830_DIAG, `${new Date().toISOString()} ${line}\\n`); };';
+patch("  }, 900_000);\n", `    // A830-DIAG\n    { ${say} page.on("console", (message: Json) => { if (message.type() === "error") say(\`CONSOLE-ERROR \${message.text().slice(0, 90)} @ \${new URL(page.url()).pathname.slice(0, 40)}\`); }); page.on("framenavigated", (frame: Json) => { if (frame === page.mainFrame()) say(\`NAV \${new URL(frame.url()).pathname.slice(0, 40)}\`); }); page.on("requestfailed", (request: Json) => say(\`REQFAILED \${request.failure()?.errorText} \${new URL(request.url()).pathname.slice(-60)} \${String(request.postData() ?? "").slice(0, 80)}\`)); }\n`);
+patch('    await sleep(400); // past the button\'s 160 ms colour transition\n', `    // A830-DIAG\n    { ${say} const look = async (label: string): Promise<void> => { await sleep(500); say(\`HOVER \${label}: \${JSON.stringify(await app().locator('[data-testid="agent-chat-launcher"]').evaluate((b: HTMLElement) => ({ hover: b.matches(":hover"), background: getComputedStyle(b).backgroundColor })))}\`); }; await look("after mouse.move(0,0)"); await app().locator("header.topbar").hover(); await look("after hovering the app's title bar"); }\n`);
+for (const name of ["UI-789-01:", "UI-789-02:", "API-36:"]) {
+  const start = text.indexOf(`it("${name}`);
+  if (start < 0) throw new Error(`case missing: ${name}`);
+  const brace = text.indexOf("async () => {", start) + "async () => {".length;
+  text = text.slice(0, brace) + `\n    { ${say} say("CASE ${name}"); } // A830-DIAG` + text.slice(brace);
+}
+fs.writeFileSync(file, text);
+
+===== diag-dotcolour.mjs
+// Temporary diagnostics, scratch copy only: what the launcher is once the dot shows, over time.
+import fs from "node:fs";
+const file = "/private/tmp/a830e/radar/tests/e2e/lead-radar.ui.e2e.test.ts";
+let text = fs.readFileSync(file, "utf8");
+const anchor = '    await waitFor("the button\'s idle colour again"';
+if (!text.includes(anchor)) throw new Error("anchor missing");
+const probe = `    // A830-DIAG\n    for (const wait of [0, 300, 1000, 3000]) { await sleep(wait); const seen = await app().locator('[data-testid="agent-chat-launcher"]').evaluate((b: HTMLElement) => { const s = getComputedStyle(b); return { className: b.className, name: b.getAttribute("aria-label"), hover: b.matches(":hover"), focus: document.activeElement === b, background: s.backgroundColor, opacity: s.opacity, color: s.color, transition: s.transition, visibility: document.visibilityState, animations: b.getAnimations().map((a) => ({ state: a.playState, time: a.currentTime })) }; }); if (process.env.A830_DIAG) fs.appendFileSync(process.env.A830_DIAG, \`\${new Date().toISOString()} DOTSTATE idle=\${idleColour} +\${wait}ms \${JSON.stringify(seen)}\\n\`); }\n`;
+text = text.replace(anchor, probe + anchor);
+fs.writeFileSync(file, text);
+
+===== diag-mouse.mjs
+// Temporary diagnostics, scratch copy only: mouse events the app frame receives and the :hover chain around pointAway().
+import fs from "node:fs";
+const file = "/private/tmp/a830e/radar/tests/e2e/lead-radar.ui.e2e.test.ts";
+let text = fs.readFileSync(file, "utf8");
+const say = 'const say = (line: string): void => { if (process.env.A830_DIAG) fs.appendFileSync(process.env.A830_DIAG, `${new Date().toISOString()} ${line}\\n`); };';
+const anchor = '    await app().locator(\'[data-testid="agent-chat-close"]\').click();\n    findHeld.release();\n';
+if (!text.includes(anchor)) throw new Error("anchor missing");
+const look = (label) => `    { ${say} say("LOOK ${label} " + JSON.stringify(await app().locator("body").evaluate((body: HTMLElement) => { const b = body.querySelector('[data-testid="agent-chat-launcher"]') as HTMLElement; const r = b.getBoundingClientRect(); const t = (body.querySelector("header.topbar") as HTMLElement).getBoundingClientRect(); return { hovered: Array.from(body.ownerDocument.querySelectorAll(":hover")).slice(-2).map((n: any) => n.tagName + "." + n.className), launcherHover: b.matches(":hover"), launcherHidden: b.hidden, launcher: [Math.round(r.x), Math.round(r.y)], topbar: [Math.round(t.x), Math.round(t.y), Math.round(t.width), Math.round(t.height)], mouse: (window as any).a830mouse ?? null }; }))); }\n`;
+const listen = `    await app().locator("body").evaluate((body: HTMLElement) => { (window as any).a830mouse = []; for (const type of ["mousemove", "mouseover", "mouseout", "mousedown"]) body.ownerDocument.addEventListener(type, (e: any) => { const list = (window as any).a830mouse; list.push(type + "@" + Math.round(e.clientX) + "," + Math.round(e.clientY)); if (list.length > 8) list.shift(); }, true); });\n`;
+text = text.replace(anchor, listen + look("before close") + anchor + look("after close") );
+text = text.replace('    await pointAway();\n    await waitFor("the unseen reply', '    await pointAway();\n' + look("after pointAway") + '    await waitFor("the unseen reply');
+text = text.replace('    await waitFor("the button\'s idle colour again"', look("at dot") + '    await waitFor("the button\'s idle colour again"');
+fs.writeFileSync(file, text);
+
+===== diag-abort.mjs
+// Temporary probe, scratch copy only: what Studio logs when a navigation aborts its in-flight applications fetch.
+import fs from "node:fs";
+const file = "/private/tmp/a830e/radar/tests/e2e/lead-radar.ui.e2e.test.ts";
+let text = fs.readFileSync(file, "utf8");
+const anchor = '  it("API-36:';
+if (!text.includes(anchor)) throw new Error("anchor missing");
+const probe = `  it("A830-PROBE: a navigation while Studio's applications fetch is in flight", async () => {
+    await ensureEntered();
+    for (let round = 1; round <= 3; round++) {
+      const seen: string[] = [];
+      const listen = (message: Json): void => { if (message.type() === "error") seen.push(message.text().split("\\n")[0]!); };
+      let held = 0;
+      await page.route("**/graphql", async (route: Json) => {
+        if (String(route.request().postData() ?? "").includes("ListApplications")) { held += 1; await sleep(3_000); }
+        await route.continue().catch(() => undefined);
+      });
+      page.on("console", listen);
+      await page.goto(\`\${web.url}/applications\`, { waitUntil: "domcontentloaded" });
+      await waitFor("the fetch to be in flight", async () => held > 0 || null, 30_000);
+      await page.goto(\`\${web.url}/chat\`, { waitUntil: "load" });
+      await sleep(1_000);
+      page.off("console", listen);
+      await page.unroute("**/graphql");
+      console.log(\`A830-PROBE round \${round}: held=\${held} errors=\${JSON.stringify(seen)}\`);
+    }
+  }, 300_000);
+`;
+text = text.replace(anchor, probe + anchor);
+fs.writeFileSync(file, text);

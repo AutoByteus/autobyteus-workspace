@@ -1,0 +1,22 @@
+# API-06 Sun Dec 13 21:05:33 CET 2026 iOS Simulator Safari, built @autobyteus/application-frontend-sdk from AutoByteus 5a84ce2e6f (bundled with esbuild as the application build does), Lead Radar CSS 36404ac
+# load 242.87 282.48 242.51
+    a830-probe (795369B3-841A-4982-892E-42F165CDD711) (Booted)
+
+open http://127.0.0.1:48830/host.html?s=closed
+Wrote screenshot to: /private/tmp/a830e/shots/device/API-06-ios-closed.png
+2026-12-13T20:05:35.128Z {"state":"closed","userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1","viewport":[402,662],"dpr":3,"launcher":{"name":"Chat with the agent","title":"Chat with the agent","words":"","size":[52,52],"right":16,"bottom":16,"radius":"50%","background":"rgb(79, 70, 229)","spinner":false,"dot":false},"topbar":{"text":"Lead Radar","height":55}}
+open http://127.0.0.1:48830/host.html?s=working
+Wrote screenshot to: /private/tmp/a830e/shots/device/API-06-ios-working.png
+2026-12-13T20:05:39.589Z {"state":"working","userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1","viewport":[402,662],"dpr":3,"launcher":{"name":"Agent working…","title":"Agent working…","words":"","size":[52,52],"right":16,"bottom":16,"radius":"50%","background":"rgb(255, 255, 255)","spinner":true,"dot":false},"topbar":{"text":"Lead Radar","height":55}}
+open http://127.0.0.1:48830/host.html?s=reply
+Wrote screenshot to: /private/tmp/a830e/shots/device/API-06-ios-reply.png
+2026-12-13T20:05:44.268Z {"state":"reply","userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1","viewport":[402,662],"dpr":3,"launcher":{"name":"Chat with the agent, new reply","title":"Chat with the agent, new reply","words":"","size":[52,52],"right":16,"bottom":16,"radius":"50%","background":"rgb(79, 70, 229)","spinner":false,"dot":true},"topbar":{"text":"Lead Radar","height":55}}
+open http://127.0.0.1:48830/host.html?s=open
+Wrote screenshot to: /private/tmp/a830e/shots/device/API-06-ios-open.png
+2026-12-13T20:05:48.539Z {"state":"open","userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1","viewport":[402,662],"dpr":3,"hint":{"placeholder":"Ask about these leads","textWidth":160,"room":292,"scrollHeight":45,"clientHeight":45,"fontSize":"16px"},"topbar":{"text":"Lead Radar","height":55}}
+open http://127.0.0.1:48830/host.html?s=long
+Wrote screenshot to: /private/tmp/a830e/shots/device/API-06-ios-long.png
+2026-12-13T20:05:52.985Z {"state":"long","userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1","viewport":[402,662],"dpr":3,"hint":{"placeholder":"Ask about these leads, or ask for more","textWidth":279,"room":292,"scrollHeight":45,"clientHeight":45,"fontSize":"16px"},"topbar":{"text":"Lead Radar","height":55}}
+# end Sun Dec 13 21:05:55 CET 2026
+
+# Added after the script: state overflow (a hint longer than the box), same device and server, opened with simctl openurl at 21:06.
