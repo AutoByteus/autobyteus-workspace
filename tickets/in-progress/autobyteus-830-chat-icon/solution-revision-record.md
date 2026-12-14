@@ -61,3 +61,7 @@
 - The founder, 2026-12-14, with a desktop screenshot of Proofline: "it seems like a proof line seems to be okay or we can move it a little bit up … not a big problem". So REQ-008, AC-009 and UC-008 are changed. DEC-011 supersedes DEC-009 and sets the amounts: the row's padding 18 → 10 px (phone 12 → 8); the headline's top space 56 → 24 px (phone 12).
 - Found while reading: a later rule overrides the phone's 24 px, so phones show 56 px too.
 - Lead Radar is unchanged: its row goes. Still Small / Low.
+
+### SR-007: Proofline unchanged
+
+- The founder, 2026-12-14, with a phone screenshot of Proofline 0.3.0: "To be honest I don't really see much problem for proofline". DEC-012 withdraws REQ-008, AC-009 and UC-008 from scope. Round 2 is Lead Radar 1.2.2 only, with its listing entry. Small / Low.
