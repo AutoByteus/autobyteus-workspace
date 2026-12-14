@@ -1,0 +1,37 @@
+# API-17, API-18, API-19: how each gated suite was started. 2026-12-14.
+
+====================================================================
+== iso.sh (clean environment)
+====================================================================
+# API/E2E round 4 (autobyteus-830): the clean environment every run of mine uses. Source it.
+R=/private/tmp/ab830r4.Y7uC4A
+iso() {
+  env -i PATH="$PATH" HOME="$R/home" TMPDIR="$R/tmp" LANG=en_US.UTF-8 \
+    COREPACK_HOME=/Users/normy/.cache/node/corepack COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+    PLAYWRIGHT_BROWSERS_PATH=/Users/normy/Library/Caches/ms-playwright "$@"
+}
+step() { echo "--- $(date '+%F %T') | load $(uptime | sed 's/.*averages: //') | $*"; }
+
+====================================================================
+== e2e.sh (one gated suite on one release file)
+====================================================================
+#!/bin/bash
+# API round 4: one gated Lead Radar browser suite against my own stable 1.5.16 node and phone bundle, on a release file.
+# usage: e2e.sh <ui|phone> <log name> <radar folder> <case id> <what> [release file]
+set -u
+. /private/tmp/ab830r4.Y7uC4A/iso.sh
+suite=$1 name=$2 radar=$3 case_id=$4 what=$5 release=${6:-$R/radar/release/lead-radar-1.2.2.tar.gz}
+out="$R/logs/$name.log"
+cd "$radar" || exit 2
+{
+  echo "# $case_id: $what"
+  echo "# command: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<my clone> AUTOBYTEUS_WEB_DIR=<my clone> npx vitest run tests/e2e/lead-radar.$suite.e2e.test.ts --no-watch"
+  echo "# Lead Radar $(git rev-parse --short HEAD) (changed files: $(git status --porcelain | tr -d '\n')); AutoByteus 6bcf695aef (v1.5.16, stable) server, web and phone bundle"
+  echo "# release file: $(basename "$release"), sha256 $(shasum -a 256 "$release" | cut -d' ' -f1)"
+  echo "# $(uname -sm), Node $(node -v), env -i, scratch HOME, stand-in Codex login file; $(date '+%F %T'); load $(uptime | sed 's/.*averages: //')"
+  iso env RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR="$R/ab/autobyteus-server-ts" AUTOBYTEUS_WEB_DIR="$R/ab/autobyteus-web" \
+    LEAD_RADAR_E2E_CODEX_AUTH="$R/codex-auth-standin.json" LEAD_RADAR_RELEASE_FILE="$release" LEAD_RADAR_E2E_SHOTS="$R/shots/$name" FORCE_COLOR=0 NO_COLOR=1 \
+    npx vitest run "tests/e2e/lead-radar.$suite.e2e.test.ts" --no-watch --reporter=verbose
+  echo "# exit: $?  load at end $(uptime | sed 's/.*averages: //')"
+} > "$out" 2>&1
+grep -E "^# exit|^ +(✓|×)|Tests +[0-9]|^AssertionError|Timed out after|^Expected|^Received|expected .* to|PHONE-789-01 show" "$out" | cut -c1-260 | tail -16
