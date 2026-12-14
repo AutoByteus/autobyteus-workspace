@@ -1,0 +1,55 @@
+# suite autobyteus-collaboration-stream-contracts; commit 0c5c22e231f9102a1842d1131cf37713bace8770; dirty-outside-tickets 0
+# 2026-12-13T12:38:12Z; load1 15.84; AFTER=0; cwd autobyteus-collaboration-stream-contracts
+# command: bash -c pnpm build && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-03-before/autobyteus-collaboration-stream-contracts.junit.xml tests/*.test.mjs
+
+> @autobyteus/collaboration-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-collaboration-stream-contracts
+> tsc -p tsconfig.build.json
+
+✔ an Org's view shows an agent's status (autobyteus-688 C-6) (2.216333ms)
+✔ an Org's view carries no agent conversation and no content batch (autobyteus-688 C-6) (0.706042ms)
+✔ an Agent root view is its own agent's: the runs it delegated, their statuses and input are not in it (autobyteus-461 SR-083, SR-084) (2.543334ms)
+✔ an Agent root view correlates its agent, and carries no message log (autobyteus-358) (0.585708ms)
+✔ an Agent root view names its live sequence, or null for a stored view; the field is required (autobyteus-358) (0.579042ms)
+✔ Agent root events, lifecycle and commands use root kind 'agent'; SEND_MESSAGE takes mentions (1.315666ms)
+✔ Org trees have their own parts only: no collaborators list, no delegated runs (SR-084) (0.554959ms)
+✔ an Agent root's message event carries its two parties; each names its run ID, its address and its node when another (autobyteus-565) (1.124ms)
+✔ participant messages carry stored messages of every root kind; a Team message may be empty (autobyteus-358) (2.313791ms)
+✔ a page is at most 50, says whether older ones follow, and starts after a strict cursor (autobyteus-565) (0.5225ms)
+✔ counterparts name each other agent the tree does not: past (autobyteus-469 D-5), another local run, another node (autobyteus-565) (0.925875ms)
+✔ current versionless Org snapshot carries exact live held/queued state (4.186208ms)
+✔ rejects duplicate/unowned input projections and missing live input field (1.06625ms)
+✔ live projection is strict and has no durable outbox or retired child fields (1.370209ms)
+✔ a wire Org tree of members without a pending switch is valid (2.272125ms)
+✔ a direct Agent that carries pendingRuntimeSwitch is not a wire tree (0.622416ms)
+✔ an Agent of a mounted Team that carries pendingRuntimeSwitch is not a wire tree (0.336708ms)
+✔ a view carries no remote rows or their summaries: a peer run is a row of the run's tree (autobyteus-461 SR-084) (1.850125ms)
+✔ a view takes no Retry: a peer row's Retry goes over /ws/run-status (autobyteus-461 SR-090) (0.187958ms)
+✔ requires explicit family and exact matching branch (2.866625ms)
+✔ parses a native AGY Org snapshot at root, direct Agent, nested Team and nested Agent scopes (2.488083ms)
+✔ keeps all pre-existing Org snapshot runtime kinds valid (0.398458ms)
+✔ requires sequenced events and an exact Org-root client command (0.693292ms)
+✔ requires one correlated status for every live own Agent; the runs it delegated are its tree's rows (SR-083, SR-084) (0.792667ms)
+✔ rejects duplicate and sidecar AgentOrg member identities (0.322583ms)
+✔ requires each configured Team coordinator to be one of that Team's direct Agents (0.377ms)
+✔ an Org's own agents are correlated by run identity and address (0.402458ms)
+✔ autobyteus-448: an Org's own agent status carries the required running background task count (0.485709ms)
+✔ run-status: a client subscribes and unsubscribes by run (kind and ID) (2.199708ms)
+✔ run-status: the server's snapshot, change and tree notice (1.361334ms)
+✔ run-status (SR-086 G-A2 … G-A4): a run's own state: its status, not_found, or unreachable with its node (0.924958ms)
+✔ run-status (SR-090): a client asks the nodes of held peer runs again, by run ID (0.339042ms)
+✔ run-status (autobyteus-83): an agent's and a run's open failure travel beside the status, a required boolean; status is unchanged (0.4155ms)
+✔ autobyteus-83: the Org stream's CONTINUE_TURN and its result (0.843ms)
+✔ run-tree (autobyteus-461 SR-084): a row with its launch and peer answer; a row error has no target; unknown fields are refused (3.283625ms)
+✔ run-tree (autobyteus-669 S-4): a row names its run's definition, optionally; an empty one is refused (0.442084ms)
+✔ run-tree: the view stream's tree snapshot and a numbered change event (agent and org views) (0.973667ms)
+✔ run-tree: a client applies a change to the rows it has, in display order (a new row under its parent, siblings in the order they came) (0.284458ms)
+✔ the one task-execution key: agent:<id> or team:<id> (autobyteus-435) (0.38625ms)
+✔ the shared team status fold ranks offline < idle < error < initializing < running (0.464625ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.203292

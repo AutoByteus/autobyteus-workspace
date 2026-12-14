@@ -1,7 +1,7 @@
 import XCTest
 
 /// autobyteus-642 on the iOS simulator against a real node (API/E2E; UC-001, UC-002; AC-001, AC-002 on iOS): node audio
-/// files and a Team's message references in the app's media player. The node is `autobyteus-web/tests/e2e/native-video-node.mjs`
+/// files and a Team's message references in the app's media player. The node is `autobyteus-web/tests/e2e/others/native-video-node.mjs`
 /// (this worktree's node behind a logging proxy, throttled to about 1.5 MB/s), started at this computer's LAN address
 /// (`--origin-host`, `--listen-host`). Skipped unless `TEST_RUNNER_AUTOBYTEUS_574_REAL_NODE_INFO` names its
 /// `stack-info.json` and `TEST_RUNNER_AUTOBYTEUS_574_REAL_NODE_SECRETS` its secrets file (the one-time pairing link). The

@@ -1,0 +1,31 @@
+{
+ "name": "holdout-org-task-root-696",
+ "picked": [
+  "collaboration",
+  "orgs",
+  "others",
+  "phone",
+  "projects",
+  "run-history",
+  "server-lifecycle",
+  "teams"
+ ],
+ "why": {
+  "projects": "The Task card's `topRun` value, the Project Task service, the task-root view builder, the Projects change feed and the Projects panel and page all change or read the changed value.",
+  "collaboration": "The fix is in `collaboration-composition.ts` and maps the delegation tree's `topOf` through the Org container directory. Delegation specs and the Agent/Team delegator behaviour that must stay unchanged live here.",
+  "orgs": "Org and Org-unit delegated Tasks now resolve `topRun` to `{kind:'agent_org', runId}`. The Org view must list the unit's worker row, which CM-3 and SDV-06 (Org) check.",
+  "teams": "A Team delegator's and a Team worker's `topRun` must stay unchanged and openable. The Team-unit case is part of the 12 openings.",
+  "run-history": "The card opens the worker as clicking the run-tree row does, through the Org history, so the Org composed view and its rows are read by this path.",
+  "server-lifecycle": "The resolver is wired in the server composition, so the composition specs that construct the Project Task service may need updates.",
+  "phone": "The phone e2e probes and the Projects page open Task workers from the Task card, so they could be affected by the changed `topRun` value."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 717,
+ "all_files": 3209,
+ "meta": "{\"seconds\":6.667}"
+}

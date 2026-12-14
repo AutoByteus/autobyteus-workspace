@@ -278,23 +278,23 @@ used-up limits covering it). AutoByteus providers are read by
   `usage-limits/`, from the recorded answers in
   `tests/fixtures/usage-limits/`), `tests/unit/available-agent-runtimes/`
   (service, concurrency, matching, dependency direction),
-  `tests/unit/api/graphql/agent-runtimes-resolver.test.ts`,
+  `tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts`,
   `tests/unit/application-platform/`.
 - E2E on a real studio server with scripted CLIs
   (`tests/fixtures/agent-runtimes-fake-cli.mjs`, selected through
   `CODEX_APP_SERVER_COMMAND`, `CLAUDE_CODE_EXECUTABLE_PATH`,
   `ANTIGRAVITY_CLI_COMMAND`, `GROK_BUILD_COMMAND`):
-  `tests/e2e/runtime/agent-runtimes-graphql.e2e.test.ts` and
-  `tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts` (the latter
+  `tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts` and
+  `tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts` (the latter
   needs `pnpm test:integration:prepare` for Brief Studio), and
-  `tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts` (AAR-01…06:
+  `tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts` (AAR-01…06:
   the `availableAgentRuntimes` answer with 0 tokens, sign-in and install rules,
   step time-outs, the tool over Agent Tools MCP and shared reads, no secrets
   in any output, discovered providers; provider endpoints, LM Studio and a
   custom endpoint are answered by an in-process stub). Run them with a
   clean environment and a temporary `HOME`, so no real account is read.
 - Live (gated, real signed-in CLIs, spends model tokens):
-  `tests/e2e/runtime/available-agent-runtimes-live-agents.e2e.test.ts`: per
+  `tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts`: per
   enabled runtime (`RUN_CODEX_E2E`, `RUN_CLAUDE_E2E`, `RUN_AGY_E2E`,
   `RUN_GROK_E2E`; AutoByteus with `RUN_LMSTUDIO_E2E` or `RUN_DEEPSEEK_E2E`, the
   key from `AUTOBYTEUS_TEST_VAULT`), LR-1 an agent without the

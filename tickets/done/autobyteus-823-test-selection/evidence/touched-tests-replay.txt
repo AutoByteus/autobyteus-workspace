@@ -1,0 +1,129 @@
+== autobyteus-808-share-any-folder
+  expect MISSED   autobyteus-server-ts/tests/e2e/applications/application-computers-live.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts
+  expected 28, selected 24
+== autobyteus-778-delegation-runtime
+  expect MISSED   autobyteus-server-ts/tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts
+  expected 37, selected 36
+== autobyteus-789-lead-radar-chat-order-phone
+  expect MISSED   autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/projects/projects-startup-migration.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+  expected 47, selected 40
+== autobyteus-810-applications-typescript
+  expect MISSED   autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/application-backend/brief-studio-renderer-semantic-artifacts.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/application-backend/socratic-live-tutor-renderer.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/application-backend/socratic-live-tutor-session.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/application-backend/socratic-runtime-lifecycle.test.ts
+  expected 15, selected 10
+== turn-failure-error-and-continue
+  expect MISSED   autobyteus-server-ts/tests/unit/agent-collaboration/running/running-agents-listing.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/agent-collaboration/running/running-agents.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/remote-message-receiver.test.ts
+  expect MISSED   test-support/conversation-order/conversation-order.integration.test.ts
+  expected 143, selected 139
+== autobyteus-781-applications-on-phone
+  expect MISSED   autobyteus-server-ts/tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts
+  expected 29, selected 28
+== autobyteus-774-applications-page
+  expected 65, selected 65
+== native-long-turn-compaction-and-intake-90
+  expected 60, selected 60
+== tool-array-argument-json-text
+  expect MISSED   autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts
+  expected 12, selected 11
+== computers-for-applications-752
+  expect MISSED   autobyteus-server-ts/tests/architecture/agent-provider-composition-boundaries.test.ts
+  expect MISSED   autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+  expected 29, selected 27
+== context-files-any-type-101
+  expect MISSED   autobyteus-server-ts/tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts
+  expected 21, selected 20
+== computers-739
+  expect MISSED   autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+  expect MISSED   autobyteus-server-ts/tests/architecture/server-package-contents.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/sandboxes/sandbox-live.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/integration/node-desktop/node-desktop-stream.integration.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/credential-proxy/relayed-launch-shapes.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/node-desktop/rfb-viewer-input-filter.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/closed-delegations.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/peer-client.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/peer-connector.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/peer-gateway.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/peer-node-discovery.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/peer-run-views-client.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/private-network-reachability.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/remote-delegation-receiver.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/remote-message-receiver.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/sandboxes/sandbox-pairing.test.ts
+  expected 71, selected 55
+== autobyteus-736-own-vpn
+  expect MISSED   autobyteus-server-ts/tests/e2e/extensions/extension-signed-catalog.e2e.test.ts
+  expected 16, selected 15
+== application-header-and-links-749
+  expect MISSED   autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+  expect MISSED   autobyteus-web/electron/extensions/__tests__/externalLinkIpc.spec.ts
+  expected 20, selected 18
+== run-row-arrow-751
+  expect MISSED   autobyteus-web/tests/integration/voice-input-extension.integration.test.ts
+  expected 7, selected 6
+== ios-1515-demo-fixes-738
+  expected 3, selected 3
+== compaction-card-placement-60
+  expected 2, selected 2
+== autobyteus-55-setup-without-default-runtime
+  expect MISSED   autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+  expected 11, selected 10
+== autobyteus-737-extension-names
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/closed-delegations.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/peer-gateway.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/remote-delegation-receiver.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/remote-message-receiver.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/remote-collaboration/remote-run-view-provider.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts
+  expect MISSED   autobyteus-web/electron/extensions/__tests__/externalLinkIpc.spec.ts
+  expected 50, selected 43
+== tool-list-vanished-tools
+  expected 6, selected 6
+== phone-setup-followups
+  expect MISSED   autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+  expected 7, selected 6
+== application-full-mode-exit-732
+  expect MISSED   autobyteus-application-devkit/tests/application-config-export.test.mjs
+  expect MISSED   autobyteus-server-ts/tests/architecture/application-database-opens.test.ts
+  expect MISSED   autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+  expected 85, selected 82
+== followups-685
+  expected 1, selected 1
+== conversation-order-688
+  expect MISSED   autobyteus-server-ts/tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts
+  expect MISSED   test-support/conversation-order/conversation-order.integration.test.ts
+  expect MISSED   tickets/in-progress/conversation-order-688/evidence/contract-prototype/history-frames.integration.test.ts
+  expected 295, selected 275
+== autobyteus-22-small-follow-ups
+  expect MISSED   autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+  expected 18, selected 17

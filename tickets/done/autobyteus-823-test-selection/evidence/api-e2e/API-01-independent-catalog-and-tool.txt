@@ -1,0 +1,54 @@
+Case: API-01
+Command: independent_catalog.py (resolver written from REQ-002); node scripts/test-catalog/files.mjs <65 ids>; pnpm check:test-catalog x3
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+$ python3 -I independent_catalog.py <clone> ebd6b9df3a <clone>/TEST-CATALOG.md --json independent.json
+groups=65 lines=715 tests=3573 resolved=3573 problems=0
+
+$ node scripts/test-catalog/files.mjs <all 65 group ids>   compared with the independent resolver
+exit 0 | stderr bytes 0 | groups 65
+files listed by the tool 3573 | distinct 3573 | independent resolver 3573
+only tool 0 | only resolver 0 | different group 0
+files per layer key:
+       9 android-device
+      19 android-unit
+       3 harness:conversation-order
+       1 harness:native-input-history
+      28 ios
+      13 node-test
+       1 package:applications/brief-studio
+       1 package:applications/computer-desk
+       4 package:applications/socratic-math-teacher
+       6 package:autobyteus-agent-presentation-contracts
+       5 package:autobyteus-application-backend-sdk
+      13 package:autobyteus-application-devkit
+       1 package:autobyteus-application-devkit/templates/basic
+       9 package:autobyteus-application-frontend-sdk
+       3 package:autobyteus-application-sdk-contracts
+      11 package:autobyteus-collaboration-stream-contracts
+      86 package:autobyteus-message-gateway
+       5 package:autobyteus-team-stream-contracts
+     440 package:autobyteus-ts
+      15 scripts-node
+      23 scripts-python
+     359 server-e2e
+     126 server-integration
+       1 server-real-release
+       6 server-starter
+    1251 server-unit
+      69 web-electron
+      13 web-linux-install
+     898 web-nuxt
+      51 web-phone-case
+     103 web-probe
+
+catalog: group sections 65  | reach-list items 10
+## J0 baseline: the check, three times, with elapsed seconds
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+real 0.98
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+real 0.74
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+real 0.74

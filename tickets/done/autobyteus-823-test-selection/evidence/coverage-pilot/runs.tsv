@@ -1,0 +1,12 @@
+i	file	exit	seconds	load
+1	tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts	0	15	34.89 34.84 34.61
+2	tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts	0	14	35.44 34.96 34.65
+3	tests/e2e/node-access/node-access-model.e2e.test.ts	0	15	29.39 33.65 34.19
+4	tests/e2e/projects/embedding-settings.e2e.test.ts	0	17	24.60 32.38 33.73
+5	tests/e2e/projects/project-task-search.e2e.test.ts	0	20	25.33 32.05 33.58
+6	tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts	1	16	33.15 33.35 34.01
+7	tests/e2e/runtime/application-reload-repair.e2e.test.ts	1	15	35.00 33.73 34.13
+8	tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts	0	18	38.89 34.67 34.46
+9	tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts	0	17	40.89 35.44 34.74
+10	tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts	0	27	38.69 35.21 34.67
+11	tests/e2e/workspaces/workspace-path-refusal-run-launch.e2e.test.ts	0	16	40.12 35.88 34.93

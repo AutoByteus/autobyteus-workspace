@@ -1,0 +1,35 @@
+{
+ "name": "holdout-org-lookups-704",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "orgs",
+  "others",
+  "phone",
+  "projects",
+  "run-history",
+  "teams",
+  "web-shell",
+  "workspaces"
+ ],
+ "why": {
+  "run-history": "topLevelRunSources feeds the run tree and list, and the Org member open view must not add a stray top-level row.",
+  "projects": "The Projects page state after Org stop/remove, the 'Show Task in Projects' board highlighting, and the projects.md/models.ts doc edits.",
+  "orgs": "Org-member views, the Org contexts store and Org history are the sources used to decide whether a run is an Org member.",
+  "teams": "Team runs' behavior must be preserved in each lookup, and the top-level run sources are shared with Team delegators.",
+  "collaboration": "Delegation 'Show Task in Projects' from delegated workers (Agent, Team, Org member) and the topRun lookup.",
+  "phone": "The ticket requires the phone's open view of an Org member to show no stray row, with a probe case on phone.",
+  "workspaces": "The Workspace page run tree and its web stores and tests, with a probe case on desktop.",
+  "agent-runs": "Agent run behavior must be preserved in each lookup, and stop/remove state changes reach run status handling.",
+  "web-shell": "Web e2e probe cases are added or changed, and they share fixtures with the web shell."
+ },
+ "expected": 4,
+ "hit": 4,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 895,
+ "all_files": 3217,
+ "meta": "{\"seconds\":3.749}"
+}

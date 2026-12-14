@@ -1619,7 +1619,7 @@ describe("TeamRun released-shape production upgrade to the current AgentOrg end 
     await first.stop();
     ownedServers.delete(first);
     // autobyteus-461 (API-REV-010): optionally keep this still-blocked data root (synthesized, never user data) for the web
-    // probe of the connect's rendered answer (`autobyteus-web/tests/e2e/blocked-team-root-reason-probe.mjs`).
+    // probe of the connect's rendered answer (`autobyteus-web/tests/e2e/teams/blocked-team-root-reason-probe.mjs`).
     const keep = process.env["TEAM_RUN_V1_KEEP_BLOCKED"];
     if (keep) {
       fs.mkdirSync(keep, { recursive: true });

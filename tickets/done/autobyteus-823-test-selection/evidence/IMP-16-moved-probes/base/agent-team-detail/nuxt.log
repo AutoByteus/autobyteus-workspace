@@ -1,0 +1,37 @@
+│
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+
+  ➜ Local:    http://127.0.0.1:54945/
+  ➜ Network:  use --host to expose
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ℹ Re-optimizing dependencies because vite config has changed
+✔ Vite client built in 250ms
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+✔ Vite server built in 103ms
+[nitro] ✔ Nuxt Nitro server built in 3824ms
+ℹ Vite client warmed up in 1ms

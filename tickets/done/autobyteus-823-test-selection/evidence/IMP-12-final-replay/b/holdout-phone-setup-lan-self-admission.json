@@ -1,0 +1,35 @@
+{
+ "name": "holdout-phone-setup-lan-self-admission",
+ "picked": [
+  "app-runtime",
+  "computers",
+  "desktop-shell",
+  "mcp-and-tool-lists",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle"
+ ],
+ "why": {
+  "node-access": "The change is in network-admission.ts (node-access) and the Node Access Model. Its unit tests (NAS-06/07/14) and e2e admission tests must be updated and run.",
+  "remote-access": "Phone Setup's status check at /rest/remote-access/status is the flow that gets admitted. The remote-access server tests and the Phones settings panel tests depend on it.",
+  "phone": "Phone pairing over Wi-Fi is the user-visible outcome, and phone-access stores and utils are in the phone group. They must still pass with no frontend change.",
+  "remote-collaboration": "Peer and other-node connections and private-network callers go through admission. The 'private-network caller' rule precedes the changed one, so remote runs and nodes need a regression check.",
+  "mcp-and-tool-lists": "McpGatewayAccess calls admission with socket.localAddress, so the MCP gateway tests must prove it is unchanged.",
+  "server-lifecycle": "The node-access gate runs as a Fastify onRequest hook in the shared API plumbing, so server-wide admission behavior reaches startup and route tests.",
+  "app-runtime": "Application backend and the application gateway REST routes go through the access gate and could be affected by the widened 'this computer' rule.",
+  "computers": "Desktop-stream and computer REST/WebSocket routes, and Docker-node access, are gated by admission, so their local-connection tests must still hold.",
+  "desktop-shell": "The desktop app's embedded node is reached over local and LAN addresses, and the built-desktop check (AC-003) goes through the Electron shell and server process."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 544,
+ "all_files": 3262,
+ "meta": "{\"seconds\":4.94} attempt=1"
+}

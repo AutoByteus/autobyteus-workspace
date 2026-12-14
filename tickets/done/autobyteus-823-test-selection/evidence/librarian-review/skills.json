@@ -1,0 +1,11 @@
+{
+ "group": "skills",
+ "flags": [
+  {
+   "path": "autobyteus-web/utils/__tests__/runTreeSummary.skillRequest.spec.ts",
+   "group": "run-history",
+   "why": "Its main subject is how the run tree summary is built. Run list and run tree code belong to run-history, and the skill request is only the input being summarised."
+  }
+ ],
+ "raw": ""
+}

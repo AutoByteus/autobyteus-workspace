@@ -1,0 +1,25 @@
+Case: API-11
+Command: vitest run tests/architecture (server); NUXT_TEST=true vitest run scripts/__tests__ tests/e2e/__tests__ tests/integration (web)
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+commit ebd6b9df3af3918f65d41a7c833e0907515f28d7  date Sun Dec 13 19:01:17 CET 2026
+== pnpm -C autobyteus-server-ts exec vitest run tests/architecture --maxWorkers=2
+exit 0
+ Test Files  17 passed (17)
+   Duration  35.77s (transform 4.70s, setup 578ms, import 7.51s, tests 26.00s, environment 1ms)
+== NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__ tests/e2e/__tests__ tests/integration --maxWorkers=2
+exit 0
+ Test Files  29 passed | 1 skipped (30)
+   Duration  29.85s (transform 8.52s, setup 39.68s, collect 9.27s, tests 2.25s, environment 2.91s, prepare 1.98s)
+tracked changes: 0
+
+== counts
+server architecture:
+ Test Files  17 passed (17)
+      Tests  86 passed (86)
+web guard, e2e-helper and integration specs:
+ ↓ tests/integration/remote-collaboration/private-network-one-click-pair.integration.test.ts (1 test | 1 skipped)
+ Test Files  29 passed | 1 skipped (30)
+      Tests  168 passed | 1 skipped (169)

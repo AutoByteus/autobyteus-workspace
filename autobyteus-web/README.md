@@ -268,6 +268,12 @@ components/
 
 This keeps tests close to the code they test, making them easier to find and maintain.
 
+Every test also belongs to one feature group of the [test catalog](../TEST-CATALOG.md). Where one
+`__tests__` directory would hold tests of more than one group, each group has its own sub-directory
+there (for example `__tests__/agent-runs/`) and the `__tests__` directory itself holds no test.
+`pnpm check:test-catalog` (from the repository root) refuses a test that is in no group's folder; see
+[TESTING.md, Keeping the catalog true](../TESTING.md#keeping-the-catalog-true).
+
 ### Running Tests
 
 ```bash
@@ -373,7 +379,7 @@ pnpm test:nuxt components/fileExplorer/__tests__/FileItem.spec.ts --run --report
 If your environment limits worker processes (e.g., containers):
 
 ```bash
-pnpm test:nuxt components/settings/__tests__/ProviderAPIKeyManager.spec.ts --run --pool threads --maxWorkers 1 --no-file-parallelism --no-isolate
+pnpm test:nuxt components/settings/__tests__/llm-providers/ProviderAPIKeyManager.spec.ts --run --pool threads --maxWorkers 1 --no-file-parallelism --no-isolate
 ```
 
 ### Workspace Responsive Browser Probe
@@ -395,7 +401,7 @@ required workspace contracts and running `pnpm -C autobyteus-web exec nuxt prepa
 pnpm -C autobyteus-web test:e2e:projects-navigation --output-dir <fresh-evidence-directory>
 ```
 
-The durable `tests/e2e/projects-primary-navigation-probe.mjs` CLI uses a free-port
+The durable `tests/e2e/projects/projects-primary-navigation-probe.mjs` CLI uses a free-port
 Nuxt server, fresh headless Chrome and temporary fixture pages. It checks the
 real default layout and both navigation consumers: the exact order with
 Projects and Applications always shown, Projects routing/new-subroute active state
@@ -495,7 +501,7 @@ pnpm codegen         # generates from a running server: BACKEND_GRAPHQL_BASE_URL
 ```
 
 Both `:local` commands build the server first (the schema is printed from its build), so a stale build cannot give a false pass.
-The server's architecture test `tests/architecture/web-generated-graphql-current.test.ts` runs the same check against the schema
+The server's architecture test `tests/architecture/others/web-generated-graphql-current.test.ts` runs the same check against the schema
 built from source, so `pnpm -C autobyteus-server-ts test:unit` fails when the file is behind.
 
 ## Declared Imports

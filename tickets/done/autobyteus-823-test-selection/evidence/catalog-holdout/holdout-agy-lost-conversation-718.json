@@ -1,0 +1,35 @@
+{
+ "name": "holdout-agy-lost-conversation-718",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "others",
+  "restart-resume",
+  "rt-acp",
+  "rt-agy",
+  "run-history",
+  "runtime-switch",
+  "teams",
+  "work-journal"
+ ],
+ "why": {
+  "rt-agy": "The change is in the AGY backend: the stream process, the factory, a new error type, the fixture, and the unit, scripted and live tests.",
+  "rt-acp": "The ACP-based runtimes share the layer AGY is built on. The AGY stream and factory unit suites must stay green.",
+  "agent-runs": "A run's start refusals now report the CLI's reason and the missing-session error now triggers renewal. This changes what a failed start looks like and how it ends.",
+  "run-history": "The renewed session must be restored after a server restart. Run-history tests build and read saved session data.",
+  "restart-resume": "The renewed session must be restored after a server restart, and the restore path now raises a typed missing-session error.",
+  "teams": "The Team-member renewal path (activation) now runs on AGY after the missing-session error is raised.",
+  "collaboration": "Team-member and delegated agents use the same renewal. The member path is part of the acceptance criteria.",
+  "runtime-switch": "Switching and handover tests also restore saved sessions, so they can be affected by the changed restore behavior.",
+  "work-journal": "The AGY work-journal tests run under the AGY runtime e2e tests and depend on the restore behavior."
+ },
+ "expected": 5,
+ "hit": 5,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 637,
+ "all_files": 3221,
+ "meta": "{\"seconds\":3.782}"
+}

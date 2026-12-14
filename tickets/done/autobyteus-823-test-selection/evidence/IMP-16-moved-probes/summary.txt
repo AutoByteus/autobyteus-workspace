@@ -1,0 +1,16 @@
+# IMP-16 moved probes from their new folders (design step 8), each against the base where it fails
+# probes/moved_probes.sh <worktree> <evidence-dir> <name>...: env -i, temporary HOME, one at a time.
+# Branch: cdccb32188 (this worktree). Base: 0c5c22e231 in a detached checkout /tmp/ab823-base-wt
+# (pnpm install --frozen-lockfile, nuxi prepare; the SDK contracts package built for the second base run).
+
+| Probe (new folder) | Branch | Base | Same? |
+| --- | --- | --- | --- |
+| conversation-view/notice-row-presentation-probe.mjs | Fail: 8 of 8 page checks true; console `net::ERR_CONNECTION_REFUSED` (notice-row-presentation/) | Fail: the same 8 checks true, the same console error (base/notice-row-presentation/) | Yes |
+| teams/agent-team-detail-probe.mjs | Fail B01: console 404s and `ws://127.0.0.1:<port>/ws/update-notifications` 404 (agent-team-detail/) | Fail B01: the same errors (base/agent-team-detail/) | Yes |
+| user-files/diagram-zoom-viewer-probe.mjs | 1st run, load 13.8: DZV-BR-002 (30 s wait) and DZV-BR-008 (diagram-zoom-viewer/); rerun, load 6.9: DZV-BR-008 only (rerun/) | 1st run: all 9 cases time out, the page never loads: the SDK contracts package was not built in the fresh base checkout (base/, Vite "Failed to resolve entry for package @autobyteus/application-sdk-contracts"); after building it: DZV-BR-008 only (base-sdk-built/) | Yes (DZV-BR-008 both; DZV-BR-002 a load timeout that passed on the rerun) |
+| phone/mobile-shell-probe.mjs, `--cases=MSP-01,MSP-102,MSP-103,MSP-684-1` after `build:mobile-web` | Pass, every case (mobile-shell/, mobile-shell.log): MSP-01 the probe's own; MSP-102 and MSP-103 agent-runs/desktop-stopped-call-trace-cases.mjs; MSP-684-1 orgs/desktop-org-composer-cases.mjs. Then `--cases=MSP-685-1` (conversation-view/earlier-page-notice-cases.mjs): Pass (phone-685/run.log) | not run (passes on the branch) | — |
+
+Reading: every probe loads its moved modules, fixtures and pages from the new folders (no module or path error in any log).
+The three failures fail the same way on the base, from app behaviour the probes do not allow for (the
+update-notifications socket since 25609abdf7, 2026-10-23; agent-team-detail last changed 2026-10-13) and DZV-BR-008:
+follow-up FU-006.

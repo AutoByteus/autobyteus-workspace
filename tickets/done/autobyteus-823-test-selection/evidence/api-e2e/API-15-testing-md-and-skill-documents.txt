@@ -1,0 +1,35 @@
+Case: API-15
+Command: git diff / git show
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+== AC-009: git diff de78c96233..ebd6b9df3a -- TESTING.md, removed lines (each comes back as the same sentence with updated paths; the cheap-gates sentence also gains check:test-catalog)
+< still refuses a duplicate ID before it starts (`tests/e2e/mobile-shell-case-ids.mjs`, checked by its
+< | GraphQL operations (`autobyteus-web/graphql/**`, or an operation defined elsewhere in the web source) or the iOS app's demo node (`autobyteus-web/demo/**`) | The demo's operation coverage on the source, in seconds and without a build: `NUXT_TEST=true pnpm 
+< | Where data is stored, or which run or owner it belongs to (data moved into another run's log or folder, a view composed from several stores) | Every read path of that data, each through its real route and for every owner kind and form (standalone, Team, Or
+<      (`autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs` refuses duplicates when the probe
+< (seconds each). The desktop, server Docker, Android and iOS release workflows run them before any
+<   clean checkout. `tests/architecture/tracked-imports.test.ts` runs
+<   `tests/architecture/e2e-node-credential-paths.test.ts` fails a node composed with
+<     `autobyteus-server-ts/tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts`.
+<   `autobyteus-server-ts/tests/e2e/secret-management/test-vault-editing.e2e.test.ts` sets it, for servers it
+
+Hunk headers (additions, and in-place updates of those sentences):
+58a59,83 74c99 112a138,183 121c192 128c199 177c248 203c274,276 376c449 415c488 478c551 620c693
+
+== AC-010: autobyteus-agents commit
+6a37f81 feat(se-team): plan tests from a project's test catalog
+
+ .../skills/api-e2e-engineer/SKILL.md               |  1 +
+ .../api-e2e-coverage-investigation-template.md     | 16 +++++++++++++
+ .../templates/testing-guideline-template.md        |  9 +++++++
+ .../code-reviewer/skills/code-reviewer/SKILL.md    |  2 ++
+ .../templates/code-review-report-template.md       |  3 +++
+ .../skills/implementation-engineer/SKILL.md        |  1 +
+ .../templates/implementation-handoff-template.md   | 28 ++++++++++++++++++++++
+ .../shared/reusing-test-results.md                 |  4 +++-
+ 8 files changed, 63 insertions(+), 1 deletion(-)
+
+added lines: 63; added lines naming a project-specific path or command (TEST-CATALOG|pnpm|autobyteus-): 0
+Sections: implementation handoff 'Test Impact Plan' (before changing code); coverage investigation 'Independent Group Pick' (before reading that plan); code review 'Test Plan And Placement' rows.

@@ -1,0 +1,680 @@
+# pattern_use_search.sh at 0c5c22e231f9102a1842d1131cf37713bace8770, 2026-12-13T11:53:43Z
+== 1. code that parses import specifiers (matchAll over 'from', caseModulesOf)
+autobyteus-server-ts/tests/architecture/node-access-boundaries.test.ts:80:      for (const match of text.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*"([^"]*\/node-access-gate\.js)"/g)) {
+autobyteus-server-ts/tests/architecture/person-profile-boundaries.test.ts:14:  Array.from(readFileSync(path, "utf8").matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)).map((match) => match[1]!);
+autobyteus-server-ts/tests/architecture/projects-boundaries.test.ts:15:  Array.from(readFileSync(path, "utf8").matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g))
+autobyteus-ts/tests/unit/provider-native-boundary.test.ts:20:  return [...source.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g)].map((match) => match[1]!);
+autobyteus-web/tests/e2e/__tests__/mobile-shell-case-ids.spec.ts:4:import { caseModulesOf, duplicateCaseIds } from '../mobile-shell-case-ids.mjs';
+autobyteus-web/tests/e2e/__tests__/mobile-shell-case-ids.spec.ts:28:    const modules: string[] = caseModulesOf(probe);
+autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs:16:export const caseModulesOf = (probeSource) =>
+autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs:17:  [...probeSource.matchAll(/from '\.\/([\w-]+-cases\.mjs)'/g)].map((match) => match[1]);
+autobyteus-web/tests/e2e/mobile-shell-probe.mjs:277:import { caseModulesOf, duplicateCaseIds } from './mobile-shell-case-ids.mjs';
+autobyteus-web/tests/e2e/mobile-shell-probe.mjs:356:  const files = [probeFile, ...caseModulesOf(probeSource).map(name => path.join(path.dirname(probeFile), name))];
+== 2. code that joins sibling file names over a list (map(name => join(<this folder>, name)))
+autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:287:    const kindDirs = Object.values(root.kindDirs).map((dir) => path.resolve(dir));
+autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:344:    const watched = new Set(Object.keys(entry.watcher?.getWatched() ?? {}).map((directory) => path.resolve(directory)));
+autobyteus-server-ts/src/app-data-migrations/frozen/released-run-package-shapes/released-message-log-files-from-append-only.ts:37:  return files.map((name) => path.join(dir, name));
+autobyteus-server-ts/src/app-data-migrations/migrations/agent-org-units-own-runs-v1/org-delegations.ts:18:  .filter((entry) => entry.isDirectory()).map((entry) => path.join(dir, entry.name));
+autobyteus-server-ts/src/app-data-migrations/migrations/agent-org-units-own-runs-v1/org-path-rewrite.ts:113:})).filter((entry) => entry.isDirectory() && !entry.name.startsWith(".")).map((entry) => path.join(dir, entry.name)).sort();
+autobyteus-server-ts/src/app-data-migrations/migrations/agent-org-units-own-runs-v1/org-path-rewrite.ts:133:  const tasks = (await subfolders(path.join(appDataDir, "ad-hoc-tasks"))).map((dir) => ({ filePath: path.join(dir, "task.json"), read: "ad_hoc_task" as const }));
+autobyteus-server-ts/src/app-data-migrations/migrations/raw-trace-manifest-runtime-names/raw-trace-manifest-runtime-names-files.ts:71:  return entries.filter((entry) => entry.isDirectory()).map((entry) => path.join(dirPath, entry.name)).sort();
+autobyteus-server-ts/src/skill-update-notices/monitor/skill-folder-watcher.ts:77:    const wanted = new Set([...skillDirs].map((dir) => path.resolve(dir)));
+autobyteus-server-ts/src/skill-update-notices/services/skill-update-notice-service.ts:157:    const dirs = new Set(skillDirs.map((dir) => path.resolve(dir)));
+autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-flat-team-families-v1-app-data-migration.test.ts:179:    const before = await Promise.all(beforeFiles.map(async (name) => ({ name, bytes: await fs.readFile(path.join(directory, name)), stat: await fs.stat(path.join(directory, name)) })));
+autobyteus-server-ts/tests/app-data-migrations/frozen/team-run-migration-state-classifier.test.ts:34:  ].map((name) => fs.copyFile(path.join(scenarioRoot, name), path.join(directory, name))));
+autobyteus-server-ts/tests/app-data-migrations/frozen/team-run-migration-state-classifier.test.ts:112:    ].map((name) => fs.writeFile(path.join(directory, name), "{}\n")))],
+autobyteus-server-ts/tests/app-data-migrations/raw-trace-manifest-runtime-names/raw-trace-manifest-runtime-names-migration.test.ts:196:    const temps = [convertible, current, unusable].map((file) => path.join(path.dirname(file), MANIFEST_TEMP_FILE_NAME));
+autobyteus-server-ts/tests/architecture/person-profile-boundaries.test.ts:31:      .flatMap((path) => importSpecifiers(path).map((specifier) => relative(SRC, resolve(dirname(path), specifier))));
+autobyteus-server-ts/tests/architecture/projects-boundaries.test.ts:47:        .map((specifier) => relative(SRC, resolve(dirname(path), specifier)))
+autobyteus-server-ts/tests/architecture/runtime-labels-source-check.test.ts:29:        .map((text, index) => ({ file: relative(resolve(HERE, "../../.."), file), line: index + 1, text }))
+autobyteus-server-ts/tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts:265:  return (await Promise.all(ordered.map(async (name) => (await fs.readFile(path.join(dir, name), "utf8")).split("\n").filter(Boolean)
+autobyteus-server-ts/tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts:77:    .map((relative) => [relative, sha(path.join(dir, relative))]));
+autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts:156:    return (await Promise.all(files.filter((n) => n.endsWith(".md")).map((n) => fs.readFile(path.join(dir!, "work_journal", n), "utf8")))).join("\n");
+autobyteus-server-ts/tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts:169:      .map((dir) => path.join(dir, "raw_traces_active.jsonl")).filter((file) => fs.existsSync(file));
+autobyteus-server-ts/tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:214:    const records = (await Promise.all(files.map((name) => fs.readFile(path.join(dir, name), "utf8"))))
+autobyteus-server-ts/tests/e2e/runtime/tool-list-reopen-failure.e2e.test.ts:60:    return Promise.all(names.map(async (name) => (await fs.readFile(path.join(dir, name), "utf8")).trim().split("\n").filter(Boolean)
+autobyteus-web/tests/e2e/__tests__/mobile-shell-case-ids.spec.ts:31:      ...modules.map((name) => ({ name, text: readFileSync(path.join(dir, name), 'utf8') }))];
+autobyteus-web/tests/e2e/mobile-any-type-context-files-cases.mjs:287:    const files = Object.keys(sources).map((name) => path.join(dir, name));
+autobyteus-web/tests/e2e/mobile-shell-probe.mjs:356:  const files = [probeFile, ...caseModulesOf(probeSource).map(name => path.join(path.dirname(probeFile), name))];
+== 3a. snapshot files
+autobyteus-server-ts/tests/unit/agent-execution/prompt/__snapshots__/collaboration-prompt-sections.test.ts.snap
+autobyteus-ts/tests/integration/agent/__snapshots__/agent-loop-event-sequence.test.ts.snap
+== 3b. snapshot assertions (files)
+autobyteus-server-ts/tests/unit/agent-execution/prompt/collaboration-prompt-sections.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/shared/project-tool-runtime-parity.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/shared/task-tool-runtime-parity.test.ts
+autobyteus-ts/tests/integration/agent/agent-loop-event-sequence.test.ts
+== 3c. mentions of __snapshots__ in code
+autobyteus-web/tests/integration/app-font-size-fixed-px-audit.integration.test.ts:16:  '__snapshots__',
+== 4. readdir over folders, in tests and test tooling
+autobyteus-application-devkit/tests/application-config-command.test.mjs:193:  const platformDatabase = (await fs.readdir(path.join(startDataDir(), 'applications'), { recursive: true }))
+autobyteus-application-devkit/tests/application-config-export.test.mjs:160:  assert.deepEqual(await fs.readdir(path.join(dataDir, 'applications', 'bundle-app__released-long-name', 'db')), ['platform.sqlite']);
+autobyteus-application-devkit/tests/application-config-lock-wait.test.mjs:64:const platformDatabase = async () => (await fs.readdir(path.join(dataDir, 'applications'), { recursive: true }))
+autobyteus-application-devkit/tests/application-devkit.test.mjs:690:  assert.deepEqual((await fs.readdir(target)).filter((name) => name.startsWith('.autobyteus-app.config.')), [], 'the temporary file is removed');
+autobyteus-application-devkit/tests/application-devkit.test.mjs:717:    const files = await fs.readdir(root, { recursive: true });
+autobyteus-application-devkit/tests/application-release.test.mjs:49:const releaseFiles = async (project) => (await fs.readdir(path.join(project, 'dist')).catch(() => []))
+autobyteus-application-devkit/tests/application-release.test.mjs:150:  assert.deepEqual(await fs.readdir(path.join(root, 'dist')), []);
+autobyteus-message-gateway/tests/e2e/queue-upgrade-reset.e2e.test.ts:341:  const files = (await readdir(root)).filter((entry) => entry.startsWith(prefix));
+autobyteus-message-gateway/tests/integration/application/services/inbound-forwarder-worker.integration.test.ts:131:      const quarantineFiles = (await readdir(root)).filter((entry) =>
+autobyteus-message-gateway/tests/integration/infrastructure/inbox/file-inbox-store.integration.test.ts:112:  (await readdir(root))
+autobyteus-message-gateway/tests/integration/infrastructure/outbox/file-outbox-store.integration.test.ts:111:  (await readdir(root))
+autobyteus-message-gateway/tests/unit/infrastructure/queue/file-queue-state-store.test.ts:186:  (await readdir(root))
+autobyteus-server-ts/docker/starter/tests/update-flow.test.mjs:40:  try { return readdirSync(folder).sort() } catch { return [] }
+autobyteus-server-ts/docker/starter/tests/update-flow.test.mjs:144:      assert.ok(!readdirSync(node.paths.packagesRoot).some((name) => name.startsWith('self-check-')))
+autobyteus-server-ts/docker/starter/tests/update-flow.test.mjs:244:  assert.ok(!readdirSync(node.paths.packagesRoot).some((name) => name.startsWith('self-check-')))
+autobyteus-server-ts/scripts/migrate-agent-run-history-index-v2.mjs:155:    entries = await fs.readdir(agentsRoot, { withFileTypes: true });
+autobyteus-server-ts/scripts/prune-frozen-layer.mjs:32:const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+autobyteus-server-ts/scripts/prune-frozen-layer.mjs:169:    const removeEmptyDirs = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) if (e.isDirectory()) removeEmptyDirs(path.join(dir, e.name)); if (dir !== root && fs.readdirSync(dir).length === 0) fs.rmdirSync(dir); };
+autobyteus-server-ts/tests/agent-work-journal/services/work-journal-reading.test.ts:145:    const before = fs.readdirSync(journalDir).map((name) => [name, fs.statSync(path.join(journalDir, name)).mtimeMs]);
+autobyteus-server-ts/tests/agent-work-journal/services/work-journal-reading.test.ts:155:    expect(fs.readdirSync(journalDir).map((name) => [name, fs.statSync(path.join(journalDir, name)).mtimeMs])).toEqual(before);
+autobyteus-server-ts/tests/agent-work-journal/services/work-journal-service.test.ts:39:    expect(fs.readdirSync(journalDir(runDir)).sort()).toEqual(["work_journal_active.md", "work_journal_manifest.json"]);
+autobyteus-server-ts/tests/agent-work-journal/services/work-journal-service.test.ts:279:    expect(fs.readdirSync(journalDir(runDir))).toEqual(["work_journal_manifest.json"]);
+autobyteus-server-ts/tests/agent-work-journal/services/work-journal-service.test.ts:317:    expect(fs.readdirSync(runDir).sort()).toEqual(["raw_traces_active.jsonl"]);
+autobyteus-server-ts/tests/agent-work-journal/services/work-journal-service.test.ts:320:    expect(fs.readdirSync(journalDir(runDir)).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-context-file-locator-transition.test.ts:247:  const orgLogFiles = async (dir: string) => (await fs.readdir(dir)).filter((name) => name.startsWith('agent_org_communication_messages')).sort();
+autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-context-file-locator-transition.test.ts:259:    expect(await fs.readdir(e.source)).toContain('team_communication_messages.json');
+autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-context-file-locator-transition.test.ts:281:    expect((await fs.readdir(e.target)).filter((name) => name.endsWith('.json')).sort()).toEqual([
+autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-flat-team-families-v1-app-data-migration.test.ts:147:  for (const item of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-flat-team-families-v1-app-data-migration.test.ts:170:    expect(await fs.readdir(env.orgDefinitions)).toEqual([]);
+autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-flat-team-families-v1-app-data-migration.test.ts:178:    const beforeFiles = (await fs.readdir(directory)).sort();
+autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-flat-team-families-v1-app-data-migration.test.ts:182:    expect((await fs.readdir(directory)).sort()).toEqual(beforeFiles);
+autobyteus-server-ts/tests/app-data-migrations/agent-org-history-first-message-summary-v1/agent-org-history-first-message-summary-v1-app-data-migration.test.ts:257:    expect((await fs.readdir(orgDir)).filter((name) => name.startsWith("agent_org_communication"))).toEqual(["agent_org_communication_messages_active.jsonl"]);
+autobyteus-server-ts/tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-own-runs-v1-app-data-migration.test.ts:74:      const files = (await fs.readdir(dir)).filter((file) => file.startsWith(`${name}_active`));
+autobyteus-server-ts/tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-own-runs-v1-app-data-migration.test.ts:106:    expect((await fs.readdir(conciergeDir)).filter((name) => name.startsWith("communication_messages")).sort()).toEqual([
+autobyteus-server-ts/tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-path-rewrite.test.ts:52:  for (const entry of await fs.readdir(dir, { withFileTypes: true, recursive: true })) {
+autobyteus-server-ts/tests/app-data-migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.test.ts:100:const files = async (dir: string) => (await fs.readdir(dir)).filter((name) => name.includes("communication_messages")).sort();
+autobyteus-server-ts/tests/app-data-migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.test.ts:105:    for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/app-data-migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.test.ts:307:    expect(await fs.readdir(oldAddress)).toEqual(["team_communication_messages.json", "team_communication_messages.json.backup-20260701"]);
+autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts:42:  for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts:57:  for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/app-data-migrations/custom-provider-v1/custom-provider-v1-app-data-migration.test.ts:104:    expect(await fs.readdir(path.dirname(providerPath))).toEqual(['custom-llm-providers.json']);
+autobyteus-server-ts/tests/app-data-migrations/custom-provider-v1/custom-provider-v1-app-data-migration.test.ts:133:    expect((await fs.readdir(path.dirname(providerPath))).some((name) => name.includes('v2-stage')))
+autobyteus-server-ts/tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts:56:  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts:187:    const leftovers = (await fs.readdir(path.dirname(b))).filter((name) => name.endsWith(".tmp"));
+autobyteus-server-ts/tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts:147:      for (const entry of await fs.readdir(path.join(w.memory, "agents"))) {
+autobyteus-server-ts/tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-late-predecessors.test.ts:178:      for (const id of await fs.readdir(path.join(w.memory, dir))) {
+autobyteus-server-ts/tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-own-runs-v1-app-data-migration.test.ts:50:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/delegated-runs-own-runs-v1/delegated-runs-preserved-items-v1.test.ts:52:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:105:  for (const entry of await fs.readdir(root, { recursive: true, withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:139:    expect(await fs.readdir(extensions())).toEqual(expect.arrayContaining([NEW, "state.json"]));
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:140:    expect((await fs.readdir(extensions())).sort()).toEqual([NEW, "state.json"]);
+autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts:149:    expect((await fs.readdir(path.join(folder(NEW), "package"))).sort()).toEqual(["extension.json", "server", "ui"]);
+autobyteus-server-ts/tests/app-data-migrations/frozen/team-run-migration-state-classifier.test.ts:40:  for (const name of (await fs.readdir(directory)).sort()) {
+autobyteus-server-ts/tests/app-data-migrations/memory-sync-source-id-names/memory-sync-source-id-names-migration.test.ts:35:const files = async (dir: string) => (await fs.readdir(dir)).sort();
+autobyteus-server-ts/tests/app-data-migrations/migrate-native-working-context-snapshots-v5/migrate-native-working-context-snapshots-v5-migration.test.ts:458:      for (const entry of await fs.readdir(current, { withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/node-identity-file-name/node-identity-file-name-migration.test.ts:48:    const files = (await fs.readdir(folder())).sort();
+autobyteus-server-ts/tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts:77:    expect(await fs.readdir(path.dirname(peersFile()))).toEqual(["peers.json"]);
+autobyteus-server-ts/tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts:163:    const sources = (await fs.readdir(root, { recursive: true }))
+autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts:83:    expect(await fs.readdir(path.dirname(peersFile()))).toEqual(["peers.json"]);
+autobyteus-server-ts/tests/app-data-migrations/project-task-keys-v1/project-task-keys-v1-app-data-migration.test.ts:51:      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/app-data-migrations/project-task-keys-v1/project-task-keys-v1-app-data-migration.test.ts:86:    const keys = async (projectId: string) => Object.fromEntries(await Promise.all((await fs.readdir(layout.tasksDir(projectId)))
+autobyteus-server-ts/tests/app-data-migrations/projects-per-folder-v1/projects-per-folder-v1-app-data-migration.test.ts:149:    expect(await fs.readdir(layout.contextDir("project_ctx", "project_task_ctx"))).toEqual(["ctx_0ad25cc6cad1__requirements.txt"]);
+autobyteus-server-ts/tests/app-data-migrations/raw-trace-rotation-layout/raw-trace-rotation-layout-migration.test.ts:77:  (await fs.readdir(runDir)).filter((name) => name.includes("backup"));
+autobyteus-server-ts/tests/app-data-migrations/raw-trace-rotation-layout/raw-trace-rotation-layout-migration.test.ts:180:    expect((await fs.readdir(mixedDir)).some((name) => name.startsWith("raw_traces_migration_backup-"))).toBe(true);
+autobyteus-server-ts/tests/app-data-migrations/raw-trace-rotation-layout/raw-trace-rotation-layout-migration.test.ts:181:    expect((await fs.readdir(pendingOnlyDir)).some((name) => name.startsWith("raw_traces_migration_backup-"))).toBe(true);
+autobyteus-server-ts/tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-migration.test.ts:106:    expect((await fs.readdir(agentsDir)).sort()).toEqual([
+autobyteus-server-ts/tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts:58:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/remove-retired-built-in-agents/remove-retired-built-in-agents-migration.test.ts:54:  for (const entry of await fs.readdir(root, { recursive: true, withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/remove-skill-improvement-data/remove-skill-improvement-data-migration.test.ts:186:    expect((await fs.readdir(memory)).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+autobyteus-server-ts/tests/app-data-migrations/run-history-index-v2/run-history-index-v2-migration.test.ts:122:      (await fs.readdir(memoryDir)).some((name) =>
+autobyteus-server-ts/tests/app-data-migrations/team-communication-projection-address/team-communication-projection-address-migration.test.ts:33:  await fs.readdir(path.dirname(projectionPath))
+autobyteus-server-ts/tests/app-data-migrations/team-context-file-execution-locators-v1/team-context-file-execution-locators-v1.test.ts:429:  expect((await fs.readdir(f.team)).filter((name) => name.startsWith("team_communication")).sort())
+autobyteus-server-ts/tests/app-data-migrations/team-run-execution-tree-v1/team-run-history-index-reconciler.test.ts:83:    expect(await fs.readdir(path.join(backupRoot, "team-history-index"))).toHaveLength(1);
+autobyteus-server-ts/tests/app-data-migrations/team-run-metadata-member-tree/team-run-metadata-member-tree-migration.test.ts:101:    const backups = (await fs.readdir(path.dirname(metadataPath))).filter((name) => name.includes("backup"));
+autobyteus-server-ts/tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts:52:  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts:51:  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts:175:  expect((await fs.readdir(teamDir)).filter((name) => name.includes("communication_messages"))).toEqual(["team_communication_messages_active.jsonl"]);
+autobyteus-server-ts/tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts:177:  expect((await fs.readdir(path.join(memory, "agent_orgs", "org-a"))).filter((name) => name.includes("communication_messages"))).toEqual([]);
+autobyteus-server-ts/tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts:178:  expect((await fs.readdir(path.join(memory, "agent_teams", "mounted"))).filter((name) => name.includes("communication_messages"))).toEqual(["team_communication_messages_active.jsonl"]);
+autobyteus-server-ts/tests/architecture/agent-provider-composition-boundaries.test.ts:20:const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/agent-tool-result-boundaries.test.ts:40:const listTsFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/app-data-migration-boundaries.test.ts:33:const listTsFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/application-agent-addressing-boundaries.test.ts:10:const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/application-computers-dependency-rules.test.ts:18:const listTsFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/application-database-opens.test.ts:38:const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts:469:    for (const entry of readdirSync(current, { withFileTypes: true })) {
+autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts:715:    return readdirSync(this.templatesRoot, { withFileTypes: true })
+autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts:734:      const templateRoot = readdirSync(this.templatesRoot, { withFileTypes: true })
+autobyteus-server-ts/tests/architecture/e2e-node-credential-paths.test.ts:25:const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/node-access-boundaries.test.ts:28:const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/person-profile-boundaries.test.ts:8:const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/projects-boundaries.test.ts:9:const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/runtime-labels-source-check.test.ts:18:const sourceFiles = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
+autobyteus-server-ts/tests/architecture/server-package-contents.test.ts:67:    const folders = readdirSync(join(SERVER, "prisma", "migrations"), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+autobyteus-server-ts/tests/architecture/user-file-replies.test.ts:34:const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {
+autobyteus-server-ts/tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:77:    try { names = readdirSync(current); } catch { return; }
+autobyteus-server-ts/tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts:72:    try { names = readdirSync(current); } catch { return; }
+autobyteus-server-ts/tests/e2e/agent-collaboration/send-message-json-text-reference-files-built-server.e2e.test.ts:66:    try { names = readdirSync(current); } catch { return; }
+autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions-graphql.e2e.test.ts:121:      fs.readdir(createdAgentDir),
+autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-private-skills.e2e.test.ts:533:    await expect(fs.readdir(path.join(workspaceRoot, ".codex", "skills"))).resolves.toEqual(
+autobyteus-server-ts/tests/e2e/agent-definitions/agent-semantic-memory.e2e.test.ts:92:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/agent-definitions/agent-semantic-memory.e2e.test.ts:406:      const semanticFolders = await fs.readdir(semanticRoot);
+autobyteus-server-ts/tests/e2e/agent-definitions/internal-agents.e2e.test.ts:208:    const normalDirs = await fs.readdir(path.join(dataDir, "agents"));
+autobyteus-server-ts/tests/e2e/agent-definitions/json-file-persistence-contract.e2e.test.ts:158:      fs.readdir(agentDir),
+autobyteus-server-ts/tests/e2e/agent-definitions/json-file-persistence-contract.e2e.test.ts:279:      fs.readdir(teamDir),
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-container-package.e2e.test.ts:177:  const lines = (dir: string, base: string) => fs.existsSync(dir) ? fs.readdirSync(dir).filter((name) => name.startsWith(`${base}_`)).flatMap((name) =>
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-container-package.e2e.test.ts:376:    expect(fs.readdirSync(org.memory("agent_orgs", orgRunId)).filter((name) => name.includes("communication_messages"))).toEqual([]);
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-container-package.e2e.test.ts:780:    const logOf = (dir: string, base: string) => fs.readdirSync(dir).filter((name) => name.startsWith(`${base}_`)).flatMap((name) => lines(path.join(dir, name)));
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-container-package.e2e.test.ts:812:    const watched = [...fs.readdirSync(path.join(memory, "agent_teams", SET)).filter((name) => name.endsWith(".jsonl")).map((name) => path.join(memory, "agent_teams", SET, name)),
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-container-package.e2e.test.ts:813:      ...fs.readdirSync(path.join(memory, "agents", "concierge_1")).filter((name) => name.endsWith(".jsonl")).map((name) => path.join(memory, "agents", "concierge_1", name)),
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts:202:    const lines = (dir: string, base: string) => fs.readdirSync(dir).filter((name) => name.startsWith(`${base}_`)).flatMap((name) =>
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts:209:    expect(fs.readdirSync(memory("agent_orgs", orgRunId)).filter((name) => name.includes("communication_messages"))).toEqual([]);
+autobyteus-server-ts/tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts:264:      const lines = (dir: string, base: string) => fs.readdirSync(dir).filter((name) => name.startsWith(`${base}_`)).flatMap((name) =>
+autobyteus-server-ts/tests/e2e/agent-org-runs/stopped-org-workspace-graphql.e2e.test.ts:185:    expect(await fs.readdir(b!)).toEqual(["destination.txt"]);
+autobyteus-server-ts/tests/e2e/agent-org-runs/stopped-org-workspace-graphql.e2e.test.ts:186:    expect(await fs.readdir(c!)).toEqual([]);
+autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts:376:    expect((await fs.readdir(path.join(dataDir, "agent-teams")).catch(() => [])).filter((entry) => entry.includes(unique))).toEqual([]);
+autobyteus-server-ts/tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts:138:      for (const entry of await fs.readdir(current, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/agent-team-runs/team-run-config-graphql.e2e.test.ts:416:    expect(fs.existsSync(teamMemoryRoot) ? fs.readdirSync(teamMemoryRoot) : []).toEqual([]);
+autobyteus-server-ts/tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts:123:const filesUnder = async (dir: string): Promise<string[]> => (await fs.readdir(dir, { recursive: true, withFileTypes: true }))
+autobyteus-server-ts/tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts:263:  const names = (await fs.readdir(dir)).filter((name) => new RegExp(`^${baseName}_(\\d{6}|active)\\.jsonl$`).test(name));
+autobyteus-server-ts/tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts:468:      for (const name of (await fs.readdir(unitDir)).filter((file) => file === "run_metadata.json" || file.startsWith("communication_messages"))) await fs.rm(path.join(unitDir, name));
+autobyteus-server-ts/tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts:485:      for (const name of (await fs.readdir(dir)).filter((file) => file.startsWith(`${baseName}_`) && file.endsWith(".jsonl"))) await fs.rm(path.join(dir, name));
+autobyteus-server-ts/tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts:543:    expect((await fs.readdir(squadDir)).filter((name) => name.includes("communication_messages"))).toEqual(["team_communication_messages_active.jsonl"]);
+autobyteus-server-ts/tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts:67:    try { names = readdirSync(current); } catch { return; }
+autobyteus-server-ts/tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts:78:const appFolders = (root: string) => readdirSync(path.join(root, "applications")).filter((name) => name !== "_global").sort();
+autobyteus-server-ts/tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts:171:  return readdirSync(runFolder, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+autobyteus-server-ts/tests/e2e/app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts:70:  for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts:67:  const traceFiles = async (): Promise<string[]> => (await fs.readdir(memoryDir(), { recursive: true, withFileTypes: true }))
+autobyteus-server-ts/tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts:90:    const entries = await fs.readdir(dir, { recursive: true, withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts:318:    expect((await fs.readdir(path.join(root, "app-data-migration-backups"))).filter((dir) => dir.startsWith("20261117_")),
+autobyteus-server-ts/tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts:52:  for (const entry of await fs.readdir(root, { recursive: true, withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:65:const listFiles = (dir: string): string[] => !fs.existsSync(dir) ? [] : fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:67:const backupsOf = (file: string) => fs.readdirSync(path.dirname(file)).filter((name) => name.startsWith(`${path.basename(file)}.backup-`));
+autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:296:    expect(fs.readdirSync(path.join(beta.dataDir, "memory", "imports")), "one import, the same folder").toEqual([SOURCE_ID]);
+autobyteus-server-ts/tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:391:    expect(fs.readdirSync(path.join(beta.dataDir, "memory", "imports"))).toEqual([SOURCE_ID]);
+autobyteus-server-ts/tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts:90:    for (const entry of await fs.readdir(current, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts:96:    for (const item of await fs.readdir(current, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:107:    for (const entry of await fs.readdir(current, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:358:    expect((await fs.readdir(path.join(root, "agents"))).sort()).toEqual(INSTALLED_BUILT_IN_FOLDERS);
+autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:366:    expect((await fs.readdir(path.join(root, "agents"))).sort()).toEqual(INSTALLED_BUILT_IN_FOLDERS);
+autobyteus-server-ts/tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts:77:    for (const entry of await fs.readdir(current, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts:125:const jsonFiles = async (dir: string): Promise<string[]> => (await fs.readdir(dir, { recursive: true, withFileTypes: true }))
+autobyteus-server-ts/tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts:810:  const names = fs.readdirSync(dir).filter((name) => new RegExp(`^${baseName}_(\\d{6}|active)\\.jsonl$`).test(name));
+autobyteus-server-ts/tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts:886:  expect(fs.readdirSync(supported.orgDir).filter((name) => name.startsWith("agent_org_communication_messages"))).toEqual([]);
+autobyteus-server-ts/tests/e2e/applications/application-agent-conversation-claude-background-task.e2e.test.ts:118:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/applications/application-agent-conversation-codex-failure.e2e.test.ts:112:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/applications/application-agent-conversation.e2e.test.ts:160:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/applications/application-configuration.e2e.test.ts:100:const walk = (directory: string): string[] => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+autobyteus-server-ts/tests/e2e/applications/application-launch-settings.e2e.test.ts:415:    const databases = fs.readdirSync(path.join(runtimeRoot, "applications"))
+autobyteus-server-ts/tests/e2e/applications/application-listing-lifecycle.e2e.test.ts:81:    return fs.readdirSync(studio.packagesFolder, { recursive: true, withFileTypes: true })
+autobyteus-server-ts/tests/e2e/applications/application-listing-lifecycle.e2e.test.ts:88:    return fs.existsSync(staging) ? fs.readdirSync(staging) : [];
+autobyteus-server-ts/tests/e2e/applications/application-listing-lifecycle.e2e.test.ts:91:    fs.readdirSync(root, { recursive: true }).map(String).filter((name) => path.basename(name).startsWith(prefix));
+autobyteus-server-ts/tests/e2e/applications/application-listing-lifecycle.e2e.test.ts:113:    const before = { packages: await studio.packages(), registry: fs.readFileSync(studio.registryFile, "utf8"), left: fs.readdirSync(studio.packagesFolder, { recursive: true }).map(String).sort() };
+autobyteus-server-ts/tests/e2e/applications/application-listing-lifecycle.e2e.test.ts:142:    expect(fs.readdirSync(studio.packagesFolder, { recursive: true }).map(String).sort()).toEqual(before.left);
+autobyteus-server-ts/tests/e2e/applications/application-listing.e2e.test.ts:112:    expect(fs.readdirSync(studio.packagesFolder).some((name) => name.endsWith(".old") || name.endsWith(".new"))).toBe(false);
+autobyteus-server-ts/tests/e2e/applications/application-listing.e2e.test.ts:148:    const left = fs.existsSync(studio.packagesFolder) ? fs.readdirSync(studio.packagesFolder, { recursive: true }).map(String).filter((name) => name.includes(APP_ID)) : [];
+autobyteus-server-ts/tests/e2e/applications/application-listing.e2e.test.ts:230:    expect(fs.existsSync(staging) ? fs.readdirSync(staging) : []).toEqual([]);
+autobyteus-server-ts/tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts:63:  const found = fs.globSync("**/applications/_global/db/orchestration.sqlite", { cwd: studio.runtime.runtimeRoot });
+autobyteus-server-ts/tests/e2e/applications/application-run-control.e2e.test.ts:263:    const folders = fs.readdirSync(studio.applicationsRoot).filter((name) => name !== "_global").sort();
+autobyteus-server-ts/tests/e2e/applications/application-run-control.e2e.test.ts:267:    note("ARC-01.appFolderAfterImport", fs.readdirSync(appFolder).sort());
+autobyteus-server-ts/tests/e2e/applications/application-run-control.e2e.test.ts:277:    note("ARC-01.appFolderAfterEnter", fs.readdirSync(appFolder).sort());
+autobyteus-server-ts/tests/e2e/applications/application-run-control.e2e.test.ts:291:    const workspaceEntries = fs.readdirSync(path.join(appFolder, "workspace"));
+autobyteus-server-ts/tests/e2e/applications/application-run-deletion.e2e.test.ts:156:    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/applications/application-run-deletion.e2e.test.ts:170:  const sqliteFiles = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+autobyteus-server-ts/tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts:84:    try { names = fs.readdirSync(current); } catch { return; }
+autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts:28:const walk = (directory: string): string[] => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts:110:    expect(fs.readdirSync(dataRoot).length).toBeGreaterThan(0);
+autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:544:      thirdWrites: thirdWrites.stdout, macFiles: ["invoices", "other"].map((n) => fs.readdirSync(path.join(sharedRoot(), n === "invoices" ? "Invoices" : "Other")).sort()),
+autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:596:    steps.readWrite = { readyMs: fifth.readyMs, writes: writes.stdout, onMac: fs.readdirSync(place.late).sort() };
+autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:848:    const machineFiles = fs.readdirSync(machineFolder).filter((name) => fs.statSync(path.join(machineFolder, name)).isFile())
+autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts:159:    if (st.isDirectory()) { for (const entry of fs.readdirSync(p)) walk(path.join(p, entry)); return; }
+autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts:522:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts:598:        && fs.readdirSync(path.join(record!.node.runMemoryFolder, "agents")).some((id) => fs.existsSync(path.join(record!.node.runMemoryFolder, "agents", id, "raw_traces_active.jsonl"))) };
+autobyteus-server-ts/tests/e2e/computers/helpers/engine-test-node.ts:262:    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/computers/sandboxes-migration-live.e2e.test.ts:65:    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts:91:    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+autobyteus-server-ts/tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts:154:    try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:78:    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts:112:  for (const entry of readdirSync(dir, { withFileTypes: true, recursive: true })) {
+autobyteus-server-ts/tests/e2e/extensions/extension-signed-catalog.e2e.test.ts:217:    const files = fs.readdirSync(studio.runtime.runtimeRoot, { recursive: true, withFileTypes: true });
+autobyteus-server-ts/tests/e2e/file-explorer/file-explorer-websocket-lifecycle.e2e.test.ts:140:    return fs.readdirSync("/dev/fd").length;
+autobyteus-server-ts/tests/e2e/helpers/agy-run-capsule.ts:26:    for (const entry of fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []) {
+autobyteus-server-ts/tests/e2e/helpers/agy-runtime-error-fixture.ts:152:      for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts:124:    const [name] = await fs.readdir(agents);
+autobyteus-server-ts/tests/e2e/helpers/collaboration-root-harness.ts:147:      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/helpers/own-run-reads.ts:16:  const teams = await fs.readdir(path.join(memoryDir, "agent_teams")).catch(() => [] as string[]);
+autobyteus-server-ts/tests/e2e/integrations/github-private-repository-built-server.e2e.test.ts:65:    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts:235:      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts:213:    const definitionFiles = (await fs.readdir(root, { recursive: true, withFileTypes: true }))
+autobyteus-server-ts/tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts:174:      for (const entry of await fsPromises.readdir(candidate)) {
+autobyteus-server-ts/tests/e2e/mcp/mcp-github-remote-live.e2e.test.ts:115:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/memory-sync/memory-sync-large-files.e2e.test.ts:314:    expect(fs.readdirSync(hubStagingRoot)).toEqual([]);
+autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts:86:    for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts:127:      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts:140:    const files = dir ? await fs.readdir(path.join(dir, "work_journal")).catch(() => null) : null;
+autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts:155:    const files = dir ? await fs.readdir(path.join(dir, "work_journal")).catch(() => []) : [];
+autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts:361:    const folders = (await fs.readdir(episodicDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts:533:    const folders = [episodicDir, ...(await fs.readdir(episodicDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => path.join(episodicDir, e.name))];
+autobyteus-server-ts/tests/e2e/memory/imported-team-memory-graphql.e2e.test.ts:25:    for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts:236:        expect(fs.readdirSync(journalDir(runtime)).sort(), runtime).toEqual(["work_journal_active.md", "work_journal_manifest.json"]);
+autobyteus-server-ts/tests/e2e/person-profile/person-avatar-built-server.e2e.test.ts:51:    try { names = readdirSync(current); } catch { return; }
+autobyteus-server-ts/tests/e2e/person-profile/person-avatar-built-server.e2e.test.ts:172:    expect(readdirSync(root).filter((name) => name.startsWith("person-profile") && name !== "person-profile.json"), "no temporary file").toEqual([]);
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:72:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:97:  const backups = async (): Promise<string[]> => { try { return (await fs.readdir(backupsDir())).sort(); } catch { return []; } };
+autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts:386:    const kept = (await fs.readdir(path.dirname(settingsFile()))).filter((name) => name.startsWith("personal-settings.json.unreadable-"));
+autobyteus-server-ts/tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts:124:  const adHocTaskIds = async () => (await fs.readdir(adHocRoot()).catch(() => [] as string[])).sort();
+autobyteus-server-ts/tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts:304:    const taskRecords = async () => (await fs.readdir(path.join(adHocRoot(), adHocTaskId!)))
+autobyteus-server-ts/tests/e2e/projects/collaboration-contract-stories.e2e.test.ts:358:        for (const entry of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/projects/delegated-copy-model-change.e2e.test.ts:206:    const teams = await fs.readdir(path.join(dataDir, "memory", "agent_teams")).catch(() => [] as string[]);
+autobyteus-server-ts/tests/e2e/projects/delegated-copy-model-change.e2e.test.ts:702:    for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts:188:      for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/projects/project-run-history.e2e.test.ts:119:      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/projects/project-task-boundaries.e2e.test.ts:47:    for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(error => {
+autobyteus-server-ts/tests/e2e/projects/project-task-boundaries.e2e.test.ts:346:    const projectFiles = async () => (await fs.readdir(projectsDir)).sort();
+autobyteus-server-ts/tests/e2e/projects/project-task-boundaries.e2e.test.ts:609:      expect(await fs.readdir(path.join(root, "projects", projectId, "tasks", uiTask.taskId, "context"))).toEqual([uiRecord.storedFilename]);
+autobyteus-server-ts/tests/e2e/projects/project-task-comments-live.e2e.test.ts:237:    const adHocEntries = async () => (await fs.readdir(adHocDir)).filter((name) => !name.endsWith(".lock")).sort();
+autobyteus-server-ts/tests/e2e/projects/project-task-context-files-delegation.e2e.test.ts:234:    const adHocEntries = async () => (await fs.readdir(adHocDir)).filter((name) => !name.endsWith(".lock")).sort();
+autobyteus-server-ts/tests/e2e/projects/project-task-parts-live.e2e.test.ts:300:    const adHocEntries = async () => (await fs.readdir(adHocDir)).filter((name) => !name.endsWith(".lock")).sort();
+autobyteus-server-ts/tests/e2e/projects/project-task-search-model-unavailable.e2e.test.ts:175:    const leftovers = await fs.readdir(modelDir, { recursive: true }).catch(() => [] as string[]);
+autobyteus-server-ts/tests/e2e/projects/project-task-search.e2e.test.ts:110:    const rows = await fs.readdir(path.join(root, "embeddings"));
+autobyteus-server-ts/tests/e2e/projects/projects-graphql.e2e.test.ts:247:    const dirs = fs.existsSync(root) ? fs.readdirSync(root) : [];
+autobyteus-server-ts/tests/e2e/projects/projects-graphql.e2e.test.ts:252:      const tasks = (fs.existsSync(tasksDir) ? fs.readdirSync(tasksDir) : []).map(t => read(path.join(tasksDir, t, "task.json"))).filter(Boolean);
+autobyteus-server-ts/tests/e2e/projects/projects-graphql.e2e.test.ts:260:    const walk = (dir: string) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/projects/projects-startup-migration.e2e.test.ts:99:    for (const entry of await fs.readdir(current, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/projects/projects-startup-migration.e2e.test.ts:274:    expect(await fs.readdir(path.join(projectsDir(), p1, "tasks"))).toEqual([t1]);
+autobyteus-server-ts/tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts:174:      for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts:192:    for (const taskId of await fs.readdir(tasksDir)) {
+autobyteus-server-ts/tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts:915:      for (const entry of await fs.readdir(dir)) if (entry !== "run_metadata.json") await fs.rm(path.join(dir, entry), { recursive: true, force: true });
+autobyteus-server-ts/tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts:226:      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:213:    const files = (await fs.readdir(dir).catch(() => [] as string[])).filter((name) => /^raw_traces.*\.jsonl$/.test(name));
+autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:252:const walkFiles = async (dir: string): Promise<string[]> => (await fsp.readdir(dir, { withFileTypes: true }).catch(() => []))
+autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:736:      for (const entry of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:798:  const remoteRunDirs = async () => (await fsp.readdir(path.join(beta.memory, "agents")).catch(() => [] as string[])).sort();
+autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:840:  const betaTeamRunDirs = async () => (await fsp.readdir(path.join(beta.memory, "agent_teams")).catch(() => [] as string[])).sort();
+autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:1147:    expect((await fsp.readdir(path.join(beta.dataDir, "remote-collaboration"))).sort(), "beta writes only its key and peers.json").toEqual(["node-key.pem", "peers.json", "published-agents.json"]);
+autobyteus-server-ts/tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts:1042:    const files = (await fs.readdir(path.join(node.memory, "agents", run.runId), { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile());
+autobyteus-server-ts/tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts:1238:    for (const entry of await fs.readdir(node.memory, { recursive: true, withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/run-history/large-run-activation-timing.e2e.test.ts:93:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/run-history/large-run-activation-timing.e2e.test.ts:103:    const size = (target: string): number => fs.readdirSync(target, { withFileTypes: true })
+autobyteus-server-ts/tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts:50:  for (const entry of await fs.readdir(dir, { recursive: true, withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts:114:const findFiles = async (dir: string, name: string): Promise<string[]> => (await fs.readdir(dir, { recursive: true, withFileTypes: true }))
+autobyteus-server-ts/tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts:50:    for (const entry of await fsp.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/runtime/agent-initiated-collaborators.e2e.test.ts:323:    ...(await readdir(path.join(memoryDir(), "agents")).catch(() => [] as string[])),
+autobyteus-server-ts/tests/e2e/runtime/agent-initiated-collaborators.e2e.test.ts:324:    ...(await readdir(path.join(memoryDir(), "agent_teams")).catch(() => [] as string[])),
+autobyteus-server-ts/tests/e2e/runtime/agent-runtimes-graphql.e2e.test.ts:322:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts:118:  return readdirSync(dir).filter((name) => name.startsWith(`${path.basename(logPrefix)}-`)).map((name) => {
+autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts:130:  for (const entry of readdirSync(dir, { withFileTypes: true, recursive: true })) {
+autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts:323:      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts:336:    return readdirSync(agents).map((agent) => readFileSync(path.join(agents, agent, "agent.md"), "utf8"));
+autobyteus-server-ts/tests/e2e/runtime/agy-capsule-tool-registry.e2e.test.ts:42:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts:217:    expect(await fs.readdir(workspace)).toEqual([]);
+autobyteus-server-ts/tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts:488:    expect((await fs.readdir(workspace)).sort()).toEqual(RUNTIME_SKILL_FOLDERS);
+autobyteus-server-ts/tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts:543:    expect((await fs.readdir(teamMemoryDir).catch(() => [] as string[])).filter((entry) => entry.includes(designerRunId)))
+autobyteus-server-ts/tests/e2e/runtime/agy-native-image-app-chat.e2e.test.ts:47:    const names = await fs.readdir(root);
+autobyteus-server-ts/tests/e2e/runtime/agy-native-tool-result-content-live.e2e.test.ts:50:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts:166:      try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return null; }
+autobyteus-server-ts/tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts:455:      const tokenInOutputs = readdirSync(out).filter((file) => readFileSync(path.join(out, file)).includes(secret!));
+autobyteus-server-ts/tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:54:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/agy-switch-back-live.e2e.test.ts:54:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/application-import-codex-launch.e2e.test.ts:188:    const episodicNames = fs.readdirSync(path.join(memoryDir, "episodic"));
+autobyteus-server-ts/tests/e2e/runtime/application-import-codex-launch.e2e.test.ts:189:    for (const entry of [...fs.readdirSync(path.join(memoryDir, "semantic")), ...episodicNames]) expect(Buffer.byteLength(entry)).toBeLessThanOrEqual(255);
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts:376:      for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts:98:      for (const entry of await readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts:96:      for (const entry of await readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts:193:  const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts:326:      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts:520:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts:583:    expect((await readdir(pkg.workspace)).sort()).toEqual(RUNTIME_SKILL_FOLDERS);
+autobyteus-server-ts/tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:129:    expect(await fs.readdir(path.join(owner.directory, "context_files"))).not.toContain(removed.storedFilename);
+autobyteus-server-ts/tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:186:    expect((await fs.readdir(backup)).sort()).toEqual(["manifest.json", "released.original"]);
+autobyteus-server-ts/tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts:199:    expect((await fs.readdir(movedOtherDir)).sort()).toEqual(files.map(file => file.storedFilename).sort());
+autobyteus-server-ts/tests/e2e/runtime/deepseek-harness-collaboration-live.e2e.test.ts:303:      const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/deepseek-harness-live.e2e.test.ts:408:    const journals = (await fs.readdir(dataDir, { recursive: true }) as string[]).filter((entry) => /journal.*\.md$/i.test(entry));
+autobyteus-server-ts/tests/e2e/runtime/deepseek-harness-live.e2e.test.ts:499:    const entries = await fs.readdir(dataDir, { recursive: true }) as string[];
+autobyteus-server-ts/tests/e2e/runtime/fixtures/deepseek-harness-standalone-host-fixture.mjs:80:  record.dshDataFiles = await fs.readdir(join(data, 'runtimes', 'deepseek-harness'), { recursive: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/live-tool-list-updates.e2e.test.ts:160:      for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts:184:      for (const entry of await fs.readdir(dir).catch(() => [] as string[])) {
+autobyteus-server-ts/tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:58:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts:82:  return readdirSync(base, { withFileTypes: true, recursive: true })
+autobyteus-server-ts/tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts:87:  const hit = readdirSync(base, { withFileTypes: true, recursive: true }).find((entry) => entry.isDirectory() && entry.name === name);
+autobyteus-server-ts/tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts:108:  return readdirSync(dir).filter((name) => name.startsWith(`${path.basename(logPrefix)}-`)).map((name) => {
+autobyteus-server-ts/tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts:88:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/org-container-live.e2e.test.ts:85:  const lines = (dir: string, base: string) => fs.readdirSync(dir).filter((name) => name.startsWith(`${base}_`)).flatMap((name) =>
+autobyteus-server-ts/tests/e2e/runtime/runtime-switch-live.e2e.test.ts:61:  const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts:72:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:73:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/runtime-switch-members-live.e2e.test.ts:55:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/search-memory-default-tool-live.e2e.test.ts:91:  const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/skill-update-notice-live.e2e.test.ts:249:      const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/stopped-run-edit-root-built-server.e2e.test.ts:58:  for (const entry of readdirSync(base)) {
+autobyteus-server-ts/tests/e2e/runtime/tool-list-reopen-failure.e2e.test.ts:59:    const names = (await fs.readdir(dir).catch(() => [] as string[])).filter((name) => name.endsWith(".jsonl")).sort();
+autobyteus-server-ts/tests/e2e/runtime/work-journal-agy-read-file-spill-scripted-agy.e2e.test.ts:39:  const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/work-journal-agy-schema-reads-scripted-agy.e2e.test.ts:40:  const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/work-journal-live-runtimes.e2e.test.ts:60:  const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/work-journal-neutral-vocabulary-scripted-agy.e2e.test.ts:35:  const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts:34:  const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts:300:      const memberFoldersBefore = await fs.readdir(teamMemoryDir).catch(() => [] as string[]);
+autobyteus-server-ts/tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts:309:      const memberFoldersAfter = await fs.readdir(teamMemoryDir).catch(() => [] as string[]);
+autobyteus-server-ts/tests/e2e/secret-management/secret-vault-independent-process-initialization.e2e.test.ts:216:      const keyFiles = (await fs.readdir(directory)).filter((file) =>
+autobyteus-server-ts/tests/e2e/secret-management/test-vault-editing.e2e.test.ts:239:    expect(fs.readdirSync(vaultDirectory).sort()).toEqual(['test-vault.db', 'test-vault.db.secret.key']);
+autobyteus-server-ts/tests/e2e/secret-management/test-vault-selection.e2e.test.ts:117:    expect(fs.readdirSync(vaultDirectory).sort()).toEqual(['test-vault.db', 'test-vault.db.secret.key']);
+autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts:58:    for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+autobyteus-server-ts/tests/e2e/startup/data-folder-state-locations.e2e.test.ts:20:  ? fs.readdirSync(folder, { recursive: true }).map(String)
+autobyteus-server-ts/tests/e2e/startup/prisma-engine-discovery.docker.mjs:85:    for (const name of fs.readdirSync(path.join(dir, relative)).sort()) {
+autobyteus-server-ts/tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts:223:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/e2e/workspaces/archive-run-history-graphql.e2e.test.ts:190:      entries = await fs.readdir(directory, { withFileTypes: true });
+autobyteus-server-ts/tests/e2e/workspaces/workspaces-graphql.e2e.test.ts:83:  const registryDirFiles = fs.readdirSync(appDataDir);
+autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs:123:    try { names = readdirSync(root).sort(); } catch { /* No skills folder: report none. */ }
+autobyteus-server-ts/tests/fixtures/app-data-migrations/released-task-agent-layout-fixtures.ts:169:    for (const entry of await fs.readdir(current, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/fixtures/app-data-migrations/skill-improvement-data-fixtures.ts:160:    for (const entry of await fs.readdir(current, { withFileTypes: true }).catch(() => [])) {
+autobyteus-server-ts/tests/helpers/project-task-search-backlogs.ts:161:    for (const name of fs.readdirSync(done).sort()) {
+autobyteus-server-ts/tests/integration/agent-definition/github-agent-package-import.integration.test.ts:34:    const entries = await fs.readdir(directoryPath, { withFileTypes: true });
+autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts:53:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/integration/agent-execution/codex-thread-bootstrapper.integration.test.ts:350:        const workspaceSkillEntries = await fs.readdir(
+autobyteus-server-ts/tests/integration/agent-execution/codex-thread-bootstrapper.integration.test.ts:413:        expect(await fs.readdir(path.dirname(linkPath))).toEqual([skillName]);
+autobyteus-server-ts/tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts:205:    const entries = (await fs.readdir(rootDir)).filter((name) => name.endsWith(".json") || name.endsWith(".jsonl"));
+autobyteus-server-ts/tests/integration/api/rest/context-file-size-limits.integration.test.ts:94:  ? fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name)) : [];
+autobyteus-server-ts/tests/integration/api/rest/draft-context-files-universal.integration.test.ts:137:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/integration/api/rest/upload-file.integration.test.ts:292:    expect(fs.readdirSync(mediaState.imagesDir)).toHaveLength(0);
+autobyteus-server-ts/tests/integration/api/team-communication-api.integration.test.ts:323:    const log = (await fs.readdir(getTeamDir(teamRunId))).find((name) => name.startsWith("team_communication_messages"))!;
+autobyteus-server-ts/tests/integration/application-backend/application-configuration-worker.integration.test.ts:98:  const entries = await fs.readdir(root, { withFileTypes: true }).catch(() => []);
+autobyteus-server-ts/tests/integration/application-backend/application-context-capabilities.integration.test.ts:63:    const migrationFiles = (await fs.readdir(migrationsDirectory))
+autobyteus-server-ts/tests/integration/application-backend/application-context-capabilities.integration.test.ts:876:      const migrationFiles = await fs.readdir(fixture.migrationsDirectory);
+autobyteus-server-ts/tests/integration/application-backend/standalone-application-server.integration.test.ts:20:    const entries = await fs.readdir(directory, { withFileTypes: true });
+autobyteus-server-ts/tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts:42:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts:304:    expect((await fs.readdir(appData.dir)).filter((name) => name.includes("backup"))).toEqual([]);
+autobyteus-server-ts/tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts:312:    expect((await fs.readdir(appData.dir)).filter((name) => name.includes("backup"))).toEqual([]);
+autobyteus-server-ts/tests/integration/services/media-storage-service.integration.test.ts:65:    const files = fs.readdirSync(imagesDir);
+autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts:945:    const after = readdirSync(memoryDir);
+autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts:948:    expect(readdirSync(memoryDir)).toEqual(after);
+autobyteus-server-ts/tests/unit/agent-collaboration/result-catalogue.test.ts:69:const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+autobyteus-server-ts/tests/unit/agent-episodic-catalog/episodic-catalog-store.test.ts:31:    expect(fs.readdirSync(path.join(memoryDir, "episodic")).sort()).toEqual(["index.md", "team-local-agent%3At%3Awriter"]);
+autobyteus-server-ts/tests/unit/agent-episodic-catalog/episodic-catalog-store.test.ts:32:    expect(fs.readdirSync(path.dirname(file))).toEqual(["catalog.md"]);
+autobyteus-server-ts/tests/unit/agent-episodic-catalog/episodic-catalog.test.ts:76:  const mtimes = () => Object.fromEntries(fs.readdirSync(episodic(), { recursive: true, withFileTypes: true })
+autobyteus-server-ts/tests/unit/agent-episodic-catalog/episodic-catalog.test.ts:134:    expect(fs.readdirSync(episodic()).sort()).toEqual(["designer-def", "gone-def", "index.md", "reviewer-def"]);
+autobyteus-server-ts/tests/unit/agent-execution/agent-run-empty-never-started-removal.test.ts:81:  for (const dir of await fs.readdir(path.join(memoryDir, "agents")).catch(() => [] as string[])) {
+autobyteus-server-ts/tests/unit/agent-execution/agent-run-empty-never-started-removal.test.ts:163:      return readdir(target as string, options as never);
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts:78:      expect(await fs.readdir(root.workspace)).toEqual([]);
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts:123:    expect(await fs.readdir(path.join(capsule.path, ".agents", "skills"))).toEqual(["good-skill"]);
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts:208:    expect(await fs.readdir(root.workspace)).toEqual([]);
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts:73:    expect((await fs.readdir(capsule.path)).filter((entry) => entry.startsWith(".manifest-"))).toEqual([]);
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts:156:    expect(await fs.readdir(root.workspacePath)).toEqual([]);
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts:331:    expect(await fs.readdir(root.workspacePath)).toEqual([]);
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts:345:      expect(await fs.readdir(second.path)).not.toContain("stale-note.txt");
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts:374:      expect(await fs.readdir(source)).toEqual(["SKILL.md", "extra.md"]);
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts:384:      const before = await fs.readdir(root.workspacePath, { recursive: true });
+autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts:387:      expect(await fs.readdir(root.workspacePath, { recursive: true })).toEqual(before);
+autobyteus-server-ts/tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts:202:        expect(fs.readdirSync(path.join(workspace, ".claude", "skills"))).toEqual([]);
+autobyteus-server-ts/tests/unit/agent-memory/agent-semantic-memory.test.ts:84:    expect((await fs.readdir(path.join(memoryDir, "semantic"))).sort()).toEqual([
+autobyteus-server-ts/tests/unit/agent-memory/agent-semantic-memory.test.ts:100:      expect(await fs.readdir(memoryDir)).toEqual(["semantic-global"]);
+autobyteus-server-ts/tests/unit/agent-memory/external-runtime-user-message-identity.test.ts:36:  const userRecords = () => fs.readdirSync(runDir)
+autobyteus-server-ts/tests/unit/agent-memory/memory-layout-cleanup-regression.test.ts:12:  const entries = await fs.readdir(dirPath, { withFileTypes: true });
+autobyteus-server-ts/tests/unit/agent-memory/message-sender-recording.test.ts:41:  const records = () => fs.readdirSync(runDir).filter((name) => name.startsWith("raw_traces") && name.endsWith(".jsonl"))
+autobyteus-server-ts/tests/unit/agent-memory/runtime-switch-recorder.test.ts:122:    expect(fs.readdirSync(runDir).filter((name) => /^raw_traces_\d+\.jsonl$/.test(name))).toEqual(["raw_traces_000001.jsonl"]);
+autobyteus-server-ts/tests/unit/agent-memory/team-memory-explorer-service.test.ts:28:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/unit/agent-packages/github-agent-package-installer.test.ts:97:    expect(fs.readdirSync(path.join(appData, "agent-packages", ".staging"))).toEqual([]);
+autobyteus-server-ts/tests/unit/agent-packages/github-agent-package-installer.test.ts:114:    expect(fs.readdirSync(path.join(appData, "agent-packages", ".staging"))).toEqual([]);
+autobyteus-server-ts/tests/unit/agent-packages/package-edit-capture.test.ts:60:const backups = async () => (await fs.readdir(backupsDir()).catch(() => [] as string[])).sort();
+autobyteus-server-ts/tests/unit/agent-packages/package-edit-capture.test.ts:63:const stagingLeft = async () => fs.readdir(path.join(appData, "agent-packages", ".staging")).catch(() => [] as string[]);
+autobyteus-server-ts/tests/unit/agent-packages/package-edit-capture.test.ts:94:    const files = (await fs.readdir(backup, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile())
+autobyteus-server-ts/tests/unit/agent-tools/project-tasks/project-task-keys-tools.test.ts:48:  const walk = async (d: string) => { for (const e of await fs.readdir(d, { withFileTypes: true })) {
+autobyteus-server-ts/tests/unit/api/semantic-memory-workspace-access.test.ts:26:  fs.readdirSync(dir, { recursive: true, withFileTypes: true }).map((entry) => {
+autobyteus-server-ts/tests/unit/application-backend/app-owned-launch-request-correlation.test.ts:218:    const migrationFiles = (await fs.readdir(migrationsDir))
+autobyteus-server-ts/tests/unit/application-backend/brief-agent-tool.test.ts:24:    const migrations = (await fs.readdir(migrationsDirectory))
+autobyteus-server-ts/tests/unit/application-backend/brief-artifact-startup-catchup.test.ts:29:    const migrations = (await fs.readdir(migrationsDirectory))
+autobyteus-server-ts/tests/unit/application-packages/application-package-archive-installer.test.ts:19:const stagingDirs = async () => fs.readdir(path.join(dataDir, "application-packages", ".staging")).catch(() => [] as string[]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-archive-installer.test.ts:125:    expect(await fs.readdir(path.dirname(root))).toEqual(["todo"]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-archive-installer.test.ts:136:    expect(await fs.readdir(path.dirname(root))).toEqual(["todo"]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-archive-installer.test.ts:146:    expect(await fs.readdir(path.dirname(root))).toEqual([]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-archive-installer.test.ts:151:    expect(await fs.readdir(path.dirname(root))).toEqual([]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:80:const stagingDirs = async () => fs.readdir(path.join(dataDir, "application-packages", ".staging")).catch(() => [] as string[]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:107:    expect(await fs.readdir(path.dirname(root))).toEqual(["todo"]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:180:    expect(await fs.readdir(path.dirname(installer.rootOfListing("acme/todo")))).toEqual([]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:200:    expect(await fs.readdir(path.dirname(root))).toEqual(["todo"]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:215:    expect(await fs.readdir(path.dirname(root))).toEqual(["todo"]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:272:    expect(await fs.readdir(path.dirname(root))).toEqual(["todo"]);
+autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:281:    expect(await fs.readdir(path.dirname(root))).toEqual(["todo"]);
+autobyteus-server-ts/tests/unit/available-agent-runtimes/available-agent-runtimes-dependencies.test.ts:11:const sourceFiles = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+autobyteus-server-ts/tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts:292:      expect((await fs.readdir(path.join(tempDataDir, "agents"))).sort()).toEqual([DAILY_ASSISTANT_AGENT_DEFINITION_ID, MODEL_ROUTER_AGENT_DEFINITION_ID].sort());
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:487:    expect((await fsPromises.readdir(configDir)).filter((name) => name.endsWith(".tmp")))
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:535:    expect((await fsPromises.readdir(configDir)).filter((name) => name.endsWith(".tmp")))
+autobyteus-server-ts/tests/unit/config/retired-speech-model-selection.test.ts:30:    expect((await fsPromises.readdir(dir)).sort()).toEqual(['.env']);
+autobyteus-server-ts/tests/unit/credential-proxy/relayed-launch-shapes.test.ts:123:      expect(fs.readdirSync(home)).toEqual(["auth.json"]);
+autobyteus-server-ts/tests/unit/distribution/distribution.test.ts:79:  const leftovers = async (): Promise<string[]> => (await fs.readdir(path.join(root, "out"))).filter((name) => name.endsWith(".tar.gz"));
+autobyteus-server-ts/tests/unit/e2e-helpers/os-file-event-probe.test.ts:47:    expect(fs.readdirSync(dir)).toEqual(["keep.md"]);
+autobyteus-server-ts/tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts:37:const testSources = (dir: string): string[] => readdirSync(path.join(serverRoot, dir), { recursive: true, withFileTypes: true })
+autobyteus-server-ts/tests/unit/embeddings/embedding-model-files.test.ts:70:    expect((await fs.readdir(path.join(root, "tiny"))).filter((name) => name.endsWith(".part"))).toEqual([]);
+autobyteus-server-ts/tests/unit/embeddings/embedding-model-files.test.ts:103:    expect(await fs.readdir(root)).toEqual(["tiny"]);
+autobyteus-server-ts/tests/unit/embeddings/embedding-model-files.test.ts:113:    const left = await fs.readdir(path.join(root, "tiny"), { recursive: true }).catch(() => [] as string[]);
+autobyteus-server-ts/tests/unit/embeddings/embedding-model-files.test.ts:125:    expect(await fs.readdir(root)).toEqual(["tiny"]);
+autobyteus-server-ts/tests/unit/embeddings/embedding-vector-store.test.ts:50:    const names = await fs.readdir(path.dirname(file));
+autobyteus-server-ts/tests/unit/embeddings/embedding-vector-store.test.ts:67:    expect((await fs.readdir(path.dirname(file))).some((name) => name.startsWith("embeddings.sqlite.unreadable-"))).toBe(true);
+autobyteus-server-ts/tests/unit/extensions/extension-manager.test.ts:321:      expect(await fs.readdir(path.join(extensionsDir(), "hello"))).not.toContain("package.old");
+autobyteus-server-ts/tests/unit/extensions/extension-manager.test.ts:567:    await expect(fs.readdir(path.join(root, "vm"))).resolves.toEqual([]);
+autobyteus-server-ts/tests/unit/extensions/extension-parts.test.ts:180:    expect(await fs.readdir(path.join(root, "x"))).toEqual(["package"]);
+autobyteus-server-ts/tests/unit/extensions/extension-parts.test.ts:209:      expect((await fs.readdir(folder())).sort()).toEqual(["package", "package.new"]);
+autobyteus-server-ts/tests/unit/extensions/extension-parts.test.ts:217:      expect((await fs.readdir(folder())).sort()).toEqual(["package.new", "package.old"]);
+autobyteus-server-ts/tests/unit/extensions/extension-parts.test.ts:234:      expect(await fs.readdir(folder())).toEqual(["package"]);
+autobyteus-server-ts/tests/unit/mcp-server-management/file-provider.secret-references.test.ts:36:  (await fs.readdir(appData.dir)).filter((name) => name.startsWith("mcps.json.backup-before-vault-move-"));
+autobyteus-server-ts/tests/unit/memory-sync/memory-hub-staged-file-store.test.ts:77:      seenDuringCopy.temp = (await fs.readdir(path.dirname(first))).filter((name) => name.endsWith(".tmp"));
+autobyteus-server-ts/tests/unit/memory-sync/memory-hub-staged-file-store.test.ts:87:    expect((await fs.readdir(path.dirname(first))).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+autobyteus-server-ts/tests/unit/memory-sync/memory-sync-hold-back.test.ts:63:    await expect(fs.readdir(hoisted.root)).resolves.toEqual([]);
+autobyteus-server-ts/tests/unit/memory-sync/memory-sync-hold-back.test.ts:98:    await expect(fs.readdir(hoisted.root)).resolves.toEqual([]);
+autobyteus-server-ts/tests/unit/memory-sync/memory-sync-hold-back.test.ts:105:    await expect(fs.readdir(hoisted.root)).resolves.toEqual([]);
+autobyteus-server-ts/tests/unit/model-routing/routing-decision-log.test.ts:82:    expect((await fs.readdir(dir)).sort()).toEqual(["decisions_000001.jsonl", "decisions_000002.jsonl"]);
+autobyteus-server-ts/tests/unit/model-routing/switch-records-and-launch-history.test.ts:30:    const names = (await fs.readdir(dir)).sort();
+autobyteus-server-ts/tests/unit/model-routing/switch-records-and-launch-history.test.ts:45:    const sealed = (await fs.readdir(dir)).filter((name) => name !== "switches_active.jsonl").sort();
+autobyteus-server-ts/tests/unit/node-access/local-control-socket.test.ts:37:    expect(await fs.readdir(path.join(dir, "node-access"))).toEqual(["local-control.sock"]);
+autobyteus-server-ts/tests/unit/node-access/owner-credential-service.test.ts:40:    await expect(fs.readdir(dir)).resolves.toEqual([]);
+autobyteus-server-ts/tests/unit/person-profile/person-profile-service.test.ts:30:    expect(fs.readdirSync(appData)).toEqual(["person-profile.json"]);
+autobyteus-server-ts/tests/unit/personal-settings/personal-settings-service.test.ts:232:    const copies = fs.readdirSync(path.dirname(filePath)).filter((name) => name.startsWith("personal-settings.json.unreadable-"));
+autobyteus-server-ts/tests/unit/personal-settings/personal-settings-write-forms.test.ts:44:  for (const entry of await fs.readdir(dir, { recursive: true, withFileTypes: true })) {
+autobyteus-server-ts/tests/unit/projects/ad-hoc-tasks.test.ts:67:    expect((await fs.readdir(adHocLayout.taskDir(taskId))).sort()).toEqual(["agent_run_resources.json", "task.json"]);
+autobyteus-server-ts/tests/unit/projects/project-service.test.ts:35:    const dirs = await fs.readdir(layout.root).catch(() => [] as string[]);
+autobyteus-server-ts/tests/unit/projects/project-task-context-store.test.ts:54:    expect((await fs.readdir(dir)).filter((name) => name.startsWith("ctx_"))).toEqual([]);
+autobyteus-server-ts/tests/unit/projects/project-task-context-store.test.ts:125:    expect((await fs.readdir(context.layout.contextDir(projectId, task.taskId))).length).toBe(2);
+autobyteus-server-ts/tests/unit/projects/project-task-local-context-files.test.ts:37:  const contextEntries = (taskId: string) => fs.readdir(layout.contextDir(projectId, taskId)).catch(() => [] as string[]);
+autobyteus-server-ts/tests/unit/projects/project-task-local-context-files.test.ts:38:  const taskDirs = () => fs.readdir(layout.tasksDir(projectId)).catch(() => [] as string[]);
+autobyteus-server-ts/tests/unit/projects/project-task-local-context-files.test.ts:173:    expect(await fs.readdir(path.join(layout.tasksDir(projectId), taskDir!, "context"))).toEqual([]);
+autobyteus-server-ts/tests/unit/projects/project-task-local-context-files.test.ts:190:    expect(await fs.readdir(path.join(layout.tasksDir(projectId), taskDir!, "context"))).toEqual([]);
+autobyteus-server-ts/tests/unit/projects/project-task-service.test.ts:32:    const dirs = await fs.readdir(layout.root).catch(() => [] as string[]);
+autobyteus-server-ts/tests/unit/projects/project-task-service.test.ts:36:      const taskDirs = await fs.readdir(path.join(layout.root, d, "tasks")).catch(() => [] as string[]);
+autobyteus-server-ts/tests/unit/projects/task-execution-existing-copy-assignment.test.ts:121:    const before = await fs.readdir(path.join(layout.tasksDir(projectId), path.basename(path.dirname(layout.taskExecutionResourcesFile(projectId, f.b)))));
+autobyteus-server-ts/tests/unit/projects/task-execution-existing-copy-assignment.test.ts:125:    expect(await fs.readdir(path.join(layout.tasksDir(projectId), path.basename(path.dirname(layout.taskExecutionResourcesFile(projectId, f.b)))))).toEqual(before);
+autobyteus-server-ts/tests/unit/remote-access/node-identity-service.test.ts:72:    await expect(fs.readdir(appDataDir)).resolves.toEqual([]);
+autobyteus-server-ts/tests/unit/remote-collaboration/received-files.test.ts:94:    expect(await fs.readdir(path.join(t.data, "received_files"))).toEqual([]);
+autobyteus-server-ts/tests/unit/remote-collaboration/received-files.test.ts:133:    expect((await fs.readdir(path.join(t.agentFolder, "received_files", "pm_a1"))).sort()).toEqual(["teaser.mp4"]);
+autobyteus-server-ts/tests/unit/remote-collaboration/received-files.test.ts:170:    expect((await fs.readdir(path.join(t.data, "received_files"))).sort()).toEqual([sha(fresh), sha(linked), `${sha(recent)}.partial`].sort());
+autobyteus-server-ts/tests/unit/remote-collaboration/received-files.test.ts:175:    expect(await fs.readdir(path.join(t.data, "received_files"))).toEqual([]);
+autobyteus-server-ts/tests/unit/remote-collaboration/received-files.test.ts:185:    expect(await fs.readdir(path.join(t.data, "received_files"))).toEqual([sha(bytes)]);
+autobyteus-server-ts/tests/unit/remote-collaboration/received-files.test.ts:204:    expect((await fs.readdir(path.join(t.data, "received_files"))).sort()).toEqual([sha(report), `${sha(video)}.partial`].sort());
+autobyteus-server-ts/tests/unit/run-events/run-event-hub.test.ts:36:    expect((await fs.readdir(path.join(appDataDir, "run-events"))).sort()).toEqual(["events_000001.jsonl", "events_000002.jsonl"]);
+autobyteus-server-ts/tests/unit/run-events/run-event-hub.test.ts:48:    expect((await fs.readdir(path.join(appDataDir, "run-events"))).sort()).toEqual(["events_000002.jsonl", "events_000003.jsonl"]);
+autobyteus-server-ts/tests/unit/run-events/run-event-hub.test.ts:52:    expect(await fs.readdir(path.join(appDataDir, "run-events"))).toEqual(["events_active.jsonl"]);
+autobyteus-server-ts/tests/unit/run-history/atomic-run-package-file-commit-writer.test.ts:24:  expect(await fs.readFile(filePath, 'utf8')).toBe('original'); expect(await fs.readdir(root)).toEqual(['data.json']);
+autobyteus-server-ts/tests/unit/run-history/services/team-run-history-catalog-service.test.ts:68:    await expect(fs.readdir(layout.getTeamDirPath({ rootTeamRunId: "team-1", ancestorTeamRunIds: [] })))
+autobyteus-server-ts/tests/unit/run-history/store/message-log-append-cost.test.ts:70:    const logBytes = (await Promise.all((await fs.readdir(largeDir)).map(async (name) => (await fs.stat(path.join(largeDir, name))).size))).reduce((sum, size) => sum + size, 0);
+autobyteus-server-ts/tests/unit/run-history/store/message-log-append-cost.test.ts:87:    console.log(`[AC-001] log ${(logBytes / 1024 / 1024).toFixed(1)} MiB in ${(await fs.readdir(largeDir)).length} files; `
+autobyteus-server-ts/tests/unit/run-history/store/message-log.test.ts:28:const files = async (dir: string) => (await fs.readdir(dir)).sort();
+autobyteus-server-ts/tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts:10:const sourceFiles = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+autobyteus-server-ts/tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts:69:    expect(fs.readdirSync(home.homeDir).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+autobyteus-server-ts/tests/unit/secret-management/editable-test-vault.test.ts:73:    expect(fs.readdirSync(vaultDirectory).sort()).toEqual(['test-vault.db', 'test-vault.db.secret.key']);
+autobyteus-server-ts/tests/unit/secret-management/secret-vault-inspection-service.test.ts:56:    const files = (await fs.readdir(directory)).sort();
+autobyteus-server-ts/tests/unit/secret-management/test-vault-edit-intake.test.ts:62:      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-server-ts/tests/unit/secret-management/test-vault-read-path.test.ts:214:    expect(fs.readdirSync(vaultDirectory).sort()).toEqual(['test-vault.db', 'test-vault.db.secret.key']);
+autobyteus-server-ts/tests/unit/secret-management/test-vault-read-path.test.ts:267:      const before = fs.existsSync(directory) ? fs.readdirSync(directory).sort() : null;
+autobyteus-server-ts/tests/unit/secret-management/test-vault-read-path.test.ts:275:      expect(fs.existsSync(directory) ? fs.readdirSync(directory).sort() : null).toEqual(before);
+autobyteus-server-ts/tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts:376:    expect(await fs.readdir(snapshotStore.getSnapshotRootPath(memoryDir)).catch(() => [])).toEqual([]);
+autobyteus-server-ts/tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts:509:    expect(await fs.readdir(snapshotStore.getSnapshotRootPath(memoryDir)).catch(() => [])).toEqual([]);
+autobyteus-server-ts/tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts:546:    expect(await fs.readdir(snapshotStore.getSnapshotRootPath(memoryDir)).catch(() => [])).toEqual([]);
+autobyteus-server-ts/tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts:575:    expect(await fs.readdir(snapshotStore.getSnapshotRootPath(memoryDir)).catch(() => [])).toEqual([]);
+autobyteus-server-ts/tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts:721:    expect(await fs.readdir(snapshotStore.getSnapshotRootPath(memoryDir)).catch(() => [])).toEqual([]);
+autobyteus-server-ts/tests/unit/skill-update-notices/skill-folder-watcher.test.ts:47:  return dir ? readdirSync(dir).length : null;
+autobyteus-server-ts/tests/unit/skill-update-notices/skill-update-notice-parts.test.ts:246:    expect((await fs.readdir(memoryDir))).toEqual([SEEN_SKILL_VERSIONS_FILE_NAME]);
+autobyteus-server-ts/tests/unit/skill-update-notices/skill-update-notice-parts.test.ts:257:    expect(await fs.readdir(root)).toEqual([]);
+autobyteus-server-ts/tests/unit/skill-update-notices/skill-update-notice-parts.test.ts:265:    expect(await fs.readdir(memoryDir)).toEqual([]);
+autobyteus-server-ts/tests/unit/skill-update-notices/skill-update-notice-parts.test.ts:267:    expect(await fs.readdir(memoryDir)).toEqual([]);
+autobyteus-server-ts/tests/unit/skills/github/archive-boundary.test.ts:34:    expect(fs.readdirSync(a.output)).toEqual([]);
+autobyteus-server-ts/tests/unit/skills/github/archive-boundary.test.ts:47:      expect(fs.readdirSync(a.output)).toEqual([]);
+autobyteus-server-ts/tests/unit/skills/github/archive-boundary.test.ts:60:    expect(fs.readdirSync(a.output)).toEqual([]);
+autobyteus-server-ts/tests/unit/skills/github/archive-boundary.test.ts:79:      expect(fs.readdirSync(a.output)).toEqual([]);
+autobyteus-server-ts/tests/unit/skills/github/archive-boundary.test.ts:103:    expect(fs.readdirSync(external)).toEqual([]);
+autobyteus-server-ts/tests/unit/standalone-agent-run-root/standalone-agent-run-root.test.ts:38:    const files = await fs.readdir(path.join(h.memoryDir, "agents", HOST));
+autobyteus-server-ts/tests/unit/startup/token-meter-context-readings-migration.test.ts:16:  (await fs.readdir(migrationsDir, { withFileTypes: true }))
+autobyteus-server-ts/tests/unit/tool-list-updates/seen-tool-names-store.test.ts:30:    expect((await fs.readdir(memoryDir)).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+autobyteus-server-ts/tests/unit/utils/download-utils.test.ts:80:    const files = fs.readdirSync(tempDir);
+autobyteus-server-ts/tests/unit/workspaces/workspace-registry-store.test.ts:134:    const registryDirFiles = fs.readdirSync(appDataDir);
+autobyteus-ts/scripts/verify-runtime-dependencies.mjs:30:  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-ts/tests/integration/agent/agent-single-flow-ollama.test.ts:48:    const entries = await fs.readdir(currentDir, { withFileTypes: true });
+autobyteus-ts/tests/integration/agent/agent-single-flow.test.ts:58:    const entries = await fs.readdir(currentDir, { withFileTypes: true });
+autobyteus-ts/tests/integration/agent/runtime/agent-runtime-compaction.test.ts:142:   const written=(fs.readdirSync(dir,{recursive:true}) as string[]).map(file=>path.basename(file));
+autobyteus-ts/tests/integration/tools/mcp/real-user-kind-mcp-server.test.ts:45:  (fs.readdirSync(dir, { recursive: true, withFileTypes: true }) as fs.Dirent[])
+autobyteus-ts/tests/unit/provider-native-boundary.test.ts:13:  return fs.readdirSync(root, { recursive: true, withFileTypes: true })
+autobyteus-web/build/scripts/afterPack.ts:15:  const entries = fs.readdirSync(dirPath, { withFileTypes: true })
+autobyteus-web/build/scripts/macSigningDiscovery.ts:61:    return fs.readdirSync(dirPath, { withFileTypes: true })
+autobyteus-web/client-data-migrations/__tests__/boundaries.spec.ts:16:const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+autobyteus-web/client-data-migrations/__tests__/electron-file-runner.spec.ts:30:const files = (dir: string): string[] => fs.readdirSync(dir).sort();
+autobyteus-web/components/agentInput/__tests__/composerFontSize.spec.ts:21:    const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
+autobyteus-web/components/common/__tests__/ToastContainer.spec.ts:14:const vueFiles = (directory: string): string[] => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+autobyteus-web/components/mobile/__tests__/MobileRemoteAccessShell.spec.ts:443:    const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
+autobyteus-web/electron/nodeAccess/__tests__/nodeCredentialStore.spec.ts:43:    expect(fs.readdirSync(dir).some((name) => name.startsWith('node-credentials.json.unreadable-'))).toBe(true)
+autobyteus-web/electron/nodeAccess/__tests__/nodeCredentialStore.spec.ts:51:    expect(fs.readdirSync(dir)).toEqual([])
+autobyteus-web/electron/nodeAutoUpdate/__tests__/nodeAutoUpdateRecord.spec.ts:51:    expect(fs.readdirSync(userData)).toEqual(['node-auto-updates.json']);
+autobyteus-web/electron/updater/__tests__/appUpdateAutomaticStore.spec.ts:27:    expect(fs.readdirSync(dir)).toEqual(['app-update-automatic.json']);
+autobyteus-web/layouts/__tests__/pageLayouts.spec.ts:11:const listPages = (folder: string): string[] => readdirSync(folder).flatMap((name) => {
+autobyteus-web/layouts/__tests__/pageLayouts.spec.ts:37:    expect(readdirSync(resolve(process.cwd(), 'layouts')).filter((name) => name.endsWith('.vue'))).toEqual(['default.vue'])
+autobyteus-web/scripts/__tests__/claudeAgentSdkBinaryPackaging.spec.ts:53:    expect((await readdir(path.join(nm, '.pnpm'))).sort()).toEqual([SDK_PNPM, '@anthropic-ai+sdk@0.132.1', 'node_modules'].sort());
+autobyteus-web/scripts/__tests__/claudeAgentSdkBinaryPackaging.spec.ts:54:    expect(await readdir(path.join(nm, '.pnpm', SDK_PNPM, 'node_modules', '@anthropic-ai'))).toEqual(['claude-agent-sdk']);
+autobyteus-web/scripts/__tests__/claudeAgentSdkBinaryPackaging.spec.ts:55:    expect(await readdir(path.join(nm, '.pnpm', 'node_modules', '@anthropic-ai'))).toEqual(['claude-agent-sdk']);
+autobyteus-web/scripts/__tests__/claudeAgentSdkBinaryPackaging.spec.ts:75:    expect((await readdir(path.join(nm, '@anthropic-ai'))).sort()).toEqual(['claude-agent-sdk', 'sdk']);
+autobyteus-web/scripts/__tests__/claudeAgentSdkBinaryPackaging.spec.ts:76:    expect(await readdir(path.join(nm, 'some-tool', 'node_modules', '@anthropic-ai'))).toEqual([]);
+autobyteus-web/scripts/__tests__/claudeAgentSdkBinaryPackaging.spec.ts:85:    expect(await readdir(path.join(stage, 'node_modules', '@anthropic-ai'))).toEqual(['claude-agent-sdk']);
+autobyteus-web/scripts/__tests__/demoImportBoundary.spec.ts:15:    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-web/scripts/build-icon-bundle.mjs:32:    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+autobyteus-web/scripts/claude-agent-sdk-binary-packaging.mjs:22:const entriesOf = (dir) => readdir(dir, { withFileTypes: true }).catch(() => [])
+autobyteus-web/scripts/electron-launch/appExecutable.mjs:133:  for (const entry of await fs.readdir(rootPath, { withFileTypes: true })) {
+autobyteus-web/scripts/electron-launch/appExecutable.mjs:153:  const entries = fsSync.existsSync(macOSDir) ? await fs.readdir(macOSDir) : []
+autobyteus-web/scripts/guard-localization-boundary.mjs:33:  for (const entry of fs.readdirSync(entryPath, { withFileTypes: true })) {
+autobyteus-web/scripts/guard-web-boundary.mjs:93:  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+autobyteus-web/scripts/isolated-app/__tests__/instanceLifecycle.node-test.mjs:138:  assert.deepEqual(fs.readdirSync(tmpDir), [])
+autobyteus-web/scripts/isolated-app/__tests__/instanceLifecycle.node-test.mjs:206:  assert.deepEqual(fs.readdirSync(tmpDir), [])
+autobyteus-web/scripts/isolated-app/__tests__/instanceLifecycle.node-test.mjs:328:  assert.deepEqual(fs.readdirSync(tmpDir), [])
+autobyteus-web/scripts/isolated-app/__tests__/instanceLifecycle.node-test.mjs:389:  assert.deepEqual(fs.readdirSync(tmpDir), [])
+autobyteus-web/scripts/isolated-app/__tests__/instanceRegistry.node-test.mjs:41:  assert.deepEqual(fs.readdirSync(registry.dir).filter((name) => name.endsWith('.tmp')), [])
+autobyteus-web/scripts/isolated-app/instanceRegistry.mjs:44:    return fs.readdirSync(dir)
+autobyteus-web/scripts/lib/localizationLiteralAudit.mjs:237:    for (const entry of fs.readdirSync(currentPath, { withFileTypes: true })) {
+autobyteus-web/scripts/mobile-build-checks.mjs:21:    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+autobyteus-web/scripts/mobile-build-checks.mjs:56:    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+autobyteus-web/scripts/onnxruntime-web-packaging.mjs:22:  const entries = await readdir(distDir, { withFileTypes: true }).catch(() => null)
+autobyteus-web/scripts/prepare-server.mjs:204:  const currentEntries = new Set((await readdir(outputDirectory)).filter(name => name.endsWith('.tgz')))
+autobyteus-web/scripts/prepare-server.mjs:229:    const before = new Set((await readdir(localPackageDir)).filter(name => name.endsWith('.tgz')))
+autobyteus-web/scripts/prepare-server.mjs:278:    const entries = await readdir(currentPath, { withFileTypes: true })
+autobyteus-web/scripts/prepare-server.mjs:312:  const entries = await readdir(nodePtyPrebuildsPath, { withFileTypes: true })
+autobyteus-web/scripts/prepare-server.mjs:331:    const entries = await readdir(currentPath, { withFileTypes: true })
+autobyteus-web/scripts/prepare-server.mjs:358:    const entries = await readdir(currentPath, { withFileTypes: true })
+autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs:84:      const entries = await readdir(current, { withFileTypes: true }).catch(() => [])
+autobyteus-web/tests/e2e/agent-org-role-labels-probe.mjs:279:    for (const entry of (await fs.readdir(directory, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+autobyteus-web/tests/e2e/agent-runtimes-settings-probe.mjs:597:    const walk = async dir => { for (const entry of await fs.readdir(dir, { withFileTypes: true })) { const full = path.join(dir, entry.name); if (entry.isDirectory()) await walk(full); else logFiles.push(full); } };
+autobyteus-web/tests/e2e/agent-team-detail-probe.mjs:72:assert.equal((await fs.readdir(output)).length, 0, 'Use a fresh output directory; never overwrite evidence')
+autobyteus-web/tests/e2e/agy-actual-solution-designer-skill-org-probe.mjs:46:const manifests=async root=>{const found=[];const visit=async dir=>{for(const d of await fs.readdir(dir,{withFileTypes:true})){const p=path.join(dir,d.name);if(d.isDirectory())await visit(p);else if(d.name==='manifest.json'&&path.basename(path.dirname(p))==='agy-project')found.push(p)}};await visit(root);return found};
+autobyteus-web/tests/e2e/agy-actual-solution-designer-skill-org-probe.mjs:92:  assert((await fs.readdir(workspace)).length===0,'Selected workspace was mutated by capsule materialization');
+autobyteus-web/tests/e2e/application-configuration-probe.mjs:93:const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+autobyteus-web/tests/e2e/application-links-desktop-probe.mjs:285:    for (const entry of await fs.readdir(folder, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/application-listing-probe.mjs:437:    const before = await fs.readdir(path.join(dataRoot, 'applications'));
+autobyteus-web/tests/e2e/chat-entry-live-probe.mjs:219:const listDir = async (dir) => (await fs.readdir(dir).catch(() => [])).sort()
+autobyteus-web/tests/e2e/composer-context-file-removal-probe.mjs:175:    for (const entry of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/composer-context-file-removal-probe.mjs:185:const listDir = (dir) => fsp.readdir(dir).catch((e) => { if (e.code === 'ENOENT') return []; throw e; });
+autobyteus-web/tests/e2e/composer-context-file-removal-probe.mjs:337:    for (const entry of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/composer-context-file-removal-probe.mjs:894:    for (const entry of await fsp.readdir(d, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/cross-scope-agent-mentions-live-probe.mjs:381:  for (const id of (await fs.readdir(adHocDir()).catch(() => [])).sort()) {
+autobyteus-web/tests/e2e/cross-scope-agent-mentions-live-probe.mjs:387:      files: (await fs.readdir(dir).catch(() => [])).filter((name) => !name.endsWith('.lock')).sort(),
+autobyteus-web/tests/e2e/cross-scope-agent-mentions-live-probe.mjs:716:  const traceFiles = (await fs.readdir(runDir, { recursive: true })).filter((name) => /raw_traces/.test(name) && name.endsWith('.jsonl'))
+autobyteus-web/tests/e2e/delegated-copies-large-hub-probe.mjs:110:  for (const entry of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/delegated-copies-large-hub-probe.mjs:345:    const names = (await fsp.readdir(collaborationDir).catch(() => [])).filter((n) => /^communication_messages_(\d{6}|active)\.jsonl$/.test(n))
+autobyteus-web/tests/e2e/delegated-copies-large-hub-probe.mjs:383:  for (const sub of await fsp.readdir(memoryDir).catch(() => [])) counts[sub] = (await fsp.readdir(path.join(memoryDir, sub)).catch(() => [])).length;
+autobyteus-web/tests/e2e/delegated-copy-own-file-cases.mjs:80:      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/delegated-launch-defaults-probe.mjs:883:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs:204:    for (const entry of await fs.readdir(currentPath, { withFileTypes: true })) {
+autobyteus-web/tests/e2e/fixtures/probe-output-dir.mjs:17:  const entries = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+autobyteus-web/tests/e2e/github-connection-line-probe.mjs:166:  const walk = (directory) => { for (const name of readdirSync(directory)) { const full = path.join(directory, name); const s = statSync(full); if (s.isDirectory()) walk(full); else files.push(full); } };
+autobyteus-web/tests/e2e/isolated-app-lifecycle-probe.mjs:326:      const rootsBefore = (await fs.readdir(runRoot)).filter((entry) => entry.startsWith('autobyteus-isolated-root-'))
+autobyteus-web/tests/e2e/isolated-app-lifecycle-probe.mjs:341:      const rootsAfter = (await fs.readdir(runRoot)).filter((entry) => entry.startsWith('autobyteus-isolated-root-'))
+autobyteus-web/tests/e2e/large-runs-load-less-cases.mjs:393:    const walk = async (dir) => { for (const e of await fs.readdir(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) await walk(p); else files.push(p) } }
+autobyteus-web/tests/e2e/message-sender-probe.mjs:320:  const walk = (dir) => { for (const entry of fs.readdirSync(dir, { withFileTypes: true })) { const full = path.join(dir, entry.name); if (entry.isDirectory()) walk(full); else if (/raw_traces.*\.jsonl$/.test(entry.name) && fs.readFileSync(full, 'utf8').includes(marker)) found.push(full); } };
+autobyteus-web/tests/e2e/mobile-any-type-context-files-cases.mjs:53:    try { entries = await fs.readdir(current, { withFileTypes: true }); } catch { return; }
+autobyteus-web/tests/e2e/mobile-context-file-size-cases.mjs:44:    try { entries = await fs.readdir(current, { withFileTypes: true }); } catch { return; }
+autobyteus-web/tests/e2e/mobile-live-reconnect-cases.mjs:501:      const walk = (dir) => { for (const name of readdirSync(dir)) { const full = path.join(dir, name); if (statSync(full).isDirectory()) walk(full); else if (/^raw_traces.*\.jsonl$/.test(name)) files.push(full); } };
+autobyteus-web/tests/e2e/mobile-task-context-tool-cases.mjs:27:      for (const task of await fs.readdir(tasksDir).catch(() => [])) {
+autobyteus-web/tests/e2e/mobile-task-context-tool-cases.mjs:29:        for (const file of await fs.readdir(dir).catch(() => [])) {
+autobyteus-web/tests/e2e/model-list-journeys-probe.mjs:214:  for (const entry of await fs.readdir(base, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/model-routing-settings-probe.mjs:518:    const walk = async dir => { for (const entry of await fs.readdir(dir, { withFileTypes: true })) { const full = path.join(dir, entry.name); if (entry.isDirectory()) await walk(full); else files.push(full); } };
+autobyteus-web/tests/e2e/node-vocabulary-probe.mjs:151:const listFiles = dir => !existsSync(dir) ? [] : readdirSync(dir).flatMap(name => {
+autobyteus-web/tests/e2e/nodes-docker-address-probe.mjs:155:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs:327:  for (const sub of await fsp.readdir(memoryDir).catch(() => [])) counts[sub] = (await fsp.readdir(path.join(memoryDir, sub)).catch(() => [])).length;
+autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs:388:  if (fs.readdirSync(outputDir).length) throw new Error(`--output-dir must be new or empty: ${outputDir}`);
+autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs:391:      assert(!fs.existsSync(seedTo) || fs.readdirSync(seedTo).length === 0, `--seed-to must be new or empty: ${seedTo}`);
+autobyteus-web/tests/e2e/projects-left-navigation-probe.mjs:207:    for (const entry of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/projects-left-navigation-probe.mjs:220:  const [name] = await fsp.readdir(agents);
+autobyteus-web/tests/e2e/runtime-switch-members-probe.mjs:241:  for (const entry of await fs.readdir(base, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/runtime-switch-members-probe.mjs:611:  r.beforeFiles = (await fs.readdir(beforeDir)).sort()
+autobyteus-web/tests/e2e/semantic-memory-view-probe.mjs:178:    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-web/tests/e2e/skill-improvement-removal-cases.mjs:93:      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/skill-improvement-removal-cases.mjs:102:      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/skill-improvement-removal-cases.mjs:176:    for (const entry of await fs.readdir(root, { withFileTypes: true }).catch(() => [])) {
+autobyteus-web/tests/e2e/task-closure-tree-probe.mjs:1043:    assert(!(await fsp.readdir(a3Dir)).includes('agent_run_resources.json'), 'a refused assignment wrote Task data');
+autobyteus-web/tests/e2e/team-reload-member-freshness-probe.mjs:95:  async function visit(dir) { for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+autobyteus-web/tests/e2e/turn-failure-desktop-probe.mjs:135:  const files = (await fs.readdir(runDir)).filter(name => /^raw_traces_\d{6}\.jsonl$/.test(name)).sort().map(name => path.join(runDir, name));
+autobyteus-web/tests/e2e/turn-failure-desktop-probe.mjs:414:    const traces = (await Promise.all((await fs.readdir(memoryDir)).filter(name => /^raw_traces.*\.jsonl$/.test(name))
+autobyteus-web/tests/integration/app-font-size-fixed-px-audit.integration.test.ts:70:    for (const entry of readdirSync(currentDirectory, { withFileTypes: true })) {
+autobyteus-web/tests/integration/electron-package-boundary.integration.test.ts:12:const collectElectronSource = (directory: string): string[] => readdirSync(
+autobyteus-web/tests/integration/isolated-launch-marker.integration.test.ts:23:  for (const entry of readdirSync(distRoot, { withFileTypes: true })) {
+autobyteus-web/tests/integration/isolated-launch-marker.integration.test.ts:27:    for (const child of readdirSync(outputDir)) {
+autobyteus-web/tests/integration/product-license-packaging.integration.test.ts:26:  for (const entry of readdirSync(distRoot, { withFileTypes: true })) {
+autobyteus-web/tests/integration/product-license-packaging.integration.test.ts:32:    for (const child of readdirSync(outputDir)) {
+scripts/application-sdk/verify-packed-packages.mjs:153:    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+scripts/check-contract-dist.mjs:23:const packages = fs.readdirSync(root, { withFileTypes: true })
+scripts/check-declared-imports.mjs:85:  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+scripts/desktop-package/desktop-key-custody.mjs:24:  if(!readdirSync(dir).length)rmdirSync(dir);
+scripts/desktop-package/desktop-trust-provision.test.mjs:46:  assert.equal(existsSync(dir)?readdirSync(dir).length:0,i===1?0:1);
+scripts/desktop-package/desktop-trust-provision.test.mjs:125:    assert.equal(readdirSync(join(home,'.autobyteus-desktop-signing-backup')).length,1);
+scripts/desktop-package/desktop-trust-provision.test.mjs:158:  assert.deepEqual(readdirSync(home),[]); // no backup directory/file or new key
+scripts/desktop-package/desktop-trust-provision.test.mjs:185:  assert.deepEqual(writes,[]);assert.deepEqual(readdirSync(home),[]);
+scripts/desktop-package/desktop-trust-provision.test.mjs:200:  assert.deepEqual(readdirSync(dir),['reservation']);
+scripts/module-cycles/check.test.mjs:156:  const before = [fx.git('for-each-ref'), fx.git('status', '--porcelain=v1', '--untracked-files=all'), readdirSync(join(fx.dir, '.git')).sort().join(',')];
+scripts/module-cycles/check.test.mjs:159:  assert.deepEqual([fx.git('for-each-ref'), fx.git('status', '--porcelain=v1', '--untracked-files=all'), readdirSync(join(fx.dir, '.git')).sort().join(',')], before);
+scripts/module-cycles/check.test.mjs:263:  for (const name of readdirSync(TOOL_DIR).filter((n) => n.endsWith('.mjs') && !n.endsWith('.test.mjs'))) cpSync(join(TOOL_DIR, name), join(copy, 'scripts', 'module-cycles', name));
+scripts/server-package/describe-server-package.mjs:52:    entries = readdirSync(folder, { withFileTypes: true })
+scripts/server-package/describe-server-package.mjs:70:  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+scripts/server-package/describe-server-package.mjs:100:  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+scripts/workspace-package-roots.mjs:48:    const entries = await readdir(currentPath, { withFileTypes: true });
+test-support/live-e2e/live-e2e-evidence-scanner.mjs:63:    const entries = await fs.readdir(evidencePath, { withFileTypes: true });
+test-support/live-e2e/live-e2e-harness.ts:997:      const persistedFileNames = await fs.readdir(memoryStore.agentDir);
+== 5. regexes on test paths in guards and gates
+autobyteus-server-ts/scripts/prune-frozen-layer.mjs:18:// The boundary test (tests/architecture/app-data-migration-boundaries.test.ts) and the migration suites decide
+autobyteus-web/scripts/build-icon-bundle.mjs:33:      if (entry.name === '__tests__' || entry.name === 'node_modules') continue;
+autobyteus-web/scripts/guard-localization-boundary.mjs:54:  return relativePath.split(path.sep).includes('__tests__') || /\.(spec|test)\.[cm]?[jt]sx?$/.test(relativePath);
+autobyteus-web/scripts/lib/localizationLiteralAudit.mjs:13:const IGNORED_FILE_PATTERNS = [/\.spec\./, /\.test\./, /\/__tests__\//, /\/tests\//];
+autobyteus-web/scripts/mobile-build-checks.mjs:10: * (`scripts/__tests__/mobileBuildChecks.spec.ts`, autobyteus-584): the phone build compiles every one of them.
+autobyteus-web/scripts/mobile-build-checks.mjs:47:const NOT_SOURCE = /^(node_modules|\.nuxt|\.output|dist.*|electron-dist|generated|__tests__|tests|demo)$/;
+autobyteus-web/scripts/prepare-server.mjs:275:  const fixtureNames = new Set(['test', 'tests', '__tests__'])
+autobyteus-web/scripts/typecheck.mjs:40:  return packagePath.includes('/__tests__/')
+autobyteus-web/scripts/typecheck.mjs:41:    || packagePath.startsWith('__tests__/')
+autobyteus-web/scripts/typecheck.mjs:42:    || packagePath.endsWith('.spec.ts')
+autobyteus-web/scripts/typecheck.mjs:43:    || packagePath.endsWith('.test.ts')
+scripts/check-declared-imports.mjs:36:    '@prisma/client': 'tests/e2e/token-statistics-seed.mjs seeds the server database with the server\'s own client',
+scripts/check-declared-imports.mjs:45:const TEST_FILE = /(\.(test|spec)\.[cm]?[jt]sx?$)|(^|\/)(__tests__|tests|test)\//
+scripts/check_repository_artifact_hygiene.py:30:    "autobyteus-server-ts/tests/architecture/app-data-migration-boundaries.test.ts":
+scripts/check_repository_artifact_hygiene.py:32:    "autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts":
+scripts/module-cycles/check.mjs:9:// Run the tests: node --test scripts/module-cycles/*.test.mjs
+scripts/module-cycles/compare.mjs:7:// path, component or key: it reads dependency-graph.mjs's views. Run the tests: node --test scripts/module-cycles/*.test.mjs
+scripts/module-cycles/dependency-graph.mjs:6:// Run the tests: node --test scripts/module-cycles/*.test.mjs
+scripts/module-cycles/git-snapshot.mjs:6://   node --test scripts/module-cycles/*.test.mjs
+scripts/module-cycles/imports.mjs:5:// Computed targets are review sites (never executed, never printed). Run the tests: node --test scripts/module-cycles/*.test.mjs
+scripts/module-cycles/source-index.mjs:7:// instead of being skipped. Run the tests: node --test scripts/module-cycles/*.test.mjs
+scripts/module-cycles/source-index.mjs:15:  '__tests__', 'test', 'tests', '__mocks__', 'tickets', 'dist', 'test-support', 'ui-prototypes', 'scripts', 'dist-scripts',
+scripts/module-cycles/source-index.mjs:19:  'tickets', 'examples', 'fixtures', 'tests', '__tests__', 'node_modules', 'dist', 'build', 'test-support', 'ui-prototypes',
+scripts/module-cycles/test-support.mjs:3:// touch a product worktree. Run the tests: node --test scripts/module-cycles/*.test.mjs
+scripts/release_smoke.py:39:LIVE_SUITE = "tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts"
+scripts/release_smoke.py:40:AGY_SUITE = "tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts"
+scripts/release_smoke.py:41:NATIVE_SUITE = "tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts"
+scripts/tests/test_declared_imports.py:55:                "tests/server.test.ts": "import { it } from 'vitest'\nimport WebSocket from 'ws'\n",
+scripts/tests/test_declared_imports.py:60:            self.assertNotIn("tests/server.test.ts", result.stderr)
+scripts/tests/test_declared_imports.py:68:                "src/a.test.ts": "import { it } from 'vitest'\n",
+scripts/tests/test_declared_imports.py:69:                "src/__tests__/b.ts": "import ws from 'ws'\n",
+scripts/tests/test_declared_imports.py:71:                "tests/x.test.ts": "import { it } from 'vitest'\nvi.mock('ws')\n",
+scripts/tests/test_release_smoke.py:46:    " \x1b[31m❯\x1b[39m tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts (9 tests | 3 skipped)\n"
+scripts/tests/test_release_smoke.py:48:    "\x1b[41m FAIL \x1b[49m tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts > live suite > grok\n"
+scripts/tests/test_release_smoke.py:189:        output = ("⎯⎯⎯ Failed Suites 3 ⎯⎯⎯\n\n FAIL  x.e2e.test.ts > suite\nError: server did not start\n ❯ x.ts:1:1\n"
+scripts/tests/test_release_smoke.py:190:                  "⎯⎯⎯[1/2]⎯\n\n FAIL  x.e2e.test.ts > suite > claude\n FAIL  x.e2e.test.ts > suite > codex\n"
+scripts/tests/test_release_smoke.py:192:                  "⎯⎯⎯ Failed Tests 1 ⎯⎯⎯\n\n FAIL  x.e2e.test.ts > suite > grok > a case\nError: prompt refused\n")
+scripts/tests/test_release_versions.py:272:    (autobyteus-server-ts/docker/starter/tests/release-version.test.mjs), so both orderings agree."""

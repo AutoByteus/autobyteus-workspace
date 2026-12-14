@@ -1,0 +1,11 @@
+{
+ "group": "file-explorer",
+ "flags": [
+  {
+   "path": "autobyteus-web/tests/e2e/workspace-folder-picker-probe.mjs",
+   "group": "workspaces",
+   "why": "Browser probe for the workspace folder picker. Choosing workspace folders is a workspaces feature, not file browsing."
+  }
+ ],
+ "raw": ""
+}

@@ -256,11 +256,11 @@ only launching is refused (see `../../autobyteus-server-ts/docs/modules/applicat
 - **An agent or team the app's package names but the node cannot read** shows its name and no editor; the notice
   says why, and a saved setup the node cannot read offers Reset to defaults.
 
-`tests/e2e/application-setup-without-default-runtime-probe.mjs`
+`tests/e2e/app-config/application-setup-without-default-runtime-probe.mjs`
 (`pnpm test:e2e:application-setup-without-default-runtime`) drives the page in a real browser against a built server. The
 node's half, what a saved setup actually launches (a changed team, a model's Thinking, an older saved choice, a signed-out
 Antigravity or Grok), is
-`autobyteus-server-ts/tests/e2e/applications/application-launch-settings.e2e.test.ts` (needs `pnpm -C autobyteus-server-ts build`).
+`autobyteus-server-ts/tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts` (needs `pnpm -C autobyteus-server-ts build`).
 
 ### Application settings (autobyteus-37)
 
@@ -459,7 +459,7 @@ mark of a card this window just changed.
   a second while a card is busy) and `applicationPackagesStore` (the node's installs; folder and file installs, reload,
   remove). Text: `localization/messages/{en,zh-CN}/applicationsPage.ts`.
 
-`tests/e2e/application-listing-probe.mjs` (`pnpm test:e2e:application-listing`) walks the page in a real browser against a
+`tests/e2e/app-catalog/application-listing-probe.mjs` (`pnpm test:e2e:application-listing`) walks the page in a real browser against a
 built server and a signed loopback list: start with a retired `ENABLE_APPLICATIONS` line, Install, Update, Remove, a file
 (warning, Replace, refusal), a folder (Reload), Settings without an Applications section, a phone credential, a window that
 needs connecting, zh-CN, and a restart.
@@ -505,7 +505,7 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
   page. The desktop ignores `nodeInstanceId` (FU-781-02).
 - **Stays on the computer:** installing, updating and removing applications, Stop, the backend Reload (the phone's Reload page
   loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
-- **Tests:** web specs next to the components; `tests/e2e/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
+- **Tests:** web specs next to the components; `tests/e2e/phone/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
   `pnpm test:e2e:mobile-shell`); the iOS UI test `ApplicationsRealNodeUITests` (gated on `AUTOBYTEUS_781_REAL_NODE_*`) runs the
   journey in the real app against a node started by a script. Its name ends in `RealNodeUITests`, so the release's simulator smoke
   (`autobyteus-ios/scripts/ios-simulator-smoke.sh`) leaves it out by that suffix; a new real-node iOS UI test class takes the same name ending.

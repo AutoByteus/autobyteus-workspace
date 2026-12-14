@@ -1,0 +1,30 @@
+# suite autobyteus-application-sdk-contracts; commit 0c5c22e231f9102a1842d1131cf37713bace8770; dirty-outside-tickets 0
+# 2026-12-13T12:38:16Z; load1 15.84; AFTER=0; cwd autobyteus-application-sdk-contracts
+# command: bash -c pnpm build && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-03-before/autobyteus-application-sdk-contracts.junit.xml tests/application-iframe-contract.test.mjs tests/application-configuration.test.mjs tests/application-computers.test.mjs
+
+> @autobyteus/application-sdk-contracts@0.4.1 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+✔ the computers error codes are the three of the contract (0.805042ms)
+✔ ApplicationComputersError carries its code and message (0.113875ms)
+✔ instanceof recognises another copy of the class by name and code, and nothing else (0.090208ms)
+✔ parses every kind and keeps declared order (1.156666ms)
+✔ absent or null means no fields (0.069542ms)
+✔ refuses invalid declarations and names the field (0.787375ms)
+✔ validates values per kind, pattern is a full match (0.3045ms)
+✔ ApplicationConfigurationError is recognised by name and code, also across copies of the class (0.108583ms)
+✔ application agent target URL codec round-trips logical root and nested member identities (0.858042ms)
+✔ application agent target URL decoder rejects non-canonical and incomplete paths (0.140458ms)
+✔ readApplicationIframeLaunchHints parses a valid v4 iframe launch-hint query string (0.183958ms)
+✔ readApplicationIframeLaunchHints rejects missing, stale, or invalid launch-hint input (0.10325ms)
+✔ packaged host-origin normalization preserves the file/null equivalence rule (0.140458ms)
+✔ ready and bootstrap validators accept tight v4 envelopes and reject malformed variants (0.213666ms)
+✔ the open-link event (autobyteus-749, L) is additive within contract "4" and carries exactly the app, the launch and the URL (0.168333ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.5125

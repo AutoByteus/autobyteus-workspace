@@ -1,0 +1,73 @@
+{
+ "name": "native-long-turn-compaction-and-intake-90",
+ "picked": [
+  "agent-runs",
+  "app-runtime",
+  "background-tasks",
+  "collaboration",
+  "compaction",
+  "composer",
+  "conversation-view",
+  "memory",
+  "orgs",
+  "others",
+  "phone",
+  "restart-resume",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "run-history",
+  "stream-contracts",
+  "streaming",
+  "teams",
+  "ts-agent",
+  "ts-llm",
+  "ts-memory"
+ ],
+ "why": {
+  "rt-native": "The native backend now supports append_to_active_turn, and mid-turn compaction and size-refusal recovery change the native runtime.",
+  "ts-agent": "Changes to the turn runner, LlmPhase, request assembler, TurnInputIntake, AgentRuntime and Agent, and the removal of the admission policy.",
+  "ts-memory": "Changes to compaction planning and calibration, the coordinator failure policy, the recovery block and the request recovery snapshot.",
+  "ts-llm": "A new context-length refusal classifier is added in llm/errors.",
+  "compaction": "Mid-turn compaction, calibrated planning, the no-recent and partial fallbacks, failure and hold policy, and the compaction recovery block.",
+  "agent-runs": "Input dispatch and admission state, recovery gate, termination and AgentRun change; the delivery field is removed.",
+  "streaming": "Compaction status events now carry the running turn's id, the recovery data copy changes, and turn-ending error texts change.",
+  "stream-contracts": "The presentation contract's compactionRecoveryBlock replaces position with heldTurnId.",
+  "composer": "The input hint reads the recovery block state, and an in-turn message to a running turn is now accepted.",
+  "collaboration": "Agent-to-agent messages to a native agent are now taken into the running turn.",
+  "teams": "Native team members now receive messages mid-turn, and stop and terminate behavior changes.",
+  "orgs": "Native org units use the same input dispatch and run-end behavior.",
+  "run-history": "Turn end and failure messages change, and in-turn inputs write raw traces under the running turn.",
+  "restart-resume": "Restore starts the compaction state fresh, and runtime stop closes the active turn's intake.",
+  "memory": "Per-input raw trace ids and working-context writes for in-turn inputs.",
+  "background-tasks": "System notices for background task ends are now appended into a running turn.",
+  "conversation-view": "The compaction card appears mid-turn, and new error texts for size and cannot-fit refusals are shown.",
+  "phone": "The held-input hint and the new recovery block shape are visible on the phone, as is turn-end behavior.",
+  "app-runtime": "Application agents run on the native runtime, and the dispatch contract and run-end behavior change.",
+  "rt-claude": "The shared admission state, dispatch result contract and termination code are changed, and Claude uses them.",
+  "rt-codex": "The shared admission state, dispatch result contract and termination code are changed, and Codex uses them."
+ },
+ "expected": 60,
+ "hit": 58,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/secret-management/real-e2e-compaction-quality.e2e.test.ts",
+   "node-access"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts",
+   "mcp-and-tool-lists"
+  ]
+ ],
+ "added": 6,
+ "added_hit": 5,
+ "added_missed": [
+  [
+   "autobyteus-server-ts/tests/integration/agent-execution/autobyteus-active-turn-append.integration.test.ts",
+   "extensions"
+  ]
+ ],
+ "cost_files": 1463,
+ "all_files": 3355,
+ "meta": "{\"seconds\":14.403}"
+}

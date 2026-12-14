@@ -1,0 +1,21 @@
+{
+ "group": "server-lifecycle",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/integration/api/rest/upload-file.integration.test.ts",
+   "group": "context-files",
+   "why": "Tests the file upload REST route used to attach files to runs. The context-files group already holds tests in integration/api/rest."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/setup/test-environment-isolation.test.ts",
+   "group": "others",
+   "why": "Checks test-environment setup and isolation, which is a test helper rather than a server feature."
+  },
+  {
+   "path": "autobyteus-web/tests/integration/md-centric-graphql-documents.integration.test.ts",
+   "group": "others",
+   "why": "Web-side check over GraphQL documents across the code base. It lives in autobyteus-web/tests/integration, which belongs to others, and is not server-lifecycle."
+  }
+ ],
+ "raw": ""
+}

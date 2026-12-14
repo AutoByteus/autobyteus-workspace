@@ -1,0 +1,5 @@
+# apply_moves.mjs run r01-server-unit; areas autobyteus-server-ts/tests/unit/,autobyteus-server-ts/tests/architecture/,autobyteus-server-ts/tests/agent-work-journal/; 2026-12-13T13:34:07.669Z
+moves 324 (helpers 0); snapshots moved 1
+files parsed 332; path uses that move 1849; edits 1849; reference edits 106
+uses checked after the move 1849; review items 12
+failed checks 0; unresolved before the move 0

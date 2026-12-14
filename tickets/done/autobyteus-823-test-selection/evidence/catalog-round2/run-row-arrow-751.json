@@ -1,0 +1,48 @@
+{
+ "name": "run-row-arrow-751",
+ "picked": [
+  "collaboration",
+  "orgs",
+  "others",
+  "phone",
+  "projects",
+  "run-history",
+  "teams",
+  "workspaces"
+ ],
+ "why": {
+  "run-history": "RunListRow, RunListPanel, the run list contracts and the Runs-view disclosure live here, and the stale 'chevron is decoration' tests need rewriting.",
+  "teams": "Team run arrows change in the Runs view and Workspaces view, and Team rows under a run get a new fold control and a new toggleTeam contract method.",
+  "orgs": "Org run arrows and the Org member tree (AgentOrgRunMemberTree, WorkspaceAgentOrgHistoryCollection) change, including the Org Team row becoming a treeitem div.",
+  "workspaces": "RunSectionPanel, RunDefinitionGroups, the history section contract and useWorkspaceHistoryTreeState are changed or touched.",
+  "projects": "The Projects view's tree state inherits the Workspaces state and gets toggleTeam; its Team and Org arrows change behavior.",
+  "phone": "Browser probes in autobyteus-web/tests/e2e may click the changed arrows or build the section state. The phone run list itself should stay unchanged.",
+  "collaboration": "Delegated runs and Team rows nested under runs share the same fold state and arrows, and the e2e probes there may click the changed arrows."
+ },
+ "expected": 15,
+ "hit": 11,
+ "missed": [
+  [
+   "autobyteus-web/tests/e2e/background-agent-renderer-contention-probe.mjs",
+   "streaming"
+  ],
+  [
+   "autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs",
+   "user-files"
+  ],
+  [
+   "autobyteus-web/tests/e2e/remote-runs-in-tree-probe.mjs",
+   "remote-collaboration"
+  ],
+  [
+   "autobyteus-web/tests/integration/voice-input-extension.integration.test.ts",
+   "extensions"
+  ]
+ ],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 735,
+ "all_files": 3304,
+ "meta": "{\"seconds\":6.819}"
+}

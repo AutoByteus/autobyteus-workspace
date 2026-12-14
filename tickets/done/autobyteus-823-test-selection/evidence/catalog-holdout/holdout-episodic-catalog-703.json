@@ -1,0 +1,41 @@
+{
+ "name": "holdout-episodic-catalog-703",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "memory",
+  "orgs",
+  "others",
+  "projects",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "run-history",
+  "teams",
+  "work-journal"
+ ],
+ "why": {
+  "memory": "Changes run-folder-discovery in agent-memory and the episodic catalog (agent-episodic-catalog); the EC-05/EC-06 e2e tests and the Memory page depend on them.",
+  "work-journal": "Catalog refresh is triggered by journal changes, and rootOf maps journal folders to roots, so journal-driven tests may be affected.",
+  "orgs": "Org unit runs are now named as the Org's member, and Org delete must remove the units' entries.",
+  "teams": "Team members and an Org's Team unit are attributed by rootOf and teamMembers, so Team fixtures are affected.",
+  "collaboration": "Delegated runs are one of the fixtures that must discover the same way in a full pass and a scoped refresh.",
+  "run-history": "Discovery reads run history rows and metadata to name runs, and the same-run record must match across passes.",
+  "agent-runs": "Plain agent run naming via agentRuns() and its metadata is a fixture; standalone run discovery must stay unchanged.",
+  "rt-native": "Runtime e2e tests under tests/e2e/runtime write journals and metadata that the catalog discovers.",
+  "rt-codex": "Runtime e2e tests that produce journals and metadata for the catalog may be affected by the changed attribution.",
+  "rt-claude": "Runtime e2e tests that produce journals and metadata for the catalog may be affected by the changed attribution.",
+  "rt-agy": "Runtime e2e tests that produce journals and metadata for the catalog may be affected by the changed attribution.",
+  "projects": "Project and task-root code (TaskRoot.topRun comment) is touched, and the comment-only commit sits in project-tasks.ts."
+ },
+ "expected": 3,
+ "hit": 3,
+ "missed": [],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 963,
+ "all_files": 3225,
+ "meta": "{\"seconds\":4.474}"
+}

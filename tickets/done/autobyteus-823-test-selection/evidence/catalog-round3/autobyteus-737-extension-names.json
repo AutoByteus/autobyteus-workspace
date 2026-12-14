@@ -1,0 +1,40 @@
+{
+ "name": "autobyteus-737-extension-names",
+ "picked": [
+  "app-runtime",
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "projects",
+  "remote-collaboration",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "extensions": "The extension item gains a `provides` field (server type, GraphQL, web store, Extensions page 'Network providers' group). The extension is renamed and its id changes to private-network-tailscale. The web lookup moves from id to role.",
+  "remote-collaboration": "Peer rows gain `provider`. The peer store, pairing, PeerConnector, the private-network listener, role messages, the Nodes card and the Paired list all change. Startup e2e is also affected.",
+  "node-access": "The admission gate and NodeKeyPeerVerifier now match provider plus machine (NAS-47). Caller stamping and access docs change.",
+  "migrations": "Two new sealed app-data migrations are added: the extension folder, id and state key rename, and the peer `provider` backfill. The registry order tests also read them.",
+  "server-lifecycle": "Migrations are appended to the registry and run at start, so the startup path and the real startup entrypoint tests are affected. The listener composition also changes.",
+  "projects": "Rule 9 (migrations run at start) reaches the projects startup tests.",
+  "app-runtime": "Rule 9 (startup and migrations at start) reaches the standalone application host and orchestration startup tests.",
+  "settings": "The Settings pages change: the Nodes private-network card, the Extensions manager and the join notice.",
+  "web-shell": "The en and zh-CN localization messages change and are checked by the localization tests. This covers the privateNetworkNodes texts and the new 'Network providers' heading."
+ },
+ "expected": 51,
+ "hit": 50,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts",
+   "computers"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 685,
+ "all_files": 3285,
+ "meta": "{\"seconds\":9.052}"
+}

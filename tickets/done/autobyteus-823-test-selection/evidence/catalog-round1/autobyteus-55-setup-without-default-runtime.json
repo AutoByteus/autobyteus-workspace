@@ -1,0 +1,39 @@
+{
+ "name": "autobyteus-55-setup-without-default-runtime",
+ "picked": [
+  "agent-runs",
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "llm-providers",
+  "others",
+  "run-settings",
+  "runtime-management",
+  "teams",
+  "web-shell"
+ ],
+ "why": {
+  "app-runtime": "Startup readiness, quarantine rules, and launch refusal (409) in the application engine and platform lifecycle change; the standalone host must still fail fast.",
+  "app-catalog": "Import, install, update, and reload transitions must no longer quarantine an application whose slot cannot run, and the rollback behaviour must be preserved.",
+  "app-config": "This ticket is the setup-without-default-runtime flow: configuration routes, saving another runtime or model, and the application settings gate order.",
+  "app-pages": "The application page gets a new notice, a plain reason under Enter, a Check again button, and pinned Save/Cancel rows, and Configure in full mode shares the same panel.",
+  "app-sdks": "`ApplicationLaunchIssue` in the application-sdk-contracts package gains the optional `cause`, which affects the devkit, the standalone host, and the sample applications such as Lead Radar and Brief Studio.",
+  "runtime-management": "`AgentRuntimeStatusService.startSignIn` becomes async with a one-row version read, and the sign-in, availability, and credential-missing readings are reused by the new notice.",
+  "run-settings": "The model-selection guard, model-offered checks, per-agent runtime and model Save/Cancel, and saved-choice handling are touched.",
+  "web-shell": "EN and zh-CN localization keys are added and need parity tests, and the sticky rows and shared components change layout.",
+  "agent-runs": "Launching a run from an application must still be refused with 409 while the slot is not runnable, and it must start once the slot is runnable.",
+  "teams": "The team launch profile editor changes: its loading line is removed for an unusable team choice, and team slots appear in the notice.",
+  "llm-providers": "Provider API-key-missing causes and model-not-offered checks feed the notice, and the notice links to Settings \u2192 API Keys."
+ },
+ "expected": 11,
+ "hit": 11,
+ "missed": [],
+ "added": 10,
+ "added_hit": 10,
+ "added_missed": [],
+ "cost_files": 618,
+ "all_files": 3287,
+ "meta": "{\"seconds\":9.144}"
+}

@@ -1,0 +1,3 @@
+# suite web-linux-install; commit cdccb321881047ba759896c2ca195a6dc44436ec; dirty-outside-tickets 0
+# 2026-12-13T15:12:27Z; load1 9.53; AFTER=1; cwd autobyteus-web/linux-install
+# command: bash -c go test -json ./... > '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-08-after/web-linux-install.go.json'

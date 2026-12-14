@@ -1,0 +1,13 @@
+run	file	line	why	text
+r01-server-unit	autobyteus-server-ts/tests/architecture/agent-provider-composition-boundaries.test.ts	474	other use of this file's folder or path	.filter((path) => path !== THIS_FILE);
+r01-server-unit	autobyteus-server-ts/tests/architecture/studio-start-declares-mcp-startup-load.test.ts	14	dynamic tail after a rewritten folder	const read = (path: string): string => readFileSync(resolve(HERE, "../..", path), "utf8");
+r01-server-unit	autobyteus-server-ts/tests/unit/secret-management/live-e2e-compaction-boundary.test.ts	30	URL with a dynamic path	const source = await fs.readFile(new URL(relativePath, import.meta.url), 'utf8');
+r01-server-unit	autobyteus-server-ts/tests/unit/services/agent-streaming/team-org-view-base-shapes.test.ts	18	URL template: static head rewritten, dynamic tail not read	const fixture = (name: string) => JSON.parse(readFileSync(new URL(`../../../fixtures/char-461/${name}`, import.meta.url), "utf8"));
+r01-server-unit	TESTING.md	121	text reference not edited (0 owners)	| GraphQL operations (`autobyteus-web/graphql/**`, or an operation defined elsewhere in the web source) or the iOS app's demo node (`autobyteus-web/demo/**`) | The demo's operation coverage on the sou
+r01-server-unit	TESTING.md	376	text reference not edited (0 owners)	clean checkout. `tests/architecture/tracked-imports.test.ts` runs
+r01-server-unit	TESTING.md	415	text reference not edited (0 owners)	`tests/architecture/e2e-node-credential-paths.test.ts` fails a node composed with
+r01-server-unit	autobyteus-server-ts/docs/modules/run_events.md	173	match continues as a longer name	tests/unit/agent-execution/standalone-in-place-runtime-switch.test.ts
+r01-server-unit	autobyteus-server-ts/docs/modules/run_events.md	178	match continues as a longer name	tests/unit/agent-team-execution/team-member-runtime-switch.test.ts
+r01-server-unit	autobyteus-web/README.md	498	text reference not edited (0 owners)	The server's architecture test `tests/architecture/web-generated-graphql-current.test.ts` runs the same check against the schema
+r01-server-unit	autobyteus-web/tests/e2e/definition-avatars-probe.mjs	342	text reference not edited (0 owners)	// A request without a credential (401) and a peer's (403): tests/unit/api/rest/definition-avatars.test.ts; this
+r01-server-unit	docs/design-cases.md	607	text reference not edited (0 owners)	- The architecture test `tests/architecture/application-framework-boundaries.test.ts` (AFB-003) allows `application-packages` to reach `application-orchestration` only through the catalog transition s

@@ -1,0 +1,5 @@
+# apply_moves.mjs run r05-web-components; areas autobyteus-web/components/,autobyteus-web/pages/,autobyteus-web/demo/; 2026-12-13T13:35:40.348Z
+moves 118 (helpers 0); snapshots moved 0
+files parsed 120; path uses that move 142; edits 142; reference edits 12
+uses checked after the move 142; review items 1
+failed checks 0; unresolved before the move 0

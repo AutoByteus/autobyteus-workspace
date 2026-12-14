@@ -1,0 +1,134 @@
+Case: API-05 (round 2)
+Command: select.mjs (each runner's own file list against the files listed per key); the script keys run as TESTING.md gives them
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+harness:conversation-order                                 listed    3  run    3  not run 0  [vitest list, conversation-order config]
+harness:native-input-history                               listed    1  run    1  not run 0  [vitest list, native-input-history config]
+package:applications/brief-studio                          listed    1  run    1  not run 0  [vitest list]
+package:applications/computer-desk                         listed    1  run    1  not run 0  [vitest list]
+package:applications/socratic-math-teacher                 listed    4  run    4  not run 0  [vitest list]
+package:autobyteus-agent-presentation-contracts            listed    6  run    6  not run 0  [node --test files]
+package:autobyteus-application-backend-sdk                 listed    5  run    5  not run 0  [vitest list + tsc -p tsconfig.type-tests.json --listFilesOnly + tsc -p tsconfig.type-tests-declared.json --listFilesOnly]
+package:autobyteus-application-devkit                      listed    9  run    9  not run 0  [node --test files]
+package:autobyteus-application-frontend-sdk                listed    9  run    9  not run 0  [node --test files + tsc -p tsconfig.type-tests.json --listFilesOnly]
+package:autobyteus-application-sdk-contracts               listed    3  run    3  not run 0  [node --test files]
+package:autobyteus-collaboration-stream-contracts          listed   11  run   11  not run 0  [node --test files]
+package:autobyteus-message-gateway                         listed   86  run   86  not run 0  [vitest list]
+package:autobyteus-team-stream-contracts                   listed    5  run    5  not run 0  [node --test files]
+package:autobyteus-ts                                      listed  440  run  440  not run 0  [vitest list]
+server-e2e                                                 listed  359  run  359  not run 0  [vitest list tests/e2e]
+server-integration                                         listed  126  run  126  not run 0  [vitest list (test:integration selection)]
+server-real-release                                        listed    1  run    1  not run 0  [vitest list (script file)]
+server-release-record                                      listed    1  run    1  not run 0  [vitest list (script file)]
+server-unit                                                listed 1250  run 1250  not run 0  [vitest list (test:unit selection)]
+web-electron                                               listed   69  run   69  not run 0  [vitest list, electron config]
+web-nuxt                                                   listed  898  run  898  not run 0  [vitest list, whole web config]
+keys checked here: 21; files listed under them: 3288; not run: 0
+keys checked by other means: 25, 285 files
+   android-device (9)
+   android-unit (19)
+   devkit-template (1)
+   ios (28)
+   node-test (13)
+   package-script:autobyteus-application-devkit#test:engine-config (4)
+   scripts-node (15)
+   scripts-python (23)
+   server-starter (6)
+   web-linux-install (13)
+   web-phone-case (38)
+   web-probe (103)
+   web-probe-case:autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=all (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases AFS-001,AFS-002,AFS-003 (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases DCR-001,DCR-002,DCR-003 (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases G5-001,G5-002,G5-003 (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases LRL-001,LRL-002,LRL-003,LRL-004,LRL-005 (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases RXM-001,RXM-002,RXM-003 (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SIR-001,SIR-002 (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SSR-001,SSR-002,SSR-003,SSR-004 (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases TLU-001 (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases WVC-001,WVC-002,WVC-003,WVC-004 (1)
+   web-probe-case:autobyteus-web/tests/e2e/collaboration/stopped-delegator-views-probe.mjs --cases SDV-08 (1)
+   web-probe-case:autobyteus-web/tests/e2e/projects/project-manager-ux-probe.mjs --cases PMU-020,PMU-021,PMU-022,PMU-023,PMU-024,PMU-025 (1)
+   web-probe-case:autobyteus-web/tests/e2e/projects/projects-feature-probe.mjs --voice-input (1)
+
+======== package-script key: pnpm -C autobyteus-application-devkit test:engine-config
+start 20:01:55 load { 32.87 38.81 38.63 }
+ok 1 - config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+ok 2 - config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+ok 3 - config --dev works on the dev session data dir and leaves the start data dir alone
+ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+ok 5 - the export translates every field kind into the frozen result shape
+ok 6 - an action the engine does not know refuses the whole call before anything is opened or written
+ok 7 - an older data dir whose application folder still has its released name is refused until a host prepares it
+ok 8 - a lock released soon is waited out: the command finishes after the release and saves its value
+ok 9 - a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+ok 10 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+ok 11 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+ok 12 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+ok 13 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+ok 14 - the left arrow at the hidden prompt: the saved secret is exactly "abc"
+ok 15 - the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+ok 16 - Home and End at the hidden prompt: the saved secret is exactly "abcd"
+ok 17 - F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+ok 18 - Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+ok 19 - the Tab key at the hidden prompt: the saved secret is exactly "abc"
+ok 20 - Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+ok 21 - Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+ok 22 - Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+ok 23 - bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+ok 24 - Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+ok 25 - Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+ok 26 - an escape sequence split across two writes (a slow link) is still dropped as a whole
+ok 27 - a bare Escape key before the first character does not change the secret: it is saved as "abc"
+ok 28 - a bare Escape key before more text does not change the secret: it is saved as "abcde"
+ok 29 - a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+ok 30 - a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+ok 31 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+ok 32 - a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+ok 33 - Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+# tests 33
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+exit=0 end 20:03:14
+
+======== server-release-record key: pnpm -C autobyteus-server-ts migrations:record-released (in the scratch clone)
+start 20:03:32 load { 54.06 43.39 40.34 }
+> RECORD_RELEASED_MIGRATION_ORDER=1 vitest run --no-watch tests/release/record-released-migration-order.test.ts
+stdout | tests/release/record-released-migration-order.test.ts > the released app-data migration order > is written from the registry, which must start with the order already recorded
+ ✓ tests/release/record-released-migration-order.test.ts (1 test) 5ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+-- tracked changes after the run:
+
+======== devkit-template key: pnpm application-sdk:verify-packed --installed-pnpm-only
+start 21:22:50 load { 7.72 21.37 88.92 }
+$ pnpm application-sdk:verify-packed --installed-pnpm-only
+
+> autobyteus-workspace@ application-sdk:verify-packed /private/tmp/api823r2.ZBaUUM/clone
+> node scripts/application-sdk/verify-packed-packages.mjs --installed-pnpm-only
+
+[verify-packed] packing the four packages at 0.4.1
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: typecheck and test
+[verify-packed] npm: a type error fails build
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] npm: release
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: typecheck and test
+[verify-packed] pnpm 10.28.2: a type error fails build
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: release
+[verify-packed] the packed packages at 0.4.1 install, create a starter, typecheck, test, pack, validate and release
+exit=0 end 21:23:18
+The starter's test script is `vitest run` (it exits 1 on no test file); its one test file is src/backend/index.test.ts.

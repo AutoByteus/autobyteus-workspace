@@ -160,7 +160,7 @@ excluded from collaboration whatever the setting.
 
 Tests: unit `tests/unit/agent-definition/internal-agents.test.ts` and
 `tests/unit/agent-collaboration/collaborators/internal-agent-eligibility.test.ts`;
-E2E `tests/e2e/agent-definitions/internal-agents.e2e.test.ts` (IA-01…05: list,
+E2E `tests/e2e/agent-definitions/agent-definitions/internal-agents.e2e.test.ts` (IA-01…05: list,
 save, run history and Memory page with a real recorded run, `list_available_agents`,
 `@` and `delegate_task` over Agent Tools MCP with the scripted AGY CLI
 (`RUN_AGY_FAILURE_E2E=1`), the setting); RC-38 in

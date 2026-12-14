@@ -1,0 +1,42 @@
+{
+ "name": "autobyteus-781-applications-on-phone",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "node-access": "The credential resolver gains a fourth form (the phone page pass). The gate, route permissions, device verification and revocation also change. Phone permissions are reversed for ensure-ready and the configuration writes, so tests asserting the old owner-only refusals must change.",
+  "remote-access": "The phone credential verifier gets `verifyDevice` and the paired-device service gets `findDeviceById`. Phone pairing, revocation and Phone Access off must still close the new page sockets.",
+  "app-runtime": "Page tokens, page-access routes, the running-applications feed (new `nodeInstanceId` field) and the configuration service, runtime binding and contracts all change. Page WebSockets open to phones. The `pageTokens` composition wiring also changes.",
+  "app-config": "The configuration route and service gain `saveNonSecretChanges`, and phones are refused secret writes. The launch-setup sequence is extracted from the desktop panel into a composable, so launch readiness and the setup panel tests are affected.",
+  "app-pages": "`ApplicationSurface`, `applicationHostStore`, the links store, `runningApplicationsStore`, `ApplicationIconTile` and the kept-page and full-mode host change. The page descriptor route and `no-referrer` header also change. Desktop behavior must stay unchanged.",
+  "app-catalog": "The application-bundles REST route gets a `Referrer-Policy` header on page assets. The phone Applications list reads the catalog.",
+  "phone": "The mobile shell, navigation, run list and the new phone Applications screens, host, Configure and link confirm are added. The `applicationIframe` feature gate and mobile feature-gate tests are removed or changed.",
+  "server-lifecycle": "The node-access composition and `build-studio-server` wiring change, since `pageTokens` is built first and passed in. Compositions and startup tests are affected.",
+  "web-shell": "The shell navigation (the Applications item is no longer gated) and `MobileRemoteAccessShell` routing change. Navigation tests assert the old gating.",
+  "remote-collaboration": "The resolver's credential-form counting and the gate also cover peer signatures. The peer-credential path and the startup e2e must stay green."
+ },
+ "expected": 31,
+ "hit": 30,
+ "missed": [
+  [
+   "autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs",
+   "agent-runs"
+  ]
+ ],
+ "added": 10,
+ "added_hit": 10,
+ "added_missed": [],
+ "cost_files": 610,
+ "all_files": 3364,
+ "meta": "{\"seconds\":11.457}"
+}

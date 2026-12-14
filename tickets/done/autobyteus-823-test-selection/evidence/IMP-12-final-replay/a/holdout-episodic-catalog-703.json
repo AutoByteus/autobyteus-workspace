@@ -1,0 +1,29 @@
+{
+ "name": "holdout-episodic-catalog-703",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "memory",
+  "orgs",
+  "others",
+  "run-history",
+  "teams"
+ ],
+ "why": {
+  "memory": "The change is in `src/agent-memory/services/run-folder-discovery.ts` and `src/agent-episodic-catalog`. Its tests live in the agent-episodic-catalog and agent-memory folders, and EC-05 and EC-06 are in `tests/e2e/memory/memory`. Memory search and the Memory page also read `findRuns()`.",
+  "orgs": "Org unit runs (direct agent and Team unit) are now named as the Org's member, and an Org delete must remove its units' entries. The Org run and container tests need to stay green.",
+  "teams": "An Org's Team unit and Team members go through the same `rootOf` and `teamMembers()` path, and the fixtures include a Team member.",
+  "run-history": "Run folder discovery names runs, roots and members, which the run list and history may read. Naming consistency between the full pass and a refresh could change what they show.",
+  "collaboration": "Delegated runs are a fixture, and their attribution through discovery must be the same in the full pass and in a refresh.",
+  "agent-runs": "Plain agent run naming through `agentRuns()` is a fixture, and the standalone run root maps journal changes to roots, so the change must not alter it."
+ },
+ "expected": 3,
+ "hit": 3,
+ "missed": [],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 671,
+ "all_files": 3225,
+ "meta": "{\"seconds\":4.213} attempt=1"
+}

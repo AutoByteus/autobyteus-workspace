@@ -1,0 +1,27 @@
+{
+ "name": "holdout-org-task-root-696",
+ "picked": [
+  "collaboration",
+  "orgs",
+  "others",
+  "projects",
+  "server-lifecycle",
+  "teams"
+ ],
+ "why": {
+  "projects": "The Task card's topRun, the Projects change feed, the Projects panel and the Projects page, and the project task view builder specs all sit here.",
+  "collaboration": "The changed resolver lives in collaboration-composition.ts and uses the delegation tree and container directory. Delegated-task tests and the SDV-06 probe cases are here.",
+  "orgs": "The fix changes topRun for Org and Org-unit delegators, which must now resolve to the agent_org run. Org run and view tests are here.",
+  "teams": "Team delegators and Team workers must keep their current topRun and still open from the Task card.",
+  "server-lifecycle": "The composition wiring is edited, and the compositions unit tests cover it."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 487,
+ "all_files": 3209,
+ "meta": "{\"seconds\":5.491} attempt=1"
+}

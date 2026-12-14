@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="isTestFile: the definition, tickets excluded" time="0.000896" classname="test"/>
+	<testcase name="a correct catalog: each file resolves to its one line, no problem" time="0.001442" classname="test"/>
+	<testcase name="refusal: a test file in no line's folder (uncovered)" time="0.000195" classname="test"/>
+	<testcase name="refusal: a line under no defined group (unknown group)" time="0.000166" classname="test"/>
+	<testcase name="refusal: a line that names a file" time="0.000269" classname="test"/>
+	<testcase name="refusal: a line that names a missing folder" time="0.000091" classname="test"/>
+	<testcase name="refusal: a line that covers no test file (empty line)" time="0.000128" classname="test"/>
+	<testcase name="refusal: a line without the trailing slash" time="0.000135" classname="test"/>
+	<testcase name="refusal: a repeated line" time="0.000332" classname="test"/>
+	<testcase name="refusal: a nested line" time="0.000377" classname="test"/>
+	<testcase name="refusal: a group without a line" time="0.000130" classname="test"/>
+	<testcase name="refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id)" time="0.000666" classname="test"/>
+	<testcase name="a group's other prose and the sections after Groups are not read as lines" time="0.000087" classname="test"/>
+	<testcase name="layerOf: each row of the ordered rule, first match wins" time="0.000348" classname="test"/>
+	<testcase name="check: exit 0 and a summary on a tree that agrees with its catalog, from a subfolder too" time="0.425807" classname="test"/>
+	<testcase name="check: exit 1 names an untracked test file outside every line, and a line that covers nothing" time="0.134204" classname="test"/>
+	<testcase name="check: exit 1 on a catalog it cannot parse" time="0.131990" classname="test"/>
+	<testcase name="check: exit 2 without a catalog, outside a repository, or with an argument" time="0.199688" classname="test"/>
+	<testcase name="files: each file of the named groups under its layer key, groups in the order named" time="0.131061" classname="test"/>
+	<testcase name="files: exit 1 on an unknown id, on no id, and on a catalog it cannot parse; a check problem only warns" time="0.354757" classname="test"/>
+	<testcase name="files: exit 2 without a catalog" time="0.106369" classname="test"/>
+	<!-- tests 21 -->
+	<!-- suites 0 -->
+	<!-- pass 21 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 1536.519875 -->
+</testsuites>

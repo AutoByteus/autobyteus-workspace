@@ -1,0 +1,11 @@
+{
+ "group": "rt-native",
+ "flags": [
+  {
+   "path": "autobyteus-web/tests/e2e/native-video-node.mjs",
+   "group": "others",
+   "why": "A web e2e probe helper script (not a test of the native agent runtime); 'native' refers to video, not the AutoByteus native runtime."
+  }
+ ],
+ "raw": ""
+}

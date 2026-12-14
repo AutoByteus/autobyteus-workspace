@@ -1,0 +1,29 @@
+{
+ "name": "phone-setup-followups",
+ "picked": [
+  "build-release",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "remote-access": "Phone Setup, the new owner route GET /rest/remote-access/network/tailscale-serve, NodeNetworkService, the Serve read, the port rule, the Allow-on-refusal flow and the phone-facing name all belong here.",
+  "node-access": "A new route is added under the owner-only /rest/remote-access/network/ prefix. Route-permission tests must confirm that a phone credential gets 403, and the network-admission and allow flow is used by the new Allow-on-refusal path.",
+  "phone": "The phone and iOS pairing, the Phone Setup QR, the connection ways and the node name shown on the phone are all affected. Phone e2e tests cover the pairing screens.",
+  "settings": "PhoneWayTab.vue and phoneAccessStore are Settings \u2192 Phone components. The Advanced command, the caution sentence and the Allow button states change there.",
+  "web-shell": "New en and zh-CN strings are added in settings.ts, so the localization message tests, including parity checks, must run.",
+  "build-release": "The ios-release-contract-check.py checks, the release-ios.yml workflow step, the new hosted ATS test target and RELEASE.md are all changed."
+ },
+ "expected": 7,
+ "hit": 7,
+ "missed": [],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 347,
+ "all_files": 3279,
+ "meta": "{\"seconds\":8.292}"
+}
