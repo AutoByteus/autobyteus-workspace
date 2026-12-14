@@ -198,10 +198,11 @@ describe.skipIf(!READY)("computers With AutoByteus in the real Computer Engine, 
       seenPairingLines = lines.length;
       return fresh;
     };
+    const packageDir = writeAgentPackage(path.join(node.fixtures, "relay-package"), "Relay Worker");
     const repeats: Json[] = [];
     for (let n = 1; n <= 4; n += 1) {
       const start = Date.now();
-      const extra = await node.callTool("create_computer", { autobyteus: {} });
+      const extra = await node.callTool("create_computer", { autobyteus: { agentPackages: [packageDir] } });
       const readyMsN = Date.now() - start;
       if (!extra.ok) node.keepOutput();
       expect(extra.ok, `repeat ${n}/5: ${extra.code}: ${extra.message ?? extra.text}`).toBe(true);
@@ -217,7 +218,6 @@ describe.skipIf(!READY)("computers With AutoByteus in the real Computer Engine, 
     const shared = path.join(node.home, "AutoByteus-Shared", "inputs");
     fs.mkdirSync(shared, { recursive: true });
     fs.writeFileSync(path.join(shared, "input.txt"), "shared input\n");
-    const packageDir = writeAgentPackage(path.join(node.fixtures, "relay-package"), "Relay Worker");
     const started = Date.now();
     const created = await node.callTool("create_computer", { autobyteus: { agentPackages: [packageDir] }, sharedFolders: [{ name: "inputs" }] });
     const readyMs = Date.now() - started;
