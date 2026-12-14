@@ -7,6 +7,7 @@
 | DR-001 | API/E2E pass (API-REV-001), direct route; SR-002, SR-003 and DEC-006 during the round | N/A | Delivery Completed | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, release-notes.md, lead-radar-release-notes.md, codex-waiver.md |
 | DR-002 | API/E2E pass (API-REV-004), direct route; round 2, no own top row (SR-005..SR-008) | Delivery Completed (round 1) | Blocked: verified, merge and release held for the founder's word | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, lead-radar-1.2.2-release-notes.md, proofline-0.3.1-release-notes.md |
 | DR-003 | The founder: "Of course release" | Blocked (held) | Delivery Completed | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
+| DR-004 | Solution Designer receipt correction: remote branches still there | Delivery Completed | Delivery Completed | release-deployment-report.md |
 
 ## Revision Entries
 
@@ -64,3 +65,13 @@
 - Next recipient/action: `/solution_designer` verifies the receipt.
 - Remaining blockers, rollback concerns, or untested scope: no blocker. Untested: a real phone, iOS, the packaged
   desktop app, a live search with a real key, the update on `v1.5.17-beta.2`.
+
+### DR-004 — receipt correction: remote branches
+
+- Delivery round and trigger: `/solution_designer`, 2026-12-14 (found by the PM).
+- Prior authoritative result: `Delivery Completed`.
+- Current authoritative result: `Delivery Completed`.
+- Gap: four remote branches of round 2 were left in place. A fifth, round 1's in autobyteus-applications, was found
+  while checking. All five are deleted (tips in the release report). No release, listing or merge step was repeated.
+- Why recorded: the release report said the branches were kept.
+- Next recipient/action: `/solution_designer`.

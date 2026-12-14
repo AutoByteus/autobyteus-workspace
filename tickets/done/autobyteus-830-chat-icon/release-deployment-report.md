@@ -140,8 +140,20 @@ user's node.
 
 - Removed: the Lead Radar and Proofline ticket worktrees and their local branches (both merged); delivery's scratch
   `/private/tmp/del830r2`. No process was left.
-- The AutoByteus ticket and finalize worktrees and local branches are removed right after the last push.
-- Remote branches kept: `codex/autobyteus-830-top-row` (three repositories), `codex/lead-radar-1.2.2-proofline-0.3.1`.
+- The AutoByteus ticket and finalize worktrees and local branches were removed after the last push.
+- Remote branches: first recorded here as kept; the Solution Designer's receipt check found that a cleanup gap. Deleted
+  on 2026-12-14 (DR-004), each after checking its content is in the target branch:
+
+  | Repository | Branch | Tip | How it is in the target |
+  | --- | --- | --- | --- |
+  | autobyteus-workspace | `codex/autobyteus-830-top-row` | `a86892c67172d18f9d50e4d464faaebba489d78c` | Ancestor of `personal` |
+  | autobyteus-lead-radar | `codex/autobyteus-830-top-row` | `93fdd253eade05c1d53b604469250a5c2645802f` | Equal to `main` |
+  | autobyteus-proofline | `codex/autobyteus-830-top-row` | `bed662f83425081f3839920d51eb34a5ce439e0c` | Equal to `main` |
+  | autobyteus-applications | `codex/lead-radar-1.2.2-proofline-0.3.1` | `07a1c4a57c9813f3b1ff77dd6be161cf473ba05c` | Squashed as `2e3119b` (PR #9), same tree |
+  | autobyteus-applications | `codex/lead-radar-1.2.1` (round 1) | `96f4a24061bc62f53d94906e27ef673987f20833` | Squashed as `e5044dd` (PR #8), same tree |
+
+- Worktrees: none for this ticket in the AutoByteus, Lead Radar or Proofline clones; no local clone of
+  autobyteus-applications remains.
 - Not delivery's, left alone: the autobyteus-789, -816 and -839 app worktrees.
 - Result: `Completed`.
 
