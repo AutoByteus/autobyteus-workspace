@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003` (design; see `solution-revision-record.md`)
+- Current solution revision ID: `SR-004` (design revision after ARCH-REV-001; see `solution-revision-record.md`)
 - Approved requirements baseline: `requirements-doc.md` at SR-002, approved by the Solution Designer within the founder's direction (DEC-008), the founder informed. SR-003 clarifies REQ-004's mechanism wording (no behaviour change; see Data Contract, "Why two calls").
 - Behaviour-defining supplements: the Product Team's design (`product-design-request.md`, pending).
 - User approval of the design: `Pending`. The Task says "design first and show him before building"; an architecture-review Pass counts as his design approval (founder rule 2026-12-08), and he is shown the result.
-- Design status: `Ready` (for architecture review). The Product Team's drawing of the card, picker and header is pending; it does not change this contract or the owners below.
+- Design status: `Ready` (round 2 of architecture review: AR-001..AR-003 answered). The Product Team's drawing of the card, picker and header is pending; it does not change this contract or the owners below.
 - Canonical investigation notes: `investigation-notes.md` (I-01..I-24).
 - Authorities read (design reading gate): `.claude/skills/solution-designer/references/design-principles.md` (2026-12-14), `DESIGN.md` (2026-12-14, worktree copy at `origin/personal` `9d476b17dd`).
 - Project design-principle conflicts: none found.
@@ -79,6 +79,12 @@ A TERMINATED binding is reopened first, in the binding's queue, as a message doe
 `AgentChatConversation.continueTurn?: (input: {turnId, from, switchTo: {runtimeKind, llmModelIdentifier, llmConfig} | null}) => Promise<{switched: SwitchOutcome | null, continued: ContinueOutcome | null}>`
 
 An app that sends through its own backend (Lead Radar) provides it. Without it the panel does C (when `switchTo`), then reopens and connects as its default `send` does, then D.
+
+**When the panel offers switching (AR-002).** The panel offers Continue and Switch model on the card, and the switch in the header, only when **both** hold:
+- the page is version 2 (the AutoByteus has the switch);
+- the conversation either has **no custom `send`** (the panel's default path sends, so the default continue goes the same way, REQ-006), or **provides `continueTurn`** (the app's own path).
+
+Otherwise the card is today's failure display with "Try again" (UC-011, UC-012), and the header shows the model without a switch. An app that sends through its own backend therefore never gets a continue that bypasses that backend (I-12). It gets switching when it adds `continueTurn`, as Lead Radar does. The rule is one function in the SDK (`switchingOffered(conversation, page)`), read by the card and the header.
 
 ### Why two calls (switch, then continue), not one
 
@@ -241,7 +247,7 @@ Area:
 ## Primary Execution Spine(s)
 
 - DS-001: `AgentChat.open → ConversationClient.read(version=2) → page route → ApplicationAgentConversationService.read → history read + ApplicationAgentConversationMapper.toEntries(version 2) → failure facts (turn-failure-records, runtime reading for resetsAt) + model (run metadata / member launch) → page v2 → validator(v2 | v1) → AgentChatModel → card / header`
-- DS-002: `picker opens → ConversationClient.switchOptions(turn?) → page route → ApplicationOrchestrationHostService.authorizeTarget → ConversationSwitchOptions.read(run, failed launch?) → AvailableAgentRuntimesService reading → switchableModels (shared rule) + settings (model catalog) + suggestion (FallbackChooser today / SwitchProposals after 771) → options`
+- DS-002: `picker opens → ConversationClient.switchOptions(turn?) → page route → ApplicationOrchestrationHostService (target authorization; the run and, with `turn`, its failed launch) → model-routing ConversationSwitchOptions.read({agentRunId, exclude}) → AvailableAgentRuntimesService reading → switchableModels(reading, exclude) (shared rule) → rows + settings (llm-management `modelSettingsView`) + suggestion (FallbackChooser.fallbackLaunch today; 771's SwitchProposals.proposalFor once merged) → contract B`
 - DS-003: `switch request (page route C or backend capability switchModel) → ApplicationOrchestrationHostService.switchConversationModel → ApplicationRunBindingContinuationService.switchModel [binding queue] → agent: ApplicationAgentExecution.checkRuntimeSwitch → (turnId: failure still open) → binding ATTACHED/FAILED: quiet end (prepareIdleShutdown → detach observer → finish → TERMINATED idle_shutdown) | not quiet: WORKING → ApplicationAgentExecution.switchRuntimeInPlace → StandaloneAgentRunLifecycleService.switchRuntimeInPlace → StandaloneInPlaceRuntimeSwitch.commit` ; `team: restore the Team when ended → ApplicationTeamExecution.switchMemberRuntime → RootTeamRun.switchAgentRuntime(member, notice: null) → TeamMemberRuntimeSwitch.run (checks, member quiet stop, commit; no post)`
 - DS-004: `continue request (page route D or backend continueTurn) → ApplicationOrchestrationHostService.continueConversationTurn → ApplicationRunBindingContinuationService.continueTurn [binding queue] → reopen when TERMINATED → translate turnId → ApplicationAgentExecution.continueFailedTurn | ApplicationTeamExecution.continueMemberTurn → FailedTurnContinuation.continueTurn({target: notice target, switchTo: null}) → TurnFailureClaims.claim → target.postNotice (live run post, present as notice) → markContinued / release`
 
@@ -292,12 +298,12 @@ StandaloneAgentRunRoot / TeamMemberRuntimeSwitch (existing, modified)
 ApplicationAgentConversationService + Mapper (application-agent-communication/services; existing, modified)
 - After: read(version 2): failure facts, NOTICE entries, model. Version 1 unchanged.
 
-ConversationSwitchOptions (available-agent-runtimes/conversation-switch-options.ts; planned)
+ConversationSwitchOptions (model-routing/services/conversation-switch-options.ts; planned. In model-routing because it composes the node reading, a lower module that model-routing already imports, with the pick, which is model-routing's: FallbackChooser now, 771's pick service later. Placed in available-agent-runtimes it would close a module cycle: AR-001)
 - Decides: the options for one run (failed launch excluded or current included) and the suggestion.
 - Used by: DS-002 (the page route).
 - Does not own: the switchable rule (shared package) or the pick (FallbackChooser / 771).
 
-switchableModels (autobyteus-agent-presentation-contracts/src/switchable-models.ts; planned, moved from the web)
+switchableModels (autobyteus-agent-presentation-contracts/src/switchable-models.ts; planned, moved from the web; signature under "Reusable Owned Structures Check")
 - Decides: which models can run now (not blocked, not the failed one, no unknown pools).
 - Used by: the web's picker, ConversationSwitchOptions.
 
@@ -338,7 +344,7 @@ Lead Radar SearchChatService (autobyteus-lead-radar repository, src/backend/serv
 | Model settings view | modelSettingsView | llm-management | `model-config-schema-validation.ts:63` | Reuse | — |
 | Runtime names | agentRuntimeName | agent-presentation-contracts | `agent-runtime-names.ts` | Reuse | — |
 | Turn failure facts | turnFailureStateOf, turnFailureOf | agent-execution/turn-failures | `turn-failure-records.ts` | Reuse | — |
-| Switch options service | switch options, available models for a run | available-agent-runtimes, model-routing, api/graphql | none for one run's options | Create New | Nothing lists options for one run's conversation |
+| Switch options service (in model-routing, AR-001) | switch options, available models for a run | available-agent-runtimes, model-routing, api/graphql | none for one run's options | Create New | Nothing lists options for one run's conversation |
 
 ## Main Domain Subject Naming Check
 
@@ -380,7 +386,9 @@ Lead Radar SearchChatService (autobyteus-lead-radar repository, src/backend/serv
 | application-orchestration | agent-execution lifecycle, agent-team-execution roots | — | Forbidden (through the scope) |
 | application-platform/execution scope | agent-execution/runtime `ApplicationRunAccess` | DS-003, DS-004 | Allowed |
 | agent-execution/runtime supervisor | agent-collaboration `FailedTurnContinuation`, agent-execution `TurnFailureClaims` | builds turnContinuation | Allowed |
-| available-agent-runtimes `ConversationSwitchOptions` | agent-presentation-contracts `switchableModels`, model-routing `FallbackChooser` | DS-002 | Allowed |
+| model-routing `ConversationSwitchOptions` (`model-routing/services/conversation-switch-options.ts`) | available-agent-runtimes (the node reading: existing direction, as `fallback-chooser.ts:1`), llm-management `modelSettingsView` (existing direction), model-routing `FallbackChooser` (same module), agent-presentation-contracts `switchableModels` | DS-002 | Allowed |
+| available-agent-runtimes | model-routing | — | Forbidden (back edge: model-routing imports available-agent-runtimes, `model-routing-types.ts:1`; AR-001) |
+| api/rest page routes, application-orchestration/services | model-routing `ConversationSwitchOptions` | DS-002 | Allowed (no reverse at any depth, checked by the reviewer) |
 | autobyteus-web | agent-presentation-contracts `switchableModels` | the main picker | Allowed |
 | frontend SDK | agent-presentation-contracts | — | Forbidden (the SDK ships alone; server sends names) |
 
@@ -413,10 +421,50 @@ Contracts shared at runtime: the page routes (owner: `application-page-agent-con
 | application-platform/execution | ports | DS-003, DS-004 | Extend |
 | agent-execution, agent-collaboration, agent-team-execution | switch, claim | DS-003, DS-004 | Extend (small) |
 | application-agent-communication | read | DS-001 | Extend |
-| available-agent-runtimes | options | DS-002 | Create New file |
+| model-routing | options for one conversation (reading + pick) | DS-002 | Create New file |
 | agent-presentation-contracts | shared rule | DS-002 | Extend |
 | frontend SDK, SDK contracts | panel, client, types | all | Extend |
 | Lead Radar | handler | DS-005 | Extend |
+
+## Reusable Owned Structures Check
+
+| Repeated Structure / Logic | Candidate Shared File | Owning Subsystem | Why Shared | Redundant Attributes Removed? | Overlapping Representations Removed? | Must Not Become |
+| --- | --- | --- | --- | --- | --- | --- |
+| "Which models can run now" (today `nodeReadingCatalog.ts:29`, needed by the server's options) | `autobyteus-agent-presentation-contracts/src/switchable-models.ts` | agent-presentation-contracts | One rule for the main picker and the app picker (REQ-003: the same list) | Yes | Yes | A third report type, or a home for picker labels |
+
+The rule's shape (AR-003):
+
+```ts
+/** The part of a node's runtime reading the rule reads; both report types already satisfy it structurally. */
+export type RuntimeModelsReading = Readonly<{
+  agentRuntimes: readonly (
+    | Readonly<{ runtime: string; models: readonly ReadingModel[] | string }>
+    | Readonly<{ runtime: string; providers: readonly Readonly<{ provider: string; models: readonly ReadingModel[] | string }>[] }>
+  )[];
+}>;
+type ReadingModel = Readonly<{ id: string; name: string; blocked?: unknown }>;
+
+/** One model that can run now, neutral: each side maps it to its own row. */
+export type SwitchableModel = Readonly<{ runtimeKind: string; providerName: string; llmModelIdentifier: string; name: string }>;
+
+/** Not blocked, in a known pool (a pool given as text, "unknown: …", holds none); `exclude` (the failed launch) left out, or nothing left out when `null` (the header: the current model stays). */
+export const switchableModels = (
+  reading: RuntimeModelsReading,
+  exclude: Readonly<{ runtimeKind: string; llmModelIdentifier: string }> | null,
+): SwitchableModel[];
+```
+
+- **Owner of the reading shape:** `RuntimeModelsReading` in the shared package, the narrow input of this rule only. The server's report type (`available-agent-runtimes-report.ts:15-76`, the producer) and the web's (`autobyteus-web/types/availableAgentRuntimes.ts`, its GraphQL mirror) stay as they are. Both satisfy it structurally (`runtime`, `models` or `providers[].provider/models`, model `id`/`name`/`blocked`, the unknown pool as text). A type test in each package asserts that, so a change to either report that breaks the rule fails to compile.
+- **Provider name:** `providerName` is the AutoByteus provider for a provider pool, else `agentRuntimeName(runtime)` (today's behaviour, `nodeReadingCatalog.ts:34`).
+- **Mapping on each side:** the web maps `SwitchableModel` to its `ChatModelOption` with `toChatModelOption` (labels and `recommended` stay in the web). The server maps it to contract B's rows, adding `runtimeName` and `settings`.
+- **Header case:** `exclude: null`. Blocked models are still left out, so a blocked current model is not offered (nothing is preselected then).
+
+## Shared Structure Tightness Check
+
+| Shared Structure | One Clear Meaning Per Field? | Redundant Attributes Removed? | Overlap Risk | Corrective Action |
+| --- | --- | --- | --- | --- |
+| `RuntimeModelsReading` | Yes: only the fields the rule reads | Yes | Low: a structural input, not a third report; the two reports remain the producers | Type tests in server and web |
+| `SwitchableModel` | Yes | Yes (no labels, no settings) | Low | — |
 
 ## Final File Responsibility Mapping / Target Subsystem / Folder / File Mapping
 
@@ -430,20 +478,20 @@ Contracts shared at runtime: the page routes (owner: `application-page-agent-con
 | `…/agent-collaboration/execution/services/failed-turn-continuation.ts` | Modify | `AgentNoticeTarget` split |
 | `…/agent-collaboration/execution/domain/agent-runtime-switch-request.ts`, `…/standalone-agent-run-root/domain/standalone-agent-run-root.ts`, `…/agent-team-execution/services/team-member-runtime-switch.ts` | Modify | `notice: null` |
 | `…/application-agent-communication/services/application-agent-conversation-service.ts`, `…-mapper.ts` | Modify | version 2 |
-| `…/available-agent-runtimes/conversation-switch-options.ts` | Add | options for one run |
+| `…/model-routing/services/conversation-switch-options.ts` | Add | options for one run: the reading, `switchableModels`, settings, the pick |
 | `…/api/rest/application-page-agent-conversations.ts`, standalone host's registration | Modify | routes A (`version`), B, C, D |
 | `…/application-engine/runtime/protocol.ts`, `…/services/application-engine-context-capability-handler.ts`, `…/worker/application-handler-context-factory.ts` | Modify | two operations |
 | `autobyteus-application-sdk-contracts/src/index.ts`, `application-agent-communication.ts` | Modify | optional backend methods; v2 page types, options, outcomes |
 | `autobyteus-application-frontend-sdk/src/application-agent-conversation-client.ts` | Modify | v2 read and validator; options; switch; continue |
 | `autobyteus-application-frontend-sdk/src/agent-chat/*` | Modify | card, picker, header (Product Team's design), handler and default |
-| `autobyteus-agent-presentation-contracts/src/switchable-models.ts` | Add | the rule |
-| `autobyteus-web/services/runContinuation/nodeReadingCatalog.ts` | Modify | import the rule; local copy removed |
+| `autobyteus-agent-presentation-contracts/src/switchable-models.ts` | Add | `RuntimeModelsReading`, `SwitchableModel`, `switchableModels(reading, exclude)` |
+| `autobyteus-web/services/runContinuation/nodeReadingCatalog.ts` | Modify | import the rule; local body removed; `SwitchableModel` → `ChatModelOption` with `toChatModelOption`; a type test that its report satisfies `RuntimeModelsReading` |
 | Lead Radar `src/frontend/search-chat.ts`, `src/backend/services/search-chat-service.ts`, a backend command, `package.json` | Modify | `continueChat`; SDK bump |
 | Tests: unit for each owner; built-server e2e from the prototype (agent and Team); SDK component and old-server tests; the released Lead Radar 1.2.2 package on the new server (AC-008) | Add | — |
 
 ## Folder Boundary Check
 
-Every file stays in its existing subsystem folder; one new file in `available-agent-runtimes/`. Low risk.
+Every file stays in its existing subsystem folder; one new file in `model-routing/services/` (beside the pick it composes, AR-001). Low risk.
 
 ## Legacy Removal Policy
 
@@ -488,6 +536,8 @@ Every file stays in its existing subsystem folder; one new file in `available-ag
 
 ## Risks
 
+- `resetsAt`'s runtime reading is measured in the built-server e2e (page read time with and without an open usage-limit failure). If it is slow, the field is left `null` on the page and shown in the picker (DESIGN.md rule 3).
+
 - `resetsAt` costs a runtime reading. Limited to the newest open usage-limit failure on the newest page. If it proves slow, drop it from the page and show it in the picker (no contract break: the field is nullable).
 - 771 changes the pick service's shape: the switch-options service is its one caller here.
 - The standalone host must compose the claims; missed, Continue would not be one per failure across Model Routing (771) and the user.
@@ -502,6 +552,10 @@ Every file stays in its existing subsystem folder; one new file in `available-ag
 | UC-009 Team | Pass (by code) | Notice-less member switch added |
 | UC-010 / UC-011 | Pass | — |
 | UC-013 / UC-014 | Fixed | Row timing and empty header corrected in the requirements (SR-003) |
+| UC-008, an app with its own `send` and no `continueTurn` (MP-001) | Fixed (AR-002) | It no longer gets the default continue. `switchingOffered` is false, so the card is today's display with "Try again" and the header has no switch. With `continueTurn` added it gets switching through its own backend. SDK component tests: custom `send` without handler, custom `send` with handler, default `send`, old server |
+| UC-013 on a Team conversation: the end state | Pass | The Team is restored if it had ended; the member is switched; the Team stays running and ends through the app's normal idle path. The agent binding is left TERMINATED. The built-server e2e asserts both end states |
+| DS-002 dependencies | Fixed (AR-001) | The options service is in model-routing; no new module cycle |
+| `switchableModels` shape | Fixed (AR-003) | Input, output, exclusion and owner stated |
 | Overlap check settled | Pass | — |
 | Every removal has a replacement | Pass | — |
 

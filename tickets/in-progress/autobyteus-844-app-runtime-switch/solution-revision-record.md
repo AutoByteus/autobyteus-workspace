@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-844, 2026-12-14) | N/A | N/A | Ready for Approval | UC-001..UC-012, REQ-001..REQ-011, AC-001..AC-013, DEC-001..DEC-007 | DEC-001 asked of the founder |
 | SR-002 | Requirements | The founder: a general switch, not locked to one runtime | N/A | Ready for Approval | Approved | UC-013, UC-014, REQ-012, AC-013..AC-015, DEC-001, DEC-008 | Approved within direction |
 | SR-003 | Design | Architecture design and its contract prototype (rule 13) | N/A | Approved (requirements) | Design Ready | Design: all. Requirements: REQ-004 wording, UC-014, REQ-012 row timing, AC-014, AC-015 | Ready for architecture review |
+| SR-004 | Design | ARCH-REV-001 (round 1, Fail, Design Impact) | AR-001, AR-002, AR-003 | Design Ready | Design Ready | Design only (DS-002 placement, contract E's offer rule, the shared rule's shape); no requirement change | Ready for architecture review round 2 |
 
 ## Revision Entries
 
@@ -66,3 +67,14 @@
   1. Architecture review (Large / High).
   2. The Product Team's design checked against the requirements.
   3. The founder is shown the contract and the design before implementation.
+
+### SR-004 — answers to ARCH-REV-001
+
+- Phase and classification: Design, `Review Correction` (all three findings within the approved scope; no intended behaviour changes).
+- Trigger: `design-review-report.md` round 1 (Fail, 9.5; categories 6, 8, 11 at 8).
+- AR-001: `ConversationSwitchOptions` moves to `model-routing/services/conversation-switch-options.ts`, beside the pick it composes. Placed in `available-agent-runtimes` it would have closed a module cycle (model-routing already imports the reading). Dependency Rules, file map and DS-002 corrected; the back edge is listed as forbidden.
+- AR-002: contract E now states when the panel offers switching: version-2 page **and** (no custom `send` **or** `continueTurn` provided). Otherwise the card is today's display with "Try again" and the header has no switch. An app that sends through its own backend never gets a continue that bypasses it. Added to the walk and the SDK component tests.
+- AR-003: the shared rule's shape is stated: `switchableModels(reading: RuntimeModelsReading, exclude | null): SwitchableModel[]`. The narrow structural input is owned by the shared package and satisfied by both existing report types (type tests on both sides). The output rows are neutral; the web maps them to `ChatModelOption`, the server to contract B. `exclude: null` serves the header.
+- Residual notes taken: the Team end state after a header switch is in the walk and the e2e; the `resetsAt` cost is measured in the e2e.
+- Approval: no requirement change; the requirements' approval stands.
+- Next action: architecture review round 2.
