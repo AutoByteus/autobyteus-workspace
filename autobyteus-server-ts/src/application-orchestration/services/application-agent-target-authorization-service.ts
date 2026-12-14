@@ -4,7 +4,10 @@ import {
   type ApplicationAgentTargetAddress,
   type ApplicationAgentTeamBinding,
 } from "@autobyteus/application-sdk-contracts";
-import type { ResolvedApplicationAgentExecutionTarget } from "../../application-platform/execution/application-execution-scope-contracts.js";
+import type {
+  ApplicationConversationRun,
+  ResolvedApplicationAgentExecutionTarget,
+} from "../../application-platform/execution/application-execution-scope-contracts.js";
 import {
   toPublicApplicationAgentBinding,
   type ApplicationAgentBindingRecord,
@@ -36,6 +39,14 @@ export type AuthorizedApplicationAgentTargetDescriptor = Readonly<{
   address: ApplicationAgentTargetAddress;
   binding: ApplicationAgentBinding | ApplicationAgentTeamBinding;
   runtime: ResolvedApplicationAgentExecutionTarget;
+}>;
+
+/** One conversation of a binding: its agent run, or one member of its Team run. */
+export type AuthorizedApplicationAgentConversation = Readonly<{
+  bindingId: string;
+  run: ApplicationConversationRun;
+  /** The Team member's run; `null` for an agent binding. */
+  memberRunId: string | null;
 }>;
 
 export type ApplicationAgentTargetAuthorizationLease = Readonly<{
@@ -120,6 +131,26 @@ export class ApplicationAgentTargetAuthorizationService {
   ): Promise<AuthorizedApplicationAgentTargetDescriptor> {
     await this.requireApplication(applicationId);
     return this.readAuthorizedTarget(applicationId, address);
+  }
+
+  /**
+   * One conversation of the app's binding (autobyteus-844), in any status but ORPHANED: it is switched or continued when it
+   * has ended too. A team conversation is one member's.
+   */
+  async authorizeConversation(
+    applicationId: string,
+    address: ApplicationAgentTargetAddress,
+  ): Promise<AuthorizedApplicationAgentConversation> {
+    await this.requireApplication(applicationId);
+    const { bindingId, memberAddress } = validateAddress(address);
+    const binding = await this.dependencies.bindingStore.getBinding(applicationId, bindingId) ?? fail("TARGET_NOT_AVAILABLE");
+    if (binding.applicationId !== applicationId || binding.status === "ORPHANED") fail("TARGET_NOT_AVAILABLE");
+    const runtime = resolvedRuntime(binding, memberAddress);
+    if (runtime.subject === "AGENT_RUN") {
+      return Object.freeze({ bindingId, run: { agentRunId: runtime.agentRunId }, memberRunId: null });
+    }
+    const memberRunId = runtime.targetAgentRunId ?? fail("INVALID_TARGET");
+    return Object.freeze({ bindingId, run: { teamRunId: runtime.teamRunId, memberRunId }, memberRunId });
   }
 
   async openLease(

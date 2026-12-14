@@ -194,6 +194,16 @@ export class AvailableAgentRuntimesService {
     }
   }
 
+  /** The whole report with every model's settings, for a model picker (autobyteus-844); read fresh, not shared. */
+  async readWithSettings(): Promise<AvailableAgentRuntimesReport> {
+    const releases: Promise<void>[] = [];
+    try {
+      return (await this.readOnce(releases, undefined, true)).report;
+    } finally {
+      void Promise.allSettled(releases);
+    }
+  }
+
   knownRuntimes(): readonly string[] {
     return [...this.dependencies.strategies.map(strategy => strategy.runtimeKind), RuntimeKind.AUTOBYTEUS];
   }
@@ -209,13 +219,13 @@ export class AvailableAgentRuntimesService {
     }
   }
 
-  private async readOnce(releases: Promise<void>[], only?: string): Promise<NodeRuntimesReading> {
+  private async readOnce(releases: Promise<void>[], only?: string, withSettings = !!only): Promise<NodeRuntimesReading> {
     const checkedAt = new Date().toISOString();
     const signedOut = new Set<AgentRuntimeKind>();
     const entries = await Promise.all([
       ...this.dependencies.strategies.filter(strategy => !only || strategy.runtimeKind === only)
-        .map(strategy => this.readExternalRuntime(strategy, releases, signedOut, !!only)),
-      !only || only === RuntimeKind.AUTOBYTEUS ? this.readAutoByteus(!!only) : null,
+        .map(strategy => this.readExternalRuntime(strategy, releases, signedOut, withSettings)),
+      !only || only === RuntimeKind.AUTOBYTEUS ? this.readAutoByteus(withSettings) : null,
     ]);
     return {
       report: { checkedAt, agentRuntimes: entries.filter((entry): entry is AvailableAgentRuntimeEntry => entry !== null) },

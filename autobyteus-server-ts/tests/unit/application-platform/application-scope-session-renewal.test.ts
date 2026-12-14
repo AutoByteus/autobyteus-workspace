@@ -20,6 +20,7 @@ import { stubAgentToolMcpSessionAuthorities } from "../../helpers/agent-tool-mcp
 import { NO_APPLICATION_HOST } from "../../helpers/run-routing-fakes.js";
 import { noInputPreface, noLifecycleObserver } from "../../fixtures/agent-run-execution-profile-fixtures.js";
 import { AgentRunMemoryRecorder } from "../../../src/agent-memory/services/agent-run-memory-recorder.js";
+import { TurnFailureClaims } from "../../../src/agent-execution/turn-failures/turn-failure-claims.js";
 
 vi.mock("../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
@@ -59,7 +60,7 @@ describe("an application's run whose saved Claude session is lost", () => {
     const authorities = stubAgentToolMcpSessionAuthorities();
     const current = supervisor = createProcessRunSupervisor({
       memoryDir,
-      memoryRecorder: new AgentRunMemoryRecorder(),
+      memoryRecorder: new AgentRunMemoryRecorder(), turnFailureClaims: new TurnFailureClaims(new AgentRunMemoryRecorder()),
       contextFilePathEnvironment: { appDataDir: path.join(memoryDir, "app-data"), baseUrl: "http://localhost:8000" },
       agentDefinitionService: { getAgentDefinitionById: EXISTING_AGENT_DEFINITIONS.getAgentDefinitionById, getDefinitionById: vi.fn(async () => null) } as never,
       agentTeamDefinitionService: { getDefinitionById: vi.fn(async () => null) } as never,

@@ -13,7 +13,14 @@ const conversations = () => ({
   read: vi.fn(async () => PAGE),
   reopen: vi.fn(async () => ({ status: "ATTACHED" as const })),
   interrupt: vi.fn(async () => undefined),
+  readWithSwitching: vi.fn(async () => ({ ...PAGE, version: 2, model: null })),
+  switchOptions: vi.fn(async () => ({ models: [], suggested: null })),
+  switchModel: vi.fn(async () => ({ outcome: "SWITCHED" as const, reason: null })),
+  continueTurn: vi.fn(async () => ({ outcome: "ACCEPTED" as const, reason: null })),
 });
+
+const CHANGE = { from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" },
+  to: { runtimeKind: "autobyteus", llmModelIdentifier: "qwen3", llmConfig: null }, turnId: "t1" };
 
 describe("application page agent conversation routes (autobyteus-789 DS-F3)", () => {
   let app: FastifyInstance | null = null;
@@ -41,6 +48,41 @@ describe("application page agent conversation routes (autobyteus-789 DS-F3)", ()
     expect((await server.inject({ method: "POST", url: `${base}/interrupt` })).json()).toEqual({});
     expect(service.interrupt).toHaveBeenCalledWith("app-a", { bindingId: "b1", memberAddress: null });
   });
+
+  it.each(["/rest/application-pages/app-a/token/agent-conversations/b1", "/_autobyteus/agent-conversations/b1"])(
+    "answers the switching read, the options, the switch and the Continue at %s (autobyteus-844)", async (base) => {
+      const service = conversations();
+      let server: FastifyInstance;
+      if (base.startsWith("/rest")) server = await studio(service);
+      else {
+        app = fastify();
+        await registerStandaloneApplicationRest(app, {
+          selection: { applicationId: "app-a" } as never,
+          lifecycle: { getState: () => "ready", getFailure: () => null, awaitReady: async () => undefined } as never,
+          gateway: {} as never, computers: {} as never, agentConversations: service as never,
+        });
+        await app.ready();
+        server = app;
+      }
+      const address = { bindingId: "b1", memberAddress: "/lead" };
+
+      expect((await server.inject({ method: "GET", url: `${base}?member=%2Flead&version=2&before=c1` })).json()).toMatchObject({ version: 2 });
+      expect(service.readWithSwitching).toHaveBeenCalledWith("app-a", address, { before: "c1" });
+      expect(service.read).not.toHaveBeenCalled();
+
+      expect((await server.inject({ method: "GET", url: `${base}/switch-options?member=%2Flead&turn=t1` })).json())
+        .toEqual({ models: [], suggested: null });
+      expect(service.switchOptions).toHaveBeenLastCalledWith("app-a", address, "t1");
+      await server.inject({ method: "GET", url: `${base}/switch-options` });
+      expect(service.switchOptions).toHaveBeenLastCalledWith("app-a", { bindingId: "b1", memberAddress: null }, null);
+
+      expect((await server.inject({ method: "POST", url: `${base}/model?member=%2Flead`, payload: CHANGE })).json())
+        .toEqual({ outcome: "SWITCHED", reason: null });
+      expect(service.switchModel).toHaveBeenCalledWith("app-a", address, CHANGE);
+      expect((await server.inject({ method: "POST", url: `${base}/continue?member=%2Flead`, payload: { turnId: "t1" } })).json())
+        .toEqual({ outcome: "ACCEPTED", reason: null });
+      expect(service.continueTurn).toHaveBeenCalledWith("app-a", address, "t1");
+    });
 
   it.each([
     [new ApplicationAgentTargetError("RUN_NOT_RESTORED", "Codex isn't signed in."), "RUN_NOT_RESTORED", "Codex isn't signed in."],

@@ -17,7 +17,7 @@ describe("required host owners", () => {
   it("the run supervisor names a missing remoteChannel or peerDiscovery", () => {
     const present = {} as never;
     const complete = {
-      memoryDir: "/tmp/memory", memoryRecorder: present, contextFilePathEnvironment: { appDataDir: "/tmp/app", baseUrl: "http://localhost:8000" },
+      memoryDir: "/tmp/memory", memoryRecorder: present, turnFailureClaims: present, contextFilePathEnvironment: { appDataDir: "/tmp/app", baseUrl: "http://localhost:8000" },
       agentDefinitionService: present, agentTeamDefinitionService: present, agentOrgDefinitionService: present, definitionAdmissionService: present,
       workspaceManager: present, agentProviderFactoryBuilder: present, agentToolMcpSessionAuthorities: present,
       integrationRunAccess: null, providerRelayAccess: null, runPasses: null,
@@ -36,7 +36,7 @@ describe("required host owners", () => {
     // autobyteus-587: the host's file transfer and its received files.
     expect(() => requireProcessRunSupervisorInput({ ...complete, receivedFiles: undefined } as never)).toThrow("receivedFiles");
     // autobyteus-80 SR-006: the platform's input notices, runtime switching and the late application host are required.
-    for (const missing of ["platformInputNotices", "runtimeSwitching", "applicationHost"]) {
+    for (const missing of ["platformInputNotices", "runtimeSwitching", "applicationHost", "turnFailureClaims"]) {
       expect(() => requireProcessRunSupervisorInput({ ...complete, [missing]: undefined } as never)).toThrow("Complete ProcessRunSupervisor input");
     }
   });

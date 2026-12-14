@@ -102,4 +102,16 @@ describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
     await root.ensureAgentReady();
     await expect(root.switchAgentRuntime(HOST, request())).resolves.toEqual({ kind: "failed", reason: "this run's agent cannot be stopped quietly" });
   });
+
+  it("autobyteus-844: a switch without a notice commits and posts nothing; the pending rule goes to the check", async () => {
+    const s = switching();
+    const h = await buildManager(undefined, undefined, s);
+    const root = (await h.manager.resolveRoot(HOST))!;
+    await root.ensureAgentReady();
+    h.host.run.postUserMessage.mockClear();
+    await expect(root.switchAgentRuntime(HOST, { ...request(), cause: null, notice: null, pendingSwitch: "re_edit" })).resolves.toEqual({ kind: "switched" });
+    expect(s.order).toEqual(["checked", "quiet?", "stopped", "committed"]);
+    expect(s.inPlaceSwitch.switchRuntimeInPlace).toHaveBeenCalledWith(expect.objectContaining({ pendingSwitch: "re_edit", cause: null }));
+    expect(h.host.run.postUserMessage).not.toHaveBeenCalled();
+  });
 });

@@ -19,15 +19,10 @@ import { UsageLimitSwitchListener } from "../run-events/listeners/usage-limit-sw
 import { RunEventHub } from "../run-events/run-event-hub.js";
 import { RunEventLog } from "../run-events/run-event-log.js";
 import { configureFallbackLaunch, configureRuntimeExhaustion } from "../launch-preferences/launch-fallback-ports.js";
-import { AgentMemoryLayout } from "../agent-memory/store/agent-memory-layout.js";
-import { AgentLaunchHistory } from "../run-history/services/agent-launch-history.js";
-import { AgentRunHistoryIndexStore } from "../run-history/store/agent-run-history-index-store.js";
-import { AgentRunMetadataStore } from "../run-history/store/agent-run-metadata-store.js";
-import { TeamRunExecutionTreeStore } from "../run-history/store/team-run-execution-tree-store.js";
-import { TeamRunHistoryIndexStore } from "../run-history/store/team-run-history-index-store.js";
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { liveAgentRootOf, type LaunchChanged } from "./live-agent-root-of.js";
+import { nodeLaunchHistory } from "./node-launch-history.js";
 import type { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 
 /** How long a switch waits for a run still in its turn to become idle before it is recorded as failed. */
@@ -36,29 +31,6 @@ const NEXT_IDLE_WAIT_MS = 2 * 60 * 1000;
 const readNodeRuntimes = (): Promise<NodeRuntimesReading> => {
   const service = findAvailableAgentRuntimesService();
   return service ? service.readWithSignIn() : Promise.reject(new Error("the runtime report is not composed on this server"));
-};
-
-/** C-8's sources: the agent and Team history indexes, an Agent run's metadata and a Team's tree, read when needed. */
-const launchHistory = (memoryDir: string): AgentLaunchHistory => {
-  const layout = new AgentMemoryLayout(memoryDir);
-  const metadata = new AgentRunMetadataStore(memoryDir);
-  const trees = new TeamRunExecutionTreeStore();
-  return new AgentLaunchHistory({
-    agentRows: () => new AgentRunHistoryIndexStore(memoryDir).listRows(),
-    agentLaunch: async (runId) => {
-      const stored = await metadata.readMetadata(runId);
-      return stored ? { runtimeKind: stored.runtimeKind, llmModelIdentifier: stored.llmModelIdentifier } : null;
-    },
-    teamRows: async () => (await new TeamRunHistoryIndexStore(memoryDir).readIndexStrict()).rows,
-    teamMembers: async (teamRunId) => {
-      const tree = await trees.read(layout.getTeamDirPath({ rootTeamRunId: teamRunId, ancestorTeamRunIds: [] }), teamRunId);
-      return (tree?.rootTeam.members ?? []).flatMap((member) => member.agentDefinitionId && member.launchConfiguration.runtimeKind
-        && member.launchConfiguration.llmModelIdentifier
-        ? [{ agentDefinitionId: member.agentDefinitionId, runtimeKind: member.launchConfiguration.runtimeKind,
-          llmModelIdentifier: member.launchConfiguration.llmModelIdentifier }]
-        : []);
-    },
-  });
 };
 
 /** Resolves true at the run's next idle status, false when it does not come within the wait or the run is gone. */
@@ -114,7 +86,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
     const switchRecords = new SwitchRecordLog({ dir: switchRecordLogDir(wiring.appDataDir) });
     void switchRecords.removeExpired().catch((error: unknown) => console.warn(`Switch records: old log files could not be removed: ${String(error)}`));
     const chooser = new FallbackChooser({
-      readNodeRuntimes, exhaustion, history: launchHistory(wiring.memoryDir), switchRecords,
+      readNodeRuntimes, exhaustion, history: nodeLaunchHistory(wiring.memoryDir), switchRecords,
       router: { requestSwitch: (request) => findModelRouting()?.router.requestSwitch(request)
         ?? Promise.resolve({ kind: "failed" as const, reason: "Model Routing is not available on this server" }) },
     });

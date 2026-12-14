@@ -148,3 +148,113 @@ export type ApplicationAgentConversationReadOptions = {
   /** The `earlier` cursor of a page read before; omitted: the newest page. */
   before?: string | null;
 };
+
+/*
+ * Switching the runtime and model a conversation runs on, and continuing a failed turn (autobyteus-844). Everything here is
+ * additive: the types above, which installed applications check exactly, do not change. A page asks for the facts with
+ * version 2 of the conversation read; a node without them answers the page above.
+ */
+
+/** A runtime and one of its models. */
+export type ApplicationAgentModelRef = {
+  runtimeKind: string;
+  llmModelIdentifier: string;
+};
+
+/** A runtime and model with the model's setting (`null`: the model's own defaults). */
+export type ApplicationAgentModelChoice = ApplicationAgentModelRef & {
+  llmConfig: Record<string, unknown> | null;
+};
+
+/** What a conversation runs on now (a team conversation: that member), with the names the product shows. */
+export type ApplicationAgentConversationModel = ApplicationAgentModelChoice & {
+  runtimeName: string;
+  modelName: string;
+};
+
+/** What a failed turn failed on, and whether it can still be continued. */
+export type ApplicationAgentTurnFailureFacts = ApplicationAgentModelRef & {
+  runtimeName: string;
+  /** The model's usage limit was reached. */
+  usageLimit: boolean;
+  /** ISO time the limit resets, for the newest open usage-limit failure when the node knows it; else `null`. */
+  resetsAt: string | null;
+  /** The failure is open: not continued, and no later turn. */
+  continuable: boolean;
+};
+
+/**
+ * The platform's two conversation notices: `MODEL_CHANGED`, the conversation moved to another runtime or model (`text` says
+ * from which to which); `CONTINUED`, a failed turn was continued (`text` is empty).
+ */
+export type ApplicationAgentConversationNotice = "MODEL_CHANGED" | "CONTINUED";
+
+/** One entry of the version-2 history: today's entries, a failure with its facts, and the platform's notices. */
+export type ApplicationAgentConversationEntryV2 =
+  | Exclude<ApplicationAgentConversationEntry, { kind: "TURN_FAILURE" }>
+  | (ApplicationAgentConversationEntryBase & { kind: "TURN_FAILURE"; message: string; failure: ApplicationAgentTurnFailureFacts })
+  | (ApplicationAgentConversationEntryBase & { kind: "NOTICE"; notice: ApplicationAgentConversationNotice; text: string });
+
+/** A version-2 page: the conversation's history with the facts switching needs. */
+export type ApplicationAgentConversationPageV2 = Omit<ApplicationAgentConversationPage, "entries"> & {
+  version: 2;
+  entries: ApplicationAgentConversationEntryV2[];
+  /** `null` when the conversation's run has no stored launch. */
+  model: ApplicationAgentConversationModel | null;
+};
+
+/** One setting of a model (for example Thinking), as the product's model picker reads it. */
+export type ApplicationAgentModelSetting = {
+  name: string;
+  type: string;
+  values?: readonly unknown[];
+  minimum?: number;
+  maximum?: number;
+  default?: unknown;
+  description?: string;
+};
+
+/** One model a conversation can switch to now. */
+export type ApplicationAgentSwitchOption = ApplicationAgentModelRef & {
+  runtimeName: string;
+  providerName: string;
+  modelName: string;
+  settings: ApplicationAgentModelSetting[] | null;
+};
+
+/**
+ * What a picker offers: the models that can run now (without the failed one, for a failed turn), and the model preselected
+ * for that failure (`null` without a failure, or when the node has none to suggest).
+ */
+export type ApplicationAgentSwitchOptions = {
+  models: ApplicationAgentSwitchOption[];
+  suggested: ApplicationAgentModelChoice | null;
+};
+
+/** A switch of one conversation: `from` is the model the person saw, `turnId` the failed turn it is for (`null`: none). */
+export type ApplicationAgentModelSwitch = {
+  from: ApplicationAgentModelRef;
+  to: ApplicationAgentModelChoice;
+  turnId: string | null;
+};
+
+/**
+ * `SWITCHED`: the conversation continues on `to` from its next input. `ALREADY_SWITCHED`: it is no longer on `from`, or a
+ * switch is pending. `ALREADY_CONTINUED`: the named failure was continued, or a later turn ran. `WORKING`: the agent is
+ * working. `REFUSED`: the node refused the model (`reason`). Only `SWITCHED` changes anything.
+ */
+export type ApplicationAgentSwitchOutcome = "SWITCHED" | "ALREADY_SWITCHED" | "ALREADY_CONTINUED" | "WORKING" | "REFUSED";
+
+export type ApplicationAgentSwitchResult = { outcome: ApplicationAgentSwitchOutcome; reason: string | null };
+
+/**
+ * `ACCEPTED`: the agent took the continue notice. `ALREADY_CONTINUED`: another device or the platform continued it first.
+ * `NOT_CONTINUABLE`: the turn has no open failure. `NOT_ACCEPTED`: the agent did not take it (`reason`); nothing changed.
+ */
+export type ApplicationAgentContinueOutcome = "ACCEPTED" | "ALREADY_CONTINUED" | "NOT_CONTINUABLE" | "NOT_ACCEPTED";
+
+export type ApplicationAgentContinueResult = { outcome: ApplicationAgentContinueOutcome; reason: string | null };
+
+export type ApplicationAgentSwitchModelInput = ApplicationAgentModelSwitch & { address: ApplicationAgentTargetAddress };
+
+export type ApplicationAgentContinueTurnInput = { address: ApplicationAgentTargetAddress; turnId: string };

@@ -55,6 +55,8 @@ export class ApplicationEngineContextCapabilityHandler {
           return null;
         case "reopen": return orchestration.reopenRunBinding(applicationId, input.input.bindingId);
         case "shutDownIfIdle": return orchestration.shutDownRunBindingIfIdle(applicationId, input.input.bindingId);
+        case "switchModel": return orchestration.switchConversationModel(applicationId, input.input);
+        case "continueTurn": return orchestration.continueConversationTurn(applicationId, input.input);
       }
     }
     if (input.capability === "agentResources") {

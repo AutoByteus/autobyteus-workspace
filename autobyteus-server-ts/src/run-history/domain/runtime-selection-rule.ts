@@ -15,6 +15,13 @@ import type { ConfiguredAgentExecutionNode } from "./run-execution-tree-shared-r
  * `RunModelSelectionService`); this rule applies it instead of inferring it from whether the agent runtime differs.
  */
 
+/**
+ * What an in-place switch does when a switch is already pending (autobyteus-844 SR-006): `refuse` (the default, R-12: the
+ * main product's failed-turn card and Model Routing), or `re_edit` it through this rule as a Settings save does (an
+ * application's own switch, which is offered again before the next message).
+ */
+export type PendingSwitchRule = "refuse" | "re_edit";
+
 /** A record's binding and its pending switch, whatever fields the record keeps them in. */
 export type RuntimeBindingState = Readonly<{
   binding: RunProviderBinding;

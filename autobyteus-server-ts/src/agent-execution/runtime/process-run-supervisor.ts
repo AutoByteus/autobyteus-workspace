@@ -20,6 +20,7 @@ import { AgentRunResourceManager } from "../services/agent-run-resource-manager.
 import { AgentRunActivationRegistry } from "../runtime/agent-run-activation-registry.js";
 import { backendFactoriesOf, type AgentRunExecutionProfile, type AgentRunExecutionProfileKind } from "./agent-run-execution-profile.js";
 import { createApplicationRunViews, createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
+import { createApplicationConversationRuns } from "./application-conversation-runs.js";
 import { createApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import { AgentRunProviderInputNormalizer } from "../input/agent-run-provider-input-normalizer.js";
 import { ContextFileLayout } from "../../context-files/store/context-file-layout.js";
@@ -360,6 +361,9 @@ export class ProcessRunSupervisor {
         memoryLocations: memoryLocationService, runViews: createApplicationRunViews(memoryDir, peerRunOf),
         runRows: createApplicationRunRows({ memoryDir, tree: input.delegationIndex,
           agentCatalog: historyCatalogService, teamCatalog: teamRunHistoryCatalogService }),
+        agentRuntimeSwitch: lifecycleService,
+        conversationRuns: createApplicationConversationRuns({ claims: input.turnFailureClaims, agentRuns: agentRunService,
+          teamRuns: teamRunService, metadata: metadataService, memoryLocations: memoryLocationService }),
         attachApplicationProfile: (profile) => processAgentRuns.attachApplicationProfile(profile),
       });
       const delegatedWorkGuard = new DelegatedWorkGuard({ tree: input.delegationIndex,

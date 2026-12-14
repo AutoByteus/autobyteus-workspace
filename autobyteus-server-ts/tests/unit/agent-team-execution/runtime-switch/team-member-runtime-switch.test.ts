@@ -99,4 +99,29 @@ describe("RootTeamRun.switchAgentRuntime", () => {
     expect(member.launchConfiguration.runtimeKind).toBe(RuntimeKind.CLAUDE_AGENT_SDK);
     expect(member.pendingRuntimeSwitch?.cause).toEqual(CAUSE);
   });
+
+  it("autobyteus-844: a switch without a notice switches only the member and posts nothing", async () => {
+    const f = await failedCoordinator();
+    const coordinator = f.handles.get("run-coordinator")!;
+    const posted = coordinator.handle.postMessage.mock.calls.length;
+    await expect(f.root.switchAgentRuntime("run-coordinator", { ...request(), cause: null, notice: null })).resolves.toEqual({ kind: "switched" });
+    expect(coordinator.handle.postMessage.mock.calls.length).toBe(posted);
+    expect(f.root.getExecutionTreeSnapshot().rootTeam.members.find((node) => node.agentRunId === "run-coordinator")!.launchConfiguration)
+      .toMatchObject({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" });
+  });
+
+  it("SR-006: an application's switch re-edits the member's pending switch from the launch it is on now; the first `from` stays", async () => {
+    const f = await failedCoordinator();
+    const appRequest = (from: AgentRuntimeSwitchRequest["from"], llmModelIdentifier: string): AgentRuntimeSwitchRequest =>
+      ({ from, launch: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier, llmConfig: null }, cause: null, notice: null, pendingSwitch: "re_edit" });
+    const member = () => f.root.getExecutionTreeSnapshot().rootTeam.members.find((node) => node.agentRunId === "run-coordinator")!;
+    await expect(f.root.switchAgentRuntime("run-coordinator", appRequest(request().from, "opus"))).resolves.toEqual({ kind: "switched" });
+    const first = member().pendingRuntimeSwitch!;
+    // Another device that still shows the old launch is told so.
+    await expect(f.root.switchAgentRuntime("run-coordinator", appRequest(request().from, "sonnet"))).resolves.toEqual({ kind: "already_switched" });
+    await expect(f.root.switchAgentRuntime("run-coordinator",
+      appRequest({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }, "sonnet"))).resolves.toEqual({ kind: "switched" });
+    expect(member().launchConfiguration.llmModelIdentifier).toBe("sonnet");
+    expect(member().pendingRuntimeSwitch).toEqual(first);
+  });
 });

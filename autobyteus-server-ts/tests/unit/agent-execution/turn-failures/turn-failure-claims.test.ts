@@ -119,4 +119,19 @@ describe("TurnFailureClaims", () => {
       expect(await claims.claim("run-1", "turn-1", run.dir)).toEqual({ kind: "claimed", turnId: "turn-1" });
     });
   });
+
+  it("tells an app what a claim would answer, and which turn can be continued, without taking the claim (autobyteus-844)", async () => {
+    run.user("turn-1").failure("turn-1");
+    await expect(claims.stateOf("run-1", "turn-1", run.dir)).resolves.toBe("open");
+    await expect(claims.continuableTurnOf("run-1", run.dir)).resolves.toBe("turn-1");
+    await expect(claims.stateOf("run-1", "turn-0", run.dir)).resolves.toBe("not_continuable");
+    // Nothing was taken by asking.
+    expect((await claims.claim("run-1", "turn-1", run.dir)).kind).toBe("claimed");
+    await expect(claims.stateOf("run-1", "turn-1", run.dir)).resolves.toBe("already_continued");
+    await expect(claims.continuableTurnOf("run-1", run.dir)).resolves.toBeNull();
+    claims.release("run-1", "turn-1");
+    run.user("turn-2").assistant("turn-2");
+    await expect(claims.stateOf("run-1", "turn-1", run.dir)).resolves.toBe("not_continuable");
+    await expect(claims.continuableTurnOf("run-1", run.dir)).resolves.toBeNull();
+  });
 });
