@@ -6,6 +6,8 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, design-spec.md, part 1 (FU-792-14) | N/A | Initial Baseline, Small / Low | SR-001 | Ready for direct API/E2E |
 | IR-002 | Solution Designer, part 2 (840-F3); note during the round on part 3 | N/A | Small / Low | SR-002, SR-003 | Implemented and checked; goes on with part 3 |
+| IR-003 | Architecture Reviewer, part 3 pass | AR-003 (noted; fixed by SR-005) | Medium / High | SR-004, SR-005, ARCH-REV-002 | Ready for source review |
+| IR-004 | Solution Designer, part 4 (840-F4) | P-9 | Design Impact (part 4 Small / Low; package Medium / High) | SR-006 | Implemented as designed; AC-11 returned to the Solution Designer |
 
 ## IR-001 — Restart now restarts Windows, and says so when Windows refuses
 
@@ -25,3 +27,21 @@
 - Next: parts 2 and 3 go on together.
 - Limits: the WSL archive is not built; not run on WSL (AC-4, half of AC-6).
 
+## IR-003 — The Windows Linux's own files follow the app
+
+- Trigger: the Architecture Reviewer's pass of part 3 (ARCH-REV-002 on SR-004). Prior result: IR-002, implemented and checked, held to travel with part 3. CRR, API-REV, DR for parts 2 and 3: N/A. AR-003 is a wording fix owned by the Solution Designer (done in SR-005).
+- Behavior: UC-3, REQ-7…10, AC-7…10; part 2's UC-2, AC-4…6 travel with it.
+- Delta (`3c8e7bf626`): the layer files move to `docker/wsl/layer/` with a new `install-wsl-layer.sh`; `Dockerfile.wsl` runs it and `check-archive.sh` checks its id; `wslLayerBundle.ts` and `build.ts` pack `wsl-layer.tar` for Windows; `wslLayer.ts`, `WslHost.rootWithInput` and `WindowsServerManager.prepareStart` install it before a start; tests.
+- Validation: [handoff](implementation-handoff.md), Checks Run (IMP-14…19).
+- Next: source review.
+- Limits: no WSL archive or Windows build; nothing run on WSL or a PC.
+
+## IR-004 — The Windows update installs silently
+
+- Trigger: Solution Designer's part 4 package (SR-006, DEC-9). Prior result: IR-003 implemented and checked, ready for source review; not yet handed off, because part 4 joins the same build. ARCH-REV for part 4, CRR, API-REV, DR: N/A.
+- Behavior: UC-4, REQ-11, REQ-12, AC-11, AC-12.
+- Delta (`3a0e024106`): `electron/updater/appUpdater.ts` calls `quitAndInstall(true, true)` with a comment; `appUpdater.spec.ts`, `appUpdaterAutomatic.spec.ts`, `appUpdaterAutomaticMac.spec.ts` expect it.
+- Validation: [handoff](implementation-handoff.md), Checks Run (IMP-19…21).
+- Result: **Design Impact.** The installed app chooses the installer's arguments, so beta.3 → next beta (AC-11) still runs interactively. Options A and B are in the handoff.
+- Next: `/solution_designer`; the cumulative package goes to source review after the decision.
+- Limits: no real update run on any platform.

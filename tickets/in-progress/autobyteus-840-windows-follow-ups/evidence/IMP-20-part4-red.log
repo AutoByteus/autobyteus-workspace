@@ -1,0 +1,483 @@
+# IMP-20 — part 4 red: the three updater specs expect (true, true), code unchanged
+HEAD 4b01d191a1; 2026-12-14T10:50:01Z; node v22.23.1; load { 33.56 55.58 59.62 }
+uncommitted source:
+ M electron/updater/__tests__/appUpdater.spec.ts
+ M electron/updater/__tests__/appUpdaterAutomatic.spec.ts
+ M electron/updater/__tests__/appUpdaterAutomaticMac.spec.ts
+$ pnpm test:electron --run updater/__tests__/appUpdater.spec updater/__tests__/appUpdaterAutomatic.spec updater/__tests__/appUpdaterAutomaticMac.spec
+
+> autobyteus@1.5.17-beta.2 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run updater/__tests__/appUpdater.spec updater/__tests__/appUpdaterAutomatic.spec updater/__tests__/appUpdaterAutomaticMac.spec
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/electron
+
+ ❯ updater/__tests__/appUpdaterAutomaticMac.spec.ts (17 tests | 2 failed) 53ms
+   × AppUpdater automatic install order on macOS (autobyteus-356) > stops nothing until the native event: status stays downloaded, the switch is read, then it installs 14ms
+     → expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > a native refusal before the zip is served (error, error, rejection; activeOperation download) > records install with a plain reason, blocks V, runs no recovery, clears the stage, and nothing overwrites its state 3ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > a native refusal before the zip is served (error, error, rejection; activeOperation download) > a later check finding V starts nothing; finding W starts W 3ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > a native refusal before the zip is served (error, error, rejection; activeOperation download) > a later real error still shows 2ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > a native refusal after the zip is served (one error; activeOperation null) > records install with a plain reason, blocks V, runs no recovery, clears the stage, and nothing overwrites its state 2ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > a native refusal after the zip is served (one error; activeOperation null) > a later check finding V starts nothing; finding W starts W 3ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > a native refusal after the zip is served (one error; activeOperation null) > a later real error still shows 2ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > the bound: failure with its own reason, no recovery, status stays downloaded and the click still works 2ms
+   × AppUpdater automatic install order on macOS (autobyteus-356) > switch off drops the wait with nothing recorded; on again after Squirrel finished installs at once 3ms
+     → expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > switch on while Squirrel still works waits; every re-emit resets readiness, whatever the switch says 2ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > a click during the wait ends it: a later native error follows the manual path, and the bound never fires 3ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > no check and no download run during the wait, for every source; V stays unblocked and the native event installs it 2ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > a check after the wait ended runs as today, and its failure does not touch automaticFailure 3ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > switch on with V staged, status available and readiness true installs with no second native fetch (N-13) 2ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > switch on with V staged, status available and readiness false downloads again and waits for the native answer (F-15) 2ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > switch on while a manual check runs, with V staged and ready, also needs no second fetch (N-19) 1ms
+   ✓ AppUpdater automatic install order on macOS (autobyteus-356) > after the native event, a failure after the stop records the restart reason and recovers once 3ms
+ ❯ updater/__tests__/appUpdaterAutomatic.spec.ts (23 tests | 5 failed) 66ms
+   ✓ AppUpdater automatic update (autobyteus-356) > is off on a fresh profile and then changes nothing: no download, no install (AC-001) 5ms
+   ✓ AppUpdater automatic update (autobyteus-356) > refuses a non-boolean value and writes nothing 1ms
+   × AppUpdater automatic update (autobyteus-356) > on: a found release downloads, installs and restarts without a click; the next launch says AUTO_UPDATED (AC-002) 8ms
+     → expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+   ✓ AppUpdater automatic update (autobyteus-356) > a switch turned off before the download finishes does not install 2ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a failed download is recorded once, shows AUTO_FAILED, and is tried again at the next check (AC-005) 5ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a failed install when the install throws (a): recorded, recovery once, and that version is not tried again (AC-005) 5ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a failed install when preparation fails (a): recorded, recovery once, and that version is not tried again (AC-005) 4ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a failed install when the updater reports an error during the install (b): recorded, recovery once, and that version is not tried again (AC-005) 3ms
+   ✓ AppUpdater automatic update (autobyteus-356) > an install the app does not quit for within 60 s is a failure (c): recorded, recovery once, nothing more for that version (N-6) 3ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a check while the requested install is under way does not start that version again (SR-003 AR-001) 2ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a native refusal during the preparation waits for it, skips quitAndInstall, then recovers once (F-API-002) 4ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a preparation that fails after a refusal still recovers once (F-API-002) 2ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a refusal before the preparation started cancels the install: nothing stops, no recovery, the version stays blocked (F-API-002) 2ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a refused install also rejecting the download keeps the install failure as the state (F-API-002) 2ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a download rejection with no automatic install requested is still a download error (manual path) 1ms
+   ✓ AppUpdater automatic update (autobyteus-356) > an updater error during the install and then the quit bound recover only once (N-6) 2ms
+   ✓ AppUpdater automatic update (autobyteus-356) > the app quitting within the bound lets the install go ahead 2ms
+   ✓ AppUpdater automatic update (autobyteus-356) > a manual install is never bounded (switch off) 1ms
+   × AppUpdater automatic update (autobyteus-356) > turning the switch on when an update is downloaded installs it at once (REQ-002) 2ms
+     → expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+   × AppUpdater automatic update (autobyteus-356) > turning the switch on when an update is found downloads and installs it (REQ-002) 2ms
+     → expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+   × AppUpdater automatic update (autobyteus-356) > turning the switch on with V staged and a later check at `available` installs V with no second download (N-13) 2ms
+     → expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+   × AppUpdater automatic update (autobyteus-356) > with a newer W found over a staged V, turning the switch on downloads W (the cache re-emit is proven by electronUpdaterCachedDownload.spec.ts) 2ms
+     → expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+   ✓ AppUpdater automatic update (autobyteus-356) > no newer release found: nothing is downloaded 1ms
+ ❯ updater/__tests__/appUpdater.spec.ts (46 tests | 2 failed) 1250ms
+   ✓ AppUpdater > managed verification is the only readiness authority; automatic download never invokes native install 110ms
+   ✓ AppUpdater > opt-out during verification restores manual actions after the stale receipt settles 116ms
+   ✓ AppUpdater > lost managed receipt clears provisional failure across restart and re-stages a cached update automatically 159ms
+   ✓ AppUpdater > managed failure continuation (CRR-001, BEH-004) > retains the automatic block after explicit Download, while allowing ordinary quit 106ms
+   ✓ AppUpdater > managed failure continuation (CRR-001, BEH-004) > retains the automatic block after explicit Download, while allowing manual refusal 155ms
+   ✓ AppUpdater > managed failure continuation (CRR-001, BEH-004) > retains the automatic block after explicit Download, while allowing manual receipt loss 157ms
+   ✓ AppUpdater > managed failure continuation (CRR-001, BEH-004) > retains the automatic block after explicit Download, while allowing manual success 105ms
+   ✓ AppUpdater > managed failure continuation (CRR-001, BEH-004) > allows a later ordinary exit after manual unknown commit, without retry or relaunch 103ms
+   ✓ AppUpdater > managed failure continuation (CRR-001, BEH-004) > allows a later ordinary exit after manual stop failed, without retry or relaunch 103ms
+   ✓ AppUpdater > managed failure continuation (CRR-001, BEH-004) > allows a later ordinary exit after manual server exit unconfirmed, without retry or relaunch 103ms
+   ✓ AppUpdater > registers IPC handlers and broadcasts initial state on initialize 2ms
+   ✓ AppUpdater > runs startup auto-check only for packaged app 2ms
+   ✓ AppUpdater > maps update events to state and broadcasts progress 1ms
+   ✓ AppUpdater > classifies manual network check failures and keeps raw diagnostics out of state 1ms
+   ✓ AppUpdater > ignores duplicate provider error events without overwriting the original operation 1ms
+   ✓ AppUpdater > classifies missing latest metadata as a release-preparing safe error 0ms
+   × AppUpdater > accepts install only after update-downloaded and triggers quitAndInstall 3ms
+     → expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+   × AppUpdater > awaits preparation before installation and does not install when preparation fails 1ms
+     → expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+   ✓ AppUpdater > turns failed preparation into install error without invoking installation 2ms
+   ✓ AppUpdater > maps synchronous install invocation failure to updater error state 1ms
+   ✓ AppUpdater > update channel > defaults to stable without a saved preference and applies the stable policy 0ms
+   ✓ AppUpdater > update channel > loads a saved beta preference on initialize 1ms
+   ✓ AppUpdater > update channel > flags a running pre-release build 0ms
+   ✓ AppUpdater > update channel > re-applies the channel policy before every check 1ms
+   ✓ AppUpdater > update channel > persists, applies and re-checks when switching to beta while idle 1ms
+   ✓ AppUpdater > update channel > replaces a beta offer with the stable result when switching back to stable 1ms
+   ✓ AppUpdater > update channel > re-checks after an error state 1ms
+   ✓ AppUpdater > update channel > refuses a change while checking, downloading, downloaded or installing 1ms
+   ✓ AppUpdater > update channel > starts with no staged update and marks one staged on update-downloaded 0ms
+   ✓ AppUpdater > update channel > keeps the channel locked after a staged download and a manual check ending in available 1ms
+   ✓ AppUpdater > update channel > keeps the channel locked after a staged download and a manual check ending in no-update 1ms
+   ✓ AppUpdater > update channel > keeps the channel locked after a staged download and a manual check ending in error 1ms
+   ✓ AppUpdater > update channel > refuses an invalid channel value 0ms
+   ✓ AppUpdater > update channel > still applies the channel for the session when saving fails 0ms
+   ✓ AppUpdater > update channel > does not re-check in an unpackaged runtime 1ms
+   ✓ AppUpdater > update channel > never assigns autoUpdater.channel 1ms
+   ✓ AppUpdater > update notification (DS-004) > records a found version as a waiting, unread notification with the GitHub release page 1ms
+   ✓ AppUpdater > update notification (DS-004) > marks it read and keeps it after a restart, then handles it when the app runs the new version 1ms
+   ✓ AppUpdater > update notification (DS-004) > a newer version replaces the waiting notification and makes it unread again (REQ-005) 1ms
+   ✓ AppUpdater > update notification (DS-004) > removes a waiting notification when the version is no longer offered and nothing was updated (DEC-015) 0ms
+   ✓ AppUpdater > update notification (DS-004) > refuses to clear a waiting notification 0ms
+   ✓ AppUpdater > update notification (DS-004) > Download after a restart re-checks first, then downloads only when the update is available 1ms
+   ✓ AppUpdater > update notification (DS-004) > Download after a restart shows the check result and downloads nothing when no update is offered 0ms
+   ✓ AppUpdater > update notification (DS-004) > checks the generic test feed and gives no release page under it (REQ-019, DEC-017) 1ms
+   ✓ AppUpdater > update notification (DS-004) > never sets a feed URL without the test feed 0ms
+   ✓ AppUpdater > update notification (DS-004) > a found update never downloads by itself (REQ-015) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  updater/__tests__/appUpdater.spec.ts > AppUpdater > accepts install only after update-downloaded and triggers quitAndInstall
+AssertionError: expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ updater/__tests__/appUpdater.spec.ts:514:44
+    512| 
+    513|     await vi.advanceTimersByTimeAsync(100);
+    514|     expect(autoUpdaterMock.quitAndInstall).toHaveBeenCalledWith(true, …
+       |                                            ^
+    515|   });
+    516| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  updater/__tests__/appUpdater.spec.ts > AppUpdater > awaits preparation before installation and does not install when preparation fails
+AssertionError: expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ updater/__tests__/appUpdater.spec.ts:526:44
+    524|     expect(prepare).toHaveBeenCalledOnce(); expect(autoUpdaterMock.qui…
+    525|     finish(); await vi.advanceTimersByTimeAsync(0);
+    526|     expect(autoUpdaterMock.quitAndInstall).toHaveBeenCalledWith(true, …
+       |                                            ^
+    527|   });
+    528| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  updater/__tests__/appUpdaterAutomatic.spec.ts > AppUpdater automatic update (autobyteus-356) > on: a found release downloads, installs and restarts without a click; the next launch says AUTO_UPDATED (AC-002)
+AssertionError: expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ updater/__tests__/appUpdaterAutomatic.spec.ts:148:36
+    146|     await vi.advanceTimersByTimeAsync(100);
+    147|     expect(prepare).toHaveBeenCalledOnce();
+    148|     expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
+       |                                    ^
+    149|     quitApp();
+    150|     await vi.advanceTimersByTimeAsync(61_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  updater/__tests__/appUpdaterAutomatic.spec.ts > AppUpdater automatic update (autobyteus-356) > turning the switch on when an update is downloaded installs it at once (REQ-002)
+AssertionError: expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ updater/__tests__/appUpdaterAutomatic.spec.ts:412:36
+    410|     expect(app.getState().status).toBe('installing');
+    411|     await vi.advanceTimersByTimeAsync(100);
+    412|     expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
+       |                                    ^
+    413|   });
+    414| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  updater/__tests__/appUpdaterAutomatic.spec.ts > AppUpdater automatic update (autobyteus-356) > turning the switch on when an update is found downloads and installs it (REQ-002)
+AssertionError: expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ updater/__tests__/appUpdaterAutomatic.spec.ts:422:36
+    420|     expect(updater.downloadUpdate).toHaveBeenCalledOnce();
+    421|     await vi.advanceTimersByTimeAsync(100);
+    422|     expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
+       |                                    ^
+    423|   });
+    424| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  updater/__tests__/appUpdaterAutomatic.spec.ts > AppUpdater automatic update (autobyteus-356) > turning the switch on with V staged and a later check at `available` installs V with no second download (N-13)
+AssertionError: expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ updater/__tests__/appUpdaterAutomatic.spec.ts:436:36
+    434|     expect(updater.downloadUpdate).toHaveBeenCalledOnce();
+    435|     await vi.advanceTimersByTimeAsync(100);
+    436|     expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
+       |                                    ^
+    437|   });
+    438| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  updater/__tests__/appUpdaterAutomatic.spec.ts > AppUpdater automatic update (autobyteus-356) > with a newer W found over a staged V, turning the switch on downloads W (the cache re-emit is proven by electronUpdaterCachedDownload.spec.ts)
+AssertionError: expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ updater/__tests__/appUpdaterAutomatic.spec.ts:448:36
+    446|     expect(updater.downloadUpdate).toHaveBeenCalledTimes(2);
+    447|     await vi.advanceTimersByTimeAsync(100);
+    448|     expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
+       |                                    ^
+    449|     expect(readRecord().automatic).toMatchObject({ version: '1.3.0' });
+    450|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  updater/__tests__/appUpdaterAutomaticMac.spec.ts > AppUpdater automatic install order on macOS (autobyteus-356) > stops nothing until the native event: status stays downloaded, the switch is read, then it installs
+AssertionError: expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ updater/__tests__/appUpdaterAutomaticMac.spec.ts:110:36
+    108|     await flush(100);
+    109|     expect(prepare).toHaveBeenCalledOnce();
+    110|     expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
+       |                                    ^
+    111|   });
+    112| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  updater/__tests__/appUpdaterAutomaticMac.spec.ts > AppUpdater automatic install order on macOS (autobyteus-356) > switch off drops the wait with nothing recorded; on again after Squirrel finished installs at once
+AssertionError: expected "spy" to be called with arguments: [ true, true ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   true,
++   false,
+    true,
+  ]
+
+
+Number of calls: 1
+
+ ❯ updater/__tests__/appUpdaterAutomaticMac.spec.ts:200:36
+    198|     expect(app.getState().status).toBe('installing');
+    199|     await flush(100);
+    200|     expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
+       |                                    ^
+    201|   });
+    202| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  9 failed | 77 passed (86)
+   Start at  11:50:01
+   Duration  1.72s (transform 291ms, setup 0ms, collect 543ms, tests 1.37s, environment 0ms, prepare 203ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
