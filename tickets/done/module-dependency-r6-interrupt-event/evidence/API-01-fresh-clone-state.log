@@ -1,0 +1,32 @@
+# API-01-fresh-clone-state | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:36:36Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+branch: HEAD
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-ts/dist
+absent  autobyteus-ts/dist/memory/turn-interruption-trace.js
+absent  autobyteus-server-ts/dist
+absent  autobyteus-server-ts/node_modules
+absent  autobyteus-ts/node_modules
+absent  autobyteus-web/.nuxt
+absent  autobyteus-web/electron-dist
+absent  .gitmodules
+--- product diff against the base (non-ticket):
+M	autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts
+A	autobyteus-server-ts/tests/unit/agent-memory/native-interrupted-tool-result-agreement.test.ts
+M	autobyteus-ts/src/agent/loop/agent-turn-runner.ts
+M	autobyteus-ts/src/memory/memory-manager.ts
+M	autobyteus-ts/src/memory/operation-boundary-trace.ts
+A	autobyteus-ts/src/memory/turn-interruption-trace.ts
+--- the new core module:
+/**
+ * Stored `source_event` of the records memory writes because a turn was interrupted: the operation-boundary
+ * note and the interrupted results of the turn's open tool calls. It equals the runtime event's class name
+ * (`AgentTurnInterruptedEvent`) but is stored data, so it stays a literal here: renaming the class must not
+ * change stored records. Read by `getOperationBoundaryNoteContent` and the server's `isInterruptedToolResult`.
+ */
+export const AGENT_TURN_INTERRUPTED_SOURCE_EVENT = 'AgentTurnInterruptedEvent';
+# exit 0  (2026-12-14T09:36:37Z)

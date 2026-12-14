@@ -1,0 +1,385 @@
+{
+ "A_interrupt_open_call_then_next_message": {
+  "records": [
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "trace_type": "system_instruction",
+    "content": "You are the API-07 agent.",
+    "source_event": "SYSTEM_INSTRUCTIONS_SUPPLIED"
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 1,
+    "trace_type": "user",
+    "content": "Check Berlin.",
+    "source_event": "LLMUserMessageReadyEvent",
+    "media": {
+     "images": [],
+     "audio": [],
+     "video": []
+    }
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 2,
+    "trace_type": "assistant",
+    "content": "Calling.",
+    "source_event": "LlmPhase"
+   },
+   {
+    "id": "rt_<ms>_turn_0001_call_a_call",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 3,
+    "trace_type": "tool_call",
+    "content": "",
+    "source_event": "PendingToolInvocationEvent",
+    "tool_name": "block_tool",
+    "tool_call_id": "call_a",
+    "tool_args": {
+     "city": "Berlin"
+    }
+   },
+   {
+    "id": "rt_<ms>_turn_0001_call_b_call",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 4,
+    "trace_type": "tool_call",
+    "content": "",
+    "source_event": "PendingToolInvocationEvent",
+    "tool_name": "block_tool",
+    "tool_call_id": "call_b",
+    "tool_args": {
+     "city": "Paris"
+    }
+   },
+   {
+    "id": "rt_<ms>_turn_0001_call_a_result",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 5,
+    "trace_type": "tool_result",
+    "content": "",
+    "source_event": "ToolResultEvent",
+    "tool_name": "block_tool",
+    "tool_call_id": "call_a",
+    "tool_args": {
+     "city": "Berlin"
+    },
+    "tool_result": null,
+    "tool_error": "Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a')."
+   },
+   {
+    "id": "rt_<ms>_turn_0001_call_b_result",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 6,
+    "trace_type": "tool_result",
+    "content": "",
+    "source_event": "AgentTurnInterruptedEvent",
+    "tool_name": "block_tool",
+    "tool_call_id": "call_b",
+    "tool_args": {
+     "city": "Paris"
+    },
+    "tool_result": null,
+    "tool_error": "api-stop-with-open-call"
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 7,
+    "trace_type": "operation_boundary",
+    "content": "System note: turn 'turn_0001' was interrupted before normal completion. Reason: api-stop-with-open-call. Preserve accepted user input and completed facts as history, but treat the interrupted request as cancelled. Do not retry, resume, or execute any incomplete tool-call protocol or requested actions from that turn unless a later user message explicitly asks to perform them again. Treat the next user message as the active instruction.",
+    "source_event": "AgentTurnInterruptedEvent"
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0002",
+    "seq": 1,
+    "trace_type": "user",
+    "content": "Are you still there?",
+    "source_event": "LLMUserMessageReadyEvent",
+    "media": {
+     "images": [],
+     "audio": [],
+     "video": []
+    }
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0002",
+    "seq": 2,
+    "trace_type": "assistant",
+    "content": "Next answer.",
+    "source_event": "LlmPhase"
+   }
+  ],
+  "requests": [
+   [
+    {
+     "role": "system",
+     "content": "You are the API-07 agent."
+    },
+    {
+     "role": "user",
+     "content": "Check Berlin."
+    }
+   ],
+   [
+    {
+     "role": "system",
+     "content": "You are the API-07 agent."
+    },
+    {
+     "role": "user",
+     "content": "Check Berlin."
+    },
+    {
+     "role": "assistant",
+     "content": "Calling."
+    },
+    {
+     "role": "tool",
+     "content": null
+    },
+    {
+     "role": "tool",
+     "content": null
+    },
+    {
+     "role": "system",
+     "content": "System note: turn 'turn_0001' was interrupted before normal completion. Reason: api-stop-with-open-call. Preserve accepted user input and completed facts as history, but treat the interrupted request as cancelled. Do not retry, resume, or execute any incomplete tool-call protocol or requested actions from that turn unless a later user message explicitly asks to perform them again. Treat the next user message as the active instruction."
+    },
+    {
+     "role": "user",
+     "content": "Are you still there?"
+    }
+   ]
+  ]
+ },
+ "B_runtime_stop_open_call": {
+  "records": [
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "trace_type": "system_instruction",
+    "content": "You are the API-07 agent.",
+    "source_event": "SYSTEM_INSTRUCTIONS_SUPPLIED"
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 1,
+    "trace_type": "user",
+    "content": "Check Berlin.",
+    "source_event": "LLMUserMessageReadyEvent",
+    "media": {
+     "images": [],
+     "audio": [],
+     "video": []
+    }
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 2,
+    "trace_type": "assistant",
+    "content": "Calling.",
+    "source_event": "LlmPhase"
+   },
+   {
+    "id": "rt_<ms>_turn_0001_call_a_call",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 3,
+    "trace_type": "tool_call",
+    "content": "",
+    "source_event": "PendingToolInvocationEvent",
+    "tool_name": "block_tool",
+    "tool_call_id": "call_a",
+    "tool_args": {
+     "city": "Berlin"
+    }
+   },
+   {
+    "id": "rt_<ms>_turn_0001_call_b_call",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 4,
+    "trace_type": "tool_call",
+    "content": "",
+    "source_event": "PendingToolInvocationEvent",
+    "tool_name": "block_tool",
+    "tool_call_id": "call_b",
+    "tool_args": {
+     "city": "Paris"
+    }
+   },
+   {
+    "id": "rt_<ms>_turn_0001_call_a_result",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 5,
+    "trace_type": "tool_result",
+    "content": "",
+    "source_event": "ToolResultEvent",
+    "tool_name": "block_tool",
+    "tool_call_id": "call_a",
+    "tool_args": {
+     "city": "Berlin"
+    },
+    "tool_result": null,
+    "tool_error": "Tool 'block_tool' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call_a')."
+   },
+   {
+    "id": "rt_<ms>_turn_0001_call_b_result",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 6,
+    "trace_type": "tool_result",
+    "content": "",
+    "source_event": "AgentTurnInterruptedEvent",
+    "tool_name": "block_tool",
+    "tool_call_id": "call_b",
+    "tool_args": {
+     "city": "Paris"
+    },
+    "tool_result": null,
+    "tool_error": "runtime_stop"
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 7,
+    "trace_type": "operation_boundary",
+    "content": "System note: turn 'turn_0001' was interrupted before normal completion. Reason: runtime_stop. Preserve accepted user input and completed facts as history, but treat the interrupted request as cancelled. Do not retry, resume, or execute any incomplete tool-call protocol or requested actions from that turn unless a later user message explicitly asks to perform them again. Treat the next user message as the active instruction.",
+    "source_event": "AgentTurnInterruptedEvent"
+   }
+  ],
+  "requests": [
+   [
+    {
+     "role": "system",
+     "content": "You are the API-07 agent."
+    },
+    {
+     "role": "user",
+     "content": "Check Berlin."
+    }
+   ]
+  ]
+ },
+ "C_interrupt_midstream_then_next_message": {
+  "records": [
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "trace_type": "system_instruction",
+    "content": "You are the API-07 agent.",
+    "source_event": "SYSTEM_INSTRUCTIONS_SUPPLIED"
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 1,
+    "trace_type": "user",
+    "content": "Start something long.",
+    "source_event": "LLMUserMessageReadyEvent",
+    "media": {
+     "images": [],
+     "audio": [],
+     "video": []
+    }
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 2,
+    "trace_type": "assistant",
+    "content": "partial answer",
+    "source_event": "LlmPhaseInterruptedPartial"
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0001",
+    "seq": 3,
+    "trace_type": "operation_boundary",
+    "content": "System note: turn 'turn_0001' was interrupted before normal completion. Reason: api-stop-midstream. Preserve accepted user input and completed facts as history, but treat the interrupted request as cancelled. Do not retry, resume, or execute any incomplete tool-call protocol or requested actions from that turn unless a later user message explicitly asks to perform them again. Treat the next user message as the active instruction.",
+    "source_event": "AgentTurnInterruptedEvent"
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0002",
+    "seq": 1,
+    "trace_type": "user",
+    "content": "Are you still there?",
+    "source_event": "LLMUserMessageReadyEvent",
+    "media": {
+     "images": [],
+     "audio": [],
+     "video": []
+    }
+   },
+   {
+    "id": "rt_<ms>_<uuid>",
+    "ts": "<clock>",
+    "turn_id": "turn_0002",
+    "seq": 2,
+    "trace_type": "assistant",
+    "content": "Next answer.",
+    "source_event": "LlmPhase"
+   }
+  ],
+  "requests": [
+   [
+    {
+     "role": "system",
+     "content": "You are the API-07 agent."
+    },
+    {
+     "role": "user",
+     "content": "Start something long."
+    }
+   ],
+   [
+    {
+     "role": "system",
+     "content": "You are the API-07 agent."
+    },
+    {
+     "role": "user",
+     "content": "Start something long."
+    },
+    {
+     "role": "assistant",
+     "content": "partial answer"
+    },
+    {
+     "role": "system",
+     "content": "System note: turn 'turn_0001' was interrupted before normal completion. Reason: api-stop-midstream. Preserve accepted user input and completed facts as history, but treat the interrupted request as cancelled. Do not retry, resume, or execute any incomplete tool-call protocol or requested actions from that turn unless a later user message explicitly asks to perform them again. Treat the next user message as the active instruction."
+    },
+    {
+     "role": "user",
+     "content": "Are you still there?"
+    }
+   ]
+  ]
+ }
+}

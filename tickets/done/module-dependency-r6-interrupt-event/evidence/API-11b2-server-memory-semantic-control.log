@@ -1,0 +1,31 @@
+# API-11b2-server-memory-semantic-control | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:54:43Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | CONTROL: uid 65534 in the same loopback-only user+network namespace with every capability dropped before the command (CapEff 0), disposable HOME
+# bash /tmp/api98r6/probes/semantic-control.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+uid=65534 caps: CapPrm:	0000000000000000 CapEff:	0000000000000000 
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+ ✓ tests/unit/agent-memory/agent-semantic-memory.test.ts (14 tests) 40ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  09:54:43
+   Duration  1.10s (transform 180ms, setup 196ms, import 45ms, tests 40ms, environment 0ms)
+# exit 0  (2026-12-14T09:54:44Z)

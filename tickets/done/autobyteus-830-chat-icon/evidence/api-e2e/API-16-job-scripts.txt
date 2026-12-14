@@ -1,0 +1,74 @@
+# API-16: the job runner as run. 2026-12-14. Proofline bed662f, node:22-bookworm (arm64) container.
+
+====================================================================
+== pl-blocks.py (cuts the run blocks out of the two workflow files)
+====================================================================
+# Prints each `run:` block of Proofline's ci.yml verify job and release.yml release job to its own file, verbatim, in order.
+import sys, yaml, pathlib
+
+repo, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+out.mkdir()
+for workflow, job in (("ci.yml", "verify"), ("release.yml", "release")):
+    document = yaml.safe_load((repo / ".github/workflows" / workflow).read_text())
+    steps = [step for step in document["jobs"][job]["steps"] if "run" in step]
+    for index, step in enumerate(steps, 1):
+        name = f"{job}-{index:02d}.sh"
+        (out / name).write_text(step["run"].rstrip("\n") + "\n")
+        print(name, "|", step.get("name", step["run"].splitlines()[0]))
+
+====================================================================
+== pl-linux.sh (runs them as the runner does)
+====================================================================
+#!/bin/bash
+# API-16: Proofline's ci.yml verify job and release.yml release job, run block by run block, from fresh clones on Linux.
+# In a throwaway node:22-bookworm container. /repo: my clone (read-only); /engine: the pinned release's AppImage of this
+# CPU; /blocks: the workflows' run blocks. Chromium and a recording gh stand in for what the runner has.
+set -u
+export CI=true
+status=0
+step() { echo "--- $(date -u '+%F %T')Z | $*"; }
+block() { # block <title> <file> [expected exit]
+  step "$1"
+  bash -e "/blocks/$2"
+  code=$?
+  echo "    exit $code (expected ${3:-0})"
+  [ "$code" = "${3:-0}" ] || status=1
+}
+step "install chromium (the runner has Chrome)"; apt-get update -qq >/dev/null && apt-get install -y -qq chromium >/dev/null 2>&1
+git config --global --add safe.directory '*'
+mkdir -p /tmp/stub && printf '#!/bin/sh\necho "gh stub: $*"\n[ "$1 $2" = "release download" ] && { while [ "$1" != "--dir" ]; do shift; done; mkdir -p "$2" && cp /engine/*.AppImage "$2/"; }\nexit 0\n' > /tmp/stub/gh
+chmod +x /tmp/stub/gh
+export PATH="/tmp/stub:$PATH"
+fresh() { git clone -q --no-local /repo "$1" && cd "$1" && git -c advice.detachedHead=false checkout -q bed662f && test ! -e node_modules && test ! -e dist && echo "fresh clone of $(git rev-parse --short HEAD) in $1: no node_modules, no dist"; }
+
+echo "$(uname -sm); node $(node -v); npm $(npm -v); $(tar --version | head -1); $(sha256sum --version | head -1); $(chromium --version)"
+
+fresh /work-ci || exit 2
+export GITHUB_WORKSPACE=/work-ci RUNNER_TEMP=/tmp/runner AUTOBYTEUS_RELEASE=v1.5.16-beta.9 GH_TOKEN=stub
+mkdir -p "$RUNNER_TEMP"
+block "ci: npm ci --include=dev" verify-01.sh
+block "ci: npm test" verify-02.sh
+block "ci: key scan" verify-03.sh
+block "ci: npm run build" verify-04.sh
+block "ci: engine check (the stub hands over the arm64 AppImage for the linux-x64 one)" verify-05.sh
+
+fresh /work-release || exit 2
+export GITHUB_WORKSPACE=/work-release GITHUB_ENV=/tmp/github.env GITHUB_REF_NAME=v0.3.1
+: > "$GITHUB_ENV"
+block "release: npm ci --include=dev" release-01.sh
+GITHUB_REF_NAME=v0.3.0 block "release: tag check with a wrong tag (v0.3.0): must fail" release-02.sh 1
+: > "$GITHUB_ENV"
+block "release: tag check (v0.3.1)" release-02.sh
+set -a; . "$GITHUB_ENV"; set +a
+block "release: npm run build" release-03.sh
+block "release: package file and checksum" release-04.sh
+step "release: the file and its checksum"; ls -l proofline-*; sha256sum -c "proofline-${VERSION}.tar.gz.sha256" || status=1; tar -tzvf "proofline-${VERSION}.tar.gz" | grep -E "style.css|README"
+step "release: entry check with a stray file: must fail"
+touch dist/importable-package/stray.txt
+bash -e /blocks/release-04.sh; code=$?; echo "    exit $code (expected 1)"; [ "$code" = 1 ] || status=1
+rm dist/importable-package/stray.txt
+block "release: package file again, without the stray file" release-04.sh
+block "release: publish step (recording gh)" release-05.sh
+step "after the steps"; git status --short; npm ls --depth=0 2>&1
+echo "# status $status"
+exit $status

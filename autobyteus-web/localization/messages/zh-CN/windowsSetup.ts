@@ -39,6 +39,7 @@ const windowsSetupMessages = {
   'windowsFirstStart.linux.restartLater': '准备好后请重新启动电脑。之后 AutoByteus 会继续。',
   'windowsFirstStart.linux.alreadyOn': '已经打开',
   'windowsFirstStart.restartNow': '立即重新启动',
+  'windowsFirstStart.restartFailed': 'Windows 未能重新启动。请从“开始”菜单重新启动电脑；登录后 AutoByteus 会继续。',
   'windowsFirstStart.later': '稍后',
   'windowsFirstStart.tryAgain': '重试',
   'windowsFirstStart.waitsForSpace': '等待可用空间',

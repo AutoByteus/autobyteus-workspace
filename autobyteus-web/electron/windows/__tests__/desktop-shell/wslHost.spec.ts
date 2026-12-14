@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process'
 import { it, expect, vi } from 'vitest'
 import { windowsDistribution, wslResumeEnvironment } from '../../../launch-profile/windowsDistribution'
 import { WslHost } from '../../wslHost'
@@ -16,6 +17,25 @@ it('crosses WSLENV by exact name, without parent secrets, Node mode, or bridge',
   expect(options.env).not.toHaveProperty('AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL')
   expect(options.env).not.toHaveProperty('ELECTRON_RUN_AS_NODE')
   expect(options.shell).toBeUndefined()
+})
+
+it('gives Windows programs the computer name, which shutdown.exe needs, and keeps it out of the Linux', async () => {
+  const parent = process.env.COMPUTERNAME
+  process.env.COMPUTERNAME = 'DESKTOP-FIXTURE'
+  try {
+    const host = new WslHost(windowsDistribution({ name: 'production' } as any))
+    vi.mocked(execFile).mockImplementation(((...args: any[]) => args.at(-1)(null, { stdout: '' })) as any)
+    await host.run('shutdown.exe', ['/r', '/t', '0'])
+    host.hold([], { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:54321', AUTOBYTEUS_SERVER_PORT: '54321' })
+    const ran = vi.mocked(execFile).mock.calls.at(-1)![2] as any
+    const held = spawn.mock.calls.at(-1)![2]
+    expect([ran.env.COMPUTERNAME, held.env.COMPUTERNAME]).toEqual(['DESKTOP-FIXTURE', 'DESKTOP-FIXTURE'])
+    expect(held.env.WSLENV.split(':')).not.toContain('COMPUTERNAME')
+    expect(ran.env.WSLENV).toBe('')
+  } finally {
+    if (parent === undefined) delete process.env.COMPUTERNAME
+    else process.env.COMPUTERNAME = parent
+  }
 })
 
 it('imports into the selected folder; only the setup-owned registry location is a later opening', async () => {

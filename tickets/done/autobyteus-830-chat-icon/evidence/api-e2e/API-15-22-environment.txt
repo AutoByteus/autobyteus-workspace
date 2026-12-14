@@ -1,0 +1,11 @@
+# API-15..API-22: environment of round 4. Command: this file is written by my collect script. 2026-12-14 08:52:39.
+host: macOS 26.5.2 arm64; node v22.23.1
+AutoByteus: v1.5.16 6bcf695aef5c2e70ac155325e87befad20a303ac (server and mobile web built in my clone)
+Lead Radar implementation: f7c4b15; test-only commit on top: 93fdd25 (not in any run's package)
+Proofline: bed662f (0.3.1), 4d543c3 (0.3.0, the comparison)
+release file: lead-radar-1.2.2.tar.gz sha256 f284e6056fbc40d61fd9b6d6d7cad8573bca9b47f2da1a1c5059cb7579224ccb
+release file: lead-radar-1.2.1.tar.gz sha256 d963f01ec30e513c32faa5241977117893dc0cb093fab98e42269b9f0e2ae2cf
+release file: mutant lead-radar-1.2.2.tar.gz with scroll-margin-top 72px, sha256 01254385d7566f86ccd910163d00800d0554824a6bface476127773e3d37c339 (header of the API-19 mutant logs)
+engine for API-16: AutoByteus_personal_linux-arm64-1.5.16-beta.9.AppImage sha256 6a404000f0fc2cab3f78c8c71293304a350b2af701e6c33c0c4b05c58ea14e21
+Android: my own AVD, android-35 google_apis arm64, pixel_7, headless; Chrome 124; reached over the LAN address as a paired phone
+Desktop/phone browser: Playwright Chromium 145.0.7632.6 (API-21 and API-22 logs)

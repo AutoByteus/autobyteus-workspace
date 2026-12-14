@@ -1,0 +1,6 @@
+# IMP-11a-licensing | 560aae86da | 2026-12-14T09:12:20Z | Linux aarch64, node v22.23.5
+# cmd: iso python3 scripts/check_licensing.py
+Private net: loopback only
+Licensing is consistent.
+Tracked files scanned: 9878
+# exit 0

@@ -469,9 +469,11 @@ context:
 5. `MemoryManager.projectWorkingContextForNextLlm({ mode: 'llm_safe', fenceIncompleteToolProtocolScope, includeCommittedFacts: true })`
    runs the memory-owned tool-protocol safety boundary, commits missing terminal
    raw results before replacing the repaired working-context snapshot, and
-   uses the latest trace matching that type, the interrupted turn and
-   `AgentTurnInterruptedEvent`. It adds the note to the next prompt only if the
-   content is nonempty and not already present.
+   uses the latest trace matching that type, the interrupted turn and the source
+   event [`AGENT_TURN_INTERRUPTED_SOURCE_EVENT`](../src/memory/turn-interruption-trace.ts)
+   (stored value `AgentTurnInterruptedEvent`; the runner writes it on both the
+   note and the interrupted tool results, and memory reads it back). It adds the
+   note to the next prompt only if the content is nonempty and not already present.
 
 Memory, not provider renderers, owns native tool-call protocol repair before the
 next LLM request. Complete assistant tool-call/result groups remain structured

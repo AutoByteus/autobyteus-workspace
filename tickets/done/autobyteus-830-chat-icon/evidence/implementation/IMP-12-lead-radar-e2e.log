@@ -1,0 +1,92 @@
+Check: IMP-12 — Lead Radar ui and phone e2e
+Command: RUN_LEAD_RADAR_E2E=1 npx vitest run tests/e2e/lead-radar.{ui,phone}.e2e.test.ts --no-watch (AUTOBYTEUS_SERVER_DIR and AUTOBYTEUS_WEB_DIR = my build of AutoByteus 0cb73348f5; the phone suite needs build:mobile-web first)
+Commit: Lead Radar f7c4b15
+Environment: macOS arm64; fresh scratch clone, env -i, HOME and TMPDIR in a new empty folder ($D); the Mac is shared, load average is in each log; isolated node with the project's test doubles (scripted model, Tavily stub, fake codex, empty login); Playwright Chromium
+Date: 2026-12-14
+Note: the first ui run, at f70347e, was 8 of 9: my new assertion that the page has no <header> matched the chat panel's own header. The first phone run was silently skipped because the mobile bundle was not built.
+Look for: "Tests  9 passed (9)", "Tests  1 passed (1)", "PHONE-789-01 show: {\"leadTop\":15.640625"
+
+----- ui
+Mon Dec 14 07:43:13 CET 2026
+ 7:43  up 1 day, 31 mins, 8 users, load averages: 68.57 52.39 44.29
+f7c4b15
+env D=/private/tmp/imp830r2.Bi07dy bash /private/tmp/imp830r2.Bi07dy/radar-e2e.sh ui
+
+ RUN  v3.2.7 /private/tmp/imp830r2.Bi07dy/radar
+
+(node:69317) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Enter Tavily API key is not set."," Tavily API key is not set."]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+Running detail: ui delete while running 7537007c-815e-47a8-9e30-396b0190a425 running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+Running detail: ui run view 32530e0a-52d8-45a5-96ee-8e233f1e2892 running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Idle","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2","settingsState":"read-only"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+UI-789-01 failed chat turns (Known Risk 6): [{"round":1,"shownMs":164,"lowestAfterShown":1,"expected":1},{"round":2,"shownMs":165,"lowestAfterShown":2,"expected":2},{"round":3,"shownMs":160,"lowestAfterShown":3,"expected":3},{"round":4,"shownMs":202,"lowestAfterShown":4,"expected":4},{"round":5,"shownMs":163,"lowestAfterShown":5,"expected":5}] line: "The agent couldn't finish 400 scripted failure Try again"
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload
+UI-789-02 before releasing Send: HTTP 200, ended, not working, user message and failure stored
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+API-36: 7651 responses, 0 refused by the node itself with "database is locked" (FU-005), 1 intended refusal, 0 other errors
+API-36 browser errors listed (outside the application): ["console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:52002/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts (9 tests) 64165ms
+   ✓ Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work  2295ms
+   ✓ Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved  3089ms
+   ✓ Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do  1810ms
+   ✓ Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting  1867ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first  4788ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted  3514ms
+   ✓ Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop  22816ms
+   ✓ Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload  883ms
+   ✓ Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none  587ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  07:43:14
+   Duration  64.67s (transform 88ms, setup 0ms, collect 102ms, tests 64.17s, environment 0ms, prepare 49ms)
+
+exit=0
+Mon Dec 14 07:44:19 CET 2026
+ 7:44  up 1 day, 32 mins, 8 users, load averages: 48.65 50.69 44.31
+----- phone
+Mon Dec 14 07:44:19 CET 2026
+ 7:44  up 1 day, 32 mins, 8 users, load averages: 48.65 50.69 44.31
+f7c4b15
+env D=/private/tmp/imp830r2.Bi07dy bash /private/tmp/imp830r2.Bi07dy/radar-e2e.sh phone
+
+ RUN  v3.2.7 /private/tmp/imp830r2.Bi07dy/radar
+
+(node:77763) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+PHONE-789-01 hint: {"placeholder":"Ask about these leads","value":"","textWidth":160,"room":280,"scrollHeight":45,"clientHeight":45}
+
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+PHONE-789-01 show: {"leadTop":15.640625,"addedBox":{"x":41,"y":63.640625,"width":308,"height":253.71875}}
+
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+PHONE-789-01 sheet: {"half":{"shown":true,"size":"half","top":334,"height":462,"width":390,"viewport":{"width":390,"height":796},"launcher":false,"scroll":{"scrollWidth":390,"clientWidth":390}},"tall":{"shown":true,"size":"tall","top":8,"height":788,"width":390,"viewport":{"width":390,"height":796},"launcher":false,"scroll":{"scrollWidth":390,"clientWidth":390}},"peek":{"shown":true,"size":"peek","top":728,"height":68,"width":390,"viewport":{"width":390,"height":796},"launcher":false,"scroll":{"scrollWidth":390,"clientWidth":390}},"back":{"shown":true,"size":"half","top":334,"height":462,"width":390,"viewport":{"width":390,"height":796},"launcher":false,"scroll":{"scrollWidth":390,"clientWidth":390}},"closed":{"shown":false,"size":"half","top":0,"height":0,"width":0,"viewport":{"width":390,"height":796},"launcher":true,"scroll":{"scrollWidth":390,"clientWidth":390}},"addedBox":{"x":41,"y":63.640625,"width":308,"height":253.71875}}
+
+ ✓ tests/e2e/lead-radar.phone.e2e.test.ts (1 test) 14349ms
+   ✓ Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close  8657ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  07:44:20
+   Duration  14.64s (transform 65ms, setup 0ms, collect 73ms, tests 14.35s, environment 0ms, prepare 57ms)
+
+exit=0
+Mon Dec 14 07:44:35 CET 2026
+ 7:44  up 1 day, 33 mins, 8 users, load averages: 40.78 48.84 43.76

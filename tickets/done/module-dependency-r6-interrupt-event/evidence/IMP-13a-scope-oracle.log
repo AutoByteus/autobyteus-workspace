@@ -1,0 +1,35 @@
+# IMP-13a-scope-oracle | 560aae86da | 2026-12-14T09:12:48Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r6-interrupt-event/tickets/in-progress/module-dependency-r6-interrupt-event/evidence/IMP-scripts/imp-scope-oracle.sh
+base 64ff07346de643917c4cc99997f19f278c03044e, HEAD 560aae86da
+non-ticket files changed:
+  autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts
+  autobyteus-server-ts/tests/unit/agent-memory/native-interrupted-tool-result-agreement.test.ts
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts
+  autobyteus-ts/src/memory/memory-manager.ts
+  autobyteus-ts/src/memory/operation-boundary-trace.ts
+  autobyteus-ts/src/memory/turn-interruption-trace.ts
+PASS the non-ticket diff is exactly the six designed files
+name-status (A = added, M = modified):
+  M	autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts
+  A	autobyteus-server-ts/tests/unit/agent-memory/native-interrupted-tool-result-agreement.test.ts
+  M	autobyteus-ts/src/agent/loop/agent-turn-runner.ts
+  M	autobyteus-ts/src/memory/memory-manager.ts
+  M	autobyteus-ts/src/memory/operation-boundary-trace.ts
+  A	autobyteus-ts/src/memory/turn-interruption-trace.ts
+PASS two files added (the owner module and the new test); nothing deleted or renamed
+existing tests and snapshots changed: (none expected)
+PASS no existing test or snapshot file modified
+PASS the owner module has no imports (leaf)
+PASS exactly one quoted spelling of the value in C and S src: autobyteus-ts/src/memory/turn-interruption-trace.ts:7:export const AGENT_TURN_INTERRUPTED_SOURCE_EVENT = 'AgentTurnInterruptedEvent';
+PASS no spelling in web source
+PASS the new test spells no source-event value and does not import the constant
+33:    manager.finalizePendingToolCallsForTurn(turnId, "agreement-test-stop");
+42:    expect(result.toolError).toBe("agreement-test-stop");
+line counts (changed source files; limit 500) and diff sizes:
+     27 non-empty lines  autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts
+    341 non-empty lines  autobyteus-ts/src/agent/loop/agent-turn-runner.ts
+    495 non-empty lines  autobyteus-ts/src/memory/memory-manager.ts
+     10 non-empty lines  autobyteus-ts/src/memory/operation-boundary-trace.ts
+      7 non-empty lines  autobyteus-ts/src/memory/turn-interruption-trace.ts
+ 6 files changed, 66 insertions(+), 7 deletions(-)
+# exit 0

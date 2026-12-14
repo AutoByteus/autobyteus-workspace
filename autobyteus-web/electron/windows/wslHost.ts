@@ -11,9 +11,11 @@ const encodingPrefix = '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 export type WslLaunch = { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1'; AUTOBYTEUS_SERVER_HOST: string; AUTOBYTEUS_SERVER_PORT: string }
 
 function environment(launch?: WslLaunch): NodeJS.ProcessEnv {
-  const { SystemRoot, USERPROFILE, LOCALAPPDATA, APPDATA, TEMP, TMP, SystemDrive, WINDIR } = process.env
+  const { SystemRoot, USERPROFILE, LOCALAPPDATA, APPDATA, TEMP, TMP, SystemDrive, WINDIR, COMPUTERNAME } = process.env
   return {
     SystemRoot, USERPROFILE, LOCALAPPDATA, APPDATA, TEMP, TMP, SystemDrive, WINDIR,
+    // shutdown.exe exits 203 without it. Not named in WSLENV, so the Linux does not get it.
+    COMPUTERNAME,
     PATH: path.join(SystemRoot || 'C:\\Windows', 'System32'),
     WSL_UTF8: '1', WSLENV: Object.keys(launch ?? {}).join(':'), ...launch,
   }

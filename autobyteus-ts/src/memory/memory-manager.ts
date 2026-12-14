@@ -59,6 +59,7 @@ import { findRecentRawTraceIds } from './recent-raw-trace-selector.js';
 import { requireAgentTurnScopeId, type MemoryProjectionScope } from './memory-projection-scope.js';
 import { getOperationBoundaryNoteContent } from './operation-boundary-trace.js';
 import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from './output-limit-recovery-trace.js';
+import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from './turn-interruption-trace.js';
 import {
   LlmRequestRecoveryBoundary,
   type LlmRequestRecoveryInput,
@@ -390,7 +391,7 @@ export class MemoryManager {
         group.identity.turnId,
       )] : []);
     if (events.length) this.ingestToolResults(events, turnId, {
-      source: options.source ?? 'AgentTurnInterruptedEvent',
+      source: options.source ?? AGENT_TURN_INTERRUPTED_SOURCE_EVENT,
       appendToWorkingContext: options.appendToWorkingContext,
     });
   }

@@ -1,0 +1,54 @@
+# API-18: the ui suite with the added desktop Show position, on stable 1.5.16
+# command: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<my clone> AUTOBYTEUS_WEB_DIR=<my clone> npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch
+# Lead Radar f7c4b15 (changed files:  M tests/e2e/lead-radar.phone.e2e.test.ts M tests/e2e/lead-radar.ui.e2e.test.ts?? tsconfig.tsbuildinfo); AutoByteus 6bcf695aef (v1.5.16, stable) server, web and phone bundle
+# release file: lead-radar-1.2.2.tar.gz, sha256 f284e6056fbc40d61fd9b6d6d7cad8573bca9b47f2da1a1c5059cb7579224ccb
+# Darwin arm64, Node v22.23.1, env -i, scratch HOME, stand-in Codex login file; 2026-12-14 08:25:00; load 41.61 49.89 50.88
+
+ RUN  v3.2.7 /private/tmp/ab830r4.Y7uC4A/radar
+
+(node:57550) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend
+Studio's dev server was still optimizing dependencies (load 1 of /chat).
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Enter Tavily API key is not set."," Tavily API key is not set."]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 2243ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 4337ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1953ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1899ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+Running detail: ui delete while running d4cb69fa-34a1-4004-8f7b-88c29565b0de running
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 5135ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+Running detail: ui run view 6d184bb2-f804-4ee3-bfac-4535c752454a running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Offline","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2","settingsState":"read-only"}
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 4526ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+UI-789-01 failed chat turns (Known Risk 6): [{"round":1,"shownMs":206,"lowestAfterShown":1,"expected":1},{"round":2,"shownMs":203,"lowestAfterShown":2,"expected":2},{"round":3,"shownMs":200,"lowestAfterShown":3,"expected":3},{"round":4,"shownMs":191,"lowestAfterShown":4,"expected":4},{"round":5,"shownMs":167,"lowestAfterShown":5,"expected":5}] line: "The agent couldn't finish 400 scripted failure Try again"
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 24047ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload
+UI-789-02 before releasing Send: HTTP 200, ended, not working, user message and failure stored
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload 1182ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+API-36: 7726 responses, 0 refused by the node itself with "database is locked" (FU-005), 1 intended refusal, 0 other errors
+API-36 browser errors listed (outside the application): ["console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:64389/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 642ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  08:25:00
+   Duration  76.62s (transform 93ms, setup 0ms, collect 111ms, tests 76.23s, environment 0ms, prepare 55ms)
+
+# exit: 0  load at end 37.59 46.71 49.58

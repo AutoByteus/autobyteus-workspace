@@ -60,3 +60,10 @@ API/E2E's Linux evidence (B-LINUX-012) before tagging.
 
 API-REV-012 (Linux arm64 desktop, upgrade, server container) Pass, 95.0%, was
 received and judged sufficient. Tagging follows.
+
+2026-12-14: `v1.5.17-beta.2` tagged at `c1610584f0` and published. All four
+pipelines succeeded; Android (Maven Central 429) and Desktop (GitHub upload
+timeout) each needed one rerun of the failed job. 30 files, the Windows Linux
+archive retrieval and the Docker tags checked; user actions put on the notes.
+Result: **Delivery Completed**. Open cleanup: the ticket worktree, in use by
+API/E2E for FU-792-11.

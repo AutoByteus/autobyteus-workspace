@@ -1,0 +1,16 @@
+# IMP-10 mutation runner summary | commit 560aae86da | 2026-12-14 | each line: reverted + KILLED
+# exit 1
+m1-manager-default reverted: tracked tree clean
+m1-manager-default KILLED (exit 1; expected failure matched: native-interrupted-tool-result-agreement)
+# exit 1
+m2-server-rule reverted: tracked tree clean
+m2-server-rule KILLED (exit 1; expected failure matched: native-interrupted-tool-result-agreement)
+# exit 1
+m3-runner-boundary reverted: tracked tree clean
+m3-runner-boundary KILLED (exit 1; expected failure matched: agent-turn-runner.test.ts|agent-loop-event-sequence)
+# exit 1
+m4-boundary-reader reverted: tracked tree clean
+m4-boundary-reader KILLED (exit 1; expected failure matched: memory-manager.test.ts)
+# exit 1
+m5-runner-tool-result reverted: tracked tree clean
+m5-runner-tool-result KILLED (exit 1; expected failure matched: agent-turn-runner.test.ts)

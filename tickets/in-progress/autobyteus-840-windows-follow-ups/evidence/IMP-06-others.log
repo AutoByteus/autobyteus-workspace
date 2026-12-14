@@ -1,0 +1,23 @@
+# IMP-06-others 2026-12-14T08:38:52Z macOS 26.5.2 arm64 Node v22.23.1 load { 57.22 50.56 44.78 }
+# commit ced93e8ea9527ea4d4d6a11a7dfe7444339ac1a7; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ echo '-- server others'; nice -n 10 pnpm -C autobyteus-server-ts exec vitest run tests/integration/others/prompt-engineering-removal.integration.test.ts tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/agent-tool-result-boundaries.test.ts tests/architecture/others/app-data-migration-boundaries.test.ts tests/architecture/others/application-agent-addressing-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts tests/architecture/others/application-database-opens.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/e2e-node-credential-paths.test.ts tests/architecture/others/node-access-boundaries.test.ts tests/architecture/others/person-profile-boundaries.test.ts tests/architecture/others/projects-boundaries.test.ts tests/architecture/others/runtime-labels-source-check.test.ts tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts tests/architecture/others/tracked-imports.test.ts tests/architecture/others/user-file-replies.test.ts tests/architecture/others/web-generated-graphql-current.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts tests/unit/e2e-helpers/agy-live-model.test.ts tests/unit/e2e-helpers/built-test-server-live-data.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts tests/unit/e2e-helpers/live-model-choice.test.ts tests/unit/e2e-helpers/os-file-event-probe.test.ts tests/unit/e2e-helpers/probe-timeout-evidence.test.ts tests/unit/e2e-helpers/process-liveness.test.ts tests/unit/e2e-helpers/released-build-gate.test.ts tests/unit/e2e-helpers/restore-by-member-message.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts tests/unit/secret-management/others/live-e2e-harness.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts  --no-watch --maxWorkers=1 2>&1 | grep -E 'Test Files|^ +Tests |FAIL|×'; echo '-- scripts'; node --test scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs 2>&1 | grep -E '^# (tests|pass|fail)'; echo '-- autobyteus-ts others'; pnpm -C autobyteus-ts exec vitest run tests/unit/others/setup.test.ts tests/unit/others/test-setup-credential-isolation.test.ts --no-watch 2>&1 | grep -E 'Test Files|^ +Tests |FAIL'; echo '-- conversation order'; pnpm test:conversation-order 2>&1 | grep -E 'Test Files|^ +Tests |FAIL'; echo '-- native input history'; pnpm test:native-input-history 2>&1 | grep -E 'Test Files|^ +Tests |FAIL|Failed to resolve'
+-- server others
+ Test Files  35 passed (35)
+      Tests  162 passed (162)
+-- scripts
+# tests 116
+# pass 116
+# fail 0
+-- autobyteus-ts others
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+-- conversation order
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+-- native input history
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+# exit 0

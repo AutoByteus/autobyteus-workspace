@@ -1,0 +1,11 @@
+# IMP-05-inspector-rerun 2026-12-14T08:38:30Z macOS 26.5.2 arm64 Node v22.23.1 load { 46.34 48.17 43.80 }
+# commit ced93e8ea9527ea4d4d6a11a7dfe7444339ac1a7; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ for i in 1 2 3; do pnpm -C autobyteus-web test:electron --run electron/server/__tests__/PortOwnerInspectorFaults.spec.ts 2>&1 | grep -E "Test Files|^ +Tests |×"; done
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+# exit 0

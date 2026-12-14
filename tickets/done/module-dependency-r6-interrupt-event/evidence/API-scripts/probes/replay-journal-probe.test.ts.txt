@@ -1,0 +1,49 @@
+// API-08 temporary probe (copied into the clone, removed afterwards): the server's REAL run replay and REAL work journal read the
+// memory folders of the real native runs written in API-07. Output: per variant and scenario, the replay tool status of each call
+// and the journal lines of the tool results.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { FileMemoryStore } from "autobyteus-ts/memory/store/file-store.js";
+import { LocalMemoryRunViewProjectionProvider } from "../../../src/run-history/projection/providers/local-memory-run-view-projection-provider.js";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { toMemoryTraceEvent } from "../../../src/agent-memory/services/raw-trace-record-normalizer.js";
+import type { AgentRunMetadata } from "../../../src/run-history/store/agent-run-metadata-types.js";
+import { windowEntries } from "../../helpers/history-entries.js";
+import { comparableLines, render } from "../../agent-work-journal/journal-record-fixtures.js";
+
+const runtimeKind = RuntimeKind.AUTOBYTEUS;
+const readReplay = async (memoryDir: string) => {
+  const metadata: AgentRunMetadata = {
+    runId: "run-1", agentDefinitionId: "agent-def-1", workspaceRootPath: "/tmp/workspace", memoryDir, llmModelIdentifier: "m",
+    llmConfig: null, autoExecuteTools: true, runtimeKind, platformAgentRunId: null,
+  };
+  const source = { runId: "run-1", runtimeKind, workspaceRootPath: "/tmp/workspace", memoryDir, platformRunId: null, metadata };
+  const entries = await windowEntries(new LocalMemoryRunViewProjectionProvider("/unused"), { source });
+  const status = (id: string) => entries.find((entry) => entry.invocationId === id)?.toolStatus ?? "(no entry)";
+  return { call_a: status("call_a"), call_b: status("call_b") };
+};
+
+describe("API-08 replay and journal over the stored runs of API-07", () => {
+  it("reads every kept run folder", async () => {
+    const root = "__OUT__/runs"; // the server test setup does not pass custom environment variables through
+    const out: Record<string, Record<string, unknown>> = {};
+    for (const variant of fs.readdirSync(root).sort()) {
+      out[variant] = {};
+      for (const scenario of fs.readdirSync(path.join(root, variant)).sort()) {
+        const copy = fs.mkdtempSync(path.join(os.tmpdir(), "api08-run-"));
+        try {
+          fs.cpSync(path.join(root, variant, scenario), copy, { recursive: true });
+          const replay = scenario.startsWith("C_") ? "(no tool calls)" : await readReplay(copy);
+          const store = new FileMemoryStore(copy, "run-1", { agentRootSubdir: "" });
+          const records = store.listRawTraceDicts().map((dict) => toMemoryTraceEvent(dict));
+          const lines = comparableLines(render(runtimeKind, records).markdown);
+          out[variant][scenario] = { replay, journalToolLines: lines.filter((line) => /call|tool|Tool|stopp|interrupt|fail/i.test(line)) , journalLineCount: lines.length };
+        } finally { fs.rmSync(copy, { recursive: true, force: true }); }
+      }
+    }
+    fs.writeFileSync(path.join("__OUT__", fs.readFileSync("__OUT__/current-name", "utf8").trim() + ".json"), JSON.stringify(out, null, 1));
+    expect(Object.keys(out).length).toBeGreaterThan(0);
+  });
+});
