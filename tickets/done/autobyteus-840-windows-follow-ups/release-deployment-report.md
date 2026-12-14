@@ -279,3 +279,10 @@ After publishing, the founder's Mac updated itself to v1.5.17-beta.4 and restart
 
 **Status: merged and released as a beta.** The ticket stays open.
 
+## DR-003 · Task closed (DEC-13) · 2026-12-14
+
+- **Scope.** Merge the closing documents, archive the ticket, remove its worktree and branches. No release (the founder asked for none). `RELEASE.md` unchanged.
+- **Integration.** `origin/personal` `2bd95c6998` (autobyteus-101, devkit and ticket files) and the ticket branch `c2889aa0cd` (documents only) share no file: nothing reruns. Merged `--no-ff` as `fad7f28867` on `finalize/close-840`; the ticket moved to `tickets/done/`.
+- **Verification.** AC-11's last clause is proven on the founder's PC (investigation-notes P-11, receipt-verification-parts2-4.md addendum). Nothing else about the delivered code changed.
+- **Cleanup**, done right after this record is pushed: the ticket worktree (ignored build and test leftovers only), the local and remote `codex/autobyteus-840-windows-follow-ups` and the `finalize/` branch.
+- **Final status: Delivery Completed; the Task is closed.**

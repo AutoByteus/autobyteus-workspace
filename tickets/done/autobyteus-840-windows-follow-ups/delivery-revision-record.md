@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | API/E2E Pass, part 1 (direct route) | N/A | Delivery Completed (part 1), v1.5.17-beta.3 | docs-sync-report, handoff-summary, release-notes, release-deployment-report |
 | DR-002 | CRR-002, parts 2 to 4 (reviewed route) | DR-001 Delivery Completed (part 1) | Delivery Completed (parts 2 to 4), v1.5.17-beta.4 | docs-sync-report, handoff-summary, release-notes, release-deployment-report |
+| DR-003 | Solution Designer: the founder closed the Task (DEC-13) | DR-002 Delivery Completed (parts 2 to 4) | Delivery Completed; ticket archived and cleaned up | docs-sync-report, handoff-summary, release-notes, release-deployment-report |
 
 ## Revision Entries
 
@@ -30,3 +31,9 @@
 - Release: not decided. The founder was asked for a beta and a Codex waiver.
 - Ticket stays open.
 - Outcome (2026-12-14): the founder ordered the beta and waived Codex ("Release beta please waive codex", "And possibly grok"; Grok passed). Tagged `v1.5.17-beta.4` at `86b9de4161`; all four pipelines succeeded after platform reruns; files checked. **Delivery Completed** for parts 2 to 4.
+
+### DR-003 — Task closed (DEC-13)
+
+- Trigger: Solution Designer, `handoff-close.md`: the founder closed the Task.
+- Prior result: DR-002, parts 2 to 4 delivered (v1.5.17-beta.4).
+- Result: the Solution Designer's closing documents merged into `personal`; ticket archived; worktree and branches removed. No release. AC-11's last clause, open in DR-002, is proven (investigation-notes P-11).

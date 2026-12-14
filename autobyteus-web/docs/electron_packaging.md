@@ -320,8 +320,9 @@ reopens the app: the app calls `quitAndInstall(true, true)`, and the installer
 also makes itself silent when `electron-updater` starts it (`customInit` in
 `build/windows/uninstall.nsh`), because the arguments come from the version
 already installed. An install for all users still shows Windows' permission
-prompt; if the user declines it, nothing is installed and the app stays closed
-until it is opened again.
+prompt. If the user declines it, or nobody is there to answer it during an
+automatic update, nothing is installed and the app stays closed until it is
+opened again.
 
 **Uninstall** (`build/windows/uninstall.nsh`). An interactive uninstall asks
 whether to remove **Your AutoByteus** and all its data; the default is to keep
