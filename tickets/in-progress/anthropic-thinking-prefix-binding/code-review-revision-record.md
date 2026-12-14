@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass (9.95/10; CR-001 Low passed with) | CR-001 |
 | CRR-002 | `api-e2e-test-review-report.md` | Proportional test-code review after API/E2E Pass (API-REV-001) | N/A (first test review) | Fail | TR-001 |
+| CRR-003 | `api-e2e-test-review-report.md` | Proportional test-code review after API/E2E round 2 (API-REV-002) | Fail | Pass | TR-001 (resolved) |
 
 ## Revision Entries
 
@@ -58,3 +59,30 @@ None (CR-001 belongs to the source review and is unchanged: open Low, passed wit
 - Material score or classification changes: N/A (test review has no scorecard)
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: none beyond the API/E2E report's residual risks.
+
+### CRR-003 — Test-code review round 2: TR-001 fixed, 003 assertions hardened
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 2
+- Review scope: `N/A` (test review; diff `3c05fa1a95..480a142e40` of the one test file)
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (API-REV-002; API-10a..e)
+- Relevant solution revision IDs: SR-002, SR-003, SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-001
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-002)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: TR-001 fixed with the shared vault-key helper, and both the skip and the strict-mode failure were proven (API-10a/b). The unrequested change to PM102-E2E-003 (per-refusal assertions in place of counts) was reviewed. It is a correct, non-vacuous restatement of AC-003/REQ-007, and M3 is red on it.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open (CRR-002) | Resolved | API-REV-002 | Diff: `beforeAll` `initializeLiveServerVault`, `beforeEach` `requireLiveCapability(context, "provider.anthropic.api-key")`, `afterAll` `closeLiveServerVault`; `API-10-tr001-keyless-vault-skip.log` (2 skipped with the missing-capability reason), `API-10-tr001-keyless-vault-strict.log` (`LIVE_PROVIDER_UNAVAILABLE`) |
+
+- New or remaining finding IDs: none from test review; CR-001 (source review, Low) remains open and was passed with
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: API/E2E's residuals (DEC-007, compaction pruning in-process only, Sonnet overwrite not reproduced live, the unproven cause of one two-refusal run, FU-002..FU-004 pre-existing).
