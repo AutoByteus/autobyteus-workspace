@@ -1,0 +1,139 @@
+# API-11-build-release-subset | f38743e5da8cdd386a698d589f84b7c4432f5d3b | 2026-12-14T06:03:14Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98fu1/probes/buildrelease.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98fu1/gate/clone HEAD=f38743e5da8cdd386a698d589f84b7c4432f5d3b
+=== server-unit (build-release): vitest run 3 files
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/unit/distribution/distribution.test.ts (11 tests) 100ms
+ ✓ tests/unit/scripts/build-release/cleanup-codex-e2e-run-history.test.ts (3 tests) 322ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts (5 tests) 12718ms
+
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+   Start at  06:03:15
+   Duration  17.35s (transform 831ms, setup 1.00s, import 273ms, tests 13.14s, environment 0ms)
+
+server-unit exit: 0
+
+=== scripts-python (scripts/tests): python3 -m unittest, one file at a time
+[0] scripts/tests/test_application_sdk_release_workflow.py :: Ran 11 tests in 8.013s  OK 
+[0] scripts/tests/test_check_licensing.py :: Ran 14 tests in 1.465s  OK 
+[0] scripts/tests/test_check_repository_artifact_hygiene.py :: Ran 4 tests in 0.000s  OK 
+[0] scripts/tests/test_declared_imports.py :: Ran 7 tests in 0.874s  OK 
+[0] scripts/tests/test_desktop_release_beta.py :: Ran 6 tests in 2.750s  OK 
+[0] scripts/tests/test_desktop_release_clean_image_step.py :: Ran 6 tests in 0.369s  OK 
+[0] scripts/tests/test_desktop_release_server_package_wait.py :: Ran 11 tests in 3.698s  OK 
+[0] scripts/tests/test_desktop_release_trust_boundary.py :: Ran 1 test in 0.884s  OK 
+[0] scripts/tests/test_docker_build_context_sources.py :: Ran 9 tests in 0.022s  OK 
+[0] scripts/tests/test_install_from_lockfile.py :: Ran 8 tests in 0.023s  OK 
+[0] scripts/tests/test_merge_latest_mac_metadata.py :: Ran 3 tests in 0.001s  OK 
+[0] scripts/tests/test_public_docker_launcher_access_code.py :: Ran 13 tests in 35.619s  OK (skipped=1) 
+[1] scripts/tests/test_public_docker_launcher_shared_workspace.py :: Ran 42 tests in 31.477s  FAILED (failures=1, skipped=1) 
+[0] scripts/tests/test_public_docker_launcher_state_ownership.py :: Ran 7 tests in 9.023s  OK (skipped=1) 
+[0] scripts/tests/test_public_docker_launcher_stop.py :: Ran 1 test in 0.004s  OK 
+[0] scripts/tests/test_public_docker_launcher_update.py :: Ran 8 tests in 13.585s  OK 
+[0] scripts/tests/test_release_channel_workflow_steps.py :: Ran 21 tests in 3.169s  OK 
+[0] scripts/tests/test_release_smoke.py :: Ran 23 tests in 0.009s  OK 
+[0] scripts/tests/test_release_versions.py :: Ran 33 tests in 0.327s  OK 
+[0] scripts/tests/test_server_docker_browser_bridge.py :: Ran 6 tests in 0.110s  OK 
+[0] scripts/tests/test_server_docker_cli_install_failures.py :: Ran 3 tests in 0.054s  OK 
+[0] scripts/tests/test_server_docker_cli_latest_defaults.py :: Ran 9 tests in 0.001s  OK 
+[0] scripts/tests/test_server_package_release.py :: Ran 34 tests in 5.182s  OK 
+scripts-python files: 23, failed files: 1
+
+=== web-nuxt (autobyteus-web/scripts/__tests__/build-release/): pnpm -C autobyteus-web test:nuxt <files> --run --maxWorkers=2
+scripts/__tests__/build-release/buildIconBundle.spec.ts
+scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts
+scripts/__tests__/build-release/linuxAppImageBuild.spec.ts
+scripts/__tests__/build-release/localizationLiteralAudit.spec.ts
+scripts/__tests__/build-release/macSigningPolicy.spec.ts
+scripts/__tests__/build-release/mobileBuildChecks.spec.ts
+scripts/__tests__/build-release/npm-before.spec.ts
+scripts/__tests__/build-release/typecheckGate.spec.ts
+scripts/__tests__/build-release/workspace-package-roots.test.mjs
+
+> autobyteus@1.5.17-beta.1 test:nuxt /tmp/api98fu1/gate/clone/autobyteus-web
+> cross-env NUXT_TEST=true vitest scripts/__tests__/build-release/buildIconBundle.spec.ts scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts scripts/__tests__/build-release/linuxAppImageBuild.spec.ts scripts/__tests__/build-release/localizationLiteralAudit.spec.ts scripts/__tests__/build-release/macSigningPolicy.spec.ts scripts/__tests__/build-release/mobileBuildChecks.spec.ts scripts/__tests__/build-release/npm-before.spec.ts scripts/__tests__/build-release/typecheckGate.spec.ts scripts/__tests__/build-release/workspace-package-roots.test.mjs --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /tmp/api98fu1/gate/clone/autobyteus-web
+
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/tmp/api98fu1/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api98fu1/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 77ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts (29 tests) 392ms
+ ✓ scripts/__tests__/build-release/linuxAppImageBuild.spec.ts (7 tests) 108ms
+ ✓ scripts/__tests__/build-release/buildIconBundle.spec.ts (3 tests) 313ms
+stderr | scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | scripts/__tests__/build-release/localizationLiteralAudit.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | scripts/__tests__/build-release/localizationLiteralAudit.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ scripts/__tests__/build-release/localizationLiteralAudit.spec.ts (8 tests) 48ms
+ ✓ scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts (7 tests) 1331ms
+   ✓ pruneClaudeAgentSdkBinaries > removes the darwin-arm64 package and both links from a pnpm stage and keeps the SDK  319ms
+   ✓ pruneClaudeAgentSdkBinaries > removes the darwin-x64 package and both links from a pnpm stage and keeps the SDK  311ms
+stderr | scripts/__tests__/build-release/macSigningPolicy.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | scripts/__tests__/build-release/npm-before.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | scripts/__tests__/build-release/macSigningPolicy.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ scripts/__tests__/build-release/macSigningPolicy.spec.ts (4 tests) 4ms
+stdout | scripts/__tests__/build-release/npm-before.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ scripts/__tests__/build-release/npm-before.spec.ts (10 tests) 13ms
+stderr | scripts/__tests__/build-release/workspace-package-roots.test.mjs
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | scripts/__tests__/build-release/workspace-package-roots.test.mjs
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ scripts/__tests__/build-release/workspace-package-roots.test.mjs (3 tests) 350ms
+
+ Test Files  9 passed (9)
+      Tests  79 passed (79)
+   Start at  06:05:36
+   Duration  37.27s (transform 16.83s, setup 61.22s, collect 1.54s, tests 2.64s, environment 1.28s, prepare 1.27s)
+
+web-nuxt exit: 0
+# exit 0  (2026-12-14T06:06:14Z)
