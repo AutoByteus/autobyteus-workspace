@@ -1,0 +1,24 @@
+# Pre-tag checks on 4367a3156c 2026-12-14T17:09:00Z
+== signing readiness: node scripts/desktop-package/check-release-trust.mjs
+Verify the official origin fetch/push destinations. Verify official GitHub access and desktop signing configuration before retrying.
+exit=1
+== licensing
+Licensing is consistent.
+Tracked files scanned: 9915
+== hygiene
+Repository artifact hygiene check passed.
+== secret gate v1.5.17-beta.4..HEAD
+secret gate: scanning 72 commit(s) in v1.5.17-beta.4..HEAD
+secret gate: PASS (no secrets found)
+exit=0
+== extensions catalog
+(first comparison faulty: it included the "export const" line; see the corrected comparison below)
+export const EXTENSIONS_CATALOG_PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEACR475ne4cMdyszBfr56Wg/xrgIZd/FzdhLa9uvcCG2A=
+-----END PUBLIC KEY-----
+["extensions-catalog.json","extensions-catalog.json.sig"]
+voice-input listed: True
+== extensions catalog, corrected comparison (base64 bodies)
+builtin: MCowBQYDK2VwAyEACR475ne4cMdyszBfr56Wg/xrgIZd/FzdhLa9uvcCG2A=
+repo:    MCowBQYDK2VwAyEACR475ne4cMdyszBfr56Wg/xrgIZd/FzdhLa9uvcCG2A=
+EQUAL

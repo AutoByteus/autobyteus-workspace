@@ -1,0 +1,16 @@
+# IMP-22 cr001-e2e-lifecycle-updates
+# Command: H=$(mktemp -d); env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/shutdown tests/e2e/startup/data-folder-state-locations.e2e.test.ts tests/e2e/update-notifications --no-watch
+# Commit: 3260c9deb0 (run on the working tree whose content equals the commit)
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2
+# Date: 2026-12-14 15:14
+# Round: IR-002 (CR-001)
+
+## /tmp/ab344-cr001-e2e.log (excerpt: 8 of 1091 lines matching /Test Files|Tests  | FAIL |✓ tests|↓ tests/; full log not committed)
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts (12 tests) 16762ms
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts (3 tests) 12156ms
+ ✓ tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts (2 tests) 3771ms
+ ✓ tests/e2e/startup/data-folder-state-locations.e2e.test.ts (1 test) 1988ms
+ ↓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts (1 test | 1 skipped)
+ Test Files  4 passed | 2 skipped (6)
+      Tests  18 passed | 3 skipped (21)

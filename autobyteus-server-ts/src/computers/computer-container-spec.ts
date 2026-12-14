@@ -8,6 +8,8 @@ import { COMPUTER_LIMITS } from "./computer-settings.js";
 
 /** The base image's switch that starts Chromium without its own sandbox (DEC-003). */
 const CHROMIUM_NO_SANDBOX_SWITCH = { CHROMIUM_NO_SANDBOX: "1" } as const;
+/** A temporary computer's node installs no agent runtimes (autobyteus-344 C-8). */
+const TEMPORARY_COMPUTER_SWITCH = { AUTOBYTEUS_TEMPORARY_COMPUTER: "1" } as const;
 /** The desktop image's user's home: a kept computer keeps it in a named volume (C-I). */
 const DESKTOP_HOME = "/home/vncuser";
 /** A node's folders a kept computer With AutoByteus keeps, as the shipped Docker node does (A-11). */
@@ -22,10 +24,12 @@ export type DesiredSpec = Readonly<{ image: string; folders: readonly AppliedFol
 
 /**
  * A computer's environment (data-contract §3.2 of 739): the Chromium switch; for a node, the host's relay offer and the
- * node's settings. Never a key, token or credential. Part of a kept computer's applied spec (DEC-032).
+ * node's settings, and for a temporary computer's node the flag that keeps it on its image's agent runtimes
+ * (autobyteus-344 C-8; a kept computer's environment is unchanged). Never a key, token or credential. Part of a kept
+ * computer's applied spec (DEC-032).
  */
 export const environmentOf = (
-  record: Pick<ComputerRecord, "node">,
+  record: Pick<ComputerRecord, "node" | "owner">,
   hostNodeId: string,
   relayOffer: Readonly<Record<string, string>>,
 ): Readonly<Record<string, string>> => Object.freeze(record.node
@@ -35,6 +39,7 @@ export const environmentOf = (
     ...relayOffer,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: WORKSPACE_IN_COMPUTER,
     AUTOBYTEUS_SERVER_HOST: `http://127.0.0.1:${record.node.port}`,
+    ...(record.owner.kind === "run" ? TEMPORARY_COMPUTER_SWITCH : {}),
   }
   : { ...CHROMIUM_NO_SANDBOX_SWITCH });
 

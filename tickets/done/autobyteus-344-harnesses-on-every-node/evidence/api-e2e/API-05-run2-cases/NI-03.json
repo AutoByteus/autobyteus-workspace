@@ -1,0 +1,47 @@
+{
+  "left": "2.1.346",
+  "back": {
+    "runtimeKind": "claude_agent_sdk",
+    "installed": true,
+    "installedVersion": "2.1.337",
+    "previousVersion": "2.1.346",
+    "skippedVersion": {
+      "version": "2.1.346",
+      "reason": "WENT_BACK"
+    },
+    "updates": {
+      "state": "UPDATE_AVAILABLE",
+      "latestVersion": "2.1.346"
+    },
+    "operation": {
+      "kind": "USE_PREVIOUS",
+      "state": "SUCCEEDED",
+      "fromVersion": "2.1.346",
+      "toVersion": "2.1.337",
+      "error": null
+    }
+  },
+  "after": {
+    "runtimeKind": "claude_agent_sdk",
+    "installed": true,
+    "installedVersion": "2.1.337",
+    "previousVersion": "2.1.346",
+    "skippedVersion": {
+      "version": "2.1.346",
+      "reason": "WENT_BACK"
+    },
+    "updates": {
+      "state": "UPDATE_AVAILABLE",
+      "latestVersion": "2.1.346"
+    },
+    "operation": null
+  },
+  "refused": {
+    "code": "AGENT_RUNTIME_VERSION_SKIPPED",
+    "message": "Version 2.1.346 was skipped on this node: you went back from it."
+  },
+  "noPrevious": {
+    "code": "AGENT_RUNTIME_NO_PREVIOUS_VERSION",
+    "message": "There is no previous version on this node."
+  }
+}

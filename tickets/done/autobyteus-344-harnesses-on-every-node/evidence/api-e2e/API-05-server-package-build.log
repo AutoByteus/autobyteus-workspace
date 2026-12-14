@@ -1,0 +1,34 @@
+# API-05 setup: this worktree's server package for the image's platform (TESTING.md Docker server nodes)
+# Command: docker buildx build -f autobyteus-server-ts/docker/Dockerfile.monorepo --target server-package --platform linux/arm64 --output type=local,dest=/tmp/ab344/server-package .
+# Commit: 9eb7b53e5b; Date: 2026-12-14T14:23:08Z
+# Note: the first attempt hung in the Docker client's credential helper (credsStore 'desktop'); rerun with DOCKER_CONFIG=<temp> holding only currentContext=desktop-linux (anonymous pulls, the daemon's default builder)
+EXIT 125
+unknown shorthand flag: 'f' in -f
+
+Usage:  docker [OPTIONS] COMMAND [ARG...]
+
+Run 'docker --help' for more information
+# Second attempt failed before building ('unknown shorthand flag -f': the temp config hid the buildx plugin); third attempt with cliPluginsExtraDirs set
+EXIT 0
+#39 16.51 Removed 233 MB of Claude Agent SDK platform binaries
+#39 16.63 Wrote server-package.json: 1.5.17-beta.3 linux-arm64, Node modules 127, system level 3, 73 migrations
+#39 DONE 16.9s
+
+#40 [server-package 1/1] COPY --from=builder /out/server-package /
+#40 DONE 1.3s
+
+#41 exporting to client directory
+#41 copying files 28B
+#41 copying files 455.12MB 5.0s
+#41 copying files 458.03MB 7.4s done
+#41 DONE 7.6s
+LICENSE
+README.md
+application-packages
+dist
+docker
+mobile-web
+node_modules
+package.json
+prisma
+server-package.json

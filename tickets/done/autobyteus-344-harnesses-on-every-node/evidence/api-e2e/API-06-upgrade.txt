@@ -1,0 +1,92 @@
+== before (beta + this server package)
+{"data":{"agentRuntimeInstallMode":"NODE","agentRuntimes":[{"runtimeKind":"codex_app_server","installed":true,"installedVersion":"0.174.0","previousVersion":null,"skippedVersion":null,"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"0.177.4"},"operation":null},{"runtimeKind":"claude_agent_sdk","installed":true,"installedVersion":"2.1.346","previousVersion":"2.1.337","skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.1.346"},"operation":{"kind":"UPDATE","state":"SUCCEEDED"}},{"runtimeKind":"antigravity_cli","installed":true,"installedVersion":"1.5.26","previousVersion":null,"skippedVersion":null,"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.5.30"},"operation":null},{"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.106","previousVersion":null,"skippedVersion":null,"updates":{"state":"UPDATE_AVAILABLE","latestVersion":"1.0.112"},"operation":null},{"runtimeKind":"deepseek_harness","installed":false,"installedVersion":null,"previousVersion":null,"skippedVersion":null,"updates":{"state":"NOT_CHECKED","latestVersion":null},"operation":null}]}}
+{
+  "runtimes": {
+    "codex": {
+      "active": {
+        "source": "image",
+        "version": "0.174.0"
+      }
+    },
+    "claude": {
+      "active": {
+        "source": "store",
+        "version": "2.1.346"
+      },
+      "previous": {
+        "source": "image",
+        "version": "2.1.337"
+      }
+    },
+    "agy": {
+      "active": {
+        "source": "image",
+        "version": "1.5.26"
+      }
+    },
+    "grok": {
+      "active": {
+        "source": "image",
+        "version": "1.0.106"
+      }
+    }
+  }
+}
+== after (image built from this commit, same volumes)
+{"data":{"agentRuntimeInstallMode":"NODE","agentRuntimes":[{"runtimeKind":"codex_app_server","installed":false,"installedVersion":null,"previousVersion":null,"skippedVersion":null,"updates":{"state":"NOT_CHECKED","latestVersion":null},"operation":null},{"runtimeKind":"claude_agent_sdk","installed":false,"installedVersion":null,"previousVersion":null,"skippedVersion":null,"updates":{"state":"NOT_CHECKED","latestVersion":null},"operation":null},{"runtimeKind":"antigravity_cli","installed":true,"installedVersion":"1.5.30","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.5.30"},"operation":null},{"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.112","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.112"},"operation":null},{"runtimeKind":"deepseek_harness","installed":false,"installedVersion":null,"previousVersion":null,"skippedVersion":null,"updates":{"state":"NOT_CHECKED","latestVersion":null},"operation":null}]}}
+{
+  "runtimes": {
+    "codex": {
+      "active": {
+        "source": "image",
+        "version": "0.177.4"
+      }
+    },
+    "claude": {
+      "active": {
+        "source": "store",
+        "version": "2.1.346"
+      }
+    },
+    "agy": {
+      "active": {
+        "source": "image",
+        "version": "1.5.30"
+      }
+    },
+    "grok": {
+      "active": {
+        "source": "image",
+        "version": "1.0.112"
+      }
+    },
+    "dsh": {
+      "active": {
+        "source": "image",
+        "version": "0.3.0-rc.2"
+      }
+    }
+  }
+}
+/home/autobyteus/data/agent-runtimes:
+bin
+claude
+node
+state.json
+
+/home/autobyteus/data/agent-runtimes/claude:
+2.1.346
+codex: codex-cli 0.177.4
+claude: 2.1.346 (Claude Code)
+agy: 1.5.30
+grok: grok 1.0.112 (87734434fd21)
+dsh: 0.3.0-rc.2
+ab344
+ab344
+ab344
+ab344
+  "version": "0.1.1",
+== after 80 s
+{"data":{"agentRuntimes":[{"runtimeKind":"codex_app_server","installed":true,"installedVersion":"0.177.4","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"0.177.4"},"operation":null},{"runtimeKind":"claude_agent_sdk","installed":true,"installedVersion":"2.1.346","previousVersion":null,"skippedVersion":null,"updates":{"state":"CHECKING","latestVersion":null},"operation":null},{"runtimeKind":"antigravity_cli","installed":true,"installedVersion":"1.5.30","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.5.30"},"operation":null},{"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.112","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.112"},"operation":null},{"runtimeKind":"deepseek_harness","installed":false,"installedVersion":null,"previousVersion":null,"skippedVersion":null,"updates":{"state":"NOT_CHECKED","latestVersion":null},"operation":null}],"runtimeAvailability":{"enabled":true,"reason":null}}}
+== after a check
+{"data":{"agentRuntimes":[{"runtimeKind":"codex_app_server","installed":true,"installedVersion":"0.177.4","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"0.177.4"},"operation":null},{"runtimeKind":"claude_agent_sdk","installed":true,"installedVersion":"2.1.346","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"2.1.346"},"operation":null},{"runtimeKind":"antigravity_cli","installed":true,"installedVersion":"1.5.30","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.5.30"},"operation":null},{"runtimeKind":"grok_build","installed":true,"installedVersion":"1.0.112","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"1.0.112"},"operation":null},{"runtimeKind":"deepseek_harness","installed":true,"installedVersion":"0.3.0-rc.2","previousVersion":null,"skippedVersion":null,"updates":{"state":"UP_TO_DATE","latestVersion":"0.3.0-rc.2"},"operation":null}],"runtimeAvailability":{"enabled":true,"reason":null}}}

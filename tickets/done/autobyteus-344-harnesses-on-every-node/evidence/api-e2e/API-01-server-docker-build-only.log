@@ -1,0 +1,71 @@
+# API-01 Server Docker Release build-only run on the ticket branch (RELEASE.md, Build-only release run)
+# Command: gh workflow run release-server-docker.yml --ref codex/autobyteus-344-harnesses-on-every-node -f build_only=true -> run 49308052601
+# Date: 2026-12-14T14:38:18Z
+9eb7b53e5be16d45b8319eb092008e85b760fb12	success	https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49308052601	2026-12-14T14:22:39Z	2026-12-14T14:32:21Z
+== jobs
+Resolve Release Metadata	success
+Build Server Image (linux/amd64)	success
+Build Server Image (linux/arm64)	success
+Publish Server Image	success
+Publish Server Package (linux/amd64)	success
+Publish Server Package (linux/arm64)	success
+== image digests (artifacts server-image-digest-*)
+linux/arm64 sha256:01841871c8d1a7fa9836e387055fd57b3f47c98ed274a8cef9f893a9b54ddd7a
+linux/amd64 sha256:48801be7457079785e4589205cfa0d050187004b2d7bcbd0e348d6d4d38a759c
+== arm64 build: the after-marker layer (private Node, dsh, profile) and the system-level check
+[36;1m  echo "::error::${RELEASE_REF} predates server packages (no ${LEVEL_FILE}). Re-publish it with the workflow of that ref: gh workflow run release-server-docker.yml --ref ${RELEASE_REF} -f release_tag=<tag>${VARIANT_INPUT}"[0m
+[36;1m  echo "::error::${LEVEL_FILE} has no base image digest for the variant '${VARIANT_LABEL}'."[0m
+System level 3: the system part is unchanged (09a0a182cad75bb84aead5d5468263eda0e7ed87bbcbe6f3594bd47b6cc7ccdb)
+#1 DONE 5.7s
+#1 DONE 0.0s
+#2 DONE 0.0s
+#3 DONE 0.5s
+#4 DONE 0.3s
+#5 DONE 0.0s
+#6 DONE 0.0s
+#7 DONE 0.4s
+#8 DONE 0.4s
+#9 DONE 0.0s
+#11 DONE 3.2s
+#10 DONE 6.5s
+#10 DONE 9.8s
+#10 DONE 13.3s
+#10 DONE 13.6s
+#10 DONE 13.9s
+#13 DONE 8.9s
+#14 DONE 0.9s
+#15 DONE 0.0s
+#16 DONE 0.1s
+#17 DONE 0.0s
+#18 DONE 0.0s
+#19 DONE 0.1s
+#20 DONE 0.0s
+#21 DONE 0.0s
+#22 DONE 0.0s
+#23 DONE 0.0s
+#24 DONE 0.0s
+#25 DONE 0.0s
+#12 DONE 37.9s
+#12 DONE 38.0s
+#12 DONE 38.2s
+#12 DONE 42.4s
+#12 DONE 42.5s
+#12 DONE 42.5s
+#27 DONE 9.1s
+#26 20.03 .../node-pty@1.1.0/node_modules/node-pty install: gyp http GET https://nodejs.org/download/release/v22.24.0/SHASUMS256.txt
+== publish (build-only): index check, no tag
+ OS/Arch:           linux/amd64
+  OS/Arch:          linux/amd64
+        "SkipTLSVerify": false
+Platforms:             linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/386
+      "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/386",
+[36;1mEXPECTED="$(printf 'linux/amd64 %s\nlinux/arm64 %s' "${AMD64_DIGEST}" "${ARM64_DIGEST}")"[0m
+[36;1m# Fails unless the index lists exactly linux/amd64 -> the amd64 digest and[0m
+[36;1m# linux/arm64 -> the arm64 digest.[0m
+[36;1mcheck_index() {[0m
+[36;1m  local index_file="$1" label="$2" listed[0m
+[36;1m  listed="$(jq -r '(.manifests // [])[] | "\(.platform.os)/\(.platform.architecture) \(.digest)"' "${index_file}" | sort)"[0m
+[36;1m    echo "::error::The ${label} index does not list exactly linux/amd64 ${AMD64_DIGEST} and linux/arm64 ${ARM64_DIGEST}. It lists: ${listed//$'\n'/, }"[0m
+[36;1m  echo "The ${label} index lists linux/amd64 ${AMD64_DIGEST} and linux/arm64 ${ARM64_DIGEST}."[0m
+[36;1mdocker buildx imagetools create --dry-run -t "${VERSION_TAG:-${IMAGE_NAME}:build-only}" "${SOURCES[@]}" \[0m
+[36;1m  > "${RUNNER_TEMP}/dry-run-index.json"[0m

@@ -1,0 +1,15 @@
+# IMP-04 demo-coverage-and-build
+# Command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts; then autobyteus-ios/scripts/prepare-demo-web.sh --build
+# Commit: spec: 0aa8dca914 (run on the uncommitted working tree over d9b010caa9; no file this check reads changed before the commit); build: 0aa8dca914
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 13:51, 2026-12-14 14:51 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-demo.log (excerpt: 2 of 20 lines matching /Test Files|Tests  |demo answers|Demo web|error|Error|exit/; full log not committed)
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+## /tmp/ab344-demo-build.log (excerpt: 3 of 335 lines matching /Test Files|Tests  |demo answers|Demo web|error|Error|exit/; full log not committed)
+The demo answers all 277 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/autobyteus-ios/DemoWeb ( 13M).

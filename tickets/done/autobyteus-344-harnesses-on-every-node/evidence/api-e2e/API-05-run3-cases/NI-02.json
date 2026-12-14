@@ -1,0 +1,97 @@
+{
+  "kinds": [
+    "grok_build",
+    "claude_agent_sdk",
+    "antigravity_cli"
+  ],
+  "grokWhenOtherFinished": "RUNNING",
+  "slowTarballs": [
+    "/@xai-official/grok/-/grok-1.0.112.tgz",
+    "/@xai-official/grok-linux-arm64/-/grok-linux-arm64-1.0.112.tgz"
+  ],
+  "operations": [
+    {
+      "kind": "UPDATE",
+      "state": "FAILED",
+      "fromVersion": "1.0.106",
+      "toVersion": null,
+      "error": "npm error code EEXIST\nnpm error syscall rename\nnpm error path /home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/tmp/***\nnpm error dest /home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/content-v2/sha512/ce/21/8e81f2bf2cfcca8128a85bcd023e6f942af7a335a6dcc2080790d719e2c4be69fc6347312f2b2404752bb876018607faf1b81518f6dc31758cd17362f0d8\nnpm error errno -2\nnpm error ENOENT: no such file or directory, rename '/home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/tmp/***' -> '/home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/content-v2/sha512/ce/21/8e81f2bf2cfcca8128a85bcd023e6f942af7a335a6dcc2080790d719e2c4be69fc6347312f2b2404752bb876018607faf1b81518f6dc31758cd17362f0d8'\nnpm error File exists: /home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/content-v2/sha512/ce/21/8e81f2bf2cfcca8128a85bcd023e6f942af7a335a6dcc2080790d719e2c4be69fc6347312f2b2404752bb876018607faf1b81518f6dc31758cd17362f0d8\nnpm error Remove the existing file and try again, or run npm\nnpm error with --force to overwrite files recklessly.\nnpm error A complete log of this run can be found in: /home/autobyteus/data/agent-runtimes/.npm-cache/_logs/2026-12-14T15_07_45_341Z-debug-0.log"
+    },
+    {
+      "kind": "UPDATE",
+      "state": "SUCCEEDED",
+      "fromVersion": "2.1.337",
+      "toVersion": "2.1.346",
+      "error": null
+    },
+    {
+      "kind": "UPDATE",
+      "state": "SUCCEEDED",
+      "fromVersion": "1.5.26",
+      "toVersion": "1.5.30",
+      "error": null
+    }
+  ],
+  "rows": [
+    {
+      "runtimeKind": "grok_build",
+      "installed": true,
+      "installedVersion": "1.0.106",
+      "previousVersion": null,
+      "skippedVersion": null,
+      "updates": {
+        "state": "UPDATE_AVAILABLE",
+        "latestVersion": "1.0.112"
+      },
+      "operation": {
+        "kind": "UPDATE",
+        "state": "FAILED",
+        "fromVersion": "1.0.106",
+        "toVersion": null,
+        "error": "npm error code EEXIST\nnpm error syscall rename\nnpm error path /home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/tmp/***\nnpm error dest /home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/content-v2/sha512/ce/21/8e81f2bf2cfcca8128a85bcd023e6f942af7a335a6dcc2080790d719e2c4be69fc6347312f2b2404752bb876018607faf1b81518f6dc31758cd17362f0d8\nnpm error errno -2\nnpm error ENOENT: no such file or directory, rename '/home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/tmp/***' -> '/home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/content-v2/sha512/ce/21/8e81f2bf2cfcca8128a85bcd023e6f942af7a335a6dcc2080790d719e2c4be69fc6347312f2b2404752bb876018607faf1b81518f6dc31758cd17362f0d8'\nnpm error File exists: /home/autobyteus/data/agent-runtimes/.npm-cache/_cacache/content-v2/sha512/ce/21/8e81f2bf2cfcca8128a85bcd023e6f942af7a335a6dcc2080790d719e2c4be69fc6347312f2b2404752bb876018607faf1b81518f6dc31758cd17362f0d8\nnpm error Remove the existing file and try again, or run npm\nnpm error with --force to overwrite files recklessly.\nnpm error A complete log of this run can be found in: /home/autobyteus/data/agent-runtimes/.npm-cache/_logs/2026-12-14T15_07_45_341Z-debug-0.log"
+      }
+    },
+    {
+      "runtimeKind": "claude_agent_sdk",
+      "installed": true,
+      "installedVersion": "2.1.346",
+      "previousVersion": "2.1.337",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "2.1.346"
+      },
+      "operation": {
+        "kind": "UPDATE",
+        "state": "SUCCEEDED",
+        "fromVersion": "2.1.337",
+        "toVersion": "2.1.346",
+        "error": null
+      }
+    },
+    {
+      "runtimeKind": "antigravity_cli",
+      "installed": true,
+      "installedVersion": "1.5.30",
+      "previousVersion": "1.5.26",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "1.5.30"
+      },
+      "operation": {
+        "kind": "UPDATE",
+        "state": "SUCCEEDED",
+        "fromVersion": "1.5.26",
+        "toVersion": "1.5.30",
+        "error": null
+      }
+    }
+  ],
+  "shims": {
+    "grok_build": "grok 1.0.106 (f5c6f2a85b5a)",
+    "claude_agent_sdk": "2.1.346 (Claude Code)",
+    "antigravity_cli": "1.5.30"
+  },
+  "left": []
+}

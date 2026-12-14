@@ -394,8 +394,9 @@ or because Gradle's cache already holds a dependency the runner must download.
   Run them from the clone, then read the branch's own `verify` run on GitHub. The `publish` job
   needs the npm credential and a tag: its step is run from the clone with the real npm as
   [Rule 14](#rules) says, and what only the first real publish shows is recorded as not tested.
-- **A change to a build step or gate** also needs the build-only release run on the ticket
-  branch before the merge, as [DESIGN.md](DESIGN.md) rule 12 and RELEASE.md say. The desktop
+- **A change to a build step or gate that a release path runs** also needs the build-only
+  release run on the ticket branch before the merge, as [DESIGN.md](DESIGN.md) rule 12 and
+  RELEASE.md say; a gate no release path runs is proved by the fresh start alone. The desktop
   build's run is `pnpm release:test`; a change to `.github/workflows/release-server-docker.yml` or
   `autobyteus-server-ts/docker/**` needs the Server Docker Release's own build-only run
   ([RELEASE.md](RELEASE.md#build-only-release-run)).

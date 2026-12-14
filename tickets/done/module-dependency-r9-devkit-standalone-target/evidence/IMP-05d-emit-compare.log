@@ -1,0 +1,14 @@
+# IMP-05d-emit-compare | 094187f893 | 2026-12-14T15:50:27Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/tickets/in-progress/module-dependency-r9-devkit-standalone-target/evidence/IMP-scripts/imp-emit-compare.sh /tmp/98r9-imp-jx9R/IMP-03a-emit-before.log /tmp/98r9-imp-jx9R/IMP-05c-emit-after.log ./standalone/standalone-application-target.d.ts
+before: /tmp/98r9-imp-jx9R/IMP-03a-emit-before.log
+after:  /tmp/98r9-imp-jx9R/IMP-05c-emit-after.log
+
+files hashed: 100 before, 100 after (50 .js files)
+PASS  the same set of emitted files (100)
+files whose hash changed:
+  ./standalone/standalone-application-target.d.ts
+PASS  no emitted .js file changed (the change is type-only)
+PASS  the only changed file is ./standalone/standalone-application-target.d.ts
+
+emit comparison: PASS
+# exit 0

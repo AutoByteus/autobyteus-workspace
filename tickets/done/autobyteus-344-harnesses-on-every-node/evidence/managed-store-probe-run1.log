@@ -1,0 +1,16 @@
+uid=1000(vncuser) gid=1000(vncuser) groups=1000(vncuser)
+[   4s] node v24.24.0 sha256 ok
+[   6s] node: v24.24.0
+[  29s] codex 0.177.4 installed (402M)
+[  52s] claude 2.1.346 installed (313M)
+[  63s] grok 1.0.112 installed (226M)
+[ 118s] dsh 0.3.0-rc.1 installed (834M)
+[ 134s] antigravity 1.5.30 installed (310M)
+codex -> /tmp/probehome/store/bin/codex : codex-cli 0.177.4
+claude -> /tmp/probehome/store/bin/claude : node:internal/modules/esm/get_format:243
+grok -> /tmp/probehome/store/bin/grok : grep: (standard input): binary file matches
+dsh -> /tmp/probehome/store/bin/dsh : 0.3.0-rc.1
+agy -> /tmp/probehome/store/bin/agy : 1.5.30
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"agentInfo":{"name":"deepseek-harness-acp","version":"0.0.1"},"agentCapabilities":{"mcpCapabilities":{"http":true},"promptCapabilities":{"image":false,"audio":false,"embeddedContext":false},"sessionCapabilities":{"close":{},"list":{},"resume":{}}},"authMethods":[]}}
+
+/probe/managed-store-probe.sh: line 37: PIPESTATUS[1]: unbound variable

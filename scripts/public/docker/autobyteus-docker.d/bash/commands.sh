@@ -328,6 +328,7 @@ main() {
       [[ "$stop_all" == "1" ]] || fail "upgrade affects every managed node; rerun with --all."
       [[ -z "$name_arg" ]] || fail "upgrade --all does not accept --name."
       upgrade_all_nodes "$image_ref" "$image_ref_override_explicit"
+      launcher_revision_notice
       ;;
     destroy)
       if [[ "$stop_all" == "1" ]]; then
@@ -377,13 +378,17 @@ main() {
         show_urls "$node_name" "0"
       fi
       ;;
-    status|ps) if [[ -n "$name_arg" ]]; then show_status "$node_name"; else show_status ""; fi ;;
+    status|ps)
+      if [[ -n "$name_arg" ]]; then show_status "$node_name"; else show_status ""; fi
+      launcher_revision_notice
+      ;;
     stop) stop_nodes "$node_name" "$stop_all" ;;
     update)
       [[ "${#extra[@]}" -eq 0 ]] || fail "Unknown update option(s): ${extra[*]}"
       [[ "$stop_all" != "1" || -z "$name_arg" ]] || fail "update accepts --all or --name <node>, not both."
       [[ "$image_ref_override_explicit" != "1" ]] || fail "update keeps each node's image; use --version to choose the server version."
       update_nodes "$node_name" "$stop_all" "$version"
+      launcher_revision_notice
       ;;
     logs) show_logs "$node_name" "${extra[@]}" ;;
     access-code)

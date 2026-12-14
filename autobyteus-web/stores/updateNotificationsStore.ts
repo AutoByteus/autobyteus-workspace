@@ -119,7 +119,7 @@ export const useUpdateNotificationsStore = defineStore('updateNotifications', ()
     rowActions.value = {}
   })
 
-  const showsRuntimes = computed(() => showsAgentRuntimeUpdates(node, automation.resolved))
+  const showsRuntimes = computed(() => showsAgentRuntimeUpdates(node, automation.resolved, automation.installMode))
   const runtimeReading = computed(() => runtimeStatuses.value?.runtimes.value ?? null)
   const runtimeOf = (runtimeKind: string): AgentRuntime | null =>
     runtimeReading.value?.find((runtime) => runtime.runtimeKind === runtimeKind) ?? null

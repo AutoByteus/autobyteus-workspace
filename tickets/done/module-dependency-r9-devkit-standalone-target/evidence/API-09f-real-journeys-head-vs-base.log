@@ -1,0 +1,7 @@
+# API-09f | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:40:39Z | host comparison of two evidence files (no repository code run)
+# compare the JSON result lines of API-09d-real-engine-journeys-head.log and API-09e-real-engine-journeys-base.log; the lines carry no ports, pids or timings
+result lines: HEAD 5, base 5
+jh: journeys with a ready real engine: 3 (expected 3: start-default, start-overrides, dev); httpStatus 200 lines: 3 (expected 3); rebuild host 200: 1 (expected 1); sandboxProcessesLeft 0 lines: 5 (expected 5)
+jb: journeys with a ready real engine: 3 (expected 3: start-default, start-overrides, dev); httpStatus 200 lines: 3 (expected 3); rebuild host 200: 1 (expected 1); sandboxProcessesLeft 0 lines: 5 (expected 5)
+PASS  the five journey results are byte-identical at HEAD and at the base
+# exit 0

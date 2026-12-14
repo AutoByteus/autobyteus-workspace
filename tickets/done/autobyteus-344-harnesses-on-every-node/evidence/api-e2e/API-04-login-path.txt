@@ -1,0 +1,25 @@
+login PATH: /home/autobyteus/data/agent-runtimes/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+login PATH as vncuser: /home/vncuser/.local/bin:/home/autobyteus/data/agent-runtimes/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+# AutoByteus: the agent runtimes this node installs and updates (autobyteus-344) come first.
+PATH="/home/autobyteus/data/agent-runtimes/bin:$PATH"
+export PATH
+marker: 3
+total 24
+drwxr-xr-x 1 root root 4096 Dec 14 14:28 .
+drwxr-xr-x 1 root root 4096 Dec 14 14:26 ..
+drwxr-xr-x 4 root root 4096 Dec 14 14:26 agent-runtimes
+drwxr-xr-x 8 root root 4096 Dec 14 14:28 server-package
+drwxr-xr-x 1 root root 4096 Dec 14 14:28 starter
+-rw-r--r-- 1 root root    2 Dec 14 14:28 system-level
+dsh node: v24.24.0
+#!/bin/sh
+exec /opt/autobyteus/agent-runtimes/node/bin/node /opt/autobyteus/agent-runtimes/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js "$@"
+total 8
+drwxr-xr-x 2 vncuser vncuser 4096 Dec  8 06:04 .
+drwxr-xr-x 3 vncuser vncuser 4096 Dec  8 06:04 ..
+ls: cannot access '/root/.local/bin': No such file or directory
+agy -> /usr/local/bin/agy
+grok -> /usr/bin/grok
+codex -> /usr/bin/codex
+claude -> /usr/bin/claude
+dsh -> /usr/local/bin/dsh

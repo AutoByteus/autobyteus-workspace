@@ -1,0 +1,137 @@
+# IMP-14 starter
+# Command: pnpm -C autobyteus-server-ts test:starter
+# Commit: 0aa8dca914 (run on the uncommitted working tree over d9b010caa9; no file this check reads changed before the commit)
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 14:44 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-starter.log (excerpt: 129 of 366 lines matching /^# |pass|fail|ok \d/; full log not committed)
+# Subtest: boots the built-in package, serves its status to cli.mjs, and stops it on request
+ok 1 - boots the built-in package, serves its status to cli.mjs, and stops it on request
+# Subtest: the server exit ends the starter with the server exit code
+ok 2 - the server exit ends the starter with the server exit code
+# Subtest: NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed
+ok 3 - NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed
+# Subtest: boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED
+ok 4 - boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED
+# Subtest: without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED
+ok 5 - without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED
+# Subtest: cli.mjs: an unknown command and an unreachable starter are errors with one JSON line
+ok 6 - cli.mjs: an unknown command and an unreachable starter are errors with one JSON line
+# Subtest: the socket answers 400 INVALID_VERSION for a target that is not a release version
+ok 7 - the socket answers 400 INVALID_VERSION for a target that is not a release version
+# Subtest: a first boot runs the built-in package and records it as current
+ok 8 - a first boot runs the built-in package and records it as current
+# Subtest: an installed package newer than the built-in one keeps running (AC-006, older image)
+ok 9 - an installed package newer than the built-in one keeps running (AC-006, older image)
+# Subtest: a newer image runs its built-in package instead of an older installed one (AC-006, newer image)
+ok 10 - a newer image runs its built-in package instead of an older installed one (AC-006, newer image)
+# Subtest: an installed package that does not fit and an older built-in one give NEEDS_NEW_IMAGE (AC-006 alternate)
+ok 11 - an installed package that does not fit and an older built-in one give NEEDS_NEW_IMAGE (AC-006 alternate)
+# Subtest: a built-in version that already ran on a newer image cannot be run by an older image
+ok 12 - a built-in version that already ran on a newer image cannot be run by an older image
+# Subtest: a missing installed package, or one holding another version, is not run
+ok 13 - a missing installed package, or one holding another version, is not run
+# Subtest: rollBackTrial makes the version before the trial current again
+ok 14 - rollBackTrial makes the version before the trial current again
+# Subtest: removeLeftovers removes downloads, partial unpacks and self-check folders only
+ok 15 - removeLeftovers removes downloads, partial unpacks and self-check folders only
+# Subtest: recognizes exactly the release grammar of release_versions.py
+ok 16 - recognizes exactly the release grammar of release_versions.py
+# Subtest: orders versions by semver precedence, as release_versions.py does
+ok 17 - orders versions by semver precedence, as release_versions.py does
+# Subtest: refuses to order a version it does not recognize
+ok 18 - refuses to order a version it does not recognize
+# Subtest: starts the package with the C4 arguments, its folder as working directory and the starter socket
+ok 19 - starts the package with the C4 arguments, its folder as working directory and the starter socket
+# Subtest: reports the server exit with its code, and kills what it left in its process group
+ok 20 - reports the server exit with its code, and kills what it left in its process group
+# Subtest: a server that ignores SIGTERM is killed with its group after the stop limit
+ok 21 - a server that ignores SIGTERM is killed with its group after the stop limit
+# Subtest: a start waits for a successful bind without connecting to the current listener
+ok 22 - a start waits for a successful bind without connecting to the current listener
+# node:events:497
+#       throw er; // Unhandled 'error' event
+#       ^
+# Error: listen EADDRINUSE: address already in use 127.0.0.1:51968
+#     at Server.setupListenHandle [as _listen2] (node:net:1941:16)
+#     at listenInCluster (node:net:1998:12)
+#     at node:net:2207:7
+#     at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+# Emitted 'error' event on Server instance at:
+#     at emitErrorNT (node:net:1977:8)
+#     at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+#   code: 'EADDRINUSE',
+#   errno: -48,
+#   syscall: 'listen',
+#   address: '127.0.0.1',
+#   port: 51968
+# }
+# Node.js v22.23.1
+# Subtest: a held port at the deadline is logged, then the real bind reports the failure
+ok 23 - a held port at the deadline is logged, then the real bind reports the failure
+# Subtest: shutdown while waiting for the bind never launches a late server
+ok 24 - shutdown while waiting for the bind never launches a late server
+# Subtest: a non-EADDRINUSE bind error ends the wait without retrying
+ok 25 - a non-EADDRINUSE bind error ends the wait without retrying
+# Subtest: bind probe listens on the exact address and resolves only after close
+ok 26 - bind probe listens on the exact address and resolves only after close
+# Subtest: port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+ok 27 - port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+# Subtest: exitCodeOf reports a signal as 128 + its number
+ok 28 - exitCodeOf reports a signal as 128 + its number
+# Subtest: 792: only the running package receives launch access and its own release on boot, switch and rollback
+ok 29 - 792: only the running package receives launch access and its own release on boot, switch and rollback
+# Subtest: AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to
+ok 30 - AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to
+# Subtest: an update that brings a data migration copies the data first and deletes the copy once confirmed
+ok 31 - an update that brings a data migration copies the data first and deletes the copy once confirmed
+# Subtest: AC-004: a new version that fails after the switch is rolled back, with the data as before
+ok 32 - AC-004: a new version that fails after the switch is rolled back, with the data as before
+# Subtest: refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+    ok 1 - 1.5.19: NO_PACKAGE_FOR_VERSION
+    ok 2 - 1.5.20: SIGNATURE_INVALID
+    ok 3 - 1.5.21: SIGNATURE_INVALID
+    ok 4 - 1.5.22: DESCRIPTION_MISMATCH
+    ok 5 - 1.5.23: NEEDS_NEW_IMAGE
+    ok 6 - 1.5.24: ARCHIVE_MISMATCH
+    ok 7 - 1.5.25: ARCHIVE_MISMATCH
+    ok 8 - 1.5.26: SELF_CHECK_FAILED
+    ok 9 - 1.5.27: DESCRIPTION_MISMATCH
+    ok 10 - 1.5.28: DOWNLOAD_FAILED
+ok 33 - refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+# Subtest: CR3-N1: a candidate that exits says so, and its output reaches the starter log only
+ok 34 - CR3-N1: a candidate that exits says so, and its output reaches the starter log only
+# Subtest: NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free
+ok 35 - NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free
+# Subtest: request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2
+ok 36 - request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2
+# Subtest: tracks: stable is the latest redirect, beta the newest recognized release in the feed
+ok 37 - tracks: stable is the latest redirect, beta the newest recognized release in the feed
+# Subtest: NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status
+# (node:46428) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:46428) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ok 38 - NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status
+# Subtest: NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal
+ok 39 - NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal
+# Subtest: the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed
+ok 40 - the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed
+# Subtest: a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)
+ok 41 - a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)
+# Subtest: a stop before the point of no return aborts the update: INTERRUPTED, nothing changed
+ok 42 - a stop before the point of no return aborts the update: INTERRUPTED, nothing changed
+# Subtest: a running node reports its version, server and the relation of a target version
+ok 43 - a running node reports its version, server and the relation of a target version
+# Subtest: a node that needs a new image has no server and carries the message
+ok 44 - a node that needs a new image has no server and carries the message
+# Subtest: update.json is read tolerantly and an interrupted update keeps its target
+ok 45 - update.json is read tolerantly and an interrupted update keeps its target
+# tests 55
+# suites 0
+# pass 55
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23135.163458

@@ -1,0 +1,41 @@
+# DEL-03 cheap gates on merge fbee32c08b (origin/personal 9d476b17dd; previous merge 94f3d8bbbc) 2026-12-14T17:05:21Z
+== pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.7s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 35.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit=0
+== pnpm -C autobyteus-web typecheck
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0
+== pnpm -C autobyteus-web codegen:check
+[SUCCESS] Generate
+[SUCCESS] Generate to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/codegen-local-NOx0Li/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+exit=0
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9915
+exit=0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 122483
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+== pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3605 test files in 65 groups, 718 folder lines; OK
+exit=0
+== pnpm check:module-cycles
+    new edge inside the group: update-notifications/services -> runtime-management/agent-runtime-installs  T/V/D 0/1/0  autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:3 -> autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0

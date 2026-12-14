@@ -1,0 +1,57 @@
+# API-04 setup: the arm64 image the Server Docker build-only run 49308052601 pushed by digest (amd64: sha256:48801be7457079785e4589205cfa0d050187004b2d7bcbd0e348d6d4d38a759c)
+# Command: DOCKER_CONFIG=<temp> docker pull autobyteus/autobyteus-server@sha256:01841871c8d1a7fa9836e387055fd57b3f47c98ed274a8cef9f893a9b54ddd7a; docker tag ... ab344-built-image:arm64
+# Date: 2026-12-14T14:38:08Z
+docker.io/autobyteus/autobyteus-server@sha256:01841871c8d1a7fa9836e387055fd57b3f47c98ed274a8cef9f893a9b54ddd7a: Pulling from autobyteus/autobyteus-server
+4ba581fdf4a7: Pulling fs layer
+ac12d6105d9f: Pulling fs layer
+5f3c2ab1b49b: Pulling fs layer
+e4837f0061c1: Pulling fs layer
+ec2a6f38b93a: Pulling fs layer
+52f6c51add9c: Pulling fs layer
+6320edfc77d7: Pulling fs layer
+f67e478acb84: Pulling fs layer
+a1c5a8dc4c30: Pulling fs layer
+fd32b1209665: Pulling fs layer
+79df38671c4f: Pulling fs layer
+7f21fd2c9cff: Pulling fs layer
+148ff4ee7fba: Pulling fs layer
+c4bf7a4114f2: Pulling fs layer
+98b75c7ed025: Pulling fs layer
+4e0f7f102a5f: Pulling fs layer
+fd32b1209665: Download complete
+7f21fd2c9cff: Download complete
+4e0f7f102a5f: Download complete
+52f6c51add9c: Download complete
+e4837f0061c1: Download complete
+ac12d6105d9f: Download complete
+6320edfc77d7: Download complete
+79df38671c4f: Download complete
+4ba581fdf4a7: Download complete
+5f3c2ab1b49b: Download complete
+c4bf7a4114f2: Download complete
+148ff4ee7fba: Download complete
+a1c5a8dc4c30: Download complete
+a1c5a8dc4c30: Pull complete
+f67e478acb84: Download complete
+98b75c7ed025: Download complete
+ec2a6f38b93a: Download complete
+ec2a6f38b93a: Pull complete
+98b75c7ed025: Pull complete
+fd32b1209665: Pull complete
+4e0f7f102a5f: Pull complete
+6320edfc77d7: Pull complete
+5f3c2ab1b49b: Pull complete
+f67e478acb84: Pull complete
+7f21fd2c9cff: Pull complete
+52f6c51add9c: Pull complete
+e4837f0061c1: Pull complete
+ac12d6105d9f: Pull complete
+79df38671c4f: Pull complete
+4ba581fdf4a7: Pull complete
+c4bf7a4114f2: Pull complete
+148ff4ee7fba: Pull complete
+Digest: sha256:01841871c8d1a7fa9836e387055fd57b3f47c98ed274a8cef9f893a9b54ddd7a
+Status: Downloaded newer image for autobyteus/autobyteus-server@sha256:01841871c8d1a7fa9836e387055fd57b3f47c98ed274a8cef9f893a9b54ddd7a
+docker.io/autobyteus/autobyteus-server@sha256:01841871c8d1a7fa9836e387055fd57b3f47c98ed274a8cef9f893a9b54ddd7a
+EXIT 0
+sha256:01841871c8d1a7fa9836e387055fd57b3f47c98ed274a8cef9f893a9b54ddd7a arm64 2026-12-14T14:28:28.567818426Z

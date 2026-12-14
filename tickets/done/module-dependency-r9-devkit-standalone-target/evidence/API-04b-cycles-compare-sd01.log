@@ -1,0 +1,30 @@
+# API-04b | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:13:54Z | host comparison of two evidence files (no repository code run)
+# compare the scope lines, totals, gone/new lines and result of API-04-cheap-gates.log (my run) with SD-01-standalone-experiment-cycle-check.log (the designer's measured experiment)
+lines compared: mine 24, SD-01 24
+PASS  identical (diff empty)
+--- the lines (mine):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/28/1 -> 12/27/0; depth 2 12/28/1 -> 12/27/0; depth 3 12/28/1 -> 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2366; depth 1 83/672/77; depth 2 305/1936/114; depth 3 396/2476/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 468; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1650; depth 1 21/72/11; depth 2 169/977/70; depth 3 212/1227/79
+  total pairs: depth 1 93 -> 92; depth 2 228 -> 227; depth 3 262 -> 261
+new reciprocal folder pairs: 0
+  gone autobyteus-application-devkit/src depth 1: development <-> standalone
+  gone autobyteus-application-devkit/src depth 2: development <-> standalone
+  gone autobyteus-application-devkit/src depth 3: development <-> standalone
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0

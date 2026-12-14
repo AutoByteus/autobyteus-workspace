@@ -8,10 +8,20 @@ export type AgentRuntimeAccountState = 'CHECKING' | 'SIGNED_IN' | 'SIGNED_OUT' |
  * API_KEY_SETTING: the runtime uses a provider key from the AutoByteus vault, saved in Settings → API Keys.
  */
 export type AgentRuntimeSignInRoute = 'BROWSER' | 'COMMAND_LINE' | 'API_KEY_SETTING'
-export type AgentRuntimeOperationKind = 'UPDATE' | 'SIGN_IN'
+/** `INSTALL`: the node installs a missing runtime; `USE_PREVIOUS`: it returns to the kept previous version. */
+export type AgentRuntimeOperationKind = 'UPDATE' | 'INSTALL' | 'USE_PREVIOUS' | 'SIGN_IN'
 export type AgentRuntimeOperationState = 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'DID_NOT_FINISH'
 
-/** A running or finished update or sign-in. `step`: the updater's latest line; `error`: its failure output. */
+/** USER: the user installs this node's agent runtimes (a desktop); NODE: the node installs and updates them (an image node). */
+export type AgentRuntimeInstallMode = 'USER' | 'NODE'
+
+/** A version the node will not install until a newer one appears: it did not start, or the owner went back from it. */
+export interface AgentRuntimeSkippedVersion {
+  version: string
+  reason: 'FAILED_CHECK' | 'WENT_BACK'
+}
+
+/** A running or finished update, install, return or sign-in. `step`: the installer's latest line; `error`: its failure text. */
 export interface AgentRuntimeOperation {
   kind: AgentRuntimeOperationKind
   state: AgentRuntimeOperationState
@@ -28,6 +38,10 @@ export interface AgentRuntime {
   installed: boolean
   installedVersion: string | null
   updates: { state: AgentRuntimeUpdateState; latestVersion: string | null }
+  /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
+  previousVersion: string | null
+  /** Node installs: the version not installed until a newer one appears; null on user installs. */
+  skippedVersion: AgentRuntimeSkippedVersion | null
   account: { state: AgentRuntimeAccountState }
   signInRoute: AgentRuntimeSignInRoute
   installInstructionsUrl: string

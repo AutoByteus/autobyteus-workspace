@@ -1,0 +1,19 @@
+# API-06b-test-names-and-pack-list-base-vs-head | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:17:22Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/compare-names.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+=== API-06b: test names HEAD vs base (TAP top-level lines of the two devkit test runs)
+names at HEAD: 126; at base: 121; duplicates HEAD: 0, base: 0
+--- only at HEAD (added):
+standalone target: dev refuses a package root or a data dir, each alone and together
+standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id
+standalone target: start overrides replace each path on its own and are made absolute against the working directory
+standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+standalone target: the resolved target is frozen in both modes
+--- only at base (lost):
+(end)
+
+=== pack file list HEAD vs base (diff of tar listings)
+diff exit 0 (1 = differences listed above)
+files base: 223; HEAD: 223
+# exit 0  (2026-12-14T16:17:22Z)

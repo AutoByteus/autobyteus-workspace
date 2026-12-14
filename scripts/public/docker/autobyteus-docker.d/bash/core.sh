@@ -94,6 +94,20 @@ USAGE
 
 log() { printf '[AutoByteus Docker] %s\n' "$*"; }
 fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+# One line when a newer launcher is published (autobyteus-344 FU-009): upgrade, update and status read
+# launcher-revision.json from the launcher's source (3 s at most, no API quota). A failed read prints nothing.
+launcher_revision_notice() {
+  local base text revision own="${AUTOBYTEUS_DOCKER_LAUNCHER_REVISION:-0}"
+  command -v curl >/dev/null 2>&1 || return 0
+  base="${AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE:-${AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE_DEFAULT:-}}"
+  [[ -n "$base" ]] || return 0
+  base="${base%/}"
+  text="$(curl -fsS --max-time 3 "${base}/launcher-revision.json" 2>/dev/null)" || return 0
+  revision="$(printf '%s\n' "$text" | sed -n 's/.*"revision"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -n 1)"
+  [[ -n "$revision" && "$revision" -gt "$own" ]] || return 0
+  log "A newer AutoByteus Docker launcher is available (revision ${revision}; this one is ${own}). Reinstall it: curl -fsSL ${base}/autobyteus-docker.sh | bash -s -- install"
+}
 now_utc() { date -u '+%Y-%m-%dT%H:%M:%SZ'; }
 
 state_root() { printf '%s\n' "${AUTOBYTEUS_DOCKER_STATE_DIR:-${HOME}/.autobyteus/docker-server}"; }

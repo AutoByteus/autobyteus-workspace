@@ -1,0 +1,24 @@
+== before kill: .staging
+codex-2Xgntw
+codex-2Xgntw.npm-cache
+dsh-qYzOdY
+dsh-qYzOdY.npm-cache
+351M	/home/autobyteus/data/agent-runtimes/.staging
+== killed (SIGKILL)
+== after restart (health ok): .staging
+== after the next pass
+{'runtimeKind': 'codex_app_server', 'installedVersion': '0.177.4', 'previousVersion': '0.174.0', 'skippedVersion': None, 'operation': {'kind': 'UPDATE', 'state': 'SUCCEEDED', 'error': None}}
+{'runtimeKind': 'claude_agent_sdk', 'installedVersion': '2.1.346', 'previousVersion': '2.1.337', 'skippedVersion': None, 'operation': {'kind': 'UPDATE', 'state': 'SUCCEEDED', 'error': None}}
+{'runtimeKind': 'antigravity_cli', 'installedVersion': '1.5.30', 'previousVersion': '1.5.26', 'skippedVersion': None, 'operation': {'kind': 'UPDATE', 'state': 'SUCCEEDED', 'error': None}}
+{'runtimeKind': 'grok_build', 'installedVersion': '1.0.112', 'previousVersion': '1.0.106', 'skippedVersion': None, 'operation': {'kind': 'UPDATE', 'state': 'SUCCEEDED', 'error': None}}
+{'runtimeKind': 'deepseek_harness', 'installedVersion': '0.3.0-rc.2', 'previousVersion': None, 'skippedVersion': None, 'operation': {'kind': 'INSTALL', 'state': 'SUCCEEDED', 'error': None}}
+staging: []
+agy
+bin
+claude
+codex
+dsh
+grok
+node
+.staging
+state.json

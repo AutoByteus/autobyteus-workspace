@@ -1,0 +1,16 @@
+# IMP-21 cr001-typecheck-compositions-architecture
+# Command: pnpm -C autobyteus-server-ts typecheck; cd autobyteus-server-ts && pnpm exec vitest run tests/unit/compositions tests/architecture/others tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts --no-watch
+# Commit: 3260c9deb0 (run on the working tree whose content equals the commit)
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2
+# Date: 2026-12-14 15:12, 2026-12-14 15:13
+# Round: IR-002 (CR-001)
+
+## /tmp/ab344-cr001-typecheck.log (excerpt: 4 of 36 lines matching /\[typecheck\]|Test Files|Tests  | FAIL /; full log not committed)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.6s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 31.5s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+## /tmp/ab344-cr001-compositions.log (excerpt: 2 of 115 lines matching /\[typecheck\]|Test Files|Tests  | FAIL /; full log not committed)
+ Test Files  28 passed (28)
+      Tests  145 passed (145)

@@ -1,0 +1,44 @@
+# IMP-04-new-cases-at-base-module | 6d6ad36c94 | 2026-12-14T15:49:50Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm -C autobyteus-application-devkit exec node --import ./tests/helpers/raised-minimum.mjs --test --test-name-pattern standalone target tests/application-devkit.test.mjs
+Private net: loopback only
+TAP version 13
+# Subtest: standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+ok 1 - standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+  ---
+  duration_ms: 1.461833
+  type: 'test'
+  ...
+# Subtest: standalone target: start overrides replace each path on its own and are made absolute against the working directory
+ok 2 - standalone target: start overrides replace each path on its own and are made absolute against the working directory
+  ---
+  duration_ms: 0.368291
+  type: 'test'
+  ...
+# Subtest: standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id
+ok 3 - standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id
+  ---
+  duration_ms: 0.106291
+  type: 'test'
+  ...
+# Subtest: standalone target: dev refuses a package root or a data dir, each alone and together
+ok 4 - standalone target: dev refuses a package root or a data dir, each alone and together
+  ---
+  duration_ms: 0.288875
+  type: 'test'
+  ...
+# Subtest: standalone target: the resolved target is frozen in both modes
+ok 5 - standalone target: the resolved target is frozen in both modes
+  ---
+  duration_ms: 0.154417
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 156.649209
+# exit 0

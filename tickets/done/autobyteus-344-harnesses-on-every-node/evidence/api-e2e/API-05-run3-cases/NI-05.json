@@ -1,0 +1,172 @@
+{
+  "operations": [
+    {
+      "kind": "INSTALL",
+      "state": "RUNNING",
+      "fromVersion": null,
+      "toVersion": null,
+      "error": null
+    },
+    {
+      "kind": "INSTALL",
+      "state": "RUNNING",
+      "fromVersion": null,
+      "toVersion": null,
+      "error": null
+    },
+    {
+      "kind": "INSTALL",
+      "state": "SUCCEEDED",
+      "fromVersion": null,
+      "toVersion": "0.3.0-rc.2",
+      "error": null
+    }
+  ],
+  "installed": {
+    "runtimeKind": "deepseek_harness",
+    "installed": true,
+    "installedVersion": "0.3.0-rc.2",
+    "previousVersion": null,
+    "skippedVersion": null,
+    "updates": {
+      "state": "UP_TO_DATE",
+      "latestVersion": "0.3.0-rc.2"
+    },
+    "operation": {
+      "kind": "INSTALL",
+      "state": "SUCCEEDED",
+      "fromVersion": null,
+      "toVersion": "0.3.0-rc.2",
+      "error": null
+    }
+  },
+  "availability": {
+    "enabled": true,
+    "reason": null
+  },
+  "shim": "0.3.0-rc.2",
+  "store": [
+    "/home/autobyteus/data/agent-runtimes/dsh:",
+    "0.3.0-rc.2",
+    "/home/autobyteus/data/agent-runtimes/node:",
+    "24.24.0"
+  ],
+  "after": {
+    "codex_app_server": {
+      "runtimeKind": "codex_app_server",
+      "installed": true,
+      "installedVersion": "0.174.0",
+      "previousVersion": null,
+      "skippedVersion": {
+        "version": "0.177.4",
+        "reason": "FAILED_CHECK"
+      },
+      "updates": {
+        "state": "UPDATE_AVAILABLE",
+        "latestVersion": "0.177.4"
+      },
+      "operation": null
+    },
+    "claude_agent_sdk": {
+      "runtimeKind": "claude_agent_sdk",
+      "installed": true,
+      "installedVersion": "2.1.337",
+      "previousVersion": "2.1.346",
+      "skippedVersion": {
+        "version": "2.1.346",
+        "reason": "WENT_BACK"
+      },
+      "updates": {
+        "state": "UPDATE_AVAILABLE",
+        "latestVersion": "2.1.346"
+      },
+      "operation": null
+    },
+    "antigravity_cli": {
+      "runtimeKind": "antigravity_cli",
+      "installed": true,
+      "installedVersion": "1.5.30",
+      "previousVersion": "1.5.26",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "1.5.30"
+      },
+      "operation": null
+    },
+    "grok_build": {
+      "runtimeKind": "grok_build",
+      "installed": true,
+      "installedVersion": "1.0.112",
+      "previousVersion": "1.0.106",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "1.0.112"
+      },
+      "operation": {
+        "kind": "UPDATE",
+        "state": "SUCCEEDED",
+        "fromVersion": "1.0.106",
+        "toVersion": "1.0.112",
+        "error": null
+      }
+    },
+    "deepseek_harness": {
+      "runtimeKind": "deepseek_harness",
+      "installed": true,
+      "installedVersion": "0.3.0-rc.2",
+      "previousVersion": null,
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "0.3.0-rc.2"
+      },
+      "operation": {
+        "kind": "INSTALL",
+        "state": "SUCCEEDED",
+        "fromVersion": null,
+        "toVersion": "0.3.0-rc.2",
+        "error": null
+      }
+    }
+  },
+  "notifications": [
+    {
+      "kind": "AGENT_RUNTIME",
+      "sourceId": "claude_agent_sdk",
+      "installedRevision": "2.1.337",
+      "latestRevision": "2.1.346",
+      "state": "HANDLED",
+      "outcome": null,
+      "outcomeReason": null
+    },
+    {
+      "kind": "AGENT_RUNTIME",
+      "sourceId": "grok_build",
+      "installedRevision": "1.0.106",
+      "latestRevision": "1.0.112",
+      "state": "HANDLED",
+      "outcome": "AUTO_UPDATED",
+      "outcomeReason": null
+    },
+    {
+      "kind": "AGENT_RUNTIME",
+      "sourceId": "antigravity_cli",
+      "installedRevision": "1.5.26",
+      "latestRevision": "1.5.30",
+      "state": "HANDLED",
+      "outcome": null,
+      "outcomeReason": null
+    },
+    {
+      "kind": "AGENT_RUNTIME",
+      "sourceId": "codex_app_server",
+      "installedRevision": "0.174.0",
+      "latestRevision": "0.177.4",
+      "state": "WAITING",
+      "outcome": null,
+      "outcomeReason": null
+    }
+  ]
+}
