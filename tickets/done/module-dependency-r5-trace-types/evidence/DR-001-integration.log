@@ -1,0 +1,90 @@
+# DR-001 integration evidence · module-dependency-r5-trace-types · delivery engineer · 2026-12-14 UTC
+# Ticket head before the merge e238c22144de289c4467d3bc943af5a5bb062ebf (handed over by API/E2E); merge commit 695a99b524b8994bf6522f3f2b829d90da78a0fa; new base origin/personal c1610584f068378db92d18791448a48ca588f413.
+# Runs: env -i, disposable HOME and TMPDIR, private user and network namespace (loopback only, no routes), Prisma engines copied from the shared cache and sha256-checked.
+# No node on port 8000 or 8001, no provider, no vault key, no real data. Raw logs trimmed to the lines that carry the result.
+
+## 1. Refresh and merge (07:38 to 07:39 UTC)
+bootstrap base / merge-base : a3492e07f06088b07ef7995d60f57806c3dcda52
+new base origin/personal    : c1610584f068378db92d18791448a48ca588f413 (234 commits, 11 merges; before: 234 behind, 10 ahead)
+git merge --no-ff origin/personal -> 695a99b524b8994bf6522f3f2b829d90da78a0fa, parents e238c22144, c1610584f0, no conflict, no checkpoint commit needed (tracked tree clean)
+own set (merge-base..ticket head): 124 paths, 4 product
+incoming set (ticket head..merge): 836 paths; same list as old base..new base: yes
+own ∩ incoming: 0 paths
+incoming paths under autobyteus-ts/: 0
+pnpm-lock.yaml changed by incoming: 0
+
+## 2. Prisma engine cache (logs/cache)
+darwin-arm64/libquery-engine: OK
+darwin/libquery-engine: OK
+debian-openssl-1.1.x/libquery-engine: OK
+debian-openssl-3.0.x/libquery-engine: OK
+linux-arm64-openssl-3.0.x/libquery-engine: OK
+debian-openssl-1.1.x/schema-engine: OK
+debian-openssl-3.0.x/schema-engine: OK
+linux-arm64-openssl-3.0.x/schema-engine: OK
+# exit 0
+
+## 3. Strict module-cycle graph against the freshly fetched base (logs/strict)
+target:    origin/personal = c1610584f068378db92d18791448a48ca588f413
+candidate: 695a99b524b8994bf6522f3f2b829d90da78a0fa (HEAD)
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+
+## 4. Licensing, artifact hygiene, test catalog (logs/gates)
+Licensing is consistent.
+Tracked files scanned: 9876
+Repository artifact hygiene check passed.
+Tracked files scanned: 121418
+check:test-catalog: 3588 test files in 65 groups, 718 folder lines; OK
+# exit 0
+
+## 5. Secret gate over origin/personal..HEAD (logs/secrets)
+secret gate: scanning 11 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+
+## 6. Server typecheck on the merge commit (logs/tc-server)
+# /tmp/del98r5.gVQy9e/iso pnpm -C autobyteus-server-ts typecheck
+outer=net:[4026532572] private=net:[4026532967] HOME=/tmp/del98r5.gVQy9e/home node=v22.23.5 pnpm=10.28.2
+Scope: 3 of 14 workspace projects
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 24.9s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 77.4s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0
+
+## 7. Web typecheck on the merge commit (logs/tc-web)
+# /tmp/del98r5.gVQy9e/iso pnpm -C autobyteus-web typecheck
+Scope: 3 of 14 workspace projects
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 90.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 50.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0
+
+## 8. Group 3: the ticket's three server E2E files (they build the GraphQL schema, whose import closure holds four incoming source files) (logs/e2e3)
+# /tmp/del98r5.gVQy9e/iso bash -c cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts tests/e2
+ ✓ tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts (10 tests) 548ms
+ ✓ tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts (6 tests) 136ms
+ ✓ tests/e2e/memory/work-journal/work-journal-neutral-vocabulary.e2e.test.ts (5 tests) 821ms
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Duration  22.90s (transform 9.55s, setup 413ms, import 19.70s, tests 1.50s, environment 0ms)
+# exit 0
+
+## 9. Whitespace check, evidence of other roles excluded (their captured network-namespace header lines end in a space; left verbatim)
+git diff --check: clean
+
+## 10. Scope oracle on the merge commit
+product files changed against the new base (outside tickets/):
+  autobyteus-server-ts/src/agent-memory/domain/models.ts
+  autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts
+  autobyteus-ts/src/memory/llm-request-recovery-trace.ts
+  autobyteus-ts/src/memory/llm-request-recovery.ts
+native-input-history test still red on the new base (FU-002, Task autobyteus-827): module present in merged tree = no; the test still imports it = 1
