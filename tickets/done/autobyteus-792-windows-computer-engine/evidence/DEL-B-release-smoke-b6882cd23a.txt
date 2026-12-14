@@ -1,0 +1,23 @@
+# Release smoke check on the merged state, 2026-12-14 (Codex refused: account usage limit)
+# python3 scripts/release_smoke.py; exit 1. A plain `codex exec` outside this repository was refused the same way.
+
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 11:26 AM.","error_scope":"turn","error_effect":"terminal","turn_id":"01a27362-1759-7162-ab6b-b6632142f044","oc
+codex       brand-new team member                    FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 11:26 AM.","error_scope":"turn","error_effect":"terminal","turn_id":"01a27362-2429-7273-b2b1-9fe1ef6a1cc1","oc
+codex       different same-named skill               FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 11:26 AM.","error_scope":"turn","error_effect":"terminal","turn_id":"01a27362-2fdd-7dd0-9339-07fa421c2c88","oc
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    b6882cd23aeb8a0b4349c6494e119f317cfdb5fb
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 88s, antigravity 21s, autobyteus 9s
+result    FAIL

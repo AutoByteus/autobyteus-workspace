@@ -6,7 +6,7 @@
 | DR-002 | Linux SR-014, SR-002, IR-002, API-REV-002 | DR-001 too broad; do not use d46741823d | Completed, corrective extensions-only integration | release-deployment-report.md, docs-sync-report.md, handoff-summary.md |
 | DR-003 | Ubuntu boot, SR-003 / IR-003 / API-REV-003 | DR-002 record protection retained | Completed, independent extensions integration | release-deployment-report.md, docs-sync-report.md, handoff-summary.md |
 | DR-004 | Part B first arrival, CRR-016 | DR-003 | Blocked, Local Fix to implementation; nothing merged or released | None changed |
-| DR-005 | Part B final package, API-REV-011, CRR-017/018 | DR-004 blocked | Verified; finalization and DEC-016 beta in progress | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md |
+| DR-005 | Part B final package, API-REV-011, CRR-017/018 | DR-004 blocked | Verified and merged (`b6882cd23a`); beta blocked before tagging on Codex quota | release-deployment-report.md, docs-sync-report.md, handoff-summary.md, release-notes.md |
 
 ## DR-001 · Part A only (former 819)
 
@@ -51,3 +51,6 @@ Large / High, reviewed route. Base `a3492e07f0` integrated as `7e3e4b2a23`;
 checks passed. Docs synced, evidence judged sufficient, release notes written
 with the Windows user actions. Beta release decided by DEC-016.
 
+Result so far: merged to `personal` as `b6882cd23a`. The beta is blocked before
+tagging: the release smoke check's Codex cases hit the account's usage limit.
+Next: the founder's waiver, or a rerun after 2026-12-19 11:26.

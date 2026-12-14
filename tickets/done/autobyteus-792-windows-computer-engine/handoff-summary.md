@@ -2,6 +2,12 @@
 
 ## DR-005 · Part B — Windows: AutoByteus in its own WSL Linux
 
+**Status: merged to `personal` (`b6882cd23a`); the beta release is blocked
+before tagging.** The release smoke check's Codex cases were refused by the
+Codex account's usage limit (reset 2026-12-19 11:26). The founder decides: waive
+Codex for this beta, or wait or buy credits and rerun
+(release-deployment-report.md DR-005).
+
 Large / High, reviewed route. SR-031, IR-014, API-REV-011 (Pass, 95.1%),
 CRR-017 (Pass, 9.95) and CRR-018 (test-code review Not Applicable; CRR-016
 stands). No open code-review findings.

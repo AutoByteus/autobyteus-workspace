@@ -56,8 +56,45 @@ separate decisions and are not taken here.
 
 ### Finalization and release
 
-Docs, release notes and records are written. Finalization, release and
-cleanup results are added to this section when they are done.
+**Repository finalization: completed.** Ticket archived to
+`tickets/done/autobyteus-792-windows-computer-engine/`; ticket branch pushed at
+`f42083a36b`; merged `--no-ff` from `finalize/autobyteus-792-windows-computer-engine`
+as `b6882cd23aeb8a0b4349c6494e119f317cfdb5fb` and pushed to `personal`. Secret
+gate passed on `origin/personal..HEAD` before both pushes.
+
+**Release: blocked before tagging.** Nothing is tagged or published. Next
+version: `v1.5.17-beta.2`.
+
+Checks before tagging on `b6882cd23a`:
+
+| Check | Result |
+| --- | --- |
+| Licensing, artifact hygiene | Passed |
+| Secret gate `v1.5.17-beta.1..HEAD` | Passed (278 commits) |
+| Extensions catalog | Passed: keys equal, `catalog` release complete, lists `voice-input` |
+| Applications listing | Passed: keys equal, built node prints `status: verified`, 2 entries |
+| Desktop signing readiness | Passed (witness v1.5.17-beta.1, run 49203681762) |
+| Release smoke | **Failed**: Claude 3/3, Grok 3/3, Antigravity 2/2, AutoByteus 2/2 passed; Codex 0/3 |
+
+[Summary](evidence/DEL-B-release-smoke-b6882cd23a.txt). The three Codex cases
+were refused with the account's usage limit, reset 2026-12-19 11:26. A plain
+`codex exec` in an empty folder was refused the same way, so the failure is the
+platform's (quota), not ours. Since v1.5.17-beta.1 the only server change on the
+path of an agent run is the external runtimes' memory writer (autobyteus-98
+round 4); Claude and Grok passed through it.
+
+`RELEASE.md`, Release smoke check: no tag while a runtime cannot run; wait for
+the reset, or the user waives that runtime and the waiver is recorded. No waiver
+exists. The founder's decision is needed:
+
+1. waive Codex for this beta (recorded here, listed in the release notes as a
+   known gap), then tag at once; or
+2. wait for the reset on 2026-12-19, or buy Codex credits, then rerun the check.
+
+**After the release:** verify all assets and the WSL parts' byte counts and
+digests with the app's own `WslArchive`; prepend the user actions from
+`release-notes.md` to the beta's notes; then remove the finalize and ticket
+worktrees and local branches.
 
 ---
 
