@@ -28,3 +28,14 @@
 - AR-003: a new "Reusable Owned Structures Check" with the rule's signature (`RuntimeModelsReading`, `SwitchableModel`, `exclude | null`), its owner, the mapping on each side and type tests; plus a "Shared Structure Tightness Check".
 - Residual notes: the Team end state after a header switch is in the walk and the e2e. Measuring `resetsAt` is under Risks.
 - No requirement changed. The Product Team's drawing is still pending, as in round 1.
+
+# Round 3 (SR-006, DI-1 from implementation; review SR-006 only)
+
+- Finding (implementation engineer, by code read): contract C refused a second switch while the first was pending (`ALREADY_SWITCHED`, "or a switch pending"). A header switch stays pending until the run is next activated, and the header path does not reopen the run. So UC-013 (switch at any time the agent is not working) failed on the second change before the next message.
+- Revision: design-spec "Pending switch (SR-006, DI-1)", contract C rows `from` and `outcome`, walk row "UC-013 (SR-006, implementation tests)".
+  - The app's switch re-edits a pending switch with the main product's Settings rule (`applyRuntimeSelection` / `applySelectionToConfiguredMember`; `selectionContextFor` against the pending `from`): going back is the `same_session` undo, a third model keeps the first `from`.
+  - The guard is "current launch equals `from`", pending or not; `from` still protects two devices.
+  - Scope: one explicit option on the switch input (`"refuse" | "re_edit"`, default `"refuse"`), set only by the application binding. The main product's failed-turn card and Model Routing keep R-12.
+- Please check: that the option is the right owner of the difference (versus a separate entry point), that R-12 stays intact for the other callers, and the Team member path.
+- Classification unchanged: Large / High. No requirement changed. Also since round 2: SR-005 (the Product Team's UI checked and approved with one change; AC-001 title wording), no design change.
+- The implementation engineer continues the work that does not depend on SR-006.
