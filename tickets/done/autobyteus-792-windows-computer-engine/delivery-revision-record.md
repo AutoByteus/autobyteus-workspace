@@ -57,3 +57,6 @@ Next: the founder's waiver, or a rerun after 2026-12-19 11:26.
 
 2026-12-14: the founder waived Codex for this beta and asked to wait for
 API/E2E's Linux evidence (B-LINUX-012) before tagging.
+
+API-REV-012 (Linux arm64 desktop, upgrade, server container) Pass, 95.0%, was
+received and judged sufficient. Tagging follows.

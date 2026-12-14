@@ -40,7 +40,7 @@ final confidence 95.1%, and these files, opened and read:
 | B7 | Proven | The PC's other distributions unchanged; no rule or `.wslconfig` left |
 | B9 | Proven | Port holder shown and recovered on the real PC; the newer button text only with a stubbed bridge |
 | B10 | Accepted Risk (DEC-023(c)) | FU-792-11 |
-| B11 | Proven | All platforms build and start; `entrypoint.sh` in a real container accepted (DEC-026) |
+| B11 | Proven; Linux x64 app not run | All platforms build; the Mac and Linux arm64 apps and the arm64 server container run (API-REV-012); x64 Linux only built, its packaged server starting in CI |
 | B12 | Proven | Installer 144,280,580 B, no `resources/server` |
 | B13 | Proven (DEC-025) | Reused |
 | B14 | Proven (DEC-022) | Archive check on the runner; completing a provider sign-in untested |
@@ -96,9 +96,20 @@ codex of course but wait API e2e provide the evidence for Linux". Codex is waive
 for this beta: only its three rows failed, every other row passed, and the notes
 name it as a known gap.
 
-**Still holding the tag:** API/E2E's Linux evidence (B-LINUX-012: the Linux ARM64
-desktop app of run 49225904656 in an Ubuntu 24.04 VM, and a Linux server node),
-which the founder asked for.
+**Linux evidence, which the founder asked for before the tag: received and
+judged sufficient.** API-REV-012, Pass 95.0% (API/E2E commit `1bb43a9660`,
+merged as `26e7c7b236`). Opened: `B-LINUX-012-desktop.log`, `-upgrade-new.log`,
+`-docker.log`, `-env.log`, and the screens `-desktop-1-first-start.png` and
+`-desktop-4-port-conflict.png`. They show the CI ARM64 AppImage starting with no
+data, restarting, naming the program that holds port 29695 and recovering, and
+quitting with exit 0; the v1.5.17-beta.1 data kept after the upgrade; and the new
+arm64 server image started by the public launcher, healthy again after
+`docker restart`, its 20 starter files equal to the merged commit. Not shown:
+the x64 Linux app and image running, a GNOME desktop, the first-run dialog's
+Install path (unchanged code), any provider or agent run on Linux.
+
+The release smoke result for `b6882cd23a` stands for the tagged commit: only
+files under this ticket's folder differ.
 
 **After the release:** verify all assets and the WSL parts' byte counts and
 digests with the app's own `WslArchive`; prepend the user actions from
