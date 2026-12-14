@@ -632,3 +632,14 @@ both `ab27-local/autobyteus-server:1.5.16-skl{1,2}` tags, `sharesBaseLayers:true
 relaunched once at the merged base (`install-13.py`/`checks-13.sh` CHECKS OK/`verify-sr036.sh` PRE-LAUNCH OK,
 all at `3666fa94c4`); result: Pass, 7/7, clean `TERMINAL` — full per-case durations, RLY-06's 3-stage runtime-install
 sample and the evidence paths are in `api-e2e-execution-coverage-report.md`'s API-REV-003 Item 1.
+
+**DEC-041/SR-041 addendum (for the record; no new checks run).** Delivery's DR-002 asked for a decision on the
+two remaining partial items. The Solution Designer accepted both as bounded, low risk
+([handoff-evidence-sr041.md](handoff-evidence-sr041.md)): AC-006 (the real `realHost` probe's four negative
+outcomes on a real host — `/dev/kvm` ENOENT/other-error, a missing `TOOL_PATH` program, an unreadable
+`qemu --version`) and QR-003 (a timed real-network end-to-end Install, decided by the measured parts added up).
+API/E2E's measured rows are unchanged; the execution report's AC-006/QR-003 rows and confidence scorecard now
+read `Accepted Unverified Risk (DEC-041)` instead of `Not Proven (partial)`. Two wording corrections, judgement
+unchanged: API-15 ran in headless Chrome (DEC-016), not "a real isolated app"; RLY-06's runtime-install
+`elapsedMs` is counted from one shared start point set before the "first start" stage, not reset per stage and
+not measured from the restart action itself.

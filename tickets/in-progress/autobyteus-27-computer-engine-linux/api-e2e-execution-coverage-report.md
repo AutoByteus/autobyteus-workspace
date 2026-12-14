@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-27 / Mac -800
 
-**Latest completed result: [API-REV-003](#api-rev-003--final-ticket-wide-result-at-the-merged-base-sr-040dec-039) Fail (attributable solely to QR-001 as measured; every other in-scope Acceptance Criterion is Proven), ~92%. This is the final ticket-wide result at the merged base (SR-040/DEC-039): it covers every AC and QR, supersedes every earlier AC/QR row and confidence score in this report, and stays open pending DEC-040 (the founder's own decision on QR-001, not API/E2E's). API-REV-001 (first x64 validation, Fail 47.1%, superseded) and API-REV-002 (CRR-008 retest, Pass 93.3% on the relay/pairing boundary, superseded) stay below as history. Earlier checkpoints below are chronological.**
+**Latest completed result: [API-REV-003](#api-rev-003--final-ticket-wide-result-at-the-merged-base-sr-040dec-039) Fail (attributable solely to QR-001 as measured; every other in-scope Acceptance Criterion is Proven or, for AC-006/QR-003, Accepted Unverified Risk under DEC-041), ~93%. This is the final ticket-wide result at the merged base (SR-040/DEC-039, updated per DEC-041/SR-041): it covers every AC and QR, supersedes every earlier AC/QR row and confidence score in this report, and stays open pending DEC-040 (the founder's own decision on QR-001, not API/E2E's). API-REV-001 (first x64 validation, Fail 47.1%, superseded) and API-REV-002 (CRR-008 retest, Pass 93.3% on the relay/pairing boundary, superseded) stay below as history. Earlier checkpoints below are chronological.**
 
 ## Round and routing classification
 
@@ -716,15 +716,17 @@ no leftover PID).** `tests/e2e/computers/computer-engine-relay-keyless-live.e2e.
 | RLY-07 | Pass | 3.797 s | Remove deletes the machine and forgets the kept computer; `hostDockerCalls:[]` — the host's Docker was never called. |
 
 RLY-06's own 3-stage runtime-install sample (DEC-039 item 1, committed `3666fa94c4`), recorded without gating
-readiness or the relay proof on it: at "first start" (2,657 ms after the node came up), "after stop and start"
-(46,628 ms), and "after the node's restart" (92,259 ms), all 5 `agentRuntimeKind`s (`codex_app_server`,
-`claude_agent_sdk`, `antigravity_cli`, `grok_build`, `deepseek_harness`) still show `installed:false`,
-`operation:null` — the install never showed itself as started within any of the observed windows (up to ~92 s past
-the node's own restart) — while the relayed turn at every one of the 3 stages completed and was replied to cleanly
-(`completed:true`, `errors:[]`, `replied:true`, the scripted `anthropic/apiKey` call answering 200 from the
-computer). Recorded as measured: readiness and relayed turns were never blocked on the runtime install in this
-run, and no install start, finish or failure was observed to record a duration for; this is the honest result for
-this window, not a claim the install never runs.
+readiness or the relay proof on it: at "first start", "after stop and start", and "after the node's restart", all
+5 `agentRuntimeKind`s (`codex_app_server`, `claude_agent_sdk`, `antigravity_cli`, `grok_build`,
+`deepseek_harness`) still show `installed:false`, `operation:null` — the install never showed itself as started
+within any of the observed windows — while the relayed turn at every one of the 3 stages completed and was
+replied to cleanly (`completed:true`, `errors:[]`, `replied:true`, the scripted `anthropic/apiKey` call answering
+200 from the computer). `elapsedMs` (2,657 / 46,628 / 92,259 ms) is `Date.now() - installWatchStart`, one shared
+start point set once before the "first start" stage even begins, not reset at each stage and not measured from
+the restart action itself — so the 92,259 ms at the third stage is the time since that shared start, and the
+actual time since the restart is less than that. Recorded as measured: readiness and relayed turns were never
+blocked on the runtime install in this run, and no install start, finish or failure was observed to record a
+duration for; this is the honest result for this window, not a claim the install never runs.
 
 Evidence: `ab27/harness/logs-13/rly-sr040-evidence/RLY-0{1..7}.json`, `rly-sr040-vitest.txt`, `rly-sr040-launch.log`,
 `rly-sr040-{watch,primary,guard,observer,reaper}.txt`; copied into the ticket's
@@ -753,7 +755,7 @@ deleted, only superseded.
 | AC-003 | API-02, API-08c CEL-03, SKL-L2/L4, RLY-04/05 | **Proven (x64)** | Per-computer VM/container isolation and user ownership (CEL-03, SKL-L2/L4): guest root cannot write a Read folder even after remount; a computer cannot write it either. Credential isolation across the relay (RLY-04/05): no key or owner credential reached the computer at any point (scripted-provider presence checks); destroying it leaves no container, peer or record. |
 | AC-004 | API-01, API-08c CEL-04/05/10/11/13, API-14 SKL-05/06/07 | **Proven (x64)** | Unchanged this round. |
 | AC-005 | API-08c, API-14d, `extension-manager.test.ts:509`, `computer-kept.test.ts:302`, `ExtensionDialogs.spec.ts` (new), API-15 R7 | **Proven (x64)** | Temporary computers: Off/Update/Remove (API-08c), including mid-start. Kept computers: Update leaves them stopped and they come back; Remove of the engine forgets the record, removes the machine/extension folders, keeps the workspace (API-14d); Off with a kept computer, specifically, is proven at the unit level (`computer-kept.test.ts:302`). Failed Remove: `extension-manager.test.ts:509` (`EXTENSION_STOP_FAILED`). Cancelled Remove: new `ExtensionDialogs.spec.ts` test this round (Cancel removes nothing). The confirmation naming the kept computers before Remove: API-15 R7 ("api-15-probe" named before confirming). Remove while a kept computer With AutoByteus still exists stays unit-tested only (its peer), not live. |
-| AC-006 | API-01,04–06, API-08c, item 5 (API-05/06, 86/86) | **Not Proven (partial)**, unchanged this round | Every check here, old and new, runs against the committed `scriptedHost()` test-owned seam or scripted CLI stand-ins — real isolated missing-tool/access-loss environment mutation (an actual absent/denied `/dev/kvm`, a removed `PATH` tool, a real `ssh` absence) was never performed live; mount-namespace probes are prohibited by this ticket's own investigation (`api-e2e-coverage-investigation.md` line 9). |
+| AC-006 | API-01,04–06, API-08c, item 5 (API-05/06, 86/86) | **Accepted Unverified Risk (DEC-041)** | Proven: the refusal logic (which need, which step, which retry text, before any download or required boot) by the scripted host matrix (API-05/06, 86/86) and CEL-01's seven refusals on a built node with no host calls; the UC-006 codes without an engine or in a container; the real `realHost` probe's success paths in every real Install and start on this host (API-11c/d/k/l, API-08, API-14d). Not run: the real probe's four negative outcomes on a real host — `/dev/kvm` `ENOENT`/other-error, `fs.access(X_OK)` over TOOL_PATH (missing program), an unreadable `qemu --version` (counted ok by design, Lima then reports at boot). Accepted by the Solution Designer ([handoff-evidence-sr041.md](handoff-evidence-sr041.md)): each probe is one direct call whose failure mapping is the documented errno, the scripted tests check everything built on those results, a wrong mapping would misname which of two KVM steps failed rather than miss the problem, and the check runs before any download or boot — low, bounded risk. A bubblewrap sandbox run (no `/dev/kvm`, empty `TOOL_PATH`) was considered and not taken: safe and possible here, but a narrow gain for another test round. |
 | AC-007 | API-02, SKL-L2/L4/L3, unit suite | **Proven (x64)**, with the unproven places recorded at line 114/126 above | Unchanged this round. |
 | AC-008 | DEC-006 | **Not Proven**, outside x64 approval | arm64 deferred separately, per DEC-006; no inference from x64 evidence. |
 | AC-009 | API-07a/b, IR-004 IMP-13 E08 | **Proven (x64)** | Unchanged this round. |
@@ -763,42 +765,50 @@ deleted, only superseded.
 | AC-013 | API-15 R1…R7 (all 7 cases, DEC-036) | **Proven (x64)** | R1: Linux cost/prerequisites before Install. R2: failed-download recovery (Failed, nothing left). R3: phase progression, no stuck overlay, final On/"Stopped: starts when a computer starts" state (DEC-016). R4 (DEC-036 reading): card correctness at open/view — Running and Stopped both confirmed via a fresh open each time. R5: package page loads/resizes past 120 px. R6: zh-CN title/description translated, package page content stays English by design. R7: Remove names the kept computer before confirming; no duplicate controls/roots after a repeat open/close. The live-tracking-while-the-page-stays-open gap is FU-27-06 (Low), pre-existing, shared by every extension, not this ticket's defect. |
 | QR-001 | API-08b/08c CEL-03/04/13 | **Fail, as measured — DEC-040 pending the founder (not mine to resolve)** | First computer from a stopped engine: 34,254 ms and 31,929 ms (limit 30,000). CEL-13 (another stopped-engine start): 24.8 s. Engine running (CEL-03): 5.6 s, within limit. The VM's own boot (20–26 s on this spinning disk) dominates; the computer's own part is 4.6–8.4 s. Unaffected by this round's merge: E (the engine extension that does the actual VM boot) is confirmed byte-equal by `verify-sr036.sh` at every relaunch, and no W file on the engine-start/VM-boot path changed in the merge (`computer-engine.ts`, the Linux/Mac role files all byte-identical between the ticket's pre-merge commit and this final HEAD). DEC-040 gives the founder three options (A: keep 30 s, record Linux-on-HDD as measured over it with an SSD/VM-boot follow-up — the SD's own recommendation; B: raise Linux's stopped-engine limit to 40 s; C: hold for a design round on VM boot time); the SD asked the founder directly, outside this role's scope. |
 | QR-002 | API-07b, API-11k | **Proven (x64)** | Unchanged this round. |
-| QR-003 | API-11c/d, API-11k SKL-L1, API-08c CEL-02 | **Not Proven (partial)**, unchanged this round | 86.7 s / 87.7 s ≤ 300 s with cached inputs; download time on a normal (non-cached) connection was never measured. |
+| QR-003 | API-11c/d, API-11k SKL-L1, API-08c CEL-02 | **Accepted Unverified Risk (DEC-041)** | Measured: install to a ready engine with downloads cached, 86.7 s (API-08c) / 87.7 s (API-11l). Downloads for the current pins: Docker 29.10.2 (78,853,339 B) + Lima 2.3.1 (39,281,750 B) + Ubuntu 26.04 image (845,607,424 B) = 963,742,513 B (`ab27/downloads`). Added up ([handoff-evidence-sr041.md](handoff-evidence-sr041.md)): with the download counted fully on top of the cached install, the 300 s limit holds whenever the download takes ≤213 s — a sustained ~4.5 MB/s, about 36 Mbit/s or faster (of the same order as the 770 reference measurement, P-1, 89 s on the Mac); on a slower connection the first Install takes longer than 5 minutes. Accepted by the Solution Designer as decided by these measured parts added up; a real first Install timed end to end over a real internet connection stays unproven. |
 | QR-004 | API-11l SKL-L3 | **Proven (x64)** | Unchanged this round. |
 
 ### Confidence, ticket-wide, at the final base
 
 | Category | Score | Evidence, residual uncertainty |
 | --- | ---: | --- |
-| Requirement and acceptance-criteria proof | 90% | 11 of 13 ACs fully Proven (x64); AC-006 stays Not Proven (partial, scripted-seam only, by design); AC-008 is out of x64 scope (DEC-006). QR-001 is a measured Fail (DEC-040 pending); QR-002/004 Proven; QR-003 Not Proven (partial, no real-network download measured). |
+| Requirement and acceptance-criteria proof | 93% | 11 of 13 ACs fully Proven (x64); AC-006 is Accepted Unverified Risk (DEC-041, bounded, low); AC-008 is out of x64 scope (DEC-006). QR-002/004 Proven; QR-003 is Accepted Unverified Risk (DEC-041, measured parts added up). QR-001 remains a measured Fail pending the founder's own DEC-040 — the one applicable item left, not an evidentiary gap. |
 | Changed-boundary execution directness | 93% | SR-036/037's own changed path (pairing retry) and this merge's own changed path (the temporary/kept runtime-install split) both exercised live this round (RLY suite); every other changed boundary across the ticket already has live or unit-level direct proof above. |
 | Cross-boundary integration realism and mock gap | 92% | Real engine, real guest, real QEMU/KVM, real pairing, real relay, real Docker leftover-sweep mechanics; the one mock remains the upstream LLM endpoint itself (keyless constraint, DEC-017, an authorized and documented boundary). |
 | Environment, configuration, identity, and fixture fidelity | 93% | Real Linux x64 HDD host throughout; byte-for-byte base/engine equality reverified at every relaunch this round; node images freshly rebuilt from the exact final commit. |
 | Failure, edge-case, lifecycle, and recovery evidence | 92% | CEL-04…13 interruption races, RLY-06/07 restart/remove, the unit-level idle-stop/delete/sweep/lost-folder/cancelled-Remove/card-Cancel matrix (all newly cited or added this round), API-15 R2's failed download, the SKL 86/86 partial-failure matrix. |
-| User-surface, browser, and desktop-shell confidence | 93% | API-15's full R1-R7 Pass (real isolated app, en/zh-CN) plus this round's new card-level unit tests closing the AC-005/010/012 click-wiring gaps. |
+| User-surface, browser, and desktop-shell confidence | 93% | API-15's full R1-R7 Pass (headless Chrome, DEC-016, en/zh-CN — the full isolated Electron app stays unproven, residual line below) plus this round's new card-level unit tests closing the AC-005/010/012 click-wiring gaps. |
 | Durable regression coverage quality and relevance | 93% | Large, reviewed, maintained suite across unit/E2E layers; this round added/extended 4 durable tests for the real gaps DEC-039 named, all passing, typecheck clean at baseline. |
 
-Overall (7 applicable categories, equal weight): **~92%** — held below the clean-Pass gate by AC-006/QR-001/QR-003
-specifically, not by any residual doubt elsewhere. No applicable category below 90%.
+Overall (7 applicable categories, equal weight): **~93%** — held below the clean-Pass gate by QR-001 alone (AC-006
+and QR-003 are now Accepted Unverified Risk, DEC-041, and are not gaps against the gate). No applicable category
+below 90%.
 
 ### Result
 
-Every Acceptance Criterion in scope is **Proven (x64)** except AC-006 and AC-008 (Not Proven, by design/scope,
-unchanged standing gaps, not newly found) and QR-001 (a measured **Fail**, unresolved pending the founder's own
-DEC-040) and QR-003 (Not Proven, partial, by design — no real-network download timing). Per this skill's own gate
-("a score never overrides a missing or failing critical acceptance criterion... except a part the Solution Designer
-accepted as unverified risk"), and since QR-001 has not yet been given that disposition (DEC-040 is `Needs user`,
-still open), **this round's ticket-wide result is Fail, attributable solely to QR-001 as measured** — every other
-criterion in scope is Proven, Not Proven only where previously scoped out or by design, or (AC-011's one real
-address-changing restart) tracked as FU-27-12. This is not a new product defect found this round: it is the same
-QR-001 measurement API-REV-001 already recorded, now reconfirmed unaffected by the merge and carried forward
-honestly rather than silently dropped now that every other criterion has closed.
+Every Acceptance Criterion in scope is **Proven (x64)** except AC-008 (Not Proven, out of x64 scope, DEC-006,
+unchanged standing gap, not newly found), AC-006 and QR-003 (**Accepted Unverified Risk, DEC-041** — the
+Solution Designer's own bounded-risk acceptance, [handoff-evidence-sr041.md](handoff-evidence-sr041.md)), and
+QR-001 (a measured **Fail**, unresolved pending the founder's own DEC-040). Per this skill's own gate ("a score
+never overrides a missing or failing critical acceptance criterion... except a part the Solution Designer
+accepted as unverified risk"), AC-006 and QR-003 no longer count against that gate now that DEC-041 has disposed
+of them; QR-001 has not yet been given that disposition (DEC-040 is `Needs user`, still open), so **this round's
+ticket-wide result is Fail, attributable solely to QR-001 as measured** — every other criterion in scope is
+Proven, Accepted Unverified Risk, out of scope by design, or (AC-011's one real address-changing restart) tracked
+as FU-27-12. This is not a new product defect found this round: it is the same QR-001 measurement API-REV-001
+already recorded, now reconfirmed unaffected by the merge and carried forward honestly rather than silently
+dropped now that every other criterion has closed.
 
-**Still unproven, ticket-wide (everything, including the six standing items):**
-- AC-006: isolated real missing-tool/access-loss environment mutation (scripted-seam only, by design).
+**Accepted Unverified Risk (DEC-041, [handoff-evidence-sr041.md](handoff-evidence-sr041.md)):**
+- AC-006: the real `realHost` probe's four negative outcomes on a real Linux host (`/dev/kvm` ENOENT/other-error,
+  missing `TOOL_PATH` program, unreadable `qemu --version`) — low, bounded risk; everything built on these results
+  is proven by the scripted matrix and CEL-01.
+- QR-003: a timed, real-network (non-cached) end-to-end Install — decided by the measured parts added up
+  (cached install + the current pins' download bytes stays within 300 s at ~36 Mbit/s or faster).
+
+**Still unproven, ticket-wide (everything else, including the six standing items):**
 - AC-008: Linux arm64 (deferred, DEC-006).
 - QR-001: **Fail** as measured (34.3 s / 31.9 s vs. 30 s; DEC-040 pending the founder).
-- QR-003: real-network (non-cached) download timing.
 - FU-27-12 (Low): a kept computer's host whose address genuinely changes across a restart.
 - Unproven on real Linux: writable folder under /mnt or /media.
 - Unproven on real Linux: folder under /opt.
