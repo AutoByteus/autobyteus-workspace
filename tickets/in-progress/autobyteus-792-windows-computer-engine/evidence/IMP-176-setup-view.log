@@ -1,0 +1,11 @@
+# IMP-176-setup-view 2026-12-14T04:33:58Z macOS 26.5.2 arm64 Node v22.23.1 load { 56.19 56.93 47.25 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine f34dbbd224d2ce7b3374dfae7886edab6210a044; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes:  M autobyteus-web/components/common/PortConflictDetails.vue  M autobyteus-web/components/server/__tests__/PortConflictPresentation.spec.ts  M autobyteus-web/components/windowsSetup/WindowsFirstStartView.vue  M autobyteus-web/components/windowsSetup/WindowsSetup.vue  M autobyteus-web/components/windowsSetup/__tests__/WindowsSetup.spec.ts  M autobyteus-web/localization/messages/en/server.ts  M autobyteus-web/localization/messages/zh-CN/server.ts 
+$ cd autobyteus-web && node ../tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-176-setup-view.mjs IMP-176
+PASS [ 'card-en', 'card-zh', 'first-en', 'first-zh' ]
+{
+  checks: [ 'card-en', 'card-zh', 'first-en', 'first-zh' ],
+  errors: [],
+  cleanup: { scratchRemoved: true, browserClosed: true }
+}
+# exit 0
