@@ -17,7 +17,7 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record / Relevant Delivery Revision IDs: `N/A — not applicable` (first validation round)
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `N/A` until the first result is recorded
+- Current API/E2E Revision ID: `API-REV-001`
 - Current Investigation Round: Round 1 of ticket `module-dependency-r11-node-visibility-settings` (Task autobyteus-106 / Task 98 Round 11)
 - Trigger: implementation handoff, direct route (Small / Low), from `/implementation_engineer`
 - Prior Investigation Reviewed: `None` for this ticket. The implementer's `implementation-coverage-investigation.md` was read only after the Independent Group Pick below was written and saved. (Round 10, ticket `module-dependency-r10-gemini-helper-endpoint`, is the model for the method; its lessons are in my semantic memory.)
