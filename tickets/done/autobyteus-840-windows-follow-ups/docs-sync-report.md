@@ -65,3 +65,12 @@ file changes the layer id, so the released bytes would differ from the validated
 ones. Left for the next layer change.
 
 **Result: Pass.** Next: finalization.
+
+## DR-003 · Task closed
+
+| Doc | Why reviewed | Result | Notes |
+| --- | --- | --- | --- |
+| `autobyteus-web/docs/electron_packaging.md` | P-11: an unattended update also leaves the app closed | Updated | "Installing an update" |
+| `release-notes.md` (ticket) | Same | Updated | the permission-prompt sentence |
+
+**Result: Pass.**

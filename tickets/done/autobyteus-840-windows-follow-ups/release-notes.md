@@ -2,7 +2,7 @@
 
 - On Windows, updates now install without the setup window, starting with this update: AutoByteus closes, installs and
   opens again by itself. If AutoByteus is installed for all users, Windows may still ask for permission; if you answer No,
-  nothing is installed and you open AutoByteus again yourself.
+  or are not there to answer, nothing is installed and AutoByteus stays closed until you open it again.
 - On Windows, the files AutoByteus keeps inside its Linux now update together with the app, so fixes reach an existing
   setup without downloading it again. Your data stays.
 
