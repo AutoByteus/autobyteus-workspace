@@ -257,9 +257,15 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 ## Memory
 
 - **Memory** (of a run): what a run keeps in its own folder: raw traces,
-  snapshots, file changes, context files and its Work Journal
+  snapshots, pinned media, file changes, context files and its Work Journal
   ([Collaboration Model § 3](autobyteus-server-ts/docs/design/collaboration_model.md)).
   It is not a global knowledge base.
+- **Pinned media** (autobyteus-102): a copy of a local image, audio or video file
+  a native run's history refers to, taken when the message entered the history and
+  kept in the run's own folder (`working_context_media/<sha256><extension>`) while
+  the history refers to it. It keeps what the model saw from changing when the
+  agent overwrites the original file
+  ([Agent Memory Design § 6](autobyteus-ts/docs/agent_memory_design.md)).
 - **Failed turn** (autobyteus-83): a turn that ended with an error and without
   an answer. It is one failure (the runtime's message, whether it is a usage
   limit, the runtime and model it ran on), kept as a `turn_failure` record in the

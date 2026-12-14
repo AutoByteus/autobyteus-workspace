@@ -157,7 +157,8 @@ are given to every collaborating agent.
 
 Every run has the same shape: its own folder, its own memory (raw traces,
 snapshots, file changes, context files, the Work Journal rendered from its raw
-traces) and its own message log. A delegated
+traces, and for a native run the pinned media its history refers to) and its own
+message log. A delegated
 run is a run like any other, plus its own `delegatedFrom`.
 
 ```text
@@ -180,6 +181,11 @@ memory/
   `address` and `launchSource`, or a Team tree rooted at `/`) carries
   `delegatedFrom { delegatingRun, delegatorAgentRunId }`, and for a run a peer
   started also `nodeId`.
+- A native run's pinned media (`working_context_media/` beside its working-context
+  snapshot, autobyteus-102) is part of its memory like its snapshot: it goes with the
+  run's folder, Memory Sync never exports it (as CM-14 for received files), and the
+  snapshot names its files by absolute path, so a migration that moves run folders
+  must rewrite the media strings that name the run's own media folder.
 - A delegating run's folder holds its own memory, its parts, its own run file
   and its message log, and nothing about the runs it delegated to: no list of
   local or remote delegated runs. A standalone Agent run has no tree file.

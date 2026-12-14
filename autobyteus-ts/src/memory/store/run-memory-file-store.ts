@@ -66,10 +66,6 @@ const nativeCompactionSelectionBoundaryKey = (traceIds: readonly string[]): stri
   return `native_compaction_selection:${selectionDigest}`;
 };
 
-export type WorkingContextSnapshotWriteOptions = {
-  agentId?: string | null;
-};
-
 export type { RawTraceArchiveBoundaryInput, RawTraceArchiveResult } from './raw-trace-archive-manager.js';
 
 export class RunMemoryFileStore {
@@ -448,21 +444,6 @@ export class RunMemoryFileStore {
       return null;
     }
     return WorkingContextSnapshotSerializer.deserialize(payload);
-  }
-
-  writeWorkingContextSnapshot(payload: Record<string, unknown>): void {
-    replaceFileDurably(this.getWorkingContextSnapshotPath(), JSON.stringify(payload));
-  }
-
-  writeWorkingContextSnapshotState(
-    workingContext: WorkingContext,
-    options: WorkingContextSnapshotWriteOptions = {},
-  ): void {
-    this.writeWorkingContextSnapshot(
-      WorkingContextSnapshotSerializer.serialize(workingContext, {
-        agent_id: options.agentId ?? undefined,
-      }),
-    );
   }
 
   private archiveAndRewriteActive(

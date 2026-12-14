@@ -1,4 +1,5 @@
 import path from "node:path";
+import { WORKING_CONTEXT_MEDIA_FOLDER_NAME } from "autobyteus-ts/memory/store/memory-file-names.js";
 
 export const MEMORY_SYNC_FILE_KINDS = ["agents", "agent_teams"] as const;
 export type MemorySyncFileKind = (typeof MEMORY_SYNC_FILE_KINDS)[number];
@@ -75,13 +76,21 @@ export const resolveKindRelativePathUnderRoot = (
  */
 const RECEIVED_FILES_FOLDER = "received_files";
 
+/**
+ * anthropic-thinking-prefix-binding (REQ-006, DEC-004): the media a native run keeps for its history
+ * (`working_context_media/`: copies of the screenshots and pictures its messages show) stays on this node, as the
+ * files themselves always did: Memory Sync exports the message lines that name them, never the files. Excluded by name,
+ * like `received_files`, so the whole folder is skipped.
+ */
+const EXCLUDED_FOLDERS: ReadonlySet<string> = new Set([RECEIVED_FILES_FOLDER, WORKING_CONTEXT_MEDIA_FOLDER_NAME]);
+
 /** Whether the scanner leaves out this entry (a file, or a folder with everything in it). */
 export const shouldExcludeMemorySyncLeaf = (leafName: string): boolean => {
   const normalized = String(leafName ?? "").trim();
   if (!normalized) {
     return true;
   }
-  if (normalized === ".DS_Store" || normalized === RECEIVED_FILES_FOLDER) {
+  if (normalized === ".DS_Store" || EXCLUDED_FOLDERS.has(normalized)) {
     return true;
   }
   return DISALLOWED_LEAF_SUFFIXES.some((suffix) => normalized.endsWith(suffix));

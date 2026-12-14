@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { RawTraceItem } from '../../../src/memory/models/raw-trace-item.js';
 import { RunMemoryFileStore } from '../../../src/memory/store/run-memory-file-store.js';
 import { WorkingContext } from '../../../src/memory/working-context.js';
+import { WorkingContextSnapshotStore } from '../../../src/memory/store/working-context-snapshot-store.js';
+import { WorkingContextSnapshotSerializer } from '../../../src/memory/working-context-snapshot-serializer.js';
 import {
   RAW_TRACES_ACTIVE_MEMORY_FILE_NAME,
   WORKING_CONTEXT_SNAPSHOT_FILE_NAME,
@@ -103,7 +105,12 @@ describe('RunMemoryFileStore', () => {
       content: 'hello',
       sourceEvent: 'test',
     }));
-    store.writeWorkingContextSnapshotState(new WorkingContext(), { agentId: 'agent-1' });
+    // The run's snapshot is written through the snapshot store, in the explicit memory folder's flat layout.
+    new WorkingContextSnapshotStore(memoryDir, 'agent-1', { agentRootSubdir: '' }).write(
+      'agent-1',
+      WorkingContextSnapshotSerializer.serialize(new WorkingContext(), { agent_id: 'agent-1' }),
+      [],
+    );
 
     expect(store.getRawTracesPath()).toBe(path.join(memoryDir, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME));
     expect(store.getWorkingContextSnapshotPath()).toBe(path.join(memoryDir, WORKING_CONTEXT_SNAPSHOT_FILE_NAME));

@@ -370,3 +370,40 @@ describe('AgentTurnRunner size refusals (DS-005)', () => {
     expect(mocks.llmResponseProcess).toHaveBeenCalledWith(expect.anything(), context, expect.anything(), { isError: false, turnId: 'turn-1' });
   });
 });
+
+describe('AgentTurnRunner reasoning refusals (REQ-003)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.inputProcessExternal.mockResolvedValue({ llmUserMessage: { role: 'user', content: 'hello' } });
+    mocks.inputProcessToolContinuation.mockResolvedValue({ llmUserMessage: null, sourceEvent: {} as any });
+    mocks.toolResultProcess.mockImplementation(async (event) => event);
+    mocks.continuationBuild.mockReturnValue({ content: 'tool result continuation' });
+  });
+  const refused = { kind: 'reasoning_refused' } as const;
+  const final = () => ({ kind: 'final', response: new CompleteResponse({ content: 'done' }) });
+
+  it('sends again in the same turn without the input again, and ends normally when the resend succeeds', async () => {
+    const { context, turn } = makeContextAndTurn();
+    mocks.llmRun.mockResolvedValueOnce(refused).mockResolvedValueOnce(final());
+
+    const outcome = await new AgentTurnRunner(context, turn).run(makeTrigger());
+
+    expect(outcome).toMatchObject({ kind: 'completed', turnId: 'turn-1' });
+    expect(mocks.llmRun).toHaveBeenCalledTimes(2);
+    expect(mocks.llmRun.mock.calls[0][0]).toEqual(expect.objectContaining({ llmUserMessage: { role: 'user', content: 'hello' } }));
+    expect(mocks.llmRun.mock.calls[1][0]).toEqual(expect.objectContaining({ llmUserMessage: null, inputRawTraceIds: null }));
+    expect(mocks.notifyError).not.toHaveBeenCalled();
+    expect(mocks.llmResponseProcess).toHaveBeenCalledWith(expect.anything(), context, expect.anything(), { isError: false, turnId: 'turn-1' });
+  });
+
+  it('has no counter: each refusal the phase recovers is sent again (the phase bounds it by the reasoning it removes)', async () => {
+    const { context, turn } = makeContextAndTurn();
+    mocks.llmRun.mockResolvedValueOnce(refused).mockResolvedValueOnce(refused).mockResolvedValueOnce(refused).mockResolvedValueOnce(final());
+
+    const outcome = await new AgentTurnRunner(context, turn).run(makeTrigger());
+
+    expect(outcome).toMatchObject({ kind: 'completed', turnId: 'turn-1' });
+    expect(mocks.llmRun).toHaveBeenCalledTimes(4);
+    expect(mocks.notifyError).not.toHaveBeenCalled();
+  });
+});

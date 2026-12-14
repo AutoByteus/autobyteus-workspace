@@ -462,15 +462,68 @@ reload), or on the first request after the agent was created or restored (the
 digest is not persisted), all prefix-bound reasoning is removed once through
 `messageWithoutPrefixBoundReasoning` and the stripped context is persisted before
 the checkpoint, so a failed request cannot restore it. Otherwise nothing is
-rewritten. The guard also runs on tool continuations. Compaction runs at every
+rewritten. The digest cannot see a change to earlier history, which the provider
+also detects; the history therefore keeps the bytes of its media (below), and a
+provider's refusal of reasoning that no longer matches its history is recovered
+once by removing all of it on request (`discardPrefixBoundReasoning`; §8.3).
+The guard also runs on tool continuations. Compaction runs at every
 request boundary, tool continuations included; accepted client-authored compaction removes
 stale prefix-bound reasoning and validates protocol. Outward events must not
 project private metadata. This does not add a root snapshot version; stored
 snapshots keep the same key and value shape.
 
+**Media of the history.** A message's `image_urls`, `audio_urls` and `video_urls` are
+media sources the readers resolve at every request: a local path, a `data:` URI
+or an `http(s)` URL. A local file can change after the model saw it (a computer-use
+agent saves each screenshot to the same path), and a path read again would send
+different bytes for an earlier message, which breaks the provider's binding of the
+reasoning that follows it (Anthropic) and silently rewrites what the model saw on
+every provider. The history therefore keeps the bytes: when
+`MemoryManagerWorkingContextController.append` takes a message into the history it
+asks `WorkingContextSnapshotStore.pinMedia` for a copy of each local media file and
+the message names the copy, before the finalizer can merge the message into a
+previous one. The copy is `working_context_media/<sha256><extension>` in the run's
+working-context folder, beside `working_context_snapshot.json` (`<base>/agents/<agentId>/`,
+or the run's own folder with an explicit memory dir). The name is the SHA-256 of the
+bytes and the file's own media extension in lower case, so identical content is stored
+once, the media type the readers derive from the extension stays right, and an existing
+file is never rewritten (it is written to a temporary file and renamed, so a name
+always names a complete file). The message holds the copy's absolute path: no reader
+changes, and the stored shape keeps its meaning (a source to read).
+
+What is pinned is what the readers read from disk, by the readers' own test
+(`isValidMediaPath`: a media extension and an existing regular file), at most the
+25 MB inline limit and readable. Everything else keeps its string as given: `data:` and
+`http(s)` sources, a file over the limit or unreadable (the sanitizer treats them as
+today), a source already in the run's media folder. Each media list keeps its length and
+order, which the request recovery's removal of an input's media by constituent index
+relies on. Media the selected model cannot take is pinned too and left out of each
+request as before: the history is model-neutral. A failure to write a pinned file
+throws, as a failed snapshot write does.
+
+`WorkingContextSnapshotStore.write(agentId, payload, mediaInUse)` is the only writer of
+the snapshot. After the snapshot is committed it removes every file of the media
+folder that no media string of the written context names, so a run keeps media only
+while its history refers to it: a rollback that drops an input's media, and a compaction
+commit that replaces the messages that showed it, are both snapshot writes. Both
+live writers (`MemoryManagerWorkingContextController.persist` and
+`AcceptedCompactionCommitter.commit`) pass `mediaSourcesOf(messages)`; the
+argument is required, so a new writer cannot skip it. A string names a pinned file by
+name (its last two segments are `working_context_media/<file name>`), whatever
+folder it carries before them, so moving a run's folder never deletes its bytes. A
+failed removal is logged and retried by the next write; it never fails the snapshot
+write. The folder is removed with the run and is never exported by Memory Sync.
+
+Histories written before pinning keep their original paths: they load unchanged and are
+not pinned on load (the bytes the model first saw are gone), and the removal touches only
+the media folder. A migration that moves run folders must rewrite media strings that
+name the run's own media folder (old folder prefix to new); until then those images are
+omitted per request with the readers' existing "invalid" diagnostic.
+
 ## 7. Files And Frozen Historical Migration
 
-Current native writes use `working_context_snapshot.json`, active raw traces,
+Current native writes use `working_context_snapshot.json`, the `working_context_media/`
+folder beside it (the history's pinned media, §6), active raw traces,
 `raw_traces_manifest.json` and immutable `raw_traces_<index>.jsonl` archives.
 The retired `episodic.jsonl` and `semantic.jsonl` and the historical
 `compaction_lineage.jsonl` are not current write/restore dependencies: nothing
@@ -590,6 +643,33 @@ token budget), the same request would be refused again: the turn ends at once.
 A second refusal in a row ends the turn the same way. Both ends carry
 `LLM_CONTEXT_WINDOW_EXCEEDED` and a message naming the sizes when known; a tool
 step in between resets the count.
+
+### 8.3 Provider Reasoning Refusal
+
+`isPrefixBoundReasoningRefusal` (`src/llm/errors/prefix-bound-reasoning-refusal.ts`)
+recognizes a provider's refusal of a request because kept reasoning it replays no
+longer matches the history before it: Anthropic's 400 "Invalid `signature` in `thinking`
+block. The block is bound to a different conversation", also for `redacted_thinking` and
+for a changed `tools` list. It reads the error's texts only
+(`providerErrorTexts`, shared with the size classifier), so it also matches a provider
+error nested in a wrapper. The digest guard of §6 cannot see every such change, and
+without a recovery every later request of the run, Continue included, is refused the
+same way until the run is restored.
+
+`LlmPhase.settleFailed` handles it after the size refusal and before the generic error
+path, and only while the call is not yet settled: it restores the request keeping its
+media (the media did not cause the refusal), then asks the memory manager to
+discard all prefix-bound reasoning (`MemoryManager.discardPrefixBoundReasoning`, persisted
+like the digest strip). When some was removed it records the rollback as an
+`llm_request_recovery` trace with source `LlmPhase.reasoningRefused`, abandons the call's
+output and returns `reasoning_refused`: no error event is emitted. `AgentTurnRunner`
+sends again in the same turn with the inputs already in the context, and the resend carries
+no kept reasoning. When none was left to remove, the same request would be refused
+again: the refusal takes the generic error path and the turn ends with the provider's
+message, as every other provider error does. There is no counter: a resend is only
+requested after removing reasoning, and only a successful call brings more, so the
+loop is bounded by the data. The outcome contract (`LlmPhaseOutcome`) lives in
+`src/agent/loop/llm-phase-outcome.ts`.
 
 ## 9. Shared Readable Value And Tool Policy
 
