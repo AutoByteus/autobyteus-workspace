@@ -130,13 +130,16 @@ Modifies: the root `.gitattributes` (new, one line), `autobyteus-server-ts/docke
 
 ## Change
 
-`autobyteus-web/electron/updater/appUpdater.ts` l.331: `quitAndInstall: () => autoUpdater.quitAndInstall(true, true)`, with a comment: silent, so Windows' assisted installer skips its pages (840-F4); `--force-run` reopens the app; a per-machine install still gets Windows' permission prompt; macOS and AppImage ignore the flag. Every install path (automatic and "Restart to update") goes through this one call (`appUpdateInstallAttempt.ts`), so nothing else changes. If the user declines the permission prompt, the installer ends without changes and the next opening offers the update again (electron-updater's existing behavior).
+`autobyteus-web/electron/updater/appUpdater.ts` l.331: `quitAndInstall: () => autoUpdater.quitAndInstall(true, true)`, with a comment: silent, so Windows' assisted installer skips its pages (840-F4); `--force-run` reopens the app; a per-machine install still gets Windows' permission prompt; macOS and AppImage ignore the flag. Every install path (automatic and "Restart to update") goes through this one call (`appUpdateInstallAttempt.ts`), so nothing else changes.
+
+**The installer side (SR-007, IR-004 Design Impact).** The install arguments come from the app that is already installed, so beta.3 (and beta.2) start the next installer with `--updated --force-run` and no `/S`: the change above alone would take effect only from the update after next. So the new installer also makes itself silent when it is an update: in `autobyteus-web/build/windows/uninstall.nsh` (the NSIS include the build already ships), a `customInit` macro: `${If} ${isUpdated}` → `SetSilent silent`, with a comment (840-F4; `--updated` is passed only by electron-updater). This uses electron-builder's own hooks and paths (app-builder-lib 25.1.8, read): `customInit` runs in `.onInit` after `initMultiUser`; the install section's existing branch elevates a silent update of a per-machine install itself (`UAC_RunElevated`, Windows' permission prompt; a declined prompt quits without changes); `installSection.nsh` starts the app when `isForceRun` and silent, and beta.3 already passes `--force-run`. First installs and interactive removal are unchanged (`isUpdated` false). The app-side `quitAndInstall(true, true)` stays, so the arguments are right from the next version on. If the user declines the permission prompt, the installer ends without changes and the next opening offers the update again (electron-updater's existing behavior).
 
 ## Tests
 
 - `appUpdater.spec.ts`: the install step calls `quitAndInstall(true, true)`.
+- The include: `customInit` is defined, guarded by `isUpdated`, and the build's NSIS config still includes the file (a build-config test or a check on the generated script).
 - On the founder's PC (API/E2E, AC-11): beta.3 → the next beta with automatic update: no setup page; Windows' permission prompt only (his install is for all users); AutoByteus reopens on the new version; the in-place server update follows; this is also part 3's AC-7 run.
 
 ## Change scope
 
-Modifies `appUpdater.ts` and its spec. Leaves alone: the installer's configuration, first install, macOS and Linux updates.
+Modifies `appUpdater.ts` and its spec, and `build/windows/uninstall.nsh` (the `customInit` macro, SR-007). Leaves alone: the installer type and options in `build.ts`, first install, per-machine handling (electron-builder's own), signing, macOS and Linux updates. Classification stays Small / Low: one guarded macro on an existing hook whose silent per-machine path the template already has; the PC run (AC-11) is its proof.
