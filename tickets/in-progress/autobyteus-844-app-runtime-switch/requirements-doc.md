@@ -27,7 +27,7 @@
   - It is built into the application framework, so every app that uses the panel gets it.
 - **Scope widened at SR-002 (the founder's direction, DEC-008):** the user can also switch the conversation's runtime and model at any time from the chat panel, not only after a failure. An app no longer locks the user to one runtime, and every app with the chat panel gets this from the framework.
 - **Observable success:** on a built server with a scripted usage-limit failure in Lead Radar's chat, on the phone and on the desktop:
-  - the card shows "Codex usage limit reached", the reset time, Continue and Switch model;
+  - the card shows "Codex App Server usage limit reached" (the runtime's name, as in the main product), the reset time, Continue and Switch model;
   - "Switch and continue" with another model makes the agent answer in the same conversation, without the question being resent;
   - the app keeps working as it does after a chat message (for Lead Radar: leads and drafts added).
 
@@ -125,7 +125,7 @@ None found. autobyteus-771 is related work, not a prerequisite: until it merges,
 
 | AC ID | Related REQ | UC | Preconditions / Trigger | Observable Expected Outcome | Alternate Or Failure Outcome | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001, REQ-002 | UC-001 | Lead Radar on a built server with test data. A chat turn fails on a scripted Codex usage limit with a known reset. The panel is opened live, then after a reload, then on the phone | One card: "Codex usage limit reached", "Resets at …", the guidance, Continue, Switch model, "Show the runtime's message"; no "Try again" | — | Built server, isolated node, scripted limit; desktop and phone-size screenshots |
+| AC-001 | REQ-001, REQ-002 | UC-001 | Lead Radar on a built server with test data. A chat turn fails on a scripted Codex usage limit with a known reset. The panel is opened live, then after a reload, then on the phone | One card: "Codex App Server usage limit reached", "Resets at …", the guidance, Continue, Switch model, "Show the runtime's message"; no "Try again" | — | Built server, isolated node, scripted limit; desktop and phone-size screenshots |
 | AC-002 | REQ-003, REQ-004, REQ-007 | UC-002, UC-008 | After AC-001, Switch model, keep the preselected pick (a scripted second runtime), "Switch and continue" | The picker lists only runnable models, not Codex. After the click, the agent works on the picked model and answers in the same conversation; the question is not resent; a "Continued after an error" row shows; the card has no buttons; Lead Radar shows the search working, then adds what the agent submits; the new runtime's request carries the hand-over and the continue sentence | — | Built server; request capture of the scripted model; screenshots |
 | AC-003 | REQ-005 | UC-003 | After AC-001, the scripted limit resets; Continue | The same runtime continues with the continue sentence; no resent message | Still limited: a new card | Built server |
 | AC-004 | REQ-003 | UC-005 | Every other runtime blocked or signed out; Switch model | "No other model can run now; continue after the reset."; Continue still offered | — | Built server, scripted runtimes |

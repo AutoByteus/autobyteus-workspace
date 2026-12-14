@@ -8,6 +8,7 @@
 | SR-002 | Requirements | The founder: a general switch, not locked to one runtime | N/A | Ready for Approval | Approved | UC-013, UC-014, REQ-012, AC-013..AC-015, DEC-001, DEC-008 | Approved within direction |
 | SR-003 | Design | Architecture design and its contract prototype (rule 13) | N/A | Approved (requirements) | Design Ready | Design: all. Requirements: REQ-004 wording, UC-014, REQ-012 row timing, AC-014, AC-015 | Ready for architecture review |
 | SR-004 | Design | ARCH-REV-001 (round 1, Fail, Design Impact) | AR-001, AR-002, AR-003 | Design Ready | Design Ready | Design only (DS-002 placement, contract E's offer rule, the shared rule's shape); no requirement change | Ready for architecture review round 2 |
+| SR-005 | Requirements (wording) | The Product Team's UI checked against the requirements (round 1) | F-1..F-8 | Approved / Design Ready (ARCH-REV-002 Pass) | Approved / Design Ready | AC-001 and UC-001 title wording; design-spec contract A `runtimeName` example | UI approved with one change to the Product Team |
 
 ## Revision Entries
 
@@ -78,3 +79,17 @@
 - Residual notes taken: the Team end state after a header switch is in the walk and the e2e; the `resetsAt` cost is measured in the e2e.
 - Approval: no requirement change; the requirements' approval stands.
 - Next action: architecture review round 2.
+
+### SR-005 — the Product Team's UI, checked
+
+- Phase and classification: Requirements wording, `Clarification`; no intended behaviour changes.
+- Trigger: the Product Team's round-1 design (Lead Radar design repository, branch `design/app-chat-runtime-switch-844`), checked by the Solution Designer state by state on desktop and at phone width (390 px): usage-limit (Switch and continue, and Continue), usage-limit-later, provider-error, no-other-model, switch-refused, continued-elsewhere, turn-fails, not-signed-in, and the header switch.
+- Wording: the usage-limit title uses the runtime's name, as the main product's `{{runtime}} usage limit reached` does: "Codex App Server usage limit reached" (F-1). UC-001, AC-001 and contract A's `runtimeName` example corrected.
+- Decided findings:
+  - F-1 accepted (wording above).
+  - F-2 accepted: the "Continued after an error" row has no "Show the full message". It shows only its label, as contract A says (`CONTINUED` text `""`). The prototype printed the agent-facing sentence "Continue the task where it was left off." under the label; that is the one change requested.
+  - F-3 accepted: the header's Switch appears only when the choice differs.
+  - F-4 accepted: a Thinking-only change adds no row and leaves the header as it is. The server's rule agrees: the same runtime and model continue the same session (`applyRuntimeSelection`, `same_session`), with no pending switch, so no marker is written.
+  - F-5, F-6, F-7 and F-8 accepted.
+- Approval: the Solution Designer approves the UI by its logic (founder rule). The architecture Pass (ARCH-REV-002) stands; the design is unchanged.
+- Next action: the Product Team corrects the CONTINUED row and writes the final screenshots and `ui-ux-spec.md`. The implementation engineer builds the panel's visible part from them.

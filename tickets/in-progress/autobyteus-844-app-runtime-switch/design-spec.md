@@ -30,7 +30,7 @@ Without `version=2` the server answers exactly today's page (the SDK in an insta
 | | | `modelName` | The model's display name from the node's model catalog, else the identifier | same | header |
 | `TURN_FAILURE` entry (version 2) | | `failure` | Added to today's entry (`entryId`, `turnId`, `at`, `message`) | mapper, from the replay's `turn_failure` (I-11) and the run's failure records | card |
 | `failure` | | `runtimeKind`, `llmModelIdentifier` | The launch the turn failed on | replay event | card switch `from`; switch options' exclusion |
-| | | `runtimeName` | That runtime's product name | mapper | card title "Codex usage limit reached" |
+| | | `runtimeName` | That runtime's product name | mapper | card title "Codex App Server usage limit reached" (the main product's `{{runtime}} usage limit reached`) |
 | | | `usageLimit` | `true` when the failure is a usage limit (`errorKind: usage_limit`) | replay event | card title and guidance |
 | | | `resetsAt` | ISO time the failed model's limit resets, only for the newest page's open usage-limit failure and only when the node knows it; else `null` | the failed model's block in the node's runtime reading (`AvailableAgentRuntimesService`, the report's `blocked.until`: the main product card's source, `resetOf`) | card "Resets at …" |
 | | | `continuable` | `true` while the failure is open: not continued, and no later turn (`turnFailureStateOf` = `open`) | failure records | card buttons (only the latest entry's, REQ-002) |
