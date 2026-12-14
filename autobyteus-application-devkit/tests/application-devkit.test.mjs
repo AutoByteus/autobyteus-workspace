@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -10,6 +11,7 @@ import {
   packApplicationProject,
   validateApplicationPackage,
 } from '../dist/index.js';
+import { resolveStandaloneApplicationTarget } from '../dist/standalone/standalone-application-target.js';
 import { linkStarterToolchain } from './helpers/starter-toolchain.mjs';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -751,4 +753,69 @@ test('AC-008: the 0.2.0 starter source, unchanged, builds and validates with thi
   assert.equal(validated.status, 0, validated.stdout + validated.stderr);
   assert.equal((await loadApplicationDevkitConfig(target)).configPath, path.join(target, 'autobyteus-app.config.mjs'));
   assert.equal(await fileExists(path.join(target, '.autobyteus')), false, 'no declarations are written for a project without a tsconfig.json');
+});
+
+// The resolver reads nothing from disk: it is given the two facts of the project state it needs (a plain object here).
+const targetProjectRoot = path.join(os.tmpdir(), 'abx-standalone-target-project');
+const targetState = {
+  manifest: { id: 'sample-app' },
+  outputPackageRoot: path.join(targetProjectRoot, 'build-output', 'package'),
+};
+const resolveTarget = (input) => resolveStandaloneApplicationTarget({ projectRoot: targetProjectRoot, state: targetState, ...input });
+const DEV_REFUSAL = '--dev cannot be combined with --package-root or --data-dir.';
+
+test('standalone target: start without overrides uses the built package, the standalone data dir and the manifest id', () => {
+  const expected = {
+    packageRoot: targetState.outputPackageRoot,
+    appDataDir: path.join(targetProjectRoot, '.autobyteus', 'standalone-data'),
+    localApplicationId: 'sample-app',
+  };
+
+  assert.deepEqual(resolveTarget({ mode: 'start' }), expected);
+  assert.deepEqual(resolveTarget({ mode: 'start', packageRoot: null, dataDir: null }), expected);
+});
+
+test('standalone target: start overrides replace each path on its own and are made absolute against the working directory', () => {
+  const packageOverride = path.join(targetProjectRoot, 'custom', 'package');
+  const dataOverride = path.join(targetProjectRoot, 'custom', 'data');
+
+  assert.deepEqual(resolveTarget({ mode: 'start', packageRoot: packageOverride, dataDir: dataOverride }), {
+    packageRoot: packageOverride,
+    appDataDir: dataOverride,
+    localApplicationId: 'sample-app',
+  });
+  assert.equal(resolveTarget({ mode: 'start', packageRoot: packageOverride }).appDataDir, path.join(targetProjectRoot, '.autobyteus', 'standalone-data'));
+  assert.equal(resolveTarget({ mode: 'start', dataDir: dataOverride }).packageRoot, targetState.outputPackageRoot);
+
+  const relative = resolveTarget({ mode: 'start', packageRoot: path.join('relative', 'package'), dataDir: path.join('relative', 'data') });
+  assert.equal(relative.packageRoot, path.join(process.cwd(), 'relative', 'package'));
+  assert.equal(relative.appDataDir, path.join(process.cwd(), 'relative', 'data'));
+});
+
+test('standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id', () => {
+  const expected = {
+    packageRoot: path.join(targetProjectRoot, '.autobyteus', 'dev', 'package'),
+    appDataDir: path.join(targetProjectRoot, '.autobyteus', 'dev', 'data'),
+    localApplicationId: 'sample-app',
+  };
+
+  assert.deepEqual(resolveTarget({ mode: 'dev' }), expected);
+  assert.deepEqual(resolveTarget({ mode: 'dev', packageRoot: null, dataDir: null }), expected);
+});
+
+test('standalone target: dev refuses a package root or a data dir, each alone and together', () => {
+  const overrides = {
+    'a package root': { packageRoot: path.join(targetProjectRoot, 'custom', 'package') },
+    'a data dir': { dataDir: path.join(targetProjectRoot, 'custom', 'data') },
+    'both': { packageRoot: path.join(targetProjectRoot, 'custom', 'package'), dataDir: path.join(targetProjectRoot, 'custom', 'data') },
+  };
+
+  for (const [name, override] of Object.entries(overrides)) {
+    assert.throws(() => resolveTarget({ mode: 'dev', ...override }), { message: DEV_REFUSAL }, name);
+  }
+});
+
+test('standalone target: the resolved target is frozen in both modes', () => {
+  assert.equal(Object.isFrozen(resolveTarget({ mode: 'start' })), true);
+  assert.equal(Object.isFrozen(resolveTarget({ mode: 'dev' })), true);
 });
