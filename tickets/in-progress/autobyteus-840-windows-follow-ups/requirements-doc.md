@@ -13,6 +13,7 @@
 3. Defects the FU-792-11 run finds are part of this Task: they are what the run is for. They join the bugs round, not the beta after part 1.
    - **840-F1** (API/E2E, 2026-12-14, v1.5.17-beta.2): a typed Windows path (`D:\…`) in "Open another folder…" is accepted, then Send is refused with "Enter a full path, starting with a drive like C:\." The typed path reaches the Linux node unmapped; only Browse maps it. Not urgent; Browse works. Evidence: investigation-notes P-4.
    - **840-F3** (API/E2E, 2026-12-14, v1.5.17-beta.2; the founder saw it and disliked the wait): with Phone access set up (mirrored networking), Computers > Your AutoByteus is black for about 135 s after every start. Wider effect: inside Your AutoByteus, a connect to a closed 127.0.0.1 port hangs about 2 min instead of failing at once, which agents checking for a dev server or a local model also hit. First in the bugs round. Evidence: investigation-notes P-5.
+   - **840-F4** (the founder, 2026-12-14, beta.2 → beta.3 on his PC): the automatic update opens the full installer window and needs his clicks. Cause read in code: `electron/updater/appUpdater.ts` l.331 `autoUpdater.quitAndInstall(false, true)` (isSilent false), with the assisted NSIS installer (`build/scripts/build.ts` nsis `oneClick: false`), so Windows shows the wizard; macOS ignores the flag. To design: silent install on Windows (`isSilent` true), checked with an install outside the default folder (his `D:\Program Files`) for a permission prompt.
 
 ## Part 1: "Restart now" on the Windows first start
 
