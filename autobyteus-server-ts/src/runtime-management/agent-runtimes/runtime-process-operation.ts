@@ -19,8 +19,9 @@ export type RuntimeProcessResult = Readonly<{
 }>;
 
 /**
- * One vendor process (update or login): started with the server's environment and no stdin,
- * it always ends — on its own exit, on cancel, on its time-out or on server close (QR-003).
+ * One vendor process (update, login or install): started with the server's environment (or the
+ * given one) and no stdin, it always ends — on its own exit, on cancel, on its time-out or on
+ * server close (QR-003).
  */
 export class RuntimeProcessOperation {
   readonly finished: Promise<RuntimeProcessResult>;
@@ -31,7 +32,7 @@ export class RuntimeProcessOperation {
   private exited = false;
   private killTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(argv: readonly string[], options: Readonly<{ timeoutMs?: number }> = {}) {
+  constructor(argv: readonly string[], options: Readonly<{ timeoutMs?: number; env?: NodeJS.ProcessEnv }> = {}) {
     const [command, ...args] = argv;
     let resolveFinished!: (result: RuntimeProcessResult) => void;
     this.finished = new Promise((resolve) => { resolveFinished = resolve; });
@@ -47,7 +48,7 @@ export class RuntimeProcessOperation {
       this.stop();
     }, options.timeoutMs ?? OPERATION_TIMEOUT_MS);
     try {
-      this.child = spawn(command!, args, { env: process.env, shell: false, stdio: ["ignore", "pipe", "pipe"] });
+      this.child = spawn(command!, args, { env: options.env ?? process.env, shell: false, stdio: ["ignore", "pipe", "pipe"] });
     } catch (error) {
       this.child = null;
       this.append(error instanceof Error ? error.message : String(error));

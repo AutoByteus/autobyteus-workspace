@@ -24,10 +24,13 @@ runtime with its offered models and its live usage limits, read with 0 tokens
 side of the opt-in tool `list_available_agent_runtimes` and of Settings ->
 Model Routing -> "Agent runtimes now".
 
+On a node that runs the AutoByteus server image, the node also installs and
+updates its agent runtimes itself (see [Node Installs](#node-installs)).
+
 Out of scope:
 
-- Installing runtimes. The user installs them; the page links to each vendor's
-  official instructions.
+- Installing runtimes on other nodes (desktops, a server run from source). The
+  user installs them; the page links to each vendor's official instructions.
 - How runtimes are found and how they execute agents. The four existing
   resolvers are reused unchanged, so the page shows what agent runs use. A
   runtime installed while the server runs may need a restart to be found.
@@ -50,6 +53,16 @@ Out of scope:
   macOS and Windows: yes. Otherwise yes only when `BROWSER`, `DISPLAY` or
   `WAYLAND_DISPLAY` is set (the AutoByteus server Docker image sets `BROWSER`,
   its VNC Chromium, and `DISPLAY`).
+- `agent-runtime-installer.ts` — the port `AgentRuntimeInstaller` the status
+  service updates and installs through: the newest version, `startUpdate`,
+  `startInstall`, `startUsePrevious` (each a `RuntimeInstallOperation` that
+  settles `installed` with the version now in use, or `failed` with its text),
+  and `copiesOf(kind)` (the previous version and a skipped version). It has two
+  implementations: `user-installs.ts` (`UserInstalls`, the vendor's own update
+  command and the strategy's newest-version source; it never installs) and
+  `AgentRuntimeNodeInstalls` (below). The service applies one rule to an
+  outcome in both: a success sets the installed version, and either outcome is
+  followed by a re-check of that runtime.
 - `agent-runtime-sign-in-reader.ts` — `AgentRuntimeSignInReader`, the one
   owner of "is this runtime signed in". It returns a server-internal
   `SignInReading` (`signedIn`, `signedOut`, `notRequired`, or `unknown` with a
@@ -68,10 +81,18 @@ Out of scope:
 - `src/api/graphql/types/agent-runtimes.ts` — thin GraphQL resolver (studio
   server only).
 - `src/compositions/agent-runtime-status-composition.ts` — builds the service
-  and its `countRunningAgents(runtimeKind)` port. `build-studio-server.ts`
-  closes it on server close.
+  and its `countRunningAgents(runtimeKind)` port, with the node installs when
+  the server prepared them and `UserInstalls` otherwise, and re-checks a
+  runtime whose copy the node installs switched at start.
+  `build-studio-server.ts` prepares the node installs first
+  (`prepareAgentRuntimeNodeInstalls`) and closes the service on server close.
+- `src/runtime-management/agent-runtime-installs/` — the node installs (see
+  [Node Installs](#node-installs)).
 
 ## Per-Runtime Strategies
+
+The Update column is a user install's update (`UserInstalls`); node installs
+install the newest version instead (see [Node Installs](#node-installs)).
 
 | Runtime | Sign-in read | Newest version from | Update | Sign in from the page |
 | --- | --- | --- | --- | --- |
@@ -109,20 +130,33 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   again: signed in ends the operation, anything else (or the time-out) gives
   `DID_NOT_FINISH`. The sign-in operation carries no command, step or error,
   and no output of a login process is kept, returned or logged.
+- `agentRuntimeInstallMode: AgentRuntimeInstallMode!` — `USER` (the user
+  installs and updates them) or `NODE` (node installs). Read only; fixed for
+  the server's lifetime.
+- `useAgentRuntimePreviousVersion(runtimeKind)` — node installs only: back to
+  the kept previous version (operation `USE_PREVIOUS`, with `fromVersion` and
+  `toVersion`). The version left is skipped.
+- Each row also carries `previousVersion` (the version **Use previous version**
+  returns to, node installs only) and `skippedVersion` (`version`, `reason`
+  `FAILED_CHECK` or `WENT_BACK`). Operations are `UPDATE`, `INSTALL` (node
+  installs installing a missing runtime), `USE_PREVIOUS` and `SIGN_IN`.
 - Refusals carry `extensions.code`: `AGENT_RUNTIME_AGENTS_RUNNING`,
   `AGENT_RUNTIME_BUSY`, `AGENT_RUNTIME_NOT_INSTALLED`,
   `AGENT_RUNTIME_SIGN_IN_UNSUPPORTED`, `AGENT_RUNTIME_UNKNOWN` (only the five
-  external runtime kinds are accepted).
+  external runtime kinds are accepted), `AGENT_RUNTIME_VERSION_SKIPPED` (the
+  newest version is the skipped one), `AGENT_RUNTIME_NO_PREVIOUS_VERSION`.
 
 Remote and Docker node windows read the same query and run the same
 operations on the node: a login started there opens in the node's own browser
 (on a Docker node its VNC Chromium). The web client offers Sign in on a remote
-node only when `agentRuntimeSignInBrowserAvailable` is true, and never offers
-Update there.
+node only when `agentRuntimeSignInBrowserAvailable` is true. It offers Update
+and **Use previous version** on the desktop's own node, and in any window of a
+node whose `agentRuntimeInstallMode` is `NODE`.
 
 ## Background Checks And Automatic Updates
 
-On the desktop's own node the update-notifications pass checks each runtime at
+On the desktop's own node, and on a node with node installs that is not a
+temporary computer, the update-notifications pass checks each runtime at
 its interval (default 60 minutes) with `checkInBackground(kind)`: the installed
 and newest versions only, never the sign-in, skipped while the runtime is
 checking or has a running operation, and keeping the page's finished update and
@@ -130,8 +164,68 @@ sign-in results. A newer version becomes an "Agent runtime update"
 notification. With automatic updates for agent runtimes on, the pass updates
 through `runUpdate(kind)`, the same path `updateAgentRuntime` starts: the same
 refusals are returned as results (agents running → it waits and tries again at
-the next pass; busy or not installed → nothing this time) instead of thrown
-codes.
+the next pass; busy, not installed or a skipped version → nothing this time)
+instead of thrown codes. With node installs a background check that finds a
+runtime missing installs it, when the node installs allow it.
+
+The notification of an update follows the skipped version (C-11): for a version
+that did not start, `listUpdateStates()` keeps it as the newest, so the
+notification keeps the failure until a newer version replaces it; for a version
+the owner went back from, it reports the installed version, so no notice comes
+back for it.
+
+## Node Installs
+
+`src/runtime-management/agent-runtime-installs/` (autobyteus-344). A node runs
+them when `/opt/autobyteus/system-level` exists (every AutoByteus server image)
+— `agent-runtime-node-policy.ts`, the one owner of that fact, of
+`AUTOBYTEUS_TEMPORARY_COMPUTER=1` (a temporary computer's node, set by the host)
+and of what follows from them: the install mode, whether the node checks its
+runtimes, and the default of automatic runtime updates (on with node installs,
+except on a temporary computer).
+
+The store is `<data>/agent-runtimes/`:
+
+- `bin/<command>` — one shim per command (`codex`, `claude`, `agy`, `grok`,
+  `dsh`), the only way the server runs a runtime. `prepareAgentRuntimeNodeInstalls`
+  puts `bin/` first on the server's `PATH` before anything else starts. A shim
+  sets the vendor's self-update switch (`DISABLE_AUTOUPDATER`,
+  `AGY_CLI_DISABLE_AUTO_UPDATE`, `GROK_DISABLE_AUTOUPDATER`) and runs the active
+  copy: an image copy found on the start `PATH`, or a store copy (Codex and
+  DeepSeek Harness with the private Node). Without a copy it exits 127 with
+  "<command> is not installed on this node yet.".
+- `<command>/<version>/` — store copies; `node/<version>/` — the private Node
+  (pinned version and SHA-256 per platform, `private-node.ts`); `.staging/` —
+  installs in progress, each with its own npm cache beside its folder
+  (`<folder>.npm-cache`), removed with it whatever the outcome.
+- `state.json` — per command `active`, `previous` and `skipped`
+  (`node-installs-state.ts`; read tolerantly, written atomically).
+
+`AgentRuntimeNodeInstalls` (`agent-runtime-node-installs.ts`) owns it, one
+queue per command. Installs of different commands run at the same time, so no
+install shares or removes another's files:
+
+- At start it writes the shims and records the image copies, then in the
+  background refreshes image references to the image's versions, switches to a
+  newer image copy (the store copy becomes previous; the row is re-checked),
+  drops what no longer exists, prunes other folders and moves Node-run copies
+  to a new private Node pin.
+- An update installs the newest version into staging (`npm install` with the
+  private Node into its own prefix; Antigravity with its vendor script
+  `install.sh --dir`), checks `--version` there, moves it to its version folder,
+  switches the shim and checks `--version` through the shim. A version that
+  fails either check is removed and skipped, and the copy in use stays or is
+  switched back: the outcome is `failed` with "<command> <N> did not start on
+  this node; <M> stays in use." (or "… is in use again."). One previous version
+  is kept; a failed download sets no skip.
+- **Use previous version** swaps active and previous and skips the version
+  left. A skipped version is never installed again until a newer one appears.
+- A missing runtime is installed when automatic runtime updates are on and the
+  node is not a temporary computer.
+
+The newest version comes from the npm registry (`/<package>/latest`) or, for
+Antigravity, its updater manifest. The catalog of the five is
+`agent-runtime-install-catalog.ts`.
 
 ## Running-Agent Rule
 
@@ -274,7 +368,12 @@ used-up limits covering it). AutoByteus providers are read by
 
 ## Tests
 
-- Unit: `tests/unit/runtime-management/agent-runtimes/` (including
+- Unit: `tests/unit/runtime-management/agent-runtime-installs/` (the store,
+  shims, state, private Node, catalog, policy and `AgentRuntimeNodeInstalls`
+  over fake image programs, a fake Node tarball and fake installs),
+  `tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts`
+  (C-11 with the real update pass),
+  `tests/unit/runtime-management/agent-runtimes/` (including
   `usage-limits/`, from the recorded answers in
   `tests/fixtures/usage-limits/`), `tests/unit/available-agent-runtimes/`
   (service, concurrency, matching, dependency direction),

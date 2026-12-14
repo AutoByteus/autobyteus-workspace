@@ -1,10 +1,10 @@
 import os from "node:os";
-import path from "node:path";
+import type { AgentRuntimeInstaller, RuntimeInstallOperation } from "./agent-runtime-installer.js";
 import type { AgentRuntimeSignInReader, SignInReading } from "./agent-runtime-sign-in-reader.js";
 import type { AgentRuntimeStrategy } from "./agent-runtime-strategy.js";
 import type {
   AgentRuntimeAccountState, AgentRuntimeKind, AgentRuntimeOperation, AgentRuntimeStatus, AgentRuntimeUpdateState,
-  RuntimeUpdateRefusal, RuntimeUpdateResult, RuntimeUpdateState,
+  RuntimeSkippedVersion, RuntimeUpdateRefusal, RuntimeUpdateResult, RuntimeUpdateState,
 } from "./agent-runtime-types.js";
 import { OPERATION_TIMEOUT_MS, RuntimeProcessOperation } from "./runtime-process-operation.js";
 import { compareRuntimeVersions } from "./runtime-version.js";
@@ -16,6 +16,8 @@ export type AgentRuntimeErrorCode =
   | "AGENT_RUNTIME_BUSY"
   | "AGENT_RUNTIME_AGENTS_RUNNING"
   | "AGENT_RUNTIME_SIGN_IN_UNSUPPORTED"
+  | "AGENT_RUNTIME_VERSION_SKIPPED"
+  | "AGENT_RUNTIME_NO_PREVIOUS_VERSION"
   | "AGENT_RUNTIMES_CLOSED";
 
 /** A refused action; its message is safe to show (it never carries vendor output). */
@@ -33,6 +35,9 @@ export type AgentRuntimeStatusServiceDependencies = Readonly<{
   countRunningAgents: (runtimeKind: AgentRuntimeKind) => number;
   /** The folder sign-in reads use as cwd (Codex reads its global config there); the home folder by default. */
   homeDirectory?: string;
+  /** Where the runtimes come from and how they change: the user's own installs or the node's installs. */
+  installer: AgentRuntimeInstaller;
+  /** Starts a vendor login process. */
   createProcess?: (argv: readonly string[], options: Readonly<{ timeoutMs: number }>) => RuntimeProcessOperation;
   /** Whether the runtimes' own logins can open a browser on this node's desktop; by default read once from this process. */
   signInBrowserAvailable?: boolean;
@@ -46,7 +51,8 @@ type Row = {
   latestVersion: string | null;
   accountState: AgentRuntimeAccountState;
   operation: AgentRuntimeOperation | null;
-  process: RuntimeProcessOperation | null;
+  /** The running operation's work: a sign-in process or an installer operation. */
+  work: Pick<RuntimeInstallOperation, "latestLine" | "cancel"> & Readonly<{ finished: Promise<unknown> }> | null;
   checking: boolean;
   /** Each check takes the next number; a result is written only while its check is the latest. */
   generation: number;
@@ -62,20 +68,24 @@ const accountStateOf = (reading: SignInReading): AgentRuntimeAccountState => {
   }
 };
 
-const commandLabel = (argv: readonly string[]): string =>
-  [path.basename(argv[0] ?? ""), ...argv.slice(1)].join(" ");
+const skippedMessage = (skipped: RuntimeSkippedVersion | null | undefined): string => !skipped
+  ? "This version was skipped on this node."
+  : `Version ${skipped.version} was skipped on this node: ${skipped.reason === "wentBack" ? "you went back from it" : "it did not start"}.`;
 
-const REFUSAL_ERRORS: Record<RuntimeUpdateRefusal["reason"], (agents: number) => AgentRuntimeError> = {
+const REFUSAL_ERRORS: Record<RuntimeUpdateRefusal["reason"], (agents: number, skipped?: RuntimeSkippedVersion | null) => AgentRuntimeError> = {
   NOT_INSTALLED: () => new AgentRuntimeError("AGENT_RUNTIME_NOT_INSTALLED", "This runtime is not installed."),
   BUSY: () => new AgentRuntimeError("AGENT_RUNTIME_BUSY", "This runtime is already updating or signing in."),
   AGENTS_RUNNING: (agents) =>
     new AgentRuntimeError("AGENT_RUNTIME_AGENTS_RUNNING", `Update unavailable while ${agents} agent(s) are running.`),
+  VERSION_SKIPPED: (_agents, skipped) => new AgentRuntimeError("AGENT_RUNTIME_VERSION_SKIPPED", skippedMessage(skipped)),
 };
 
 /**
  * The Agent Runtimes page's state for this node: per runtime its installed version, newest
- * version, sign-in state and at most one running vendor process (update or sign-in). Checks run
- * independently per runtime; the page polls `list()`, which never starts work.
+ * version, sign-in state and at most one running operation (update, install, use previous or
+ * sign-in). Updates, installs and returns go through the injected installer, which settles a
+ * verified outcome; this service owns the rows and the refusals. Checks run independently per
+ * runtime; the page polls `list()`, which never starts work.
  */
 export class AgentRuntimeStatusService {
   private readonly rows: ReadonlyMap<AgentRuntimeKind, Row>;
@@ -94,7 +104,7 @@ export class AgentRuntimeStatusService {
       latestVersion: null,
       accountState: "notApplicable",
       operation: null,
-      process: null,
+      work: null,
       checking: false,
       generation: 0,
       checkedAt: null,
@@ -117,21 +127,26 @@ export class AgentRuntimeStatusService {
 
   /** The rows in page order. Reads only. */
   list(): AgentRuntimeStatus[] {
-    return [...this.rows.values()].map((row) => ({
-      runtimeKind: row.strategy.runtimeKind,
-      installed: row.installed,
-      installedVersion: row.installedVersion,
-      updateState: row.updateState,
-      latestVersion: row.latestVersion,
-      accountState: row.accountState,
-      signInRoute: row.strategy.signInRoute,
-      installInstructionsUrl: row.strategy.installInstructionsUrl,
-      runningAgentCount: this.runningAgents(row),
-      operation: row.operation?.kind === "update" && row.operation.state === "running"
-        ? { ...row.operation, step: row.process?.latestLine() ?? null }
-        : row.operation,
-      checkedAt: row.checkedAt,
-    }));
+    return [...this.rows.values()].map((row) => {
+      const copies = this.dependencies.installer.copiesOf(row.strategy.runtimeKind);
+      return {
+        runtimeKind: row.strategy.runtimeKind,
+        installed: row.installed,
+        installedVersion: row.installedVersion,
+        updateState: row.updateState,
+        latestVersion: row.latestVersion,
+        previousVersion: copies?.previousVersion ?? null,
+        skippedVersion: copies?.skipped ?? null,
+        accountState: row.accountState,
+        signInRoute: row.strategy.signInRoute,
+        installInstructionsUrl: row.strategy.installInstructionsUrl,
+        runningAgentCount: this.runningAgents(row),
+        operation: row.operation?.kind !== "signIn" && row.operation?.state === "running"
+          ? { ...row.operation, step: row.work?.latestLine() ?? null }
+          : row.operation,
+        checkedAt: row.checkedAt,
+      };
+    });
   }
 
   /**
@@ -150,15 +165,18 @@ export class AgentRuntimeStatusService {
     await Promise.all(installReads);
   }
 
-  /** Starts the runtime's own update (the page); a refusal throws its existing error code. */
+  /** Starts the runtime's update (the page); a refusal throws its error code. */
   startUpdate(runtimeKind: AgentRuntimeKind): void {
     const started = this.beginUpdate(runtimeKind);
-    if ("result" in started) throw REFUSAL_ERRORS[started.reason](started.runningAgents);
+    if ("result" in started) {
+      throw REFUSAL_ERRORS[started.reason](started.runningAgents, this.dependencies.installer.copiesOf(runtimeKind)?.skipped);
+    }
   }
 
   /**
    * The same update, awaited (a notification's Update, the automatic update): refused while the
-   * runtime's agents run, when not installed or busy; otherwise the vendor update's result.
+   * runtime's agents run, when not installed or busy, or when the newest version is skipped;
+   * otherwise the installer's verified result.
    */
   runUpdate(runtimeKind: AgentRuntimeKind): Promise<RuntimeUpdateResult> {
     const started = this.beginUpdate(runtimeKind);
@@ -166,9 +184,24 @@ export class AgentRuntimeStatusService {
   }
 
   /**
-   * A background check (the update notifications' pass): reads the installed and newest versions
-   * only, never the sign-in (which for Codex starts its app-server), and keeps finished update and
-   * sign-in results. Skipped while the runtime is checking or has a running operation.
+   * Node installs: returns to the kept previous copy and skips the version left (DS-004). Refused
+   * while that runtime's agents run, when not installed, busy, or without a previous copy.
+   */
+  startUsePrevious(runtimeKind: AgentRuntimeKind): void {
+    const row = this.requireIdleInstalledRow(runtimeKind);
+    const agents = this.runningAgents(row);
+    if (agents > 0) throw REFUSAL_ERRORS.AGENTS_RUNNING(agents);
+    if (!this.dependencies.installer.copiesOf(runtimeKind)?.previousVersion) {
+      throw new AgentRuntimeError("AGENT_RUNTIME_NO_PREVIOUS_VERSION", "There is no previous version on this node.");
+    }
+    void this.runChange(row, "usePrevious", this.dependencies.installer.startUsePrevious(row.strategy), row.installedVersion!);
+  }
+
+  /**
+   * A background check (the update notifications' pass, a copy switched at start): reads the
+   * installed and newest versions only, never the sign-in (which for Codex starts its app-server),
+   * and keeps finished operation and sign-in results. Skipped while the runtime is checking or has
+   * a running operation. A runtime found missing is installed when the installer allows it (DS-009).
    */
   async checkInBackground(runtimeKind: AgentRuntimeKind): Promise<void> {
     const row = this.requireRow(runtimeKind);
@@ -182,12 +215,10 @@ export class AgentRuntimeStatusService {
     row.installedVersion = version;
     row.installed = version !== null;
     if (!row.installed || !executable) {
-      row.updateState = "notChecked";
-      row.latestVersion = null;
-      row.accountState = "notApplicable";
+      this.markNotInstalled(row);
     } else {
       try {
-        const latest = await row.strategy.readLatestVersion(executable);
+        const latest = await this.dependencies.installer.readNewestVersion(row.strategy, executable);
         if (!current()) return;
         row.latestVersion = latest;
         row.updateState = compareRuntimeVersions(latest, version!) > 0 ? "updateAvailable" : "upToDate";
@@ -202,15 +233,20 @@ export class AgentRuntimeStatusService {
 
   /** Each runtime's update facts, in page order. Reads only. */
   listUpdateStates(): RuntimeUpdateState[] {
-    return [...this.rows.values()].map((row) => ({
-      runtimeKind: row.strategy.runtimeKind,
-      checked: row.checkedAt !== null,
-      installedVersion: row.installedVersion,
-      latestVersion: row.updateState === "updateAvailable" ? row.latestVersion
-        : row.updateState === "upToDate" ? row.installedVersion : null,
-      checkFailed: row.updateState === "checkFailed",
-      lastCheckedAt: row.checkedAt,
-    }));
+    return [...this.rows.values()].map((row) => {
+      const skipped = this.dependencies.installer.copiesOf(row.strategy.runtimeKind)?.skipped;
+      const wentBackFromNewest = skipped?.reason === "wentBack" && skipped.version === row.latestVersion;
+      return {
+        runtimeKind: row.strategy.runtimeKind,
+        checked: row.checkedAt !== null,
+        installedVersion: row.installedVersion,
+        // C-11: no update is offered for a version the owner left; a failed check keeps its version, and its record.
+        latestVersion: row.updateState === "updateAvailable" && !wentBackFromNewest ? row.latestVersion
+          : row.updateState === "upToDate" || row.updateState === "updateAvailable" ? row.installedVersion : null,
+        checkFailed: row.updateState === "checkFailed",
+        lastCheckedAt: row.checkedAt,
+      };
+    });
   }
 
   /** One listener, told after a check finished or an update settled. */
@@ -238,19 +274,19 @@ export class AgentRuntimeStatusService {
       row.strategy.signInArgv(row.strategy.resolveExecutable()),
       { timeoutMs: OPERATION_TIMEOUT_MS },
     );
-    row.process = process;
+    row.work = process;
     row.operation = { kind: "signIn", state: "running" };
     // The output can hold a sign-in URL or code: it is never kept, shown or logged (REQ-008).
     void process.finished.then(async (result) => {
-      if (row.process !== process || this.closed) return;
+      if (row.work !== process || this.closed) return;
       if (result.cancelled && !result.timedOut) {
-        row.process = null;
+        row.work = null;
         row.operation = null;
         return;
       }
       const reading = await this.readSignIn(row);
-      if (row.process !== process || this.closed) return;
-      row.process = null;
+      if (row.work !== process || this.closed) return;
+      row.work = null;
       row.accountState = accountStateOf(reading);
       row.operation = reading.state === "signedIn" ? null : { kind: "signIn", state: "didNotFinish" };
     });
@@ -259,15 +295,15 @@ export class AgentRuntimeStatusService {
   /** Stops a running sign-in; the row returns to its Sign in button. */
   cancelSignIn(runtimeKind: AgentRuntimeKind): void {
     const row = this.requireRow(runtimeKind);
-    if (row.operation?.kind === "signIn" && row.operation.state === "running") row.process?.cancel();
+    if (row.operation?.kind === "signIn" && row.operation.state === "running") row.work?.cancel();
   }
 
-  /** Server close: no new work; every running vendor process is stopped (QR-003). */
+  /** Server close: no new work; every running operation is stopped (QR-003). */
   async close(): Promise<void> {
     this.closed = true;
-    const running = [...this.rows.values()].map((row) => row.process).filter((process) => process !== null);
-    for (const process of running) process.cancel();
-    await Promise.all(running.map((process) => process.finished));
+    const running = [...this.rows.values()].map((row) => row.work).filter((work) => work !== null);
+    for (const work of running) work.cancel();
+    await Promise.all(running.map((work) => work.finished));
   }
 
   private async check(row: Row): Promise<void> {
@@ -281,14 +317,12 @@ export class AgentRuntimeStatusService {
     row.installedVersion = version;
     row.installed = version !== null;
     if (!row.installed || !executable) {
-      row.updateState = "notChecked";
-      row.latestVersion = null;
-      row.accountState = "notApplicable";
+      this.markNotInstalled(row);
       this.finishCheck(row);
       return;
     }
     const installedVersion = row.installedVersion!;
-    const latest = row.strategy.readLatestVersion(executable).then((version) => {
+    const latest = this.dependencies.installer.readNewestVersion(row.strategy, executable).then((version) => {
       if (!current()) return;
       row.latestVersion = version;
       row.updateState = compareRuntimeVersions(version, installedVersion) > 0 ? "updateAvailable" : "upToDate";
@@ -322,8 +356,33 @@ export class AgentRuntimeStatusService {
   }
 
   /**
-   * The one update path: the refusals, checked synchronously, or the started vendor update (the
-   * row is claimed before this returns), settling with its result.
+   * A runtime found missing: not checked, and installed now when the installer allows it (DS-009).
+   * The install's row shows its progress; success re-checks the row, failure waits for the next check.
+   */
+  private markNotInstalled(row: Row): void {
+    row.updateState = "notChecked";
+    row.latestVersion = null;
+    row.accountState = "notApplicable";
+    if (row.operation?.state === "running") return;
+    const operation = this.dependencies.installer.startInstall(row.strategy);
+    if (!operation) return;
+    const { command } = operation;
+    row.work = operation;
+    row.operation = { kind: "install", state: "running", command, step: null };
+    void operation.finished.then((outcome) => {
+      if (row.work !== operation || this.closed) return;
+      row.work = null;
+      row.operation = outcome.result === "installed"
+        ? { kind: "install", state: "succeeded", command, toVersion: outcome.version }
+        : { kind: "install", state: "failed", command, error: outcome.error };
+      this.announce();
+      if (outcome.result === "installed") void this.check(row);
+    });
+  }
+
+  /**
+   * The one update path: the refusals, checked synchronously, or the started installer update
+   * (the row is claimed before this returns), settling with its verified result.
    */
   private beginUpdate(runtimeKind: AgentRuntimeKind): RuntimeUpdateRefusal | Promise<RuntimeUpdateResult> {
     const row = this.requireRow(runtimeKind);
@@ -331,30 +390,39 @@ export class AgentRuntimeStatusService {
     if (!row.installed || !row.installedVersion) return { result: "refused", reason: "NOT_INSTALLED", runningAgents: agents };
     if (row.operation?.state === "running") return { result: "refused", reason: "BUSY", runningAgents: agents };
     if (agents > 0) return { result: "refused", reason: "AGENTS_RUNNING", runningAgents: agents };
-    const executable = row.strategy.resolveExecutable();
-    const argv = row.strategy.updateArgv(executable);
-    const command = commandLabel(argv);
+    const skipped = this.dependencies.installer.copiesOf(runtimeKind)?.skipped;
+    if (skipped && skipped.version === row.latestVersion) {
+      return { result: "refused", reason: "VERSION_SKIPPED", runningAgents: agents };
+    }
     const fromVersion = row.installedVersion;
-    const process = this.createProcess(argv, { timeoutMs: OPERATION_TIMEOUT_MS });
-    row.process = process;
-    row.operation = { kind: "update", state: "running", command, step: null, fromVersion };
-    return process.finished.then(async (result): Promise<RuntimeUpdateResult> => {
-      const version = await row.strategy.readVersion(executable);
-      const error = result.output || `${command} exited with code ${String(result.exitCode)}.`;
-      if (row.process !== process || this.closed) return { result: "failed", error };
-      row.process = null;
-      if (version) row.installedVersion = version;
-      if (result.exitCode === 0 && version && compareRuntimeVersions(version, fromVersion) > 0) {
-        row.operation = { kind: "update", state: "succeeded", command, fromVersion, toVersion: version };
-        this.announce();
-        // The automatic re-check keeps "Updated from X to Y." (AR-006).
-        void this.check(row);
-        return { result: "updated", fromVersion, toVersion: version };
-      }
-      // A failure, or exit 0 without a newer version (e.g. a Homebrew install's "Claude is up to date!").
-      row.operation = { kind: "update", state: "failed", command, fromVersion, error };
+    const executable = row.strategy.resolveExecutable();
+    const operation = this.dependencies.installer.startUpdate(row.strategy, executable, fromVersion, row.latestVersion ?? fromVersion);
+    return this.runChange(row, "update", operation, fromVersion);
+  }
+
+  /**
+   * One rule for an update's or a return's outcome, whichever installer settled it: the row shows
+   * "from X to Y" or the installer's text, and is re-checked (the re-check keeps that result, AR-006).
+   */
+  private runChange(
+    row: Row, kind: "update" | "usePrevious", operation: RuntimeInstallOperation, fromVersion: string,
+  ): Promise<RuntimeUpdateResult> {
+    const { command } = operation;
+    row.work = operation;
+    row.operation = { kind, state: "running", command, step: null, fromVersion };
+    return operation.finished.then((outcome): RuntimeUpdateResult => {
+      const result: RuntimeUpdateResult = outcome.result === "installed"
+        ? { result: "updated", fromVersion, toVersion: outcome.version }
+        : { result: "failed", error: outcome.error };
+      if (row.work !== operation || this.closed) return result;
+      row.work = null;
+      if (outcome.result === "installed") row.installedVersion = outcome.version;
+      row.operation = outcome.result === "installed"
+        ? { kind, state: "succeeded", command, fromVersion, toVersion: outcome.version }
+        : { kind, state: "failed", command, fromVersion, error: outcome.error };
       this.announce();
-      return { result: "failed", error };
+      void this.check(row);
+      return result;
     });
   }
 

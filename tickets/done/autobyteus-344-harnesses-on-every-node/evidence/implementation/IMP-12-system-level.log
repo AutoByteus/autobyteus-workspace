@@ -1,0 +1,12 @@
+# IMP-12 system-level
+# Command: node scripts/server-package/check-system-level.mjs; git diff d9b010caa9 0aa8dca914 -U0 -- autobyteus-server-ts/docker/Dockerfile.monorepo | grep '^@@'; grep -n 'end of the system part' Dockerfile.monorepo
+# Commit: 0aa8dca914
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 14:54 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-system-level.log (full)
+System level 3: the system part is unchanged (09a0a182cad75bb84aead5d5468263eda0e7ed87bbcbe6f3594bd47b6cc7ccdb)
+exit=0
+@@ -119,0 +120,36 @@ RUN echo "CLI install cache buster: ${CLI_INSTALL_CACHE_BUSTER}" \
+118:# ---- end of the system part (system-level.json) ----

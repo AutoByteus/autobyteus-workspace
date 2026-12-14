@@ -1,0 +1,4 @@
+{"runtimes":{"codex":{"active":{"source":"image","version":"0.177.4"}},"claude":{"active":{"source":"image","version":"2.1.346"}},"agy":{"active":{"source":"image","version":"1.5.30"}},"grok":{"active":{"source":"image","version":"1.0.112"}},"dsh":{"active":{"source":"image","version":"0.3.0-rc.2"}}}}
+#!/bin/sh
+# AutoByteus node installs: dsh 0.3.0-rc.2 (image). Rewritten by the node; do not edit.
+exec '/usr/local/bin/dsh' "$@"

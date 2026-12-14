@@ -4,8 +4,10 @@
 
 DeepSeek Harness (`dsh`, npm `@deepseek-ai/dsh`) is DeepSeek's own agent program. AutoByteus runs it as the runtime
 kind `deepseek_harness` ("DeepSeek Harness") on the shared ACP backend, one `dsh --profile acp` process and one ACP
-session per run, for agents, Teams, Orgs and application launches in the studio. Users install dsh themselves
-(Node.js 24.9 or later).
+session per run, for agents, Teams, Orgs and application launches in the studio. On a desktop or a server run from
+source, users install dsh themselves (Node.js 24.22.3 or later). The AutoByteus server image carries it on its own
+Node 24 (`/usr/local/bin/dsh`), and such a node installs and updates it itself (see
+[Agent Runtimes](agent_runtimes.md#node-installs)).
 
 dsh's model calls never hold the DeepSeek key. They go to the credential proxy's DeepSeek **provider relay**
 (see [Credential Proxy](./credential_proxy.md#provider-relays)), which checks the run's pass, adds the key from the
@@ -129,7 +131,8 @@ Effects apply only within a turn.
 ## Agent Runtimes page
 
 The row shows installed or not, the version, the latest version (`npm view @deepseek-ai/dsh version`) and the update
-command `npm install -g @deepseek-ai/dsh@latest`. Its sign-in route is `API_KEY_SETTING`: the account line reads
+command `npm install -g @deepseek-ai/dsh@latest` (user installs; with node installs the node installs the newest
+version from the npm registry into its store and runs it with its private Node). Its sign-in route is `API_KEY_SETTING`: the account line reads
 "API key set" or "API key not set", with a pointer to Settings → API Keys. dsh reports no usage limits.
 
 ## Key handling

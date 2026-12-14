@@ -5,6 +5,7 @@ import { getApolloClient } from '~/utils/apolloClient'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { GET_UPDATE_AUTOMATION_SETTINGS, SET_AUTOMATIC_UPDATES, SET_UPDATE_CHECK_INTERVAL } from '~/graphql/updateNotifications'
 import { NODE_KIND_OF, type NodeSourceKind, type UpdateAutomationSettings } from '~/types/updateNotifications'
+import type { AgentRuntimeInstallMode } from '~/types/agentRuntimes'
 
 type DocumentNode = ReturnType<typeof gqlTag>
 type Status = 'unknown' | 'loading' | 'resolved' | 'error'
@@ -22,10 +23,14 @@ const throwGraphqlErrors = (errors: GraphqlErrors): void => {
 export const useUpdateAutomationStore = defineStore('updateAutomation', () => {
   const node = useWindowNodeContextStore()
   const settings = ref<UpdateAutomationSettings | null>(null)
+  /** Who installs the node's agent runtimes (read with the settings; fixed for the node's life). */
+  const installMode = ref<AgentRuntimeInstallMode | null>(null)
   const status = ref<Status>('unknown')
   let pending: Promise<void> | null = null
 
-  watch(() => node.bindingRevision, () => { settings.value = null; status.value = 'unknown'; pending = null }, { flush: 'sync' })
+  watch(() => node.bindingRevision, () => {
+    settings.value = null; installMode.value = null; status.value = 'unknown'; pending = null
+  }, { flush: 'sync' })
 
   async function refresh(): Promise<void> {
     const revision = node.bindingRevision
@@ -36,6 +41,7 @@ export const useUpdateAutomationStore = defineStore('updateAutomation', () => {
       if (revision !== node.bindingRevision) return
       if (!data?.updateAutomationSettings) throw new Error('Update automation settings were not returned.')
       settings.value = data.updateAutomationSettings
+      installMode.value = data.agentRuntimeInstallMode ?? null
       status.value = 'resolved'
     } catch (cause) {
       if (revision !== node.bindingRevision) return
@@ -74,5 +80,5 @@ export const useUpdateAutomationStore = defineStore('updateAutomation', () => {
     mutate(SET_AUTOMATIC_UPDATES, 'setAutomaticUpdates', { kind: NODE_KIND_OF[kind], enabled })
 
   const resolved = computed(() => status.value === 'resolved' ? settings.value : null)
-  return { settings, status, resolved, ensureResolved, refresh, setInterval, setAutomatic }
+  return { settings, installMode, status, resolved, ensureResolved, refresh, setInterval, setAutomatic }
 })

@@ -1,0 +1,7 @@
+codex_app_server 0.174.0 None {'kind': 'UPDATE', 'state': 'FAILED', 'error': 'codex 0.177.4 did not start on this node; 0.174.0 stays in use.'}
+antigravity_cli 1.5.30 1.5.26 {'kind': 'UPDATE', 'state': 'SUCCEEDED', 'error': None}
+{'runtimeKind': 'codex_app_server', 'installedVersion': '0.174.0', 'previousVersion': None, 'skippedVersion': {'version': '0.177.4', 'reason': 'FAILED_CHECK'}, 'updates': {'state': 'UPDATE_AVAILABLE', 'latestVersion': '0.177.4'}}
+{'runtimeKind': 'claude_agent_sdk', 'installedVersion': '2.1.346', 'previousVersion': '2.1.337', 'skippedVersion': None, 'updates': {'state': 'UP_TO_DATE', 'latestVersion': '2.1.346'}}
+{'runtimeKind': 'antigravity_cli', 'installedVersion': '1.5.30', 'previousVersion': '1.5.26', 'skippedVersion': None, 'updates': {'state': 'UP_TO_DATE', 'latestVersion': '1.5.30'}}
+{'runtimeKind': 'grok_build', 'installedVersion': '1.0.112', 'previousVersion': '1.0.106', 'skippedVersion': None, 'updates': {'state': 'UP_TO_DATE', 'latestVersion': '1.0.112'}}
+{'runtimeKind': 'deepseek_harness', 'installedVersion': '0.3.0-rc.2', 'previousVersion': None, 'skippedVersion': None, 'updates': {'state': 'UP_TO_DATE', 'latestVersion': '0.3.0-rc.2'}}

@@ -3,12 +3,14 @@
 ## Scope
 
 Tells the user that an imported GitHub agent package or GitHub skill source has
-a newer default-branch revision, and, on the desktop's own node, that an
-installed agent runtime (Codex, Claude, Antigravity, Grok) has a newer version.
+a newer default-branch revision, and, on the desktop's own node and on a node
+that installs its own agent runtimes, that an installed agent runtime (Codex,
+Claude, Antigravity, Grok, DeepSeek Harness) has a newer version.
 The node checks them in the background at a configurable interval per kind
 while its **Update checks** setting is on, keeps one notification per source
 with its read and handled state, and announces changes to open windows. With a
-kind's **automatic updates** switch on (off by default), the node also applies
+kind's **automatic updates** switch on (off by default, except agent runtimes on
+a node with node installs), the node also applies
 the found updates of that kind itself, through the same update the user's
 Update runs, and records what happened on the notification.
 
@@ -61,10 +63,13 @@ logged.
 
 ## Agent Runtimes
 
-Only the desktop's own node has the `AGENT_RUNTIME` kind: the desktop shell
-starts its embedded server with `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1`, read once
-by `isDesktopEmbeddedNode()`. Docker and standalone servers never check, list or
-update runtimes. The source is the studio server's own
+The `AGENT_RUNTIME` kind exists where the node checks its agent runtimes,
+`checksAgentRuntimes()` in `agent-runtime-node-policy.ts`: the desktop's own
+node (the desktop shell starts its embedded server with
+`AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1`), and a node with node installs (one that
+runs the AutoByteus server image) that is not a temporary computer
+(`AUTOBYTEUS_TEMPORARY_COMPUTER=1`). A server run from source never checks,
+lists or updates runtimes. The source is the studio server's own
 `AgentRuntimeStatusService`:
 
 | Runtime state | Notification source |
@@ -79,6 +84,16 @@ runtime kind (`codex_app_server`), which the web names as Settings → Agent
 Runtimes does. A background check of a runtime reads only its installed and
 newest versions (never its sign-in, which for Codex starts its app-server) and
 keeps the page's finished update and sign-in results.
+
+With node installs an update can be rolled back (see
+[Agent Runtimes](agent_runtimes.md#node-installs)). The pass records the
+failure ("<N> did not start on this node; <M> is in use again.") as
+`AUTO_FAILED` on the notification for N. N stays the newest version for that
+notification, so the failure stays; the next passes are refused for the
+skipped version and record nothing, until a newer version replaces the
+notification and is installed. After **Use previous version** the source
+reports the installed version as the newest, so the handled notification stays
+handled and no notice comes back for the version left.
 
 ## Rules (per source)
 
@@ -196,13 +211,14 @@ valid reads as the default, with one warning `UPDATE_AUTOMATION_SETTING_INVALID`
 | `UPDATE_CHECK_INTERVAL_AGENT_RUNTIMES_MINUTES` | 60 | same |
 | `AUTO_UPDATE_AGENT_PACKAGES` | off | `updateAutomationSettings.automaticUpdates`, `setAutomaticUpdates(kind, enabled)` |
 | `AUTO_UPDATE_SKILL_SOURCES` | off | same |
-| `AUTO_UPDATE_AGENT_RUNTIMES` | off | same |
+| `AUTO_UPDATE_AGENT_RUNTIMES` | off; on with node installs, except on a temporary computer | same |
 
 - An interval is a whole number of minutes from 15 to 1440;
   `setUpdateCheckInterval` refuses others with `UPDATE_CHECK_INTERVAL_OUT_OF_RANGE`
   ("Enter a whole number from 15 minutes to 24 hours.").
 - `updateAutomationSettings` also reports `githubWaitUntil` (the gate) and
-  `desktopEmbeddedNode`.
+  `checksAgentRuntimes` (whether this node checks its agent runtimes; the web
+  shows the runtime settings only then).
 - A change is broadcast as `update_settings_changed` on
   `/ws/update-notifications`; every window of the node re-reads the settings.
   The pass reads them on every tick, so a change applies without a restart.

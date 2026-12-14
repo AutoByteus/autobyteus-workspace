@@ -1,0 +1,12 @@
+# IMP-06 web-nuxt-picked
+# Command: cd autobyteus-web && NUXT_TEST=true pnpm exec vitest run <the web-nuxt files of IMP-00> --maxWorkers=2
+# Commit: 0aa8dca914 (run on the uncommitted working tree over d9b010caa9; no file this check reads changed before the commit)
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 14:40 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-web-nuxt.log (excerpt: 4 of 39591 lines matching /Test Files|Tests  |Start at|Duration| FAIL /; full log not committed)
+ Test Files  193 passed | 1 skipped (194)
+      Tests  1394 passed | 2 skipped (1396)
+   Start at  14:37:44
+   Duration  178.02s (transform 9.10s, setup 250.70s, collect 16.43s, tests 23.58s, environment 24.68s, prepare 15.17s)

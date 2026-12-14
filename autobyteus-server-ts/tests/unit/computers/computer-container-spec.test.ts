@@ -46,9 +46,18 @@ describe("containerSpecOf", () => {
     const desired = { image: "img", folders: [], environment: environmentOf(plain, "srv_host", {}) };
     expect(desired.environment).toEqual({ CHROMIUM_NO_SANDBOX: "1" });
     const temporaryNode = containerSpecOf(record({ owner: { kind: "run", runId: "run-1" } }), "srv_host", desired);
+    expect(environmentOf({ ...plain, owner: { kind: "run", runId: "run-1" } }, "srv_host", {})).toEqual({ CHROMIUM_NO_SANDBOX: "1" });
     expect(temporaryNode.volumes).toEqual([]);
     expect(temporaryNode.anonymousVolumes).toEqual(["/home/autobyteus/data", "/root", "/home/autobyteus/server-packages"]);
     expect(containerSpecOf({ ...plain, owner: { kind: "run", runId: "run-1" } }, "srv_host", desired).anonymousVolumes).toEqual([]);
+  });
+});
+
+describe("environmentOf (autobyteus-344 C-8)", () => {
+  it("flags a temporary computer's node so it installs no agent runtimes; a kept computer's environment is unchanged", () => {
+    const temporary = environmentOf(record({ owner: { kind: "run", runId: "run-1" } }), "srv_host", offer);
+    expect(temporary).toMatchObject({ AUTOBYTEUS_TEMPORARY_COMPUTER: "1", AUTOBYTEUS_SERVER_HOST: "http://127.0.0.1:47582" });
+    expect(environmentOf(record(), "srv_host", offer)).not.toHaveProperty("AUTOBYTEUS_TEMPORARY_COMPUTER");
   });
 });
 

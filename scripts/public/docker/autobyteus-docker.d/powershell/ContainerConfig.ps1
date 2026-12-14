@@ -26,16 +26,29 @@ function Get-PublishAddresses($State) {
   $addresses
 }
 
+# The old `<node>-workspace` volume, when this node already has it (FU-004, autobyteus-344). Only such a node mounts it
+# and names it in its config hash and storage text, so an existing node keeps its hash and is not recreated; a new
+# node gets none. Nothing else reads the volume.
+function Get-LegacyWorkspaceVolume([string]$NodeName) {
+  $volume = "$(Get-VolumePrefix $NodeName)-workspace"
+  & docker volume inspect $volume *> $null
+  if ($LASTEXITCODE -eq 0) { return $volume }
+  return $null
+}
+
 function Get-StateConfigHash($State) {
   $nodeName = [string]$State.nodeName
   $volumePrefix = Get-VolumePrefix $nodeName
-  $text = @(
+  $workspaceVolume = Get-LegacyWorkspaceVolume $nodeName
+  $lines = @(
     "version=$Script:ConfigHashVersion",
     "state=$(Get-StateIdentity)",
     "node=$nodeName",
     "image=$($State.imageRef)",
-    "backend=$($State.backendPort)",
-    "workspace_volume=$volumePrefix-workspace",
+    "backend=$($State.backendPort)"
+  )
+  if ($workspaceVolume) { $lines += "workspace_volume=$workspaceVolume" }
+  $lines += @(
     "data_volume=$volumePrefix-data",
     "root_volume=$volumePrefix-root-home",
     "chromium_profile_volume=$volumePrefix-chromium-profile",
@@ -50,13 +63,16 @@ function Get-StateConfigHash($State) {
     "temp_workspace_env=AUTOBYTEUS_TEMP_WORKSPACE_DIR=$Script:TempWorkspaceEnvValue",
     "server_host=http://localhost:$($State.backendPort)",
     "publish=$((Get-PublishAddresses $State) -join ',')"
-  ) -join "`n"
-  Get-StringSha256 $text
+  )
+  Get-StringSha256 ($lines -join "`n")
 }
 
 function Get-ContainerRunArgs($State, [string]$NodeWorkspaceHost, [string]$SharedWorkspaceHost) {
   $nodeName = [string]$State.nodeName
   $volumePrefix = Get-VolumePrefix $nodeName
+  $workspaceVolume = Get-LegacyWorkspaceVolume $nodeName
+  $workspaceArgs = @()
+  if ($workspaceVolume) { $workspaceArgs = @('-v', "${workspaceVolume}:/app/autobyteus-server-ts/workspace") }
   $publishArgs = @()
   foreach ($address in @(Get-PublishAddresses $State)) {
     if ($address -eq 'all') { $publishArgs += @('-p', "$($State.backendPort):8000") } else { $publishArgs += @('-p', "${address}:$($State.backendPort):8000") }
@@ -75,8 +91,8 @@ function Get-ContainerRunArgs($State, [string]$NodeWorkspaceHost, [string]$Share
     '-e', "AUTOBYTEUS_SERVER_HOST=http://localhost:$($State.backendPort)",
     '-e', 'APP_ENV=production',
     '-e', 'LOG_LEVEL=INFO',
-    '-e', "AUTOBYTEUS_TEMP_WORKSPACE_DIR=$Script:TempWorkspaceEnvValue",
-    '-v', "$volumePrefix-workspace:/app/autobyteus-server-ts/workspace",
+    '-e', "AUTOBYTEUS_TEMP_WORKSPACE_DIR=$Script:TempWorkspaceEnvValue"
+  ) + $workspaceArgs + @(
     '-v', "$volumePrefix-data:/home/autobyteus/data",
     '-v', "$volumePrefix-root-home:/root",
     '-v', "$volumePrefix-chromium-profile:$Script:ChromiumProfileContainerPath",
@@ -91,14 +107,15 @@ function Get-ContainerRunArgs($State, [string]$NodeWorkspaceHost, [string]$Share
 
 function Write-StorageForNode([string]$NodeName) {
   $volumePrefix = Get-VolumePrefix $NodeName
+  $workspaceVolume = Get-LegacyWorkspaceVolume $NodeName
+  $workspaceLine = if ($workspaceVolume) { "`n  $workspaceVolume -> /app/autobyteus-server-ts/workspace (existing build/runtime workspace volume)" } else { '' }
 @"
 AutoByteus Docker storage: $NodeName
 Private Docker named volumes (kept during recreate/destroy/reset):
   $volumePrefix-data -> /home/autobyteus/data (private server app state: DB, logs, memory, media, agents, skills)
   $volumePrefix-root-home -> /root (Codex/Claude auth and root home settings)
   $volumePrefix-chromium-profile -> $Script:ChromiumProfileContainerPath (private Chromium browser profile state: cookies, local storage, preferences)
-  $volumePrefix-server-packages -> $Script:ServerPackagesContainerPath (server packages the node installed in place, and the starter's update state)
-  $volumePrefix-workspace -> /app/autobyteus-server-ts/workspace (existing build/runtime workspace volume)
+  $volumePrefix-server-packages -> $Script:ServerPackagesContainerPath (server packages the node installed in place, and the starter's update state)$workspaceLine
 Host bind mounts (host-visible user files):
   $(Get-NodeWorkspaceHostPath $NodeName) -> $Script:WorkspaceContainerPath (this node's user workspace and default temp workspace)
   $(Get-SharedWorkspaceHostPath) -> $Script:SharedContainerPath (shared across launcher-managed Docker nodes)

@@ -1,0 +1,19 @@
+# API-01/02/03: remote runs on the pushed ticket branch
+# Commit: 9eb7b53e5b (code 3260c9deb0); Date: 2026-12-14T14:22:34Z
+# secret gate: scripts/check_secrets.sh origin/personal..HEAD -> PASS
+remote: 
+remote: Create a pull request for 'codex/autobyteus-344-harnesses-on-every-node' on GitHub by visiting:        
+remote:      https://github.com/AutoByteus/autobyteus-workspace/pull/new/codex/autobyteus-344-harnesses-on-every-node        
+remote: 
+remote: GitHub found 1186 vulnerabilities on AutoByteus/autobyteus-workspace's default branch (23 critical, 512 high, 538 moderate, 113 low). To find out more, visit:        
+remote:      https://github.com/AutoByteus/autobyteus-workspace/security/dependabot        
+remote: 
+push exit 0
+server docker dispatch exit 0
+windows launcher dispatch exit 0
+Triggered build-only release workflow on ref 'codex/autobyteus-344-harnesses-on-every-node' (no GitHub release publish).
+desktop release:test exit 0
+== runs on the branch
+49308090787	Desktop Release	workflow_dispatch	in_progress	2026-12-14T14:22:51Z
+49308060122	Docker launcher access code (Windows)	workflow_dispatch	in_progress	2026-12-14T14:22:42Z
+49308052601	Server Docker Release	workflow_dispatch	in_progress	2026-12-14T14:22:39Z

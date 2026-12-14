@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Opt-in, offline production-image regression for AC-001/002/003/004.
+"""Opt-in, offline production-image regression for AC-001/002/003/004 and the
+five agent runtimes with dsh on its own Node (autobyteus-344).
 
 Usage: python3 scripts/tests/server_docker_cli_smoke.py --image IMAGE
        [--platform linux/arm64]
@@ -23,13 +24,16 @@ test "$HOME" = /root
 test -z "${GROK_HOME+x}"
 test -f /opt/autobyteus/server-package/dist/app.js
 test "$(command -v agy)" = /usr/local/bin/agy
+test "$(command -v dsh)" = /usr/local/bin/dsh
+test "$(/opt/autobyteus/agent-runtimes/node/bin/node --version | cut -d. -f1)" = v24
+test -f /etc/profile.d/autobyteus-agent-runtimes.sh
 test "$(readlink -f "$(command -v grok)")" = "$(npm root -g)/@xai-official/grok/bin/grok-native"
 for cli in agy grok; do
   native="$(readlink -f "$(command -v "$cli")")"
   test "$(od -An -tx1 -N4 "$native" | tr -d ' \n')" = 7f454c46
   printf 'NATIVE %s %s\n' "$cli" "$native"
 done
-for cli in agy grok codex claude; do
+for cli in agy grok codex claude dsh; do
   version="$(timeout 30s "$cli" --version)"
   printf '%s\n' "$version" | grep -Eq '[0-9]+\.[0-9]+\.[0-9]+'
   printf 'VERSION %s %s\n' "$cli" "$version"
@@ -70,8 +74,8 @@ def docker(*args, timeout=180):
 
 
 def versions(output):
-    result = dict(re.findall(r'^VERSION (agy|grok|codex|claude) (.+)$', output, re.M))
-    if set(result) != {'agy', 'grok', 'codex', 'claude'}:
+    result = dict(re.findall(r'^VERSION (agy|grok|codex|claude|dsh) (.+)$', output, re.M))
+    if set(result) != {'agy', 'grok', 'codex', 'claude', 'dsh'}:
         raise AssertionError(f'Missing version records: {result}')
     return result
 
@@ -107,6 +111,10 @@ def main():
     try:
         baseline = versions(run('-c', PROBE))
         assert versions(run('-lc', PROBE)) == baseline, 'Clean login shell differs'
+        # Login shells put the node's own agent-runtime folder first; plain shells do not.
+        heads = {shell: run(shell, 'printf "PATHHEAD %s\\n" "${PATH%%:*}"') for shell in ['-c', '-lc']}
+        assert 'PATHHEAD /home/autobyteus/data/agent-runtimes/bin' in heads['-lc'], 'Login shell PATH'
+        assert 'PATHHEAD /home/autobyteus/data/agent-runtimes/bin' not in heads['-c'], 'Plain shell PATH'
         mounts = []
         for suffix, target in [('home', '/root'), ('data', '/home/autobyteus/data'),
                                ('browser', '/home/vncuser/.config/chromium')]:

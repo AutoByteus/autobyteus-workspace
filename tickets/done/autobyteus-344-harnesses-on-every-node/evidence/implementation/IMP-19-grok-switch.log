@@ -1,0 +1,136 @@
+# IMP-19 grok-switch
+# Command: docker run --rm --pull=never --network none --entrypoint /bin/bash -v /tmp/ab344-scripts:/probe:ro autobyteus/autobyteus-server:beta /probe/grok-switch.sh, then /probe/grok-doc2.sh (the binary's embedded docs)
+# Commit: N/A (probe of the image's grok binary)
+# Environment: throwaway container from autobyteus/autobyteus-server:beta, --network none, fresh HOME; no keys
+# Date: 2026-12-14 14:29, 2026-12-14 14:29 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+# Note: grok 1.0.106's own docs give `GROK_DISABLE_AUTOUPDATER=1` and count only falsy values (0, false, off, no, empty) as unset; the catalog keeps 1. No network attempt was seen in any run.
+
+## /tmp/ab344-grok-switch.log (full)
+grok: grok 1.0.106 (f5c6f2a85b5a)
+-- strings with the switch:
+_server=infostd::io::stdio::stderrstd::sync::poison::mutex::Mutex<std::fs::File>GROK_DISABLE_AUTOUPDATERactiveToolCallsGROK_WORKSPACE_COMMANDthe Agent Dashboard is disabled. Enable it 
+export GROK_DISABLE_AUTOUPDATER=1
+| `GROK_DISABLE_AUTOUPDATER=1`    | Process   |
+`GROK_DISABLE_AUTOUPDATER` set to a falsy value (`0`, `false`, `off`, `no`, or empty, any
+inject `GROK_DISABLE_AUTOUPDATER=1` for the non-leader agents they spawn (a falsy value in
+== without the switch
+-- proxy requests:
+-- output lines about update:
+-- files about update under HOME:
+== GROK_DISABLE_AUTOUPDATER=1
+-- proxy requests:
+-- output lines about update:
+-- files about update under HOME:
+== GROK_DISABLE_AUTOUPDATER=true
+-- proxy requests:
+-- output lines about update:
+-- files about update under HOME:
+
+## /tmp/ab344-grok-doc2.log (full)
+==== falsy value (`0`
+ta                 |
+
+### Read-Only `~/.grok`
+
+For containers or CI, mount `~/.grok` read-only:
+
+- Pre-populate `auth.json` or use `XAI_API_KEY`
+- Session persistence fails silently (ephemeral)
+- Update checks log a warning and skip
+
+```bash
+export XAI_API_KEY="xai-..."
+export GROK_DISABLE_AUTOUPDATER=1
+grok -p "..." --no-auto-update
+```
+
+---
+
+## Update Check Suppression
+
+| Method                          | Scope     |
+| ------------------------------- | --------- |
+| `--no-auto-update`              | Session   |
+| `GROK_DISABLE_AUTOUPDATER=1`    | Process   |
+| Non-TTY stderr (auto-detected)  | Automatic |
+| `[cli] auto_update = false`     | Persistent|
+
+`GROK_DISABLE_AUTOUPDATER` set to a falsy value (`0`, `false`, `off`, `no`, or empty, any
+case) counts as not set. The agent SDKs
+inject `GROK_DISABLE_AUTOUPDATER=1` for the non-leader agents they spawn (a falsy value in
+the SDK's isolation env keeps updates on), and the stdio agent skips its background update
+unless it runs from the managed install (`$GROK_HOME/bin/grok`).
+
+Update messages go to **stderr**. Stdout stays clean for `--output-format json`. See also [Environment Variables for Headless](#environment-variables-for-head
+==== export GROK_DISABLE_AUTOUPDATER=1
+les (for example `unified.jsonl`) |
+| `logs/mcp/`              | MCP server logs                       |
+| `skills/`                | User skill definitions                |
+| `personas/`              | User-scoped agent personas            |
+| `crash/`                 | Crash reports                         |
+| `trace-exports/`         | Session trace exports                 |
+| `worktrees/`             | Git worktree metadata                 |
+
+### Read-Only `~/.grok`
+
+For containers or CI, mount `~/.grok` read-only:
+
+- Pre-populate `auth.json` or use `XAI_API_KEY`
+- Session persistence fails silently (ephemeral)
+- Update checks log a warning and skip
+
+```bash
+export XAI_API_KEY="xai-..."
+export GROK_DISABLE_AUTOUPDATER=1
+grok -p "..." --no-auto-update
+```
+
+---
+
+## Update Check Suppression
+
+| Method                          | Scope     |
+| ------------------------------- | --------- |
+| `--no-auto-update`              | Session   |
+| `GROK_DISABLE_AUTOUPDATER=1`    | Process   |
+| Non-TTY stderr (auto-detected)  | Automatic |
+| `[cli] auto_update = false`     | Persistent|
+
+`GROK_DISABLE_AUTOUPDATER` set to a falsy value (`0`, `false`, `off`, `no`, or empty, any
+case) counts as n
+==== | `GROK_DISABLE_AUTOUPDATER=1`
+ash/`                 | Crash reports                         |
+| `trace-exports/`         | Session trace exports                 |
+| `worktrees/`             | Git worktree metadata                 |
+
+### Read-Only `~/.grok`
+
+For containers or CI, mount `~/.grok` read-only:
+
+- Pre-populate `auth.json` or use `XAI_API_KEY`
+- Session persistence fails silently (ephemeral)
+- Update checks log a warning and skip
+
+```bash
+export XAI_API_KEY="xai-..."
+export GROK_DISABLE_AUTOUPDATER=1
+grok -p "..." --no-auto-update
+```
+
+---
+
+## Update Check Suppression
+
+| Method                          | Scope     |
+| ------------------------------- | --------- |
+| `--no-auto-update`              | Session   |
+| `GROK_DISABLE_AUTOUPDATER=1`    | Process   |
+| Non-TTY stderr (auto-detected)  | Automatic |
+| `[cli] auto_update = false`     | Persistent|
+
+`GROK_DISABLE_AUTOUPDATER` set to a falsy value (`0`, `false`, `off`, `no`, or empty, any
+case) counts as not set. The agent SDKs
+inject `GROK_DISABLE_AUTOUPDATER=1` for the non-leader agents they spawn (a falsy value in
+the SDK's isolation env keeps updates on), and the stdio agent skips its background update
+unless it runs from the managed install (`$

@@ -1,0 +1,128 @@
+# IMP-17 real-node-installs-t1
+# Command: esbuild bundle of /tmp/ab344-scripts/t1-driver.ts (imports the worktree's AgentRuntimeNodeInstalls) -> driver.mjs; docker run --rm --entrypoint sh -v /tmp/ab344-t1:/t1:ro autobyteus/autobyteus-server:beta -c 'mkdir -p /tmp/t1-data /tmp/t1-home && HOME=/tmp/t1-home node /t1/driver.mjs /tmp/t1-data'
+# Commit: 0aa8dca914 (bundled from the working tree after the last source change)
+# Environment: throwaway container from autobyteus/autobyteus-server:beta (linux-arm64, Node v22.23.5, image codex 0.174.0), fresh data folder inside the container, real registry.npmjs.org and nodejs.org; no volumes, no keys
+# Date: 2026-12-14 14:49, 2026-12-14 14:50 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+# Note: Real store: open writes five shims (dsh 'not installed'); reconcile records the image copies; update codex 0.174.0 -> npm latest installs the private Node 24.24.0 (SHA-256 checked) and codex into the store, switches the shim, verifies through it; use previous goes back and skips the version left; an update to it is refused; a second open + reconcile (restart) keeps the state and the active copy.
+
+## /tmp/ab344-scripts/t1-driver.ts (full)
+// T-1 proof driver (autobyteus-344): the real node installs against the real npm registry and nodejs.org,
+// run inside a throwaway beta-image container with a fresh data folder. No keys, no founder volumes.
+import fs from "node:fs";
+import path from "node:path";
+import { AgentRuntimeNodeInstalls } from "/wt/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts";
+import { nodePlatformKey } from "/wt/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/private-node.ts";
+import { runRuntimeCommand } from "/wt/autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-command-runner.ts";
+import { extractRuntimeVersion } from "/wt/autobyteus-server-ts/src/runtime-management/agent-runtimes/runtime-version.ts";
+import { RuntimeKind } from "/wt/autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts";
+
+const dataDir = process.argv[2] ?? "/tmp/t1-data";
+const storeDir = path.join(dataDir, "agent-runtimes");
+const startPath = process.env.PATH ?? "";
+const log = (label: string, value?: unknown) =>
+  console.log(`[t1] ${label}${value === undefined ? "" : " " + (typeof value === "string" ? value : JSON.stringify(value))}`);
+
+const readVersion = async (executable: string): Promise<string | null> => {
+  const result = await runRuntimeCommand(executable, ["--version"], 60_000);
+  return result.exitCode === 0 ? extractRuntimeVersion(`${result.stdout}\n${result.stderr}`) : null;
+};
+const codex = { runtimeKind: RuntimeKind.CODEX_APP_SERVER, readVersion } as never;
+
+const state = () => JSON.parse(fs.readFileSync(path.join(storeDir, "state.json"), "utf8"));
+
+const main = async () => {
+  log("platform", nodePlatformKey(process.platform, process.arch));
+  const installs = new AgentRuntimeNodeInstalls({
+    storeDir, startPath, isAutomatic: () => true, isTemporaryComputer: () => false,
+    nodePlatformKey: nodePlatformKey(process.platform, process.arch),
+  });
+  installs.open();
+  log("shims", fs.readdirSync(path.join(storeDir, "bin")).sort());
+  log("codex shim:\n" + fs.readFileSync(path.join(storeDir, "bin", "codex"), "utf8"));
+  log("dsh shim:\n" + fs.readFileSync(path.join(storeDir, "bin", "dsh"), "utf8"));
+  const imageCodex = await readVersion(path.join(storeDir, "bin", "codex"));
+  log("codex through shim (image copy)", imageCodex);
+
+  await installs.reconcile();
+  log("after reconcile: node dirs", fs.existsSync(path.join(storeDir, "node")) ? fs.readdirSync(path.join(storeDir, "node")) : []);
+  log("state after reconcile", fs.existsSync(path.join(storeDir, "state.json")) ? state() : "no state file");
+
+  const newest = await installs.readNewestVersion(codex);
+  log("codex newest (npm latest)", newest);
+  const update = installs.startUpdate(codex, "codex", imageCodex ?? "", newest);
+  log("operation", update.command);
+  const updated = await update.finished;
+  log("update outcome", updated);
+  log("codex through shim", await readVersion(path.join(storeDir, "bin", "codex")));
+  log("codex shim:\n" + fs.readFileSync(path.join(storeDir, "bin", "codex"), "utf8"));
+  log("state after update", state());
+  log("store folders", fs.readdirSync(storeDir).sort());
+  log("codex folders", fs.existsSync(path.join(storeDir, "codex")) ? fs.readdirSync(path.join(storeDir, "codex")) : []);
+  log("node dirs", fs.readdirSync(path.join(storeDir, "node")));
+  log("copies", installs.copiesOf(RuntimeKind.CODEX_APP_SERVER));
+
+  if (installs.copiesOf(RuntimeKind.CODEX_APP_SERVER)?.previousVersion) {
+    const back = await installs.startUsePrevious(codex).finished;
+    log("use previous outcome", back);
+    log("codex through shim", await readVersion(path.join(storeDir, "bin", "codex")));
+    log("state after use previous", state());
+    log("copies", installs.copiesOf(RuntimeKind.CODEX_APP_SERVER));
+    const again = await installs.startUpdate(codex, "codex", imageCodex ?? "", newest).finished;
+    log("update to the skipped version", again);
+  }
+
+  // A second start on the same store: open + reconcile keep the active copy (restart survival).
+  const restarted = new AgentRuntimeNodeInstalls({
+    storeDir, startPath, isAutomatic: () => true, isTemporaryComputer: () => false,
+    nodePlatformKey: nodePlatformKey(process.platform, process.arch),
+  });
+  restarted.open();
+  await restarted.reconcile();
+  log("after restart: state", state());
+  log("after restart: codex through shim", await readVersion(path.join(storeDir, "bin", "codex")));
+  log("store size (du -sh)", (await runRuntimeCommand("du", ["-sh", storeDir], 60_000)).stdout.trim());
+};
+
+main().then(() => log("done"), (error) => { console.error("[t1] FAILED", error); process.exitCode = 1; });
+
+## /tmp/ab344-t1.log (full)
+[t1] platform linux-arm64
+[t1] shims ["agy","claude","codex","dsh","grok"]
+[t1] codex shim:
+#!/bin/sh
+# AutoByteus node installs: codex (image). Rewritten by the node; do not edit.
+exec '/usr/bin/codex' "$@"
+
+[t1] dsh shim:
+#!/bin/sh
+# AutoByteus node installs: not installed. Rewritten by the node; do not edit.
+echo 'dsh is not installed on this node yet.' >&2
+exit 127
+
+[t1] codex through shim (image copy) 0.174.0
+[t1] after reconcile: node dirs []
+[t1] state after reconcile {"runtimes":{"codex":{"active":{"source":"image","version":"0.174.0"}},"claude":{"active":{"source":"image","version":"2.1.337"}},"agy":{"active":{"source":"image","version":"1.5.26"}},"grok":{"active":{"source":"image","version":"1.0.106"}}}}
+[t1] codex newest (npm latest) 0.177.4
+[t1] operation install codex 0.177.4
+[t1] update outcome {"result":"installed","version":"0.177.4"}
+[t1] codex through shim 0.177.4
+[t1] codex shim:
+#!/bin/sh
+# AutoByteus node installs: codex 0.177.4 (store). Rewritten by the node; do not edit.
+exec '/tmp/t1-data/agent-runtimes/node/24.24.0/bin/node' '/tmp/t1-data/agent-runtimes/codex/0.177.4/node_modules/@openai/codex/bin/codex.js' "$@"
+
+[t1] state after update {"runtimes":{"codex":{"active":{"source":"store","version":"0.177.4"},"previous":{"source":"image","version":"0.174.0"}},"claude":{"active":{"source":"image","version":"2.1.337"}},"agy":{"active":{"source":"image","version":"1.5.26"}},"grok":{"active":{"source":"image","version":"1.0.106"}}}}
+[t1] store folders [".staging","bin","codex","node","state.json"]
+[t1] codex folders ["0.177.4"]
+[t1] node dirs ["24.24.0"]
+[t1] copies {"previousVersion":"0.174.0","skipped":null}
+[t1] use previous outcome {"result":"installed","version":"0.174.0"}
+[t1] codex through shim 0.174.0
+[t1] state after use previous {"runtimes":{"codex":{"active":{"source":"image","version":"0.174.0"},"previous":{"source":"store","version":"0.177.4"},"skipped":{"version":"0.177.4","reason":"wentBack"}},"claude":{"active":{"source":"image","version":"2.1.337"}},"agy":{"active":{"source":"image","version":"1.5.26"}},"grok":{"active":{"source":"image","version":"1.0.106"}}}}
+[t1] copies {"previousVersion":"0.177.4","skipped":{"version":"0.177.4","reason":"wentBack"}}
+[t1] update to the skipped version {"result":"failed","error":"Version 0.177.4 was skipped on this node: you went back from it."}
+[t1] after restart: state {"runtimes":{"codex":{"active":{"source":"image","version":"0.174.0"},"previous":{"source":"store","version":"0.177.4"},"skipped":{"version":"0.177.4","reason":"wentBack"}},"claude":{"active":{"source":"image","version":"2.1.337"}},"agy":{"active":{"source":"image","version":"1.5.26"}},"grok":{"active":{"source":"image","version":"1.0.106"}}}}
+[t1] after restart: codex through shim 0.174.0
+[t1] store size (du -sh) 606M	/tmp/t1-data/agent-runtimes
+[t1] done

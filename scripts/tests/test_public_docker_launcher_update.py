@@ -76,7 +76,12 @@ class LauncherUpdateTest(unittest.TestCase):
                 running_status("1.5.11", {"state": "running", "targetVersion": "1.5.12", "step": "restarting"}),
                 running_status("1.5.12", {"state": "succeeded", "targetVersion": "1.5.12", "message": "Updated to 1.5.12."}),
             ])
+            # autobyteus-344 FU-009: a newer published launcher is named once, after the update.
+            published = Path(env["AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE"].removeprefix("file://"))
+            (published / "launcher-revision.json").write_text('{"revision": 2, "filesSha256": ""}\n', encoding="utf-8")
             result = run_launcher(env, "update", "--version", "1.5.12")
+            self.assertTrue(result.stdout.splitlines()[-1].startswith(
+                "[AutoByteus Docker] A newer AutoByteus Docker launcher is available (revision 2; this one is 1)."), result.stdout)
             self.assertEqual([["update", "--version", "1.5.12"], ["status"], ["status"], ["status"]], self.calls(scenario))
             lines = [line for line in result.stdout.splitlines() if "autobyteus-server-0:" in line]
             self.assertEqual([

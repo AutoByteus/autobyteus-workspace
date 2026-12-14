@@ -15,7 +15,7 @@ vi.mock('~/stores/notificationCenterStore', () => ({ useNotificationCenterStore:
 const settings = (overrides: Partial<UpdateAutomationSettings> = {}): UpdateAutomationSettings => ({
   intervals: { agentPackages: 30, skillSources: 30, agentRuntimes: 60 },
   automaticUpdates: { agentPackages: false, skillSources: false, agentRuntimes: false },
-  githubWaitUntil: null, desktopEmbeddedNode: true, ...overrides,
+  githubWaitUntil: null, checksAgentRuntimes: true, ...overrides,
 })
 
 let capability: Record<string, any>
@@ -126,7 +126,7 @@ describe('UpdateChecksCard', () => {
     expect(find('update-checks-network-runtimes').exists()).toBe(false)
     wrapper!.unmount()
     holder.node.isEmbeddedWindow = true
-    automation.resolved = settings({ desktopEmbeddedNode: false })
+    automation.resolved = settings({ checksAgentRuntimes: false })
     await mountCard()
     expect(find('update-interval-runtimes').exists()).toBe(false)
     expect(find('auto-update-agent_runtime').exists()).toBe(false)
