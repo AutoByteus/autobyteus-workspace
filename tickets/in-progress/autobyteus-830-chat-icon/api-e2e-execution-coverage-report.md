@@ -286,7 +286,7 @@ measured with its markup emulated in the browser (API-20), not in the app.
 | Round 2: worktree `autobyteus-830-sdk-fix`, branch `codex/autobyteus-830-sdk-0.4.2-test-fix` | Yes | Kept: delivery takes the commits from it | Kept |
 | Round 3: `/private/tmp/ab830r3.0dFsxe` (own AutoByteus and Lead Radar clones, scratch `HOME`, scripts, the published 1.2.0 file) | Yes | Deleted after evidence was committed | Done (folder gone; no process left) |
 | Round 3: branch `codex/autobyteus-830-api-e2e-round3` (in the worktree above) | Yes | Kept: holds the round's documents | Kept |
-| Round 4: `/private/tmp/ab830r4.Y7uC4A` (AutoByteus, Lead Radar and Proofline clones, scratch `HOME`, engine AppImage, scripts, screenshots, logs) | Yes | Deleted after evidence was committed | CLEANUP_PENDING |
+| Round 4: `/private/tmp/ab830r4.Y7uC4A` (AutoByteus, Lead Radar and Proofline clones, scratch `HOME`, engine AppImage, scripts, screenshots, logs) | Yes | Deleted after evidence was committed | Done (folder gone, 14 GB freed) |
 | Round 4: Android AVD `ab830r4` (inside that folder), emulator-5580 | Yes | Emulator stopped; deleted with the folder | Done (no device listed) |
 | Round 4: container `ab830r4-proofline`, background tasks | Yes | Run with `--rm`; tasks ended | Done (no container or process of mine) |
 | Round 4: adb server (running since 2026-12-13) | No | Left as it is | Untouched |
