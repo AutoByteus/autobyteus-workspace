@@ -10,7 +10,7 @@
 // retrying for the real, successful install the rest of the cases need. No Electron: DEC-016's method is the real
 // card, dialogs, bridge and installed package frame through sandboxed headless Chrome, both locales.
 //
-//   node tests/e2e/computer-engine-extensions-page-probe.mjs --extensions-repo=<AutoByteus/autobyteus-extensions checkout>
+//   node tests/e2e/extensions/computer-engine-extensions-page-probe.mjs --extensions-repo=<AutoByteus/autobyteus-extensions checkout>
 //     --downloads-cache=<folder with lima-2.3.1-Linux-x86_64.tar.gz, ubuntu-26.04-server-cloudimg-amd64-20261129.img,
 //     docker-29.10.2-linux-x86_64.tgz, already verified against server/index.mjs's LINUX_X64_PINS>
 //     [--work-dir=<folder on the cache's own filesystem, for a fast hard-link seed>] [--skip-server-build]
@@ -33,15 +33,15 @@ import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { prepareOutputDir, probeOutputDir } from './fixtures/probe-output-dir.mjs';
-import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { prepareOutputDir, probeOutputDir } from '../fixtures/probe-output-dir.mjs';
+import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from '../fixtures/probe-node-access.mjs';
 
 attachToProbeProcess();
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const execFileAsync = promisify(execFile);
-const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const root = path.dirname(webDir);
 const serverDir = path.join(root, 'autobyteus-server-ts');
 const arg = (name, fallback) => {

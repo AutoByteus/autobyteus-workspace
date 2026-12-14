@@ -411,7 +411,9 @@ locales where AC-013 requires it):**
 Durable coverage decision: `Use Temporary Executable Probe Only` — a one-off Node+Playwright script matching the
 existing `extensions-page-probe.mjs` convention for this kind of card/dialogs/page proof (not added to the
 default CI-run suite, per that file's own precedent), kept in the repository at
-`autobyteus-web/tests/e2e/computer-engine-extensions-page-probe.mjs`.
+`autobyteus-web/tests/e2e/extensions/computer-engine-extensions-page-probe.mjs` (moved here from `tests/e2e/`
+by the base integration's `check:test-catalog` grouping, 2026-12-14; see the base-integration note at the end of
+the API-15 result below for the path-depth fix that move needed).
 
 ### API-15 result · 2026-12-14 UTC (R1-R3/R5-R7 Pass throughout; R4 — ambiguity reported, resolved by DEC-036, rerun Pass — full Pass, item 5 complete)
 
@@ -522,3 +524,15 @@ tenth/final attempt — `evidence.json`, all screenshots, `backend.log`) plus ni
 (already Pass — `api-e2e-test-progress.md` 08:50-09:55 UTC rows). RLY-02…07 and item 5's remaining
 paired-computer/With-AutoByteus parts stay on hold pending SR-036 (DI-27-pair), per the SD's own standing
 direction.
+
+**Base-integration note (2026-12-14 15:33 UTC):** after this result, the Solution Designer merged
+origin/personal (`0de9c32a7c`) into the ticket branch (handoff-base-integration-2026-12-14.md); none of its
+meeting points invalidate this Pass, so no rerun was triggered by the merge itself. The merge's own
+`check:test-catalog` move relocated this probe to `tests/e2e/extensions/` as a pure rename with no content
+change, which left its two directory-depth-dependent lines wrong for the new location (`./fixtures/...` instead
+of `../fixtures/...`; `webDir`'s `'../..'` instead of `'../../..'`) — reproduced directly (`ERR_MODULE_NOT_FOUND`
+on the very first import, at the new path, before anything else runs), fixed, and proven inertly with a real,
+zero-cost Node execution (imports resolve, `webDir`/`serverDir` compute correctly, `prepareOutputDir` writes
+`evidence.json`, and the process now stops only at the expected missing-`--extensions-repo` assertion) — no live
+VM rerun needed, since the fix changes no tested behavior from the already-fully-proven tenth attempt above.
+Full detail in `api-e2e-test-progress.md`'s 15:30/15:33 UTC rows.
