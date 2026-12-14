@@ -3,14 +3,15 @@
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-002`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 1, `/implementation_engineer` handoff IR-002
-- Prior round reviewed: none
-- Base merged since the prior round: `No`
+- Round and trigger: 2, `/delivery_engineer` release failure: `release-application-sdk.yml` run 49203775253 (round 1:
+  `/implementation_engineer` handoff IR-002)
+- Prior round reviewed: 1 (`Pass`, 95.7%)
+- Base merged since the prior round: `No` (round 2 starts from delivery's release commit `78c7186c83`)
 - Deviations from the investigation's plan: two test-harness fixes added (API-04); the device probe page is bundled with
   esbuild and has a sixth state with an overflowing hint (API-06/07)
-- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-chat-icon/tickets/in-progress/autobyteus-830-chat-icon/evidence/api-e2e`
+- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-sdk-fix/tickets/in-progress/autobyteus-830-chat-icon/evidence/api-e2e`
 
 ## Routing Classification
 
@@ -28,6 +29,8 @@
 | ENV-2 | Lead Radar `b3ac3bd`, fresh clone | same | `npm ci` from the committed lockfile: published SDK 0.4.1 | `env -i`, no build output |
 | ENV-3 | SDK from `5a84ce2e6f`, Lead Radar CSS `36404ac` | iPhone 17 simulator, iOS 26.1 | Safari 26.1 | 402×662, dpr 3 |
 | ENV-4 | same as ENV-3 | Android 15 emulator (arm64) | Chrome 124.0.6367.219 | see the facts file |
+| ENV-5 | AutoByteus `78c7186c83`, fresh clone (round 2) | macOS 26.5.2 arm64 | Node 22.23.1, npm 10.9.8, pnpm 10.28.2 (corepack shim) | Isolated `HOME`, `CI=true`, no `node_modules` or `dist` |
+| ENV-6 | AutoByteus `8387649a94`, fresh clone (round 2) | same | same; pnpm 10.28.2 installed with npm for steps 6, 7 and API-11 | same |
 
 Load was high throughout (14 to 280 on this machine); no wait was made for it.
 
@@ -42,6 +45,26 @@ Load was high throughout (14 to 280 on this machine); no wait was made for it.
 | API-05 | UC-001, 004..006; AC-001, 004, 005 | Paired phone (mobile web) + real node | `npx vitest run tests/e2e/lead-radar.phone.e2e.test.ts --no-watch` | ENV-1 | Pass | `API-05-phone.log`; `API-05-PHONE-789-01-02-results.png`, `-03-sheet-half.png`, `-06-show-peek.png`, `-08-closed.png` | `"textWidth":160,"room":280,"scrollHeight":45`; `addedBox` y 119.6 below the title bar's bottom 103; screenshots: 52 px icon, no grey line, hint on one line | 1/1 |
 | API-06 | UC-001, 002, 003, 005; AC-002..004 | iOS Safari (WebKit), built SDK panel with a scripted agent | Probe page, states closed, working, reply, open, long, overflow | ENV-3 | Pass | `API-06-ios-safari.log`, `API-06-facts.log`, `API-06-ios-<state>.png`, `API-06-07-probe-source.txt` | 52×52, `"radius":"50%"`, right/bottom 16, no words; white + spinner; dot; hint `textWidth 160 ≤ room 292`; overflow hint (516 px) shows "…" on one line | The probe page's title bar is a replica and proves nothing about UC-004. The first try failed in my probe page (bare imports), fixed by bundling |
 | API-07 | UC-001, 002, 003, 005; AC-002..004 | Android Chrome, the same page | The same six states | ENV-4 | Pass | `API-07-android-chrome.log`, `API-07-facts.log`, `API-07-android-<state>.png`, `API-06-07-probe-source.txt` | 52×52, right 15.8, bottom 16.0, no words; white + spinner; dot; hint `textWidth 158 ≤ room 303`; overflow hint (503 px) stays one line, `scrollHeight 45` = `clientHeight 45` | For the overflowing hint Chrome 124 cuts the text without "…" (iOS draws it). The design accepts this (`design-spec.md`: "the ellipsis may not draw, which is acceptable") |
+| API-08 | AC-005 (release) | The SDK release job from a fresh start | The `verify` job's steps in the workflow's order; then the two failing cases with only the recorded minimum put back | ENV-5 | Fail | `API-08-verify-job-at-78c7186c83.log`, `API-08-cause-probe.log` | `# pass 114`, `# fail 2`, `This devkit needs AutoByteus 1.5.17-beta.1 or later; … is 1.5.16`; probe `# pass 2` | The runner's failure, same counts and cases. Fixed by `aff2407224`; see Round 2 below |
+| API-09 | AC-005 (release) | The durable check itself | Guard without the test fix on the pre-release tree (`pnpm -C autobyteus-application-devkit test`); a fixed `1.5.17` installation put into one spawned-CLI case of each file, with and without the guard | scratch clone | Pass | `API-09-guard-on-pre-release-tree.log`, `API-09-mutation-probes.log` | `needs AutoByteus 98.0.0 or later`, `# pass 115`, `# fail 2`; both CLI cases pass without the guard and fail with it; without the `NODE_OPTIONS` line the config one passes again | Temporary edits, not committed |
+| API-10 | AC-005 (release) | The SDK release job on the fix | All seven steps of the `verify` job | ENV-6 | Pass | `API-10-verify-job-at-8387649a94.log`, `API-10-pnpm-corepack-shim.log` | `07-publish-dry-run exit=0`; `# pass 117`, `# fail 0`; four `+ @autobyteus/…@0.4.2` | Step 6 first stopped on this machine's corepack shim (`Cannot find module … pnpm/12.29.0/bin/pnpm.cjs`), reproduced with no repository; rerun with the runner's kind of pnpm. FU-004 |
+| API-11 | AC-005 (release) | The next release's version step | `pnpm application-sdk:version 9.9.9`, build, four suites, release script test, `application-sdk:verify` | ENV-6 | Pass | `API-11-next-release-version-step.log` | `are at 9.9.9`; `# pass 15`, `48`, `117`, `13`; `versions are consistent` | Restored afterwards |
+| API-12 | — | Repository gates | `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py` in a clean checkout of the branch | ENV-6 | @GATES@ | `API-12-repository-gates.log` | exit 0 for both | The workflow has no such step; `TESTING.md` asks for them on a release |
+
+### Round 2: the SDK 0.4.2 dry run failure
+
+- **Failing case (`Fail`, API-08; AC-005 on the release commit):** expected the four SDK suites to pass in the release
+  job; observed devkit 114 of 116: `openConfigureEngine: the capability is known first…` and `validate runs the engine
+  check in a separate process…`, publish skipped.
+- **Cause:** both built a fake installation at a fixed `1.5.16` and met the devkit's recorded minimum. The release step
+  `pnpm application-sdk:version 0.4.2` raised that minimum from `1.5.16-beta.9` to `1.5.17-beta.1`. Test code only; no
+  product defect. Classification: `Local Fix`, API/E2E-owned.
+- **Why it got this far:** every earlier run of the suites, round 1's reused checks included, was on commits with the old
+  minimum; only the release step rewrites it.
+- **Fix (`aff2407224`):** the two cases use the helper's default installation version. **Durable check:** the devkit's
+  `test` script runs with the recorded minimum replaced by `98.0.0`, also in spawned CLIs, so such a test fails when it
+  is written. `TESTING.md` rule 15 (`8387649a94`) states the general rule.
+- **Result:** API-10 green on the fix.
 
 ### API-04 failures met and their causes
 
@@ -62,7 +85,7 @@ Each cause was reproduced or measured before the fix; none was product behavior 
 | AC-002 names in three states, no visible text | Yes | API-04, API-01, API-06, API-07 | Proven | — |
 | AC-003 spinner while working, icon returns | Yes | API-04, API-01, API-06, API-07 | Proven | — |
 | AC-004 hint whole on one line on a phone; long hint stays one line | Yes | API-05, API-06, API-07, API-01 | Proven | — |
-| AC-005 Lead Radar unit, ui e2e, phone e2e pass; SDK tests pass | Yes | API-01, API-02, API-03, API-04, API-05 | Proven | — |
+| AC-005 Lead Radar unit, ui e2e, phone e2e pass; SDK tests pass | Yes | API-01, API-02, API-03, API-04, API-05; SDK tests on the release commit plus fix: API-08 (fail), API-10 | Proven | — |
 
 ## Validation Confidence Scorecard
 
@@ -85,6 +108,22 @@ Post-repository = after API-01..05 (Chromium only). Final = after the two device
 - Any final applicable category below `90%`: `No`
 - Default final confidence target of `95%` met: `Yes`
 - Confidence-limiting residual risks: see Latest Authoritative Result.
+
+### Round 2 (the release failure)
+
+| Confidence Category | Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 98% | API-08, API-10 | The GitHub run itself | Delivery's dry run |
+| Changed-boundary execution directness | 98% | The changed tests run in the release job's own command | — | — |
+| Cross-boundary integration realism and mock gap | 95% | All seven job steps, real npm, packed tarballs installed with npm and pnpm 10, 11, 12 | Fake installation in the devkit suites, as before | — |
+| Environment, configuration, identity, and fixture fidelity | 92% | Fresh clone, isolated `HOME`, the job's order and tool versions | macOS, not `ubuntu-latest` | Delivery's dry run |
+| Failure, edge-case, lifecycle, and recovery evidence | 97% | API-09 mutations; API-11 next version step | — | — |
+| User-surface, browser, and desktop-shell confidence | N/A | No user surface changes in round 2 | — | — |
+| Durable regression coverage quality and relevance | 95% | The guard proven by mutation, and proves itself active | It covers the recorded minimum; another value a release rewrites would need its own (rule 15) | — |
+
+- Round 2 confidence: 95.8% (98, 98, 95, 92, 97, 95), simple average. No category below 90%.
+- Broader validation for round 2: `Not Required`. The changed boundary is the test suite and the release job's steps,
+  run directly from a fresh start; the one gap, the Linux runner, is closed only by delivery's dry run on the branch.
 
 ## Broader Validation Decision
 
@@ -120,6 +159,17 @@ application or its data was touched.
 | `tests/e2e/lead-radar.phone.e2e.test.ts` (PHONE-789-01) | Updated, `b3ac3bd` | API-05 | 52 px button, title bar, hint on one line, Show clears the bar |
 | `tests/e2e/support/studio-web.ts`, `lead-radar.ui.e2e.test.ts` (set-up, API-36) | Updated, `afed92f` (baseline fix) | API-04 | Warm-up; the aborted application-list fetch |
 
+- Round 2, AutoByteus branch `codex/autobyteus-830-sdk-0.4.2-test-fix` (`aff2407224`; guideline `8387649a94`):
+
+| Path / Test | Change | Case IDs | Notes |
+| --- | --- | --- | --- |
+| `autobyteus-application-devkit/tests/application-config-engine.test.mjs` | Updated: default installation version; `NODE_OPTIONS` passed to its CLI | API-09, API-10 | |
+| `autobyteus-application-devkit/tests/autobyteus-engine.test.mjs` | Updated: default installation version; the format case moved out | API-10 | |
+| `autobyteus-application-devkit/tests/minimum-autobyteus-version.test.mjs` | Added: recorded minimum's format; the guard is in effect | API-09, API-10 | |
+| `autobyteus-application-devkit/tests/helpers/raised-minimum.mjs`, `raised-minimum-hooks.mjs` | Added: the guard | API-09 | |
+| `autobyteus-application-devkit/package.json` (`test`) | Updated: `--import` the guard, run the new file | API-10 | |
+| `TESTING.md` | Rule 15 | — | |
+
 - Attached for proportional test-code review: `Not Applicable` (direct route)
 
 ## Dependencies Mocked Or Emulated
@@ -139,6 +189,8 @@ application or its data was touched.
 | Android AVD `a830` (inside the scratch folder), emulator-5580 | Yes | Emulator stopped; deleted with the scratch folder | Done (no device listed) |
 | Probe server on 127.0.0.1:48830, background tasks | Yes | Stopped | Done (no process or listening port left) |
 | Temporary diagnostics (scratch copy only) | Yes | Never committed; scripts kept in `API-04-diag-scripts.txt` | Done |
+| Round 2: `/private/tmp/ab830sdk.f8IrmW` (two clones, scratch `HOME`, job script, logs) | Yes | Deleted after evidence was committed | @CLEAN@ |
+| Round 2: worktree `autobyteus-830-sdk-fix`, branch `codex/autobyteus-830-sdk-0.4.2-test-fix` | Yes | Kept: delivery takes the commits from it | Kept |
 
 ## Latest Authoritative Result
 
@@ -146,8 +198,12 @@ application or its data was touched.
 - Criteria not proven, parts only the user can check, or accepted as unverified risk: `None`
 - Evidence decisions requested: `None`
 - Next recipient from `get_handoff_rules`: `/delivery_engineer`
+- Round 2: the release failure is reproduced and fixed. Branch `codex/autobyteus-830-sdk-0.4.2-test-fix`, on top of
+  `78c7186c83`. Test-review decision: `Not Required — direct low-risk route`.
 - Residual risks for delivery:
+  0. The dry run on GitHub (`ubuntu-latest`) is not yet run on these commits.
   1. Release order (design Release Plan): Lead Radar 1.2.1 must be built on `^0.4.2`. With today's ranges and lockfile it
      builds on 0.4.1 and keeps the worded button (API-03), and the new e2e assertions fail.
   2. FU-002: no unseen dot for a reply the page did not see live. Older behavior, not urgent. FU-001 stands.
   3. Not seen on a physical phone or in the packaged desktop app.
+  4. FU-004 (developer machines with a corepack `pnpm` only), not urgent.

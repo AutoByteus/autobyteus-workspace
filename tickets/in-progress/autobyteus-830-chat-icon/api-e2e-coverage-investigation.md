@@ -17,10 +17,10 @@ The plan. Results, scores and the broader-validation decision are in `api-e2e-ex
 - Code Review Revision Record: `N/A — not applicable`
 - Delivery Revision Record: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first result)
-- Current API/E2E Revision ID: `N/A`
-- Current Investigation Round: 1
-- Trigger: `/implementation_engineer` handoff (IR-002), task_size Small, architectural_risk Low, direct to API/E2E
-- Prior Investigation Reviewed: none
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2 (plan in [Round 2](#round-2--the-sdk-042-dry-run-failure); the sections before it are round 1's)
+- Trigger: round 1, `/implementation_engineer` handoff (IR-002); round 2, `/delivery_engineer` release failure (run 49203775253). task_size Small, architectural_risk Low
+- Prior Investigation Reviewed: round 1 (this file)
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -188,6 +188,7 @@ None beyond the implementation's removed pill-wrap case (agreed: nothing wraps a
 ## Changes To The Plan During Execution
 
 - The two harness fixes above (found by the first UI run).
+- Round 2: API-11 was to run the devkit suite at the old minimum; API-09 already shows the recorded value no longer matters, so it became the version-step probe. API-10's step 6 was rerun with a real pnpm 10.28.2 (report, API-10).
 - API-06/07: the probe page is bundled with esbuild (the SDK imports packages by bare name), and a sixth state with a hint longer than the box was added: the old hint fits these screens, so it did not show clipping.
 
 ## Ambiguities Or Reroute Triggers
@@ -199,3 +200,47 @@ None.
 - Proceed To API/E2E Execution: `Yes`
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (updated)
 - Reroute Required Before Validation Execution: `No`
+
+## Round 2 — the SDK 0.4.2 dry run failure
+
+Written after the fix was committed, from the reproduction.
+
+**The failure.** `release-application-sdk.yml` run 49203775253, job "Verify the four packages", step "Test the four
+packages", on `codex/autobyteus-830-sdk-0.4.2` @ `78c7186c83`: devkit 114 of 116, publish skipped (log lines:
+`evidence/delivery/sdk-verify-49203775253-failure.txt` on the delivery branch). The release step
+`pnpm application-sdk:version 0.4.2` had raised the devkit's `MINIMUM_AUTOBYTEUS_VERSION` from `1.5.16-beta.9` to
+`1.5.17-beta.1`.
+
+**Changed surface.** Devkit test code and the testing guideline only. No product source changes.
+
+**Guideline.** `TESTING.md`, Fresh-start build: already lists `autobyteus-application-*/**` as a build input and says to
+run the SDK workflow's `verify` steps from a fresh clone; this round follows it.
+
+**Why it was not seen earlier (round 1 and implementation).** The SDK suites ran on the ticket's commits, where the
+recorded minimum was still `1.5.16-beta.9`. Only the release step rewrites it.
+
+**Existing tests.**
+
+| Path / Test | Validity Decision | Why | Action |
+| --- | --- | --- | --- |
+| `tests/application-config-engine.test.mjs` "openConfigureEngine: the capability is known first…" | Needs Update | Fixed installation version `1.5.16` against the recorded minimum; the helper's default exists for tests not about the minimum | Use the default, assert `FAKE_INSTALLATION_VERSION` |
+| `tests/autobyteus-engine.test.mjs` "validate runs the engine check in a separate process…" | Needs Update | Same | Same |
+| `tests/autobyteus-engine.test.mjs` "the recorded minimum is a valid AutoByteus release version" | Replace | Would read the raised value under the guard | Move to the new file; read the built file's text |
+| Other devkit tests with a fixed version (`1.5.10`, `1.5.14`, `1.0.0`) | Still Valid | Their own explicit minimum, or older than any minimum | Keep |
+| Contracts, frontend and backend SDK tests; `scripts/application-sdk/application-sdk-release.test.mjs` | Still Valid | The first three have no AutoByteus version; the release script test uses its own fixtures | Run in the job |
+
+**Durable check.** The next change that would cause this is a test that depends on the recorded minimum. The devkit's
+`test` script runs with that value replaced by `98.0.0` (`tests/helpers/raised-minimum.mjs` and its hooks), in the test
+processes and in the CLIs they spawn; `tests/minimum-autobyteus-version.test.mjs` proves the replacement is in effect,
+so the check cannot pass by doing nothing. `TESTING.md` rule 15 states the general rule.
+
+| Case ID | What Must Be Proven | Kind | Planned Command Or Steps |
+| --- | --- | --- | --- |
+| API-08 | The runner's failure reproduces from a fresh start, and its cause | Probe | Fresh clone of `78c7186c83`; the `verify` job's steps in the workflow's order; then the two cases with only the recorded minimum put back |
+| API-09 | The guard catches such a test before a release, in-process and in a spawned CLI | Temporary Probe | Guard without the test fix on the pre-release tree; a fixed version put into one spawned-CLI case of each file |
+| API-10 | The fixed commit passes the whole `verify` job | Durable | Fresh clone of the fix commit; all steps of the job |
+| API-11 | A later release's version step leaves the suites green | Temporary Probe | `pnpm application-sdk:version 9.9.9` in the scratch clone, then build, the four suites, the release script test, `verify` |
+| API-12 | The committed tree passes the repository gates | Probe | Artifact hygiene and licensing checks |
+
+Not testable here: the GitHub runner itself (ubuntu-latest); delivery's dry run on the branch is that proof.
+

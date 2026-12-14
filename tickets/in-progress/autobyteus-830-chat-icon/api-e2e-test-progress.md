@@ -49,3 +49,9 @@
 | 2026-12-13 21:07 | API-06 | Completed | Pass | iOS Safari, six states |
 | 2026-12-13 21:08 | API-07 | Checkpoint | script ended | facts and screenshots written; review before recording. |
 | 2026-12-13 21:09 | API-07 | Completed | Pass | Android Chrome 124, six states; cleanup done |
+| 2026-12-14 04:23 | API-08 | Started | — | round 2; fresh clone of 78c7186c83, the SDK workflow's verify steps; load 53.46 33.58 28.57 at the test step |
+| 2026-12-14 04:24 | API-08 | Completed | Fail | runner failure reproduced: devkit 114/116, the same two cases; cause probe passes with the old minimum (rows for round 2 written from the log headers) |
+| 2026-12-14 04:28 | API-09 | Completed | Pass | guard alone fails exactly the two cases on the pre-release tree; catches a fixed version in a spawned CLI in both files |
+| 2026-12-14 04:34 | API-10 | Started | — | fresh clone of 8387649a94 (8 GB repository, clone first) |
+| 2026-12-14 04:40 | API-10 | Completed | Pass | all seven steps green on 8387649a94; step 6 rerun with a real pnpm 10.28.2 after the corepack shim failure (cause reproduced) |
+| 2026-12-14 04:42 | API-11 | Completed | Pass | version step 9.9.9 in the scratch clone: 15, 48, 117, 13 and verify green |
