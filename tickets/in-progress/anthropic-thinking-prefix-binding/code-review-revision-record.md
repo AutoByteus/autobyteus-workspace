@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass (9.95/10; CR-001 Low passed with) | CR-001 |
+| CRR-002 | `api-e2e-test-review-report.md` | Proportional test-code review after API/E2E Pass (API-REV-001) | N/A (first test review) | Fail | TR-001 |
 
 ## Revision Entries
 
@@ -32,3 +33,28 @@ None.
 - Material score or classification changes: N/A (baseline). Category 8 = 9.5; all others 10.
 - Recommended recipient: `/api_e2e_engineer`; `/implementation_engineer` informational.
 - Remaining risks or uncertainty: live AC-003, AC-004 (DEC-005) and the non-Anthropic live request are API/E2E's.
+
+### CRR-002 — Proportional test-code review of API/E2E's new built-server test
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (API-REV-001; PM102-E2E-001..003), evidence commit `3c05fa1a95`
+- Relevant solution revision IDs: SR-002, SR-003, SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-001
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A (first test review; the source review CRR-001 stays `Pass`)
+- Current authoritative result: `Fail`
+- What changed in the review result and why: the one durable test file is sound (assertions proven by mutation controls, bounded waits, full cleanup), but its live cases do not check the test-vault key, against TESTING.md's missing-key rule and the file's own header (TR-001).
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (CR-001 belongs to the source review and is unchanged: open Low, passed with).
+
+- New or remaining finding IDs: TR-001 (Local Fix, API/E2E)
+- Material score or classification changes: N/A (test review has no scorecard)
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: none beyond the API/E2E report's residual risks.
