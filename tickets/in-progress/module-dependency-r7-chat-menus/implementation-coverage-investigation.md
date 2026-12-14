@@ -91,3 +91,11 @@ No test is removed or replaced.
 | IMP-13 | Scope oracle (a pure rename plus seven specifier files plus the spec), secret gate | Scope, safety |
 
 Not planned: a fresh-clone start (DESIGN.md rule 12 is not triggered: no tsconfig, script, codegen or cross-package import change; the reviewer's instruction), `pnpm release:test`, server and core tests (no change), the phone and Electron suites, server E2E.
+
+## 8. Execution notes (added after the checks ran; the decisions above were made before)
+
+- **IDs as run.** IMP-03 ran as 03a (shared types), 03b (`nuxt prepare`) and 03c (the 98 specs at the base); IMP-05 as 05a (inventory after) and 05b (rename evidence); IMP-10 as 10a (web) and 10b (server); IMP-11 as 11a catalog, 11b licensing, 11c hygiene; IMP-12 became three runs of one probe (HEAD, the base, HEAD again).
+- **IMP-04 ran without a throwaway spec.** The parity block was committed first (`16c2a022ad`, a test-only commit) while the module was still at `components/chat`, and the real spec ran against that module (11 tests pass). The move commit then changed only the two specifiers in that spec, so the same seven cases run before and after the move (`git diff -M` of the spec shows two removed lines).
+- **Mutations (IMP-09):** four, not three: slice length, the `AI` fallback, upper-casing and the blank filter; each is killed by exactly the case that names it.
+- **Render check (IMP-12):** only `composer-mention-discoverability` can run here (owned Nuxt dev server and HTTP doubles). `chat-composer-menus-open-upward-probe.mjs` needs a real backend and a logged-in `claude` CLI (it sends one message to a real Claude Agent SDK run), so it was not run; it is left to API/E2E. The probe passes B01 and B02 and fails B03 on the base source and on HEAD alike: recorded as follow-up FU-001 (urgent, a test that also fails on the base), sent to the Solution Designer.
+- Nine specifier lines (7 production, 2 in the spec) in eight files: the design's "eight importers" counts files.
