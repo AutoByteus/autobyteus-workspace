@@ -5,6 +5,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  closeWithinTimeout,
+  ProcessShutdownTimeoutError,
+} from '../dist/development/development-process-lifetime.js';
 import { resolveAutoByteusInstallation } from '../dist/engine/autobyteus-installation.js';
 import {
   checkMinimumAutobyteusVersion,
@@ -237,6 +241,58 @@ test('an engine that never finishes closing is force-killed after the stop timeo
 
   assert.equal(isProcessAlive(enginePid), false, 'force-killed');
   assert.match(lines.join('\n'), /did not close within 400ms\. It was force-stopped\./);
+});
+
+const pendingTimers = () => process.getActiveResourcesInfo().filter((resource) => resource === 'Timeout').length;
+
+test('closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending', async () => {
+  const timersBefore = pendingTimers();
+
+  await closeWithinTimeout(async () => undefined, 'The thing', 60_000);
+
+  assert.equal(pendingTimers(), timersBefore);
+});
+
+test('closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget', async () => {
+  await assert.rejects(
+    closeWithinTimeout(() => new Promise(() => undefined), 'The thing', 20),
+    (error) => {
+      assert.ok(error instanceof ProcessShutdownTimeoutError);
+      assert.ok(error instanceof Error);
+      assert.equal(error.name, 'ProcessShutdownTimeoutError');
+      assert.equal(error.message, 'The thing did not close within 20ms.');
+      return true;
+    },
+  );
+});
+
+test('closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending', async () => {
+  const failure = new Error('close failed');
+  const timersBefore = pendingTimers();
+
+  await assert.rejects(
+    closeWithinTimeout(async () => { throw failure; }, 'The thing', 60_000),
+    (error) => {
+      assert.equal(error, failure);
+      return true;
+    },
+  );
+
+  assert.equal(pendingTimers(), timersBefore);
+});
+
+test('closeWithinTimeout: without a budget the close gets 15000 ms', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const closing = closeWithinTimeout(() => new Promise(() => undefined), 'The thing');
+  let settled = false;
+  closing.then(() => { settled = true; }, () => { settled = true; });
+
+  t.mock.timers.tick(14_999);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(settled, false, 'still waiting 1 ms before the default budget');
+
+  t.mock.timers.tick(1);
+  await assert.rejects(closing, { name: 'ProcessShutdownTimeoutError', message: 'The thing did not close within 15000ms.' });
 });
 
 test('the runner gives up on a host that never closes after its own 10 s budget, before the controller would force-kill', { timeout: 40_000 }, async () => {
