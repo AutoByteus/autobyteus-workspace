@@ -1,0 +1,91 @@
+# API-10d-others-harness | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T14:20:27Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/others-harness.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== harness:conversation-order: pnpm test:conversation-order
+[Vue warn]: inject() can only be used inside setup() or functional components.
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-yhzwYy/run-compaction/raw_traces_manifest.json
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-yhzwYy/run-compaction/raw_traces_manifest.json
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-yhzwYy/run-compaction/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-OIQ8mZ/run-compaction/raw_traces_manifest.json
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-OIQ8mZ/run-compaction/raw_traces_manifest.json
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-OIQ8mZ/run-compaction/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-37yjj2/run-compaction/raw_traces_manifest.json
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-37yjj2/run-compaction/raw_traces_manifest.json
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-37yjj2/run-compaction/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-HQUbpe/run-compaction/raw_traces_manifest.json
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-HQUbpe/run-compaction/raw_traces_manifest.json
+Memory file missing: /tmp/api101r8/gate/tmp/conversation-order-HQUbpe/run-compaction/raw_traces_manifest.json
+[Vue warn]: inject() can only be used inside setup() or functional components.
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 46534ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run is opened at any step, also while it compacts  2739ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the page reconnects at any step, also while the run compacts  1664ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run goes on while the page is disconnected  6960ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it compacts  1345ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the page reconnects at any step, also while the run compacts  1046ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnected  5657ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run is opened at any step, also while it compacts  475ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the page reconnects at any step, also while the run compacts  593ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run goes on while the page is disconnected  3003ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run is opened at any step, also while it compacts  973ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the page reconnects at any step, also while the run compacts  1169ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run goes on while the page is disconnected  5992ms
+   ✓ autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts  1001ms
+   ✓ autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the page reconnects at any step, also while the run compacts  1323ms
+   ✓ autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run goes on while the page is disconnected  6886ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run is opened at any step, also while it compacts  1132ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the page reconnects at any step, also while the run compacts  1170ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run goes on while the page is disconnected  3117ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  14:20:30
+   Duration  59.43s (transform 12.00s, setup 26.03s, collect 14.86s, tests 51.84s, environment 416ms, prepare 549ms)
+harness:conversation-order exit: 0
+
+=== harness:native-input-history: pnpm test:native-input-history
+> cross-env NUXT_TEST=true vitest --config ../test-support/native-input-history/vitest.config.mts --run
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/tmp/api101r8/gate/clone/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/tmp/api101r8/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api101r8/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api101r8/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api101r8/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api101r8/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/tmp/api101r8/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api101r8/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ RUN  v3.2.7 /tmp/api101r8/gate/clone/autobyteus-web
+Duplicated imports "getters", the one from "/tmp/api101r8/gate/clone/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/tmp/api101r8/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api101r8/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api101r8/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api101r8/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api101r8/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/tmp/api101r8/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api101r8/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /tmp/api101r8/gate/clone/test-support/native-input-history/native-accepted-input-history.integration.test.ts:19:0
+  20 |  const __vi_import_15__ = await import("@autobyteus/collaboration-stream-contracts");
+  21 |  const __vi_import_16__ = await import("~/services/agentCollaboration/agentRunCollaborationHydration");
+  22 |  const __vi_import_17__ = await import("~/services/agentCollaboration/agentRunCollaborationChildHydration");
+     |                                        ^
+  23 |  const __vi_import_18__ = await import("~/graphql/queries/collaboratorQueries");
+  24 |  const __vi_import_19__ = await import("~/services/agentStreaming/handlers/agentInputStateHandler");
+ ❯ TransformPluginContext._formatLog ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  14:21:34
+   Duration  9.69s (transform 6.00s, setup 9.03s, collect 0ms, tests 0ms, environment 278ms, prepare 159ms)
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+harness:native-input-history exit: 1
+
+# exit 0  (2026-12-14T14:21:44Z)

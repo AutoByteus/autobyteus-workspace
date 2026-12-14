@@ -1,0 +1,8 @@
+# API-09d1-starter-for-real-start | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T14:10:38Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/make-starter.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+starter packed at /tmp/api101r8/gate/tmp/starter-real/sample-app
+importable package: README.md applications 
+config standalone.enabled: 
+# exit 0  (2026-12-14T14:10:39Z)

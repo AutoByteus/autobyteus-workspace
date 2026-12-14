@@ -1,0 +1,32 @@
+# API-06a-devkit-test-base | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:45:56Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/base-test.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+detached at 0de9c32a7c04ade59cd30a387ae02a91406ffc99
+base has the new module? no
+=== pnpm -C autobyteus-application-devkit test   (at the base)
+devkit test at base exit 0
+# tests 117
+# suites 0
+# pass 117
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+--- not ok lines: 0
+test names at base: 117
+=== pack list at the base
+dist/development/development-process-lifetime.d.ts
+dist/development/development-process-lifetime.d.ts.map
+dist/development/development-process-lifetime.js
+dist/development/development-process-lifetime.js.map
+tarball: autobyteus-application-devkit-0.4.2.tgz 92951 bytes
+files in the tarball: 219
+package/dist/development/development-process-lifetime.d.ts
+package/dist/development/development-process-lifetime.d.ts.map
+package/dist/development/development-process-lifetime.js
+package/dist/development/development-process-lifetime.js.map
+--- package.json fields in the tarball: version=0.4.2 name=@autobyteus/application-devkit exports={".":{"import":"./dist/index.js","types":"./dist/index.d.ts"}} files=["dist","templates","README.md","LICENSE"]
+/tmp/api101r8/probes/pack-list.sh: line 14: /tmp/api101r8/gate/tmp/pack-base/x/package/dist/engine/close-within-timeout.js: No such file or directory
+returned to 62483d16e6d972849215e1e9ce6f0de3f208a626; tracked changes: 0
+# exit 0  (2026-12-14T13:46:35Z)

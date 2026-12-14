@@ -1,0 +1,16 @@
+# API-08d-probe-sees-the-wiring-mutants | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:54:50Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/probe-wait-mutants.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+
+=== W1 (class identity split in the development file) seen by the probe
+   diff: -import { closeWithinTimeout, ProcessShutdownTimeoutError } from '../engine/close-within-timeout.js'; +import { closeWithinTimeout } from '../engine/close-within-timeout.js'; +class ProcessShutdownTimeoutError extends Error {} 
+{"scenario":"never","signal":"SIGINT","exitCode":7,"exitSignal":null,"stdout":"REJECTED Application process did not close within 300ms.","stderr":""}
+
+=== W4 (exit 0 instead of 1) seen by the probe
+   diff: -        process.exit(1); +        process.exit(0); 
+{"scenario":"never","signal":"SIGINT","exitCode":0,"exitSignal":null,"stdout":"READY","stderr":"Application process did not close within 300ms."}
+
+restored: tracked changes 0; control:
+{"scenario":"never","signal":"SIGINT","exitCode":1,"exitSignal":null,"stdout":"READY","stderr":"Application process did not close within 300ms."}
+# exit 0  (2026-12-14T13:55:02Z)

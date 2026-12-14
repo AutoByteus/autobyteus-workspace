@@ -1,0 +1,49 @@
+# API-05h-packed-install-offline | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:45:23Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/packed-offline.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== pnpm add --offline <the four packed tarballs> into an empty folder (the store holds the third-party packages)
+Progress: resolved 0, reused 0, downloaded 1, added 0
+Packages: +13
++++++++++++++
+ ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode. The missing package may be downloaded from https://registry.npmjs.org/semver/-/semver-7.8.6.tgz.
+
+This error happened while installing the dependencies of @autobyteus/application-devkit@0.4.2
+pnpm add exit 1
+--- installed bin:
+ls: cannot access 'node_modules/.bin/autobyteus-app': No such file or directory
+--- installed engine module and its importers resolved from the tarball:
+ls: cannot access 'node_modules/@autobyteus/application-devkit/dist/engine/close-within-timeout.js': No such file or directory
+--- autobyteus-app (no args) from the installed package:
+/tmp/api101r8/probes/packed-offline.sh: line 24: node_modules/.bin/autobyteus-app: No such file or directory
+exit 127
+--- load the installed modules as an importer would (the two moved names and both callers):
+node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@autobyteus/application-devkit' imported from /tmp/api101r8/gate/tmp/offline-install/[eval1]
+node:internal/modules/esm/resolve:275
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/api101r8/gate/tmp/offline-install/node_modules/@autobyteus/application-devkit/dist/engine/close-within-timeout.js' imported from /tmp/api101r8/gate/tmp/offline-install/[eval1]
+    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:989:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
+    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:36)
+    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)
+    at ModuleLoader.import (node:internal/modules/esm/loader:679:21)
+    at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///tmp/api101r8/gate/tmp/offline-install/node_modules/@autobyteus/application-devkit/dist/engine/close-within-timeout.js'
+}
+
+Node.js v22.23.5
+--- create a starter with the installed CLI, then its typecheck (the starter resolves the installed devkit):
+/tmp/api101r8/probes/packed-offline.sh: line 39: node_modules/.bin/autobyteus-app: No such file or directory
+create exit 127
+# exit 0  (2026-12-14T13:45:24Z)
