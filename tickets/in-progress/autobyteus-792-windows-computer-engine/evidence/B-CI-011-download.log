@@ -1,0 +1,21 @@
+# B-CI-011-download | 2026-12-14 | 7def4fb3e076423f508339ddf4027e77e07a75ec | macOS; python3 -I fetch.py 49225904656 7def4fb3e0 1.5.17-beta.1 <scratch>/dl windows-x64 wsl-x64 macos-arm64 (waits for each job, then downloads and checks ZIP and part digests)
+2026-12-14T06:29:23Z job 151438942472 artifact windows-x64 16723711963 144030906 sha256:7d1040962dc33b9dcbda8a33d5ab04120a41f04ee2b6a71d810fb3124ab426cb
+latest.yml 375
+AutoByteus_personal_windows-1.5.17-beta.1.exe 144280580
+2026-12-14T06:29:50Z windows-x64 ZIP verified and unpacked
+2026-12-14T06:32:57Z job 151438942412 artifact wsl-x64 16723344143 2433238740 sha256:cb547a89259d3b27749dc7a2457ca224ad56d78669579928c572d318fe77853c
+autobyteus-wsl-1.5.17-beta.1-x64.json 573
+autobyteus-wsl-1.5.17-beta.1-x64.tar.gz.001 1900000000
+autobyteus-wsl-1.5.17-beta.1-x64.tar.gz.002 533237623
+2026-12-14T06:40:39Z wsl-x64 ZIP verified and unpacked
+2026-12-14T06:40:41Z part autobyteus-wsl-1.5.17-beta.1-x64.tar.gz.001 1900000000 verified
+2026-12-14T06:40:42Z part autobyteus-wsl-1.5.17-beta.1-x64.tar.gz.002 533237623 verified
+2026-12-14T06:40:42Z joined 2433237623 16ce53c050be332364dfb1c037aa5321eb6b7a8d2790b4c2d87bb592cff69fa6 verified, unpackedBytes 5844135936
+2026-12-14T06:46:24Z job 151438942433 artifact macos-arm64 16724248290 791330947 sha256:7c36f5e519cd3101dfa69c5aada605e7602310db4b702664cde5333459b3cce2
+AutoByteus_personal_macos-arm64-1.5.17-beta.1.dmg 402610192
+AutoByteus_personal_macos-arm64-1.5.17-beta.1.dmg.blockmap 420991
+AutoByteus_personal_macos-arm64-1.5.17-beta.1.zip 399707001
+AutoByteus_personal_macos-arm64-1.5.17-beta.1.zip.blockmap 408477
+latest-mac.yml 583
+2026-12-14T06:49:36Z macos-arm64 ZIP verified and unpacked
+2026-12-14T06:49:36Z ok

@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-792 — Parts A and B
 
-Current assessment: API-REV-010 (Part B) **Pass, 95.4%**. Both API-REV-009 failures are resolved on the real Windows PC: Restart Server after the mirrored switch works, and the switch's wait is announced. See the last section. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
+Current assessment: API-REV-011 (Part B, IR-014 and the base merge) **Pass, 95.1%**. Every release build job passes on the merged tree; the two Windows screens name their own button; the Mac app is unchanged. API-REV-010 holds the real Windows PC evidence. See the last two sections. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
 
 ## Round and routing — historical baseline
 
@@ -994,3 +994,68 @@ Observations, not failures:
 | Durable regressions | 95 | Parser, manager port check and note specs discriminate and pass in the 688 and web runs; real Windows/WSL port behaviour stays a PC check. |
 
 **Pass — 668/7 = 95.4%; no category below 90%. Broader validation Required and executed.** Next: proportional test-code review of the six API/E2E test changes above.
+
+## API-REV-011 • 2026-12-14 • IR-014 (O-1 port guidance) and the base merge, after CRR-017
+
+Large / High reviewed: CRR-016 → IR-014 → CRR-017 (7def4fb3e076423f508339ddf4027e77e07a75ec; last source commit 01057df23e). Base merge 17e97c25ce (base 2102e534b9). Prior API-REV-010 Pass 95.4%. This round covers where the two sides of the merge meet and the new guidance line on the two Windows screens. Paths relative to evidence/.
+
+### Cases — repository, API-REV-011
+
+| Case | Command / environment | Result | Evidence / interpretation |
+| --- | --- | --- | --- |
+| B-PNET-011 | env -i, fresh HOME: server build, then vitest run of the private-network two-server E2E with RUN_AGY_FAILURE_E2E=1 and the scripted agy-failure CLI, at c71112f874 (docs only after 01057df23e) | Pass | B-PNET-011.log: 10/10; PN-08 and PN-10 ran (implementation's IMP-186 run had them skipped) with the merged external-runtime history writer |
+| B-REUSE-011 | implementation checks on the merged source: IMP-184 (whole web), IMP-185 (whole Electron), IMP-186 (node-access, remote-access, node-desktop routes and E2E), IMP-188 (fresh-start build), IMP-177…180/187 (type gates, catalog, cycles) | Pass | Reused: the source they ran is the source validated here. Web 7236 passed / 3 skipped; Electron 688; devkit 117. Starter 55/55 (B-ENGINE-010-starter) reused: nothing under docker/ changed |
+
+### Post-repository confidence — API-REV-011
+
+Requirements 88%, directness 85%, integration 85%, environment 88%, lifecycle 92%, user surface 80%, durable coverage 96%. **614/7 = 87.7%; Broader Required.** The repository runs do not show that the release jobs pass on the merged tree (last passed before the merge), that the shipped Windows renderer carries the new line, or that the merged Mac app still launches and recovers.
+
+### Cases — broader validation, API-REV-011
+
+| Case | Command / environment | Result | Evidence / interpretation |
+| --- | --- | --- | --- |
+| B-CI-011 | gh api/run view: Desktop 49225904656 and Server Docker 49225908790 (build_only) at 7def4fb3e0; Windows, WSL and macOS ARM64 artifacts downloaded and digest-checked | Pass | B-CI-011-jobs.log, -download.log: every build job success, signing and release publication skipped; Linux x64/ARM64 AppImage in a clean Ubuntu image and packaged-server startup validation passed; WSL check lists the six desktop programs and "Chromium opened the sign-in page", only the server node listening; macOS signing policy checks passed; ZIP, part and joined SHA-256 match. Delivery receipt DEL-B-CI-r8.md agrees |
+| B-ART-011 | compare the starter, root script and supervisor file inside the CI WSL archive with the commit; search the packaged server for the merged history writer; inspect the Windows installer | Pass | B-ART-011-archive.log: 22/22 files equal; memory writer uses createRawTraceId (2) and no randomUUID; installer 144,280,580 B with no resources/server |
+| B-UI-011 | the renderer from the CI Windows installer (app.asar dist/renderer) in headless Chrome on this Mac, desktop bridge replaced by a stub that reports a port held by another program; en and zh-CN; harness B-UI-011-harness.mjs | Pass | B-UI-011.log, B-UI-011-{first,card}-{en,zh-CN}.png: 6/6. First start names "Try again" / "重试", the refusal card names "Restart AutoByteus" / "重启 AutoByteus"; each named button exists once; the holder is named; no page error. Control B-UI-011-mac-{en,zh-CN}.png: the Mac screen keeps "Restart Server" and shows no Windows overlay. Red update toasts in the screenshots come from the stub. Two earlier attempts stopped on harness errors (-attempt logs) |
+| B-SHELL-011 | CI macOS ARM64 app of run 49225904656 (nested ZIP SHA-512 via latest-mac.yml, extracted, not installed), isolated e2e profile, scratch HOME: launch, Phone Setup, Settings restart, another program takes the port during a restart, release, Restart Server, quit (B-SHELL-011-mac-launch.mjs) | Pass | B-SHELL-011-launch.log: running/health 200 three times; no wsl card, wslNetworking null; the conflict screen names node (PID 24795) with "Restart Server controls only this app’s managed backend…" (B-SHELL-011-port-conflict.png); running again after release; closed complete, exit 0, no listener or child left. B-SHELL-011-prep.log: isolatedLaunchContract 2 |
+
+### Findings and reproduction — API-REV-011
+
+No failing case.
+
+- **O-1 from API-REV-010 — resolved.** Each Windows screen now names its own button (B-UI-011); Mac and Linux wording is unchanged.
+- Server Docker build_only pushes each architecture image to the registry by digest, without a tag, checks a dry-run index, and moves no tag and uploads nothing to a release. `RELEASE.md` describes build-only this way; not a finding.
+
+### Execution conditions, coverage and cleanup — API-REV-011
+
+- macOS arm64; CI artifacts of run 49225904656 (version 1.5.17-beta.1), ZIP, part and joined digests checked before use. No installer run, no signing, no tag, no publication, no provider key, no Docker on this Mac, no user app or data touched.
+- **The Windows PC was not used.** DEC-029/030 make it the founder's own clean-machine check PC; adding a test distribution would work against that. The Windows main process, starter and WSL layer have no source change since ab74281aeb, so API-REV-010's PC evidence stands. Not shown: the new sentence inside the installed app on Windows itself (B-UI-011 is the closest surface).
+- Release version step: no test asserts the app version and the ticket adds no migration, so no suite depends on the values the step rewrites (checked by search; not run).
+- Durable coverage: none added, updated or removed. The CRR-016 test-review status stands. Since API-REV-010 three web specs moved into catalog folders (`folderPicker/__tests__/workspaces/nativeFolderConsumers.spec.ts`, `settings/__tests__/extensions/ExtensionsManager.spec.ts`, `windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts`, all under `autobyteus-web/components/`); the three server E2E files are unchanged.
+- The CI Mac app ran from a scratch folder under an isolated e2e profile (own data root and port) and quit cleanly. The scratch folder with the downloaded artifacts and apps is deleted after the evidence is committed. The installed Mac app and its data were not touched.
+- The load on this Mac was high during the run (load average about 45–65, from other work); no case timed out.
+
+### Acceptance-Criteria Proof — API-REV-011 (Part B)
+
+Only the criteria the merge or IR-014 reaches are re-proven; every other row of API-REV-010's table stands unchanged.
+
+| AC | Status | Cases and evidence, limits |
+| --- | --- | --- |
+| B9 | Proven; Windows installed app not re-run | B-UI-011: the shipped Windows renderer, each screen names its own button and the holder. Refusal and recovery themselves on the real PC: API-REV-010 (B-PC-010-first-holder, -later-holder), source unchanged. |
+| B11 | Proven | B-CI-011 (all platforms build and start), B-SHELL-011 (merged Mac app), B-PNET-011, B-REUSE-011 (web 7236, Electron 688). `entrypoint.sh` in a real container stays Not Tested, accepted by DEC-026. |
+| B12 | Proven | B-ART-011: installer 144,280,580 B, no resources/server. |
+| B14 | Proven by DEC-022 | B-CI-011: WSL archive check on the runner; B-ART-011: the archive’s starter equals the commit. |
+
+### Final confidence and result — API-REV-011
+
+| Category | % | Basis and gap |
+| --- | ---: | --- |
+| Requirements and acceptance | 96 | The criteria the merge and IR-014 reach are proven on the merged build; B2 and B10 stay accepted untested (DEC-023(c)). |
+| Boundary directness | 95 | CI artifacts of the exact commit; the Mac app run for real; the Windows screens from the shipped renderer with a stubbed bridge. |
+| Cross-boundary integration | 95 | Two real servers with the merged history writer (PN-08/PN-10); Mac app to its server. PC evidence stands for unchanged code. |
+| Environment and identity | 95 | Exact commit, clean runner builds, clean env locally. The Windows PC was not used. |
+| Failure, lifecycle and recovery | 95 | Port conflict and recovery on the merged Mac build; Windows paths reused from API-REV-010. |
+| User surface | 95 | Both Windows screens in en and zh-CN and the Mac control, captured. Not seen inside the installed app on Windows. |
+| Durable regressions | 95 | Specs assert each screen’s button name in both languages and that Mac/Linux text is unchanged; they pass in the whole suites. |
+
+**Pass — 666/7 = 95.1%; no category below 90%. Broader validation Required and executed.** No durable test changed, so no further test-code review is requested; CRR-016 stands. Next: delivery.

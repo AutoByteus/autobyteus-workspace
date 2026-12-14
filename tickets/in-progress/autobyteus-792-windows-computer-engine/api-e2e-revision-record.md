@@ -81,3 +81,9 @@ IR-012 and IR-013 → CRR-015 ab74281aebd4dc53683c52a84272fba3e3a69165, Large / 
 Prior failures: F-792-B5-restart resolved (Restart Server after the switch 3 of 3; was 0 of 5). F-792-B15-ws resolved as CR-18 decided (the wait stays, announced, inside 300 s).
 
 72.0% repository → 95.4% final. **Pass**, no failing case. Observations O-1…O-4 (wording of the shared guidance on Windows; the wait after a foreign program releases the port; Windows refusing that program the port while the VM is up; SO_REUSEPORT no help). B2 and B10 remain accepted unverified (DEC-023(c)). No durable test changed this round; proportional review requested for the six earlier ones. PC test resources removed; four original distributions Stopped, no setting or rule left. See the API-REV-010 Cases, Findings and Acceptance-Criteria Proof.
+
+## API-REV-011 — Part B, IR-014 port guidance and the base merge (2026-12-14)
+
+IR-014 → CRR-017 7def4fb3e076423f508339ddf4027e77e07a75ec (last source commit 01057df23e), base merge 17e97c25ce (base 2102e534b9), Large / High, reviewed. Desktop 49225904656 and Server Docker 49225908790 (build_only) through Delivery (DEL-B-CI-r8.md). Rerun delta: the gated private-network E2E with PN-08/PN-10, new CI builds and artifacts, the shipped Windows renderer for the new guidance in en and zh-CN, the merged Mac app. Implementation's whole web and Electron runs and API-REV-010's PC cases reused. The Windows PC was not used (DEC-029/030).
+
+87.7% repository → 95.1% final. **Pass**, no failing case. O-1 of API-REV-010 resolved. No durable test changed; the CRR-016 test review stands. Limit: the new sentence was not seen inside the installed app on Windows. See the API-REV-011 Cases, Findings and Acceptance-Criteria Proof.

@@ -385,3 +385,11 @@ Part A / API-REV-001. Plan: api-e2e-coverage-investigation.md. Cases and results
 | 2026-12-14 05:23:34 | B-API-010 | Started |  | the three earlier server E2E test changes on ab74281aeb |
 | 2026-12-14 05:26:11 | B-API-010 | Completed | Pass | 25 server E2E across 3 files, incl. PN-08/PN-10 with the scripted runtime gate |
 | 2026-12-14 05:26:11 | B-UI-010 | Completed | Pass | 49/49 |
+| 2026-12-14 05:37:04 | B-PNET-011 | Planned |  | server build then gated private-network E2E |
+| 2026-12-14 05:39:20 | B-PNET-011 | Completed | Pass | ran 05:37:21Z-05:38:59Z at c71112f874 (source 01057df23e): 10/10 with PN-08 and PN-10; B-PNET-011.log |
+| 2026-12-14 06:40:50 | B-UI-011 | Completed | Pass | row added 2026-12-14 06:44:51, after the run: 6/6, B-UI-011.log; two harness-error attempts kept |
+| 2026-12-14 06:41:36 | B-ART-011 | Completed | Pass | row added 2026-12-14 06:44:51, after the run: starter 22/22 equal, B-ART-011-archive.log |
+| 2026-12-14 06:44:51 | B-CI-011 | Started |  | Desktop 49225904656, Server Docker 49225908790 at 7def4fb3e0; Linux, Windows, WSL and Docker jobs success, macOS jobs building |
+| 2026-12-14 06:50:13 | B-SHELL-011 | Started |  | CI macOS arm64 app of run 49225904656, isolated e2e profile |
+| 2026-12-14 06:51:07 | B-SHELL-011 | Completed | Pass | 06:50:13-06:50:45Z: run, Settings restart, port taken, Restart Server recovery, clean quit; B-SHELL-011-launch.log |
+| 2026-12-14 06:51:07 | B-CI-011 | Completed | Pass | all Desktop and Server Docker build_only jobs success (macOS done 06:46:11Z); macos-arm64 downloaded and digest-checked; B-CI-011-jobs.log, -download.log |

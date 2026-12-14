@@ -1,0 +1,30 @@
+# B-UI-011 | 2026-12-14T06:38:15Z | renderer from the Windows installer of Desktop run 49225904656 (7def4fb3e0), app.asar dist/renderer loaded as file://, headless Chrome on macOS, preload bridge stubbed
+# env -i HOME/TMPDIR=<scratch>: node B-UI-011-harness.mjs <renderer> <evidence> <autobyteus-web>; renderer index.html SHA-256 2f62cc8955bf4ea741e1c366916035a5d9d07ea32503055cafa07f97f15f3c0f
+FAIL first-en: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 p.onWindowsSetupState is not a function Go back home
+  pageErrors: []
+FAIL first-zh-CN: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 p.onWindowsSetupState is not a function Go back home
+  pageErrors: []
+FAIL card-en: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 p.onWindowsSetupState is not a function Go back home
+  pageErrors: []
+FAIL card-zh-CN: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('42817').first() to be visible
+
+  text: Error 500 p.onWindowsSetupState is not a function Go back home
+  pageErrors: []
+PASS mac-en: overlay=0 button=n/a pageErrors=0 | Restart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process.
+PASS mac-zh-CN: overlay=0 button=n/a pageErrors=0 | “重启服务器”仅控制本应用管理的后端，无法停止其他应用的监听进程。请先确认占用端口的应用，停止该应用或更改其配置，然后重试。这里显示的身份信息只是当前快照，请勿据此停止不熟悉的进程。
+4 of 6 FAILED
+# exit 1

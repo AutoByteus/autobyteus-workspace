@@ -211,3 +211,60 @@ Planned cases:
 Test-only changes to the copy, both disclosed per case: the archive URL (DEC-022) and, only while a flag file exists, skipping the e2e-profile-only launch guard (`main.ts` `assertEmbeddedServerListenerPortAvailable`), which production does not have and which blocked "open with the port taken" in API-REV-009.
 
 Close-out (2026-12-14): all planned cases ran and passed. Added while running: B-API-010 and B-UI-010 (the six earlier API/E2E test changes on this commit, before asking for their review), B-NET-010-mirrored-holder (the port refusal in mirrored mode) and B-NET-010-clean (the design's mirrored reopen from clean, in a second isolated setup). B-REPRO-010-reuseport answered the optional probe: no effect. Results, evidence and limits: execution report, API-REV-010.
+
+## API-REV-011 • 2026-12-14 • IR-014 (O-1 port guidance) and the base merge, after CRR-017
+
+Plan written before execution. Under test: 7def4fb3e0 (last source commit 01057df23e; `git diff 01057df23e 7def4fb3e0` is tickets only).
+Since my last validated commit ab74281aeb: `5681b3c4d7` (the two Windows screens name their own button, en and zh-CN),
+merge `17e97c25ce` (base 2102e534b9; 10564ed112 is documents), `01057df23e` (test-only).
+TESTING.md read again (Choosing the path, Using the test catalog, Rerun by impact, Browser probes, Rules).
+
+### Independent Group Pick
+
+Picked from the diff and TEST-CATALOG.md. Honest limit: implementation's Test Impact Plan is the first thing in the
+handoff and I had read it before picking.
+
+| Group | Reason | Cross-cutting kind |
+| --- | --- | --- |
+| `desktop-shell` | The Windows setup and first-start screens show the new guidance | — |
+| `settings` | `ServerLoading.vue` renders the shared `PortConflictDetails.vue` (Mac and Linux path) | — |
+| `remote-collaboration` | The merge changed the external-runtime memory writer; private-network PN-08/PN-10 read what it writes | — |
+| `build-release` | The packaged app, WSL archive and server image are built from the merged tree | — |
+| `others` | Every ticket | — |
+
+Union with IR-014's plan: `settings` is missing there (CR-21); `remote-collaboration` is in neither its picks nor its
+reruns for the gated cases (IMP-186 ran the file with PN-08 and PN-10 skipped), so I run them.
+
+### Reused results (git diff from their commits touches nothing they exercise)
+
+- Implementation, on the merged code (source identical to HEAD): IMP-184 whole web 7236/3 skipped, IMP-185 whole
+  Electron 688, IMP-186 ticket and incoming server routes and E2E (node-access, remote-access, node-desktop),
+  IMP-188 fresh-start build with devkit 117, IMP-177…180/187 type gates, catalog, cycles, IMP-189…191 server groups.
+- API-REV-010 PC cases (B-PC-010-*, B-NET-010-*, B-REPRO-010-*): the Electron main process, starter and WSL layer
+  have no source change since ab74281aeb; the base changed no web source, only tests, config and scripts. The one
+  changed thing on those screens is the guidance line, covered by B-UI-011.
+- Starter 55/55 (B-ENGINE-010-starter): nothing under `autobyteus-server-ts/docker` changed.
+- Durable coverage: Still Valid. `WindowsSetup.spec.ts` asserts each Windows screen's own button name in en and zh-CN
+  and never "Restart Server"; `PortConflictPresentation.spec.ts` asserts Mac and Linux unchanged. No addition planned.
+
+### Planned cases
+
+| Case | What it proves | Surface |
+| --- | --- | --- |
+| B-PNET-011 | PN-08 and PN-10 still pass with the merged history writer | server build + gated private-network E2E |
+| B-CI-011 | Desktop and Server Docker build_only jobs pass at 7def4fb3e0; artifact digests (AC-B11, B12) | release workflows (Delivery runs them) |
+| B-ART-011 | WSL archive's starter equals the commit; the packaged apps carry the new guidance; no `resources/server` | the CI artifacts |
+| B-UI-011 | The shipped Windows renderer shows each screen's own guidance, en and zh-CN (AC-B9) | renderer from the CI Windows installer in headless Chrome, preload bridge stubbed |
+| B-SHELL-011 | Mac app launches, shows the unchanged guidance on a held port, recovers, quits (AC-B11) | CI macOS app, isolated e2e profile |
+
+### Not planned, with reason
+
+- The real Windows PC: DEC-029/030 make it the founder's own clean-machine check PC, to be made "completely new";
+  adding a test distribution there would work against that. The Windows behavior is unchanged since API-REV-010.
+  Left unshown: the new sentence inside the installed app on Windows itself (B-UI-011 is the closest surface).
+- The release's version step (beta: package.json version, released migration order): no test asserts the app version
+  and the ticket adds no migration, so no suite depends on the rewritten values (checked by search).
+
+### Close-out — 2026-12-14
+
+All planned cases ran: B-PNET-011, B-CI-011, B-ART-011, B-UI-011, B-SHELL-011, each Pass. The plan did not change. Durable coverage unchanged. Result and proof: execution coverage report, API-REV-011.
