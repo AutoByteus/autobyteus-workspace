@@ -1,0 +1,11 @@
+# API-02b-gates-worktree | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f + uncommitted ticket files (intent-to-add) | 2026-12-13T20:13:14Z | Linux aarch64, Node v22.23.5 | the two repository gates over the worktree with my new ticket files included
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9816
+# exit 0
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119674
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0

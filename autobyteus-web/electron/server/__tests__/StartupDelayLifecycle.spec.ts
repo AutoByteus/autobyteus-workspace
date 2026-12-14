@@ -4,8 +4,7 @@ import { PassThrough } from 'stream'
 import type { ChildProcess } from 'child_process'
 import { assertBackendPortAvailable } from '../backendPortAvailability'
 import { inspectPortOwner } from '../portOwnerInspector'
-import { BaseServerManager } from '../baseServerManager'
-import { WindowsServerManager } from '../windowsServerManager'
+import { NativeServerManager } from '../nativeServerManager'
 import { ServerStatusManager } from '../serverStatusManager'
 import { ServerStatus } from '../../../types/serverStatus'
 import { createEmbeddedServerClientEndpoint } from '../../../shared/embeddedServerClientEndpoint'
@@ -46,8 +45,8 @@ const child = () => Object.assign(new EventEmitter(), {
 const healthy = { status: 200, data: { status: 'ok' } }
 const notice = 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
 
-// Both probes use the actual inherited platform stop method; only launch/preflight IO is controlled.
-const probe = (Platform: typeof BaseServerManager) => class extends Platform {
+// Native stop contract. The WSL stop and cancellation paths use a scripted host in WindowsServerManagerShutdown.
+const probe = (Platform: typeof NativeServerManager) => class extends Platform {
   children: ChildProcess[] = []
   portWait = Promise.resolve()
   realPortWait = false
@@ -66,8 +65,7 @@ const probe = (Platform: typeof BaseServerManager) => class extends Platform {
   }
   currentChild() { return this.serverProcess }
 }
-const BaseProbe = probe(BaseServerManager)
-const WindowsProbe = probe(WindowsServerManager)
+const BaseProbe = probe(NativeServerManager)
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -101,7 +99,8 @@ it('waits beyond 100s, notifies once, keeps the same child and bridge snapshot, 
   await vi.advanceTimersByTimeAsync(100_000)
   expect(get.mock.calls.length).toBeGreaterThan(observed)
   expect(delayed).toHaveBeenCalledTimes(1)
-  expect(manager.listenerCount('ready')).toBe(3) // bridge, assertion, pending waiter
+  expect(manager.listenerCount('ready')).toBe(2) // bridge and assertion
+  expect(manager.listenerCount('healthy')).toBe(1) // pending waiter, before any post-health work
   get.mockResolvedValue(healthy)
   await vi.advanceTimersByTimeAsync(250)
   await initial; await start
@@ -112,7 +111,8 @@ it('waits beyond 100s, notifies once, keeps the same child and bridge snapshot, 
   expect(vi.getTimerCount()).toBe(0)
 })
 
-describe.each([['base', BaseProbe], ['Windows override', WindowsProbe]] as const)('%s stop contract', (_name, Probe) => {
+describe('native stop contract', () => {
+  const Probe = BaseProbe
   it('cancels pending preflight without close and does not let old setup launch or clear the next attempt', async () => {
     const manager = new Probe(config)
     const port = deferred<void>()

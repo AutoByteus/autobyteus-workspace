@@ -1,0 +1,64 @@
+# suite server-starter; commit 0c5c22e231f9102a1842d1131cf37713bace8770; dirty-outside-tickets 0
+# 2026-12-13T12:20:22Z; load1 44.40; AFTER=0; cwd autobyteus-server-ts
+# command: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-823-test-selection/tickets/in-progress/autobyteus-823-test-selection/evidence/IMP-03-before/server-starter.junit.xml docker/starter/tests/*.test.mjs
+✔ boots the built-in package, serves its status to cli.mjs, and stops it on request (123.533667ms)
+✔ the server exit ends the starter with the server exit code (58.454917ms)
+✔ NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed (63.23075ms)
+✔ boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED (113.414ms)
+✔ without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED (59.1445ms)
+✔ cli.mjs: an unknown command and an unreachable starter are errors with one JSON line (97.695709ms)
+✔ the socket answers 400 INVALID_VERSION for a target that is not a release version (60.306041ms)
+✔ a first boot runs the built-in package and records it as current (4.664833ms)
+✔ an installed package newer than the built-in one keeps running (AC-006, older image) (4.787292ms)
+✔ a newer image runs its built-in package instead of an older installed one (AC-006, newer image) (3.324875ms)
+✔ an installed package that does not fit and an older built-in one give NEEDS_NEW_IMAGE (AC-006 alternate) (3.09275ms)
+✔ a built-in version that already ran on a newer image cannot be run by an older image (1.5395ms)
+✔ a missing installed package, or one holding another version, is not run (4.673292ms)
+✔ rollBackTrial makes the version before the trial current again (2.235167ms)
+✔ removeLeftovers removes downloads, partial unpacks and self-check folders only (3.723875ms)
+✔ recognizes exactly the release grammar of release_versions.py (0.607833ms)
+✔ orders versions by semver precedence, as release_versions.py does (1.3565ms)
+✔ refuses to order a version it does not recognize (0.276042ms)
+✔ starts the package with the C4 arguments, its folder as working directory and the starter socket (89.864542ms)
+✔ reports the server exit with its code, and kills what it left in its process group (157.421125ms)
+✔ a server that ignores SIGTERM is killed with its group after the stop limit (365.020125ms)
+✔ a start waits for the server port to be free, then starts anyway after the limit (255.087916ms)
+✔ exitCodeOf reports a signal as 128 + its number (0.409625ms)
+✔ AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to (2837.021084ms)
+✔ an update that brings a data migration copies the data first and deletes the copy once confirmed (2688.092167ms)
+✔ AC-004: a new version that fails after the switch is rolled back, with the data as before (1483.085291ms)
+▶ refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+  ✔ 1.5.19: NO_PACKAGE_FOR_VERSION (108.963916ms)
+  ✔ 1.5.20: SIGNATURE_INVALID (108.645958ms)
+  ✔ 1.5.21: SIGNATURE_INVALID (119.325ms)
+  ✔ 1.5.22: DESCRIPTION_MISMATCH (109.486375ms)
+  ✔ 1.5.23: NEEDS_NEW_IMAGE (106.2975ms)
+  ✔ 1.5.24: ARCHIVE_MISMATCH (108.142875ms)
+  ✔ 1.5.25: ARCHIVE_MISMATCH (105.0475ms)
+  ✔ 1.5.26: SELF_CHECK_FAILED (629.785834ms)
+  ✔ 1.5.27: DESCRIPTION_MISMATCH (117.679834ms)
+  ✔ 1.5.28: DOWNLOAD_FAILED (114.730041ms)
+✔ refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013) (1936.540333ms)
+✔ CR3-N1: a candidate that exits says so, and its output reaches the starter log only (697.938084ms)
+✔ NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free (227.816458ms)
+✔ request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2 (6017.269542ms)
+✔ tracks: stable is the latest redirect, beta the newest recognized release in the feed (260.025833ms)
+✔ NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status (208.850625ms)
+(node:84769) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84769) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+✔ NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal (101.007917ms)
+✔ the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed (680.094292ms)
+✔ a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED) (1828.1395ms)
+✔ a stop before the point of no return aborts the update: INTERRUPTED, nothing changed (634.299709ms)
+✔ a running node reports its version, server and the relation of a target version (3.186375ms)
+✔ a node that needs a new image has no server and carries the message (0.719625ms)
+✔ update.json is read tolerantly and an interrupted update keeps its target (5.256125ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19710.361666

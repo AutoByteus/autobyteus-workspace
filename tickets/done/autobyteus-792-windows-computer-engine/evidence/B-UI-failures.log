@@ -1,0 +1,37 @@
+# B-UI-failures • excerpts in order, raw exit 0
+Sun Dec 13 12:32:47 UTC 2026
+13:32  up  6:21, 8 users, load averages: 14.17 18.13 26.41
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD f8e930896dab0849a30409a98e5d4c4925f1efad
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir bash /private/tmp/b792-ylSiU9/ui3 1d47f58ce8d5bf0ed5c12fe98c75203325be8b5d
++ git diff --exit-code HEAD -- autobyteus-web/components
++ git fetch --no-tags --depth=2 origin 1d47f58ce8d5bf0ed5c12fe98c75203325be8b5d
++ git checkout --detach 1d47f58ce8d5bf0ed5c12fe98c75203325be8b5d
+HEAD is now at 1d47f58ce test(792): verify setup refusal, download recovery and disk-space actions in the renderer
++ git rev-parse HEAD
+1d47f58ce8d5bf0ed5c12fe98c75203325be8b5d
++ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 --reporter=verbose WindowsSetup.spec.ts
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > pauses while choosing; one action when the drive panel closes 14ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > shows NOT_X64 instead of starting any step 2ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > shows WINDOWS_TOO_OLD instead of starting any step 2ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > shows VIRTUALIZATION_OFF instead of starting any step 2ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > offers a retry on the failed wsl step for WSL_PROMPT_REFUSED (AC-B9) 3ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > offers a retry on the failed download step for DOWNLOAD_FAILED (AC-B9) 3ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > offers a retry on the failed download step for ARCHIVE_MISMATCH (AC-B9) 2ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > offers a retry on the failed setUp step for C_BELOW_5_GB (AC-B9) 4ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > waits for Check again when neither drive fits (AC-B4) 2ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > shows BIOS guidance and copies WSL text on setUp 2ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > shows BIOS guidance and copies WSL text on start 2ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > later opening, update and rollback remain distinct from initial setup and never offer reset 3ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > offers first install once: notInstalled 0ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > offers first install once: installed 0ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > offers first install once: notAvailableHere 0ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > offers first install once: failed 0ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > uses the fixed port and warns before an explicit WSL restart, then shows the NAT fallback 8ms
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts > explains Docker discovery instead of declaring its published port unreachable; re-reads on focus 4ms
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  13:32:52
+   Duration  7.49s (transform 4.36s, setup 6.83s, collect 126ms, tests 55ms, environment 194ms, prepare 117ms)
+# exit 0

@@ -1,0 +1,26 @@
+# IMP-96-engine-view 2026-12-13T14:41:03Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 7f7b6d3d8d8fb30d4355c7c5f111e1f2d9722737; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-96-engine-view.mjs IMP-96
+PASS [
+  'missing-en',
+  'add-en',
+  'off-en',
+  'on-en',
+  'missing-zh',
+  'menu-zh',
+  'restart cancelled'
+]
+{
+  checks: [
+    'missing-en',
+    'add-en',
+    'off-en',
+    'on-en',
+    'missing-zh',
+    'menu-zh',
+    'restart cancelled'
+  ],
+  errors: [],
+  cleanup: { scratchRemoved: true, browserClosed: true }
+}
+# exit 0

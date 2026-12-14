@@ -1,0 +1,11 @@
+{
+ "group": "app-config",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/unit/api/rest/application-link-settings-route.test.ts",
+   "group": "app-pages",
+   "why": "Its main subject is the application link settings route. Links belong to the app-pages group, not to application configuration or launch."
+  }
+ ],
+ "raw": ""
+}

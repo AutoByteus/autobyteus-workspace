@@ -1,0 +1,56 @@
+# IMP-14-base-health | ef4ec629c42ba068b3e7dae62091df1f75a12947 | 2026-12-12T19:26:23Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso node /tmp/98r2-imp-8cJY9e/health.cjs
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+# Unchanged base; test-owned loopback fixture in private network namespace, GET /rest/health 200 {}, 404 for everything else.
+private namespace, health-only fixture, pnpm -C autobyteus-web test:nuxt stores/__tests__/projectRunsStore.spec.ts --run --maxWorkers=2
+test-owned unexpected request -> 404
+test-owned GET /rest/health -> 200
+test-owned GET /rest/health -> 200
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 7ms
+AssertionError: expected "spy" to be called 2 times, but got 4 times
+      Tests  1 failed | 10 passed (11)
+# exit 1
+
+# IMP-14b-trace | ef4ec629c42ba068b3e7dae62091df1f75a12947 | 2026-12-12T19:26:53Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso node /tmp/98r2-imp-8cJY9e/health.cjs
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+# Base + print of operation names after reset before projectRunsStore.spec.ts:133 in scratch only. Same fixture; log unhandled method/path.
+private namespace, health-only fixture, pnpm -C autobyteus-web test:nuxt stores/__tests__/projectRunsStore.spec.ts --run --maxWorkers=2
+test-owned unexpected request -> 404 POST /graphql
+test-owned GET /rest/health -> 200
+test-owned GET /rest/health -> 200
+test-owned GET /rest/health -> 200
+Operation names after reset: GetProjectRunHistory,GetProjectRunHistory,GetAgentDefinitions
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 14ms
+AssertionError: expected "spy" to be called 2 times, but got 3 times
+      Tests  1 failed | 10 passed (11)
+# exit 1
+
+# IMP-14c-trace | ef4ec629c42ba068b3e7dae62091df1f75a12947 | 2026-12-12T19:27:16Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso node /tmp/98r2-imp-8cJY9e/health.cjs
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+# Same diagnostic, also log GraphQL operation name (no payload).
+private namespace, health-only fixture, pnpm -C autobyteus-web test:nuxt stores/__tests__/projectRunsStore.spec.ts --run --maxWorkers=2
+test-owned unexpected request -> 404 POST /graphql
+test-owned GraphQL operation: GetExtensions
+test-owned GET /rest/health -> 200
+test-owned GET /rest/health -> 200
+test-owned GET /rest/health -> 200
+Operation names after reset: GetProjectRunHistory,GetProjectRunHistory
+test-owned GET /rest/health -> 200
+      Tests  11 passed (11)
+# exit 0
+
+# IMP-14d-controlled | ef4ec629c42ba068b3e7dae62091df1f75a12947 | 2026-12-12T19:27:50Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web test:nuxt stores/__tests__/projectRunsStore.spec.ts --run --maxWorkers=2
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+# Scratch base: no fixture. In stop case only, intercept health GETs with fetch spy and defer 200 {} until right after first.resolve in next case. Log operation names as above.
+holding GET /rest/health
+holding GET /rest/health
+Operation names after reset: GetProjectRunHistory,GetProjectRunHistory,ListWorkspaceRunHistory,ListCollaborationRootHistory,ListWorkspaceRunHistory,ListCollaborationRootHistory
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 11ms
+AssertionError: expected "spy" to be called 2 times, but got 6 times
+      Tests  1 failed | 10 passed (11)
+# exit 1
+
+# Above traces are diagnostic only. Scratch changes restored before candidate preparation. No service outside isolated namespace could be reached by these runs.

@@ -1,0 +1,14 @@
+# B-ART final, Sun Dec 13 12:40:30 UTC 2026, Darwin arm64, ticket HEAD 1d47f58ce8d5bf0ed5c12fe98c75203325be8b5d; /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine; staged API records and evidence
++ git diff --cached --check
++ git diff --check 2f95912384
++ git diff --exit-code 2f95912384 HEAD -- . ':!tickets' ':!autobyteus-server-ts/tests/e2e/*' ':!autobyteus-web/components/*/__tests__/*'
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9856
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119758
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
++ echo PASS
+PASS

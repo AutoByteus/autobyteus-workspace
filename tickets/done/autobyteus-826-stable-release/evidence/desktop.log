@@ -1,0 +1,32 @@
+12:26  up  5:15, 8 users, load averages: 7.02 9.12 13.79
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+14:07  up  6:56, 8 users, load averages: 10.46 10.91 12.85
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[terminal-runtime] ok: node-pty spawn probe
+[candidate-826] artifact 401463262 autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16.dmg
+[candidate-826] exit 0 Sun Dec 13 14:10:37 CET 2026
+14:10  up  6:59, 8 users, load averages: 16.68 13.42 13.51
+bash /tmp/stable826-wtjn4v/desktop-run seed
+{"started":"seed","pid":75559,"seconds":5.5}
+seed Project, two dependent Tasks, agent verified. Agent tools: [ 'create_sandbox', 'run_in_sandbox', 'destroy_sandbox' ]
+Rendered text length 423
+{"stopped":"seed","forced":false,"remaining":0}
+14:11  up  6:59, 8 users, load averages: 12.81 12.81 13.29
+bash /tmp/stable826-wtjn4v/desktop-run upgrade
+{"started":"upgrade","pid":78184,"seconds":4}
+upgrade Project, two dependent Tasks, agent verified. Agent tools: [ 'create_sandbox', 'run_in_sandbox', 'destroy_sandbox' ]
+Rendered text length 436
+{"stopped":"upgrade","forced":false,"remaining":0}
+14:11  up 7 hrs, 8 users, load averages: 12.77 12.80 13.28
+bash /tmp/stable826-wtjn4v/desktop-run restart
+{"started":"restart","pid":78275,"seconds":2}
+restart Project, two dependent Tasks, agent verified. Agent tools: [ 'create_sandbox', 'run_in_sandbox', 'destroy_sandbox' ]
+Rendered text length 436
+{"stopped":"restart","forced":false,"remaining":0}
+ps simulated
+rm simulated
+Fixture sandbox record + peer removed; workspace and run memory markers preserved at the new location.
+20261207_sandboxes_to_computers|SUCCEEDED|1
+20261211_remove_docker_desktop_computers|SUCCEEDED|1

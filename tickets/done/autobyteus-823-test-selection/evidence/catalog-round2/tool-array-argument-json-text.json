@@ -1,0 +1,50 @@
+{
+ "name": "tool-array-argument-json-text",
+ "picked": [
+  "agent-tools",
+  "collaboration",
+  "computers",
+  "mcp-and-tool-lists",
+  "others",
+  "projects",
+  "remote-collaboration",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-deepseek",
+  "rt-grok",
+  "rt-native",
+  "ts-agent",
+  "ts-tools"
+ ],
+ "why": {
+  "ts-tools": "BaseTool argument coercion and validation change, a new tool-argument-feedback module and a new JSON-text helper; their unit tests assert the old refusal text.",
+  "ts-agent": "ToolPhase now returns the new refusal message without the 'Error preparing tool' prefix, and still appends the schema for call_tool.",
+  "agent-tools": "The project-task, computer and memory native tools are affected: their shared parsers now accept JSON text for list and object fields, and the parity tests are rewritten.",
+  "collaboration": "send_message_to's reference_files example and its shared parser change, and files must still be delivered to local and peer agents.",
+  "mcp-and-tool-lists": "GenericMcpTool goes through BaseTool coercion, and the MCP adapters share the changed parsers.",
+  "rt-native": "The native runtime is where the bug occurs, and the built-server scripted-LLM check for send_message_to runs on it.",
+  "rt-claude": "The Agent Tools MCP adapters for Claude use the shared parsers, which now accept JSON text.",
+  "rt-codex": "The Agent Tools MCP adapters for Codex use the shared parsers, which now accept JSON text.",
+  "rt-agy": "The Agent Tools MCP surface for AGY uses the shared parsers, which now accept JSON text.",
+  "rt-deepseek": "The DeepSeek harness's agent tools use the shared parsers, which now accept JSON text.",
+  "rt-grok": "The Grok runtime may use the shared Agent Tools parsers; included as a precaution.",
+  "projects": "The project-task tools' parser accepts JSON text, and the workspaces '' and '[]' behavior is tested in update_project and create_task.",
+  "computers": "The computer tool contract parsers (sharedFolders, autobyteus, argv) accept JSON text.",
+  "remote-collaboration": "AC-005 requires send_message_to with files to be delivered to an agent on a peer node."
+ },
+ "expected": 12,
+ "hit": 11,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts",
+   "app-pages"
+  ]
+ ],
+ "added": 4,
+ "added_hit": 4,
+ "added_missed": [],
+ "cost_files": 940,
+ "all_files": 3351,
+ "meta": "{\"seconds\":8.741}"
+}

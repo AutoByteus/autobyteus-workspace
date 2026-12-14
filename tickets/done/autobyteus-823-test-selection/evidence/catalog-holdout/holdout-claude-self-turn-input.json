@@ -1,0 +1,58 @@
+{
+ "name": "holdout-claude-self-turn-input",
+ "picked": [
+  "agent-runs",
+  "app-runtime",
+  "background-tasks",
+  "collaboration",
+  "memory",
+  "orgs",
+  "others",
+  "rt-acp",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-deepseek",
+  "rt-grok",
+  "rt-native",
+  "run-history",
+  "streaming",
+  "teams"
+ ],
+ "why": {
+  "agent-runs": "The input admission state, input lifecycle, input contract and AgentRun claim/drain logic change, and the shared TURN_STARTED event contract gains a required origin.",
+  "rt-claude": "The Claude converter and turn tracker now emit the turn origin, and the new live e2e covers self-started turns.",
+  "rt-acp": "The ACP session, converter and backend change: origin on turn start, and a start refused during the agent's own turn is now undelivered and stays queued.",
+  "rt-grok": "Grok Build runs on ACP and gets the queue-until-idle behaviour for self-started turns.",
+  "rt-codex": "The Codex turn-event converter now writes origin 'input', and its tests assert the TURN_STARTED payload.",
+  "rt-agy": "The Antigravity stream converter now writes origin 'input', and its tests assert the TURN_STARTED payload.",
+  "rt-native": "The native AutoByteus stream converter now writes origin 'input', and its tests assert the TURN_STARTED payload.",
+  "rt-deepseek": "The reader throws on a missing origin, so the DeepSeek harness's TURN_STARTED producers and tests must be checked against the new required field.",
+  "streaming": "The stream mapper spreads the TURN_STARTED payload, so streamed events now carry origin and event-mapping tests may assert the payload.",
+  "teams": "Team members use the same admission, and the team stream projector consumes TURN_STARTED (REQ-004).",
+  "orgs": "Org members use the same input admission, and tests that build runs with fake backends may need the new origin field.",
+  "collaboration": "Inter-agent messages go through the same admission, and the collaboration presentation adapter reads TURN_STARTED.",
+  "app-runtime": "The application stream projector consumes TURN_STARTED, and application agents run through the same admission.",
+  "background-tasks": "The trigger is a Claude background-task completion or Monitor event starting a turn on its own, and tests around those notices touch the turn events.",
+  "run-history": "Run and turn lifecycle status plus recorded TURN_STARTED events are read by history, which must tolerate the added field.",
+  "memory": "The memory accumulator consumes TURN_STARTED events, and its tests must still pass with the changed payload."
+ },
+ "expected": 16,
+ "hit": 14,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/integration/agent-execution/single-run-unsent-input-failure.integration.test.ts",
+   "extensions"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/secret-management/live-e2e-harness.test.ts",
+   "node-access"
+  ]
+ ],
+ "added": 3,
+ "added_hit": 3,
+ "added_missed": [],
+ "cost_files": 1005,
+ "all_files": 3221,
+ "meta": "{\"seconds\":10.859}"
+}

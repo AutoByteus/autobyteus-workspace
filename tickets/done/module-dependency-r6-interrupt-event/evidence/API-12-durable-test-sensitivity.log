@@ -1,0 +1,92 @@
+# API-12-durable-test-sensitivity | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:57:43Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/mut-durable.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+=== durable tests under mutation. server set: the new agreement test, tool-result-interruption.test.ts, stopped-tool-call-read-back.test.ts; core set: tests/unit/memory (46 files), agent-turn-runner.test.ts, agent-loop-event-sequence.test.ts. Core mutations rebuild core dist first (the server reads core through dist), and the cleanup rebuilds it again.
+--- [baseline: no mutation]
+    server:       Tests  15 passed (15)
+    server:  Test Files  3 passed (3)
+    core:         Tests  433 passed (433)
+    core:    Test Files  48 passed (48)
+--- [M1-manager-default]
+  mutation: -      source: options.source ?? AGENT_TURN_INTERRUPTED_SOURCE_EVENT,
+  mutation: +      source: options.source ?? 'AgentTurnInterruptedEventX',
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+    server:       Tests  2 failed | 13 passed (15)
+    server:  FAIL  tests/unit/agent-memory/native-interrupted-tool-result-agreement.test.ts > a native interrupted tool result: core's writer and the server's rule agree (autobyteus-99) > the stored result of a call open w
+    server:  FAIL  tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts > a stopped tool call read back from the node (autobyteus-609 D-D2) > native AutoByteus: a call open when the turn is interrupted (re
+    server:  Test Files  2 failed | 1 passed (3)
+    core:         Tests  1 failed | 432 passed (433)
+    core:    FAIL  tests/unit/memory/memory-manager.test.ts > MemoryManager > appends operation-boundary notes and closes interrupted tool calls with source-accurate synthetic results
+    core:    Test Files  1 failed | 47 passed (48)
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+--- [M2-server-rule-entry]
+  mutation: -  AGENT_TURN_INTERRUPTED_SOURCE_EVENT,
+  mutation: +  "AgentTurnInterruptedEventX",
+    server:       Tests  3 failed | 12 passed (15)
+    server:  FAIL  tests/unit/agent-memory/native-interrupted-tool-result-agreement.test.ts > a native interrupted tool result: core's writer and the server's rule agree (autobyteus-99) > the stored result of a call open w
+    server:  FAIL  tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > native, a call open when the turn is interrupted: interrupted
+    server:  FAIL  tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts > a stopped tool call read back from the node (autobyteus-609 D-D2) > native AutoByteus: a call open when the turn is interrupted (re
+    server:  Test Files  3 failed (3)
+    core:   (server-only source file: core does not import it; not run)
+--- [M3-runner-tool-result-source]
+  mutation: -            source: AGENT_TURN_INTERRUPTED_SOURCE_EVENT,
+  mutation: +            source: 'AgentTurnInterruptedEventX',
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+    server:       Tests  15 passed (15)
+    server:  Test Files  3 passed (3)
+    core:         Tests  4 failed | 429 passed (433)
+    core:    FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+    core:    FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+    core:    FAIL  tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not process tool results or publish terminal tool success after an interrupt accepted at the post-tool seam
+    core:    FAIL  tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not publish final LLM completion after an interrupt accepted at the post-LLM seam
+    core:    Test Files  2 failed | 46 passed (48)
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+--- [M4-runner-boundary-source-event]
+  mutation: -            sourceEvent: AGENT_TURN_INTERRUPTED_SOURCE_EVENT
+  mutation: +            sourceEvent: 'AgentTurnInterruptedEventX'
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+    server:       Tests  15 passed (15)
+    server:  Test Files  3 passed (3)
+    core:         Tests  4 failed | 429 passed (433)
+    core:    FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+    core:    FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+    core:    FAIL  tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not process tool results or publish terminal tool success after an interrupt accepted at the post-tool seam
+    core:    FAIL  tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not publish final LLM completion after an interrupt accepted at the post-LLM seam
+    core:    Test Files  2 failed | 46 passed (48)
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+--- [M5-boundary-reader]
+  mutation: -  && item.sourceEvent === AGENT_TURN_INTERRUPTED_SOURCE_EVENT).at(-1)?.content ?? null;
+  mutation: +  && item.sourceEvent === 'AgentTurnInterruptedEventX').at(-1)?.content ?? null;
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+    server:       Tests  15 passed (15)
+    server:  Test Files  3 passed (3)
+    core:         Tests  5 failed | 428 passed (433)
+    core:    FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+    core:    FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+    core:    FAIL  tests/unit/memory/memory-manager.test.ts > MemoryManager > appends operation-boundary notes and closes interrupted tool calls with source-accurate synthetic results
+    core:    FAIL  tests/unit/memory/memory-manager.test.ts > MemoryManager > keeps complete native tool-call history while adding an operation-boundary note
+    core:    FAIL  tests/unit/memory/memory-manager.test.ts > MemoryManager > repairs partial native tool batches as native results while retaining completed facts
+    core:    Test Files  2 failed | 46 passed (48)
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+--- [M6-leaf-value]
+  mutation: -export const AGENT_TURN_INTERRUPTED_SOURCE_EVENT = 'AgentTurnInterruptedEvent';
+  mutation: +export const AGENT_TURN_INTERRUPTED_SOURCE_EVENT = 'AgentTurnInterruptedEventX';
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEventX']
+    server:       Tests  1 failed | 14 passed (15)
+    server:  FAIL  tests/unit/agent-memory/tool-result-interruption.test.ts > isInterruptedToolResult (autobyteus-609 D-D2) > native, a call open when the turn is interrupted: interrupted
+    server:  Test Files  1 failed | 2 passed (3)
+    core:         Tests  7 failed | 426 passed (433)
+    core:    FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+    core:    FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+    core:    FAIL  tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not process tool results or publish terminal tool success after an interrupt accepted at the post-tool seam
+    core:    FAIL  tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not publish final LLM completion after an interrupt accepted at the post-LLM seam
+    core:    FAIL  tests/unit/memory/memory-manager.test.ts > MemoryManager > appends operation-boundary notes and closes interrupted tool calls with source-accurate synthetic results
+    core:    FAIL  tests/unit/memory/memory-manager.test.ts > MemoryManager > keeps complete native tool-call history while adding an operation-boundary note
+    core:    FAIL  tests/unit/memory/memory-manager.test.ts > MemoryManager > repairs partial native tool batches as native results while retaining completed facts
+    core:    Test Files  3 failed | 45 passed (48)
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+=== done (cleanup follows)
+  [core dist rebuilt, exit 0; built leaf value: 'AgentTurnInterruptedEvent']
+cleanup: tracked changes now: 0; staged: 0
+# exit 0  (2026-12-14T10:01:08Z)

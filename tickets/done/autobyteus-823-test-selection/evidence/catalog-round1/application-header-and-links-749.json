@@ -1,0 +1,48 @@
+{
+ "name": "application-header-and-links-749",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "desktop-shell",
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "remote-access",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "app-pages": "The application header, controls menu, Full screen, link box and iframe host all change in the entered-application page and the Applications page.",
+  "app-sdks": "The SDK contracts gain the open-link event, the frontend SDK gains the link router and openExternalLink, and the old-SDK compatibility case (contract 6) must still hold.",
+  "app-runtime": "The server adds the link trust table and its REST routes in the application platform and orchestration code, and wires it into the platform runtime.",
+  "app-catalog": "Removing a package or updating one that drops an application must now forget that application's link trust (catalog transition and package command service).",
+  "app-config": "Configure gains the Links section with 'Ask before opening links', and the couldn't-start card gets new copy plus a Configure action.",
+  "node-access": "Application routes become owner-only for phone credentials (REQ-008) in node-route-permissions, and NA-7 and its scenario rows change.",
+  "remote-access": "A paired phone credential must be refused on the application start, stop, reload and configure routes, and link opening must work in a desktop browser through remote access.",
+  "desktop-shell": "The Electron preload and main-process link channel change (new application-page:open-url channel, externalLinkIpc moved to electron/links), as do window full screen and the Esc note.",
+  "web-shell": "The left navigation rows, the strip tile, the layout full-screen presentation and the en/zh-CN strings change.",
+  "extensions": "externalLinkIpc.ts is moved from electron/extensions and gets a third channel, and extension links must be left unchanged.",
+  "migrations": "A new link trust table is created in the global orchestration database, so stored data and startup creation must be checked.",
+  "server-lifecycle": "Server composition and wiring change: build-studio-server, the platform runtime and hostManagement inputs.",
+  "build-release": "The SDK packed check (application-sdk:verify-packed), module cycles after the file move, and the beta and SDK release are in scope."
+ },
+ "expected": 24,
+ "hit": 23,
+ "missed": [
+  [
+   "autobyteus-web/tests/e2e/workspace-responsive-probe.mjs",
+   "workspaces"
+  ]
+ ],
+ "added": 11,
+ "added_hit": 11,
+ "added_missed": [],
+ "cost_files": 640,
+ "all_files": 3305,
+ "meta": "{\"seconds\":9.815}"
+}

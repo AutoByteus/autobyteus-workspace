@@ -1,0 +1,82 @@
+# B-PC-007-cleanup | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | quit and exact removal of owned fixtures
+Sun Dec 13 16:31:24 UTC 2026
+"test window close requested"
+Close request 2026-12-13T16:31:27.3917641Z
+Elapsed=3.6548931 Task=Ready result=0 Cfree=19788005376
+exit=0
+2026-12-13T16:31:29.670Z 74078 app exit 0 null Cfree=19787853824
+[2026-12-13T16:31:27.925Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+  NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+
+
+
+Sun Dec 13 16:31:46 UTC 2026
+2026-12-13T16:31:47.4769098Z
+task=Ready Cfree=19788083200
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+config and rule absent
+Sun Dec 13 16:31:51 UTC 2026
+only test guest stopped for isolated reset or cleanup
+2026-12-13T16:31:53.5002125Z
+task=Ready Cfree=19784343552
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 16:31:53 UTC 2026
+root ownership verified; task ready; app and listeners absent; left=1; no links
+Unregister only AutoByteus-E2E-01d6d18a9818ddf73de0 from D:\autobyteus-test\api792r7\profile\AutoByteus-E2E-01d6d18a9818ddf73de0\Linux
+Mac sed aborted (assertion advance > 0) processing wsl.exe unregister output. Do not retry destructive action: verify registrations and disk independently.
+Sun Dec 13 16:32:03 UTC 2026
+root ownership verified; task ready; app and listeners absent; left=0; no links
+disk remaining=False
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+Sun Dec 13 16:32:07 UTC 2026
+root ownership verified; task ready; app and listeners absent; left=0; no links
+SUCCESS: The scheduled task "ab-api792r7" was successfully deleted.
+{"taskRemaining":false,"rootRemaining":false,"wslConfig":false,"Cfree":19785175040,"Dfree":126679678976}
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+Mac: staging owner, exact inventory, SHA256 identity and no top-level symlinks checked; removed 26 entries and /private/tmp/ab792r7.RudgYt remaining False

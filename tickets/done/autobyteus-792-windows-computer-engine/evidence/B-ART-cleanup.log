@@ -1,0 +1,9 @@
+# B-ART exact cleanup Sun Dec 13 12:35:37 UTC 2026, Darwin arm64, ticket 1d47f58ce8d5bf0ed5c12fe98c75203325be8b5d
+root /private/tmp/b792-ylSiU9
+/private/tmp/b792-ylSiU9/b 0c5c22e231f9102a1842d1131cf37713bace8770
+/private/tmp/b792-ylSiU9/w 1d47f58ce8d5bf0ed5c12fe98c75203325be8b5d
+/private/tmp/b792-ylSiU9/s f8e930896dab0849a30409a98e5d4c4925f1efad
+processes with this root before cleanup (excluding this check): 0
+rm -r -- /private/tmp/b792-ylSiU9
+root removed
+Sun Dec 13 12:38:39 UTC 2026

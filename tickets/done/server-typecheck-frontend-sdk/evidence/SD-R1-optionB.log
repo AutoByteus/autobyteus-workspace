@@ -1,0 +1,4 @@
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 22.7s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 77.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS

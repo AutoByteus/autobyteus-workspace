@@ -1,0 +1,11 @@
+{
+ "group": "work-journal",
+ "flags": [
+  {
+   "path": "autobyteus-web/stores/__tests__/memoryJournalStore.spec.ts",
+   "group": "memory",
+   "why": "This tests the web memory journal store. The catalog lists the memory views and journal store under `memory`, not the server-side agent work journal."
+  }
+ ],
+ "raw": ""
+}

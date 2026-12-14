@@ -1,0 +1,78 @@
+commit 1e83e051c8 plus the uncommitted IR-003 tree; load { 55.49 46.04 34.26 }
+== node --check on the changed case modules
+  modules 13; failed 0
+== the run line in each changed module is its only added line
+  modules 13; added 13; deleted 0
+  added lines other than a run line: 0
+== CR-007: changed server test lines are comments only
+  changed lines not led by a comment marker: 2
+== pnpm -C autobyteus-server-ts typecheck
+  exit 0; 53s; error lines 0; files with errors 0
+  errors in files IR-003 changed: 0
+== time pnpm check:test-catalog
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+  exit 0; 2s
+== node --test scripts/test-catalog/*.test.mjs
+  # tests 27
+  # pass 27
+  # fail 0
+== pnpm test-catalog:files for groups with the new keys
+  ## build-release: Build, packaging and release (76 files)
+  node-test (13)
+  scripts-node (7)
+  scripts-python (23)
+  server-starter (6)
+  server-unit (3)
+  web-linux-install (13)
+  web-nuxt (11)
+  ## app-sdks: Application SDKs and samples (37 files)
+  devkit-template (1)
+  package-script:autobyteus-application-devkit#test:engine-config (4)
+  package:applications/brief-studio (1)
+  package:applications/computer-desk (1)
+  package:applications/socratic-math-teacher (4)
+  package:autobyteus-application-backend-sdk (5)
+  package:autobyteus-application-devkit (9)
+  package:autobyteus-application-frontend-sdk (9)
+  package:autobyteus-application-sdk-contracts (3)
+  ## settings: Settings and profile (42 files)
+  server-e2e (4)
+  server-integration (1)
+  server-unit (7)
+  web-nuxt (27)
+  web-probe-case:autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=all (1)
+  web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases AFS-001,AFS-002,AFS-003 (1)
+  web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SSR-001,SSR-002,SSR-003,SSR-004 (1)
+  ## projects: Projects and project tasks (108 files)
+  server-e2e (27)
+  server-integration (1)
+  server-unit (35)
+  web-nuxt (39)
+  web-probe (4)
+  web-probe-case:autobyteus-web/tests/e2e/projects/project-manager-ux-probe.mjs --cases PMU-020,PMU-021,PMU-022,PMU-023,PMU-024,PMU-025 (1)
+  web-probe-case:autobyteus-web/tests/e2e/projects/projects-feature-probe.mjs --voice-input (1)
+  ## collaboration: Collaboration and delegation (151 files)
+  server-e2e (15)
+  server-integration (3)
+  server-unit (96)
+  web-nuxt (27)
+  web-probe (8)
+  web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases DCR-001,DCR-002,DCR-003 (1)
+  web-probe-case:autobyteus-web/tests/e2e/collaboration/stopped-delegator-views-probe.mjs --cases SDV-08 (1)
+  ## agent-runs: Agent runs: lifecycle (126 files)
+  server-e2e (14)
+  server-integration (8)
+  server-unit (68)
+  web-nuxt (31)
+  web-phone-case (1)
+  web-probe (4)
+  ## run-settings: Run settings and model choice (51 files)
+  web-nuxt (47)
+  web-probe (3)
+  web-probe-case:autobyteus-web/tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases G5-001,G5-002,G5-003 (1)
+  ## phone: Phone app (100 files)
+  web-nuxt (60)
+  web-phone-case (35)
+  web-probe (5)
+
+note: the 2 changed server test lines not led by a comment marker are the -/+ pair of agy-capsule-tool-registry.e2e.test.ts:122, whose only change is inside its trailing // comment (IMP-20).

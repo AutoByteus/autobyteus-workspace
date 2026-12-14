@@ -1,0 +1,15 @@
+# B-REPRO-010-reuseport | 2026-12-14T03:59:08Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | guest binds on 0.0.0.0:42817 during the mirrored wait, with and without SO_REUSEPORT (Node reusePort)
+Mon Dec 14 03:59:08 UTC 2026
+UTC=2026-12-14T03:59:44.5176614Z
+guest node v22.23.5 kernel 6.6.87.2-microsoft-standard-WSL2 networking=mirrored
+2026-12-14T03:59:44.765Z plain EADDRINUSE reusePort EADDRINUSE
+2026-12-14T03:59:48.784Z plain EADDRINUSE reusePort EADDRINUSE
+2026-12-14T03:59:52.805Z plain EADDRINUSE reusePort EADDRINUSE
+2026-12-14T03:59:56.823Z plain EADDRINUSE reusePort EADDRINUSE
+2026-12-14T04:00:00.835Z plain EADDRINUSE reusePort EADDRINUSE
+2026-12-14T04:00:04.852Z plain EADDRINUSE reusePort EADDRINUSE
+linux tcp 42817:
+exit=0
+Mon Dec 14 04:00:16 UTC 2026
+control on a free port 42830: first reusePort bound second reusePort bound third without EADDRINUSE
+exit=0

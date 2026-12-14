@@ -1,0 +1,14 @@
+# B-ART API-REV-005 Sun Dec 13 14:14:25 UTC 2026, ace5b3d1dd at runtime, 0b3317931a delivery receipt. Darwin.
+Private Mac scratch owner, path and 21 expected entries match. WSL manifest SHA256 a7f7e2ba86872e2d83d9234b03772c76c94bfe513428cc018b30da53c02141af
+/private/tmp/ab792r5.3PPKn7 removed: True
+git diff --cached --check
+git diff --check ace5b3d1dd
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9856
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 119795
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0 on all checks

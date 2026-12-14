@@ -1,0 +1,17 @@
+# IMP-104-tree 2026-12-13T14:46:47Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 7f7b6d3d8d8fb30d4355c7c5f111e1f2d9722737; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+git diff --check 6bcf695aef HEAD -- . ':!tickets'
+git diff --check --cached
+git diff --exit-code 65dccd40ae HEAD -- .github/workflows/release-desktop.yml scripts/desktop-package scripts/validate_linux_updater_metadata.py
+git diff --exit-code 6bcf695aef...HEAD -- autobyteus-web/generated 'autobyteus-*-contracts/**'
+git diff --name-only 27e82404dd HEAD -- ':!tickets' ':!autobyteus-web/package.json' ':!.github' | while read f; do printf '%s %s\n' "$(grep -c '[^[:space:]]' "$f")" "$f"; done |sort -nr
+git diff --numstat 27e82404dd HEAD -- ':!tickets'
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9860
+Repository artifact hygiene check passed.
+Tracked files scanned: 119841
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0

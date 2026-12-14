@@ -1,0 +1,111 @@
+# E-04 refusals through the normal test command — e04_journeys.sh — LR bba0c63 (npm test), PL 8197053 (npm test; normal HOME, Chrome with mock keychain), WEB 5705a4f (env -u DATABASE_URL yarn test) — load 26.74 28.51 30.51 — 2026-12-14 10:03:41 UTC
+== lr
+ok 1 [unchanged tree] expected to pass: exit 0
+       Test Files 17 passed | 5 skipped (22); Tests 269 passed | 42 skipped (311);
+ok 2 [a new test at the layer root: tests/stray.test.ts] expected to fail: exit 1
+       Test Files 1 failed | 17 passed | 5 skipped (23); Tests 1 failed | 269 passed | 42 skipped (312);
+      Error: TEST-CATALOG.md: 1 problem
+      tests/stray.test.ts: test file `tests/stray.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+      → TEST-CATALOG.md: 1 problem
+ok 3 [catalog line tests/chat/ changed to tests/chats/] expected to fail: exit 1
+       Test Files 1 failed | 16 passed | 5 skipped (22); Tests 1 failed | 268 passed | 42 skipped (311);
+      Error: TEST-CATALOG.md: 3 problems
+      TEST-CATALOG.md:96: `tests/chats/` is not an existing folder
+      tests/chat/page-chat.test.ts: test file `tests/chat/page-chat.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+      tests/chat/search-chat-service.test.ts: test file `tests/chat/search-chat-service.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+      → TEST-CATALOG.md: 3 problems
+ok 4 [nested line tests/e2e/ added under others] expected to fail: exit 1
+       Test Files 1 failed | 16 passed | 5 skipped (22); Tests 1 failed | 268 passed | 42 skipped (311);
+      Error: TEST-CATALOG.md: 5 problems
+      TEST-CATALOG.md:104: `tests/e2e/deletion/` lies inside line 141 (`tests/e2e/`); lines never nest
+      TEST-CATALOG.md:112: `tests/e2e/database/` lies inside line 141 (`tests/e2e/`); lines never nest
+      TEST-CATALOG.md:120: `tests/e2e/page/` lies inside line 141 (`tests/e2e/`); lines never nest
+      TEST-CATALOG.md:134: `tests/e2e/real-node/` lies inside line 141 (`tests/e2e/`); lines never nest
+      TEST-CATALOG.md:141: `tests/e2e/` covers no test file
+ok 5 [a new feature's test in tests/newfeature/ with no group] expected to fail: exit 1
+       Test Files 1 failed | 17 passed | 5 skipped (23); Tests 1 failed | 269 passed | 42 skipped (312);
+      Error: TEST-CATALOG.md: 1 problem
+      tests/newfeature/new-feature.test.ts: test file `tests/newfeature/new-feature.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+      → TEST-CATALOG.md: 1 problem
+ok 6 [the same test after adding its group] expected to pass: exit 0
+       Test Files 18 passed | 5 skipped (23); Tests 270 passed | 42 skipped (312);
+ok 7 [git mv tests/chat/search-chat-service.test.ts to the layer root] expected to fail: exit 1
+       Test Files 2 failed | 15 passed | 5 skipped (22); Tests 1 failed | 257 passed | 42 skipped (300);
+      Error: TEST-CATALOG.md: 1 problem
+      tests/search-chat-service.test.ts: test file `tests/search-chat-service.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+      → TEST-CATALOG.md: 1 problem
+ok 8 [a test in a sub-folder of a lined folder: tests/start/deeper/] expected to pass: exit 0
+       Test Files 18 passed | 5 skipped (23); Tests 270 passed | 42 skipped (312);
+ok 9 [restored tree] expected to pass: exit 0
+       Test Files 17 passed | 5 skipped (22); Tests 269 passed | 42 skipped (311);
+status after restore: 0 changed path(s)
+== pl
+ok 1 [unchanged tree] expected to pass: exit 0
+
+ok 2 [a new test at the layer root: test/stray.test.js] expected to fail: exit 1
+
+      TEST-CATALOG.md: 1 problem
+      test/stray.test.js: test file `test/stray.test.js` is in no folder line's folder; put it in its group's folder or add a line
+ok 3 [catalog line test/sources/ changed to test/source/] expected to fail: exit 1
+
+      TEST-CATALOG.md: 4 problems
+      TEST-CATALOG.md:76: `test/source/` is not an existing folder
+      test/sources/lru.test.js: test file `test/sources/lru.test.js` is in no folder line's folder; put it in its group's folder or add a line
+      test/sources/ncbi.test.js: test file `test/sources/ncbi.test.js` is in no folder line's folder; put it in its group's folder or add a line
+      test/sources/pubmed.test.js: test file `test/sources/pubmed.test.js` is in no folder line's folder; put it in its group's folder or add a line
+ok 4 [nested line test/live/ added under others] expected to fail: exit 1
+
+      TEST-CATALOG.md: 2 problems
+      TEST-CATALOG.md:111: `test/live/` covers no test file
+      TEST-CATALOG.md:69: `test/live/dossier/` lies inside line 111 (`test/live/`); lines never nest
+ok 5 [a new feature's test in test/newfeature/ with no group] expected to fail: exit 1
+
+      TEST-CATALOG.md: 1 problem
+      test/newfeature/new-feature.test.js: test file `test/newfeature/new-feature.test.js` is in no folder line's folder; put it in its group's folder or add a line
+ok 6 [the same test after adding its group] expected to pass: exit 0
+
+ok 7 [git mv test/sources/lru.test.js to the layer root] expected to fail: exit 1
+
+      TEST-CATALOG.md: 1 problem
+      test/lru.test.js: test file `test/lru.test.js` is in no folder line's folder; put it in its group's folder or add a line
+ok 8 [a test in a sub-folder of a lined folder: test/sources/deeper/] expected to pass: exit 0
+
+ok 9 [restored tree] expected to pass: exit 0
+
+status after restore: 0 changed path(s)
+== web
+ok 1 [unchanged tree] expected to pass: exit 0
+
+ok 2 [a new test at the layer root: tests/stray.test.ts] expected to fail: exit 1
+
+      Error: TEST-CATALOG.md: 1 problem
+      tests/stray.test.ts: test file `tests/stray.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok 3 [catalog line tests/server/migrations/ changed to tests/server/migration/] expected to fail: exit 1
+
+      Error: TEST-CATALOG.md: 2 problems
+      TEST-CATALOG.md:93: `tests/server/migration/` is not an existing folder
+      tests/server/migrations/migrations.test.ts: test file `tests/server/migrations/migrations.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok 4 [nested line tests/built/ added under others] expected to fail: exit 1
+
+      Error: TEST-CATALOG.md: 6 problems
+      TEST-CATALOG.md:101: `tests/built/admin-auth/` lies inside line 168 (`tests/built/`); lines never nest
+      TEST-CATALOG.md:109: `tests/built/downloads/` lies inside line 168 (`tests/built/`); lines never nest
+      TEST-CATALOG.md:117: `tests/built/site/` lies inside line 168 (`tests/built/`); lines never nest
+      TEST-CATALOG.md:168: `tests/built/` covers no test file
+      TEST-CATALOG.md:76: `tests/built/articles/` lies inside line 168 (`tests/built/`); lines never nest
+ok 5 [a new feature's test in tests/server/newfeature/ with no group] expected to fail: exit 1
+
+      Error: TEST-CATALOG.md: 1 problem
+      tests/server/newfeature/new-feature.test.ts: test file `tests/server/newfeature/new-feature.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok 6 [the same test after adding its group] expected to pass: exit 0
+
+ok 7 [git mv tests/server/migrations/migrations.test.ts to the layer root] expected to fail: exit 1
+
+      Error: TEST-CATALOG.md: 2 problems
+      TEST-CATALOG.md:93: `tests/server/migrations/` covers no test file
+      tests/migrations.test.ts: test file `tests/migrations.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+ok 8 [a test in a sub-folder of a lined folder: tests/server/migrations/deeper/] expected to pass: exit 0
+
+ok 9 [restored tree] expected to pass: exit 0
+
+status after restore: 0 changed path(s)

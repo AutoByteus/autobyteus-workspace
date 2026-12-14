@@ -1,0 +1,40 @@
+# IMP-130-scope 2026-12-13T17:00:53Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine f5e0ffba17039183e4581cef7550d8019dca8a0f; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+git diff --check 9b6d6d5ae3 HEAD -- . ':!tickets'
+git diff --exit-code 9b6d6d5ae3 HEAD -- autobyteus-server-ts/src/computers/computer-folders.ts .github/workflows/release-desktop.yml scripts/desktop-package autobyteus-web/graphql autobyteus-web/generated 'autobyteus-*-contracts/**'
+git diff --cached --check
+echo 'Protected paths unchanged; patch whitespace OK'
+python3 - <<'PY'
+from pathlib import Path
+import subprocess
+for line in subprocess.check_output(['git', 'diff', '--numstat', '9b6d6d5ae3', 'HEAD', '--', 'autobyteus-web', 'autobyteus-server-ts'],text=True).splitlines():
+    added,removed,path=line.split('\t')
+    if 'tests/' in path or '__tests__/' in path: continue
+    size=sum(bool(row.strip()) for row in Path(path).read_text().splitlines())
+    delta=int(added)+int(removed)
+    print(f'{path}: {size} nonempty lines; delta {delta}')
+    assert size <= 500 and delta <= 220
+PY
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+Protected paths unchanged; patch whitespace OK
+autobyteus-server-ts/docker/starter/server-process.mjs: 90 nonempty lines; delta 2
+autobyteus-server-ts/docker/wsl/autobyteus-wsl-start: 208 nonempty lines; delta 43
+autobyteus-server-ts/src/compositions/computer-composition.ts: 109 nonempty lines; delta 5
+autobyteus-server-ts/src/computers/shared-folders.ts: 373 nonempty lines; delta 74
+autobyteus-web/components/settings/sharedFolders/ComputerDialogs.vue: 166 nonempty lines; delta 10
+autobyteus-web/components/settings/sharedFolders/SharedFolderRow.vue: 85 nonempty lines; delta 14
+autobyteus-web/components/settings/sharedFolders/SharedFoldersPanel.vue: 146 nonempty lines; delta 9
+autobyteus-web/electron/server/windowsServerManager.ts: 155 nonempty lines; delta 3
+autobyteus-web/localization/messages/en/sharedFolders.ts: 149 nonempty lines; delta 2
+autobyteus-web/localization/messages/zh-CN/sharedFolders.ts: 148 nonempty lines; delta 2
+autobyteus-web/stores/sharedFoldersStore.ts: 182 nonempty lines; delta 4
+autobyteus-web/utils/computersClient.ts: 102 nonempty lines; delta 2
+Licensing is consistent.
+Tracked files scanned: 9861
+Repository artifact hygiene check passed.
+Tracked files scanned: 119915
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0

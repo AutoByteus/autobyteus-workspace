@@ -1,0 +1,5 @@
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 23.7s
+[typecheck] server tests (tsconfig.tests.json): 849 errors, exit 2, 78.4s
+../applications/brief-studio/frontend-src/generated/graphql-client.ts(1,40): error TS2307: Cannot find module '@autobyteus/application-frontend-sdk' or its corresponding type declarations.
+[typecheck] production errors: 1; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL

@@ -1,0 +1,38 @@
+# DEL-11 O-3 trial merges on the integrated head b508773bf7 (merge 73af8c68f7 plus the two docs commits) and on origin/personal fba99dbaf6 (scratch shared clone; nothing written to any branch)
+# 69453a66e6 = codex/autobyteus-792-windows-computer-engine (local tip); 79395ea203 = delivery/context-file-cases-708-round-2 (held head)
+######## merge 69453a66e6 into b508773bf7249c8ea6197e0ec15ca51bd42c52a0 (merge-base 959831e764f14b06ea2024674937a9559b44c451)
+CONFLICT (content): Merge conflict in autobyteus-web/components/chat/__tests__/workspaces/ChatWorkspaceMenu.nativeFolder.spec.ts
+CONFLICT (content): Merge conflict in autobyteus-web/components/settings/__tests__/extensions/ExtensionsManager.spec.ts
+CONFLICT (rename/delete): autobyteus-web/scripts/__tests__/npm-before.spec.ts renamed to autobyteus-web/scripts/__tests__/build-release/npm-before.spec.ts in HEAD, but deleted in 69453a66e6.
+CONFLICT (modify/delete): autobyteus-web/scripts/__tests__/build-release/npm-before.spec.ts deleted in 69453a66e6 and modified in HEAD.  Version HEAD of autobyteus-web/scripts/__tests__/build-release/npm-before.spec.ts left in tree.
+CONFLICT (content): Merge conflict in autobyteus-web/services/__tests__/node-access/api.credentialRefusal.spec.ts
+-- check:test-catalog on the merged tree
+test file `autobyteus-web/components/folderPicker/__tests__/nativeFolderConsumers.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/components/windowsSetup/__tests__/WindowsSetup.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/application/__tests__/startWindowsNode.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/application/__tests__/windowsIpc.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/windows/__tests__/windowsSetup.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/windows/__tests__/windowsStorage.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/electron/windows/__tests__/wslHost.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/stores/__tests__/windowsSharedFoldersStore.spec.ts` is in no folder line's folder; put it in its group's folder or add a line
+check:test-catalog: 8 problem(s)
+######## merge 79395ea203 into b508773bf7249c8ea6197e0ec15ca51bd42c52a0 (merge-base 3d819c6cb43e545423f3bec6a393382830ad3d40)
+CONFLICT (content): Merge conflict in autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+CONFLICT (content): Merge conflict in docs/design-cases.md
+-- check:test-catalog on the merged tree
+check:test-catalog: 3575 test files in 65 groups, 715 folder lines; OK
+######## merge 69453a66e6 into origin/personal fba99dbaf6 (without this ticket)
+######## merge 79395ea203 into origin/personal fba99dbaf6 (without this ticket)
+CONFLICT (content): Merge conflict in autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+CONFLICT (content): Merge conflict in docs/design-cases.md
+-- imports of released-task-agent-layout-fixtures on the merged tree
+344:    const { writeReleasedDataRoot } = await import("../../fixtures/app-data-migrations/released-task-agent-layout-fixtures.js");
+autobyteus-server-ts/tests/fixtures/app-data-migrations/released-task-agent-layout-fixtures.ts

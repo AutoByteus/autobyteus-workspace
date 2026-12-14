@@ -11,7 +11,6 @@ function run(command, args) {
     const child = spawn(command, args, {
       cwd: path.resolve(scriptDir, '..'),
       stdio: 'inherit',
-      shell: process.platform === 'win32' && command.endsWith('.cmd'),
     })
     child.on('error', reject)
     child.on('close', code => {
@@ -26,7 +25,7 @@ function run(command, args) {
 
 async function main() {
   if (process.platform === 'win32') {
-    await run(process.execPath, [path.join(scriptDir, 'prepare-server.mjs')])
+    console.log('The Windows app carries no AutoByteus server (autobyteus-792); nothing to prepare.')
     return
   }
 

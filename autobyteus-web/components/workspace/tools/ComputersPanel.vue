@@ -33,7 +33,8 @@
             {{ $t('workspace.components.workspace.tools.ComputersPanel.retry') }}
           </button>
         </div>
-        <DesktopTile v-if="availability === 'available'" :target="NODE_DESKTOP_TARGET" />
+        <DesktopTile v-if="availability === 'available'" ref="desktop" :target="NODE_DESKTOP_TARGET"
+          :label="node.isWindowsOwnWindow ? t('computers.yourAutoByteus') : undefined" />
         <div
           v-else-if="availability === 'error'"
           class="flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500"
@@ -78,7 +79,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, watch } from 'vue';
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { ref, computed, nextTick, onBeforeUnmount, watch } from 'vue';
 import DesktopTile from '~/components/workspace/tools/DesktopTile.vue';
 import StoppedComputerTile from '~/components/workspace/tools/StoppedComputerTile.vue';
 import { useComputerFocus, type ComputerFocusRequest } from '~/composables/useComputerFocus';
@@ -101,6 +103,8 @@ type TileHandle = { focus: () => void };
 type Item = { computer: NodeComputer; title: string; temporary: boolean };
 
 const { t } = useLocalization();
+const node = useWindowNodeContextStore();
+const desktop = ref<TileHandle | null>(null);
 const activeContextStore = useActiveContextStore();
 const activityStore = useAgentActivityStore();
 const store = useManagedComputersStore();
@@ -153,7 +157,15 @@ const handleComputerStreamEnded = (end: DesktopStreamEnd) => {
 let reaskedFor: number | null = null;
 
 const takeFocusRequest = async (request: ComputerFocusRequest | null) => {
-  if (!request || store.status === 'loading') return;
+  if (!request) return;
+  if (request.nodeDesktop) {
+    if (!desktop.value) return;
+    settleFocusRequest(request);
+    await nextTick();
+    desktop.value?.focus();
+    return;
+  }
+  if (store.status === 'loading') return;
   const item = items.value.find((listed) => listed.computer.computerId === request.computerId);
   // Starting (or a kept one stopping and starting again): its screen is taken once it runs.
   if (item && item.computer.state !== 'ready' && !(item.temporary && item.computer.state === 'stopped')) return;
@@ -172,5 +184,5 @@ const takeFocusRequest = async (request: ComputerFocusRequest | null) => {
   settleFocusRequest(request);
 };
 
-watch([focusRequest, items, () => store.status], () => { void takeFocusRequest(focusRequest.value); }, { immediate: true });
+watch([focusRequest, desktop, items, () => store.status], () => { void takeFocusRequest(focusRequest.value); }, { immediate: true });
 </script>

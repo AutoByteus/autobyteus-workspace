@@ -1,0 +1,8 @@
+# IMP-12-sdk | 4cd43dd36b1fb86b9ea3ae548069b2ec9adf8149 | 2026-12-13T19:16:01Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-application-frontend-sdk build
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+> @autobyteus/application-frontend-sdk@0.4.1 build /home/autobyteus/workspace/.codex/worktrees/module-dependency-r4-trace-id/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+# exit 0

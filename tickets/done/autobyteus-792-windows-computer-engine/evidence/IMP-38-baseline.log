@@ -1,0 +1,30 @@
+# IMP-38-baseline 2026-12-13T10:23:32Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web e2def35ba78496343eb8cead6d8281e4a87e120c; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm exec tsc --noEmit -p electron/tsconfig.typecheck.json > "$TMPDIR/main.log"; rc=$?; node - "$TMPDIR/main.log" "$rc" <<'JS'
+const baseline = Object.fromEntries(Object.entries(require('./typecheck-baseline.json')).filter(([p])=>p.startsWith('electron/')))
+const lines = require('fs').readFileSync(process.argv[2],'utf8').split('\n').filter(l=>l.includes('error TS'))
+const actual={}; for(const line of lines){ const file=line.split('(')[0]; actual[file]=(actual[file]||0)+1; if(!baseline[file])console.log(line.slice(0,200)) }
+console.log({actual,baseline}); require('assert').deepStrictEqual(actual,baseline); console.log("Matches the package's existing Electron baseline without growth")
+JS
+{
+  actual: {
+    'electron/server/__tests__/BackendPortBindFaults.spec.ts': 1,
+    'electron/server/__tests__/BaseServerManager.spec.ts': 3,
+    'electron/server/__tests__/platformServerEnvironment.spec.ts': 1,
+    'electron/server/__tests__/PortOwnerInspectorFaults.spec.ts': 2,
+    'electron/server/__tests__/StartupDelayLifecycle.spec.ts': 8,
+    'electron/server/services/__tests__/AppDataService.spec.ts': 2,
+    'electron/server/services/__tests__/HealthChecker.spec.ts': 9
+  },
+  baseline: {
+    'electron/server/__tests__/BackendPortBindFaults.spec.ts': 1,
+    'electron/server/__tests__/BaseServerManager.spec.ts': 3,
+    'electron/server/__tests__/PortOwnerInspectorFaults.spec.ts': 2,
+    'electron/server/__tests__/StartupDelayLifecycle.spec.ts': 8,
+    'electron/server/__tests__/platformServerEnvironment.spec.ts': 1,
+    'electron/server/services/__tests__/AppDataService.spec.ts': 2,
+    'electron/server/services/__tests__/HealthChecker.spec.ts': 9
+  }
+}
+Matches the package's existing Electron baseline without growth
+# exit 0

@@ -1,0 +1,3 @@
+# B-SHELL-011-prep | 2026-12-14T06:49:43Z | 7def4fb3e076423f508339ddf4027e77e07a75ec | macOS arm64; python3 -I unpack.py <scratch> 1.5.17-beta.1 mac (extracted, not installed)
+mac zip AutoByteus_personal_macos-arm64-1.5.17-beta.1.zip 399707001 bytes, SHA-512 matches latest-mac.yml
+mac app extracted (not installed), isolatedLaunchContract 2 ; resources/server present: True

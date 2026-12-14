@@ -3,11 +3,11 @@ import * as path from 'path'
 import * as fs from 'fs'
 import isDev from 'electron-is-dev'
 import type { StdioOptions } from 'child_process'
-import { BaseServerManager } from './baseServerManager'
+import { NativeServerManager } from './nativeServerManager'
 import { logger } from '../logger'
 import { getLoginShellPath } from '../utils/shellEnv'
 
-export class MacOSServerManager extends BaseServerManager {
+export class MacOSServerManager extends NativeServerManager {
   /**
    * Get path to the server root for macOS.
    */

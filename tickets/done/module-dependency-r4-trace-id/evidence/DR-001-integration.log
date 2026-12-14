@@ -1,0 +1,233 @@
+# DR-001 integration evidence · autobyteus-98 Round 4 · module-dependency-r4-trace-id
+# Merge a93ed1545678d288353105a50ba8ac5e23b4b090 = handoff 65a1e3bd7d + origin/personal a6116f224e55af7f5aeedc4b9007e0d8e9e9608c (39 base commits, no conflict)
+# Host: Linux aarch64 (kernel 6.12 linuxkit), root; Node v22.23.5, pnpm 10.28.2. Isolated runs (typechecks, vitest): env -i, disposable HOME/TMPDIR, private network namespace with only lo up, no route, cached tools only. Lines are filtered; each section keeps its header and the result lines. Trailing spaces of captured output are removed.
+
+## Impact sets (delivery-coverage-investigation.md)
+own   git diff --name-only fba99dbaf6 65a1e3bd7d : 77 paths (3 outside the ticket)
+incoming git diff --name-only 65a1e3bd7d a93ed15456 : 1915 paths
+both  : 0 paths
+incoming source change in server/core src: autobyteus-server-ts/src/person-profile/person-profile-service.ts
+
+## whitespace: git diff --check origin/personal HEAD -- . ':!tickets/in-progress/module-dependency-r4-trace-id/evidence'
+exit 0 (the API/E2E evidence logs' captured network-namespace header line ends in a space; it is verbatim output of that role and was left as recorded)
+
+## strict pnpm check:module-cycles
+Mon Dec 14 02:57:48 AM UTC 2026
+a93ed1545678d288353105a50ba8ac5e23b4b090
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = a6116f224e55af7f5aeedc4b9007e0d8e9e9608c
+base:      a6116f224e55af7f5aeedc4b9007e0d8e9e9608c
+candidate: a93ed1545678d288353105a50ba8ac5e23b4b090 (HEAD)
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+
+## licensing, hygiene, test catalog
+Mon Dec 14 02:58:01 AM UTC 2026
+a93ed1545678d288353105a50ba8ac5e23b4b090
+# bash -c python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog
+Licensing is consistent.
+Tracked files scanned: 9822
+Repository artifact hygiene check passed.
+Tracked files scanned: 120356
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r4-trace-id
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+# exit 0
+Mon Dec 14 02:58:10 AM UTC 2026
+
+## server-typecheck
+Mon Dec 14 02:58:15 AM UTC 2026
+a93ed1545678d288353105a50ba8ac5e23b4b090
+# /tmp/del98r4.WjNDbE/iso pnpm -C autobyteus-server-ts typecheck
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+outer=net:[4026532572] private=net:[4026532960] HOME=/tmp/del98r4.WjNDbE/home node=v22.23.5 pnpm=10.28.2
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 21.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 63.5s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0
+
+## web-typecheck
+Mon Dec 14 02:59:54 AM UTC 2026
+a93ed1545678d288353105a50ba8ac5e23b4b090
+# /tmp/del98r4.WjNDbE/iso pnpm -C autobyteus-web typecheck
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+outer=net:[4026532572] private=net:[4026532960] HOME=/tmp/del98r4.WjNDbE/home node=v22.23.5 pnpm=10.28.2
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 85.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 46.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0
+
+## unit26
+Mon Dec 14 03:02:32 AM UTC 2026
+a93ed1545678d288353105a50ba8ac5e23b4b090
+# /tmp/del98r4.WjNDbE/iso pnpm -C autobyteus-server-ts exec vitest run tests/agent-work-journal/services/work-journal-run-updater.test.ts tests/app-data-migrations/remove-external-runtime-working-context-snapshots/remove-external-runtime-working-context-snapshots-migration.test.ts tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts tests/unit/agent-execution/agent-ru
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+outer=net:[4026532572] private=net:[4026532960] HOME=/tmp/del98r4.WjNDbE/home node=v22.23.5 pnpm=10.28.2
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts (8 tests) 37ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts (59 tests) 618ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-compaction.test.ts (11 tests) 440ms
+ ✓ tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts (2 tests) 132ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts (30 tests) 118ms
+ ✓ tests/unit/agent-memory/agent-run-memory-recorder.test.ts (10 tests) 93ms
+ ✓ tests/unit/agent-execution/backends/codex/events/codex-compaction-abandon.test.ts (12 tests) 99ms
+ ✓ tests/unit/run-history/projection/preface-notice-order.test.ts (11 tests) 55ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-event-time.test.ts (5 tests) 50ms
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts (11 tests) 88ms
+ ✓ tests/app-data-migrations/remove-external-runtime-working-context-snapshots/remove-external-runtime-working-context-snapshots-migration.test.ts (4 tests) 80ms
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts (6 tests) 40ms
+ ✓ tests/unit/agent-execution/runtime-switch/runtime-switch-failed-attempts.test.ts (4 tests) 45ms
+ ✓ tests/unit/run-history/projection/runtime-switch-chat-history.test.ts (5 tests) 82ms
+ ✓ tests/unit/runtime-handover-notices/runtime-handover-notice-transition.test.ts (3 tests) 45ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-compaction-checkpoint.test.ts (9 tests) 49ms
+ ✓ tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts (12 tests) 30ms
+ ✓ tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts (5 tests) 38ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts (11 tests) 39ms
+ ✓ tests/unit/agent-execution/agent-runs/input-shown-preface.test.ts (10 tests) 28ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-native-argument-persistence.test.ts (2 tests) 20ms
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts (6 tests) 28ms
+ ✓ tests/unit/agent-memory/message-sender-recording.test.ts (4 tests) 16ms
+ ✓ tests/unit/run-history/projection/runtime-switch-marker-units.test.ts (3 tests) 12ms
+ ✓ tests/unit/agent-memory/external-runtime-user-message-identity.test.ts (2 tests) 10ms
+ ✓ tests/unit/restart-resume/restart-notice.test.ts (7 tests) 8ms
+ Test Files  26 passed (26)
+      Tests  252 passed (252)
+   Duration  48.91s (transform 6.51s, setup 1.53s, import 40.21s, tests 2.30s, environment 2ms)
+# exit 0
+
+## core-id
+Mon Dec 14 03:03:26 AM UTC 2026
+a93ed1545678d288353105a50ba8ac5e23b4b090
+# /tmp/del98r4.WjNDbE/iso pnpm -C autobyteus-ts exec vitest run tests/unit/memory/raw-trace-id.test.ts --no-watch --reporter=verbose
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+outer=net:[4026532572] private=net:[4026532960] HOME=/tmp/del98r4.WjNDbE/home node=v22.23.5 pnpm=10.28.2
+ ✓ tests/unit/memory/raw-trace-id.test.ts > raw-trace ids written in the same millisecond > createRawTraceId keeps the time and adds a random part 2ms
+ ✓ tests/unit/memory/raw-trace-id.test.ts > raw-trace ids written in the same millisecond > two user inputs of one turn get different ids 3ms
+ ✓ tests/unit/memory/raw-trace-id.test.ts > raw-trace ids written in the same millisecond > two traces of one type in one turn, appended without an id, get different ids 1ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  749ms (transform 454ms, setup 102ms, import 484ms, tests 7ms, environment 0ms)
+# exit 0
+
+## api10
+Mon Dec 14 03:03:27 AM UTC 2026
+a93ed1545678d288353105a50ba8ac5e23b4b090
+# /tmp/del98r4.WjNDbE/iso pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts --no-watch --reporter=verbose
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+outer=net:[4026532572] private=net:[4026533103] HOME=/tmp/del98r4.WjNDbE/home node=v22.23.5 pnpm=10.28.2
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > serves local replay dynamic and MCP Codex tool rows through getRunProjection 16ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > reopens a newly recorded provider-shaped Codex command failure with its enriched diagnostic 15ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > projects an active name-bearing result without recovering archived call arguments 12ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > preserves Codex reasoning across runtime writes and reloads through getRunProjection 9ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > preserves the exact packaged tool-update reasoning sequence through GraphQL reload 15ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > returns empty standalone Codex projection instead of native recovery when local replay is absent 5ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2) 667ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3) 899ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4) 585ms
+ ✓ tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts > Codex MCP tool arguments memory/projection integration > persists an early MCP call plus minimal result and projects both UI surfaces 9ms
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Duration  24.50s (transform 12.19s, setup 294ms, import 20.36s, tests 2.84s, environment 0ms)
+# exit 0
+
+## Secret Gate
+# scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 10 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+Mon Dec 14 03:04:00 AM UTC 2026
+
+# ===== Second refresh: origin/personal moved a6116f224e -> 49738e52995af351092b709d4a2600bbbcdd2f16 (14 commits, autobyteus-830) while delivery was in progress =====
+# Merge 679bde42db02f35f5f89ce130c40ce9da9779a7f = a93ed1545678d288353105a50ba8ac5e23b4b090 + origin/personal 49738e5299, no conflict. HEAD...origin/personal = 11 ahead / 0 behind at 03:08 UTC.
+incoming2 git diff --name-only a6116f224e 49738e5299 : 91 paths (7 outside tickets: devkit test, frontend SDK agent-chat src and tests, docs/custom-application-development.md)
+both with own paths : 0; lockfile, package manifests, tsconfig, vitest, scripts, core, server src, frontend SDK export lines: unchanged
+git diff --check origin/personal HEAD (outside captured API/E2E evidence): exit 0
+
+## strict pnpm check:module-cycles (second)
+Mon Dec 14 03:08:13 AM UTC 2026
+679bde42db02f35f5f89ce130c40ce9da9779a7f
+target:    origin/personal = 49738e52995af351092b709d4a2600bbbcdd2f16
+base:      49738e52995af351092b709d4a2600bbbcdd2f16
+candidate: 679bde42db02f35f5f89ce130c40ce9da9779a7f (HEAD)
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+Mon Dec 14 03:08:24 AM UTC 2026
+
+## licensing, hygiene, test catalog (second)
+Licensing is consistent.
+Tracked files scanned: 9822
+Repository artifact hygiene check passed.
+Tracked files scanned: 120440
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/aut
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+# exit 0
+
+## server-typecheck2
+Mon Dec 14 03:08:38 AM UTC 2026
+679bde42db02f35f5f89ce130c40ce9da9779a7f
+# /tmp/del98r4.WjNDbE/iso pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.8s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 57.8s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0
+
+## web-typecheck2
+Mon Dec 14 03:10:04 AM UTC 2026
+679bde42db02f35f5f89ce130c40ce9da9779a7f
+# /tmp/del98r4.WjNDbE/iso pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 75.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 45.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0
+
+## Secret Gate (second)
+secret gate: scanning 11 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+
+# ===== Third refresh: origin/personal 49738e5299 -> 6ae9c73e53f0fd1fdefcee88da85010a76c9b530 (1 commit: chore(release) autobyteus-web/package.json version 1.5.16 -> 1.5.17-beta.1) =====
+# Merge 20ef8891ae972a4a870c2b8897660f76061cc07c = 679bde42db + origin/personal 6ae9c73e53, no conflict. HEAD...origin/personal = 12 ahead / 0 behind at 03:14 UTC. Typechecks and tests not rerun (nothing they read changed).
+git diff --check origin/personal HEAD (outside captured API/E2E evidence): exit 0
+## strict pnpm check:module-cycles (third)
+target:    origin/personal = 6ae9c73e53f0fd1fdefcee88da85010a76c9b530
+candidate: 20ef8891ae972a4a870c2b8897660f76061cc07c (HEAD)
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+## licensing, hygiene, test catalog (third)
+Licensing is consistent.
+Tracked files scanned: 9822
+Repository artifact hygiene check passed.
+Tracked files scanned: 120440
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+# exit 0
+## Secret Gate (third)
+secret gate: scanning 12 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0

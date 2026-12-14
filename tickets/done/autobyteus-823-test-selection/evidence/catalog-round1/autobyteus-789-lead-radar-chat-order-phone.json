@@ -1,0 +1,80 @@
+{
+ "name": "autobyteus-789-lead-radar-chat-order-phone",
+ "picked": [
+  "agent-runs",
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "collaboration",
+  "node-access",
+  "others",
+  "phone",
+  "restart-resume",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "run-history",
+  "run-settings",
+  "server-lifecycle",
+  "streaming",
+  "teams",
+  "ts-agent",
+  "ts-memory"
+ ],
+ "why": {
+  "app-runtime": "Reopen, idle shutdown, the per-binding queue, the worker protocol, the conversation read and standalone host routes all change in the application engine and orchestration.",
+  "app-sdks": "Contracts, backend SDK, frontend SDK (client methods, validator, agent-chat panel), devkit templates and contract version 7 change.",
+  "app-pages": "The chat panel mounts in app pages, and the page REST routes and page transport gain conversation read, reopen and interrupt.",
+  "app-catalog": "Built-in app manifests and bundle compatibility move to frontend contract 7, which affects install and listing checks.",
+  "app-config": "The phone Configure screen for every app is redrawn with sheets, help text and a Save bar.",
+  "phone": "Phone Configure rows, new choice, text and multi-choice sheets, and the New run and Run settings model rows change.",
+  "run-settings": "The model-setting edit rules are extracted into a composable shared by the desktop ModelConfigSection and the phone rows, so launch and run settings must be rechecked.",
+  "agent-runs": "Agent run service gains an idle-shutdown preparation, interrupt and restore access, and the run-end and turn-end semantics are affected.",
+  "streaming": "The stream projector adds tool events and maps TURN_FAILED to ERROR; the subscription now guarantees one turn end per turn, and the team event union grows.",
+  "run-history": "Conversation read maps the run-history projections into entries, and idle shutdown records the run as terminated in the history catalog.",
+  "restart-resume": "Reopen restores ended runs with their memory, and the native restore now uses the current system prompt.",
+  "rt-native": "The native runtime restore changes: the current system prompt goes into the restored working context.",
+  "rt-codex": "Restored runs must follow current instructions and turn failures now surface as TURN_FAILED, so Codex restore and failed turns must be rechecked.",
+  "rt-claude": "Restore, instructions and turn-failure handling are shared with Claude, which must still behave on reopen.",
+  "ts-memory": "WorkingContextSnapshotBootstrapper and MemoryManager change so restore replaces the system message.",
+  "ts-agent": "The restored native agent bootstrap path and system prompt processing interact with the new restore behavior.",
+  "teams": "RootTeamRun gains tryPrepareShutdownIfQuiet and shutDownIfQuiet is rewritten on it; the team event union gains TURN_FAILED; team reopen and interrupt are added.",
+  "collaboration": "Delegated run idle shutdown uses the rewritten team-root quiet shutdown, so its tests must stay green.",
+  "node-access": "New owner-only page routes need entries in the node route permissions.",
+  "server-lifecycle": "Runtime contracts, platform compositions and worker context wiring change.",
+  "build-release": "The module-cycle check (the delivery repair moves the history port and the agent-chat entry), SDK packaging and verify-packed, and the devkit and release version all need checking."
+ },
+ "expected": 50,
+ "hit": 45,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/app-data-migrations/migrate-native-working-context-snapshots-v5/migrate-native-working-context-snapshots-v5-migration.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/projects/projects-startup-migration.e2e.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts",
+   "remote-collaboration"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts",
+   "computers"
+  ]
+ ],
+ "added": 11,
+ "added_hit": 11,
+ "added_missed": [],
+ "cost_files": 1374,
+ "all_files": 3426,
+ "meta": "{\"seconds\":16.789}"
+}

@@ -1,0 +1,154 @@
+# IMP-134-stop-before 2026-12-13T18:19:26Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 27ec7fa98d3a74de482957aa62ecb083c3fe6014; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm -C autobyteus-web test:electron --run --maxWorkers=1 WindowsServerConnections.spec.ts WindowsServerManagerShutdown.spec.ts -t 'keep-alive connection|both Chromium sessions|nothing launched|hold exited|residual desktop|one session'
+# Red before production edits; test-only working changes for this case on the SHA above.
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 WindowsServerConnections.spec.ts WindowsServerManagerShutdown.spec.ts -t 'keep-alive connection|both Chromium sessions|nothing launched|hold exited|residual desktop|one session'
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ❯ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests | 8 failed | 15 skipped) 19ms
+   ↓ launches with argv and the three names only; the secret goes to stdin and changes on restart
+   × releases both Chromium sessions around DS-B5: quit 7ms
+     → expected "spy" to be called with arguments: [ 'autobyteus-node-requests' ]
+
+Number of calls: 0
+
+   × releases both Chromium sessions around DS-B5: restart 1ms
+     → expected "spy" to be called with arguments: [ 'autobyteus-node-requests' ]
+
+Number of calls: 0
+
+   × releases both Chromium sessions around DS-B5: restart-wsl 1ms
+     → expected "spy" to be called with arguments: [ 'autobyteus-node-requests' ]
+
+Number of calls: 0
+
+   × releases both Chromium sessions around DS-B5: previous 1ms
+     → expected "spy" to be called with arguments: [ 'autobyteus-node-requests' ]
+
+Number of calls: 0
+
+   ✓ does not open a WSL session on quit if nothing launched 0ms
+   × stops the desktop exactly once when its hold exited before health 4ms
+     → expected [ 'port', 'hold' ] to deeply equal [ 'port', 'hold', 'stop' ]
+   × stops the desktop exactly once when its hold exited after health 2ms
+     → expected [ 'port', 'hold' ] to deeply equal [ 'port', 'hold', 'stop' ]
+   × forces only if the residual desktop cannot be stopped 1ms
+     → expected "spy" to be called once, but got 0 times
+   × does not skip cleanup or force a healthy stop if one session is already unavailable 1ms
+     → expected "spy" to be called 2 times, but got 0 times
+   ↓ logs detached desktop processes from a clean stop without terminating WSL
+   ↓ stops a previous healthy instance before even checking the port
+   ↓ terminates only AutoByteus on timeout
+   ↓ terminates only AutoByteus on nonzero
+   ↓ does not launch if stopped while reading shares
+   ↓ waits across update downtime before ready: succeeded
+   ↓ waits across update downtime before ready: failed
+   ↓ keeps the previous node usable on NEEDS_NEW_IMAGE
+   ↓ refuses restart during a share change; otherwise stops, shuts down WSL, then starts
+   ↓ stops at the failing restart stage: STOP_FAILED
+   ↓ stops at the failing restart stage: SHUTDOWN_FAILED
+   ↓ stops at the failing restart stage: START_FAILED
+   ↓ reads the requested setting only from wsl2
+   ↓ re-reads config age against the VM, even after an external restart and a later edit
+ ❯ server/__tests__/WindowsServerConnections.spec.ts (1 test | 1 failed) 28ms
+   × uses one keep-alive connection for health and C1 and drains both sides of the stop 28ms
+     → expected 2 to be 1 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/WindowsServerConnections.spec.ts > uses one keep-alive connection for health and C1 and drains both sides of the stop
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/__tests__/WindowsServerConnections.spec.ts:73:26
+     71|       '/rest/health keep-alive', '/rest/health keep-alive', '/rest/nod…
+     72|     ])
+     73|     expect(clients.size).toBe(1)
+       |                          ^
+     74|     await manager.stopServer()
+     75|     expect(closedBeforeStop).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > releases both Chromium sessions around DS-B5: quit
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > releases both Chromium sessions around DS-B5: restart
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > releases both Chromium sessions around DS-B5: restart-wsl
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > releases both Chromium sessions around DS-B5: previous
+AssertionError: expected "spy" to be called with arguments: [ 'autobyteus-node-requests' ]
+
+Number of calls: 0
+
+ ❯ server/__tests__/WindowsServerManagerShutdown.spec.ts:99:34
+     97|   expect(host.asRoot).toHaveBeenCalledExactlyOnceWith(['--stop'], 1500…
+     98|   expect(host.terminate).not.toHaveBeenCalled()
+     99|   expect(sessions.fromPartition).toHaveBeenCalledWith(NODE_REQUEST_PAR…
+       |                                  ^
+    100|   const stop = host.asRoot.mock.invocationCallOrder[0]
+    101|   for (const session of [sessions.main, sessions.window]) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > stops the desktop exactly once when its hold exited before health
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > stops the desktop exactly once when its hold exited after health
+AssertionError: expected [ 'port', 'hold' ] to deeply equal [ 'port', 'hold', 'stop' ]
+
+- Expected
++ Received
+
+  [
+    "port",
+    "hold",
+-   "stop",
+  ]
+
+ ❯ server/__tests__/WindowsServerManagerShutdown.spec.ts:133:17
+    131|   await Promise.all([manager.stopServer(), manager.stopServer()])
+    132|   await manager.stopServer()
+    133|   expect(calls).toEqual(['port', 'hold', 'stop'])
+       |                 ^
+    134|   expect(host.terminate).not.toHaveBeenCalled()
+    135|   expect(sessions.main.closeAllConnections).toHaveBeenCalledTimes(2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > forces only if the residual desktop cannot be stopped
+AssertionError: expected "spy" to be called once, but got 0 times
+ ❯ server/__tests__/WindowsServerManagerShutdown.spec.ts:144:26
+    142|   host.asRoot.mockRejectedValueOnce(new Error('failed stop'))
+    143|   await manager.stopServer()
+    144|   expect(host.terminate).toHaveBeenCalledOnce()
+       |                          ^
+    145|   expect(sessions.window.closeAllConnections).toHaveBeenCalledTimes(2)
+    146| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > does not skip cleanup or force a healthy stop if one session is already unavailable
+AssertionError: expected "spy" to be called 2 times, but got 0 times
+ ❯ server/__tests__/WindowsServerManagerShutdown.spec.ts:155:47
+    153|   expect(host.asRoot).toHaveBeenCalledOnce()
+    154|   expect(host.terminate).not.toHaveBeenCalled()
+    155|   expect(sessions.window.closeAllConnections).toHaveBeenCalledTimes(2)
+       |                                               ^
+    156| })
+    157|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  9 failed | 1 passed | 15 skipped (25)
+   Start at  19:19:27
+   Duration  567ms (transform 100ms, setup 0ms, collect 212ms, tests 47ms, environment 0ms, prepare 82ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

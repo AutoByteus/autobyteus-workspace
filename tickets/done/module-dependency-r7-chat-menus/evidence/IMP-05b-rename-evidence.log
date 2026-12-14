@@ -1,0 +1,63 @@
+# IMP-05b-rename-evidence | f1c24425b7 | 2026-12-14T10:58:28Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/tickets/in-progress/module-dependency-r7-chat-menus/evidence/IMP-scripts/imp-rename-evidence.sh
+base 4d7ac9f562f97fced3f83d7f5911ba2452bb2c2b, HEAD f1c24425b7
+## git diff -M --stat base..HEAD (product paths)
+ autobyteus-web/components/chat/ChatTargetMenu.vue      |  2 +-
+ autobyteus-web/components/chat/ChatWorkspaceMenu.vue   |  2 +-
+ .../chat/__tests__/composer/chatComposerMenus.spec.ts  | 18 ++++++++++++++++--
+ .../components/run-settings/RunMemberRow.vue           |  2 +-
+ .../components/run-settings/RunSubjectHeader.vue       |  2 +-
+ .../components/run-settings/RunTargetSwitcher.vue      |  2 +-
+ .../composables/agentInput/useComposerMentionMenu.ts   |  2 +-
+ .../composables/chat/useChatComposerOptions.ts         |  2 +-
+ .../{components => utils}/chat/chatComposerMenus.ts    |  0
+ 9 files changed, 23 insertions(+), 9 deletions(-)
+## git diff -M --summary base..HEAD (product paths)
+ rename autobyteus-web/{components => utils}/chat/chatComposerMenus.ts (100%)
+## git diff -M --name-status base..HEAD (product paths)
+M	autobyteus-web/components/chat/ChatTargetMenu.vue
+M	autobyteus-web/components/chat/ChatWorkspaceMenu.vue
+M	autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+M	autobyteus-web/components/run-settings/RunMemberRow.vue
+M	autobyteus-web/components/run-settings/RunSubjectHeader.vue
+M	autobyteus-web/components/run-settings/RunTargetSwitcher.vue
+M	autobyteus-web/composables/agentInput/useComposerMentionMenu.ts
+M	autobyteus-web/composables/chat/useChatComposerOptions.ts
+R100	autobyteus-web/components/chat/chatComposerMenus.ts	autobyteus-web/utils/chat/chatComposerMenus.ts
+## content of the moved file identical to the base's (git show base:old vs HEAD:new)
+IDENTICAL: 8166d0465056a4edd3e8d2754e5418c5a371b953e54c367abdefc140fa9e95ea
+## the old path is absent at HEAD
+absent
+## specifier lines changed (git diff -U0, non-rename files)
+-import type { ChatTargetOption } from '~/components/chat/chatComposerMenus'
++import type { ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+-import { filterWorkspaceOptions } from '~/components/chat/chatComposerMenus'
++import { filterWorkspaceOptions } from '~/utils/chat/chatComposerMenus'
+-import { filterTargets } from '../../chatComposerMenus'
++import { filterTargets, initialsFor } from '~/utils/chat/chatComposerMenus'
+-    const { filterWorkspaceOptions } = await import('../../chatComposerMenus')
++    const { filterWorkspaceOptions } = await import('~/utils/chat/chatComposerMenus')
++describe('initialsFor', () => {
++  it.each([
++    ['two words give two upper-case initials', 'Product Review', 'PR'],
++    ['more than two words give the first two', 'Product Review Team', 'PR'],
++    ['extra whitespace is ignored', '  Product \t  Review  ', 'PR'],
++    ['one word gives one initial', 'Codex', 'C'],
++    ['a lower-case name is upper-cased', 'code reviewer', 'CR'],
++    ['an empty name gives AI', '', 'AI'],
++    ['a blank name gives AI', '   ', 'AI'],
++  ])('%s', (_case, name, expected) => {
++    expect(initialsFor(name)).toBe(expected)
++  })
++})
+-import { initialsFor } from '~/components/chat/chatComposerMenus'
++import { initialsFor } from '~/utils/chat/chatComposerMenus'
+-import { initialsFor } from '~/components/chat/chatComposerMenus'
++import { initialsFor } from '~/utils/chat/chatComposerMenus'
+-import { initialsFor } from '~/components/chat/chatComposerMenus'
++import { initialsFor } from '~/utils/chat/chatComposerMenus'
+-import { filterTargets, initialsFor, type ChatTargetOption } from '~/components/chat/chatComposerMenus'
++import { filterTargets, initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+-import { initialsFor, type ChatTargetOption } from '~/components/chat/chatComposerMenus'
++import { initialsFor, type ChatTargetOption } from '~/utils/chat/chatComposerMenus'
+# exit 0

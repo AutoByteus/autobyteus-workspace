@@ -1,0 +1,46 @@
+{
+ "name": "autobyteus-737-extension-names",
+ "picked": [
+  "build-release",
+  "computers",
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "extensions": "The extension id and name change, ExtensionItem gains a `provides` field, the GraphQL type and the Extensions page group change, and the manager, catalog and package tests are affected.",
+  "remote-collaboration": "Peer rows gain `provider`, and the peer store, directory, pairing, connector and the Paired list change, along with the private network listener and role messages.",
+  "node-access": "The admission rule (NAS-47) now matches a caller by provider plus machine, so the NodeAccessGate and NodeKeyPeerVerifier are touched.",
+  "migrations": "Two new sealed app-data migrations (extension id folder and key, peers.json provider) are appended to the registry, with order and idempotency tests.",
+  "settings": "The Nodes settings page, the Private network card, the join and blocked notices, and the Extensions settings page and its texts change.",
+  "web-shell": "en and zh-CN localization texts change, and the web extensions store and types change.",
+  "server-lifecycle": "The migration runner runs at startup, and the private-network composition and listener wiring change.",
+  "remote-access": "Private network pairing and the access gate sit next to phone pairing and access codes, so the shared pairing and admission paths need a regression run.",
+  "build-release": "The rename touches RELEASE.md, workflows, scripts and the extensions catalog check, and a rename-completeness search is required.",
+  "computers": "The Docker node guide text (`dockerGuide.connectStep3`) changes, and Docker nodes use the private network."
+ },
+ "expected": 51,
+ "hit": 49,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts",
+   "UNASSIGNED"
+  ],
+  [
+   "autobyteus-web/stores/__tests__/remoteCollaborationStore.spec.ts",
+   "collaboration"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 590,
+ "all_files": 3285,
+ "meta": "{\"seconds\":9.106}"
+}

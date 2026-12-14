@@ -1,3 +1,4 @@
+import { AUTOMATIC_SWITCH_TASK_KIND } from "@autobyteus/collaboration-stream-contracts";
 import { isDeepStrictEqual } from "node:util";
 import { SETTINGS_LAUNCH_SOURCE, type LaunchConfigurationSource } from "../../agent-collaboration/domain/launch-configuration-source.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
@@ -137,9 +138,6 @@ export const commitRuntimeSwitchOnRecord = <T extends Readonly<{
   const { pendingRuntimeSwitch: _pending, ...rest } = record;
   return { kind: "committed", record: { ...rest, platformAgentRunId } as unknown as T };
 };
-
-/** The task kind an automatic switch's router choice records (a Model Router source names one; the switch has no Task). */
-export const AUTOMATIC_SWITCH_TASK_KIND = "runtime switch";
 
 /**
  * autobyteus-646 R-19: the launch source an in-place runtime switch records, who chose it (`model_router`,

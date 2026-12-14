@@ -1,0 +1,50 @@
+# A-BOOT replacement pair 2026-12-13 Darwin arm64 DEC-010; env -i PATH=<system> HOME=<root> TMPDIR=<root> node T/evidence/A-BOOT.mjs boot
+ 7:26  up 15 mins, 8 users, load averages: 27.91 55.72 62.89
+# system counts: limactl=0 Virtualization.VirtualMachine=0
+# owned limactl, VM and client processes: 0
+# boot 2026-12-13T06:26:43.717Z /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-netplan 8b1482dc2be817ffb62d5efb911100964f44d036 v22.23.1 uid 501 root /private/tmp/np792a-nDlCQ2CJ load1 27.90625
+packed contract 4, identical server SHA256 2f70509f8931a1f2c2b7632f52a1da3e6cc90729df7d412d4571b7b498b5cffc
+2026-12-13T06:26:43.738Z first Downloading Lima 2.3.1 (1 of 4)
+2026-12-13T06:26:43.738Z first install: downloading Lima 2.3.1 from /private/tmp/np792a-nDlCQ2CJ/pins/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-13T06:26:43.798Z first Downloading Ubuntu 26.04 (2 of 4)
+2026-12-13T06:26:43.798Z first install: downloading Ubuntu 26.04 from /private/tmp/np792a-nDlCQ2CJ/pins/ubuntu-26.04-server-cloudimg-arm64-20261129.img
+2026-12-13T06:26:44.665Z first Downloading Docker Engine 29.10.1 (3 of 4)
+2026-12-13T06:26:44.665Z first install: downloading Docker Engine 29.10.1 from /private/tmp/np792a-nDlCQ2CJ/pins/docker-29.10.1-linux-aarch64.tgz
+2026-12-13T06:26:44.744Z first Downloading Docker CLI 29.10.2 (4 of 4)
+2026-12-13T06:26:44.746Z first install: downloading Docker CLI 29.10.2 from /private/tmp/np792a-nDlCQ2CJ/pins/docker-29.10.2-darwin-aarch64.tgz
+2026-12-13T06:26:45.118Z first boot begin load1 26.55224609375
+2026-12-13T06:26:45.118Z first Creating the virtual machine
+2026-12-13T06:26:45.118Z first install: creating the virtual machine
+2026-12-13T06:27:00.346Z first boot end load1 23.1396484375
+2026-12-13T06:27:00.346Z first start bracket ms 15227.8 vs 180000 ms
+2026-12-13T06:27:00.346Z first Installing Docker in the virtual machine
+2026-12-13T06:27:00.346Z first install: installing Docker in the virtual machine
+2026-12-13T06:27:02.651Z first install: Docker 29.10.1 answers in the virtual machine
+2026-12-13T06:27:06.778Z first install: the virtual machine is set up and stopped
+2026-12-13T06:27:06.779Z first whole install hook ms (incl transfers, guest probe and stop) 23042.5
+first serial new bytes 618 failed wait-online 0 guest probe 0 boot hash 1bc8fc879ffc
+first stopped, ready; vz; internal_netplanOptional="true"; mounts=[]; containerd off; disk name/dev/ino/birthNs disk/16777233/914826723/1797143206293506728
+2026-12-13T06:27:06.844Z update Downloading Docker Engine 29.10.2 (1 of 1)
+2026-12-13T06:27:06.844Z update install: downloading Docker Engine 29.10.2 from /private/tmp/np792a-nDlCQ2CJ/pins/docker-29.10.2-linux-aarch64.tgz
+2026-12-13T06:27:06.922Z update install: updating Docker Engine 29.10.2; the virtual machine is kept
+2026-12-13T06:27:06.922Z update boot begin load1 21.92724609375
+2026-12-13T06:27:06.923Z update Starting the virtual machine
+2026-12-13T06:27:13.029Z update boot end load1 20.8115234375
+2026-12-13T06:27:13.029Z update start bracket ms 6106.2 vs 180000 ms
+2026-12-13T06:27:13.029Z update Updating Docker in the virtual machine to Docker Engine 29.10.2
+2026-12-13T06:27:16.288Z update install: Docker 29.10.2 answers in the virtual machine
+2026-12-13T06:27:20.412Z update install: updated; the virtual machine is kept and stopped
+2026-12-13T06:27:20.414Z update whole install hook ms (incl transfers, guest probe and stop) 13570.7
+update serial new bytes 618 failed wait-online 0 guest probe 0 boot hash c5b2e30c42fa
+update stopped, ready; vz; internal_netplanOptional="true"; mounts=[]; containerd off; disk name/dev/ino/birthNs disk/16777233/914826723/1797143206293506728
+same disk and image, changed only guest engine
+isolated limactl delete --force c exit 0
+package stop complete; instance absent
+# node exit 0
+ 7:27  up 16 mins, 8 users, load averages: 19.14 49.98 60.46
+# system counts: limactl=0 Virtualization.VirtualMachine=0
+# owned limactl, VM and client processes: 0
+# exit 0
+# Sun Dec 13 07:27:40 CET 2026 exact roots /private/tmp/np792a-jNCXegzD and /private/tmp/np792a-nDlCQ2CJ absent; all five pinned downloads and raw VM files removed.
+# system counts: limactl=0 Virtualization.VirtualMachine=0
+# owned limactl, VM and client processes: 0

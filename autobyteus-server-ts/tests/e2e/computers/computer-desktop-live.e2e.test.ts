@@ -6,7 +6,7 @@
  * (`vi.mock` below: `start` answers the test engine's endpoint, `stop` leaves it running); no provider or extension is
  * involved. The real role with the real provider is proven in `computer-engine-live.e2e.test.ts` (CEL), and the real
  * role with a catalog-installed stand-in provider in `computer-live.e2e.test.ts` and
- * `../applications/application-computers-live.e2e.test.ts`. The tools are called by the scripted AGY runtime (`CALL_TOOL:`; each result read from its tool log, AGY_FAKE_TOOL_LOG). Before the
+ * `../applications/computers/application-computers-live.e2e.test.ts`. The tools are called by the scripted AGY runtime (`CALL_TOOL:`; each result read from its tool log, AGY_FAKE_TOOL_LOG). Before the
  * base image is published (DEC-008), the plain computer's image is the locally built base with the Chromium switch, and
  * the idle time is 2 minutes instead of 30 (TESTING.md § Computers: the manager in-process with the local image). The
  * screen is read and driven by a minimal RFB client in this test over the real WebSocket route, as Studio's noVNC does.

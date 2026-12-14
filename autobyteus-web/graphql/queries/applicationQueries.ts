@@ -33,13 +33,34 @@ export const ApplicationDetailFields = gql`
   ${ApplicationTechnicalDetailsFields}
 `
 
+// autobyteus-816: the installed applications the node refused, read with the runnable ones (the phone reads it too).
+export const UnavailableApplicationFields = gql`
+  fragment UnavailableApplicationFields on UnavailableApplication {
+    __typename
+    applicationId
+    packageId
+    name
+    installedVersion
+    sourceKind
+    removable
+    listingId
+    fileName
+    refusal
+    detail
+  }
+`
+
 export const ListApplications = gql`
   query ListApplications {
     listApplications {
       ...ApplicationCatalogFields
     }
+    listUnavailableApplications {
+      ...UnavailableApplicationFields
+    }
   }
   ${ApplicationCatalogFields}
+  ${UnavailableApplicationFields}
 `
 
 export const GetApplicationById = gql`

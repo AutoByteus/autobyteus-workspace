@@ -1,0 +1,27 @@
+# API-08: cause probe. command: node --test --test-name-pattern=<the two cases> tests/application-config-engine.test.mjs tests/autobyteus-engine.test.mjs
+# macOS 26.5.2 arm64, Node v22.23.1, pnpm 10.28.2, npm 10.9.8; fresh clone (git clone --no-local), isolated HOME, CI=true; 2026-12-14; only dist/engine/minimum-autobyteus-version.js edited (restored after)
+# probe: the two failing tests with only the recorded minimum put back to 1.5.16-beta.9 (dist of 78c7186c83)
+# load at start: 47.47 35.96 29.87
+TAP version 13
+# Subtest: openConfigureEngine: the capability is known first; run returns the result; the announcement goes to stderr
+ok 1 - openConfigureEngine: the capability is known first; run returns the result; the announcement goes to stderr
+  ---
+  duration_ms: 221.932625
+  type: 'test'
+  ...
+# Subtest: validate runs the engine check in a separate process and reports the installation version
+ok 2 - validate runs the engine check in a separate process and reports the installation version
+  ---
+  duration_ms: 333.506875
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 421.277917
+# exit: 0

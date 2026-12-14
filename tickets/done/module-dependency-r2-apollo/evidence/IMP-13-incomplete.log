@@ -1,0 +1,7 @@
+# IMP-13-nuxt | 9a3726c7d9a82a9aed3dba965fa684f6ffad831b | 2026-12-12T19:10:57Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# clean pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+# Partial initial run stopped by implementation engineer (SIGTERM, exit 143); not acceptance evidence.
+ ❯ stores/__tests__/projectRunsStore.spec.ts (11 tests | 1 failed) 84ms
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 8ms
+     → expected "spy" to be called 2 times, but got 4 times
+# Completed file rows before interruption: 218

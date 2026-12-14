@@ -278,9 +278,9 @@ Model Router (an agent definition with `"internal": true`).
   (`AgentCard.vue`).
 - Server rule and the surfaces it covers:
   [Agent Definition: Internal Agents](../../autobyteus-server-ts/docs/modules/agent_definition.md#internal-agents).
-- Tests: `components/settings/__tests__/ShowInternalAgentsCard.spec.ts`,
+- Tests: `components/settings/__tests__/settings/ShowInternalAgentsCard.spec.ts`,
   `components/agents/__tests__/AgentCard.spec.ts`;
-  `tests/e2e/internal-agents-probe.mjs` (`pnpm test:e2e:internal-agents`, after a
+  `tests/e2e/agent-definitions/internal-agents-probe.mjs` (`pnpm test:e2e:internal-agents`, after a
   server build) drives the Agents page, featured picker, run history and the
   switch in a real browser against a real node with a file-authored internal
   agent.
@@ -541,6 +541,12 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   that node from Controlled nodes through the list's own removal, with this app's credential). In another node's
   window, the panels explain that computers are managed in that node's own app.
 
+  In the Windows app's own window (autobyteus-792) the panels also show without the engine, and start with
+  **Your AutoByteus**, the app's own WSL Linux: its version, disk use and drive, **Open** (its screen) and
+  **Restart**. A Windows folder is shared with that Linux first
+  ([Electron Packaging](./electron_packaging.md#windows-autobyteus-in-its-own-linux)). After the app's first
+  setup, the first opening of this page installs the Computer Engine when a build is offered.
+
   In **Shared folders**, choose **Open** to put files in AutoByteus-Shared, or **Add folder** to pick an existing
   folder. A computer gets only the folders requested for it. The default access is **Read**. Choose **Read, write**
   to allow changes and deletions. The panel explains why a folder such as `~/.ssh` is refused. The
@@ -555,7 +561,9 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   retry steps under the card's message line (`EngineUpdateSteps.vue`, in the card's `notice` slot: nothing was deleted,
   the computers and their files are kept; Update again; if it fails again, restart this computer and Update again; if
   it still fails, copy the line above when asking for help. They name only the version tried: after a replacement the
-  installed version reads "Not set up" until an Update succeeds, SR-025); Remove names the kept computers it forgets. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
+  installed version reads "Not set up" until an Update succeeds, SR-025); Remove names the kept computers it forgets. Where no build exists (an Intel Mac) the card says so with its platforms; in the Windows app's own window
+  it reads "The Computer Engine is not available for this computer yet." until the engine has a build for the
+  app's WSL Linux (`linux-x64`), with the panels still there; on a node in a
   container it is "Not available on this node": "This node runs in Docker; Computer Engine works for AutoByteus
   running directly on a computer." (the container reason takes the extension's name, so it serves Your VPN too).
   An agent's `create_computer` refused with `COMPUTER_ENGINE_UNAVAILABLE` points the user here.
@@ -789,7 +797,7 @@ states.
   (download bytes or loading), Not downloaded with **Download** (which prepares
   it; no Cancel), or Unavailable with the reason and **Retry**. While the model
   is unavailable every Project shows Unavailable without actions.
-- `tests/e2e/embedding-settings-probe.mjs` (`pnpm test:e2e:embedding-settings`)
+- `tests/e2e/llm-providers/embedding-settings-probe.mjs` (`pnpm test:e2e:embedding-settings`)
   drives the section against a real node on a fresh data root, with real
   downloads of the small LEAF-IR model.
 
@@ -869,7 +877,7 @@ versions, and starts the vendor's own update and login commands.
 - **Privacy.** No sign-in URL, code, token or account detail reaches the page,
   the GraphQL API, server logs or storage. AutoByteus only asks each runtime
   for its state and starts the runtime's own commands.
-- `tests/e2e/agent-runtimes-settings-probe.mjs`
+- `tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs`
   (`pnpm test:e2e:agent-runtimes-settings`) drives the section in a real
   browser against a real server on a fresh data root, with scripted runtime
   CLIs and vendor sources (`tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs`).
@@ -966,9 +974,9 @@ the opt-in agent tool
   `graphql/queries/modelRoutingQueries.ts`, `graphql/mutations/modelRoutingMutations.ts`;
   types `types/modelRouting.ts`. Copy:
   `localization/messages/{en,zh-CN}/modelRoutingSettings.ts`.
-- Tests: `components/settings/model-routing/__tests__/ModelRoutingManager.spec.ts`
+- Tests: `components/settings/model-routing/__tests__/llm-providers/ModelRoutingManager.spec.ts`
   (the page), `AgentRuntimesNowSection.spec.ts`;
-  `tests/e2e/model-routing-settings-probe.mjs`
+  `tests/e2e/llm-providers/model-routing-settings-probe.mjs`
   (`pnpm test:e2e:model-routing-settings`, after a server build) drives the
   section in a real browser against two real nodes on fresh data roots, with
   scripted runtime CLIs and provider endpoints answered inside each node
@@ -1064,6 +1072,18 @@ context (a New chat whose first send failed) has no saved settings and hides ⚙
 A cached history response may relock an in-flight view when activity appears,
 but it cannot unlock a run or replace the Settings-owned network read.
 
+**When the model switches during a run.** On desktop and phone, open Settings
+follows the current launch without a reload. `useFollowRunLaunchChanges` watches
+the held run's tree revision and rereads the saved configuration. Delegated
+agents and Team copies follow the new rows when their tree publishes them.
+Each agent's runtime, model and settings are compared with its original values.
+Unedited rows follow the switch immediately, even while another row has edits.
+
+If a switch changes a row you are editing, your draft stays visible. A note
+shows the new model and runtime, naming the member where applicable. Save waits
+until the conflict is resolved. **Refresh** replaces the affected drafts with
+the current values and keeps unrelated edits. A running copy stays locked.
+
 The saved-run view uses the start surfaces' visual language:
 
 - **Header:** icon, run name and a Running/Stopped badge. While the run is
@@ -1146,7 +1166,10 @@ The saved-run view uses the start surfaces' visual language:
       also shows the router's reason and **View decision**, which opens
       Settings -> Model Routing on Decisions with that decision in focus
       (`?section=model-routing&tab=decisions&decisionRun=<delegator run>&decisionCopy=<copy>&decisionAgent=<agent>`).
-      A user's model choice hides both (it is no longer the router's launch).
+      This link applies to a delegation decision. An automatic switch chosen by
+      the router shows its reason and **Model Router · runtime switch**, without
+      a decision link. A manual switch records `settings` and shows neither the
+      previous source nor a new source line.
   - **Copies another node runs** (the tree's `peer_agent` / `peer_team` rows):
     read-only rows with that node's chip, built from the row's `launch`, the node's
     answer (runtime, model, source and the router's reason). A copy

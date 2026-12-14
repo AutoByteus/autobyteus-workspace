@@ -1,0 +1,24 @@
+# IMP-15 setup excerpts: base-frozen
+# base-frozen | ef4ec629c42ba068b3e7dae62091df1f75a12947 | 2026-12-12T19:24:44Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# env -u NODE_ENV pnpm install --offline --frozen-lockfile
+# exit 0
+# IMP-15 setup excerpts: base-prep
+# base-prep | ef4ec629c42ba068b3e7dae62091df1f75a12947 | 2026-12-12T19:24:47Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# clean pnpm -C autobyteus-server-ts prebuild
+# exit 0
+# IMP-15 setup excerpts: base-sdk
+# base-sdk | ef4ec629c42ba068b3e7dae62091df1f75a12947 | 2026-12-12T19:24:56Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# clean pnpm -C autobyteus-application-frontend-sdk build
+# exit 0
+# IMP-15 setup excerpts: base-nuxt
+# base-nuxt | ef4ec629c42ba068b3e7dae62091df1f75a12947 | 2026-12-12T19:24:57Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web exec nuxt prepare
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+◆  Types generated in .nuxt.
+# exit 0
+# IMP-15 setup excerpts: IMP-15-nuxtprep
+# IMP-15-nuxtprep | 5c8a14e97e3a7d607d7269a35076ff3772bd28aa | 2026-12-12T19:28:06Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web exec nuxt prepare
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+◆  Types generated in .nuxt.
+# exit 0

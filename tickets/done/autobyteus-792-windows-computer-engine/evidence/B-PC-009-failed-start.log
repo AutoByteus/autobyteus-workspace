@@ -1,0 +1,31 @@
+# B-PC-009-failed-start | 2026-12-13T19:33:22Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | NAT, app quit and WSL shut down | guarded root watcher kills the test node during start; app launched by the test task; failed screen; Restart AutoByteus
+Sun Dec 13 19:33:32 UTC 2026
+UTC=2026-12-13T19:33:34.6737354Z before-launch Cfree=19633664000 Dfree=117027147776 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+2026-12-13T19:33:35.329Z 130 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19633819648
+2026-12-13T19:33:35.359Z 159 app PID 5732
+exit=0
+Sun Dec 13 19:33:26 UTC 2026
+UTC=2026-12-13T19:33:27.1825270Z watcher starting
+killed the test node pid 470 (child of starter 388) at 19:33:37.036Z
+UTC=2026-12-13T19:33:37.0380567Z watcher exit=0
+exit=0
+Sun Dec 13 19:33:44 UTC 2026
+UTC=2026-12-13T19:33:45.9346033Z
+{"status":"error","health":"","message":"Server process exited before health was available (code 137)\n{\"time\":\"2026-12-13T19:33:36.976Z\",\"starter\":\"server-started\",\"pid\":470,\"version\":\"1.5.16\",\"source\":\"builtIn\"}\n{\"time\":\"2026-12-13T19:33:37.038Z\",\"starter\":\"server-exited\",\"pid\":470,\"version\":\"1.5.16\",\"code\":null,\"signal\":\"SIGKILL\"}","screen":"AutoByteus isn’t responding\n\nRestarting it usually helps. Your work is kept.\n\nShow details\nRestart AutoByteus"}
+exit=0
+Sun Dec 13 19:33:51 UTC 2026
+{"failedScreen":true,"title":"AutoByteus isn’t responding","retry":true}
+exit=0
+Sun Dec 13 19:33:52 UTC 2026
+UTC=2026-12-13T19:33:53.8428638Z
+vncuser processes: at-spi2-registr x1, at-spi-bus-laun x1, copyq x3, dbus-daemon x2, dconf-service x1, gpg-agent x1, gvfs-afc-volume x1, gvfsd x1, gvfsd-metadata x1, gvfsd-trash x1, gvfs-goa-volume x1, gvfs-gphoto2-vo x1, gvfs-mtp-volume x1, gvfs-udisks2-vo x1, nm-applet x1, panel-10-notifi x1, panel-14-action x1, panel-6-systray x1, panel-8-pulseau x1, sleep x1, ssh-agent x1, Thunar x1, tumblerd x1, xfce4-notifyd x1, xfce4-panel x1, xfce4-session x1, xfconfd x1, xfdesktop x1, xfsettingsd x1, xfwm4 x1, xiccd x1, Xvnc x1,
+exit=0
+Sun Dec 13 19:33:53 UTC 2026
+app.log lines=35 from=0
+exit=0
+Sun Dec 13 19:33:54 UTC 2026
+UTC=2026-12-13T19:33:56.0274256Z before-click
+{"clicked":"windows-restart","at":"2026-12-13T19:33:56.153Z"}
+UTC=2026-12-13T19:33:56.1672726Z after-click
+exit=0

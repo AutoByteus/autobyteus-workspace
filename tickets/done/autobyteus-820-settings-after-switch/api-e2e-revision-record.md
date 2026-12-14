@@ -1,0 +1,6 @@
+# API/E2E revision record — autobyteus-820
+### API-REV-001 — targeted runtime switching, settings and restore
+- Code Reviewer, code-review-report.md CRR-001 Pass with CR-001 Low. SR-003 / ARCH-REV-002 / IR-001. First review of 9aad078bc4, Medium / High. No prior result, failure or score. No base merge.
+- Scope adjusted by DEC-009/010 and the founder. TESTING.md policy 7c9fd105d8 independently applied on personal as de78c96233. See api-e2e-coverage-investigation.md for mapping, exclusions and plan revisions.
+- Added first-turn/invalid setting probe 6df97bce20 and paired journeys d548cf1531, updated mobile selectors ed7da2393a, post-commit text pin 54cf2b8263 and member observer bec6bdc0d1. No product edits or test removals. During round: probe-only corrections 02 → 02R, 09A/B → 09B/C and 03R → 03S. 09D adds named dirty member. No product failure discovered.
+- api-e2e-execution-coverage-report.md Cases, AC proof, scorecard, build and result; api-e2e-test-progress.md timestamps. Evidence files alongside. Repository 82.1% → broader required, executed → Pass 96.4%. No pending evidence decision. CR-001 as reviewed, FU-001 separate. No live vendor, signing, release or unrelated suite claim. AC-010 for Delivery. Request proportional test-code review.

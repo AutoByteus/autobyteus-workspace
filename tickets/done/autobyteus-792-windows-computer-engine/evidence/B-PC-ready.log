@@ -1,0 +1,29 @@
+# B-PC, DEC-023(b), ae327b1f13: ssh autobyteus-windows PowerShell -NoProfile; compare Win32_ComputerSystem.UserName to WindowsIdentity, Get-PSDrive, test paths and wsl --list --verbose
+Sun Dec 13 12:54:29 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T12:54:30.8947234Z"}
+[{"Name":"C","Free":20230148096},{"Name":"D","Free":126683353088}]
+{"rootExists":true,"rootAttributes":"Directory","newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeAvailable":true,"sevenZip":false}
+  NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+
+
+Sun Dec 13 13:15:14 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T13:15:15.2748863Z"}
+[{"Name":"C","Free":20229259264},{"Name":"D","Free":126683353088}]
+{"rootExists":true,"rootAttributes":"Directory","newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeAvailable":true,"sevenZip":false}
+  NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2

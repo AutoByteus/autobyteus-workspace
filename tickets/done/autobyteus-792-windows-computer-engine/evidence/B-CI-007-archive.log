@@ -1,0 +1,35 @@
+# B-CI-007-archive | 2026-12-13 | 05604f6fe0 | GitHub Actions / Darwin arm64 | job log excerpts, WSL gate and upload
+# B-CI 007: GET actions/runs/49128267056/jobs and GET archive job logs. Times UTC; selected lines with job log numbers.
+2026-12-13T15:33:52Z 49128267056 05604f6fe01b696f95824919939f9d865496da9a 151125656703 Build Windows x64 in_progress None
+2026-12-13T15:33:52Z 49128267056 05604f6fe01b696f95824919939f9d865496da9a 151125656727 Build and verify Windows Linux archive in_progress None
+2026-12-13T15:42:29Z 49128267056 05604f6fe01b696f95824919939f9d865496da9a 151125656703 Build Windows x64 completed success
+2026-12-13T15:43:43Z 49128267056 05604f6fe01b696f95824919939f9d865496da9a 151125656727 Build and verify Windows Linux archive completed success
+1533 2026-12-13T15:42:42.4280849Z WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+1541 2026-12-13T15:42:48.9248728Z Chromium opened the sign-in page; fixture listener closed.
+1542 2026-12-13T15:42:49.0315319Z LISTEN 0      511    127.0.0.1:29700 0.0.0.0:* users:(("node",pid=42,fd=42))
+1543 2026-12-13T15:42:49.0316020Z LISTEN 0      511    127.0.0.1:37617 0.0.0.0:* users:(("node",pid=42,fd=41))
+1544 2026-12-13T15:42:49.0317940Z LISTEN 0      511    127.0.0.1:37275 0.0.0.0:* users:(("node",pid=42,fd=40))
+1546 2026-12-13T15:42:49.0329460Z 127.0.0.1:29700 node pid=42 (server)
+1547 2026-12-13T15:42:49.0329855Z 127.0.0.1:37617 node pid=42 (server)
+1548 2026-12-13T15:42:49.0330207Z 127.0.0.1:37275 node pid=42 (server)
+2026-12-13T15:43:44Z both gates passed
+1534 2026-12-13T15:42:48.4133872Z [398:434:1213/154248.412693:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+1540 2026-12-13T15:42:48.6858109Z [398:398:1213/154248.685391:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type:
+1550 2026-12-13T15:43:12.2596227Z   version: '1.5.16',
+1551 2026-12-13T15:43:12.2596498Z   format: 'tar.gz',
+1552 2026-12-13T15:43:12.2596734Z   bytes: 2433241970,
+1553 2026-12-13T15:43:12.2597136Z   sha256: 'fb126334e7ab39d297e094e4d09d1e01042f8312a0c02d44f10a103ac09fde78',
+1554 2026-12-13T15:43:12.2597574Z   unpackedBytes: 5844123648,
+1555 2026-12-13T15:43:12.2597738Z   parts: [
+1556 2026-12-13T15:43:12.2597907Z     {
+1557 2026-12-13T15:43:12.2598168Z       file: 'autobyteus-wsl-1.5.16-x64.tar.gz.001',
+1558 2026-12-13T15:43:12.2598468Z       bytes: 1900000000,
+1559 2026-12-13T15:43:12.2598845Z       sha256: '96561ff6a1be9d0b507ec0cd21d6e931aa30361ca1db47597703e91861e301e4'
+1560 2026-12-13T15:43:12.2599219Z     },
+1561 2026-12-13T15:43:12.2599408Z     {
+1562 2026-12-13T15:43:12.2599679Z       file: 'autobyteus-wsl-1.5.16-x64.tar.gz.002',
+1563 2026-12-13T15:43:12.2599996Z       bytes: 533241970,
+1564 2026-12-13T15:43:12.2600395Z       sha256: '31893f91ead389d42362d16c0ec6a0404bbc3574130b73a8e96d59e8493d0234'
+1565 2026-12-13T15:43:12.2600784Z     }
+1566 2026-12-13T15:43:12.2600963Z   ]
+1567 2026-12-13T15:43:12.2601137Z }

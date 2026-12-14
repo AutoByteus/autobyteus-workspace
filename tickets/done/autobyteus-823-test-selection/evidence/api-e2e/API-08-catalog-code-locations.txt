@@ -1,0 +1,28 @@
+Case: API-08
+Command: code_fields.py over the `Code:` field of all 65 groups (braces expanded, globs matched)
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+locations named: 306 | not in the tree: 8
+   user-files         autobyteus-server-ts/src/media  (from `autobyteus-server-ts/src/media`)
+   user-files         autobyteus-server-ts/src/run-file-changes  (from `autobyteus-server-ts/src/run-file-changes`)
+   terminal           autobyteus-server-ts/src/terminal  (from `autobyteus-server-ts/src/terminal`)
+   terminal           autobyteus-server-ts/src/services/terminal  (from `autobyteus-server-ts/src/services/terminal`)
+   app-runtime        autobyteus-server-ts/src/application-backend  (from `autobyteus-server-ts/src/application-backend`)
+   app-config         autobyteus-server-ts/src/application-configuration  (from `autobyteus-server-ts/src/application-configuration`)
+   app-pages          applications,  (from `applications,`)
+   settings           autobyteus-server-ts/src/server-settings  (from `autobyteus-server-ts/src/server-settings`)
+parts with no path token: 5
+    compaction :: see its folders
+    server-lifecycle :: feature resolvers belong to their feature)
+    build-release :: release workflows
+    others :: boundary guards
+    others :: test helpers
+
+('applications,' is plain text followed by a comma, not a missing folder.)
+
+Where that code is in this tree (git ls-files):
+  autobyteus-server-ts/src/services/run-file-changes/ ; src/services/terminal-streaming/ ; src/services/server-settings-service.ts ; src/services/media-storage-service.ts ; src/application-backend-api-gateway/ ; src/application-platform/configuration/
+
+Reach table ("Changes that reach other features"): 38 ids named; every group id exists ('test-support' there is a folder name, '*-runtime' a pattern).

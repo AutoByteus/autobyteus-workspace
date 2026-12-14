@@ -1,0 +1,41 @@
+{
+ "group": "workspaces",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/e2e/workspaces/archive-run-history-graphql.e2e.test.ts",
+   "group": "run-history",
+   "why": "Proves archiving through the run-history GraphQL API, which is a run history feature."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/workspaces/workspace-run-history-graphql.e2e.test.ts",
+   "group": "run-history",
+   "why": "Proves workspace history groups from the run-history GraphQL API, which belong to run history."
+  },
+  {
+   "path": "autobyteus-web/components/workspace/agent/__tests__/AgentEventMonitor.spec.ts",
+   "group": "agent-runs",
+   "why": "The event monitor is part of the agent-runs web code, not the workspace views."
+  },
+  {
+   "path": "autobyteus-web/components/workspace/agent/__tests__/AgentEventMonitor.remoteRunFiles.spec.ts",
+   "group": "agent-runs",
+   "why": "Tests the AgentEventMonitor component, which belongs to agent-runs."
+  },
+  {
+   "path": "autobyteus-web/components/workspace/agent/__tests__/ArtifactContentViewer.spec.ts",
+   "group": "user-files",
+   "why": "Artifact viewing is the published-artifacts feature in user-files."
+  },
+  {
+   "path": "autobyteus-web/components/workspace/agent/__tests__/ArtifactList.spec.ts",
+   "group": "user-files",
+   "why": "The artifact list shows files an agent produced, which is a user-files feature."
+  },
+  {
+   "path": "autobyteus-web/components/workspace/agent/__tests__/ArtifactsTab.spec.ts",
+   "group": "user-files",
+   "why": "The artifacts tab shows published artifacts, which is a user-files feature."
+  }
+ ],
+ "raw": ""
+}

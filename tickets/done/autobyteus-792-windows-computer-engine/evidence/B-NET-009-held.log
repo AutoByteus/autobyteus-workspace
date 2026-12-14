@@ -1,0 +1,298 @@
+# B-NET-009-held | 2026-12-13T20:06:22Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | as B-NET-009-noclient, but a root sleep in the test Linux keeps the WSL VM up (as another running distribution such as Docker Desktop would); 300 s Windows bind watch after Settings restart
+Sun Dec 13 20:06:22 UTC 2026
+UTC=2026-12-13T20:06:25.0372919Z before-launch Cfree=19596959744 Dfree=116960808960 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+2026-12-13T20:06:25.641Z 121 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19597099008
+2026-12-13T20:06:25.668Z 147 app PID 13364
+2026-12-13T20:06:26.234Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19597099008
+2026-12-13T20:06:26.638Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19597099008
+2026-12-13T20:06:34.966Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19558301696
+exit=0
+Sun Dec 13 20:06:34 UTC 2026
+"clicked Nodes"
+exit=0
+Sun Dec 13 20:06:35 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 20:06:36 UTC 2026
+UTC=2026-12-13T20:06:38.8862706Z config bytes=33 rule count=1 ports=42817
+exit=0
+Sun Dec 13 20:06:38 UTC 2026
+"clicked Manage Nodes"
+exit=0
+Sun Dec 13 20:06:39 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 20:06:40 UTC 2026
+UTC=2026-12-13T20:06:42.1967783Z before-click
+{"confirmed":true,"at":"2026-12-13T20:06:43.218Z"}
+UTC=2026-12-13T20:06:43.2469953Z after-click
+20:06:43.744Z windows local-port-42817 Listen:1 TimeWait:3
+20:06:44.244Z windows local-port-42817 TimeWait:3
+exit=0
+Sun Dec 13 20:08:45 UTC 2026
+app.log lines=787 from=0
+[2026-12-13T20:08:36.937Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T20:08:36.945Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":41983}
+[2026-12-13T20:08:42.081Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T20:08:42.089Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":36839}
+[2026-12-13T20:08:42.607Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T20:08:42.615Z","starter":"server-started","pid":77,"version":"1.5.16","source":"builtIn"}
+exit=0
+Sun Dec 13 20:08:51 UTC 2026
+"clicked Settings"
+exit=0
+Sun Dec 13 20:08:52 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Sun Dec 13 20:08:54 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Sun Dec 13 20:08:55 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Sun Dec 13 20:08:56 UTC 2026
+{"restartButton":true}
+exit=0
+Sun Dec 13 20:09:03 UTC 2026
+UTC=2026-12-13T20:09:05.0178279Z before-click
+{"clicked":"server-monitor-restart-button","at":"2026-12-13T20:09:05.140Z"}
+UTC=2026-12-13T20:09:05.1579766Z after-click
+exit=0
+Sun Dec 13 20:10:20 UTC 2026
+UTC=2026-12-13T20:10:21.5679684Z
+excluded ranges covering 42817:
+Windows TCP entries on local 42817:
+Windows entries with remote 42817: TimeWait=7
+User not found.
+Error code: Wsl/WSL_E_USER_NOT_FOUND
+exit=1
+Sun Dec 13 20:12:02 UTC 2026
+UTC=2026-12-13T20:12:03.5530068Z
+excluded ranges covering 42817:
+Windows TCP entries on local 42817:
+Windows entries with remote 42817:
+User not found.
+Error code: Wsl/WSL_E_USER_NOT_FOUND
+exit=1
+Sun Dec 13 20:12:11 UTC 2026
+UTC=2026-12-13T20:12:13.4252285Z
+excluded ranges covering 42817:
+Windows TCP entries on local 42817:
+Windows entries with remote 42817:
+mirrored
+linux tcp 42817:
+UTC=2026-12-13T20:12:14.0661412Z
+exit=0
+Sun Dec 13 20:08:57 UTC 2026
+2026-12-13T20:08:58.574Z watch start
+2026-12-13T20:08:58.587Z bind 127.0.0.1 EADDRINUSE
+2026-12-13T20:08:58.588Z bind 0.0.0.0 EADDRINUSE
+2026-12-13T20:13:58.601Z watch end
+exit=0
+Sun Dec 13 20:13:59 UTC 2026
+UTC=2026-12-13T20:14:00.7221196Z
+excluded ranges covering 42817:
+Windows TCP entries on local 42817:
+Windows entries with remote 42817:
+mirrored
+linux tcp 42817:
+UTC=2026-12-13T20:14:01.4111152Z
+exit=0
+Sun Dec 13 20:14:01 UTC 2026
+UTC=2026-12-13T20:14:02.1618520Z
+{"status":"error","health":"Healthy","message":"Backend port 42817 is in use","screen":"AutoByteus isn’t responding\n\nRestarting it usually helps. Your work is kept.\n\nShow details\nRestart AutoByteus"}
+exit=0
+Sun Dec 13 20:14:13 UTC 2026
+{"clicked":"[data-testid=windows-restart]","label":"Restart AutoByteus"}
+exit=0
+Sun Dec 13 20:14:21 UTC 2026
+"window close requested 2026-12-13T20:14:22.823Z"
+UTC=2026-12-13T20:14:23.4726685Z app 13364 exited=True
+2026-12-13T20:14:23.271Z 477750 app exit 0 null Cfree=19553964032
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 20:14:24 UTC 2026
+UTC=2026-12-13T20:14:26.4477088Z before-launch Cfree=19554099200 Dfree=116922368000 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+exit=1
+Sun Dec 13 20:14:50 UTC 2026
+UTC=2026-12-13T20:14:52.0037536Z
+task=Ready apps=0 pidfile=13364 vm=True running=[AutoByteus-E2E-5338212bb0dad3229e5b]
+2026-12-13T20:14:23.271Z 477750 app exit 0 null Cfree=19553964032
+2026-12-13T20:14:27.054Z 122 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19554254848
+listen EADDRINUSE: address already in use 127.0.0.1:42817
+exit=0
+Sun Dec 13 20:15:12 UTC 2026
+UTC=2026-12-13T20:15:15.5630705Z test launcher: server-port precheck switched off for this launch
+exit=0
+Sun Dec 13 20:15:15 UTC 2026
+UTC=2026-12-13T20:15:17.6747912Z before-launch Cfree=19554156544 Dfree=116922368000 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+2026-12-13T20:15:18.291Z 143 app PID 5760
+2026-12-13T20:15:18.389Z 241 app exit 1 null Cfree=19554156544
+exit=0
+Sun Dec 13 20:16:19 UTC 2026
+UTC=2026-12-13T20:16:20.6762911Z
+exit=1
+Sun Dec 13 20:16:51 UTC 2026
+UTC=2026-12-13T20:16:53.8598792Z
+apps=0 task=Ready running=[AutoByteus-E2E-5338212bb0dad3229e5b] listen=
+listen EADDRINUSE: address already in use 127.0.0.1:42817
+2026-12-13T20:15:18.266Z 119 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19554156544
+2026-12-13T20:15:18.291Z 143 app PID 5760
+2026-12-13T20:15:18.389Z 241 app exit 1 null Cfree=19554156544
+--- app.out tail
+186 gpg-agent
+256 applet.py
+[2026-12-13T20:09:16.670Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-13T20:14:14.280Z] [INFO] [electron] ServerStatusManager: Restarting server
+[2026-12-13T20:14:14.280Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T20:14:19.538Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+
+[2026-12-13T20:15:18.356Z] [INFO] [electron] Application started
+exit=0
+Sun Dec 13 20:17:12 UTC 2026
+UTC=2026-12-13T20:17:15.2276031Z
+2026-12-13T20:17:15.258Z watch start
+2026-12-13T20:17:15.272Z bind 127.0.0.1 EADDRINUSE
+2026-12-13T20:17:15.273Z bind 0.0.0.0 EADDRINUSE
+2026-12-13T20:17:17.361Z watch end
+exit=0
+Sun Dec 13 20:17:17 UTC 2026
+UTC=2026-12-13T20:17:18.8475102Z
+excluded ranges covering 42817:
+Windows TCP entries on local 42817:
+Windows entries with remote 42817:
+mirrored
+linux tcp 42817:
+UTC=2026-12-13T20:17:19.5036640Z
+exit=0
+Sun Dec 13 20:14:13 UTC 2026
+UTC=2026-12-13T20:14:16.4129340Z keep-alive: a root sleep in the test Linux only, so the WSL VM stays up
+UTC=2026-12-13T20:17:20.4898855Z keep-alive ended exit=15
+exit=0
+Sun Dec 13 20:08:57 UTC 2026
+UTC=2026-12-13T20:08:58.9183045Z keep-alive: a root sleep in the test Linux only, so the WSL VM stays up
+UTC=2026-12-13T20:17:20.4898855Z keep-alive ended exit=15
+exit=0
+Sun Dec 13 20:17:19 UTC 2026
+UTC=2026-12-13T20:17:20.3175137Z ending the keep-alive sleeps
+pkill exit=0
+exit=0
+Sun Dec 13 20:17:20 UTC 2026
+20:17:21.3Z running=[AutoByteus-E2E-5338212bb0dad3229e5b] vm=True
+20:17:35.8Z running=[] vm=True
+20:18:36.0Z running=[] vm=False
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 20:18:36 UTC 2026
+UTC=2026-12-13T20:18:39.3255253Z
+2026-12-13T20:18:39.361Z watch start
+2026-12-13T20:18:39.374Z bind 127.0.0.1 free
+2026-12-13T20:18:39.376Z bind 0.0.0.0 free
+2026-12-13T20:18:41.474Z watch end
+exit=0
+Sun Dec 13 20:24:33 UTC 2026
+after restoration: config=False; rule count=0
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 20:24:37 UTC 2026
+UTC=2026-12-13T20:24:39.3184078Z before-launch Cfree=19549646848 Dfree=116952879104 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+2026-12-13T20:24:39.906Z 123 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19549786112
+2026-12-13T20:24:39.932Z 148 app PID 10684
+2026-12-13T20:24:40.500Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19549786112
+2026-12-13T20:24:40.912Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19549786112
+2026-12-13T20:24:49.396Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19511496704
+exit=0
+# SUMMARY (times UTC; WSL 2.6.3.0, Windows 11 Home 10.0.22631.6199)
+# 20:08:42 healthy after the switch (server-port-busy retries for about 2 min before it)
+# 20:09:05 Settings Restart Server; 20:09:16 PortConflictError. A root sleep kept the WSL VM up.
+# 20:08:58-20:13:58 Windows bind of 127.0.0.1 and 0.0.0.0:42817: EADDRINUSE without a break; no excluded range, no Linux or Windows TCP entry on 42817 at 20:12 and 20:14
+# 20:14:14 "Restart AutoByteus": 20:14:19 PortConflictError again
+# 20:14:27 / 20:15:18 reopen not exercisable: test launcher precheck, then the e2e-profile-only guard (app exit 1)
+# 20:17:15 still EADDRINUSE; 20:17:20 keep-alive ended; VM gone by 20:18:36; 20:18:39 both binds free
+
+--- source (killnode):
+assertGuest; onlyOurs
+$body=@'
+end=$(( $(date +%s)+150 ))
+while [ "$(date +%s)" -lt "$end" ]; do
+ for p in $(pgrep -u 1000 -x node); do
+  a=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null)
+  case "$a" in "/usr/bin/node /opt/autobyteus/server-package/dist/app.js "*"--port 42817 "*) : ;; *) continue ;; esac
+  q=$(awk '/^PPid/{print $2}' /proc/$p/status)
+  case "$(tr '\0' ' ' < /proc/$q/cmdline)" in "/usr/bin/node /opt/autobyteus/starter/starter.mjs"*) : ;; *) continue ;; esac
+  kill -KILL "$p" && echo "killed the test node pid $p (child of starter $q) at $(date -u +%H:%M:%S.%3N)Z" && exit 0
+ done
+ sleep 0.05
+done
+echo 'no test node seen'; exit 3
+'@
+$cmd=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($body -replace "\r",'')))
+"UTC=$([DateTime]::UtcNow.ToString('o')) watcher starting"
+& wsl.exe --distribution $distro --user root --cd /root --exec /bin/bash -c "echo $cmd | base64 -d | /bin/bash"
+"UTC=$([DateTime]::UtcNow.ToString('o')) watcher exit=$LASTEXITCODE"
+
+--- source (keepvm):
+assertGuest; onlyOurs
+"UTC=$([DateTime]::UtcNow.ToString('o')) keep-alive: a root sleep in the test Linux only, so the WSL VM stays up"
+& wsl.exe --distribution $distro --user root --cd /root --exec /bin/sleep 540
+"UTC=$([DateTime]::UtcNow.ToString('o')) keep-alive ended exit=$LASTEXITCODE"
+
+--- source (bindwatch-long):
+@'
+// Records, for each address the app's pre-launch check binds, whether Windows accepts a bind now.
+const net=require('node:net')
+const port=42817,end=Date.now()+Number(process.argv[2])*1000
+const bind=host=>new Promise(res=>{const s=net.createServer();s.once('error',e=>res(e.code));s.once('listening',()=>s.close(()=>res('free')));s.listen({host,port,exclusive:true})})
+const last={}
+;(async()=>{
+ console.log(new Date().toISOString(),'watch start')
+ while(Date.now()<end){
+  for(const host of ['127.0.0.1','0.0.0.0']){const v=await bind(host);if(last[host]!==v){console.log(new Date().toISOString(),'bind',host,v);last[host]=v}}
+  await new Promise(r=>setTimeout(r,250))
+ }
+ console.log(new Date().toISOString(),'watch end')
+})()
+'@ | Set-Content -Encoding ascii bindwatch.cjs
+& node.exe bindwatch.cjs 300
+
+--- source (stuck):
+"UTC=$([DateTime]::UtcNow.ToString('o'))"
+"excluded ranges covering 42817: $(@(netsh int ipv4 show excludedportrange protocol=tcp | ForEach-Object { if($_ -match '^\s*(\d+)\s+(\d+)'){ if([int]$matches[1] -le 42817 -and [int]$matches[2] -ge 42817){$_.Trim()} } }) -join '; ')"
+"Windows TCP entries on local 42817: $(@(Get-NetTCPConnection -LocalPort 42817 -ErrorAction SilentlyContinue | Group-Object State | ForEach-Object {"$($_.Name)=$($_.Count)"}) -join ' ')"
+"Windows entries with remote 42817: $(@(Get-NetTCPConnection -RemotePort 42817 -ErrorAction SilentlyContinue | Group-Object State | ForEach-Object {"$($_.Name)=$($_.Count)"}) -join ' ')"
+guest @'
+wslinfo --networking-mode
+echo "linux tcp 42817: $(ss -Htan | awk '$4 ~ /:42817$/ || $5 ~ /:42817$/ {print $1}' | sort | uniq -c | tr '\n' ' ')"
+'@
+"UTC=$([DateTime]::UtcNow.ToString('o'))"

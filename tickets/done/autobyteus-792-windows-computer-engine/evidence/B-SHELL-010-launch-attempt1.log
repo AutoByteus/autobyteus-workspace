@@ -1,0 +1,28 @@
+# B-SHELL-010 | 2026-12-14T03:55:45Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | Darwin arm64, packaged app from run 49205296751 | env -i PATH, HOME and TMPDIR under scratch; node <mac-launch.mjs> <scratch> from autobyteus-web
+2026-12-14T03:55:46.132Z contract 2 isolated e2e {
+  executablePath: '<scratch>/mac/AutoByteus.app/Contents/MacOS/AutoByteus',
+  port: 51901,
+  dataRoot: '<scratch>/mac-tmp/autobyteus-e2e-dXyp16',
+  ownsDataRoot: true,
+  clientBaseUrl: 'http://127.0.0.1:51901',
+  healthUrl: 'http://127.0.0.1:51901/rest/health'
+}
+2026-12-14T03:55:51.990Z isolated desktop pid 52909
+2026-12-14T03:55:55.351Z original status [ 'running', '' ] diagnostic ok GET 200 ok listen [ 52928 ]
+2026-12-14T03:55:55.447Z click Nodes
+2026-12-14T03:55:55.890Z click node-manager-tab-phoneSetup
+2026-12-14T03:55:55.912Z Phone Setup Off network { code: 200, mode: null, container: false }
+2026-12-14T03:55:55.933Z click Settings
+2026-12-14T03:55:56.094Z click settings-nav-server-settings
+2026-12-14T03:55:56.259Z click settings-nav-server-settings-advanced
+2026-12-14T03:55:56.288Z click Server Status & Logs
+2026-12-14T03:55:56.306Z click server-monitor-refresh-button
+2026-12-14T03:55:56.487Z click server-monitor-restart-button
+2026-12-14T03:55:56.728Z transition restarting 422
+2026-12-14T03:55:58.674Z transition running 2368
+2026-12-14T03:55:59.064Z restarted status [ 'running', 'Healthy' ] diagnostic ok GET 200 ok listen [ 53375 ]
+2026-12-14T03:55:59.068Z old server gone; same port, different child
+2026-12-14T03:56:21.070Z journey failed TimeoutError locator.click: Timeout 22000ms exceeded.
+2026-12-14T03:56:21.699Z closed complete forced false desktop exit 0 signal null port available listeners [] root gone true child pids gone true
+exit=1
+# note: attempt 1 passed launch, Phone Setup, restart and quit; its port-conflict step timed out on a click in the test harness (the page had left Server Status & Logs after the restart). Harness fixed, full journey rerun in B-SHELL-010-launch.log

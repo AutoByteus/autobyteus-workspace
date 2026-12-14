@@ -1,0 +1,29 @@
+# API-09: command: node [--import ./tests/helpers/raised-minimum.mjs] --test --test-name-pattern=<case> <file>, in autobyteus-application-devkit
+# commit: 78c7186c83 + guard; recorded minimum 1.5.16-beta.9 (1.5.17 meets it and also 1.5.17-beta.1)
+# macOS 26.5.2 arm64, Node v22.23.1, pnpm 10.28.2, npm 10.9.8; fresh clone (git clone --no-local), isolated HOME, CI=true; 2026-12-14
+# mutation probes: one spawned-CLI case in each file given an installation at the fixed version 1.5.17
+# (it meets the recorded minimum, so only the guard can object). Temporary edits in a scratch clone.
+# load at start: 23.28 27.98 28.70
+## autobyteus-cli-engine case, without the guard
+ok 1 - validate fails with the engine message and exit code 1 when the engine refuses the package
+# pass 1
+# fail 0
+## autobyteus-cli-engine case, with the guard
+not ok 1 - validate fails with the engine message and exit code 1 when the engine refuses the package
+    'This devkit needs AutoByteus 98.0.0 or later; /private/tmp/ab830sdk.f8IrmW/src/autobyteus-application-devkit/.tmp-tests/cli-engine-78988/validate-refused-install/AutoByteus.app is 1.5.1
+# pass 0
+# fail 1
+## application-config-engine case, without the guard
+ok 1 - config list: stdout holds only the command's lines; the engine's own output and the announcement go to stderr
+# pass 1
+# fail 0
+## application-config-engine case, with the guard
+not ok 1 - config list: stdout holds only the command's lines; the engine's own output and the announcement go to stderr
+# pass 0
+# fail 1
+## application-config-engine case, with the guard but without the NODE_OPTIONS line in its runCli
+ok 1 - config list: stdout holds only the command's lines; the engine's own output and the announcement go to stderr
+# pass 1
+# fail 0
+## reason printed by the application-config-engine case with the guard:
+    This devkit needs AutoByteus 98.0.0 or later; /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/abx-config-engine-list-JKOY4X/AutoByteus.app is 1.5.17. Update AutoByteus.

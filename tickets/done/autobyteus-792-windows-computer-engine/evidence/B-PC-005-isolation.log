@@ -1,0 +1,179 @@
+# B-PC 005 2026-12-13 ace5b3d1dd, expected BasePath guarded; wsl.exe --distribution AutoByteus-E2E-093b64660d1070a09461 --user vncuser --cd /home/vncuser. findmnt, uid, wsl.conf, health and file checks.
+Sun Dec 13 14:06:47 UTC 2026
+uid=1000(vncuser) gid=1000(vncuser) groups=1000(vncuser),992(kvm)
+[automount]
+enabled=false
+mountFsTab=false
+[interop]
+enabled=false
+appendWindowsPath=false
+[user]
+default=vncuser
+[boot]
+systemd=false
+network:
+nat
+host-visible mounts:
+/usr/lib/wsl/drivers 9p
+/mnt/wsl tmpfs
+/mnt/wslg tmpfs
+/mnt/wslg/distro ext4
+/mnt/wslg/versions.txt overlay
+/mnt/wslg/doc overlay
+/home/autobyteus/server-packages ext4
+/home/vncuser/AutoByteus-Shared 9p
+listeners:
+State  Recv-Q Send-Q  Local Address:Port  Peer Address:PortProcess
+LISTEN 0      511         127.0.0.1:35743      0.0.0.0:*
+LISTEN 0      1000   10.255.255.254:53         0.0.0.0:*
+LISTEN 0      100           0.0.0.0:6080       0.0.0.0:*
+LISTEN 0      511         127.0.0.1:42817      0.0.0.0:*
+LISTEN 0      10          127.0.0.1:9222       0.0.0.0:*
+LISTEN 0      511         127.0.0.1:45707      0.0.0.0:*
+LISTEN 0      5                   *:9223             *:*
+               total        used        free      shared  buff/cache   available
+Mem:      8246226944  1173901312  6239035392    18771968  1011388416  7072325632
+/home/vncuser/AutoByteus-Shared 9p     rw,relatime
+AB792_IMPLICIT_PCSun Dec 13 14:06:58 UTC 2026
+Windows implicit share marker=AB792_IMPLICIT_PC
+localhost:5900 connected=False
+VmmemWSL working set=2392928256
+freeC=20149968896
+Sun Dec 13 14:07:03 UTC 2026
+State  Recv-Q Send-Q  Local Address:Port  Peer Address:PortProcess
+LISTEN 0      511         127.0.0.1:35743      0.0.0.0:*    "node",pid=41,fd=41))
+LISTEN 0      1000   10.255.255.254:53         0.0.0.0:*
+LISTEN 0      100           0.0.0.0:6080       0.0.0.0:*    "websockify",pid=64,fd=3))
+LISTEN 0      511         127.0.0.1:42817      0.0.0.0:*    "node",pid=41,fd=42))
+LISTEN 0      10          127.0.0.1:9222       0.0.0.0:*    "chromium",pid=58,fd=91))
+LISTEN 0      511         127.0.0.1:45707      0.0.0.0:*    "node",pid=41,fd=39))
+LISTEN 0      5                   *:9223             *:*    "socat",pid=60,fd=5))
+desktop programs:
+[program:dbus]
+user=vncuser
+autostart=true
+[program:tigervnc]
+user=vncuser
+[program:xfce]
+user=vncuser
+[program:fcitx]
+user=vncuser
+[program:disable_screensaver]
+user=vncuser
+[program:copyq]
+user=vncuser
+[program:chrome]
+user=vncuser
+[program:socat]
+user=vncuser
+[program:websockify]
+user=vncuser
+desktop session:
+socket 600 vncuser
+cmd.exe not on PATH
+Interop registration present
+sudo non-interactive denied
+mount by ordinary user denied
+Sun Dec 13 14:07:21 UTC 2026
+Desktop supervisor program names, listeners and configured ports only:
+[program:chrome] command=/usr/local/bin/start-chrome.sh
+[program:chrome] user=vncuser
+[program:socat] command=socat TCP-LISTEN:9223,fork,reuseaddr TCP:localhost:9222
+[program:socat] user=vncuser
+[program:websockify] command=websockify --web=/usr/local/share/websockify 6080 localhost:5900
+[program:websockify] user=vncuser
+WSL interoperability:
+socket_variable_absent
+enabled
+Running TCP endpoints by program:
+LISTEN 0      511         127.0.0.1:35743 0.0.0.0:* users:(("node",pid=41,fd=41))
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      100           0.0.0.0:6080  0.0.0.0:* users:(("websockify",pid=64,fd=3))
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=41,fd=42))
+LISTEN 0      10          127.0.0.1:9222  0.0.0.0:* users:(("chromium",pid=58,fd=91))
+LISTEN 0      511         127.0.0.1:45707 0.0.0.0:* users:(("node",pid=41,fd=39))
+LISTEN 0      5                   *:9223        *:* users:(("socat",pid=60,fd=5))
+No ordinary mount of unlisted drive or folder:
+no-drive-mounted
+Sun Dec 13 14:07:31 UTC 2026
+"test window close requested"
+Sun Dec 13 14:07:38 UTC 2026
+2026-12-13T14:04:24.727Z 23133 fixture GET autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002 533229770
+2026-12-13T14:04:29.207Z 27613 fixture done autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002
+{"task":"Running","result":267009,"appStillRunning":true,"Cfree":20149284864}
+  NAME                                   STATE           VERSION
+* Ubuntu                                 Stopped         2
+  AutoByteus-E2E-093b64660d1070a09461    Running         2
+  autobyteus-proto                       Stopped         2
+  autobyteus-test                        Stopped         2
+  docker-desktop                         Stopped         2
+Sun Dec 13 14:07:45 UTC 2026
+2026-12-13T14:04:29.207Z 27613 fixture done autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002
+{"task":"Running","result":267009,"appStillRunning":true,"Cfree":20149215232}
+  NAME                                   STATE           VERSION
+* Ubuntu                                 Stopped         2
+  AutoByteus-E2E-093b64660d1070a09461    Running         2
+  autobyteus-proto                       Stopped         2
+  autobyteus-test                        Stopped         2
+  docker-desktop                         Stopped         2
+Sun Dec 13 14:08:30 UTC 2026
+2026-12-13T14:04:29.207Z 27613 fixture done autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002
+{"task":"Running","result":267009,"appStillRunning":true,"Cfree":20149243904}
+  NAME                                   STATE           VERSION
+* Ubuntu                                 Stopped         2
+  AutoByteus-E2E-093b64660d1070a09461    Running         2
+  autobyteus-proto                       Stopped         2
+  autobyteus-test                        Stopped         2
+  docker-desktop                         Stopped         2
+Installed test app's final log event categories only:
+ed loading and registering all MCP server configurations
+ ServerStatusManager
+ ServerStatusManager
+ ServerStatusManager
+ ServerStatusManager
+ ServerStatusManager
+{"status":"ok","message":"Server is running"}Sun Dec 13 14:08:56 UTC 2026
+2026-12-13T14:04:29.207Z 27613 fixture done autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002
+{"task":"Running","result":267009,"appStillRunning":true,"Cfree":20149174272}
+  NAME                                   STATE           VERSION
+* Ubuntu                                 Stopped         2
+  AutoByteus-E2E-093b64660d1070a09461    Running         2
+  autobyteus-proto                       Stopped         2
+  autobyteus-test                        Stopped         2
+  docker-desktop                         Stopped         2
+Sun Dec 13 14:09:06 UTC 2026
+Read-only stop guard observations in owned guest only
+starter record active pid=6 uid=1000 exe=/usr/bin/node
+stop guard command matches
+node            Ssl+     192
+node            Ssl      191
+LISTEN 0      511         127.0.0.1:35743 0.0.0.0:*
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:*
+LISTEN 0      511         127.0.0.1:45707 0.0.0.0:*
+Sun Dec 13 14:09:14 UTC 2026
+Filtered stderr and service lifecycle lines
+2026-12-13T14:04:29.207Z 27613 fixture done autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002
+Sun Dec 13 14:09:39 UTC 2026
+2026-12-13T14:04:29.207Z 27613 fixture done autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002
+{"task":"Running","result":267009,"appStillRunning":true,"Cfree":20148678656}
+  NAME                                   STATE           VERSION
+* Ubuntu                                 Stopped         2
+  AutoByteus-E2E-093b64660d1070a09461    Running         2
+  autobyteus-proto                       Stopped         2
+  autobyteus-test                        Stopped         2
+  docker-desktop                         Stopped         2
+Sun Dec 13 14:09:55 UTC 2026
+2026-12-13T14:10:09.0008972Z
+2026-12-13T14:10:03.501Z 361907 app exit 0 null Cfree=20148559872
+{"task":"Ready","result":0,"appStillRunning":false,"Cfree":20145020928}
+  NAME                                   STATE           VERSION
+* Ubuntu                                 Stopped         2
+  AutoByteus-E2E-093b64660d1070a09461    Stopped         2
+  autobyteus-proto                       Stopped         2
+  autobyteus-test                        Stopped         2
+  docker-desktop                         Stopped         2
+[2026-12-13T14:10:03.272Z] [WARN] [electron] Forcing stop of the AutoByteus distribution Error: Backend exit not confirmed
+[2026-12-13T14:10:03.385Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+[2026-12-13T14:10:03.272Z] [WARN] [electron] Forcing stop of the AutoByteus distribution Error: Backend exit not confirmed
+[2026-12-13T14:10:03.385Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1

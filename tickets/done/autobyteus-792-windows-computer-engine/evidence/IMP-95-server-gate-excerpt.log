@@ -1,0 +1,8 @@
+# IMP-95-server-gate 2026-12-13T14:40:01Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts 8c27d356567f3b906f848dc58c0ad59c867d5609; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; if test -d /Users/normy/.cache/prisma; then mkdir "$HOME/.cache"; cp -R /Users/normy/.cache/prisma "$HOME/.cache/"; fi; pnpm typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.7s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 32.1s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0

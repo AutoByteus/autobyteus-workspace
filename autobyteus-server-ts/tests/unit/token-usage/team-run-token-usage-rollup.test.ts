@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { DelegatedRunAgentsReader } from "../../../src/run-history/services/delegated-run-agents-reader.js";
-import { withStudioServices } from "../../helpers/studio-reads.js";
+import { withStudioServices } from "../../helpers/studio-services.js";
 import { TokenUsageRunStore } from "../../../src/token-usage/providers/token-usage-run-store.js";
 import { TokenUsageStatisticsResolver } from "../../../src/api/graphql/types/token-usage-stats.js";
 

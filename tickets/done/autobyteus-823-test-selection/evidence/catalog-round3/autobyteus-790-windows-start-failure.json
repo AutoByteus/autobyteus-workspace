@@ -1,0 +1,21 @@
+{
+ "name": "autobyteus-790-windows-start-failure",
+ "picked": [
+  "desktop-shell",
+  "others",
+  "server-lifecycle"
+ ],
+ "why": {
+  "server-lifecycle": "Changes the server shutdown owner (src/shutdown/server-process-shutdown.ts) and how startup behaves when synchronous migrations block; its unit tests and the shutdown and startup suites must pass.",
+  "desktop-shell": "The Electron shell's server manager and shutdown client depend on the unchanged ready/request/complete/failed IPC contract (AC-005), and the ticket fixes the Windows desktop app start."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 139,
+ "all_files": 3363,
+ "meta": "{\"seconds\":4.49}"
+}

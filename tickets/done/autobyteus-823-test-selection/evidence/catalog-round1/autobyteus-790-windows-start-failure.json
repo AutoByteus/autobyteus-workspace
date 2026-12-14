@@ -1,0 +1,27 @@
+{
+ "name": "autobyteus-790-windows-start-failure",
+ "picked": [
+  "agent-runs",
+  "build-release",
+  "desktop-shell",
+  "others",
+  "restart-resume",
+  "server-lifecycle"
+ ],
+ "why": {
+  "server-lifecycle": "The change is in the server's shutdown owner (server-process-shutdown.ts) and its unit tests; start-up and shutdown behavior is shared plumbing.",
+  "desktop-shell": "The shell's shutdown IPC contract and server-manager and shutdown-client tests must pass unchanged (AC-005), and the Windows desktop app must start (AC-002).",
+  "agent-runs": "Shutdown and stop-path changes can affect how runs end when the server stops; a cheap regression check.",
+  "restart-resume": "Server stop and restart behavior depends on the shutdown bounds and exit codes, so runs surviving a restart must still work.",
+  "build-release": "The fix is validated by a Windows desktop build of the ticket branch (release:test), and a follow-up Windows start check in the release workflow is proposed."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 269,
+ "all_files": 3363,
+ "meta": "{\"seconds\":2.541}"
+}

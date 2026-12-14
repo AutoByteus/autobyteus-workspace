@@ -1,0 +1,23 @@
+API-07T Sun Dec 13 10:16:17 CET 2026 | worktree root d548cf1531 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:16  up  3:04, 8 users, load averages: 57.74 43.23 38.26
+clean COREPACK_HOME=/Users/normy/.cache/node/corepack node autobyteus-web/tests/e2e/turn-failure-desktop-probe.mjs --output-dir=/tmp/api820.xzBNIx/ui07T
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 0
+Pass { frontendExited: true, serversLeft: 0, rootRemoved: true } 0
+TF-D-01 Pass result,card,headerStatus,dotClass
+TF-D-02 Pass result,cards
+TF-D-03 Pass result,turns,headerStatus,failureRecords,continueNotices
+TF-D-04 Pass result,afterRestart,headerStatus
+TF-D-05 Pass result,colors
+TF-D-06 Pass result,fullMessageStart,storedPreface,triggerBefore,picked,runtimesOffered,modelsOffered,headerStatus,launch
+TF-D-07 Pass result,orgRunId,unitId,live,stopped,after
+{
+  triggerBefore: 'Gemini test Antigravity CLI',
+  picked: 'Gemini test Antigravity CLI',
+  runtimesOffered: [ 'antigravity_cli' ],
+  modelsOffered: [ 'Gemini test' ],
+  headerStatus: 'idle',
+  launch: {
+    runtimeKind: 'antigravity_cli',
+    llmModelIdentifier: 'gemini-3.8-flash-low'
+  }
+}

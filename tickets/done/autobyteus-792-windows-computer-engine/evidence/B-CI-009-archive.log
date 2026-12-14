@@ -1,0 +1,18 @@
+# B-CI-009-archive | 2026-12-13 | 110d5077873a03486ddc71da9f6c64a73399a9c6 | gh api job status, Windows and WSL build_only on GitHub Actions
+2026-12-13T18:36:56Z 49147711947 110d5077873a03486ddc71da9f6c64a73399a9c6 151187696574 Build Windows x64 queued None
+2026-12-13T18:36:56Z 49147711947 110d5077873a03486ddc71da9f6c64a73399a9c6 151187696600 Build and verify Windows Linux archive in_progress None
+2026-12-13T18:37:21Z 49147711947 110d5077873a03486ddc71da9f6c64a73399a9c6 151187696574 Build Windows x64 in_progress None
+# watcher restarted 2026-12-13T18:47:17Z (runtime hand-over; previous watcher stopped)
+2026-12-13T18:47:17Z 49147711947 110d5077873a03486ddc71da9f6c64a73399a9c6 151187696574 Build Windows x64 in_progress None
+2026-12-13T18:47:17Z 49147711947 110d5077873a03486ddc71da9f6c64a73399a9c6 151187696600 Build and verify Windows Linux archive in_progress None
+2026-12-13T18:47:42Z 49147711947 110d5077873a03486ddc71da9f6c64a73399a9c6 151187696600 Build and verify Windows Linux archive completed success
+1535 2026-12-13T18:46:52.4048192Z WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+1543 2026-12-13T18:47:01.6231401Z Chromium opened the sign-in page; fixture listener closed.
+1544 2026-12-13T18:47:01.6854432Z LISTEN 0      511    127.0.0.1:39113 0.0.0.0:* users:(("node",pid=43,fd=40))
+1545 2026-12-13T18:47:01.6855639Z LISTEN 0      511    127.0.0.1:46071 0.0.0.0:* users:(("node",pid=43,fd=41))
+1546 2026-12-13T18:47:01.6857140Z LISTEN 0      511    127.0.0.1:29700 0.0.0.0:* users:(("node",pid=43,fd=42))
+1548 2026-12-13T18:47:01.6866499Z 127.0.0.1:39113 node pid=43 (server)
+1549 2026-12-13T18:47:01.6867561Z 127.0.0.1:46071 node pid=43 (server)
+1550 2026-12-13T18:47:01.6868551Z 127.0.0.1:29700 node pid=43 (server)
+2026-12-13T18:48:08Z 49147711947 110d5077873a03486ddc71da9f6c64a73399a9c6 151187696574 Build Windows x64 completed success
+2026-12-13T18:48:08Z both gates passed

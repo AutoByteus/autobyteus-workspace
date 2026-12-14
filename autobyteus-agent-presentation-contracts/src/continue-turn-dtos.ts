@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { nonEmptyStringSchema } from "./schema-helpers.js";
+import { jsonValueSchema, nonEmptyStringSchema } from "./schema-helpers.js";
 
 /**
  * The user's Continue on a failed turn (autobyteus-83), as every stream carries it: the turn, and optionally the model the
@@ -8,6 +8,7 @@ import { nonEmptyStringSchema } from "./schema-helpers.js";
 export const continueTurnSwitchToSchema = z.object({
   runtime_kind: nonEmptyStringSchema,
   llm_model_identifier: nonEmptyStringSchema,
+  llm_config: z.record(z.string(), jsonValueSchema).nullish(),
 }).strict();
 export type ContinueTurnSwitchTo = Readonly<z.infer<typeof continueTurnSwitchToSchema>>;
 

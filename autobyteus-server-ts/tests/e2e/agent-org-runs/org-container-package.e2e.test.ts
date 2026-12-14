@@ -27,7 +27,7 @@ import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
  * file tools). Agents run on the scripted AGY CLI (tests/fixtures/agy-failure-cli.mjs, `linked_skills`): `CALL_TOOL:{…}` /
  * `CALL_TOOLS:[…]` make the agent call the real agent tool, `ECHO_INPUT` replies with the exact input the agent got (a pending
  * change notice is its preface); a `CALL_TOOLS` call with `untilFile` keeps the turn busy until the test opens that gate.
- * No provider inference (real runtimes: tests/e2e/runtime/org-container-live.e2e.test.ts).
+ * No provider inference (real runtimes: tests/e2e/runtime/orgs/org-container-live.e2e.test.ts).
  * Timing (TESTING.md, "File watching on a busy Mac"): every wait for an outcome of a package-file edit ends when the outcome
  * holds, limited by OS_FILE_EVENT_WAIT_MS; a member is kept busy by a gate, never by a delay. Test timeouts derive from
  * FILE_EVENT_TEST_TIMEOUT_MS.

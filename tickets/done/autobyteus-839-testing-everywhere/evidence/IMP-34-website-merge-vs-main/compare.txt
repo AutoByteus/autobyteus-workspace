@@ -1,0 +1,71 @@
+# Website: origin/main 6346051 against the merge 3e0fb1d (SR-003, CR-001: rerun where the two sides meet)
+command: probes/compare_website_merge.sh <website worktree> <temp main worktree> main-6346051 merged-3e0fb1d moves/website-merged.tsv probes; date: 2026-12-14T11:55:44Z
+main was measured in a temporary detached worktree whose node_modules was a symlink to the branch's; its typecheck, unit run and listings are valid. Its 'yarn build' failed in prerender (nuxt resolves package imports from the symlink's real path), so its built layer is compared by names (vitest list), and the merge's built JSON gives the statuses.
+
+## unit (vitest-json: names and statuses), origin/main unit.json vs merged unit.json
+kind vitest-json; before 285 tests in 27 files; after 300 tests in 28 files
+statuses before {'passed': 285}; after {'passed': 300}
+  tests/app/articles/admin-utils.test.ts: 18 -> 18
+  tests/app/articles/article-package-shapes.test.ts: 3 -> 3
+  tests/app/homepage-animation/jumping-frog-animation.test.ts: 3 -> 3
+  tests/app/homepage-downloads/download-store.test.ts: 13 -> 13
+  tests/app/homepage-downloads/visitor-os.test.ts: 29 -> 29
+  tests/app/html-articles/html-article-import.test.ts: 5 -> 5
+  tests/others/test-catalog.test.ts: 0 -> 15  (added: the catalog's check)
+  tests/server/admin-auth/auth.test.ts: 12 -> 12
+  tests/server/admin-auth/request-context.test.ts: 4 -> 4
+  tests/server/apps-page/application-listing-reader.test.ts: 6 -> 6
+  tests/server/apps-page/application-listing-source.test.ts: 8 -> 8
+  tests/server/apps-page/listing-signature.test.ts: 4 -> 4
+  tests/server/articles/article-import-service.test.ts: 20 -> 20
+  tests/server/articles/article-media-store.test.ts: 8 -> 8
+  tests/server/articles/article-service.test.ts: 18 -> 18
+  tests/server/articles/article-source.test.ts: 15 -> 15
+  tests/server/articles/markdown-renderer.test.ts: 5 -> 5
+  tests/server/articles/missing-image-slot.test.ts: 2 -> 2
+  tests/server/articles/package-paths.test.ts: 5 -> 5
+  tests/server/articles/slugs-and-image-types.test.ts: 10 -> 10
+  tests/server/downloads/download-catalog.test.ts: 13 -> 13
+  tests/server/downloads/download-service.test.ts: 28 -> 28
+  tests/server/downloads/github-release-client.test.ts: 3 -> 3
+  tests/server/html-articles/article-bundle-unpacker.test.ts: 21 -> 21
+  tests/server/html-articles/html-articles.test.ts: 16 -> 16
+  tests/server/migrations/migrations.test.ts: 9 -> 9
+  tests/server/site/client-ip.test.ts: 3 -> 3
+  tests/server/site/trailing-slash.test.ts: 4 -> 4
+missing 0; unexpected extra 0; expected extra (added files) 15
+exit 0
+
+## built (vitest-list: names), origin/main built-list.json vs merged built-list.json
+kind vitest-list; before 129 tests in 9 files; after 129 tests in 9 files
+statuses before {'listed': 129}; after {'listed': 129}
+  tests/built/admin-auth/admin-auth.test.ts: 15 -> 15
+  tests/built/apps-page/applications.test.ts: 12 -> 12
+  tests/built/articles/article-packages.test.ts: 6 -> 6
+  tests/built/articles/blog-publishing.test.ts: 27 -> 27
+  tests/built/downloads/download-release-window.test.ts: 5 -> 5
+  tests/built/downloads/downloads.test.ts: 26 -> 26
+  tests/built/html-articles/html-articles.test.ts: 14 -> 14
+  tests/built/site/site.test.ts: 17 -> 17
+  tests/built/site/trailing-slash.test.ts: 7 -> 7
+missing 0; unexpected extra 0; expected extra (added files) 0
+exit 0
+
+## built statuses on the merge (vitest-json)
+{'passed': 129}
+
+## browser (vitest-list: names), origin/main browser-list.json vs merged browser-list.json
+kind vitest-list; before 263 tests in 10 files; after 263 tests in 10 files
+statuses before {'listed': 263}; after {'listed': 263}
+  tests/browser/apps-page/apps-page.test.ts: 24 -> 24
+  tests/browser/homepage-animation/homepage-motion.test.ts: 7 -> 7
+  tests/browser/homepage-apps/homepage-apps.test.ts: 25 -> 25
+  tests/browser/homepage-diagrams/homepage-diagrams.test.ts: 39 -> 39
+  tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts: 25 -> 25
+  tests/browser/homepage-downloads/homepage-downloads.test.ts: 37 -> 37
+  tests/browser/homepage-offers/homepage-headline.test.ts: 21 -> 21
+  tests/browser/homepage-offers/homepage-offers.test.ts: 22 -> 22
+  tests/browser/homepage-tutorials/homepage-carousel.test.ts: 31 -> 31
+  tests/browser/html-articles/article-frame.test.ts: 32 -> 32
+missing 0; unexpected extra 0; expected extra (added files) 0
+exit 0

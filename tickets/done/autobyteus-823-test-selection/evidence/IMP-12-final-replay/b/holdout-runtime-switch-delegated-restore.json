@@ -1,0 +1,39 @@
+{
+ "name": "holdout-runtime-switch-delegated-restore",
+ "picked": [
+  "agent-runs",
+  "antigravity-runtime",
+  "claude-runtime",
+  "codex-runtime",
+  "collaboration",
+  "memory",
+  "orgs",
+  "others",
+  "restart-resume",
+  "runtime-switch",
+  "teams",
+  "work-journal"
+ ],
+ "why": {
+  "memory": "The saved-conversation rule changes in agent-memory's conversation activity inspector. Journal cards, which memory search builds from the journal text, also change.",
+  "work-journal": "The renderer now writes 'New task:' for a work packet, the reader maps that head to a request, and the renderer revision goes from 5 to 6. Tests that assert 'Notice:' or revision 5 must change.",
+  "runtime-switch": "A work-packet-only run must now archive behind the switch marker and get a hand-over that names the Task's journal file. Switch and hand-over tests cover this.",
+  "agent-runs": "The standalone run root's refusal and the lifecycle's restore or switch activation now accept a work-packet-only run. Tests that assert the old refusal must change.",
+  "collaboration": "The delegated-run refusal in delegator messaging (`send_message_to`, `delegate_task` by run ID) and the run-conversation availability check now accept these runs.",
+  "teams": "The configured-agent activation planner for team members and task agents now plans restore instead of a new session for a packet-only history.",
+  "orgs": "Org members and entry agents also go through the planner, so their restore and switch plans change.",
+  "restart-resume": "Continuing a stopped run resumes its saved session or memory, which is the restore path. Its restore classification input changes.",
+  "antigravity-runtime": "The scripted-CLI built-server E2E for this ticket is gated by the AGY failure flag. AGY work-journal rendering tests also sit in this group.",
+  "codex-runtime": "The reported case is a Codex first-turn usage-limit stop. Restore and resume of Codex sessions depend on the changed classification.",
+  "claude-runtime": "The runtime that a user switches a stopped run to. Fresh-session start with hand-over and session resume are affected."
+ },
+ "expected": 6,
+ "hit": 6,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 745,
+ "all_files": 3248,
+ "meta": "{\"seconds\":9.378} attempt=1"
+}

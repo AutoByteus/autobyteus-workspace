@@ -1,0 +1,1005 @@
+# API-11e-server-autobyteus-runtime | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:56:21Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/server-group.sh autobyteus-runtime server-unit,server-integration
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+group autobyteus-runtime, layer keys [server-unit,server-integration] + extra []: 14 files
+$ ./node_modules/.bin/vitest run <those files> --no-watch
+ RUN  v4.1.12 /tmp/api98r6/gate/clone/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+AgentFactory (Singleton) initialized.
+(node:92785) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Tool 'search_memory' defined in agent definition 'Professor' not found in registry. Skipping.
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Tool 'search_memory' defined in agent definition 'Professor' not found in registry. Skipping.
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Tool 'search_memory' defined in agent definition 'Professor' not found in registry. Skipping.
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Tool 'search_memory' defined in agent definition 'Operator' not found in registry. Skipping.
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Tool 'search_memory' defined in agent definition 'Operator' not found in registry. Skipping.
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Using temp workspace (ID: workspace-1) for agent.
+Tool 'search_memory' defined in agent definition 'Operator' not found in registry. Skipping.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'delegate_task'
+Tool 'search_memory' defined in agent definition 'Professor' not found in registry. Skipping.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Tool 'search_memory' defined in agent definition 'Professor' not found in registry. Skipping.
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Tool 'search_memory' defined in agent definition 'Professor' not found in registry. Skipping.
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'delegate_task'
+Tool 'search_memory' defined in agent definition 'Professor' not found in registry. Skipping.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Tool 'search_memory' defined in agent definition 'Professor' not found in registry. Skipping.
+Using temp workspace (ID: workspace-1) for agent.
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'assign_task_to'
+Tool 'search_memory' defined in agent definition 'Professor' not found in registry. Skipping.
+Using temp workspace (ID: workspace-1) for agent.
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts (14 tests) 65ms
+AgentFactory (Singleton) initialized.
+(node:92806) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.lmstudio.integration.test.ts (4 tests | 4 skipped)
+AgentFactory (Singleton) initialized.
+AgentEventStream for 'agent-1': Notifier not available. No events will be streamed.
+AgentEventStream for 'agent-1': Notifier not available. No events will be streamed.
+AgentEventStream (ID: aaf25881-5bea-489a-ad84-5ebd463ee097) initialized for agent_id 'agent-1'. Subscribed to notifier.
+AgentEventStream (ID: aaf25881-5bea-489a-ad84-5ebd463ee097) for 'agent-1': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: aaf25881-5bea-489a-ad84-5ebd463ee097) for 'agent-1': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 0fa31b45-c312-4422-a774-da6e8cf7d028) initialized for agent_id 'agent-1'. Subscribed to notifier.
+AgentEventStream (ID: 0fa31b45-c312-4422-a774-da6e8cf7d028) for 'agent-1': close() called. Unsubscribing all listeners and signaling.
+Native event drain deadline exceeded for 'agent-1'.
+AgentEventStream (ID: 0fa31b45-c312-4422-a774-da6e8cf7d028) for 'agent-1': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 9d9d1f2f-0048-4ef5-bc73-0cee75077039) initialized for agent_id 'agent-1'. Subscribed to notifier.
+AgentEventStream (ID: 9d9d1f2f-0048-4ef5-bc73-0cee75077039) for 'agent-1': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 78d62203-9af1-4eae-a801-573540e738bd) initialized for agent_id 'agent-1'. Subscribed to notifier.
+AgentEventStream (ID: 78d62203-9af1-4eae-a801-573540e738bd) for 'agent-1': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: a3337ea9-76c8-4461-9e62-650ec1dde6d7) initialized for agent_id 'agent-1'. Subscribed to notifier.
+AgentEventStream (ID: a3337ea9-76c8-4461-9e62-650ec1dde6d7) for 'agent-1': close() called. Unsubscribing all listeners and signaling.
+Native event listener failed for 'agent-1'. Error: projection failed
+    at /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend.test.ts:438:65
+    at /tmp/api98r6/gate/clone/autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend.ts:394:25
+    at /tmp/api98r6/gate/clone/autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend.ts:353:27
+    at /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend.test.ts:440:5
+    at file:///tmp/api98r6/gate/clone/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+AgentEventStream (ID: a3337ea9-76c8-4461-9e62-650ec1dde6d7) for 'agent-1': close() called. Unsubscribing all listeners and signaling.
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend.test.ts (23 tests) 189ms
+AgentFactory (Singleton) initialized.
+(node:92823) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.test.ts (16 tests) 135ms
+AgentFactory (Singleton) initialized.
+[ProviderSegmentAdmissionRejected] {
+  runtimeKind: 'autobyteus',
+  runId: 'run-1',
+  nativeEventName: 'start',
+  reasonCode: 'AUTOBYTEUS_SEGMENT_IDENTITY_INVALID'
+}
+ ✓ tests/unit/agent-execution/backends/autobyteus/events/autobyteus-stream-event-converter.test.ts (29 tests) 10ms
+AgentFactory (Singleton) initialized.
+(node:92839) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Using temp workspace (ID: temp_ws_backend_integration) for agent.
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+AgentRuntimeState initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': LLM instance 'DummyLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'autobyteus_backend_agent_11111111111111111111111111111111' with config: 'AutoByteusBackendAgent'.
+AgentWorker initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'.
+Registered AgentContext for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Context registered.
+Agent facade initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111' created and stored successfully.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111' requesting runtime to start.
+AgentRuntime for 'autobyteus_backend_agent_11111111111111111111111111111111': Starting worker.
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Starting...
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111' asyncRun(): Starting.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Runtime init completed (event store initialized).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Runtime init completed (status deriver initialized).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Runtime init completed (AgentEventInbox initialized).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'autobyteus_backend_agent_11111111111111111111111111111111' to become idle (timeout: 30s)...
+AgentEventStream (ID: 1f29ce02-dd7a-4838-91aa-88f73d5d8f3b) initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Subscribed to notifier.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Bootstrapper starting direct lifecycle execution.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Executing McpServerPrewarmingStep.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Executing SystemPromptProcessingStep.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': No configured skills. Skipping skill catalog.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Final processed system prompt configured and captured. Trace ID: rt_1797242199837_49114bc6-fce9-4897-87fa-2ff4f930f7de. Final length: 3414.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111' initialized successfully. Entering main event scheduler loop.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111' has become idle.
+AgentEventStream (ID: 1f29ce02-dd7a-4838-91aa-88f73d5d8f3b) for 'autobyteus_backend_agent_11111111111111111111111111111111': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: f5473f5f-efe4-4705-b3ce-fd1a6179c509) initialized for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'autobyteus_backend_agent_11111111111111111111111111111111'. Attempting graceful shutdown.
+Agent 'autobyteus_backend_agent_11111111111111111111111111111111' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Stop requested.
+AgentExternalEventNotifier (NotifierID: 7f2d307e-8172-4a07-9640-af67f3ea5a2f, AgentID: autobyteus_backend_agent_11111111111111111111111111111111) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111' asyncRun() loop has finished.
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Running shutdown sequence on worker loop.
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Shutdown resource cleanup completed successfully.
+AgentWorker 'autobyteus_backend_agent_11111111111111111111111111111111': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'autobyteus_backend_agent_11111111111111111111111111111111'.
+AgentRuntime for 'autobyteus_backend_agent_11111111111111111111111111111111': Context unregistered.
+AgentRuntime for 'autobyteus_backend_agent_11111111111111111111111111111111' stop() method completed.
+AgentEventStream (ID: f5473f5f-efe4-4705-b3ce-fd1a6179c509) for 'autobyteus_backend_agent_11111111111111111111111111111111': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: f5473f5f-efe4-4705-b3ce-fd1a6179c509) for 'autobyteus_backend_agent_11111111111111111111111111111111': close() called. Unsubscribing all listeners and signaling.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Using temp workspace (ID: temp_ws_backend_integration) for agent.
+AgentRuntimeState initialized for agent_id 'preferred_autobyteus_run_4242'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'preferred_autobyteus_run_4242': LLM instance 'DummyLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'preferred_autobyteus_run_4242'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'preferred_autobyteus_run_4242' with config: 'AutoByteusBackendAgent'.
+AgentWorker initialized for agent_id 'preferred_autobyteus_run_4242'.
+Registered AgentContext for agent_id 'preferred_autobyteus_run_4242'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'preferred_autobyteus_run_4242'. Context registered.
+Agent facade initialized for agent_id 'preferred_autobyteus_run_4242'.
+Agent 'preferred_autobyteus_run_4242' created and stored successfully.
+Agent 'preferred_autobyteus_run_4242' requesting runtime to start.
+AgentRuntime for 'preferred_autobyteus_run_4242': Starting worker.
+AgentWorker 'preferred_autobyteus_run_4242': Starting...
+AgentWorker 'preferred_autobyteus_run_4242' asyncRun(): Starting.
+Agent 'preferred_autobyteus_run_4242': Runtime init completed (event store initialized).
+Agent 'preferred_autobyteus_run_4242': Runtime init completed (status deriver initialized).
+Agent 'preferred_autobyteus_run_4242': Runtime init completed (AgentEventInbox initialized).
+Agent 'preferred_autobyteus_run_4242': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'preferred_autobyteus_run_4242' to become idle (timeout: 30s)...
+AgentEventStream (ID: e6ca7190-4b95-4dd6-a240-b4808bf24f00) initialized for agent_id 'preferred_autobyteus_run_4242'. Subscribed to notifier.
+Agent 'preferred_autobyteus_run_4242': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'preferred_autobyteus_run_4242': Bootstrapper starting direct lifecycle execution.
+Agent 'preferred_autobyteus_run_4242': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'preferred_autobyteus_run_4242': Executing McpServerPrewarmingStep.
+Agent 'preferred_autobyteus_run_4242': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'preferred_autobyteus_run_4242': Executing SystemPromptProcessingStep.
+Agent 'preferred_autobyteus_run_4242': No configured skills. Skipping skill catalog.
+Agent 'preferred_autobyteus_run_4242': Final processed system prompt configured and captured. Trace ID: rt_1797242199920_9220f0d3-8963-4efb-a0b4-413c0608fc0f. Final length: 3414.
+Agent 'preferred_autobyteus_run_4242': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'preferred_autobyteus_run_4242' initialized successfully. Entering main event scheduler loop.
+Agent 'preferred_autobyteus_run_4242' has become idle.
+AgentEventStream (ID: e6ca7190-4b95-4dd6-a240-b4808bf24f00) for 'preferred_autobyteus_run_4242': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 31a06d7c-be1c-43f5-a190-decd9b3366b9) initialized for agent_id 'preferred_autobyteus_run_4242'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentEventStream (ID: 31a06d7c-be1c-43f5-a190-decd9b3366b9) for 'preferred_autobyteus_run_4242': close() called. Unsubscribing all listeners and signaling.
+Removing agent 'preferred_autobyteus_run_4242'. Attempting graceful shutdown.
+Agent 'preferred_autobyteus_run_4242' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'preferred_autobyteus_run_4242': Stop requested.
+AgentExternalEventNotifier (NotifierID: 1aefa2a8-a348-47b0-a04c-ebeb578e0b08, AgentID: preferred_autobyteus_run_4242) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'preferred_autobyteus_run_4242' asyncRun() loop has finished.
+AgentWorker 'preferred_autobyteus_run_4242': Running shutdown sequence on worker loop.
+AgentWorker 'preferred_autobyteus_run_4242': Shutdown resource cleanup completed successfully.
+AgentWorker 'preferred_autobyteus_run_4242': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'preferred_autobyteus_run_4242'.
+AgentRuntime for 'preferred_autobyteus_run_4242': Context unregistered.
+AgentRuntime for 'preferred_autobyteus_run_4242' stop() method completed.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Using temp workspace (ID: temp_ws_backend_integration) for agent.
+AgentRuntimeState initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': LLM instance 'DummyLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'autobyteus_backend_agent_22222222222222222222222222222222' with config: 'AutoByteusBackendAgent'.
+AgentWorker initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+Registered AgentContext for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Context registered.
+Agent facade initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' created and stored successfully.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' requesting runtime to start.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222': Starting worker.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Starting...
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' asyncRun(): Starting.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (event store initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (status deriver initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (AgentEventInbox initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'autobyteus_backend_agent_22222222222222222222222222222222' to become idle (timeout: 30s)...
+AgentEventStream (ID: 4a189623-e6f6-49a2-aec2-354b65986695) initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Subscribed to notifier.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Bootstrapper starting direct lifecycle execution.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Executing McpServerPrewarmingStep.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Executing SystemPromptProcessingStep.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': No configured skills. Skipping skill catalog.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Final processed system prompt configured and captured. Trace ID: rt_1797242199995_9d36b4cc-161f-4c41-b815-b751b04e6bb1. Final length: 3414.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' initialized successfully. Entering main event scheduler loop.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' has become idle.
+AgentEventStream (ID: 4a189623-e6f6-49a2-aec2-354b65986695) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 7441a99b-84b1-4b63-b140-d5248747d1eb) initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'autobyteus_backend_agent_22222222222222222222222222222222'. Attempting graceful shutdown.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Stop requested.
+AgentExternalEventNotifier (NotifierID: 4e1d82df-5a1d-4ccf-8009-a16b27b21571, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' asyncRun() loop has finished.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Running shutdown sequence on worker loop.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Shutdown resource cleanup completed successfully.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222': Context unregistered.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222' stop() method completed.
+AgentEventStream (ID: 7441a99b-84b1-4b63-b140-d5248747d1eb) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 7441a99b-84b1-4b63-b140-d5248747d1eb) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+Using temp workspace (ID: temp_ws_backend_integration) for agent.
+AgentRuntimeState initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': LLM instance 'DummyLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'autobyteus_backend_agent_22222222222222222222222222222222' with config: 'AutoByteusBackendAgent'.
+AgentWorker initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+Registered AgentContext for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Context registered.
+Agent facade initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' restored and stored successfully.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' requesting runtime to start.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222': Starting worker.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Starting...
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' asyncRun(): Starting.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (event store initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (status deriver initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (AgentEventInbox initialized).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'autobyteus_backend_agent_22222222222222222222222222222222' to become idle (timeout: 30s)...
+AgentEventStream (ID: b20c9de1-ac35-46ee-b76e-fd6d4cd0ea82) initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Subscribed to notifier.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Bootstrapper starting direct lifecycle execution.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Executing McpServerPrewarmingStep.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Executing SystemPromptProcessingStep.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': No configured skills. Skipping skill catalog.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Final processed system prompt configured and captured. Trace ID: rt_1797242199995_9d36b4cc-161f-4c41-b815-b751b04e6bb1. Final length: 3414.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' initialized successfully. Entering main event scheduler loop.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' has become idle.
+AgentEventStream (ID: b20c9de1-ac35-46ee-b76e-fd6d4cd0ea82) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 3ea6b9ee-4a2b-478b-a37e-72da2d4b712a) initialized for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentEventStream (ID: 3ea6b9ee-4a2b-478b-a37e-72da2d4b712a) for 'autobyteus_backend_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+Removing agent 'autobyteus_backend_agent_22222222222222222222222222222222'. Attempting graceful shutdown.
+Agent 'autobyteus_backend_agent_22222222222222222222222222222222' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Stop requested.
+AgentExternalEventNotifier (NotifierID: b1caa37c-a3fb-4350-8cea-884cb16f2ce0, AgentID: autobyteus_backend_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222' asyncRun() loop has finished.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Running shutdown sequence on worker loop.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Shutdown resource cleanup completed successfully.
+AgentWorker 'autobyteus_backend_agent_22222222222222222222222222222222': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'autobyteus_backend_agent_22222222222222222222222222222222'.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222': Context unregistered.
+AgentRuntime for 'autobyteus_backend_agent_22222222222222222222222222222222' stop() method completed.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.integration.test.ts (4 tests) 317ms
+AgentFactory (Singleton) initialized.
+(node:92851) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Using temp workspace (ID: temp_ws_append) for agent.
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+AgentRuntimeState initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': LLM instance 'ScriptedLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'autobyteus_append_agent_22222222222222222222222222222222' with config: 'AppendAgent'.
+AgentWorker initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'.
+Registered AgentContext for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Context registered.
+Agent facade initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' created and stored successfully.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' requesting runtime to start.
+AgentRuntime for 'autobyteus_append_agent_22222222222222222222222222222222': Starting worker.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Starting...
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222' asyncRun(): Starting.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (event store initialized).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (status deriver initialized).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (AgentEventInbox initialized).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'autobyteus_append_agent_22222222222222222222222222222222' to become idle (timeout: 30s)...
+AgentEventStream (ID: 09f56735-9ab5-4d79-a72f-25bccfe07c78) initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Subscribed to notifier.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Bootstrapper starting direct lifecycle execution.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Executing McpServerPrewarmingStep.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Executing SystemPromptProcessingStep.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': No configured skills. Skipping skill catalog.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Final processed system prompt configured and captured. Trace ID: rt_1797242201827_cd0c9fab-d54e-464f-b16e-6c5be2ea719e. Final length: 3372.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222' initialized successfully. Entering main event scheduler loop.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' has become idle.
+AgentEventStream (ID: 09f56735-9ab5-4d79-a72f-25bccfe07c78) for 'autobyteus_append_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 0a2bfa9c-485d-4550-b03d-6b969a01e7d6) initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Stored pending tool invocation 'call_read' (read_file).
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Retrieved pending tool invocation 'call_read' (read_file).
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_tool_approved. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_tool_execution_failed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'autobyteus_append_agent_22222222222222222222222222222222'. Attempting graceful shutdown.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Stop requested.
+AgentExternalEventNotifier (NotifierID: 63a5f817-1095-4179-911b-9b4c036ae803, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222' asyncRun() loop has finished.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Running shutdown sequence on worker loop.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Shutdown resource cleanup completed successfully.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'.
+AgentRuntime for 'autobyteus_append_agent_22222222222222222222222222222222': Context unregistered.
+AgentRuntime for 'autobyteus_append_agent_22222222222222222222222222222222' stop() method completed.
+AgentEventStream (ID: 0a2bfa9c-485d-4550-b03d-6b969a01e7d6) for 'autobyteus_append_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 0a2bfa9c-485d-4550-b03d-6b969a01e7d6) for 'autobyteus_append_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Using temp workspace (ID: temp_ws_append) for agent.
+AgentRuntimeState initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': LLM instance 'ScriptedLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'autobyteus_append_agent_22222222222222222222222222222222' with config: 'AppendAgent'.
+AgentWorker initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'.
+Registered AgentContext for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Context registered.
+Agent facade initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' created and stored successfully.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' requesting runtime to start.
+AgentRuntime for 'autobyteus_append_agent_22222222222222222222222222222222': Starting worker.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Starting...
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222' asyncRun(): Starting.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (event store initialized).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (status deriver initialized).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (AgentEventInbox initialized).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'autobyteus_append_agent_22222222222222222222222222222222' to become idle (timeout: 30s)...
+AgentEventStream (ID: e6977673-56d2-429d-a803-10c0268d8d0e) initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Subscribed to notifier.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Bootstrapper starting direct lifecycle execution.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Executing McpServerPrewarmingStep.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Executing SystemPromptProcessingStep.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': No configured skills. Skipping skill catalog.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Final processed system prompt configured and captured. Trace ID: rt_1797242201920_1d4a416e-8c4e-4e4a-87d7-99a3d08e5ed6. Final length: 3372.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222' initialized successfully. Entering main event scheduler loop.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' has become idle.
+AgentEventStream (ID: e6977673-56d2-429d-a803-10c0268d8d0e) for 'autobyteus_append_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: a67e2fd8-d7a0-4c29-bc45-7a16e6d185c5) initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Stored pending tool invocation 'call_read' (read_file).
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' requesting runtime interrupt.
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_tool_execution_interrupted. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'autobyteus_append_agent_22222222222222222222222222222222'. Attempting graceful shutdown.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Stop requested.
+AgentExternalEventNotifier (NotifierID: 67591bfb-b975-49b2-abfd-b182d454f164, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222' asyncRun() loop has finished.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Running shutdown sequence on worker loop.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Shutdown resource cleanup completed successfully.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'.
+AgentRuntime for 'autobyteus_append_agent_22222222222222222222222222222222': Context unregistered.
+AgentRuntime for 'autobyteus_append_agent_22222222222222222222222222222222' stop() method completed.
+AgentEventStream (ID: a67e2fd8-d7a0-4c29-bc45-7a16e6d185c5) for 'autobyteus_append_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: a67e2fd8-d7a0-4c29-bc45-7a16e6d185c5) for 'autobyteus_append_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Using temp workspace (ID: temp_ws_append) for agent.
+AgentRuntimeState initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': LLM instance 'ScriptedLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'autobyteus_append_agent_22222222222222222222222222222222' with config: 'AppendAgent'.
+AgentWorker initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'.
+Registered AgentContext for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Context registered.
+Agent facade initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' created and stored successfully.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' requesting runtime to start.
+AgentRuntime for 'autobyteus_append_agent_22222222222222222222222222222222': Starting worker.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Starting...
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222' asyncRun(): Starting.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (event store initialized).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (status deriver initialized).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (AgentEventInbox initialized).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'autobyteus_append_agent_22222222222222222222222222222222' to become idle (timeout: 30s)...
+AgentEventStream (ID: 684c0d26-6ce4-41f7-b25a-e0a625505853) initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Subscribed to notifier.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Bootstrapper starting direct lifecycle execution.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Executing McpServerPrewarmingStep.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Executing SystemPromptProcessingStep.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': No configured skills. Skipping skill catalog.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Final processed system prompt configured and captured. Trace ID: rt_1797242202008_735d7ddd-97be-443e-96ac-ac448417161c. Final length: 3372.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222' initialized successfully. Entering main event scheduler loop.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' has become idle.
+AgentEventStream (ID: 684c0d26-6ce4-41f7-b25a-e0a625505853) for 'autobyteus_append_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 4e94985c-cd9c-44bf-af10-b5d01eb5e219) initialized for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'. Subscribed to notifier.
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_append_agent_22222222222222222222222222222222': Stored pending tool invocation 'call_read' (read_file).
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' requesting runtime interrupt.
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_tool_execution_interrupted. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Removing agent 'autobyteus_append_agent_22222222222222222222222222222222'. Attempting graceful shutdown.
+Agent 'autobyteus_append_agent_22222222222222222222222222222222' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Stop requested.
+AgentExternalEventNotifier (NotifierID: b4922ca6-dd7e-437b-b0a5-75b0fd6cfd09, AgentID: autobyteus_append_agent_22222222222222222222222222222222) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222' asyncRun() loop has finished.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Running shutdown sequence on worker loop.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Shutdown resource cleanup completed successfully.
+AgentWorker 'autobyteus_append_agent_22222222222222222222222222222222': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'autobyteus_append_agent_22222222222222222222222222222222'.
+AgentRuntime for 'autobyteus_append_agent_22222222222222222222222222222222': Context unregistered.
+AgentRuntime for 'autobyteus_append_agent_22222222222222222222222222222222' stop() method completed.
+AgentEventStream (ID: 4e94985c-cd9c-44bf-af10-b5d01eb5e219) for 'autobyteus_append_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 4e94985c-cd9c-44bf-af10-b5d01eb5e219) for 'autobyteus_append_agent_22222222222222222222222222222222': close() called. Unsubscribing all listeners and signaling.
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-active-turn-append.integration.test.ts (3 tests) 258ms
+AgentFactory (Singleton) initialized.
+(node:92863) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'search_memory'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'delegate_task'
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts (9 tests) 17ms
+AgentFactory (Singleton) initialized.
+AgentEventStream for 'agent-1': Notifier not available. No events will be streamed.
+AgentEventStream for 'agent-3': Notifier not available. No events will be streamed.
+AgentEventStream (ID: 8bf06ced-e29f-489a-a02d-4c9780ab7e04) for 'agent-3': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 8bf06ced-e29f-489a-a02d-4c9780ab7e04) for 'agent-3': close() called. Unsubscribing all listeners and signaling.
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-background-tasks.test.ts (5 tests) 1469ms
+     ✓ publishes BACKGROUND_TASK_UPDATED for start and end, reports running tasks and hands over each end once  886ms
+     ✓ reports a background command stopped by the run's end as stopped with run_ended  578ms
+AgentFactory (Singleton) initialized.
+(node:92915) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Using temp workspace (ID: workspace-1) for agent.
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+Tool 'run_bash' defined in agent definition 'Gitter' not found in registry. Skipping.
+Tool 'read_file' defined in agent definition 'Gitter' not found in registry. Skipping.
+Tool 'edit_file' defined in agent definition 'Gitter' not found in registry. Skipping.
+Tool 'write_file' defined in agent definition 'Gitter' not found in registry. Skipping.
+Tool 'search_memory' defined in agent definition 'Gitter' not found in registry. Skipping.
+AgentRuntimeState initialized for agent_id 'run-allowed'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'run-allowed': No tools provided in config.
+Agent 'run-allowed': LLM instance 'DummyLLM' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'run-allowed'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'run-allowed' with config: 'Gitter'.
+AgentWorker initialized for agent_id 'run-allowed'.
+Registered AgentContext for agent_id 'run-allowed'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'run-allowed'. Context registered.
+Agent facade initialized for agent_id 'run-allowed'.
+Agent 'run-allowed' created and stored successfully.
+Removing agent 'run-allowed'. Attempting graceful shutdown.
+Agent 'run-allowed' requesting runtime to stop (timeout: 1s).
+Using temp workspace (ID: workspace-1) for agent.
+Tool 'run_bash' defined in agent definition 'Gitter' not found in registry. Skipping.
+Tool 'read_file' defined in agent definition 'Gitter' not found in registry. Skipping.
+Tool 'edit_file' defined in agent definition 'Gitter' not found in registry. Skipping.
+Tool 'write_file' defined in agent definition 'Gitter' not found in registry. Skipping.
+Tool 'search_memory' defined in agent definition 'Gitter' not found in registry. Skipping.
+Agent with ID 'run-allowed' not found for removal.
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-integration-shell-environment.test.ts (2 tests) 52ms
+AgentFactory (Singleton) initialized.
+(node:92940) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-execution/backends/autobyteus/available-llm-construction-relay.test.ts (2 tests) 14ms
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.test.ts (4 tests) 4ms
+AgentFactory (Singleton) initialized.
+(node:92956) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/unit/agent-execution/backends/autobyteus/native-workspace-resolution.test.ts (1 test) 6ms
+ ✓ tests/unit/agent-execution/backends/autobyteus/events/autobyteus-status-projector.test.ts (10 tests) 5ms
+ Test Files  13 passed | 1 skipped (14)
+      Tests  122 passed | 4 skipped (126)
+   Start at  09:56:23
+   Duration  27.04s (transform 7.40s, setup 765ms, import 21.61s, tests 2.54s, environment 1ms)
+--- tracked changes after: 0
+# exit 0  (2026-12-14T09:56:50Z)

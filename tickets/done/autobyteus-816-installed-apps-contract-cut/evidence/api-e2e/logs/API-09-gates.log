@@ -1,0 +1,44 @@
+# API-09 tcs Sun Dec 13 09:56:05 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:56  up  2:44, 8 users, load averages: 81.62 50.46 35.99
+> pnpm prepare:source
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+> node ./scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.9s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 37.3s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+rc=0
+# API-09 tcw Sun Dec 13 09:56:59 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:56  up  2:45, 8 users, load averages: 58.32 48.87 36.28
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+> pnpm -C ../autobyteus-server-ts prepare:source
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 45.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+rc=0
+# API-09 cycles Sun Dec 13 09:58:23 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:58  up  2:47, 8 users, load averages: 34.85 43.92 35.55
+> node scripts/module-cycles/check.mjs --ticket
+target:    origin/personal = 631ac539d605f14134c66cd90d0b150687379dfc
+base:      fea66302faf23145de35f42ceaaae3882c7d00cc
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+rc=0
+# API-09 check_licensing Sun Dec 13 10:12:54 CET 2026 1946b92890 Darwin arm64
+10:12  up  3:01, 8 users, load averages: 35.88 35.77 35.06
+Licensing is consistent.
+Tracked files scanned: 9764
+rc=0
+# API-09 check_repository_artifact_hygiene Sun Dec 13 10:12:56 CET 2026 1946b92890 Darwin arm64
+10:12  up  3:01, 8 users, load averages: 37.33 36.07 35.17
+Repository artifact hygiene check passed.
+Tracked files scanned: 118611
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+rc=0

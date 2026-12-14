@@ -5,6 +5,7 @@ import type {
   ApplicationCatalogDiagnostic,
   ApplicationCatalogSnapshot,
 } from "../domain/application-catalog-snapshot.js";
+import type { UnavailableApplication } from "../domain/unavailable-application.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { FileApplicationBundleProvider } from "../providers/file-application-bundle-provider.js";
 import type { ApplicationPackageRegistrySnapshot } from "../../application-packages/domain/application-package-registry-snapshot.js";
@@ -41,6 +42,8 @@ export type PreparedApplicationBundleCatalogSlice = Readonly<{
   nextTeamSources: Map<string, ApplicationOwnedDefinitionSource>;
 }>;
 
+type RegistryReader = Pick<ApplicationPackageRegistryService, "getRegistrySnapshot" | "findPackageRecord">;
+
 export class ApplicationBundleService {
   private cachePopulated = false;
   private populatePromise: Promise<void> | null = null;
@@ -56,7 +59,7 @@ export class ApplicationBundleService {
   constructor(
     private readonly dependencies: {
       provider: ApplicationBundleProvider;
-      packageRegistryService: Pick<ApplicationPackageRegistryService, "getRegistrySnapshot">;
+      packageRegistryService: RegistryReader;
     },
   ) {}
 
@@ -64,7 +67,7 @@ export class ApplicationBundleService {
     return this.dependencies.provider;
   }
 
-  private get packageRegistryService(): Pick<ApplicationPackageRegistryService, "getRegistrySnapshot"> {
+  private get packageRegistryService(): RegistryReader {
     return this.dependencies.packageRegistryService;
   }
 
@@ -148,6 +151,42 @@ export class ApplicationBundleService {
     await this.ensureCache();
     return structuredClone(this.snapshot.diagnostics).sort((left, right) =>
       left.localApplicationId.localeCompare(right.localApplicationId) || left.applicationId.localeCompare(right.applicationId),
+    );
+  }
+
+  /**
+   * The installed applications the node refused (autobyteus-816): each catalog diagnostic joined with the registry
+   * entry of its package, which already decides the source, its listing id or file name, and removability. A listing
+   * install adds its record's name and version. Sorted by name.
+   */
+  async listUnavailableApplications(): Promise<UnavailableApplication[]> {
+    const diagnostics = await this.listDiagnostics();
+    if (!diagnostics.length) return [];
+    const registry = await this.packageRegistryService.getRegistrySnapshot();
+    const entries = new Map(registry.packages.map((entry) => [entry.packageId, entry]));
+    const applications: UnavailableApplication[] = [];
+    for (const diagnostic of diagnostics) {
+      const entry = entries.get(diagnostic.packageId);
+      if (!entry) continue; // removed since the catalog was read
+      const record = entry.sourceKind === "LISTING"
+        ? await this.packageRegistryService.findPackageRecord(entry.packageId)
+        : null;
+      const listingRecord = record?.sourceKind === "LISTING" ? record : null;
+      applications.push({
+        applicationId: diagnostic.applicationId,
+        packageId: diagnostic.packageId,
+        name: listingRecord?.name || diagnostic.name || diagnostic.localApplicationId,
+        installedVersion: listingRecord?.version ?? null,
+        sourceKind: entry.sourceKind,
+        removable: entry.isRemovable,
+        listingId: entry.sourceKind === "LISTING" ? entry.source : null,
+        fileName: entry.sourceKind === "FILE" ? entry.source : null,
+        refusal: diagnostic.refusal,
+        detail: diagnostic.message,
+      });
+    }
+    return applications.sort((left, right) =>
+      left.name.localeCompare(right.name) || left.applicationId.localeCompare(right.applicationId),
     );
   }
 

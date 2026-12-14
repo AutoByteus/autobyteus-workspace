@@ -1,0 +1,18 @@
+# IMP-81-archive 2026-12-13T13:32:35Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 65dccd40aeba409bfb640ec593d489050f5fd8ae; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm test:electron --run --maxWorkers=1 windowsStorage.spec.ts -t 'verified parts|stale archive tail|C-W1 manifest'
+
+> autobyteus@1.5.16-beta.11 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 windowsStorage.spec.ts -t 'verified parts|stale archive tail|C-W1 manifest'
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ windows/__tests__/windowsStorage.spec.ts (25 tests | 22 skipped) 17ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 22 skipped (25)
+   Start at  14:32:35
+   Duration  225ms (transform 41ms, setup 0ms, collect 40ms, tests 17ms, environment 0ms, prepare 37ms)
+
+# exit 0

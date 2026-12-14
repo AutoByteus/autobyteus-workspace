@@ -1,0 +1,11 @@
+# IMP-138-private-before 2026-12-13T18:23:46Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8aad66ac71bc9e088b0e83e62f0ea61390a9dc50; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm -C autobyteus-web test:electron --run --maxWorkers=1 WindowsServerConnections.spec.ts
+# Red before production edits; test-only working changes for this case on the SHA above. Random fixture values redacted.
+ FAIL  server/__tests__/WindowsServerConnections.spec.ts > uses one keep-alive connection for health and C1, drains twice (update refused: false)
+AssertionError: expected "fetch" to not be called at all, but actually been called 1 times
+ FAIL  server/__tests__/WindowsServerConnections.spec.ts > uses one keep-alive connection for health and C1, drains twice (update refused: true)
+AssertionError: expected "fetch" to not be called at all, but actually been called 1 times
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+# exit 1

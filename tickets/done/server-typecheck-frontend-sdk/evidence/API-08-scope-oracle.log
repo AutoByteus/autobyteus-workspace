@@ -1,0 +1,65 @@
+# API-08-scope-oracle | f38743e5da8cdd386a698d589f84b7c4432f5d3b | 2026-12-14T05:55:15Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98fu1/probes/scope.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98fu1/gate/clone HEAD=f38743e5da8cdd386a698d589f84b7c4432f5d3b
+HEAD=f38743e5da8cdd386a698d589f84b7c4432f5d3b  base=b8485fcf1bd67ed3160addd48419ec5e629d9bc2
+--- git diff --name-status b8485fcf1b..HEAD -- ':!tickets'
+M	TESTING.md
+M	autobyteus-server-ts/tsconfig.tests.json
+files in that diff: 2
+--- git grep -n tsconfig.tests -- ':!tickets'
+autobyteus-server-ts/scripts/typecheck.mjs:23:  { name: 'server tests', compiler: 'typescript/bin/tsc', config: 'tsconfig.tests.json', heapMb: SERVER_TESTS_HEAP_MB },
+--- diff of autobyteus-server-ts/tsconfig.tests.json
+diff --git a/autobyteus-server-ts/tsconfig.tests.json b/autobyteus-server-ts/tsconfig.tests.json
+index f03aeba24c..4f793bf98e 100644
+--- a/autobyteus-server-ts/tsconfig.tests.json
++++ b/autobyteus-server-ts/tsconfig.tests.json
+@@ -1,12 +1,19 @@
+ {
+   // The server tests project of `pnpm typecheck` (scripts/typecheck.mjs): src and tests under the build policy
+   // (tsconfig.build.json). rootDir is the repository root because tests import the shared ../test-support.
++  // The frontend SDK is the exception: the server does not depend on it or build it, and the one test that reaches it
++  // compiles it from source, so its public entries resolve to src here and the gate needs no SDK build.
+   "extends": "./tsconfig.build.json",
+   "compilerOptions": {
+     "rootDir": "..",
+     "noEmit": true,
+     "declaration": false,
+-    "declarationMap": false
++    "declarationMap": false,
++    "paths": {
++      "@autobyteus/application-frontend-sdk": ["../autobyteus-application-frontend-sdk/src/index.ts"],
++      "@autobyteus/application-frontend-sdk/computer-screen": ["../autobyteus-application-frontend-sdk/src/computer-screen.ts"],
++      "@autobyteus/application-frontend-sdk/agent-chat": ["../autobyteus-application-frontend-sdk/src/agent-chat/index.ts"]
++    }
+   },
+   "include": ["src", "tests"],
+   "exclude": ["dist", "node_modules"]
+--- diff of TESTING.md
+diff --git a/TESTING.md b/TESTING.md
+index 6528deea12..df5a55caa0 100644
+--- a/TESTING.md
++++ b/TESTING.md
+@@ -41 +41 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
+-| Server typecheck | `src` and the test files (`tests/`, `../test-support/`) under the build type policy, so a test that calls a removed or renamed API fails it. Production files must have no errors; test files may not exceed `typecheck-baseline.json`. A lower count also fails until `pnpm -C autobyteus-server-ts typecheck:update-baseline` shrinks the baseline; the update refuses growth. It builds
++| Server typecheck | `src` and the test files (`tests/`, `../test-support/`) under the build type policy, so a test that calls a removed or renamed API fails it. The tests project reads `@autobyteus/application-frontend-sdk` from its source, so the gate needs no frontend SDK build. Production files must have no errors; test files may not exceed `typecheck-baseline.json`. A lower count also fails 
+--- files that must stay unchanged (git diff --stat must be empty):
+(end of stat: empty above means unchanged)
+--- paths of the candidate tsconfig.tests.json against the SDK exports (parsed with the repo's TypeScript):
+paths keys: [
+  '@autobyteus/application-frontend-sdk',
+  '@autobyteus/application-frontend-sdk/computer-screen',
+  '@autobyteus/application-frontend-sdk/agent-chat'
+]
+exports keys: [
+  '@autobyteus/application-frontend-sdk',
+  '@autobyteus/application-frontend-sdk/computer-screen',
+  '@autobyteus/application-frontend-sdk/agent-chat'
+]
+@autobyteus/application-frontend-sdk -> ../autobyteus-application-frontend-sdk/src/index.ts | matches exports (dist->src): true | file exists: true
+@autobyteus/application-frontend-sdk/computer-screen -> ../autobyteus-application-frontend-sdk/src/computer-screen.ts | matches exports (dist->src): true | file exists: true
+@autobyteus/application-frontend-sdk/agent-chat -> ../autobyteus-application-frontend-sdk/src/agent-chat/index.ts | matches exports (dist->src): true | file exists: true
+other compilerOptions keys: [ 'rootDir', 'noEmit', 'declaration', 'declarationMap' ]
+include/exclude/extends: [["src","tests"],["dist","node_modules"],"./tsconfig.build.json"]
+paths == the three public entries of exports, no wildcard: true
+# exit 0  (2026-12-14T05:55:15Z)

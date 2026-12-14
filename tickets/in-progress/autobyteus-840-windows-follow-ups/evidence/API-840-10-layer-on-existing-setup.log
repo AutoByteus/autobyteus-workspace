@@ -1,0 +1,95 @@
+# API-840-10 (AC-7, AC-8): founder's PC, Windows 11 Home 10.0.22631, mirrored mode. Before: released 1.5.17-beta.3, fresh setup. PC time.
+# commit built: 51c036ad56 (47bc6d250f merged with origin/personal 76002e753d); 2026-12-14; founder's PC, Windows 11 Home 10.0.22631 x64
+## BEFORE the update (app quit)
+time 2026-12-14 12:58:58
+server: {  "current": {    "source": "builtIn",    "version": "1.5.17-beta.3"  }}
+layer mark: none
+file b78cc3745c5cfaf3249d6d632f20bdf9202a37bb70f1e20f3a48897095e5e99f root:root 644 /etc/wsl.conf
+file 1b8dedf426a1b21ab6862d6c6d9315c73af5a43b9199f0a94c73ada511f06a7c root:root 644 /etc/supervisor/wsl/supervisord.conf
+file 9861457c4bee9d991736ec0a995fafa344e551e64fddc483207b3c9b0d116c5a root:root 644 /etc/supervisor/wsl/desktop-wsl.conf
+file 6791263e208c75c79c0401ff524c9f2f8896060c68068ad7ec5f300cdd1472ca root:root 755 /usr/local/bin/autobyteus-wsl-start
+file MISSING /usr/local/bin/wait-for-x-wsl.sh
+file e3e1095eb2f1e834d0c2cd225cbc48e9dd01f2512b8899dbe18db038ea263c7d root:root 755 /usr/local/bin/start-vnc-wsl.sh
+data 75cde68ed0f77ba6b1739c9b0f5ea8e6c3b146ecc0febd9345d3a8bce7be00a3  ./agents/autobyteus-daily-assistant/agent-config.json
+data 49ed6e909ef92a470fb8b3fce84f471334cd125ff50adf2f5e6aff60389d07b7  ./agents/autobyteus-daily-assistant/agent.md
+data 24586dc2d21c1881213869745e0422d9d1d81ff8277f5638208701d45d0b6d7b  ./agents/autobyteus-model-router/agent-config.json
+data 338272408a8ee9601f1fd0e61914690a6c653a6b72a5c48cea260148b37de34b  ./agents/autobyteus-model-router/agent.md
+data 8613ce56b92d6c71b1de2a9f5d304898236c8c9f0e9f2cd4e99cd14d33bc2bc4  ./agents/clean-check-agent/agent-config.json
+data 892e2f0c9c686b554f67c7606355712e2e3fd83f80342b7d9b2300be29239c24  ./agents/clean-check-agent/agent.md
+data e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./application-packages/platform/applications/.gitkeep
+data 187c60e80f1f824ab997e50f2caa3251b0064abdb9820f6b049a82d33139c197  ./applications/_global/db/orchestration.sqlite
+data ea2d1cd84b8a73c8512c659f16ed5f02672a7df3d9ba9f9e04c06eef638ec417  ./computer-lists/computers.json
+data 93dc11c8a8a99d75f2793691848693c21b896821a1abbe8e42506737b8d92f01  ./computer-lists/shared-folders.json
+data 34dccaea4b46997f22453c8c5935166c3293e869f7933f8a898d4fb17c823f33  ./db/production.db
+data (hash left out; same before and after)  ./db/production.db.secret.key
+data b5c49202b6c4ee3f1b51d8b733f149d18bb810c273e46daebf8223f21625dbff  ./.env
+data 9cedd7f7879987d53629fce65176ddb927105adc7a1df41bf8166c7d3b7ea8ce  ./llm/custom-llm-providers.json
+data 53a584e8ea6e5236591f37cd01a5e272bc915372effa41c96e1f8a8bf71bc790  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/raw_traces_active.jsonl
+data e73cabcee6b71df6323d6d2d578e7b56519317a52c698c2b83bf950f382bd438  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/run_metadata.json
+data 1410831f099de6212dcd908b62d62df171dfccda3b7cbfbde9f5dda4ff608dfc  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/seen_skill_versions.json
+data d87a8c203d6ca9dee1ef8a67f5fea638f029a332d5aee3802dfc072377cc777b  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/seen_tool_names.json
+data 61dd12cc6edb72541b60cffe6ec6efb8d82dc24e47e22be0196f85ba122bf890  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/working_context_snapshot.json
+data 0d37ed6f3f065c4c486001c30f08c3de1334ca938e358b006db7b24403561de9  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/work_journal/work_journal_active.md
+data e36450a5f86cfe7c763152dff089af79f699d8b407e364268f45ebd05047cfbe  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/work_journal/work_journal_manifest.json
+data ce234f4129402cc84fd92bad0bdcfb4cae958e39b70ab94820ccdc3024304d77  ./memory/episodic/clean-check-agent/catalog.md
+data 63cc67eebf5e10fe8b6b9b52452a8c5a519b4a21e74c1065434ff3c40e7fed92  ./memory/episodic/index.md
+data 42db687355d6f8662dd5560b9d3bd1e31da457286d32f63d98ac7d0b6fb5f18d  ./memory/run_history_index.json
+data 7ac15e19c33a536a7bbf8a7711d997455cf7f0f6a4b1c97f473e6b5890e4c5c1  ./memory-search/memory-search.sqlite
+data 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570  ./memory/team_run_history_index.json
+data 0a4a97d11e01dd8bbb1a163bbc68b2a84a39f7c346c02bb428b6f78ce7973b26  ./restart-resume/running-runs.json
+app: 1.5.17.0
+wslconfig: [wsl2] | networkingMode=mirrored
+firewall rule: AutoByteus True
+shares: {"folders":[{"windowsPath":"D:\\autobyteus-test\\clean792\\share\\project","writable":false}]}
+## AFTER the update, first start, app quit again
+time 2026-12-14 13:00:51
+server: {  "current": {    "source": "builtIn",    "version": "1.5.17-beta.3"  }}
+layer mark: 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+file b78cc3745c5cfaf3249d6d632f20bdf9202a37bb70f1e20f3a48897095e5e99f root:root 644 /etc/wsl.conf
+file 1b8dedf426a1b21ab6862d6c6d9315c73af5a43b9199f0a94c73ada511f06a7c root:root 644 /etc/supervisor/wsl/supervisord.conf
+file f2ae8f6484fbc5f2eb119e583d4621c2c8ce01fdea2c0a2d7a1d8b83373ea226 root:root 644 /etc/supervisor/wsl/desktop-wsl.conf
+file 3600afe42df25c36aca8babae3c729403f731df777d18d31bc2ef2c596733edf root:root 755 /usr/local/bin/autobyteus-wsl-start
+file 7f2c0882679d6301f66cad4c0ede7b8a67412495dcb04fba6cbd8c3d4c6f8912 root:root 755 /usr/local/bin/wait-for-x-wsl.sh
+file e3e1095eb2f1e834d0c2cd225cbc48e9dd01f2512b8899dbe18db038ea263c7d root:root 755 /usr/local/bin/start-vnc-wsl.sh
+data 75cde68ed0f77ba6b1739c9b0f5ea8e6c3b146ecc0febd9345d3a8bce7be00a3  ./agents/autobyteus-daily-assistant/agent-config.json
+data 49ed6e909ef92a470fb8b3fce84f471334cd125ff50adf2f5e6aff60389d07b7  ./agents/autobyteus-daily-assistant/agent.md
+data 24586dc2d21c1881213869745e0422d9d1d81ff8277f5638208701d45d0b6d7b  ./agents/autobyteus-model-router/agent-config.json
+data 338272408a8ee9601f1fd0e61914690a6c653a6b72a5c48cea260148b37de34b  ./agents/autobyteus-model-router/agent.md
+data 8613ce56b92d6c71b1de2a9f5d304898236c8c9f0e9f2cd4e99cd14d33bc2bc4  ./agents/clean-check-agent/agent-config.json
+data 892e2f0c9c686b554f67c7606355712e2e3fd83f80342b7d9b2300be29239c24  ./agents/clean-check-agent/agent.md
+data e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./application-packages/platform/applications/.gitkeep
+data 187c60e80f1f824ab997e50f2caa3251b0064abdb9820f6b049a82d33139c197  ./applications/_global/db/orchestration.sqlite
+data ea2d1cd84b8a73c8512c659f16ed5f02672a7df3d9ba9f9e04c06eef638ec417  ./computer-lists/computers.json
+data 93dc11c8a8a99d75f2793691848693c21b896821a1abbe8e42506737b8d92f01  ./computer-lists/shared-folders.json
+data 34dccaea4b46997f22453c8c5935166c3293e869f7933f8a898d4fb17c823f33  ./db/production.db
+data (hash left out; same before and after)  ./db/production.db.secret.key
+data b5c49202b6c4ee3f1b51d8b733f149d18bb810c273e46daebf8223f21625dbff  ./.env
+data 9cedd7f7879987d53629fce65176ddb927105adc7a1df41bf8166c7d3b7ea8ce  ./llm/custom-llm-providers.json
+data 53a584e8ea6e5236591f37cd01a5e272bc915372effa41c96e1f8a8bf71bc790  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/raw_traces_active.jsonl
+data e73cabcee6b71df6323d6d2d578e7b56519317a52c698c2b83bf950f382bd438  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/run_metadata.json
+data 1410831f099de6212dcd908b62d62df171dfccda3b7cbfbde9f5dda4ff608dfc  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/seen_skill_versions.json
+data d87a8c203d6ca9dee1ef8a67f5fea638f029a332d5aee3802dfc072377cc777b  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/seen_tool_names.json
+data 61dd12cc6edb72541b60cffe6ec6efb8d82dc24e47e22be0196f85ba122bf890  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/working_context_snapshot.json
+data 0d37ed6f3f065c4c486001c30f08c3de1334ca938e358b006db7b24403561de9  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/work_journal/work_journal_active.md
+data e36450a5f86cfe7c763152dff089af79f699d8b407e364268f45ebd05047cfbe  ./memory/agents/clean_check_agent_59897b45696b4ff7ae24a9d74b789f0f/work_journal/work_journal_manifest.json
+data ce234f4129402cc84fd92bad0bdcfb4cae958e39b70ab94820ccdc3024304d77  ./memory/episodic/clean-check-agent/catalog.md
+data 63cc67eebf5e10fe8b6b9b52452a8c5a519b4a21e74c1065434ff3c40e7fed92  ./memory/episodic/index.md
+data 42db687355d6f8662dd5560b9d3bd1e31da457286d32f63d98ac7d0b6fb5f18d  ./memory/run_history_index.json
+data 7ac15e19c33a536a7bbf8a7711d997455cf7f0f6a4b1c97f473e6b5890e4c5c1  ./memory-search/memory-search.sqlite
+data 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570  ./memory/team_run_history_index.json
+app: 1.5.17.0
+wslconfig: [wsl2] | networkingMode=mirrored
+firewall rule: AutoByteus True
+shares: {"folders":[{"windowsPath":"D:\\autobyteus-test\\clean792\\share\\project","writable":false}]}
+## layer files expected from the checkout (sha256 path)
+b78cc3745c5cfaf3249d6d632f20bdf9202a37bb70f1e20f3a48897095e5e99f /etc/wsl.conf
+1b8dedf426a1b21ab6862d6c6d9315c73af5a43b9199f0a94c73ada511f06a7c /etc/supervisor/wsl/supervisord.conf
+3600afe42df25c36aca8babae3c729403f731df777d18d31bc2ef2c596733edf /usr/local/bin/autobyteus-wsl-start
+7f2c0882679d6301f66cad4c0ede7b8a67412495dcb04fba6cbd8c3d4c6f8912 /usr/local/bin/wait-for-x-wsl.sh
+## layer lines in app.log (UTC), one per start after the update
+[2026-12-14T12:00:13.798Z] [INFO] [electron] Linux layer installed 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+[2026-12-14T12:01:05.775Z] [INFO] [electron] Linux layer unchanged 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+[2026-12-14T12:01:45.454Z] [INFO] [electron] Linux layer unchanged 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2
+## sign-in marker written before the update, read after it
+c774e71d7d5f8c223eef74e60e475e924c213272b0e8ccb0dbd276840ed7782b  /home/vncuser/.config/ab840-marker
+desktop-wsl.conf command lines after the update: xfce, fcitx, disable_screensaver, copyq start through /usr/local/bin/wait-for-x-wsl.sh; dbus and tigervnc do not

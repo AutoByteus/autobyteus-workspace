@@ -1,4 +1,4 @@
-import { mkdir, readdir } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createServerLogger } from "../logging/server-app-logger.js";
 import type { ComputerEngine } from "./computer-engine.js";
@@ -42,9 +42,26 @@ export class SharedFolderRefusal extends Error {
 /** What waits for the Computer Engine's restart: an added folder the running VM does not have, or has with the other access. */
 export type FolderWaiting = "add" | "access" | null;
 
+type SharedRootState = Readonly<{ path: string; missing: boolean }>;
+
+/** DS-B3a: a directory alone is not evidence that Windows shared it. Field five
+ * of mountinfo is the mount point in this process's namespace, octal-escaped. */
+async function hasHostMount(root: string): Promise<boolean> {
+  try {
+    if (!(await lstat(root)).isDirectory()) return false;
+    const mounts = await readFile("/proc/self/mountinfo", "utf8");
+    return mounts.split("\n").some((line) => {
+      const field = line.split(" ", 5)[4];
+      return field?.replace(/\\([0-7]{3})/g, (_, octal: string) => String.fromCharCode(parseInt(octal, 8))) === root;
+    });
+  } catch {
+    return false;
+  }
+}
+
 /** The list as the app shows it (C-E `GET /rest/shared-folders`). */
 export type SharedFoldersView = Readonly<{
-  sharedRoot: Readonly<{ path: string; writable: boolean; canBeWritable: boolean }>;
+  sharedRoot: SharedRootState & Readonly<{ writable: boolean; canBeWritable: boolean }>;
   added: readonly Readonly<{ name: string; path: string; writable: boolean; canBeWritable: boolean; missing: boolean; waiting: FolderWaiting }>[];
   maxAdded: number;
 }>;
@@ -74,7 +91,7 @@ const below = (folder: FolderIdentity, entry: FolderIdentity): string => {
 const inVm = (mountPoint: string, relative: string): string => (relative ? path.posix.join(mountPoint, ...relative.split(path.sep)) : mountPoint);
 
 /**
- * The Shared folders list (C-A; DS-003, DS-004, DS-018): AutoByteus-Shared, always shared, and up to 10 folders the user
+ * The Shared folders list (C-A; DS-003, DS-004, DS-018): AutoByteus-Shared, and up to 10 folders the user
  * added, each with one access. Its only writer; its mutations are serialized (the limit, unique names and nesting are
  * read-modify-write rules over one file). It decides which folders the engine's virtual machine gets at a start
  * (`hostFolders`, each re-checked then) and how a computer's folder request resolves (`resolveForComputer`,
@@ -88,9 +105,10 @@ export class SharedFolders {
     store: Pick<SharedFoldersStore, "read" | "write">;
     engine: Pick<ComputerEngine, "applied">;
     places: ProtectedPlaces;
+    sharedRootFromHost?: boolean;
   }>) {}
 
-  /** The list for the app; makes AutoByteus-Shared when it is missing (DS-018). */
+  /** The list for the app; only non-host roots are made by core (DS-018, DS-B3a). */
   async view(): Promise<SharedFoldersView> {
     const list = await this.deps.store.read();
     const root = await this.ensureSharedRoot();
@@ -105,7 +123,7 @@ export class SharedFolders {
       });
     }));
     return Object.freeze({
-      sharedRoot: Object.freeze({ path: root, writable: list.sharedRoot.writable, canBeWritable: true }),
+      sharedRoot: Object.freeze({ ...root, writable: list.sharedRoot.writable, canBeWritable: true }),
       added: Object.freeze(added),
       maxAdded: MAX_ADDED_FOLDERS,
     });
@@ -175,14 +193,14 @@ export class SharedFolders {
   }
 
   /**
-   * The folders the engine's virtual machine gets at a start (DS-002): AutoByteus-Shared (made when missing) and the
+   * The folders the engine's virtual machine gets at a start (DS-002): AutoByteus-Shared (when present) and the
    * computers folder, both writable, and each added folder that passes its check now, with its access. A folder that
    * fails it is left out (shown missing).
    */
   async hostFolders(): Promise<readonly HostFolder[]> {
     const list = await this.deps.store.read();
     const folders: HostFolder[] = [];
-    const root = await this.ensureSharedRoot().then((rootPath) => this.presentPath({ path: rootPath }));
+    const root = await this.presentSharedRoot();
     if (root) folders.push(hostFolderOf(root, true));
     else logger.warn(`${SHARED_ROOT_NAME} cannot be shared now; the Computer Engine starts without it.`);
     for (const entry of list.added) {
@@ -225,7 +243,7 @@ export class SharedFolders {
     const leftOut: string[] = [];
     for (const name of names) {
       if (name === SHARED_ROOT_NAME) {
-        const root = await this.presentPath({ path: await this.ensureSharedRoot() });
+        const root = await this.presentSharedRoot();
         if (root) folders.push(Object.freeze({ name: SHARED_ROOT_NAME_IN_COMPUTER, vmPath: vmPathOf(root, true), writable: list.sharedRoot.writable }));
         else leftOut.push(name);
         continue;
@@ -246,26 +264,32 @@ export class SharedFolders {
     return [SHARED_ROOT_NAME, ...(await this.deps.store.read()).added.map((entry) => entry.name)];
   }
 
-  private async byName(given: string, list: SharedFoldersList, root: string, applied: readonly HostFolder[] | null): Promise<AppliedFolder> {
+  private async byName(given: string, list: SharedFoldersList, root: SharedRootState, applied: readonly HostFolder[] | null): Promise<AppliedFolder> {
     const wanted = nameInComputer(given);
     const added = list.added.find((entry) => nameInComputer(entry.name) === wanted);
-    const inside = wanted === SHARED_ROOT_NAME_IN_COMPUTER ? null
-      : (await readdir(root, { withFileTypes: true }).catch(() => []))
+    const inside = root.missing || wanted === SHARED_ROOT_NAME_IN_COMPUTER ? null
+      : (await readdir(root.path, { withFileTypes: true }).catch(() => []))
         .find((entry) => (entry.isDirectory() || entry.isSymbolicLink()) && nameInComputer(entry.name) === wanted) ?? null;
     if (added && inside) {
       throw refusal("COMPUTER_SHARED_FOLDER_AMBIGUOUS", `'${given}' names the listed folder ${added.name} (${added.path}) and `
-        + `the folder ${path.join(root, inside.name)} in ${SHARED_ROOT_NAME}: give {path, name} for the one you mean.`);
+        + `the folder ${path.join(root.path, inside.name)} in ${SHARED_ROOT_NAME}: give {path, name} for the one you mean.`);
     }
     if (added) return this.byPath(added.path, added.name, list, root, applied);
-    if (wanted === SHARED_ROOT_NAME_IN_COMPUTER) return this.byPath(root, SHARED_ROOT_NAME, list, root, applied);
-    if (inside) return this.byPath(path.join(root, inside.name), inside.name, list, root, applied);
+    if (wanted === SHARED_ROOT_NAME_IN_COMPUTER) return this.byPath(root.path, SHARED_ROOT_NAME, list, root, applied);
+    if (inside) return this.byPath(path.join(root.path, inside.name), inside.name, list, root, applied);
     throw refusal("COMPUTER_SHARED_FOLDER_NOT_LISTED", `No shared folder is named '${given}'. ${NOT_LISTED_HINT}`);
   }
 
-  private async byPath(given: string, name: string, list: SharedFoldersList, root: string, applied: readonly HostFolder[] | null): Promise<AppliedFolder> {
+  private async byPath(given: string, name: string, list: SharedFoldersList, root: SharedRootState, applied: readonly HostFolder[] | null): Promise<AppliedFolder> {
     const mountName = nameInComputer(name);
     if (!MOUNT_NAME.test(mountName)) {
       throw refusal("COMPUTER_SHARED_FOLDER_INVALID", `The shared folder name '${name}' must be 1 to 40 letters, digits, spaces or '-'.`);
+    }
+    if (root.missing && typeof given === "string") {
+      const requested = path.resolve(given);
+      if (requested === root.path || requested.startsWith(root.path + path.sep)) {
+        throw refusal("COMPUTER_SHARED_FOLDER_INVALID", "AutoByteus-Shared is missing or cannot be shared now.");
+      }
     }
     let folder: FolderIdentity;
     try {
@@ -274,7 +298,7 @@ export class SharedFolders {
       if (!(error instanceof FolderRefusal)) throw error;
       throw refusal("COMPUTER_SHARED_FOLDER_INVALID", `The shared folder ${given} cannot be used: ${error.message}`);
     }
-    const rootFolder = await checkShareable(root, this.deps.places).catch(() => null);
+    const rootFolder = root.missing ? null : await checkShareable(root.path, this.deps.places).catch(() => null);
     if (rootFolder && isWithin(folder, rootFolder)) {
       return Object.freeze({ name: mountName, vmPath: inVm(vmPathOf(rootFolder.path, true), below(folder, rootFolder)), writable: list.sharedRoot.writable });
     }
@@ -307,10 +331,16 @@ export class SharedFolders {
     return folder && folder.path === entry.path ? folder.path : null;
   }
 
-  private async ensureSharedRoot(): Promise<string> {
+  private async presentSharedRoot(): Promise<string | null> {
+    const root = await this.ensureSharedRoot();
+    return root.missing ? null : this.presentPath(root);
+  }
+
+  private async ensureSharedRoot(): Promise<SharedRootState> {
     const root = sharedRootPath(await realHome(this.deps.places));
+    if (this.deps.sharedRootFromHost) return { path: root, missing: !(await hasHostMount(root)) };
     await mkdir(root, { recursive: true }).catch((error: unknown) => logger.warn(`${SHARED_ROOT_NAME} cannot be made: ${String(error)}`));
-    return root;
+    return { path: root, missing: false };
   }
 
   private async checked(given: unknown): Promise<FolderIdentity> {
@@ -328,7 +358,13 @@ export class SharedFolders {
       const refused = new FolderRefusal(reason, folder.path, entry);
       return new SharedFolderRefusal("SHARED_FOLDER_REFUSED", `${folder.path} cannot be added: ${refused.message}`, { reason, entry });
     };
-    const root = await checkShareable(await this.ensureSharedRoot(), this.deps.places).catch(() => null);
+    const state = await this.ensureSharedRoot();
+    // Reserve the implicit location even if the host mount is absent. Never
+    // use a planted link's destination to decide nesting.
+    if (state.missing && (folder.path === state.path || folder.path.startsWith(state.path + path.sep))) {
+      throw nested("insideShared", SHARED_ROOT_NAME);
+    }
+    const root = state.missing ? null : await checkShareable(state.path, this.deps.places).catch(() => null);
     if (root && (isWithin(folder, root) || isWithin(root, folder))) throw nested("insideShared", SHARED_ROOT_NAME);
     for (const entry of list.added) {
       const entryFolder = await checkShareable(entry.path, this.deps.places).catch(() => null);

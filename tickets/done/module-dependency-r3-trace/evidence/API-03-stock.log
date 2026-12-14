@@ -1,0 +1,26 @@
+# API-03-stock · 219568725d · Linux ARM64 / Node 22.23.5 / pnpm 10.28.2 · 2026-12-13 UTC · J
+Sun Dec 13 13:04:35 UTC 2026
+219568725d44180104249be4733fa3086f2a5a38
+env WORK_JOURNAL_E2E_EVIDENCE_DIR=<temp>/heads pnpm -C autobyteus-server-ts exec vitest run tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts --no-watch --reporter=verbose
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/module-dependency-r3-trace/autobyteus-server-ts
+
+ ✓ tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts > Work Journal neutral vocabulary through the real memory pipeline (autobyteus-331) > build: every runtime's converted cases read in their neutral line through the Memory page reader (AC-001…006, AC-010) 87ms
+ ✓ tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts > Work Journal neutral vocabulary through the real memory pipeline (autobyteus-331) > build: the same job reads the same on every runtime: a skill load, a message, a refused message (AC-012 through the pipeline) 65ms
+ ✓ tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts > Work Journal neutral vocabulary through the real memory pipeline (autobyteus-331) > build: the neutral words are what search_memory's API finds (the Journals step feeds the text index) (AC-010) 90ms
+ ✓ tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts > Work Journal neutral vocabulary through the real memory pipeline (autobyteus-331) > an update: journals written by an earlier revision (AC-008, AC-009) > the first catch-up pass replaces every journal in place, leaves the raw traces untouched; a second start renders nothing 274ms
+ ✓ tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts > Work Journal neutral vocabulary through the real memory pipeline (autobyteus-331) > an update: journals written by an earlier revision (AC-008, AC-009) > Rebuild regenerates a closed file whose manifest already has the current revision; Index now leaves it 132ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  13:04:36
+   Duration  12.19s (transform 7.36s, setup 179ms, import 10.56s, tests 750ms, environment 0ms)
+
+exit 0
+Memory page reader: autobyteus-entry-heads.txt (excerpt)
+4-Agent: I will read the file and fix the rounding.
+5:Turn interrupted by the user.
+6-Command: pytest -q → no result in this file
+Fixture diagnostics (unique):
+     35 [RawTraceRecordNormalizer] omitted malformed system instruction trace row.

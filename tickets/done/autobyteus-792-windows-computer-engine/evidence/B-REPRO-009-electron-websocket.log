@@ -1,0 +1,68 @@
+# B-REPRO-009-electron-websocket | 2026-12-13T19:05:28Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 (app pins electron 42.11.16) | macOS 25.5.0, isolated probe, throwaway profile | env -i ... Electron probe-ws/main.js (loopback server; renderer opens WebSocket; main calls session.defaultSession.closeAllConnections())
+2026-12-13T19:05:30.840Z electron 42.11.16 chromium 148.0.7778.280
+2026-12-13T19:05:31.204Z websocket open
+2026-12-13T19:05:31.206Z before: renderer readyState 1 ; server sockets http,websocket
+2026-12-13T19:05:31.206Z calling session.defaultSession.closeAllConnections()
+2026-12-13T19:05:31.206Z server got the client FIN first on socket 1 (http)
+2026-12-13T19:05:31.207Z socket 1 closed (http)
+2026-12-13T19:05:31.207Z closeAllConnections resolved
+2026-12-13T19:05:35.209Z after 4 s: renderer readyState 1 ; close codes []
+2026-12-13T19:05:35.209Z still open on the server: websocket
+
+--- probe source (main.js):
+// Probe: does session.defaultSession.closeAllConnections() close a renderer's open WebSocket?
+// Loopback server in this process, hidden window, throwaway profile. No AutoByteus code or data.
+const { app, BrowserWindow, session } = require('electron')
+const http = require('node:http')
+const crypto = require('node:crypto')
+
+app.setPath('userData', process.env.PROBE_DATA)
+app.dock?.hide()
+const log = (...args) => console.log(new Date().toISOString(), ...args)
+const sockets = []
+
+const server = http.createServer((req, res) => {
+  res.setHeader('content-type', 'text/html')
+  res.end('<p>probe</p>')
+})
+server.keepAliveTimeout = 60000
+server.on('connection', (socket) => {
+  const id = sockets.push(socket)
+  socket.on('end', () => log('server got the client FIN first on socket', id, socket.upgraded ? '(websocket)' : '(http)'))
+  socket.on('close', () => log('socket', id, 'closed', socket.upgraded ? '(websocket)' : '(http)'))
+})
+server.on('upgrade', (req, socket) => {
+  socket.upgraded = true
+  const accept = crypto.createHash('sha1')
+    .update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')
+  socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
+    + 'Sec-WebSocket-Accept: ' + accept + '\r\n\r\n')
+  log('websocket open')
+})
+
+app.whenReady().then(async () => {
+  log('electron', process.versions.electron, 'chromium', process.versions.chrome)
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const win = new BrowserWindow({ show: false })
+  await win.loadURL('http://127.0.0.1:' + server.address().port + '/')
+  const page = (code) => win.webContents.executeJavaScript(code)
+  await page(`(async () => {
+    await fetch('/a')
+    window.closeCodes = []
+    window.ws = new WebSocket(location.origin.replace('http', 'ws') + '/ws')
+    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no })
+    ws.onclose = (event) => window.closeCodes.push(event.code)
+    await fetch('/b')
+  })()`)
+  log('before: renderer readyState', await page('window.ws.readyState'),
+    '; server sockets', sockets.map((s) => s.upgraded ? 'websocket' : 'http').join(','))
+  log('calling session.defaultSession.closeAllConnections()')
+  await session.defaultSession.closeAllConnections()
+  log('closeAllConnections resolved')
+  await new Promise((resolve) => setTimeout(resolve, 4000))
+  log('after 4 s: renderer readyState', await page('window.ws.readyState'),
+    '; close codes', await page('JSON.stringify(window.closeCodes)'))
+  log('still open on the server:', sockets.filter((s) => !s.destroyed).map((s) => s.upgraded ? 'websocket' : 'http').join(',') || 'none')
+  app.exit(0)
+})
+setTimeout(() => { log('probe timeout'); app.exit(2) }, 30000)

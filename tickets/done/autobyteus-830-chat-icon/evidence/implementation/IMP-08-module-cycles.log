@@ -1,0 +1,11 @@
+Check: IMP-08 — module cycles against the base
+Commit: 59ebf48f17, base cc354be40b
+Environment: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2; scratch clones under $D (a new empty folder), env -i, HOME and TMPDIR inside $D; the Mac is shared, load average at each run is quoted
+Date: 2026-12-13
+
+--- cycles.log | Sun Dec 13 20:01:33 CET 2026 | load 39.04 40.30 39.14 | commit 59ebf48f17
+$ node $D/ab/scripts/module-cycles/check.mjs --base cc354be40b
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding

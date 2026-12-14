@@ -1,0 +1,28 @@
+# IMP-13a-scope-oracle | ee5a16e65d | 2026-12-14T11:15:24Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/tickets/in-progress/module-dependency-r7-chat-menus/evidence/IMP-scripts/imp-scope-oracle.sh
+base 4d7ac9f562f97fced3f83d7f5911ba2452bb2c2b, HEAD ee5a16e65d
+non-ticket files changed (renames shown by new name):
+  autobyteus-web/components/chat/ChatTargetMenu.vue
+  autobyteus-web/components/chat/ChatWorkspaceMenu.vue
+  autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts
+  autobyteus-web/components/run-settings/RunMemberRow.vue
+  autobyteus-web/components/run-settings/RunSubjectHeader.vue
+  autobyteus-web/components/run-settings/RunTargetSwitcher.vue
+  autobyteus-web/composables/agentInput/useComposerMentionMenu.ts
+  autobyteus-web/composables/chat/useChatComposerOptions.ts
+  autobyteus-web/utils/chat/chatComposerMenus.ts
+PASS the non-ticket diff is the rename, seven importers and the spec (nine paths), all under autobyteus-web
+PASS the move is R100 (identical content)
+PASS nothing added, deleted or copied apart from the rename
+PASS autobyteus-web/components/chat/ChatTargetMenu.vue: one line, only the module path changed
+PASS autobyteus-web/components/chat/ChatWorkspaceMenu.vue: one line, only the module path changed
+PASS autobyteus-web/components/run-settings/RunMemberRow.vue: one line, only the module path changed
+PASS autobyteus-web/components/run-settings/RunSubjectHeader.vue: one line, only the module path changed
+PASS autobyteus-web/components/run-settings/RunTargetSwitcher.vue: one line, only the module path changed
+PASS autobyteus-web/composables/agentInput/useComposerMentionMenu.ts: one line, only the module path changed
+PASS autobyteus-web/composables/chat/useChatComposerOptions.ts: one line, only the module path changed
+PASS autobyteus-web/components/chat/__tests__/composer/chatComposerMenus.spec.ts: exactly the two old specifiers removed (static :2 and dynamic :37); the rest is added lines
+PASS no file names the old path
+PASS the leaf has no import statements
+size: 23 lines in the moved file;  9 files changed, 23 insertions(+), 9 deletions(-)
+# exit 0

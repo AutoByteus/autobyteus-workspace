@@ -39,14 +39,16 @@ export const useDelegatedRunRows = (input: Readonly<{
     if (tree.value) onCleanup(trees.hold(tree.value))
   }, { immediate: true })
 
+  const heldRows = computed(() => tree.value ? trees.rowsOf(tree.value) : [])
   const rows = computed<readonly RunMemberNode[]>(() => tree.value
-    ? treeDelegatedLaunchNodes(trees.rowsOf(tree.value), tree.value, deps(), input.control.value) : [])
+    ? treeDelegatedLaunchNodes(heldRows.value, tree.value, deps(), input.control.value) : [])
 
   /** Where each local delegated row's change is saved: its own run (SR-064). Peer rows keep no editable launch. */
   const saveTargets = computed<ReadonlyMap<DelegatedTargetKey, DelegatedSaveTarget>>(() => tree.value
-    ? treeDelegatedSaveTargets(trees.rowsOf(tree.value), tree.value) : new Map())
+    ? treeDelegatedSaveTargets(heldRows.value, tree.value) : new Map())
 
   return {
+    heldRows,
     rows,
     saveTargets,
     /** A delegated agent runs: its own run's status, whatever its delegator's is (F-62). */

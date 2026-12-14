@@ -1,0 +1,39 @@
+{
+ "name": "holdout-codex-relay-https-19",
+ "picked": [
+  "computers",
+  "llm-providers",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "rt-claude",
+  "rt-codex",
+  "rt-grok",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "node-access": "The credential-proxy code lives here: the relay table, the Codex login reader, the peer handler, the relay offer and the new login-token route and credential source, with their unit and integration tests.",
+  "rt-codex": "The Codex app-server launch gets a new loginToken branch with a placeholder login, a custom provider and apps/plugins off, so the Codex launch-shape tests change.",
+  "runtime-management": "The Codex launch config sits under runtime-management/codex, and Codex becomes signed in on a relayed node through the login token, which changes availability.",
+  "settings": "The server setting descriptions for the login-token runtimes list Codex.",
+  "web-shell": "The en and zh-CN serverSettingDescriptions localization messages change, and the localization message tests read them.",
+  "remote-collaboration": "The relay runs over the signed peer channel between nodes, and the two-node integration tests cover the relayed Claude, Grok and API-key paths.",
+  "computers": "The sandbox start environment lists codex_app_server through the relay offer when the relay node has a Codex login.",
+  "server-lifecycle": "The startup setting parser now accepts codex_app_server while unknown names still stop startup, and the credential proxy host composition widens its logins type.",
+  "rt-claude": "Claude shares the login-token runtime list, routeFor and the relay table, and its relay behavior must stay unchanged.",
+  "rt-grok": "Grok shares the login-token runtime list, the reader and the relay offer, and its relay behavior must stay unchanged.",
+  "llm-providers": "The openai relay route and credential attach change, and the API-key relay routes (Gemini and others) must be checked for regressions."
+ },
+ "expected": 4,
+ "hit": 4,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 574,
+ "all_files": 3224,
+ "meta": "{\"seconds\":8.307}"
+}

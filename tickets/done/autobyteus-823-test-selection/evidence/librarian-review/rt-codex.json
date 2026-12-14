@@ -1,0 +1,26 @@
+{
+ "group": "rt-codex",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/application-import-codex-launch.e2e.test.ts",
+   "group": "app-config",
+   "why": "Main subject is importing an application and launching it, which is application configuration and launch. Codex is only the runtime used."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/integration/services/codex-model-catalog.integration.test.ts",
+   "group": "runtime-management",
+   "why": "Checks which models a runtime offers, which belongs to runtime availability and model lists."
+  },
+  {
+   "path": "autobyteus-web/components/settings/__tests__/CodexFullAccessCard.spec.ts",
+   "group": "runtime-management",
+   "why": "A web settings card in the Agent Runtimes settings, not Codex server runtime behavior."
+  },
+  {
+   "path": "autobyteus-web/tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts",
+   "group": "streaming",
+   "why": "Checks how the web projects live turn events into its state, which is stream handling."
+  }
+ ],
+ "raw": ""
+}

@@ -1,0 +1,10 @@
+# E-13 upgrade from 1.1.0 — LR bba0c63, release 1.2.2; node upgraded from AutoByteus c76435dee5 to 1471c10a08; LR 1.1.0 built from bbf2ced
+# env -i, temp HOME, made-up Codex key file — 2026-12-14 10:47:45 UTC
+# command: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<new> AUTOBYTEUS_BASE_SERVER_DIR=<base> LEAD_RADAR_110_RELEASE_FILE=<1.1.0> npx vitest run tests/e2e/database/ --no-watch
+exit 0; load 51.44 71.81 65.33
+ ✓ tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads 7764ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  8.12s (transform 61ms, setup 0ms, collect 65ms, tests 7.85s, environment 0ms, prepare 55ms)
+
+First attempt (2026-12-14 10:47:08 UTC), my setup error: the two release files had been built with macOS tar, which adds `._` metadata entries (21 in 1.1.0, 22 in 1.2.2); the base node refused 1.1.0 with APPLICATION_PACKAGE_REFUSED "The package must hold exactly one application folder under applications/." Rebuilt with COPYFILE_DISABLE=1 (0 such entries); the run above is that second attempt.

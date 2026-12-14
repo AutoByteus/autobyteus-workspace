@@ -72,7 +72,7 @@ Approved design: `autobyteus-web-design` `tickets/done/integrations-page-r2/ui-u
 - `utils/integrations/__tests__/integrationText.spec.ts`: which help-text
   addresses become links.
 - `components/skills/SkillCardIntegrationLabel.spec.ts`: the Skills label.
-- `tests/e2e/integrations-page-probe.mjs` (`pnpm test:e2e:integrations-page`,
+- `tests/e2e/extensions/integrations-page-probe.mjs` (`pnpm test:e2e:integrations-page`,
   after a server build): the page in a real browser against a disposable node,
   with a folder import, the refusals, the Skills label, removal from either page,
   Basics without the GitHub card, 390 px and zh-CN.

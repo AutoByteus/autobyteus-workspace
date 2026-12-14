@@ -1,0 +1,11 @@
+# E-06 (round 2) moved files, website main 6346051 → 634860b: a changed line passes only if its relative paths resolve to the same target — 2026-12-14 12:18:07 UTC
+== web 6346051..HEAD: statuses {"M":7,"A":55,"R":45}; 45 moved files, 98 changed lines, 12 moved with no change
+  not a move (tickets/ aside): M DESIGN.md | M README.md | M RELEASE.md | A TEST-CATALOG.md | M TESTING.md | M tests/browser/frame-bundles.ts | M tests/built/html-article-import.ts | A tests/others/test-catalog.test.ts | A tests/others/test-catalog.ts | M vitest.config.ts
+PROBLEMS 0
+-- the 5 Apps-page files:
+ tests/browser/{ => apps-page}/apps-page.test.ts                             | 10 +++++-----
+ tests/built/{ => apps-page}/applications.test.ts                            |  6 +++---
+ tests/server/{applications => apps-page}/application-listing-reader.test.ts |  0
+ tests/server/{applications => apps-page}/application-listing-source.test.ts |  0
+ tests/server/{applications => apps-page}/listing-signature.test.ts          |  0
+ 5 files changed, 8 insertions(+), 8 deletions(-)

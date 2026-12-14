@@ -33,7 +33,7 @@ const EXEMPT = {
     '@huggingface/tokenizers': 'imported by scripts that run inside the SERVER package folder (packaging validation), where the server declares it',
     'onnxruntime-web': 'same: the packaging scripts validate the server package\'s embedding runtime',
     'type-graphql': 'same: the Windows staging validation imports it from the staged server package',
-    '@prisma/client': 'tests/e2e/token-statistics-seed.mjs seeds the server database with the server\'s own client',
+    '@prisma/client': 'tests/e2e/helpers/token-statistics-seed.mjs seeds the server database with the server\'s own client',
   },
 }
 

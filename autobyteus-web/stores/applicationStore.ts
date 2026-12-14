@@ -22,6 +22,26 @@ export interface ApplicationCatalogEntry {
   iconAssetPath?: string | null
 }
 
+/** Why the node refused an installed application (autobyteus-816). */
+export type ApplicationRefusal = 'MADE_FOR_OLDER_AUTOBYTEUS' | 'NEEDS_NEWER_AUTOBYTEUS' | 'INVALID'
+
+/**
+ * An installed application the node refused (autobyteus-816): it stays in the Installed list with what to do. The
+ * source, listing id, file name and removability are the node's registry's; `detail` reaches an owner window only.
+ */
+export interface UnavailableApplication {
+  id: string
+  packageId: string
+  name: string
+  installedVersion: string | null
+  sourceKind: 'BUILT_IN' | 'LOCAL_PATH' | 'LISTING' | 'FILE'
+  removable: boolean
+  listingId: string | null
+  fileName: string | null
+  refusal: ApplicationRefusal
+  detail: string | null
+}
+
 export interface ApplicationTechnicalDetails {
   localApplicationId: string
   writable: boolean
@@ -40,8 +60,17 @@ type ApplicationDetailQueryRecord = ApplicationCatalogQueryRecord & {
   bundleResources: ApplicationBundleResource[]
 }
 
+type UnavailableApplicationQueryRecord = Omit<UnavailableApplication, 'id' | 'installedVersion' | 'listingId' | 'fileName' | 'detail'> & {
+  applicationId: string
+  installedVersion?: string | null
+  listingId?: string | null
+  fileName?: string | null
+  detail?: string | null
+}
+
 interface ListApplicationsQueryResult {
   listApplications?: ApplicationCatalogQueryRecord[] | null
+  listUnavailableApplications?: UnavailableApplicationQueryRecord[] | null
 }
 
 interface GetApplicationByIdQueryResult {
@@ -58,6 +87,22 @@ const toCatalogEntry = (
   description: application.description ?? null,
   iconAssetPath: application.iconAssetPath ?? null,
 })
+
+const toUnavailableApplication = (application: UnavailableApplicationQueryRecord): UnavailableApplication => ({
+  id: application.applicationId,
+  packageId: application.packageId,
+  name: application.name,
+  installedVersion: application.installedVersion ?? null,
+  sourceKind: application.sourceKind,
+  removable: application.removable,
+  listingId: application.listingId ?? null,
+  fileName: application.fileName ?? null,
+  refusal: application.refusal,
+  detail: application.detail ?? null,
+})
+
+const byName = (left: { name: string; id: string }, right: { name: string; id: string }): number =>
+  left.name.localeCompare(right.name) || left.id.localeCompare(right.id)
 
 const toDetailRecord = (
   application: ApplicationDetailQueryRecord,
@@ -89,6 +134,8 @@ const upsertApplicationSummary = (
 
 export const useApplicationStore = defineStore('application', () => {
   const applications = ref<ApplicationCatalogEntry[]>([])
+  /** The installed applications the node refused, read with `applications` (autobyteus-816). */
+  const unavailableApplications = ref<UnavailableApplication[]>([])
   const applicationDetails = ref<Record<string, ApplicationDetailRecord>>({})
   const loading = ref(false)
   const error = ref<Error | null>(null)
@@ -157,8 +204,9 @@ export const useApplicationStore = defineStore('application', () => {
 
       const nextApplications = [...(data.listApplications ?? [])]
         .map((application) => toCatalogEntry(application))
-        .sort((left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id))
+        .sort(byName)
       applications.value = nextApplications
+      unavailableApplications.value = (data.listUnavailableApplications ?? []).map(toUnavailableApplication).sort(byName)
       hasFetched.value = true
       return nextApplications
     } catch (cause) {
@@ -226,9 +274,7 @@ export const useApplicationStore = defineStore('application', () => {
           ...applicationDetails.value,
           [application.id]: application,
         }
-        applications.value = upsertApplicationSummary(applications.value, toCatalogEntry(application)).sort(
-          (left, right) => left.name.localeCompare(right.name) || left.id.localeCompare(right.id),
-        )
+        applications.value = upsertApplicationSummary(applications.value, toCatalogEntry(application)).sort(byName)
       }
       return application
     } catch (cause) {
@@ -253,6 +299,7 @@ export const useApplicationStore = defineStore('application', () => {
 
   const invalidateApplications = (): void => {
     applications.value = []
+    unavailableApplications.value = []
     applicationDetails.value = {}
     loading.value = false
     error.value = null
@@ -279,6 +326,7 @@ export const useApplicationStore = defineStore('application', () => {
 
   return {
     applications,
+    unavailableApplications,
     applicationDetails,
     loading,
     error,

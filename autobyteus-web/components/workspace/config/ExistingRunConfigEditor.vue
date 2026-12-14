@@ -38,13 +38,14 @@
       :delegated-notice="delegatedNotice"
       :dirty="draftStore.dirty || delegatedDraft.dirty"
       :unsaved-names="unsavedNames"
+      :switch-lines="switchLines"
       :can-save="canSave"
       :saving="draftStore.saving || draftStore.reconciling || delegatedDraft.saving"
       :saved="draftStore.feedback?.kind === 'success' || delegatedDraft.feedback?.kind === 'success'"
       :save-error="saveError"
       :runtime-change-pending="runtimeChangePending"
       @stop="stopAction.stop"
-      @refresh="draftStore.retryCanonicalRefresh"
+      @refresh="refresh"
       @change-root="(change) => changeScope('/', change)"
       @change-member="changeScope"
       @change-delegated="changeDelegated"
@@ -82,7 +83,9 @@ import type { RunMemberDelegatedFacts } from '~/utils/runSettings/runMemberTree'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRunStopAction, type RunStopSubject } from '~/composables/runSettings/useRunStopAction'
 import { provideLockedModelOptionsRefresh } from '~/composables/useLockedModelOptionsRefresh'
-import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
+import { useFollowRunLaunchChanges } from '~/composables/runSettings/useFollowRunLaunchChanges'
+import { switchedUnderEditNote } from '~/utils/runSettings/switchedUnderEditNote'
+import { useChatModelCatalog, type ChatModelOption } from '~/composables/chat/useChatModelCatalog'
 import {
   runWorkspaceChoiceFromRootPath,
   sameRunWorkspaceChoice,
@@ -120,6 +123,8 @@ const definitions = useAgentDefinitionStore()
 const catalogs = useLLMProviderConfigStore()
 const { t } = useLocalization()
 const { draft } = storeToRefs(draftStore)
+const { modelLabel } = useChatModelCatalog()
+useFollowRunLaunchChanges()
 
 type SelectedRunKind = 'agent' | 'team' | 'agent_org'
 const selectedKind = computed<SelectedRunKind | null>(() => {
@@ -266,6 +271,9 @@ const delegatedControl = computed<DelegatedRowControl>(() => {
 const delegated = useDelegatedRunRows({ draft, control: delegatedControl, schemaFor })
 const delegatedRows = delegated.rows
 const delegatedByKey = computed(() => delegatedRowsByKey(delegatedRows.value))
+watch(delegated.heldRows, () => {
+  if (delegatedDraft.dirty) delegatedDraft.followRowChanges([...delegatedByKey.value.values()].flatMap(row => row.delegated ?? []))
+})
 const delegatedSaveTargets = delegated.saveTargets
 watch(delegatedSaveTargets, (targets) => delegatedDraft.setTargets(targets), { immediate: true })
 
@@ -317,6 +325,31 @@ const subjectActive = computed(() => {
   if (subject.origin !== 'delegated') return Boolean(draft.value?.isActive)
   return subject.subject.delegated?.running ?? delegated.isAgentLive(subject.subject.agentRunId ?? '')
 })
+const switchLines = computed(() => {
+  const current = draft.value, tree = view.value
+  if (!current || !tree) return []
+  const focused = settingsSubject.value
+  const shown = focused.origin === 'delegated' ? focused.subject.delegated?.target
+    : focused.origin === 'member' ? focused.subject.key : '/'
+  const own = (current.kind === 'agent' ? ['/'] : Object.keys(current.planner.scopesByAddress)).flatMap(key => {
+    const launch = draftStore.switchedUnderEdit[key]
+    if (!launch) return []
+    const name = current.kind === 'agent' ? null : key === '/' ? tree.name : findRunMember(tree.members, key)?.name ?? key
+    return [{ key, name, launch }]
+  })
+  const others = [...delegatedByKey.value.values()].flatMap(row => {
+    const key = row.delegated?.target
+    const launch = key && delegatedDraft.switchedUnderEdit[key]
+    return key && launch ? [{ key, name: row.name, launch }] : []
+  })
+  return switchedUnderEditNote(own, others, shown ?? null, modelLabel)
+})
+const refresh = () => {
+  if (refreshRequired.value) return draftStore.retryCanonicalRefresh()
+  draftStore.refreshSwitched()
+  delegatedDraft.refreshSwitched()
+}
+
 /**
  * REQ-005: whose edits one Save commits, since they may be off screen. A Team-wide edit names the Team, not the
  * members that follow it.
@@ -371,6 +404,7 @@ const stopDelegated = (reference: NonNullable<RunMemberDelegatedFacts['stop']>):
 const orgWorkspaceDirty = computed(() => draft.value?.kind === 'agent_org'
   && existingAgentOrgWorkspacesDirty(draft.value.executionTree, draft.value.workspaceDraft))
 const canSave = computed(() => {
+  if (switchLines.value.length) return false
   if (!delegatedDraft.dirty) return draftStore.canSave
   // A workspace change is saved on its own; the copies' choices can join model changes only.
   return delegatedEditable.value && delegatedDraft.changesAllowed && !orgWorkspaceDirty.value
@@ -378,6 +412,7 @@ const canSave = computed(() => {
 })
 /** One Save (SR-064): the run's own settings by its own save, then each delegated run's by its own, in row order. */
 const save = async (): Promise<void> => {
+  if (switchLines.value.length) return
   if (!delegatedDraft.dirty) { await draftStore.save(); return }
   if (!canSave.value) return
   // The run's own changes first; a refusal keeps them and saves nothing else (a failed refresh after a committed save does not).

@@ -61,6 +61,8 @@ export class StandaloneApplicationSelectionService {
       provider,
       packageRegistryService: {
         getRegistrySnapshot: async () => structuredClone(registrySnapshot),
+        // The standalone host serves one package folder and keeps no package records.
+        findPackageRecord: async () => null,
       },
     });
     const snapshot = await bundleService.getCatalogSnapshot();

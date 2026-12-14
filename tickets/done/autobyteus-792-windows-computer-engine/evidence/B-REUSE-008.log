@@ -1,0 +1,69 @@
+# B-REUSE-008 | 2026-12-13 | c1d87651fd | Darwin arm64 | git diff by impact, IR-010 log excerpts
++ git diff --stat 9b6d6d5ae3..f5e0ffba17 excluding tickets
+ 21 files changed, 411 insertions(+), 68 deletions(-)
+05604f6fe0..9b6d6d5ae3 (including merge d510c48fcd) and f5e0ffba17..c1d87651fd: ticket records only.
+unchanged docker since 01cbc4d0c2, server and Electron since b760e354e7
+autobyteus-web/components/settings/sharedFolders/ComputerDialogs.vue
+autobyteus-web/components/settings/sharedFolders/__tests__/SharedRoot.spec.ts
+=== IMP-112-start-red-excerpt.log
+# pass 0
+# fail 8
+=== IMP-113-start-excerpt.log
+ok 12 - a loopback SYN that never answers releases the probe after one second
+ok 28 - stop sweeps detached user sessions only after starter and desktop exit
+ok 29 - only residual uid 1000 tasks get KILL after the five-second grace
+# pass 45
+# fail 15
+=== IMP-114-root-red-excerpt.log
+      Tests  3 failed | 10 skipped (13)
+=== IMP-115-start-recheck-excerpt.log
+ok 1 - start clears and logs orphan names before mapping folders, never on a short share call
+ok 2 - running mode: echo " mirrored "
+ok 3 - running mode: echo nat
+ok 4 - running mode: return 127
+ok 5 - running mode: echo mirrored; return 1
+ok 6 - running mode: echo mirrored-other
+ok 7 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 8 - a same-session rename at mount cannot redirect the implicit share
+ok 9 - preserves a planted link and mounts a new pinned directory
+ok 10 - preserves a planted file and mounts a new pinned directory
+ok 11 - preserves a planted non-empty directory and mounts a new pinned directory
+ok 12 - replaces an empty user directory and keeps the new root-owned one
+ok 13 - a move-aside collision overwrites neither entry and does not mount
+ok 14 - only --start holds a launch, independent of the order of shares
+ok 15 - a failed implicit mount leaves no empty mount point on first start or restart
+# pass 15
+# fail 0
+=== IMP-116-core-excerpt.log
+      Tests  79 passed (79)
+=== IMP-117-electron.log
+      Tests  32 passed (32)
+=== IMP-118-server-types-excerpt.log
+=== IMP-119-panels-red-excerpt.log
+      Tests  3 failed (3)
+=== IMP-120-panels-excerpt.log
+      Tests  no tests
+=== IMP-121-panels-excerpt.log
+      Tests  61 passed (61)
+=== IMP-122-web-types-excerpt.log
+=== IMP-123-root-view.log
+  cleanup: { scratchRemoved: true, browserClosed: true }
+=== IMP-124-root-view.log
+  cleanup: { scratchRemoved: true, browserClosed: true }
+=== IMP-125-folder-choices.log
+      Tests  3 passed (3)
+=== IMP-126-root-view.log
+  cleanup: { scratchRemoved: true, browserClosed: true }
+=== IMP-127-web-types-final-excerpt.log
+=== IMP-128-web-guards.log
+[audit:localization-literals] Passed with zero unresolved findings.
+[icons] the bundle is current.
+=== IMP-129-graphs-excerpt.log
+result: no new reciprocal folder pair (exit 0)
+result: no new reciprocal folder pair (exit 0)
+=== IMP-130-scope-excerpt.log
+Licensing is consistent.
+Repository artifact hygiene check passed.
+=== IMP-131-before-start-excerpt.log
+# pass 0
+# fail 5

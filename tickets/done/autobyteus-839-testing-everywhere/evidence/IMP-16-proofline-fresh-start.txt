@@ -1,0 +1,39 @@
+# Proofline fresh-start build of 3212643 (clone --no-local, then ci.yml verify's steps)
+date: 2026-12-14T09:29:28Z; load: { 47.85 49.65 47.31 }; node v22.23.1
+env: env -i HOME=<temp> PATH TMPDIR=<short temp> npm_config_cache=<temp>; no CHROME_BIN; no browser name on PATH (checked)
+cloned at 3212643
+STEP npm ci --include=dev: exit 0; 2s
+  added 17 packages, and audited 18 packages in 2s
+STEP npm test: exit 0; 10s
+  # Subtest: a run needs no cleanup between sessions: two routes in a row do not share state
+  ok 38 - a run needs no cleanup between sessions: two routes in a row do not share state
+  # Subtest: a ProoflineError keeps its code and its message; a code has a default message
+  ok 50 - a ProoflineError keeps its code and its message; a code has a default message
+  # Subtest: a browser that exits at once with a status and a message: both are in the Error, and the launch does not wait out its time limit
+  ok 71 - a browser that exits at once with a status and a message: both are in the Error, and the launch does not wait out its time limit
+  ok 77 - a first start that fails is retried and the second start is used # SKIP no Chromium or Chrome found (set CHROME_BIN)
+  ok 78 - a retry that recovers is reported in the run's output, with the reason the first start failed # SKIP no Chromium or Chrome found (set CHROME_BIN)
+  ok 79 - close() ends the browser and everything it started, and removes its profile # SKIP no Chromium or Chrome found (set CHROME_BIN)
+  ok 80 - a launch that is never closed cannot outlive its test process: the browser is killed and its profile removed when the process ends # SKIP no Chromium or Chrome found (set CHROME_BIN)
+  # Subtest: a clean tree passes, and an obvious fake key is not mistaken for a real one
+  ok 81 - a clean tree passes, and an obvious fake key is not mistaken for a real one
+STEP node scripts/check-secrets.mjs --tree: exit 0; 1s
+STEP npm run build: exit 0; 0s
+  Generated importable package at /private/tmp/ab839-pl-fresh.YDMWel/pl/dist/importable-package
+  Generated application root at /private/tmp/ab839-pl-fresh.YDMWel/pl/dist/importable-package/applications/proofline
+STEP npm ls (registry packages only):
+  workspace or file links: 0
+STEP git status after the steps (build output is ignored):
+  (0 paths)
+NOT RUN: 'Check the package with the AutoByteus engine' (downloads the linux-x64 AppImage; the branch's ci run on GitHub is the Linux proof)
+
+npm test summary (from IMP-16-proofline-fresh-start-npm-test.log):
+  # tests 127
+  # pass 117
+  # fail 0
+  # skipped 10
+skip reasons:
+     5  needs GNU tar and sha256sum, as on the release runner: tar is not GNU tar (bsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8 )
+     5  no Chromium or Chrome found (set CHROME_BIN)
+
+Why 127 tests here and 138 with Chrome (IMP-12): 'the rendered page' (test/page/page.test.js) is one parent test; with no browser it skips as one and its 11 subtests do not register (138 - 11 = 127). The page tests are proven with the normal HOME and Chrome in IMP-12 (the parent and its 11 subtests, and the 4 real-browser helper tests pass). The GNU tar skips are those of IMP-09/IMP-12 (bsdtar on macOS).

@@ -1,0 +1,48 @@
+# API-01-source-search | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:46:51Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api01.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+git merge-base HEAD origin: base fba99dbaf6e470abb655c6aec567ff6674514f23 is an ancestor: yes
+== 1. P is HEAD's ancestor and the delta P..HEAD outside the ticket folder
+P is an ancestor of HEAD
+files changed P..HEAD outside tickets/in-progress/module-dependency-r4-trace-id:
+(end of list)
+OK: nothing outside the ticket changed after P, so IMP results on P hold for HEAD
+== 2. product delta base..HEAD outside the ticket folder (expect exactly three paths)
+  autobyteus-server-ts/docs/modules/agent_memory.md
+  autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer.ts
+  autobyteus-server-ts/tests/unit/agent-memory/external-runtime-memory-writer.test.ts
+OK: three paths
+== 3. the generic raw-trace id template in production sources of core and server (expect only core raw-trace-item.ts:54 as the generic format)
+autobyteus-ts/src/memory/models/raw-trace-item.ts:54:export const createRawTraceId = (observedAtMs: number = Date.now()): string => `rt_${observedAtMs}_${randomUUID()}`;
+autobyteus-ts/src/memory/raw-trace-ingestion.ts:86:  id: `rt_${Date.now()}_${registration.identity.turnId}_${registration.identity.toolCallId}_call`,
+autobyteus-ts/src/memory/raw-trace-ingestion.ts:132:    id: `rt_${Date.now()}_${identity.turnId}_${identity.toolCallId}_result`,
+== 4. any 'rt_' + clock + random uuid construction elsewhere (Date.now() or randomUUID near an rt_ literal)
+autobyteus-server-ts/src/agent-execution/domain/runtime-switch.ts:32:  `rt_runtime_switch_${createHash("sha256").update(key).digest("hex").slice(0, 24)}`;
+autobyteus-ts/src/memory/memory-manager-tool-protocol-safety.ts:71:        id: `rt_recovery_${identity.turnId}_${identity.toolCallId}_${Date.now()}`,
+autobyteus-ts/src/memory/models/raw-trace-item.ts:54:export const createRawTraceId = (observedAtMs: number = Date.now()): string => `rt_${observedAtMs}_${randomUUID()}`;
+autobyteus-ts/src/memory/raw-trace-ingestion.ts:86:  id: `rt_${Date.now()}_${registration.identity.turnId}_${registration.identity.toolCallId}_call`,
+autobyteus-ts/src/memory/raw-trace-ingestion.ts:132:    id: `rt_${Date.now()}_${identity.turnId}_${identity.toolCallId}_result`,
+== 5. randomUUID imports under agent-memory (server) and memory (core)
+autobyteus-ts/src/memory/models/raw-trace-item.ts:1:import { randomUUID } from 'node:crypto';
+autobyteus-ts/src/memory/models/raw-trace-item.ts:54:export const createRawTraceId = (observedAtMs: number = Date.now()): string => `rt_${observedAtMs}_${randomUUID()}`;
+== 6. the writer's imports and the id line
+import { createRawTraceId, RawTraceItem, type RawTraceItemOptions } from "autobyteus-ts/memory/models/raw-trace-item.js";
+1:import { createRawTraceId, RawTraceItem, type RawTraceItemOptions } from "autobyteus-ts/memory/models/raw-trace-item.js";
+58:      id: input.id ?? createRawTraceId(),
+== 7. the owner
+/**
+ * A new raw-trace id: the time it was observed plus a random part. Several traces can be written in one
+ * millisecond (a turn takes several inputs at one request boundary), and a compaction refuses duplicate ids.
+ */
+export const createRawTraceId = (observedAtMs: number = Date.now()): string => `rt_${observedAtMs}_${randomUUID()}`;
+== 8. server-side files that build ids in rt_ forms (to show they are other facts: recovery, runtime switch)
+autobyteus-server-ts/src/agent-execution/domain/runtime-switch.ts:32:  `rt_runtime_switch_${createHash("sha256").update(key).digest("hex").slice(0, 24)}`;
+autobyteus-ts/src/memory/memory-manager-tool-protocol-safety.ts:71:        id: `rt_recovery_${identity.turnId}_${identity.toolCallId}_${Date.now()}`,
+== 9. no reader parses the id's parts (search for regexes over the rt_ shape in src)
+== 10. dependency direction: the server already imported core's raw-trace-item module on line 1 before the change
+import { randomUUID } from "node:crypto";
+import { RawTraceItem, type RawTraceItemOptions } from "autobyteus-ts/memory/models/raw-trace-item.js";
+import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
+# exit 0  (2026-12-13T19:46:51Z)

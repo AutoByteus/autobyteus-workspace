@@ -1,0 +1,25 @@
+# IMP-12-targeted | AutoByteus 9b0a67a1f8 | 2026-12-13 | macOS arm64, Node 22 | env -i temporary HOME; server and web Vitest in sequence, run=env wrapper
+server) cd autobyteus-server-ts; run pnpm exec vitest run --maxWorkers=1 tests/unit/application-bundles tests/unit/api/graphql/types/application-resolver-unavailable.test.ts tests/unit/api/graphql/types/application-packages-resolver.test.ts tests/unit/application-orchestration/application-availability-service.test.ts tests/architecture/application-framework-boundaries.test.ts;;
+ web) cd autobyteus-web; run pnpm test:nuxt run --maxWorkers=1 components/applications/__tests__/ApplicationCard.spec.ts components/applications/__tests__/ApplicationUnavailableCard.spec.ts components/applications/__tests__/ApplicationRemoveDialog.spec.ts components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts stores/__tests__/applicationStore.spec.ts stores/__tests__/applicationsPageStore.spec.ts stores/__tests__/applicationListingStore.spec.ts;;
+ ✓ tests/architecture/application-framework-boundaries.test.ts (26 tests) 4609ms
+ ✓ tests/unit/application-bundles/file-application-bundle-provider.test.ts (44 tests) 377ms
+ ✓ tests/unit/application-bundles/bundled-application-resource-root.test.ts (3 tests) 9ms
+ ✓ tests/unit/application-bundles/application-bundle-service-unavailable.test.ts (4 tests) 5ms
+ ✓ tests/unit/api/graphql/types/application-packages-resolver.test.ts (2 tests) 5ms
+ ✓ tests/unit/application-orchestration/application-availability-service.test.ts (4 tests) 4ms
+ ✓ tests/unit/application-bundles/application-contract-refusal.test.ts (10 tests) 3ms
+ ✓ tests/unit/api/graphql/types/application-resolver-unavailable.test.ts (4 tests) 3ms
+ Test Files  8 passed (8)
+      Tests  97 passed (97)
+   Duration  11.76s (transform 2.19s, setup 393ms, import 5.18s, tests 5.02s, environment 0ms)
+ ✓ stores/__tests__/applicationStore.spec.ts (8 tests) 119ms
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (21 tests) 76ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (10 tests) 57ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts (5 tests) 39ms
+ ✓ stores/__tests__/applicationsPageStore.spec.ts (12 tests) 15ms
+ ✓ stores/__tests__/applicationListingStore.spec.ts (8 tests) 9ms
+ ✓ components/applications/__tests__/ApplicationRemoveDialog.spec.ts (4 tests) 27ms
+ ✓ components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts (7 tests) 15ms
+ Test Files  8 passed (8)
+      Tests  75 passed (75)
+   Duration  23.30s (transform 5.63s, setup 19.08s, collect 311ms, tests 356ms, environment 1.39s, prepare 863ms)

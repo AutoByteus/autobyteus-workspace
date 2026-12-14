@@ -1,0 +1,25 @@
+# IMP-54-composition 2026-12-13T11:05:29Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web bddc68be31c3c14df6fedd9c2300a5c7b9e6cb11; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm test:electron --run --maxWorkers=1 windows/__tests__/ startWindowsNode.spec.ts ElectronAutomaticUpdateWiring.spec.ts ElectronInstallPreparation.spec.ts ElectronNodeRemovalRevocation.spec.ts WindowsServerManagerShutdown.spec.ts && pnpm exec tsc --noEmit -p electron/tsconfig.json
+
+> autobyteus@1.5.16-beta.11 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 windows/__tests__/ startWindowsNode.spec.ts ElectronAutomaticUpdateWiring.spec.ts ElectronInstallPreparation.spec.ts ElectronNodeRemovalRevocation.spec.ts WindowsServerManagerShutdown.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ windows/__tests__/windowsStorage.spec.ts (24 tests) 32ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (14 tests) 19ms
+ ✓ windows/__tests__/windowsSetup.spec.ts (15 tests) 19ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 6ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts (3 tests) 4ms
+ ✓ windows/__tests__/wslHost.spec.ts (3 tests) 9ms
+ ✓ application/__tests__/startWindowsNode.spec.ts (4 tests) 5ms
+
+ Test Files  8 passed (8)
+      Tests  75 passed (75)
+   Start at  12:05:30
+   Duration  2.23s (transform 262ms, setup 0ms, collect 549ms, tests 100ms, environment 1ms, prepare 427ms)
+
+# exit 0

@@ -1,0 +1,1136 @@
+{
+  "startedAt": "2026-12-13T15:20:19.091Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "webDir": "/private/tmp/ab823-base-wt/autobyteus-web",
+  "fixturePath": "/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/fixtures/diagram-zoom-viewer.page.vue",
+  "installedPagePath": "/private/tmp/ab823-base-wt/autobyteus-web/pages/api-e2e-diagram-zoom-viewer.vue",
+  "routePath": "/api-e2e-diagram-zoom-viewer",
+  "scenarios": {
+    "DZV-BR-001": {
+      "id": "DZV-BR-001",
+      "description": "Shared consumers, refined fine-pointer chrome, inline sizing, one-mounted-SVG transfer, and open paths",
+      "status": "Fail",
+      "startedAt": "2026-12-13T15:20:26.068Z",
+      "finishedAt": "2026-12-13T15:21:56.483Z",
+      "failure": {
+        "id": "DZV-BR-001",
+        "description": "Shared consumers, refined fine-pointer chrome, inline sizing, one-mounted-SVG transfer, and open paths",
+        "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+        "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:614:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:613:3"
+      }
+    },
+    "DZV-BR-002": {
+      "id": "DZV-BR-002",
+      "description": "Fitted view, focal wheel zoom, 4x clamp, pointer/touch pan, native edges, and Fit",
+      "status": "Fail",
+      "startedAt": "2026-12-13T15:21:56.532Z",
+      "finishedAt": "2026-12-13T15:23:26.711Z",
+      "failure": {
+        "id": "DZV-BR-002",
+        "description": "Fitted view, focal wheel zoom, 4x clamp, pointer/touch pan, native edges, and Fit",
+        "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+        "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:758:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:757:3"
+      }
+    },
+    "DZV-BR-003": {
+      "id": "DZV-BR-003",
+      "description": "Dismissal, focus, exact body/background isolation, source replacement, and context return",
+      "status": "Fail",
+      "startedAt": "2026-12-13T15:23:26.772Z",
+      "finishedAt": "2026-12-13T15:24:56.954Z",
+      "failure": {
+        "id": "DZV-BR-003",
+        "description": "Dismissal, focus, exact body/background isolation, source replacement, and context return",
+        "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+        "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:906:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:905:3"
+      }
+    },
+    "DZV-BR-004": {
+      "id": "DZV-BR-004",
+      "description": "Real Mermaid browser/Electron HTTP dispatch and non-HTTP preservation",
+      "status": "Fail",
+      "startedAt": "2026-12-13T15:24:57.021Z",
+      "finishedAt": "2026-12-13T15:26:27.201Z",
+      "failure": {
+        "id": "DZV-BR-004",
+        "description": "Real Mermaid browser/Electron HTTP dispatch and non-HTTP preservation",
+        "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+        "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:982:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:981:3"
+      }
+    },
+    "DZV-BR-005": {
+      "id": "DZV-BR-005",
+      "description": "Pure coarse/no-hover at 360 CSS px and 200% text scale in English and Simplified Chinese",
+      "status": "Fail",
+      "startedAt": "2026-12-13T15:26:27.268Z",
+      "finishedAt": "2026-12-13T15:27:57.653Z",
+      "failure": {
+        "id": "DZV-BR-005",
+        "description": "Pure coarse/no-hover at 360 CSS px and 200% text scale in English and Simplified Chinese",
+        "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+        "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1053:7\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1040:3"
+      }
+    },
+    "DZV-BR-006": {
+      "id": "DZV-BR-006",
+      "description": "Controlled missing/malformed-viewBox rendered bounds fallbacks",
+      "status": "Fail",
+      "startedAt": "2026-12-13T15:27:57.714Z",
+      "finishedAt": "2026-12-13T15:29:27.903Z",
+      "failure": {
+        "id": "DZV-BR-006",
+        "description": "Controlled missing/malformed-viewBox rendered bounds fallbacks",
+        "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+        "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1137:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1136:3"
+      }
+    },
+    "DZV-BR-007": {
+      "id": "DZV-BR-007",
+      "description": "Representative dark-surface inline and wide viewer contrast",
+      "status": "Fail",
+      "startedAt": "2026-12-13T15:29:27.960Z",
+      "finishedAt": "2026-12-13T15:30:58.343Z",
+      "failure": {
+        "id": "DZV-BR-007",
+        "description": "Representative dark-surface inline and wide viewer contrast",
+        "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+        "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1197:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1187:3"
+      }
+    },
+    "DZV-BR-008": {
+      "id": "DZV-BR-008",
+      "description": "Wide pure-coarse fallback and deterministic fine-primary/coarse-secondary cascade",
+      "status": "Fail",
+      "startedAt": "2026-12-13T15:30:58.405Z",
+      "finishedAt": "2026-12-13T15:32:28.782Z",
+      "failure": {
+        "id": "DZV-BR-008",
+        "description": "Wide pure-coarse fallback and deterministic fine-primary/coarse-secondary cascade",
+        "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+        "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1244:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1233:3"
+      }
+    },
+    "DZV-BR-009": {
+      "id": "DZV-BR-009",
+      "description": "Real maximized ArtifactContentViewer nested stacking, one-layer dismissal, focus return, and repeated cleanup",
+      "status": "Fail",
+      "startedAt": "2026-12-13T15:32:28.836Z",
+      "finishedAt": "2026-12-13T15:33:59.019Z",
+      "failure": {
+        "id": "DZV-BR-009",
+        "description": "Real maximized ArtifactContentViewer nested stacking, one-layer dismissal, focus return, and repeated cleanup",
+        "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+        "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1335:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1334:3"
+      }
+    }
+  },
+  "browserEvents": [
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/node_modules/.cache/vite/client/deps/vue-pdf-embed_dist_index__essential__mjs.js?v=b93fcc07 net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:warning",
+      "text": "[Vue Router warn]: uncaught error during route navigation:"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:54986/_nuxt/pages/api-e2e-diagram-zoom-viewer.vue"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "[nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:54986/_nuxt/pages/api-e2e-diagram-zoom-viewer.vue"
+    },
+    {
+      "label": "primary",
+      "type": "console:warning",
+      "text": "[Vue Router warn]: Unexpected error when starting the router: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:54986/_nuxt/pages/api-e2e-diagram-zoom-viewer.vue"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/node_modules/.cache/vite/client/deps/mermaid.js?v=a68757f5 net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "[nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:54986/_nuxt/pages/api-e2e-diagram-zoom-viewer.vue"
+    },
+    {
+      "label": "primary",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/services/highlightService.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/node_modules/.cache/vite/client/deps/chunk-RIWNMDQJ.js?v=22e3a531 net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/node_modules/.cache/vite/client/deps/vue-pdf-embed_dist_index__essential__mjs.js?v=b93fcc07 net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/node_modules/.cache/vite/client/deps/chunk-NDGI76CP.js?v=22e3a531 net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "primary",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationAssetUrl.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationLaunchDescriptor.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/components/applications/ApplicationSurface.vue net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/composables/useApplicationConfiguration.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "primary",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationAssetUrl.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationLaunchDescriptor.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/components/applications/ApplicationSurface.vue net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/composables/useApplicationConfiguration.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "primary",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationAssetUrl.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationLaunchDescriptor.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/components/applications/ApplicationSurface.vue net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/composables/useApplicationConfiguration.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "primary",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationAssetUrl.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationLaunchDescriptor.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/components/applications/ApplicationSurface.vue net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/composables/useApplicationConfiguration.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "narrow-en",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "narrow-en",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationAssetUrl.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "narrow-en",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationLaunchDescriptor.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "narrow-en",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/components/applications/ApplicationSurface.vue net::ERR_ABORTED"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "narrow-en",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/composables/useApplicationConfiguration.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "narrow-en",
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "primary",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationAssetUrl.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationLaunchDescriptor.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/components/applications/ApplicationSurface.vue net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/composables/useApplicationConfiguration.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "dark-fine",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "dark-fine",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationLaunchDescriptor.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "dark-fine",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationAssetUrl.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "dark-fine",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/components/applications/ApplicationSurface.vue net::ERR_ABORTED"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "dark-fine",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/composables/useApplicationConfiguration.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "dark-fine",
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "wide-coarse",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationLaunchDescriptor.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationAssetUrl.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/components/applications/ApplicationSurface.vue net::ERR_ABORTED"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/composables/useApplicationConfiguration.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "wide-coarse",
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "label": "primary",
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "label": "primary",
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "POST http://127.0.0.1:9/graphql net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:9/ws/update-notifications' failed: Error in connection establishment: net::ERR_UNSAFE_PORT"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationLaunchDescriptor.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/utils/application/applicationAssetUrl.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/components/applications/ApplicationSurface.vue net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "label": "primary",
+      "type": "requestfailed",
+      "text": "GET http://127.0.0.1:54986/_nuxt/composables/useApplicationConfiguration.ts net::ERR_ABORTED"
+    },
+    {
+      "label": "primary",
+      "type": "console:log",
+      "text": "Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm"
+    }
+  ],
+  "failures": [
+    {
+      "id": "DZV-BR-001",
+      "description": "Shared consumers, refined fine-pointer chrome, inline sizing, one-mounted-SVG transfer, and open paths",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:614:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:613:3"
+    },
+    {
+      "id": "DZV-BR-002",
+      "description": "Fitted view, focal wheel zoom, 4x clamp, pointer/touch pan, native edges, and Fit",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:758:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:757:3"
+    },
+    {
+      "id": "DZV-BR-003",
+      "description": "Dismissal, focus, exact body/background isolation, source replacement, and context return",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:906:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:905:3"
+    },
+    {
+      "id": "DZV-BR-004",
+      "description": "Real Mermaid browser/Electron HTTP dispatch and non-HTTP preservation",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:982:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:981:3"
+    },
+    {
+      "id": "DZV-BR-005",
+      "description": "Pure coarse/no-hover at 360 CSS px and 200% text scale in English and Simplified Chinese",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1053:7\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1040:3"
+    },
+    {
+      "id": "DZV-BR-006",
+      "description": "Controlled missing/malformed-viewBox rendered bounds fallbacks",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1137:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1136:3"
+    },
+    {
+      "id": "DZV-BR-007",
+      "description": "Representative dark-surface inline and wide viewer contrast",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1197:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1187:3"
+    },
+    {
+      "id": "DZV-BR-008",
+      "description": "Wide pure-coarse fallback and deterministic fine-primary/coarse-secondary cascade",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1244:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1233:3"
+    },
+    {
+      "id": "DZV-BR-009",
+      "description": "Real maximized ArtifactContentViewer nested stacking, one-layer dismissal, focus return, and repeated cleanup",
+      "message": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n",
+      "stack": "locator.waitFor: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"diagram-zoom-probe\"]') to be visible\n\n    at gotoReady (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:220:58)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1335:5\n    at async runScenario (/private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:539:21)\n    at async file:///private/tmp/ab823-base-wt/autobyteus-web/tests/e2e/diagram-zoom-viewer-probe.mjs:1334:3"
+    }
+  ],
+  "cleanup": {
+    "contexts": [
+      {
+        "index": 3,
+        "status": "closed"
+      },
+      {
+        "index": 2,
+        "status": "closed"
+      },
+      {
+        "index": 1,
+        "status": "closed"
+      },
+      {
+        "index": 0,
+        "status": "closed"
+      }
+    ],
+    "browser": "closed",
+    "devServer": {
+      "status": "terminated",
+      "pid": 30456,
+      "initialExitCode": null,
+      "initialSignalCode": null,
+      "sigtermTarget": "process-group",
+      "exitedAfterSigterm": true,
+      "finalExitCode": 0,
+      "finalSignalCode": null,
+      "childExited": true,
+      "processGroupExited": true
+    },
+    "devLog": "closed",
+    "temporaryPage": "removed"
+  },
+  "port": 54986,
+  "baseUrl": "http://127.0.0.1:54986",
+  "finishedAt": "2026-12-13T15:34:00.227Z",
+  "result": "Fail"
+}

@@ -1,0 +1,76 @@
+# B-PC-008-missing | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | AC-B3/B8 DS-B2/3a: second planted link plus loss of Windows source during start, row and filesystem, then Restart with original folder and marker.
+Sun Dec 13 17:48:35 UTC 2026
+0:755 underlying /home/vncuser/AutoByteus-Shared
+vncuser fixture ready; target test-only; no windows mount
+Sun Dec 13 17:48:40 UTC 2026
+original Windows test directory set aside safely with marker; one-shot loss after directory recreation armed
+Sun Dec 13 17:48:44 UTC 2026
+UTC=2026-12-13T17:48:46.7756986Z before-launch Cfree=19771592704 Dfree=117063143424
+SUCCESS: Attempted to run the scheduled task "ab-api792r8".
+2026-12-13T17:48:47.328Z 121 integrity=medium profile=e2e distribution=AutoByteus-E2E-7c09fc1c38999e6a8ef3 contract=2 Cfree=19771748352
+2026-12-13T17:48:47.355Z 147 app PID 9648
+2026-12-13T17:48:47.943Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19771748352
+2026-12-13T17:48:48.330Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19771748352
+2026-12-13T17:48:55.709Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19771736064
+Sun Dec 13 17:48:55 UTC 2026
+2026-12-13T17:48:48.258Z 1051 isolated test: moved newly created empty Windows source out of the way
+Windows test source present=False
+[2026-12-13T17:48:48.597Z] [INFO] [electron.embedded-server.stdout] {"share":"D:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared","movedAside":"AutoByteus-Shared.moved-20261213T174848Z"}
+[2026-12-13T17:48:48.621Z] [ERROR] [electron.embedded-server.stderr] <3>WSL (49 - ) ERROR: UtilCreateProcessAndWait:709: /bin/mount failed with status 0x2000
+[2026-12-13T17:48:48.670Z] [INFO] [electron.embedded-server.stdout] {"share":"D:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared","error":"Mount failed"}
+Sun Dec 13 17:48:56 UTC 2026
+"AutoByteus-Shared\nMissing\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · not shared right now\n\nYour AutoByteus could not share this folder when it started. Restart Your AutoByteus from its ⋯ menu to try again."
+Sun Dec 13 17:48:58 UTC 2026
+{"status":200,"sharedRoot":{"path":"/home/vncuser/AutoByteus-Shared","missing":true,"writable":false,"canBeWritable":true},"added":[{"name":"readonly","path":"/mnt/d/autobyteus-test/api792r8/readonly","writable":false,"canBeWritable":true,"missing":false,"waiting":null}],"maxAdded":10}
+Sun Dec 13 17:48:59 UTC 2026
+{"text":"AutoByteus-Shared\nMissing\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · not shared right now\n\nYour AutoByteus could not share this folder when it started. Restart Your AutoByteus from its ⋯ menu to try again.","missingHelp":"Your AutoByteus could not share this folder when it started. Restart Your AutoByteus from its ⋯ menu to try again.","hint":false,"access":false,"open":false,"added":"readonly\n\nD:\\autobyteus-test\\api792r8\\readonly\n\nRead\nOpen"}
+Sun Dec 13 17:49:03 UTC 2026
+{"checks":{"missing":true,"other":true,"unavailable":true,"help":true,"noHint":true,"noOpen":true,"noAccess":true,"noNew":true},"pass":true}
+Sun Dec 13 17:49:04 UTC 2026
+{"status":200,"sharedRoot":{"path":"/home/vncuser/AutoByteus-Shared","missing":true,"writable":false,"canBeWritable":true},"added":[{"name":"readonly","path":"/mnt/d/autobyteus-test/api792r8/readonly","writable":false,"canBeWritable":true,"missing":false,"waiting":null}],"maxAdded":10}
+Sun Dec 13 17:49:07 UTC 2026
+{"text":"AutoByteus-Shared\nMissing\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · not shared right now\n\nYour AutoByteus could not share this folder when it started. Restart Your AutoByteus from its ⋯ menu to try again.","missingHelp":"Your AutoByteus could not share this folder when it started. Restart Your AutoByteus from its ⋯ menu to try again.","hint":false,"access":false,"open":false,"added":"readonly\n\nD:\\autobyteus-test\\api792r8\\readonly\n\nRead\nOpen"}
+Sun Dec 13 17:49:09 UTC 2026
+2026-12-13T17:49:11.446Z 24238 dialog preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T173658Z -> /home/vncuser/r8-link-test, target intact
+preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T174848Z -> /home/vncuser/r8-link-test, target intact
+root path absent, independent read grant available after list refresh
+exit=0
+Sun Dec 13 17:49:17 UTC 2026
+restored previous Windows folder marker=R8-ORIGINAL
+Sun Dec 13 17:49:22 UTC 2026
+{"clicked":"[data-testid=\"computer-own-more\"]","label":""}
+Sun Dec 13 17:49:24 UTC 2026
+{"clicked":"[data-testid=\"computer-own-restart\"]","label":"Restart"}
+Sun Dec 13 17:49:25 UTC 2026
+[{"now":"restarting/Healthy","ms":242},{"now":"running/Healthy","ms":7277}]
+Sun Dec 13 17:49:33 UTC 2026
+{"info":{"drive":"D","diskBytes":6153043968,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false},"status":"running","health":"Healthy"}
+Sun Dec 13 17:49:34 UTC 2026
+"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen"
+Sun Dec 13 17:49:36 UTC 2026
+{"status":200,"sharedRoot":{"path":"/home/vncuser/AutoByteus-Shared","missing":false,"writable":false,"canBeWritable":true},"added":[{"name":"readonly","path":"/mnt/d/autobyteus-test/api792r8/readonly","writable":false,"canBeWritable":true,"missing":false,"waiting":null}],"maxAdded":10}
+Sun Dec 13 17:49:37 UTC 2026
+{"text":"AutoByteus-Shared\n\nD:\\autobyteus-test\\api792r8\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen","hint":true,"access":true,"open":true,"added":"readonly\n\nD:\\autobyteus-test\\api792r8\\readonly\n\nRead\nOpen"}
+Sun Dec 13 17:49:39 UTC 2026
+{"checks":{"mounted":true,"other":true,"available":true,"noHelp":true,"hint":true,"open":true,"access":true,"noNew":true},"pass":true}
+Sun Dec 13 17:49:40 UTC 2026
+2026-12-13T17:49:42.795Z 55587 dialog preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T173658Z -> /home/vncuser/r8-link-test, target intact
+preserved link: /home/vncuser/AutoByteus-Shared.moved-20261213T174848Z -> /home/vncuser/r8-link-test, target intact
+/home/vncuser/AutoByteus-Shared D:\x5cautobyteus-test\x5capi792r8\x5cprofile\x5cAutoByteus-Shared 9p
+test markers intact; implicit mount and read grant present
+/usr/lib/wsl/drivers 9p ro,nosuid,nodev,noatime
+/home/vncuser/AutoByteus-Shared 9p rw,relatime
+/mnt/d/autobyteus-test/api792r8/readonly 9p ro,relatime
+implicit write succeeded, added Read write denied and redirected path unused
+line 58 /bin/bash: line 31: /mnt/d/autobyteus-test/api792r8/readonly/refuse8.txt: Read-only file system
+Sun Dec 13 17:49:46 UTC 2026
+Windows-side marker R8-WRITTEN and R8-ORIGINAL, no added folder write
+/home/vncuser/AutoByteus-Shared 9p rw,relatime
+/mnt/d/autobyteus-test/api792r8/readonly 9p ro,relatime
+implicit write succeeded, added Read write denied and redirected path unused
+line 58 /bin/bash: line 31: /mnt/d/autobyteus-test/api792r8/readonly/refuse8.txt: Read-only file system
+Sun Dec 13 17:49:56 UTC 2026
+2026-12-13T17:49:58.413Z 71205 dialog /home/vncuser/AutoByteus-Shared D:\x5cautobyteus-test\x5capi792r8\x5cprofile\x5cAutoByteus-Shared 9p
+test markers intact; implicit mount and read grant present
+write verified in 9p root, write refused by read grant (expected stderr suppressed for PS)
+exit=0

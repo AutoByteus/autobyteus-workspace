@@ -1,0 +1,135 @@
+# B-REPRO-009-guest-bind | 2026-12-13T20:24:56Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | reproduce F-792-B5-restart (switch to mirrored, Settings restart) with the VM held, then in the refused state: does a Linux listener on 0.0.0.0:42817 start, and can Windows reach it on 127.0.0.1?
+Sun Dec 13 20:24:56 UTC 2026
+"clicked Nodes"
+exit=0
+Sun Dec 13 20:24:57 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 20:24:58 UTC 2026
+UTC=2026-12-13T20:25:00.2887168Z config bytes=33 rule count=1 ports=42817
+exit=0
+Sun Dec 13 20:25:00 UTC 2026
+"clicked Manage Nodes"
+exit=0
+Sun Dec 13 20:25:01 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 20:25:02 UTC 2026
+UTC=2026-12-13T20:25:03.2613803Z before-click
+{"confirmed":true,"at":"2026-12-13T20:25:04.303Z"}
+UTC=2026-12-13T20:25:04.3368824Z after-click
+20:25:04.864Z windows local-port-42817 Listen:1 TimeWait:3
+20:25:05.652Z windows local-port-42817 TimeWait:3
+exit=0
+Sun Dec 13 20:27:15 UTC 2026
+app.log lines=917 from=0
+[2026-12-13T20:27:04.120Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T20:27:04.120Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":37260}
+[2026-12-13T20:27:04.643Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T20:27:04.642Z","starter":"server-started","pid":77,"version":"1.5.16","source":"builtIn"}
+exit=0
+Sun Dec 13 20:27:16 UTC 2026
+"running"
+exit=0
+Sun Dec 13 20:27:23 UTC 2026
+"clicked Settings"
+exit=0
+Sun Dec 13 20:27:24 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Sun Dec 13 20:27:25 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Sun Dec 13 20:27:29 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Sun Dec 13 20:27:30 UTC 2026
+UTC=2026-12-13T20:27:33.0988814Z before-click
+{"clicked":"server-monitor-restart-button","at":"2026-12-13T20:27:33.219Z"}
+UTC=2026-12-13T20:27:33.2366878Z after-click
+exit=0
+Sun Dec 13 20:27:51 UTC 2026
+2026-12-13T20:27:52.513Z Windows bind 127.0.0.1: EADDRINUSE
+Windows connect 127.0.0.1:42817 failed ECONNREFUSED
+2026-12-13T20:27:52.528Z Windows connect reply: ""
+exit=0
+Sun Dec 13 20:28:01 UTC 2026
+2026-12-13T20:28:02.403Z Windows bind 127.0.0.1: EADDRINUSE
+2026-12-13T20:28:02.420Z Windows connect reply: "linux-probe-reply\n"
+exit=0
+Sun Dec 13 20:27:52 UTC 2026
+UTC=2026-12-13T20:27:53.4047020Z starting a Linux listener on 0.0.0.0:42817 for 25 s
+before: linux entries on 42817: 4
+2026-12-13T20:27:53.599Z linux listen 0.0.0.0:42817 ok
+exit=0
+Sun Dec 13 20:28:30 UTC 2026
+"window close requested 2026-12-13T20:28:31.199Z"
+UTC=2026-12-13T20:28:31.8399490Z app 10684 exited=True
+2026-12-13T20:28:31.667Z 231883 app exit 0 null Cfree=19506376704
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 20:27:23 UTC 2026
+UTC=2026-12-13T20:27:25.1694722Z keep-alive: a root sleep in the test Linux only, so the WSL VM stays up
+UTC=2026-12-13T20:28:34.0895475Z keep-alive ended exit=15
+exit=0
+Sun Dec 13 20:28:32 UTC 2026
+pkill exit=0
+exit=0
+Sun Dec 13 20:28:34 UTC 2026
+after restoration: config=False; rule count=0
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 20:28:37 UTC 2026
+UTC=2026-12-13T20:28:39.6503195Z config=False rule=0 running=[] vm=False
+2026-12-13T20:28:39.697Z watch start
+2026-12-13T20:28:39.710Z bind 127.0.0.1 free
+2026-12-13T20:28:39.712Z bind 0.0.0.0 free
+2026-12-13T20:28:41.831Z watch end
+exit=0
+# SUMMARY: 20:27:33 Restart Server, 20:27:49 PortConflictError (VM held).
+# 20:27:52 no Linux listener: Windows bind EADDRINUSE, connect ECONNREFUSED.
+# 20:27:53 Linux listen 0.0.0.0:42817 succeeded; 20:28:02 Windows bind still EADDRINUSE, and a connect to 127.0.0.1:42817 received "linux-probe-reply".
+
+--- probe source (guestlisten):
+assertGuest; onlyOurs
+"UTC=$([DateTime]::UtcNow.ToString('o')) starting a Linux listener on 0.0.0.0:42817 for 25 s"
+guest @'
+echo "before: linux entries on 42817: $(ss -Htan | grep -c ':42817 ')"
+node -e 'const net=require("node:net");const s=net.createServer(c=>c.end("linux-probe-reply\n"));s.on("error",e=>{console.log("linux listen 0.0.0.0:42817 failed",e.code);process.exit(0)});s.listen(42817,"0.0.0.0",()=>{console.log(new Date().toISOString(),"linux listen 0.0.0.0:42817 ok");setTimeout(()=>s.close(),25000)})'
+'@ 'vncuser'
+
+--- probe source (winconnect):
+@'
+const net=require('node:net')
+const bind=host=>new Promise(res=>{const s=net.createServer();s.once('error',e=>res(e.code));s.once('listening',()=>s.close(()=>res('free')));s.listen({host,port:42817,exclusive:true})})
+;(async()=>{
+ console.log(new Date().toISOString(),'Windows bind 127.0.0.1:',await bind('127.0.0.1'))
+ const c=net.connect(42817,'127.0.0.1');let got='';c.setTimeout(4000,()=>{console.log('connect timeout');c.destroy()})
+ c.on('data',d=>got+=d);c.on('error',e=>console.log('Windows connect 127.0.0.1:42817 failed',e.code));c.on('close',()=>console.log(new Date().toISOString(),'Windows connect reply:',JSON.stringify(got)))
+})()
+'@ | Set-Content -Encoding ascii connect.cjs
+& node.exe connect.cjs
+
+--- probe source (keepvm):
+assertGuest; onlyOurs
+"UTC=$([DateTime]::UtcNow.ToString('o')) keep-alive: a root sleep in the test Linux only, so the WSL VM stays up"
+& wsl.exe --distribution $distro --user root --cd /root --exec /bin/sleep 540
+"UTC=$([DateTime]::UtcNow.ToString('o')) keep-alive ended exit=$LASTEXITCODE"

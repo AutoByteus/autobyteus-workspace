@@ -1,0 +1,18 @@
+# IMP-136-http 2026-12-13T18:21:14Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine aaf261785f281167eed95d37c25a37b08612b0a6; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm -C autobyteus-web test:electron --run --maxWorkers=1 WindowsServerConnections.spec.ts
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 WindowsServerConnections.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 238ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  19:21:14
+   Duration  583ms (transform 92ms, setup 0ms, collect 176ms, tests 238ms, environment 0ms, prepare 46ms)
+
+# exit 0

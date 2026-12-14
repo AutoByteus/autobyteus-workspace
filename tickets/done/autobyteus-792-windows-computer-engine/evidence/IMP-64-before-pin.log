@@ -1,0 +1,52 @@
+# IMP-64-before-pin 2026-12-13T11:41:14Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl 9cb6fbe4bf6866cbb4ec8f7f566aa3b55dea5782; env -i PATH=... HOME=TMPDIR=<scratch>
+# node --test --test-name-pattern='same-session rename' tests/start.test.mjs
+TAP version 13
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+not ok 1 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 595.026792
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:139:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /^pinned$/m. Input:
+
+    'owner -h vncuser:vncuser /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus\n' +
+      'owner -h vncuser:vncuser /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus/data\n' +
+      'owner -h vncuser:vncuser /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus/server-packages\n' +
+      'mount --bind /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus/server-packages /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus/server-packages\n' +
+      'owner root:root /private/tmp/i792.6SvXFp/wsl-c3jI9X/mnt/d\n' +
+      'mode 0755 /private/tmp/i792.6SvXFp/wsl-c3jI9X/mnt/d\n' +
+      'mount -t drvfs C:\\Users\\Me\\AutoByteus-Shared /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/vncuser/AutoByteus-Shared -o rw,uid=1000,gid=1000\n'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    owner -h vncuser:vncuser /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus
+    owner -h vncuser:vncuser /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus/data
+    owner -h vncuser:vncuser /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus/server-packages
+    mount --bind /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus/server-packages /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/autobyteus/server-packages
+    owner root:root /private/tmp/i792.6SvXFp/wsl-c3jI9X/mnt/d
+    mode 0755 /private/tmp/i792.6SvXFp/wsl-c3jI9X/mnt/d
+    mount -t drvfs C:\Users\Me\AutoByteus-Shared /private/tmp/i792.6SvXFp/wsl-c3jI9X/home/vncuser/AutoByteus-Shared -o rw,uid=1000,gid=1000
+
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:149:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 647.109583
+# exit 1

@@ -1,0 +1,7 @@
+[s1516 fresh-live] node up {"status":"ok","message":"Server is running"}
+[s1516 fresh-live] search 1 done 3 leads
+[s1516 fresh-live] fresh install {"records":[["autobyteus/lead-radar","1.2.2"],["autobyteus/proofline","0.3.1"]],"searches":1,"leads":3,"drafts":3,"prooflineModel":"nvidia/nemotron-test-830","vaultEntries":3,"detailsDigest":"f6f2676eef6da727"}
+[s1516 fresh-live] Lead Radar new {"topRows":0,"heroTop":0,"headlineTop":36,"launcher":{"name":"Chat with the agent","words":"","width":48}}
+[s1516 fresh-live] Proofline new {"rowHeight":48.8,"headlineTop":72.8,"link":"How we measure"}
+[s1516 fresh-live] Proofline "How we measure" and "Back to the app" work
+[s1516 fresh-live] PASS

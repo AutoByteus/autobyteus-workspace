@@ -1,0 +1,42 @@
+# DR-002 finalization evidence · module-dependency-r6-interrupt-event · delivery engineer · 2026-12-14 UTC
+# Authority: DEC-005 (standing user rule, requirements-doc.md and solution-handoff.md) plus Task 99's constraints: re-fetch before the merge; tell the Project Task Manager the merge commit. No release.
+
+## Commits
+base before the merge        origin/personal f386c171d3309e7760da1848fb05b5db63853d22 (fetched 10:11, 10:12, 10:23, 10:23, 10:24 UTC; unchanged since the DR-001 merge)
+DR-001 integration merge     caa54c3a131e92c4e17e58d2a69b7f737d4c0655   parents fe5546ad2e and f386c171d3
+ticket (archive + records)   8fac4e4b17fb446b2ce0bee56e2e3693b16de175   tickets/in-progress -> tickets/done: 129 renames, 6 additions (the five delivery records and DR-001-integration.log), 2 modifications (the two documents)
+merge (--no-ff)              d60a80eba4ea4ba13395c5b3ce35eeae643d6a48   parents f386c171d3 (first) and 8fac4e4b17 (second)
+tree of merge 1b3d0c1f5beb13b71d86ec5a52a8eca904a7d277 = tree of ticket 1b3d0c1f5beb13b71d86ec5a52a8eca904a7d277
+
+## Gates on the real commits
+DR-001 merge caa54c3a13: strict module cycles, licensing, hygiene, test catalog, secret gate, both typechecks, diff --check, scope oracle: see DR-001-integration.log
+staged archive: git diff --cached --check clean (evidence of other roles excluded); hygiene passed; licensing consistent
+merge target:    origin/personal = f386c171d3309e7760da1848fb05b5db63853d22
+merge candidate: d60a80eba4ea4ba13395c5b3ce35eeae643d6a48 (HEAD)
+merge   total pairs: depth 1 94; depth 2 231; depth 3 265
+merge new reciprocal folder pairs: 0
+merge removed pairs (listed, never credited): 0
+merge result: no new reciprocal folder pair (exit 0)
+merge review: no finding
+merge Licensing is consistent.
+merge Repository artifact hygiene check passed.
+merge check:test-catalog: 3589 test files in 65 groups, 718 folder lines; OK
+merge secret gate: scanning 16 commit(s) in origin/personal..HEAD
+merge secret gate: PASS (no secrets found)
+
+## Push (10:24 UTC)
+git push origin HEAD:personal  ->  f386c171d3..d60a80eba4  HEAD -> personal  (normal push, no force)
+git ls-remote origin refs/heads/personal  ->  d60a80eba4ea4ba13395c5b3ce35eeae643d6a48 = merge
+
+## User's checkout /home/autobyteus/workspace/autobyteus-workspace
+on personal, 0 local-only commits, 0 tracked modifications, 46 commits behind (this ticket's 16 plus 30 from other work since 90f0c0c3df)
+git merge --ff-only origin/personal: 90f0c0c3df -> d60a80eba4ea4ba13395c5b3ce35eeae643d6a48
+untracked paths unchanged: .claude/ autobyteus-application-sdk-contracts/dist/ task-plans/ web-ui-sites/ (not staged, not touched). No stash, reset, checkout or commit there.
+
+## Cleanup
+git branch -d codex/module-dependency-r6-interrupt-event  (merged, deleted)
+remote ticket branches: none existed (the ticket branch was never published)
+generated dist/ folders are untracked build output; never staged
+
+## Task 99 constraint: tell the Project Task Manager the merge commit
+The merge commit is d60a80eba4ea4ba13395c5b3ce35eeae643d6a48. Delivery's handoff rules name only the Solution Designer, so the commit goes to it in the terminal message, with the request to relay it to the Project Task Manager.

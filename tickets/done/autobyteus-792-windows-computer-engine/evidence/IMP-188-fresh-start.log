@@ -1,0 +1,74 @@
+# fresh-start build 2026-12-14T05:09:11Z macOS 26.5.2 arm64 Node v22.23.1 load { 23.62 35.53 37.23 }
+# commit 4f1ed7f061006b0bf353fd643354755fc1518298; root /private/tmp/i792fresh.qQCWsR; env -i with scratch HOME and TMPDIR (empty pnpm store); no signing identity
+# clone at 4f1ed7f061006b0bf353fd643354755fc1518298, 0 dirty paths
+STEP 1 hygiene: exit 0 (4s)
+  $ [.] python3 scripts/check_repository_artifact_hygiene.py
+STEP 2 licensing: exit 0 (1s)
+  $ [.] python3 scripts/check_licensing.py
+STEP 3 install: exit 0 (42s)
+  $ [.] pnpm install --frozen-lockfile
+STEP 4 signing-witness: exit 0 (0s)
+  $ [.] node --test scripts/desktop-package/desktop-signing-witness.test.mjs
+STEP 5 sdk-build: exit 0 (5s)
+  $ [.] pnpm -C autobyteus-application-sdk-contracts build && pnpm -C autobyteus-application-frontend-sdk build && pnpm -C autobyteus-application-backend-sdk build && pnpm -C autobyteus-application-devkit build
+STEP 6 sdk-test-contracts: exit 0 (1s)
+  $ [.] pnpm -C autobyteus-application-sdk-contracts test
+STEP 7 sdk-test-frontend: exit 0 (3s)
+  $ [.] pnpm -C autobyteus-application-frontend-sdk test
+STEP 8 sdk-test-backend: exit 0 (3s)
+  $ [.] pnpm -C autobyteus-application-backend-sdk test
+STEP 9 sdk-test-devkit: exit 0 (39s)
+  $ [.] pnpm -C autobyteus-application-devkit test
+STEP 10 sdk-verify: exit 0 (0s)
+  $ [.] pnpm application-sdk:verify
+STEP 11 sdk-verify-packed: exit 1 (2s)
+  $ [.] pnpm application-sdk:verify-packed --keep "/private/tmp/i792fresh.qQCWsR/tarballs"
+FAILED at step 11; log /private/tmp/i792fresh.qQCWsR/logs/11-sdk-verify-packed.log
+# resumed at step 11 2026-12-14T05:13:10Z: step 11 ran pnpm through my PATH's corepack shim; the runner has a real pnpm 10.28.2
+# real pnpm 10.28.2 from /private/tmp/i792fresh.qQCWsR/pnpm10
+STEP 11 sdk-verify-packed: exit 0 (54s)
+  $ [.] pnpm application-sdk:verify-packed --keep "/private/tmp/i792fresh.qQCWsR/tarballs"
+STEP 12 sdk-publish-dry-run: exit 0 (1s)
+  $ [.] for t in "/private/tmp/i792fresh.qQCWsR/tarballs"/*.tgz; do npm publish "$t" --access public --dry-run || exit 1; done
+STEP 13 install-from-lockfile-test: exit 0 (0s)
+  $ [.] python3 -B -m unittest scripts/tests/test_install_from_lockfile.py -v
+STEP 14 desktop-mac-arm64: exit 0 (433s)
+  $ [autobyteus-web] NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64
+STEP 15 verify-prisma: exit 0 (1s)
+  $ [.] E=$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path "*/@prisma/engines" | head -n1); test -n "$E" && test -f "$E/schema-engine-darwin-arm64" && C=$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path "*/node_modules/.prisma/client" | head -n1); test -n "$C" && test -f "$C/libquery_engine-darwin-arm64.dylib.node" && echo "engines $E client $C"
+STEP 16 verify-terminal: exit 0 (4s)
+  $ [.] node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/resources/server --platform darwin --arch arm64 && S=$(find autobyteus-web/electron-dist -path "*/AutoByteus.app/Contents/Resources/server" -type d -print -quit) && test -n "$S" && node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root "$S" --platform darwin --arch arm64 && ELECTRON_RUN_AS_NODE=1 "${S%/Contents/Resources/server}/Contents/MacOS/AutoByteus" autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root "$S" --platform darwin --arch arm64 --spawn-probe
+ALL STEPS PASSED 2026-12-14T05:21:24Z
+# artifacts: AutoByteus_personal_macos-arm64-1.5.17-beta.1.dmg AutoByteus_personal_macos-arm64-1.5.17-beta.1.zip latest-mac.yml 
+# tracked files changed by the build: 0
+
+# Key lines from the step logs. Full logs, gzip: IMP-188-fresh-start-logs.txt.gz. Scripts: IMP-188-fresh.sh, IMP-188-resume.sh.
+## 4 signing witness
+# tests 33
+# pass 33
+# fail 0
+## 6-9 SDK package tests (contracts, frontend, backend, devkit)
+# tests 15
+# pass 15
+# fail 0
+# tests 48
+# pass 48
+# fail 0
+# tests 117
+# pass 117
+# fail 0
+## 10-11 SDK verify
+Application SDK versions are consistent.
+[verify-packed] the packed packages at 0.4.2 install, create a starter, typecheck, test, pack, validate and release
+## 13 lockfile test
+Ran 8 tests in 0.020s
+OK
+## 14 desktop build
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.17-beta.1.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.17-beta.1.zip
+## 15-16 Prisma and terminal
+engines autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines client autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[terminal-runtime] ok: node-pty spawn probe

@@ -1,0 +1,24 @@
+# IMP-40-native 2026-12-13T10:26:08Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web a7c9e335221dff4830f3a087694ba2b02cb7b2db; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm test:electron --run --maxWorkers=1 ServerForceStopTree.spec.ts WindowsServerManagerShutdown.spec.ts windowsSetup.spec.ts platformServerEnvironment.spec.ts BaseServerManager.spec.ts BackendPortBindFaults.spec.ts
+
+> autobyteus@1.5.16-beta.11 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 ServerForceStopTree.spec.ts WindowsServerManagerShutdown.spec.ts windowsSetup.spec.ts platformServerEnvironment.spec.ts BaseServerManager.spec.ts BackendPortBindFaults.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 13ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 71ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (13 tests) 20ms
+ ✓ windows/__tests__/windowsSetup.spec.ts (15 tests) 15ms
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1944ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  1944ms
+ ✓ server/__tests__/BackendPortBindFaults.spec.ts (5 tests) 7ms
+
+ Test Files  6 passed (6)
+      Tests  43 passed (43)
+   Start at  11:26:09
+   Duration  3.36s (transform 146ms, setup 0ms, collect 374ms, tests 2.07s, environment 1ms, prepare 240ms)
+
+# exit 0

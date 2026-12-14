@@ -1,0 +1,44 @@
+# IMP-01-inventory-before | 6800743f91 | 2026-12-14T06:50:44Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# sh /tmp/98r5-imp-zKEmTVFz/inventory.sh
+autobyteus-server-ts/src/agent-collaboration/execution/events/agent-presentation-event.ts:109:  | Correlated<"SYSTEM_INSTRUCTIONS_SUPPLIED", { traceId: string; content: string; ts: number }>
+autobyteus-server-ts/src/agent-collaboration/execution/events/agent-presentation-message-projector.ts:43:    case "SYSTEM_INSTRUCTIONS_SUPPLIED": return parse({ type, payload: { trace_id: event.details.traceId, content: event.deta
+autobyteus-server-ts/src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.ts:288:      case AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED: {
+autobyteus-server-ts/src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.ts:298:          eventType: "SYSTEM_INSTRUCTIONS_SUPPLIED",
+autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:220:      case ClaudeSessionEventName.SYSTEM_INSTRUCTIONS_SUPPLIED: {
+autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:226:          eventType: AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED,
+autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-name.ts:2:  SYSTEM_INSTRUCTIONS_SUPPLIED = "system/instructionsSupplied",
+autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-system-instruction-capture.ts:21:    method: ClaudeSessionEventName.SYSTEM_INSTRUCTIONS_SUPPLIED,
+autobyteus-server-ts/src/agent-execution/domain/agent-run-event.ts:4:  SYSTEM_INSTRUCTIONS_SUPPLIED = "SYSTEM_INSTRUCTIONS_SUPPLIED",
+autobyteus-server-ts/src/agent-execution/domain/system-instructions-supplied-event.ts:11:  eventType: AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED;
+autobyteus-server-ts/src/agent-execution/domain/system-instructions-supplied-event.ts:20:  eventType: AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED,
+autobyteus-server-ts/src/agent-memory/domain/models.ts:41:  traceType: "system_instruction";
+autobyteus-server-ts/src/agent-memory/domain/models.ts:42:  sourceEvent: "SYSTEM_INSTRUCTIONS_SUPPLIED";
+autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator.ts:113:      case AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED:
+autobyteus-server-ts/src/agent-team-execution/domain/team-agent-event.ts:92:  | Correlated<"SYSTEM_INSTRUCTIONS_SUPPLIED", { traceId: string; content: string; ts: number }>
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:70:    case "system_instruction":
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:72:    case "llm_request_recovery":
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:73:    case "output_limit_recovery":
+autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts:58:    if (event.kind === "system_instruction") return null;
+autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts:121:  kind: "system_instruction";
+autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts:143:): event is EventMonitorReplayEvent => event.kind !== "system_instruction";
+autobyteus-server-ts/src/run-history/projection/history-run-events.ts:35:    if (item.kind === "system_instruction") {
+autobyteus-server-ts/src/run-history/projection/history-run-events.ts:36:      push(AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED, { trace_id: item.activityId, content: item.content, ts: item.ts }, at);
+autobyteus-server-ts/src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts:216:        kind: "system_instruction",
+autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:110:      case AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED: {
+autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:113:        return new ServerMessage(ServerMessageType.SYSTEM_INSTRUCTIONS_SUPPLIED, systemPayload);
+autobyteus-server-ts/src/services/agent-streaming/agent-stream-snapshot.ts:33:  historyFrames(runId, window.replay.filter((item) => item.kind === "system_instruction" || keep(turnIdOfReplayTurnGroup(item.turnGroupId))))
+autobyteus-server-ts/src/services/agent-streaming/models.ts:11:  SYSTEM_INSTRUCTIONS_SUPPLIED = "SYSTEM_INSTRUCTIONS_SUPPLIED",
+autobyteus-server-ts/src/services/agent-streaming/runtime-event-debug.ts:33:  if (event.eventType === AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED) {
+autobyteus-ts/src/memory/index.ts:37:  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/llm-request-recovery.ts:97:      traceType: 'llm_request_recovery',
+autobyteus-ts/src/memory/memory-manager.ts:437:  /** Hidden recovery note: an `output_limit_recovery` trace (not replayed) plus a USER message linked to it. */
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:1:export const SYSTEM_INSTRUCTION_TRACE_TYPE = 'system_instruction' as const;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:2:export const SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT = 'SYSTEM_INSTRUCTIONS_SUPPLIED' as const;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:9:  source_event: typeof SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:39:    || value.source_event !== SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:49:    source_event: SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/output-limit-recovery-trace.ts:5:export const OUTPUT_LIMIT_RECOVERY_TRACE_TYPE = 'output_limit_recovery';
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:11:  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:140:      source_event: SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+hits: 40
+# exit 0

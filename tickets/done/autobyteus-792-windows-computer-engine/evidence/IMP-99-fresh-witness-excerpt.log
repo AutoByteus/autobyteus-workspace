@@ -1,0 +1,26 @@
+# IMP-99-fresh-witness 2026-12-13T14:42:15Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 7f7b6d3d8d8fb30d4355c7c5f111e1f2d9722737; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+7f7b6d3d8d8fb30d4355c7c5f111e1f2d9722737
+d518d01c2975e5aacd29a917b5efee6fd7455bdcf8edf8f3ada74160475a2576  .github/workflows/release-desktop.yml
+ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+# tests 33
+# pass 33
+# fail 0
+# skipped 0
+1.5.16 cross-env NUXT_TEST=true vitest vitest --config ./electron/vitest.config.ts
+ok 1 - WSL build selects only the six named programs and rewrites only the TigerVNC command
+ok 2 - build and archive reject missing
+ok 3 - build and archive reject duplicate
+ok 4 - build and archive reject wrong VNC command
+ok 5 - archive rejects extra sections including a prefix match or the original VNC command
+ok 6 - archive names the server port, auxiliary loopback port and runtime callback by owner
+ok 7 - archive needs the actual server on its own port
+ok 8 - even a server listener must stay on loopback and off desktop ports
+ok 9 - unidentified, desktop and unrelated node owners fail, including a shared socket
+ok 10 - stop signals the verified starter 6 before the desktop 9
+# tests 25
+# pass 25
+# fail 0
+# skipped 0
+# exit 0

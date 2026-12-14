@@ -1,0 +1,28 @@
+# E-07 (round 2) merged website — 634860b, merge 3e0fb1d of main 6346051 — fresh clone, frozen install, DATABASE_URL unset — 2026-12-14 12:17:50 UTC
+origin/main now: 6346051; contained in the branch: yes
+command: env -u DATABASE_URL yarn test --maxWorkers=2 (plus a JSON reporter for the name comparison)
+yarn test exit 0; load 29.81 24.24 22.79
+ Test Files  28 passed (28)
+      Tests  300 passed (300)
+names: mine 300, IMP-34 300, differing 0; catalog check tests 15; apps-page tests 18
+names comparison exit 0
+-- DESIGN.md, README.md, TESTING.md against both merge parents (base 5827380, ticket 5705a4f, main 6346051)
+== DESIGN.md: main added 16 lines; kept as written or moved: 15; not found as a whole line: 1
+   combined: - **Homepage offers and app slides.** An offer is one complete hero message with its explanation. `HeroOffers.… → its 14 new words missing from the merge: 0
+== DESIGN.md: ticket added 6 lines; kept as written or moved: 5; not found as a whole line: 1
+   combined: - **Homepage offers and app slides.** An offer is one complete hero message with its explanation. `HeroOffers.… → its 2 new words missing from the merge: 0
+== README.md: main added 18 lines; kept as written or moved: 17; not found as a whole line: 1
+   combined: ├── tests/                   # Unit tests (server/, app/), built-server tests (built/) and browser tests (brow… → its 2 new words missing from the merge: 1 [app/),]
+== README.md: ticket added 2 lines; kept as written or moved: 2; not found as a whole line: 0
+== TESTING.md: main added 7 lines; kept as written or moved: 6; not found as a whole line: 1
+   combined: | Unit (`tests/server/`, `tests/app/`) | Server logic, the admin's browser utilities and small app components:… → its 16 new words missing from the merge: 0
+== TESTING.md: ticket added 90 lines; kept as written or moved: 88; not found as a whole line: 2
+   combined: | Unit (`tests/server/`, `tests/app/`, `tests/others/`) | Server logic, the admin's browser utilities and smal… → its 4 new words missing from the merge: 0
+   combined: | Browser (`tests/browser/`) | Real browsers (Playwright's Chromium, Firefox and WebKit through `playwright-co… → its 8 new words missing from the merge: 0
+old test paths outside tickets/ (48 searched): 0
+LOST WORDS 1; OLD PATH HITS 0
+README.md tree line, all four versions (the one flagged word, main's "app/),", is the merged line's "app/, others/)"; main's added browser tests are in it as "browser (browser/)"):
+  5827380: ├── tests/                   # Unit tests (server/, app/) and built-server tests (built/)
+  5705a4f: ├── tests/                   # Tests by layer, then group (TEST-CATALOG.md): unit (server/, app/, others/), built-server (built/), browser (browser/)
+  6346051: ├── tests/                   # Unit tests (server/, app/), built-server tests (built/) and browser tests (browser/)
+  634860b: ├── tests/                   # Tests by layer, then group (TEST-CATALOG.md): unit (server/, app/, others/), built-server (built/), browser (browser/)

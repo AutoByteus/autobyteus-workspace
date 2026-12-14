@@ -1,0 +1,168 @@
+== autobyteus-808-share-any-folder
+  server unit            749 of  1241 test files
+  server integration     104 of   125 test files
+  server e2e             347 of   357 test files
+  web nuxt               885 of   885 test files (setup changed: all)
+  expected 28, selected 28
+== autobyteus-778-delegation-runtime
+  server unit            774 of  1239 test files
+  server integration     103 of   124 test files
+  server e2e             345 of   356 test files
+  web nuxt               885 of   885 test files (setup changed: all)
+  expected 37, selected 37
+== autobyteus-789-lead-radar-chat-order-phone
+  server unit            837 of  1234 test files
+  server integration     108 of   124 test files
+  server e2e             342 of   353 test files
+  web nuxt                89 of   884 test files
+  expect MISSED   autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+  expected 47, selected 44
+== autobyteus-810-applications-typescript
+  server unit            782 of  1239 test files
+  server integration     103 of   123 test files
+  server e2e             341 of   353 test files
+  web nuxt                78 of   884 test files
+  expect MISSED   autobyteus-server-ts/tests/unit/application-backend/brief-studio-renderer-semantic-artifacts.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/application-backend/socratic-live-tutor-renderer.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/application-backend/socratic-live-tutor-session.test.ts
+  expect MISSED   autobyteus-server-ts/tests/unit/application-backend/socratic-runtime-lifecycle.test.ts
+  expected 15, selected 11
+== turn-failure-error-and-continue
+  server unit            832 of  1224 test files
+  server integration     106 of   123 test files
+  server e2e             342 of   352 test files
+  web nuxt               872 of   872 test files (setup changed: all)
+  expect MISSED   test-support/conversation-order/conversation-order.integration.test.ts
+  expected 143, selected 142
+== autobyteus-781-applications-on-phone
+  server unit            715 of  1217 test files
+  server integration     102 of   123 test files
+  server e2e             340 of   350 test files
+  web nuxt               864 of   864 test files (setup changed: all)
+  expected 29, selected 29
+== autobyteus-774-applications-page
+  server unit           1218 of  1218 test files (setup changed: all)
+  server integration     123 of   123 test files (setup changed: all)
+  server e2e             348 of   348 test files (setup changed: all)
+  web nuxt               865 of   865 test files (setup changed: all)
+  expected 65, selected 65
+== native-long-turn-compaction-and-intake-90
+  server unit            815 of  1216 test files
+  server integration     105 of   122 test files
+  server e2e             336 of   346 test files
+  web nuxt               446 of   865 test files
+  expected 60, selected 60
+== tool-array-argument-json-text
+  server unit            769 of  1216 test files
+  server integration     106 of   122 test files
+  server e2e             333 of   344 test files
+  web nuxt                 5 of   865 test files
+  expect MISSED   autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts
+  expected 12, selected 11
+== computers-for-applications-752
+  server unit            761 of  1211 test files
+  server integration     103 of   121 test files
+  server e2e             334 of   343 test files
+  web nuxt                68 of   865 test files
+  expected 29, selected 29
+== context-files-any-type-101
+  server unit            679 of  1206 test files
+  server integration      97 of   120 test files
+  server e2e             327 of   341 test files
+  web nuxt               865 of   865 test files (setup changed: all)
+  expected 21, selected 21
+== computers-739
+  server unit            712 of  1199 test files
+  server integration     100 of   120 test files
+  server e2e             328 of   338 test files
+  web nuxt               864 of   864 test files (setup changed: all)
+  expect MISSED   autobyteus-server-ts/tests/unit/node-desktop/rfb-viewer-input-filter.test.ts
+  expected 71, selected 70
+== autobyteus-736-own-vpn
+  server unit             90 of  1196 test files
+  server integration      29 of   120 test files
+  server e2e             322 of   338 test files
+  web nuxt               862 of   862 test files (setup changed: all)
+  expected 16, selected 16
+== application-header-and-links-749
+  server unit            745 of  1193 test files
+  server integration     102 of   120 test files
+  server e2e             328 of   337 test files
+  web nuxt               859 of   859 test files (setup changed: all)
+  expect MISSED   autobyteus-web/electron/extensions/__tests__/externalLinkIpc.spec.ts
+  expected 20, selected 19
+== run-row-arrow-751
+  server unit             16 of  1193 test files
+  server integration       0 of   120 test files
+  server e2e               0 of   337 test files
+  web nuxt                20 of   858 test files
+  expect MISSED   autobyteus-web/tests/integration/voice-input-extension.integration.test.ts
+  expected 7, selected 6
+== ios-1515-demo-fixes-738
+  server unit             16 of  1193 test files
+  server integration       0 of   120 test files
+  server e2e               0 of   337 test files
+  web nuxt               336 of   855 test files
+  expected 3, selected 3
+== compaction-card-placement-60
+  server unit             16 of  1193 test files
+  server integration       0 of   120 test files
+  server e2e               0 of   337 test files
+  web nuxt               396 of   854 test files
+  expected 2, selected 2
+== autobyteus-55-setup-without-default-runtime
+  server unit            738 of  1192 test files
+  server integration     100 of   120 test files
+  server e2e             322 of   334 test files
+  web nuxt               849 of   849 test files (setup changed: all)
+  expected 11, selected 11
+== autobyteus-737-extension-names
+  server unit            136 of  1190 test files
+  server integration      31 of   120 test files
+  server e2e             320 of   334 test files
+  web nuxt               849 of   849 test files (setup changed: all)
+  expect MISSED   autobyteus-web/electron/extensions/__tests__/externalLinkIpc.spec.ts
+  expected 50, selected 49
+== tool-list-vanished-tools
+  server unit            669 of  1187 test files
+  server integration      99 of   120 test files
+  server e2e             320 of   333 test files
+  web nuxt                 4 of   849 test files
+  expected 6, selected 6
+== phone-setup-followups
+  server unit             40 of  1186 test files
+  server integration       7 of   120 test files
+  server e2e             304 of   333 test files
+  web nuxt               848 of   848 test files (setup changed: all)
+  expect MISSED   autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+  expected 7, selected 6
+== application-full-mode-exit-732
+  server unit            754 of  1180 test files
+  server integration      97 of   117 test files
+  server e2e             317 of   329 test files
+  web nuxt               844 of   844 test files (setup changed: all)
+  expect MISSED   autobyteus-application-devkit/tests/application-config-export.test.mjs
+  expected 85, selected 84
+== followups-685
+  server unit             16 of  1196 test files
+  server integration       0 of   120 test files
+  server e2e               0 of   338 test files
+  web nuxt               333 of   862 test files
+  expected 1, selected 1
+== conversation-order-688
+  server unit            731 of  1169 test files
+  server integration      96 of   117 test files
+  server e2e             316 of   327 test files
+  web nuxt               509 of   853 test files
+  expect MISSED   test-support/conversation-order/conversation-order.integration.test.ts
+  expect MISSED   tickets/in-progress/conversation-order-688/evidence/contract-prototype/history-frames.integration.test.ts
+  expected 295, selected 293
+== autobyteus-22-small-follow-ups
+  server unit            667 of  1177 test files
+  server integration      94 of   117 test files
+  server e2e             315 of   328 test files
+  web nuxt               844 of   844 test files (setup changed: all)
+  expect MISSED   autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+  expected 18, selected 17

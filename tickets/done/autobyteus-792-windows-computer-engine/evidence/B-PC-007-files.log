@@ -1,0 +1,106 @@
+# B-PC-007-files | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | native picker, drag to Chat, test workspace creation and Files
+Sun Dec 13 16:20:16 UTC 2026
+"clicked Back to Workspace"
+Sun Dec 13 16:20:22 UTC 2026
+{"clicked":"[data-test=\"app-left-panel-new-chat\"]","label":""}
+Sun Dec 13 16:20:24 UTC 2026
+{"clicked":"[data-test=\"chat-workspace-trigger\"]","label":"Temp workspace"}
+Sun Dec 13 16:20:26 UTC 2026
+{"clicked":"[data-test=\"chat-workspace-open-folder\"]","label":"Open another folder…"}
+Sun Dec 13 16:20:29 UTC 2026
+{"clicked":"[data-test=\"chat-workspace-browse\"]","label":"Browse…"}
+Sun Dec 13 16:20:33 UTC 2026
+exit=0
+2026-12-13T16:20:39.298Z 130192 dialog chosen outside
+Sun Dec 13 16:20:40 UTC 2026
+["Folder path\nBrowse…\nShare this folder first\n\nD:\\autobyteus-test\\api792r7\\outside\n\nAutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders.\n\nOpen Shared folders\nChoose another folder\nCancel\nUse folder",""]
+Sun Dec 13 16:20:45 UTC 2026
+"clicked Choose another folder"
+Sun Dec 13 16:20:47 UTC 2026
+2026-12-13T16:20:39.298Z 130192 dialog chosen outside
+2026-12-13T16:20:49.204Z 140098 dialog chosen writable
+Sun Dec 13 16:20:50 UTC 2026
+["Folder path\nBrowse…\n\nChoose a folder on this computer, or enter its full path.\n\nCancel\nUse folder","/mnt/d/autobyteus-test/api792r7/writable"]
+Sun Dec 13 16:20:51 UTC 2026
+"clicked Use folder"
+Sun Dec 13 16:20:52 UTC 2026
+{"workspace":"writable","files":[["Upload files","Upload files",null]],"input":[["Ask anything · / for skills · @ for an agent or team",false]]}
+Sun Dec 13 16:21:04 UTC 2026
+{"clicked":"[title=\"Show tools\"]","label":""}
+Sun Dec 13 16:21:09 UTC 2026
+"clicked Files"
+Sun Dec 13 16:21:10 UTC 2026
+{"text":"(drag, paste, or upload)\nwritable\nAuto-approve\nclaude-fable-5\nAutoByteus\nHigh\nProjects\nFiles\nTerminal\nActivity\nToken\nArtifacts\nBrowser\nComputers\nWorkspace details are unavailable. Refresh or reopen Settings to load the saved workspace.","input":"{\"x\":371.5,\"y\":417.9250183105469,\"width\":766.4000244140625,\"height\":68,\"top\":417.9250183105469,\"right\":1137.9000244140625,\"bottom\":485.9250183105469,\"left\":371.5}"}
+Sun Dec 13 16:21:15 UTC 2026
+{"text":"r upload)\nwritable\nAuto-approve\nclaude-fable-5\nAutoByteus\nHigh\nProjects\nFiles\nTerminal\nActivity\nToken\nArtifacts\nBrowser\nComputers\nWorkspace details are unavailable. Refresh or reopen Settings to load the saved workspace.","tools":["New chat","Collapse left panel","View","Choose what to run (now Daily Assistant)","Upload files","/mnt/d/autobyteus-test/api792r7/writable","Tools run without asking. Click to ask before running tools.","claude-fable-5 · AutoByteus","Thinking","Send message"]}
+Sun Dec 13 16:21:20 UTC 2026
+[false,451.5,437.9250183105469]
+Sun Dec 13 16:21:34 UTC 2026
+[true,451.5,437.9250183105469]
+Sun Dec 13 16:21:35 UTC 2026
+1EDF176AB76C36E295B9202DE86169DA6D238AA0CF28F42A6CD7BCF5F05C3F6D
+Sun Dec 13 16:21:43 UTC 2026
+{}
+Sun Dec 13 16:21:45 UTC 2026
+{}
+Sun Dec 13 16:21:49 UTC 2026
+{}
+Sun Dec 13 16:21:52 UTC 2026
+{"text":"ns in any folder yet\n\nA folder is listed here once it has a run. Start one with Chat and choose its folder.\n\nSettings\nDaily Assistant\n\nAll your skills are available. Type / to use a skill, or @ to delegate to an agent or team.\n\nContext Files (1)\nr7-drop.txt\nClear All\nwritable\nAuto-approve\nclaude-fable-5\nAutoByteus\nHigh","typed":""}
+Sun Dec 13 16:21:54 UTC 2026
+2026-12-13T16:21:56.613Z 207507 dialog 1edf176ab76c36e295b9202de86169da6d238aa0cf28f42a6cd7bcf5f05c3f6d  in node data
+exit=0
+Sun Dec 13 16:22:19 UTC 2026
+{"status":200,"name":{"name":"writable","absolutePath":"/mnt/d/autobyteus-test/api792r7/writable","workspaceRootPath":"/mnt/d/autobyteus-test/api792r7/writable"}}
+Sun Dec 13 16:22:26 UTC 2026
+{"clicked":"[data-test=\"chat-workspace-trigger\"]","label":"writable"}
+Sun Dec 13 16:22:27 UTC 2026
+"Temp workspace\nDEFAULT\nScratch folder for quick chats\nwritable\n/mnt/d/autobyteus-test/api792r7/writable\nOpen another folder…"
+Sun Dec 13 16:22:33 UTC 2026
+{"clicked":"[data-test=\"chat-workspace-open-folder\"]","label":"Open another folder…"}
+Sun Dec 13 16:22:34 UTC 2026
+{"clicked":"[data-test=\"chat-workspace-browse\"]","label":"Browse…"}
+Sun Dec 13 16:22:35 UTC 2026
+exit=0
+2026-12-13T16:22:39.625Z 250519 dialog chosen writable
+Sun Dec 13 16:22:40 UTC 2026
+"clicked Use folder"
+Sun Dec 13 16:22:41 UTC 2026
+{"clicked":"[title=\"Show tools\"]","label":""}
+Sun Dec 13 16:22:42 UTC 2026
+"uto-approve\nclaude-fable-5\nAutoByteus\nHigh\nProjects\nFiles\nTerminal\nActivity\nToken\nArtifacts\nBrowser\nComputers\nWorkspace details are unavailable. Refresh or reopen Settings to load the saved workspace."
+Sun Dec 13 16:22:46 UTC 2026
+" or @ to delegate to an agent or team.\n\nContext Files (1)\nr7-drop.txt\nClear All\nwritable\nAuto-approve\nclaude-fable-5\nAutoByteus\nHigh\nProjects\nFiles\nTerminal\nActivity\nToken\nArtifacts\nBrowser\nComputers\nWorkspace details are unavailable. Refresh or reopen Settings to load the saved workspace."
+Sun Dec 13 16:22:54 UTC 2026
+{"clicked":"[data-test=\"workspace-right-tool-drawer-backdrop\"]","label":""}
+Sun Dec 13 16:22:55 UTC 2026
+{"clicked":"[data-test=\"chat-workspace-trigger\"]","label":"writable"}
+Sun Dec 13 16:22:58 UTC 2026
+{"clicked":"[data-test=\"chat-workspace-option-temp\"]","label":"Temp workspace\nDEFAULT\nScratch folder for quick chats"}
+Sun Dec 13 16:23:00 UTC 2026
+{"clicked":"[data-test=\"chat-workspace-trigger\"]","label":"Temp workspace"}
+Sun Dec 13 16:23:01 UTC 2026
+"no known workspace in list"
+Sun Dec 13 16:23:02 UTC 2026
+{"clicked":"[title=\"Show tools\"]","label":""}
+Sun Dec 13 16:23:03 UTC 2026
+"h folder for quick chats\nOpen another folder…\nAuto-approve\nclaude-fable-5\nAutoByteus\nHigh\nProjects\nFiles\nTerminal\nActivity\nToken\nArtifacts\nBrowser\nComputers\nNo file selected\n\nSelect a file from the explorer to view or edit its content."
+Sun Dec 13 16:23:09 UTC 2026
+{}
+Sun Dec 13 16:23:16 UTC 2026
+["chat-workspace-trigger","chat-workspace-open-folder","chat-workspace-browse"]
+Sun Dec 13 16:23:18 UTC 2026
+2026-12-13T16:22:39.625Z 250519 dialog chosen writable
+2026-12-13T16:23:20.154Z 291048 dialog chosen writable
+Sun Dec 13 16:23:21 UTC 2026
+"clicked Use folder"
+Sun Dec 13 16:23:22 UTC 2026
+{"clicked":"[title=\"Show tools\"]","label":""}
+Sun Dec 13 16:23:23 UTC 2026
+"ilable. Type / to use a skill, or @ to delegate to an agent or team.\n\nContext Files (0)\n(drag, paste, or upload)\nwritable\nAuto-approve\nclaude-fable-5\nAutoByteus\nHigh\nProjects\nFiles\nTerminal\nActivity\nToken\nArtifacts\nBrowser\nComputers\n➜ Terminal initialized\n/mnt/d/autobyteus-test/api792r7/writable $  "
+Sun Dec 13 16:23:28 UTC 2026
+"clicked Files"
+Sun Dec 13 16:23:31 UTC 2026
+["ag, paste, or upload)\nwritable\nAuto-approve\nclaude-fable-5\nAutoByteus\nHigh\nProjects\nFiles\nTerminal\nActivity\nToken\nArtifacts\nBrowser\nComputers\nfrom-guest.txt\ntest-write.txt\nNo file selected\n\nSelect a file from the explorer to view or edit its content.","<span data-v-9ae3800d=\"\" class=\"drag-preview-text\">test-write.txt</span>"]
+Sun Dec 13 16:23:34 UTC 2026
+"ent or team.\n\nContext Files (0)\n(drag, paste, or upload)\nwritable\nAuto-approve\nclaude-fable-5\nAutoByteus\nHigh\nProjects\nFiles\nTerminal\nActivity\nToken\nArtifacts\nBrowser\nComputers\nfrom-guest.txt\ntest-write.txt\ntest-write.txt\nWRITE-792-007"

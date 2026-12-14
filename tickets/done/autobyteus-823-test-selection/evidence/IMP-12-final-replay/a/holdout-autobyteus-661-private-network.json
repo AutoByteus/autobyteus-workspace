@@ -1,0 +1,70 @@
+{
+ "name": "holdout-autobyteus-661-private-network",
+ "picked": [
+  "agent-tools",
+  "app-runtime",
+  "build-release",
+  "collaboration",
+  "computers",
+  "desktop-shell",
+  "extensions",
+  "migrations",
+  "node-access",
+  "others",
+  "phone",
+  "projects",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle",
+  "settings",
+  "teams",
+  "updates",
+  "web-shell"
+ ],
+ "why": {
+  "remote-collaboration": "The pairing model, node keys, peer store, signed requests, Found lists, local discovery, the Manage Nodes UI and the Electron proxy are all this feature.",
+  "node-access": "The gate and admission take a new private-network identity source, the route table changes, and access codes, the access-code CLI and the Controlled by / Revoke routes are added.",
+  "extensions": "The Extension Manager gains the `provides` role and `ctx.privateNetwork`, the page bridge gains `openUrl`, and a new Private Network extension is added.",
+  "migrations": "The sealed migration `20261201_peers_to_node_keys` rewrites `peers.json` and deletes `ENABLE_REMOTE_COLLABORATION` from `.env`.",
+  "server-lifecycle": "The composition root, startup order, API and REST plumbing, and the GraphQL removals change. Config and `.env` settings also change.",
+  "collaboration": "Delegation and inter-agent messages now travel over node-key-signed peer senders, and the peer gateway and `/ws/peer-run` change. The collaboration switch is removed.",
+  "desktop-shell": "Electron gets the `PrivateNetworkProxy` (PAC and proxy login), which touches the embedded node session and credential attachment.",
+  "settings": "The `PRIVATE_NETWORK_VISIBLE` and `LOCAL_NETWORK_VISIBLE` switches are added, `ENABLE_REMOTE_COLLABORATION` is removed, and the related GraphQL settings types and web settings pages change.",
+  "remote-access": "Phone access over the private network and QR-based credentials share the admission and credential changes.",
+  "phone": "A phone with Tailscale opens a node by its private address, and its admission path changes.",
+  "web-shell": "Manage Nodes sections, the localization texts (including zh-CN) and common components change.",
+  "computers": "Sandboxes and Docker nodes are re-paired under node keys, and the launcher publishes addresses and prints the access code.",
+  "build-release": "The Docker launcher gets `access-code` and `new-container` changes, the PowerShell launcher gets a Windows CI job, and the program and extension are packaged and released.",
+  "updates": "The Nodes list reads a node's version through the node-update contract to say 'update it, then pair again'.",
+  "app-runtime": "The composition root and the required inputs of the standalone application host change, and tests there construct the server owners.",
+  "projects": "The server composition and startup change, and the project tests are built on it.",
+  "agent-tools": "The peer gateway and collaboration tools change, and the removed switch may change which tools are exposed or asserted.",
+  "teams": "Teams with members on paired nodes use the peer gateway and pairing, and the removed collaboration switch changes their behavior."
+ },
+ "expected": 80,
+ "hit": 76,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts",
+   "restart-resume"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts",
+   "agent-runs"
+  ],
+  [
+   "autobyteus-web/tests/e2e/model-routing-decisions-probe.mjs",
+   "llm-providers"
+  ],
+  [
+   "autobyteus-web/tests/e2e/standalone-messages-probe.mjs",
+   "conversation-view"
+  ]
+ ],
+ "added": 35,
+ "added_hit": 35,
+ "added_missed": [],
+ "cost_files": 1156,
+ "all_files": 3168,
+ "meta": "{\"seconds\":16.716} attempt=1"
+}

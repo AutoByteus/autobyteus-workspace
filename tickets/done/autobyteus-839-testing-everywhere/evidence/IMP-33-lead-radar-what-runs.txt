@@ -1,0 +1,6 @@
+# Lead Radar: TESTING.md "What Runs" against design-spec Appendix B "What Runs, Lead Radar" (SR-003, CR-002)
+commit: 4e1d1e6
+design block: 21 lines; TESTING.md section: 21 lines; identical: True
+CR-002 commit 4e1d1e6 against its parent bba0c63: one hunk, TESTING.md @@ -127,5 +127,19 @@ (the What Runs body); no other file. Lines 15-17 and 28 identical in both.
+
+Catalog check at 4e1d1e6 (npx vitest run tests/others/): 2 files, 22 tests passed.

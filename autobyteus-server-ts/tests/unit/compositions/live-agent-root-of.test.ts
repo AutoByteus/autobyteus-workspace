@@ -12,25 +12,41 @@ const { notice } = buildContinueNotice();
 describe("liveAgentRootOf (Model Routing: switch an agent in place)", () => {
   const request = { from: { runtimeKind: "a", llmModelIdentifier: "b" } } as never;
 
-  it("a standalone agent root switches its agent through the root, and does nothing else", async () => {
-    const root = { agentRunId: "run-1", postAgentUserMessage: vi.fn(), switchAgentRuntime: vi.fn(async () => ({ kind: "switched" })) };
-    const live = liveAgentRootOf({ kind: "agent", root: root as never })!;
+  it.each(["switched", "switched_not_posted", "not_quiet", "already_switched", "failed"])(
+    "reports only committed switches (%s), for both routes", async (kind) => {
+      const rootIdentity = { rootSubjectKind: "agent_team", rootRunId: "team-1" };
+      const root = { rootIdentity, memberMemoryDirOf: () => "/memory", switchAgentRuntime: async () => ({ kind }) };
+      const resolved = { kind: "agent_team" as const, root: root as never };
+      const changed = vi.fn();
+      await liveAgentRootOf(resolved, changed)!.switchAgentRuntime("lead", request);
+      const target = await agentInputTargetOf(resolved, "lead", async () => null, changed);
+      await target!.switchAgentRuntime(request);
+      expect(changed.mock.calls).toEqual(kind === "switched" || kind === "switched_not_posted"
+        ? [[rootIdentity], [rootIdentity]] : []);
+    },
+  );
+
+  it("a standalone agent root reports the switch without a second post", async () => {
+    const root = { rootIdentity: { rootSubjectKind: "agent", rootRunId: "run-1" }, agentRunId: "run-1", postAgentUserMessage: vi.fn(), switchAgentRuntime: vi.fn(async () => ({ kind: "switched" })) };
+    const changed = vi.fn();
+    const live = liveAgentRootOf({ kind: "agent", root: root as never }, changed)!;
     expect(await live.switchAgentRuntime("run-1", request)).toEqual({ kind: "switched" });
     expect(root.switchAgentRuntime).toHaveBeenCalledExactlyOnceWith("run-1", request);
+    expect(changed).toHaveBeenCalledExactlyOnceWith(root.rootIdentity);
     expect(Object.keys(live)).toEqual(["switchAgentRuntime"]);
     expect(root.postAgentUserMessage).not.toHaveBeenCalled();
   });
 
   it("a Team root switches the member through the root", async () => {
     const root = { executeAgentCommand: vi.fn(), switchAgentRuntime: vi.fn(async () => ({ kind: "switched" })) };
-    const live = liveAgentRootOf({ kind: "agent_team", root: root as never })!;
+    const live = liveAgentRootOf({ kind: "agent_team", root: root as never }, vi.fn())!;
     expect(await live.switchAgentRuntime("member-1", request)).toEqual({ kind: "switched" });
     expect(root.switchAgentRuntime).toHaveBeenCalledExactlyOnceWith("member-1", request);
     expect(root.executeAgentCommand).not.toHaveBeenCalled();
   });
 
   it("an Org container is no live agent root (its units are roots of their own)", () => {
-    expect(liveAgentRootOf({ kind: "agent_org", root: {} as never })).toBeNull();
+    expect(liveAgentRootOf({ kind: "agent_org", root: {} as never }, vi.fn())).toBeNull();
   });
 });
 
@@ -43,13 +59,13 @@ describe("liveAgentRootOf (Model Routing: switch an agent in place)", () => {
 describe("agentInputTargetOf", () => {
   const agentRoot = (posted: unknown = { kind: "posted", post: { accepted: true } }) => ({ agentRunId: "run-1", postAgentUserMessage: vi.fn(async () => posted), switchAgentRuntime: vi.fn(async () => ({ kind: "switched" })) });
   const dirs = async (id: string) => `/memory/${id}`;
-  const bound = async (root: ReturnType<typeof agentRoot>) => (await agentInputTargetOf({ kind: "agent", root: root as never }, "run-1", dirs))!;
+  const bound = async (root: ReturnType<typeof agentRoot>) => (await agentInputTargetOf({ kind: "agent", root: root as never }, "run-1", dirs, vi.fn()))!;
 
   describe("a standalone agent root", () => {
     it("binds its own agent to the stored folder, before the agent is ready; posts the notice as an input shown as a notice, in the root's own gate", async () => {
       const root = agentRoot();
       const lookup = vi.fn(dirs);
-      const target = (await agentInputTargetOf({ kind: "agent", root: root as never }, " run-1 ", lookup))!;
+      const target = (await agentInputTargetOf({ kind: "agent", root: root as never }, " run-1 ", lookup, vi.fn()))!;
       expect(lookup).toHaveBeenCalledExactlyOnceWith("run-1");
       expect(target).toMatchObject({ agentRunId: "run-1", memoryDir: "/memory/run-1" });
       expect(await target.postNotice(notice)).toEqual({ accepted: true });
@@ -73,9 +89,9 @@ describe("agentInputTargetOf", () => {
 
     it("binds no other agent, and none whose run has no stored folder", async () => {
       const lookup = vi.fn(async () => "/memory/x");
-      expect(await agentInputTargetOf({ kind: "agent", root: agentRoot() as never }, "another-run", lookup)).toBeNull();
+      expect(await agentInputTargetOf({ kind: "agent", root: agentRoot() as never }, "another-run", lookup, vi.fn())).toBeNull();
       expect(lookup).not.toHaveBeenCalled();
-      expect(await agentInputTargetOf({ kind: "agent", root: agentRoot() as never }, "run-1", async () => null)).toBeNull();
+      expect(await agentInputTargetOf({ kind: "agent", root: agentRoot() as never }, "run-1", async () => null, vi.fn())).toBeNull();
     });
   });
 
@@ -86,17 +102,17 @@ describe("agentInputTargetOf", () => {
     it("binds the member it places, in the member's own folder, and posts it a `post_message` command", async () => {
       const root = teamRoot();
       const lookup = vi.fn(async () => "/never-asked");
-      const target = (await agentInputTargetOf({ kind: "agent_team", root: root as never }, "member-1", lookup))!;
+      const target = (await agentInputTargetOf({ kind: "agent_team", root: root as never }, "member-1", lookup, vi.fn()))!;
       expect(target).toMatchObject({ agentRunId: "member-1", memoryDir: "/memory/member-1" });
       expect(await target.postNotice(notice)).toEqual({ accepted: true });
       expect(root.executeAgentCommand).toHaveBeenCalledExactlyOnceWith("member-1", { kind: "post_message", message: notice, postOptions: {} });
-      expect(await agentInputTargetOf({ kind: "agent_team", root: root as never }, "stranger", lookup)).toBeNull();
+      expect(await agentInputTargetOf({ kind: "agent_team", root: root as never }, "stranger", lookup, vi.fn())).toBeNull();
       expect(lookup).not.toHaveBeenCalled();
     });
 
     it("says why a member did not take it, and switches the member through the root", async () => {
       const refusing = teamRoot({ accepted: false, code: "TARGET_NOT_PERMITTED", message: "not a member" });
-      const target = (await agentInputTargetOf({ kind: "agent_team", root: refusing as never }, "member-1", dirs))!;
+      const target = (await agentInputTargetOf({ kind: "agent_team", root: refusing as never }, "member-1", dirs, vi.fn()))!;
       expect(await target.postNotice(notice)).toEqual({ accepted: false, reason: "not a member" });
       const request = { from: { runtimeKind: "a", llmModelIdentifier: "b" } } as never;
       expect(await target.switchAgentRuntime(request)).toEqual({ kind: "switched" });

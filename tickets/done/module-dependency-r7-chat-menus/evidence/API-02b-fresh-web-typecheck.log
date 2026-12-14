@@ -1,0 +1,51 @@
+# API-02b-fresh-web-typecheck | 2edae062794c44bbd7addb8ca4e9f2bdc45b21c3 | 2026-12-14T11:34:54Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# pnpm -C autobyteus-web typecheck
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api100r7/gate/clone HEAD=2edae062794c44bbd7addb8ca4e9f2bdc45b21c3
+
+> autobyteus@1.5.17-beta.3 typecheck /tmp/api100r7/gate/clone/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+
+> autobyteus@1.5.17-beta.3 prepare:shared-types /tmp/api100r7/gate/clone/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /tmp/api100r7/gate/clone/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /tmp/api100r7/gate/clone/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 120ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+[log] isElectronBuild false
+[log] [Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+[warn] Duplicated imports "getters", the one from "/tmp/api100r7/gate/clone/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/tmp/api100r7/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/tmp/api100r7/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api100r7/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/tmp/api100r7/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api100r7/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/tmp/api100r7/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api100r7/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 73.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 41.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0  (2026-12-14T11:37:04Z)

@@ -1,0 +1,192 @@
+# IMP-116-core 2026-12-13T16:50:12Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine b760e354e7c842dee623e8c21885b6c1cc15a09c; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/computers/{shared-folders,computer-kept,computer-manager,computer-folder-refusals}.test.ts tests/unit/api/rest/shared-folders-route.test.ts
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-13T16:50:14.953Z] [INFO] [computers] Computer cmp_59ce978945 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-13T16:50:14.966Z] [INFO] [computers] Computer cmp_8ed1899743 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > Control input counts as use, at most one write a minute; the sweep runs once a minute once started
+[2026-12-13T16:50:15.070Z] [INFO] [computers] Computer cmp_5c9acd97b8 was not used for 2 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > a failed listing of the containers left in the engine is logged; the create goes on
+[2026-12-13T16:50:15.368Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > the provider is stopping with no computer: released, nothing is announced; never rejects
+[2026-12-13T16:50:15.468Z] [WARN] [computers] The computers were not stopped as the Computer Engine stopped: Error: unreadable
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > an engine stop that fails is logged; the next create starts it again
+[2026-12-13T16:50:15.718Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stdout | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > announces removed with each reason: destroyed by its agent, idle, asked by the application side
+[2026-12-13T16:50:15.845Z] [INFO] [computers] Computer cmp_103acfaa95 was not used for 30 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > a listener that throws is logged and changes nothing: the computer is still ready
+[2026-12-13T16:50:16.332Z] [WARN] [computers] A computer ready announcement listener failed for cmp_4370b97664: Error: listener failed
+
+ ✓ tests/unit/computers/computer-manager.test.ts (38 tests) 2141ms
+stdout | tests/unit/computers/computer-kept.test.ts > New computer and its first start (DS-007, DS-008) > refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run
+[2026-12-13T16:50:17.158Z] [INFO] [computers] Computer Zwei stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > Stop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start`
+[2026-12-13T16:50:17.283Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-13T16:50:17.439Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-13T16:50:17.591Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-13T16:50:17.766Z] [INFO] [computers] Computer Research stops (user).
+
+stderr | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-13T16:50:17.781Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-13T16:50:17.998Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-13T16:50:18.078Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record
+[2026-12-13T16:50:18.286Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > an access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused
+[2026-12-13T16:50:18.667Z] [INFO] [computers] Computer Research stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-13T16:50:18.756Z] [INFO] [computers] Computer cmp_cadc43e4a9 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-13T16:50:18.765Z] [INFO] [computers] Computer Books stops (idle).
+
+stdout | tests/unit/computers/computer-kept.test.ts > agents and kept computers (C-F, DS-013) > an agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them
+[2026-12-13T16:50:19.474Z] [INFO] [computers] Computer Books stops (user).
+
+ ✓ tests/unit/computers/computer-kept.test.ts (19 tests) 2930ms
+     ✓ refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run  344ms
+     ✓ a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start  321ms
+stderr | tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > never creates a failed mount on list, host start, resolve, kept start or Add
+[2026-12-13T16:50:19.747Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > rejects a plain directory, its contents and partial mount matches, then sees the exact mount
+[2026-12-13T16:50:19.770Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > sets access (Read, write only where allowed) and removes a folder, telling the listeners; the files stay
+[2026-12-13T16:50:20.090Z] [WARN] [computers.shared-folders] A shared folder removal listener failed for Tax: Error: listener failed
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-13T16:50:20.121Z] [WARN] [computers.shared-folders] shared-folders.json cannot be read; the default list is used until the list changes: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-13T16:50:20.121Z] [WARN] [computers.shared-folders] Shared folder 1 in shared-folders.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-13T16:50:20.155Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+ ✓ tests/unit/computers/shared-folders.test.ts (13 tests) 509ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (7 tests) 35ms
+ ✓ tests/unit/api/rest/shared-folders-route.test.ts (2 tests) 87ms
+
+ Test Files  5 passed (5)
+      Tests  79 passed (79)
+   Start at  17:50:13
+   Duration  7.09s (transform 236ms, setup 241ms, import 300ms, tests 5.70s, environment 0ms)
+
+# exit 0

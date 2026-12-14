@@ -9,6 +9,7 @@ export type ConnectionWay = 'company_address' | 'tailscale' | 'vpn' | 'local_net
 
 /** One node's report of the network of the computer it runs on (`GET /rest/remote-access/network`). */
 export type NodeNetwork = {
+  wslNetworking: 'nat' | 'mirrored' | null;
   computerName: string;
   runsInContainer: boolean;
   configuredBaseUrl: string | null;

@@ -1,0 +1,42 @@
+19:06:25 phase NAT: start server in autobyteus-proto
+19:06:33 clients connected: 6
+  Established, 9164 x6
+  Established, 8800 x6
+  Listen, 8800 x1
+19:06:33 write mirrored .wslconfig and wsl --shutdown (clients kept open, as Electron did)
+19:06:37 after shutdown:
+  CloseWait, 9164 x6
+  FinWait2, 8800 x6
+19:06:37 (a) mirrored, clients still open:
+19:06:39 guest bind 0.0.0.0:18017 -> bind EADDRINUSE
+mode: mirrored
+  CloseWait, 9164 x6
+  FinWait2, 8800 x6
+19:06:40 (b) close the 6 Windows client sockets
+  TimeWait, 0 x6
+19:06:42 guest bind 0.0.0.0:18017 -> bind EADDRINUSE
+(c) poll every 15 s up to 300 s
+16s TIME_WAIT=6 19:06:57 guest bind 0.0.0.0:18017 -> bind EADDRINUSE
+31s TIME_WAIT=6 19:07:13 guest bind 0.0.0.0:18017 -> bind EADDRINUSE
+47s TIME_WAIT=6 19:07:28 guest bind 0.0.0.0:18017 -> bind EADDRINUSE
+62s TIME_WAIT=6 19:07:44 guest bind 0.0.0.0:18017 -> bind EADDRINUSE
+78s TIME_WAIT=6 19:07:59 guest bind 0.0.0.0:18017 -> bind EADDRINUSE
+93s TIME_WAIT=6 19:08:15 guest bind 0.0.0.0:18017 -> bind EADDRINUSE
+109s TIME_WAIT=6 19:08:31 guest bind 0.0.0.0:18017 -> bind EADDRINUSE
+19:08:46 (d) mirrored: start server, 6 clients via localhost, then stop the distribution with clients still open, reopen at once
+19:08:54 clients: 6
+  Established, 9164 x6
+The operation completed successfully. 
+19:08:56 after terminate:
+  CloseWait, 9164 x6
+19:08:57 guest bind 0.0.0.0:18017 -> bind ok
+19:08:59 clients closed:
+19:08:59 guest bind 0.0.0.0:18017 -> bind ok
+19:08:59 restore: remove .wslconfig, shutdown
+wslconfig exists: False
+  NAME                STATE           VERSION
+* Ubuntu              Stopped         2
+  autobyteus-proto    Stopped         2
+  autobyteus-test     Stopped         2
+  docker-desktop      Stopped         2
+Nil /><PI>-1</PI><PC>100</PC><T>Completed</T><SR>0</SR><SD>1/1 completed</SD></PR></MS></Obj>

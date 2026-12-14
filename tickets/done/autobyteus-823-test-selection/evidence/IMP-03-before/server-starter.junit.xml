@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="boots the built-in package, serves its status to cli.mjs, and stops it on request" time="0.123534" classname="test"/>
+	<testcase name="the server exit ends the starter with the server exit code" time="0.058455" classname="test"/>
+	<testcase name="NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed" time="0.063231" classname="test"/>
+	<testcase name="boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED" time="0.113414" classname="test"/>
+	<testcase name="without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED" time="0.059145" classname="test"/>
+	<testcase name="cli.mjs: an unknown command and an unreachable starter are errors with one JSON line" time="0.097696" classname="test"/>
+	<testcase name="the socket answers 400 INVALID_VERSION for a target that is not a release version" time="0.060306" classname="test"/>
+	<testcase name="a first boot runs the built-in package and records it as current" time="0.004665" classname="test"/>
+	<testcase name="an installed package newer than the built-in one keeps running (AC-006, older image)" time="0.004787" classname="test"/>
+	<testcase name="a newer image runs its built-in package instead of an older installed one (AC-006, newer image)" time="0.003325" classname="test"/>
+	<testcase name="an installed package that does not fit and an older built-in one give NEEDS_NEW_IMAGE (AC-006 alternate)" time="0.003093" classname="test"/>
+	<testcase name="a built-in version that already ran on a newer image cannot be run by an older image" time="0.001540" classname="test"/>
+	<testcase name="a missing installed package, or one holding another version, is not run" time="0.004673" classname="test"/>
+	<testcase name="rollBackTrial makes the version before the trial current again" time="0.002235" classname="test"/>
+	<testcase name="removeLeftovers removes downloads, partial unpacks and self-check folders only" time="0.003724" classname="test"/>
+	<testcase name="recognizes exactly the release grammar of release_versions.py" time="0.000608" classname="test"/>
+	<testcase name="orders versions by semver precedence, as release_versions.py does" time="0.001357" classname="test"/>
+	<testcase name="refuses to order a version it does not recognize" time="0.000276" classname="test"/>
+	<testcase name="starts the package with the C4 arguments, its folder as working directory and the starter socket" time="0.089865" classname="test"/>
+	<testcase name="reports the server exit with its code, and kills what it left in its process group" time="0.157421" classname="test"/>
+	<testcase name="a server that ignores SIGTERM is killed with its group after the stop limit" time="0.365020" classname="test"/>
+	<testcase name="a start waits for the server port to be free, then starts anyway after the limit" time="0.255088" classname="test"/>
+	<testcase name="exitCodeOf reports a signal as 128 + its number" time="0.000410" classname="test"/>
+	<testcase name="AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to" time="2.837021" classname="test"/>
+	<testcase name="an update that brings a data migration copies the data first and deletes the copy once confirmed" time="2.688092" classname="test"/>
+	<testcase name="AC-004: a new version that fails after the switch is rolled back, with the data as before" time="1.483085" classname="test"/>
+	<testsuite name="refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)" time="1.936540" disabled="0" errors="0" tests="10" failures="0" skipped="0" hostname="MacBookPro">
+		<testcase name="1.5.19: NO_PACKAGE_FOR_VERSION" time="0.108964" classname="test"/>
+		<testcase name="1.5.20: SIGNATURE_INVALID" time="0.108646" classname="test"/>
+		<testcase name="1.5.21: SIGNATURE_INVALID" time="0.119325" classname="test"/>
+		<testcase name="1.5.22: DESCRIPTION_MISMATCH" time="0.109486" classname="test"/>
+		<testcase name="1.5.23: NEEDS_NEW_IMAGE" time="0.106298" classname="test"/>
+		<testcase name="1.5.24: ARCHIVE_MISMATCH" time="0.108143" classname="test"/>
+		<testcase name="1.5.25: ARCHIVE_MISMATCH" time="0.105048" classname="test"/>
+		<testcase name="1.5.26: SELF_CHECK_FAILED" time="0.629786" classname="test"/>
+		<testcase name="1.5.27: DESCRIPTION_MISMATCH" time="0.117680" classname="test"/>
+		<testcase name="1.5.28: DOWNLOAD_FAILED" time="0.114730" classname="test"/>
+	</testsuite>
+	<testcase name="CR3-N1: a candidate that exits says so, and its output reaches the starter log only" time="0.697938" classname="test"/>
+	<testcase name="NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free" time="0.227816" classname="test"/>
+	<testcase name="request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2" time="6.017270" classname="test"/>
+	<testcase name="tracks: stable is the latest redirect, beta the newest recognized release in the feed" time="0.260026" classname="test"/>
+	<testcase name="NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status" time="0.208851" classname="test"/>
+	<testcase name="NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal" time="0.101008" classname="test"/>
+	<testcase name="the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed" time="0.680094" classname="test"/>
+	<testcase name="a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)" time="1.828140" classname="test"/>
+	<testcase name="a stop before the point of no return aborts the update: INTERRUPTED, nothing changed" time="0.634300" classname="test"/>
+	<testcase name="a running node reports its version, server and the relation of a target version" time="0.003186" classname="test"/>
+	<testcase name="a node that needs a new image has no server and carries the message" time="0.000720" classname="test"/>
+	<testcase name="update.json is read tolerantly and an interrupted update keeps its target" time="0.005256" classname="test"/>
+	<!-- tests 49 -->
+	<!-- suites 0 -->
+	<!-- pass 49 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 19710.361666 -->
+</testsuites>

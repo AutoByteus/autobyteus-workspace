@@ -56,6 +56,21 @@ beforeEach(() => {
 })
 
 describe('MobileRuntimeModelRows model sheet (REQ-010, REQ-011)', () => {
+  it('moves a suggested model first without duplication and shows help only while selected', async () => {
+    const wrapper = mountRows()
+    const suggested = { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'fable', label: 'Fable',
+      secondary: null, recommended: false, providerName: 'Anthropic', displayName: null, canonicalName: null }
+    await wrapper.setProps({ suggested })
+    expect(wrapper.text()).not.toContain('Suggested')
+    await wrapper.setProps({ llmModelIdentifier: 'fable' })
+    expect(wrapper.text()).toContain('Suggested')
+    await wrapper.get('[data-testid="mobile-run-model-select-toggle"]').trigger('click')
+    await flushPromises()
+    expect([...document.body.querySelectorAll('[data-testid="mobile-run-model-select-option"]')].map(row => row.textContent?.trim()))
+      .toEqual(['Fable', 'Opus'])
+    wrapper.unmount()
+  })
+
   it('re-reads the runtime list when the model sheet opens, not when the runtime sheet does', async () => {
     const wrapper = mountRows()
     await wrapper.get('[data-testid="mobile-run-runtime-select-toggle"]').trigger('click')

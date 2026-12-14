@@ -1,0 +1,39 @@
+# IMP-12-focus | working tree later committed as f625bc712c on 02a38cff357c69e443f4f27a940731222a51d390 | 2026-12-12T18:59:34Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# clean pnpm -C autobyteus-web test:nuxt plugins/__tests__/apollo.client.spec.ts --run --maxWorkers=2 --reporter=verbose
+
+> autobyteus@1.5.16-beta.6 test:nuxt /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web
+> cross-env NUXT_TEST=true vitest plugins/__tests__/apollo.client.spec.ts --run --maxWorkers=2 --reporter=verbose
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | plugins/__tests__/apollo.client.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | plugins/__tests__/apollo.client.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > reads the registered client only from the current app and fails explicitly when unbound 15ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > resolves the endpoint on each request and reports GraphQL errors 7ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > surfaces network errors through uiErrorStore 6ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > autobyteus-661 CR-T6-004: the node refuses this desktop's credential (401 NODE_CREDENTIAL_INVALID) > a desktop window bound to a remote node reports it and shows the approved text, never the raw 401 4ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > autobyteus-661 CR-T6-004: the node refuses this desktop's credential (401 NODE_CREDENTIAL_INVALID) > CR-T6-005: after the credential is forgotten (401 NODE_CREDENTIAL_REQUIRED): the approved text, nothing raw, no report 14ms
+ ✓ plugins/__tests__/apollo.client.spec.ts > 30.apollo.client plugin helpers > autobyteus-661 CR-T6-004: the node refuses this desktop's credential (401 NODE_CREDENTIAL_INVALID) > a browser or phone window keeps its own handling (no desktop credential) 3ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  18:59:41
+   Duration  17.72s (transform 9.82s, setup 15.97s, collect 213ms, tests 50ms, environment 752ms, prepare 361ms)
+
+# exit 0

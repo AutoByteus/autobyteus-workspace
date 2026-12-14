@@ -1,0 +1,106 @@
+# Lead Radar moves (design step 2): python3 -I probes/apply_moves.py <repo> moves/lead-radar.tsv --manual moves/lead-radar-manual.tsv --apply, on 93fdd25; committed as 8af89d5
+written: 2026-12-14T09:13:25Z; machine: macOS (this Mac), node v22.23.1
+
+REWRITE tests/agent/agent-instructions.test.ts:3 ../src/backend/services/search-result-service.js -> ../../src/backend/services/search-result-service.js
+REWRITE tests/agent/agent-instructions.test.ts:7 ../src/agents/lead-radar/agent.md -> ../../src/agents/lead-radar/agent.md
+SELF-RELATIVE tests/agent/agent-instructions.test.ts:7 const instructions = readFileSync(new URL("../../src/agents/lead-radar/agent.md", import.meta.url), "utf8");
+REWRITE tests/agent/agent-instructions.test.ts:17 ../src/agents/lead-radar/agent.md -> ../../src/agents/lead-radar/agent.md
+SELF-RELATIVE tests/agent/agent-instructions.test.ts:17 const instructions = readFileSync(new URL("../../src/agents/lead-radar/agent.md", import.meta.url), "utf8");
+REWRITE tests/database/busy-database.test.ts:3 ../src/backend/services/search-lifecycle-service.js -> ../../src/backend/services/search-lifecycle-service.js
+REWRITE tests/database/busy-database.test.ts:4 ../src/backend/services/search-result-service.js -> ../../src/backend/services/search-result-service.js
+REWRITE tests/database/busy-database.test.ts:5 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/database/busy-database.test.ts:6 ./support/sample-results.js -> ../support/sample-results.js
+REWRITE tests/e2e/real-node/lead-radar.e2e.test.ts:30 ./support/corpus.js -> ../support/corpus.js
+REWRITE tests/e2e/real-node/lead-radar.e2e.test.ts:36 ./support/harness.js -> ../support/harness.js
+REWRITE tests/e2e/real-node/lead-radar.e2e.test.ts:37 ./support/tavily-stub.js -> ../support/tavily-stub.js
+REWRITE tests/e2e/real-node/lead-radar.e2e.test.ts:38 ./support/scripted-model.js -> ../support/scripted-model.js
+REWRITE tests/e2e/page/lead-radar.phone.e2e.test.ts:31 ./support/corpus.js -> ../support/corpus.js
+REWRITE tests/e2e/page/lead-radar.phone.e2e.test.ts:32 ./support/harness.js -> ../support/harness.js
+REWRITE tests/e2e/page/lead-radar.phone.e2e.test.ts:33 ./support/tavily-stub.js -> ../support/tavily-stub.js
+REWRITE tests/e2e/page/lead-radar.phone.e2e.test.ts:34 ./support/studio-web.js -> ../support/studio-web.js
+REWRITE tests/e2e/page/lead-radar.ui.e2e.test.ts:31 ./support/corpus.js -> ../support/corpus.js
+REWRITE tests/e2e/page/lead-radar.ui.e2e.test.ts:35 ./support/harness.js -> ../support/harness.js
+REWRITE tests/e2e/page/lead-radar.ui.e2e.test.ts:36 ./support/tavily-stub.js -> ../support/tavily-stub.js
+REWRITE tests/e2e/page/lead-radar.ui.e2e.test.ts:37 ./support/studio-web.js -> ../support/studio-web.js
+REWRITE tests/e2e/deletion/search-deletion.e2e.test.ts:41 ./support/corpus.js -> ../support/corpus.js
+REWRITE tests/e2e/deletion/search-deletion.e2e.test.ts:45 ./support/harness.js -> ../support/harness.js
+REWRITE tests/e2e/deletion/search-deletion.e2e.test.ts:46 ./support/tavily-stub.js -> ../support/tavily-stub.js
+REWRITE tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:23 ./support/corpus.js -> ../support/corpus.js
+REWRITE tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:24 ./support/harness.js -> ../support/harness.js
+REWRITE tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:25 ./support/scripted-model.js -> ../support/scripted-model.js
+REWRITE tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:26 ./support/studio-node.js -> ../support/studio-node.js
+REWRITE tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:27 ./support/tavily-stub.js -> ../support/tavily-stub.js
+REWRITE tests/agent/manifest.test.ts:4 ../src/backend/domain/platforms.js -> ../../src/backend/domain/platforms.js
+REWRITE tests/agent/manifest.test.ts:5 ../src/backend/index.js -> ../../src/backend/index.js
+MANUAL tests/agent/manifest.test.ts:7 const root = join(import.meta.dirname, ".."); -> const root = join(import.meta.dirname, "../..");
+SELF-RELATIVE tests/agent/manifest.test.ts:7 const root = join(import.meta.dirname, "../..");
+REWRITE tests/database/migration.test.ts:6 ../src/backend/repositories/app-database.js -> ../../src/backend/repositories/app-database.js
+REWRITE tests/database/migration.test.ts:7 ../src/backend/repositories/lead-repository.js -> ../../src/backend/repositories/lead-repository.js
+REWRITE tests/database/migration.test.ts:8 ../src/backend/repositories/search-repository.js -> ../../src/backend/repositories/search-repository.js
+REWRITE tests/database/migration.test.ts:9 ../src/frontend/post-age.js -> ../../src/frontend/post-age.js
+REWRITE tests/database/migration.test.ts:10 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/database/migration.test.ts:12 ../src/backend/migrations/002_chat_and_request.sql -> ../../src/backend/migrations/002_chat_and_request.sql
+SELF-RELATIVE tests/database/migration.test.ts:12 const MIGRATION_002 = join(import.meta.dirname, "../../src/backend/migrations/002_chat_and_request.sql");
+REWRITE tests/chat/page-chat.test.ts:2 ../src/backend/domain/launch-message.js -> ../../src/backend/domain/launch-message.js
+REWRITE tests/chat/page-chat.test.ts:3 ../src/backend/domain/lead-radar-model.js -> ../../src/backend/domain/lead-radar-model.js
+REWRITE tests/chat/page-chat.test.ts:4 ../src/backend/services/search-launch-service.js -> ../../src/backend/services/search-launch-service.js
+REWRITE tests/chat/page-chat.test.ts:5 ../src/frontend/change-notes.js -> ../../src/frontend/change-notes.js
+REWRITE tests/chat/page-chat.test.ts:6 ../src/frontend/post-age.js -> ../../src/frontend/post-age.js
+REWRITE tests/chat/page-chat.test.ts:7 ../src/frontend/search-chat.js -> ../../src/frontend/search-chat.js
+REWRITE tests/chat/page-chat.test.ts:8 ./support/sample-results.js -> ../support/sample-results.js
+REWRITE tests/results/quote-matcher.test.ts:2 ../src/backend/services/quote-matcher.js -> ../../src/backend/services/quote-matcher.js
+REWRITE tests/results/read-and-decision.test.ts:2 ../src/backend/services/draft-decision-service.js -> ../../src/backend/services/draft-decision-service.js
+REWRITE tests/results/read-and-decision.test.ts:3 ../src/backend/services/search-read-service.js -> ../../src/backend/services/search-read-service.js
+REWRITE tests/results/read-and-decision.test.ts:4 ../src/backend/services/search-result-service.js -> ../../src/backend/services/search-result-service.js
+REWRITE tests/results/read-and-decision.test.ts:5 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/results/read-and-decision.test.ts:6 ./support/sample-results.js -> ../support/sample-results.js
+REWRITE tests/results/result-rules.test.ts:2 ../src/backend/services/company-result-service.js -> ../../src/backend/services/company-result-service.js
+REWRITE tests/results/result-rules.test.ts:3 ../src/backend/services/search-read-service.js -> ../../src/backend/services/search-read-service.js
+REWRITE tests/results/result-rules.test.ts:4 ../src/backend/services/search-result-service.js -> ../../src/backend/services/search-result-service.js
+REWRITE tests/results/result-rules.test.ts:5 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/results/result-rules.test.ts:6 ./support/sample-results.js -> ../support/sample-results.js
+REWRITE tests/results/result-rules.test.ts:7 ../src/backend/domain/lead-radar-model.js -> ../../src/backend/domain/lead-radar-model.js
+REWRITE tests/chat/search-chat-service.test.ts:2 ../src/backend/services/search-chat-service.js -> ../../src/backend/services/search-chat-service.js
+REWRITE tests/chat/search-chat-service.test.ts:3 ../src/backend/services/search-launch-service.js -> ../../src/backend/services/search-launch-service.js
+REWRITE tests/chat/search-chat-service.test.ts:4 ../src/backend/services/search-lifecycle-service.js -> ../../src/backend/services/search-lifecycle-service.js
+REWRITE tests/chat/search-chat-service.test.ts:5 ../src/backend/services/search-result-service.js -> ../../src/backend/services/search-result-service.js
+REWRITE tests/chat/search-chat-service.test.ts:6 ../src/backend/services/search-run-monitor.js -> ../../src/backend/services/search-run-monitor.js
+REWRITE tests/chat/search-chat-service.test.ts:7 ../src/backend/services/search-work-queue.js -> ../../src/backend/services/search-work-queue.js
+REWRITE tests/chat/search-chat-service.test.ts:8 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/chat/search-chat-service.test.ts:9 ./support/sample-results.js -> ../support/sample-results.js
+REWRITE tests/deletion/search-deletion-service.test.ts:2 ../src/backend/services/company-result-service.js -> ../../src/backend/services/company-result-service.js
+REWRITE tests/deletion/search-deletion-service.test.ts:3 ../src/backend/services/search-deletion-service.js -> ../../src/backend/services/search-deletion-service.js
+REWRITE tests/deletion/search-deletion-service.test.ts:4 ../src/backend/services/search-launch-service.js -> ../../src/backend/services/search-launch-service.js
+REWRITE tests/deletion/search-deletion-service.test.ts:5 ../src/backend/services/search-lifecycle-service.js -> ../../src/backend/services/search-lifecycle-service.js
+REWRITE tests/deletion/search-deletion-service.test.ts:6 ../src/backend/services/search-read-service.js -> ../../src/backend/services/search-read-service.js
+REWRITE tests/deletion/search-deletion-service.test.ts:7 ../src/backend/services/search-result-service.js -> ../../src/backend/services/search-result-service.js
+REWRITE tests/deletion/search-deletion-service.test.ts:8 ../src/backend/services/search-run-monitor.js -> ../../src/backend/services/search-run-monitor.js
+REWRITE tests/deletion/search-deletion-service.test.ts:9 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/deletion/search-deletion-service.test.ts:10 ./support/sample-results.js -> ../support/sample-results.js
+REWRITE tests/lifecycle/search-lifecycle-service.test.ts:2 ../src/backend/services/search-launch-service.js -> ../../src/backend/services/search-launch-service.js
+REWRITE tests/lifecycle/search-lifecycle-service.test.ts:8 ../src/backend/services/search-lifecycle-service.js -> ../../src/backend/services/search-lifecycle-service.js
+REWRITE tests/lifecycle/search-lifecycle-service.test.ts:9 ../src/backend/services/search-result-service.js -> ../../src/backend/services/search-result-service.js
+REWRITE tests/lifecycle/search-lifecycle-service.test.ts:10 ../src/backend/services/search-run-monitor.js -> ../../src/backend/services/search-run-monitor.js
+REWRITE tests/lifecycle/search-lifecycle-service.test.ts:11 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/lifecycle/search-lifecycle-service.test.ts:12 ./support/sample-results.js -> ../support/sample-results.js
+REWRITE tests/results/search-result-service.test.ts:2 ../src/backend/services/search-result-service.js -> ../../src/backend/services/search-result-service.js
+REWRITE tests/results/search-result-service.test.ts:3 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/results/search-result-service.test.ts:4 ./support/sample-results.js -> ../support/sample-results.js
+REWRITE tests/start/search-settings.test.ts:3 ../src/backend/services/search-launch-service.js -> ../../src/backend/services/search-launch-service.js
+REWRITE tests/start/search-settings.test.ts:4 ../src/backend/services/search-read-service.js -> ../../src/backend/services/search-read-service.js
+REWRITE tests/start/search-settings.test.ts:5 ../src/backend/services/search-settings-service.js -> ../../src/backend/services/search-settings-service.js
+REWRITE tests/start/search-settings.test.ts:6 ../src/backend/services/search-run-monitor.js -> ../../src/backend/services/search-run-monitor.js
+REWRITE tests/start/search-settings.test.ts:7 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/page/search-style.test.ts:5 ../src/frontend/styles.css -> ../../src/frontend/styles.css
+SELF-RELATIVE tests/page/search-style.test.ts:5 const css = readFileSync(join(import.meta.dirname, "../../src/frontend/styles.css"), "utf8");
+MANUAL tests/others/secret-gate.test.ts:9 const GATE = resolve(__dirname, "..", "scripts", "check_secrets.sh"); -> const GATE = resolve(__dirname, "..", "..", "scripts", "check_secrets.sh");
+SELF-RELATIVE tests/others/secret-gate.test.ts:9 const GATE = resolve(__dirname, "..", "..", "scripts", "check_secrets.sh");
+REWRITE tests/tavily/tavily.test.ts:2 ../src/backend/services/search-lifecycle-service.js -> ../../src/backend/services/search-lifecycle-service.js
+REWRITE tests/tavily/tavily.test.ts:3 ../src/backend/services/search-run-monitor.js -> ../../src/backend/services/search-run-monitor.js
+REWRITE tests/tavily/tavily.test.ts:4 ../src/backend/services/search-launch-service.js -> ../../src/backend/services/search-launch-service.js
+REWRITE tests/tavily/tavily.test.ts:12 ../src/backend/services/tavily-client.js -> ../../src/backend/services/tavily-client.js
+REWRITE tests/tavily/tavily.test.ts:13 ../src/backend/services/tavily-search-service.js -> ../../src/backend/services/tavily-search-service.js
+REWRITE tests/tavily/tavily.test.ts:14 ./support/fake-app-context.js -> ../support/fake-app-context.js
+REWRITE tests/tavily/tavily.test.ts:15 ./support/sample-results.js -> ../support/sample-results.js
+moves 21; manual edits 2; problems 0
+applied: 21 file(s) moved and written

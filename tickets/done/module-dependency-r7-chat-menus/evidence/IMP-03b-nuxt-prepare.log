@@ -1,0 +1,20 @@
+# IMP-03b-nuxt-prepare | 662e58801a | 2026-12-14T10:52:11Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm -C autobyteus-web exec nuxt prepare
+Private net: loopback only
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r7-chat-menus/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+# exit 0

@@ -1,0 +1,16 @@
+# API-14-clone-final-state | f38743e5da8cdd386a698d589f84b7c4432f5d3b | 2026-12-14T06:09:19Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98fu1/probes/final-state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98fu1/gate/clone HEAD=f38743e5da8cdd386a698d589f84b7c4432f5d3b
+HEAD=f38743e5da8cdd386a698d589f84b7c4432f5d3b
+tracked changes after all cases: 0
+git diff --stat (must be empty):
+untracked (build outputs of the cases, not in the commit):
+?? applications/brief-studio/dist/
+?? autobyteus-application-backend-sdk/dist/
+?? autobyteus-application-devkit/dist/
+?? autobyteus-application-frontend-sdk/dist/
+?? autobyteus-application-sdk-contracts/dist/
+probe leftovers: 0
+git diff b8485fcf1b..HEAD --name-only outside tickets: TESTING.md autobyteus-server-ts/tsconfig.tests.json 
+# exit 0  (2026-12-14T06:09:20Z)

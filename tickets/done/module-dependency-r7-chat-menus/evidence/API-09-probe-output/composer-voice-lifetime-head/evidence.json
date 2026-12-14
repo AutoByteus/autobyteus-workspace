@@ -1,0 +1,563 @@
+{
+  "startedAt": "2026-12-14T12:13:26.694Z",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "webDir": "/tmp/api100r7/gate/clone/autobyteus-web",
+  "fixturePath": "/tmp/api100r7/gate/clone/autobyteus-web/tests/e2e/fixtures/composer-voice-lifetime.page.vue",
+  "pagePath": "/tmp/api100r7/gate/clone/autobyteus-web/pages/api-e2e-composer-voice-lifetime.vue",
+  "cases": {
+    "B-001": {
+      "result": "Pass",
+      "description": "Run caller survives repeated publications and Stop appends once/no Send",
+      "observations": {
+        "initial": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": true,
+          "transcribing": false,
+          "captureStats": true,
+          "level": 0.9452688694000244,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "key": "composer-fkbaj6dxs5",
+          "current": true,
+          "publications": 0,
+          "wrappersChanged": 0,
+          "sends": 0,
+          "stops": 0,
+          "cancellations": 0,
+          "transcribe": 0,
+          "tracks": [
+            "live"
+          ],
+          "audioContexts": [
+            "running"
+          ],
+          "wavs": [],
+          "diagnostics": null,
+          "outcome": "recording",
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        },
+        "final": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "publications": 3,
+          "wrappersChanged": 3,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 0,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 299308,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 44100,
+              "samples": 149632
+            }
+          ],
+          "diagnostics": {
+            "inputSampleRate": 44100,
+            "wavSampleRate": 44100,
+            "durationMs": 3393,
+            "rms": 0.2137680335835431,
+            "peak": 1,
+            "sampleCount": 149632
+          },
+          "outcome": "transcript-ready",
+          "error": null,
+          "leadDraft": "existing draft dictated words",
+          "reviewerDraft": ""
+        }
+      }
+    },
+    "B-002": {
+      "result": "Pass",
+      "description": "Chat 390px viewport keyboard Start/Stop retains draft and no Send",
+      "observations": {
+        "kind": "chat",
+        "visible": true,
+        "focused": "lead",
+        "starting": false,
+        "recording": false,
+        "transcribing": false,
+        "captureStats": false,
+        "level": 0,
+        "pendingMedia": false,
+        "pendingTranscribe": false,
+        "publications": 1,
+        "wrappersChanged": 1,
+        "sends": 0,
+        "stops": 1,
+        "cancellations": 0,
+        "transcribe": 1,
+        "tracks": [
+          "ended"
+        ],
+        "audioContexts": [
+          "closed"
+        ],
+        "wavs": [
+          {
+            "byteLength": 16172,
+            "riff": 1380533830,
+            "wave": 1463899717,
+            "rate": 44100,
+            "samples": 8064
+          }
+        ],
+        "diagnostics": {
+          "inputSampleRate": 44100,
+          "wavSampleRate": 44100,
+          "durationMs": 183,
+          "rms": 0.6049341277558377,
+          "peak": 1,
+          "sampleCount": 8064
+        },
+        "outcome": "transcript-ready",
+        "error": null,
+        "leadDraft": "existing draft dictated words",
+        "reviewerDraft": ""
+      }
+    },
+    "B-003": {
+      "result": "Pass",
+      "description": "Publication during deferred native microphone acquisition preserves startup",
+      "observations": {
+        "pending": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": true,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": true,
+          "pendingTranscribe": false,
+          "key": "composer-ye5t2ybwcf",
+          "current": true,
+          "publications": 1,
+          "wrappersChanged": 1,
+          "sends": 0,
+          "stops": 0,
+          "cancellations": 0,
+          "transcribe": 0,
+          "tracks": [
+            "live"
+          ],
+          "audioContexts": [],
+          "wavs": [],
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        },
+        "final": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "publications": 1,
+          "wrappersChanged": 1,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 0,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 13612,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 44100,
+              "samples": 6784
+            }
+          ],
+          "diagnostics": {
+            "inputSampleRate": 44100,
+            "wavSampleRate": 44100,
+            "durationMs": 154,
+            "rms": 0.5106512209699667,
+            "peak": 0.9699389934539795,
+            "sampleCount": 6784
+          },
+          "outcome": "transcript-ready",
+          "error": null,
+          "leadDraft": "existing draft dictated words",
+          "reviewerDraft": ""
+        }
+      }
+    },
+    "B-004": {
+      "result": "Pass",
+      "description": "Genuine member change during startup disposes late acquired native stream",
+      "observations": {
+        "kind": "run",
+        "visible": true,
+        "focused": "reviewer",
+        "starting": false,
+        "recording": false,
+        "transcribing": false,
+        "captureStats": false,
+        "level": 0,
+        "pendingMedia": false,
+        "pendingTranscribe": false,
+        "publications": 0,
+        "wrappersChanged": 0,
+        "sends": 0,
+        "stops": 0,
+        "cancellations": 1,
+        "transcribe": 0,
+        "tracks": [
+          "ended"
+        ],
+        "audioContexts": [],
+        "wavs": [],
+        "error": null,
+        "leadDraft": "existing draft",
+        "reviewerDraft": ""
+      }
+    },
+    "B-005": {
+      "result": "Pass",
+      "description": "Publication during pending transcription preserves once-only append",
+      "observations": {
+        "pending": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": false,
+          "transcribing": true,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": true,
+          "key": "composer-xlelzagihdp",
+          "current": true,
+          "publications": 1,
+          "wrappersChanged": 1,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 0,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 12844,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 44100,
+              "samples": 6400
+            }
+          ],
+          "diagnostics": null,
+          "outcome": "transcribing",
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        },
+        "final": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "publications": 1,
+          "wrappersChanged": 1,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 0,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 12844,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 44100,
+              "samples": 6400
+            }
+          ],
+          "diagnostics": {
+            "inputSampleRate": 44100,
+            "wavSampleRate": 44100,
+            "durationMs": 145,
+            "rms": 0.5817710955738986,
+            "peak": 1,
+            "sampleCount": 6400
+          },
+          "outcome": "transcript-ready",
+          "error": null,
+          "leadDraft": "existing draft dictated words",
+          "reviewerDraft": ""
+        }
+      }
+    },
+    "B-006": {
+      "result": "Pass",
+      "description": "Genuine member switch rejects late pending transcription",
+      "observations": {
+        "cancelled": {
+          "kind": "run",
+          "visible": true,
+          "focused": "reviewer",
+          "starting": false,
+          "recording": false,
+          "transcribing": true,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": true,
+          "publications": 0,
+          "wrappersChanged": 0,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 1,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 12844,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 44100,
+              "samples": 6400
+            }
+          ],
+          "diagnostics": null,
+          "outcome": "transcribing",
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        },
+        "final": {
+          "kind": "run",
+          "visible": true,
+          "focused": "reviewer",
+          "starting": false,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "publications": 0,
+          "wrappersChanged": 0,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 1,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 12844,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 44100,
+              "samples": 6400
+            }
+          ],
+          "diagnostics": null,
+          "outcome": "transcribing",
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        }
+      }
+    },
+    "B-007": {
+      "result": "Pass",
+      "description": "Composer teardown cancels and disposes actual native capture",
+      "observations": {
+        "kind": "run",
+        "visible": false,
+        "focused": "lead",
+        "starting": false,
+        "recording": false,
+        "transcribing": false,
+        "captureStats": false,
+        "level": 0,
+        "pendingMedia": false,
+        "pendingTranscribe": false,
+        "publications": 0,
+        "wrappersChanged": 0,
+        "sends": 0,
+        "stops": 0,
+        "cancellations": 1,
+        "transcribe": 0,
+        "tracks": [
+          "ended"
+        ],
+        "audioContexts": [
+          "closed"
+        ],
+        "wavs": [],
+        "diagnostics": null,
+        "outcome": "recording",
+        "error": null,
+        "leadDraft": "existing draft",
+        "reviewerDraft": ""
+      }
+    }
+  },
+  "pageErrors": [],
+  "apiRequests": [
+    {
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "query": "query GetExtensions($refreshCatalog: Boolean = false) {\n  extensions(refreshCatalog: $refreshCatalog) {\n    catalog\n    platform\n    extensions {\n      ...ExtensionItemFields\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment ExtensionItemFields on ExtensionItemGql {\n  id\n  name\n  description\n  translations\n  platforms\n  provides\n  networkKind\n  state\n  catalogVersion\n  notAvailableReason\n  progress {\n    message\n    percent\n    __typename\n  }\n  installedVersion\n  enabled\n  ready\n  message\n  starting\n  update\n  failureMessage\n  updateFailure {\n    version\n    message\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "query": "query GetExtensions($refreshCatalog: Boolean = false) {\n  extensions(refreshCatalog: $refreshCatalog) {\n    catalog\n    platform\n    extensions {\n      ...ExtensionItemFields\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment ExtensionItemFields on ExtensionItemGql {\n  id\n  name\n  description\n  translations\n  platforms\n  provides\n  networkKind\n  state\n  catalogVersion\n  notAvailableReason\n  progress {\n    message\n    percent\n    __typename\n  }\n  installedVersion\n  enabled\n  ready\n  message\n  starting\n  update\n  failureMessage\n  updateFailure {\n    version\n    message\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "query": "query GetExtensions($refreshCatalog: Boolean = false) {\n  extensions(refreshCatalog: $refreshCatalog) {\n    catalog\n    platform\n    extensions {\n      ...ExtensionItemFields\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment ExtensionItemFields on ExtensionItemGql {\n  id\n  name\n  description\n  translations\n  platforms\n  provides\n  networkKind\n  state\n  catalogVersion\n  notAvailableReason\n  progress {\n    message\n    percent\n    __typename\n  }\n  installedVersion\n  enabled\n  ready\n  message\n  starting\n  update\n  failureMessage\n  updateFailure {\n    version\n    message\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "query": "query GetExtensions($refreshCatalog: Boolean = false) {\n  extensions(refreshCatalog: $refreshCatalog) {\n    catalog\n    platform\n    extensions {\n      ...ExtensionItemFields\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment ExtensionItemFields on ExtensionItemGql {\n  id\n  name\n  description\n  translations\n  platforms\n  provides\n  networkKind\n  state\n  catalogVersion\n  notAvailableReason\n  progress {\n    message\n    percent\n    __typename\n  }\n  installedVersion\n  enabled\n  ready\n  message\n  starting\n  update\n  failureMessage\n  updateFailure {\n    version\n    message\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "query": "query GetExtensions($refreshCatalog: Boolean = false) {\n  extensions(refreshCatalog: $refreshCatalog) {\n    catalog\n    platform\n    extensions {\n      ...ExtensionItemFields\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment ExtensionItemFields on ExtensionItemGql {\n  id\n  name\n  description\n  translations\n  platforms\n  provides\n  networkKind\n  state\n  catalogVersion\n  notAvailableReason\n  progress {\n    message\n    percent\n    __typename\n  }\n  installedVersion\n  enabled\n  ready\n  message\n  starting\n  update\n  failureMessage\n  updateFailure {\n    version\n    message\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "query": "query GetExtensions($refreshCatalog: Boolean = false) {\n  extensions(refreshCatalog: $refreshCatalog) {\n    catalog\n    platform\n    extensions {\n      ...ExtensionItemFields\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment ExtensionItemFields on ExtensionItemGql {\n  id\n  name\n  description\n  translations\n  platforms\n  provides\n  networkKind\n  state\n  catalogVersion\n  notAvailableReason\n  progress {\n    message\n    percent\n    __typename\n  }\n  installedVersion\n  enabled\n  ready\n  message\n  starting\n  update\n  failureMessage\n  updateFailure {\n    version\n    message\n    __typename\n  }\n  __typename\n}"
+    },
+    {
+      "operationName": "GetExtensions",
+      "variables": {
+        "refreshCatalog": false
+      },
+      "query": "query GetExtensions($refreshCatalog: Boolean = false) {\n  extensions(refreshCatalog: $refreshCatalog) {\n    catalog\n    platform\n    extensions {\n      ...ExtensionItemFields\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment ExtensionItemFields on ExtensionItemGql {\n  id\n  name\n  description\n  translations\n  platforms\n  provides\n  networkKind\n  state\n  catalogVersion\n  notAvailableReason\n  progress {\n    message\n    percent\n    __typename\n  }\n  installedVersion\n  enabled\n  ready\n  message\n  starting\n  update\n  failureMessage\n  updateFailure {\n    version\n    message\n    __typename\n  }\n  __typename\n}"
+    }
+  ],
+  "cleanup": {
+    "renderer": {
+      "kind": "run",
+      "visible": false,
+      "focused": "lead",
+      "starting": false,
+      "recording": false,
+      "transcribing": false,
+      "captureStats": false,
+      "level": 0,
+      "pendingMedia": false,
+      "pendingTranscribe": false,
+      "publications": 0,
+      "wrappersChanged": 0,
+      "sends": 0,
+      "stops": 0,
+      "cancellations": 1,
+      "transcribe": 0,
+      "tracks": [
+        "ended"
+      ],
+      "audioContexts": [
+        "closed"
+      ],
+      "wavs": [],
+      "diagnostics": null,
+      "outcome": "recording",
+      "error": null,
+      "leadDraft": "existing draft",
+      "reviewerDraft": ""
+    },
+    "browser": {
+      "result": "closed",
+      "pid": 53788
+    },
+    "dev": {
+      "result": "terminated",
+      "pid": 53726,
+      "exitCode": null,
+      "signal": "SIGTERM",
+      "groupExited": true,
+      "portClosed": true
+    },
+    "page": "removed"
+  },
+  "failures": [],
+  "port": 32973,
+  "baseUrl": "http://127.0.0.1:32973",
+  "devPid": 53726,
+  "browserPid": 53788,
+  "browserVersion": "156.0.8078.129",
+  "result": "Pass",
+  "finishedAt": "2026-12-14T12:13:50.054Z"
+}

@@ -1,0 +1,29 @@
+# B-PC API-REV-005, 2026-12-13, ace5b3d1dd, Windows console match, PSDrives, task/root preflight and wsl.exe --list --verbose
+Sun Dec 13 13:41:45 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T13:41:46.9140668Z"}
+[{"Name":"C","Free":20227776512},{"Name":"D","Free":126684401664}]
+{"rootExists":true,"rootAttributes":"Directory","newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeAvailable":true,"sevenZip":false}
+  NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+
+
+Sun Dec 13 14:02:15 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T14:02:16.2870895Z"}
+[{"Name":"C","Free":20227235840},{"Name":"D","Free":126684401664}]
+{"rootExists":true,"rootAttributes":"Directory","newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeAvailable":true,"sevenZip":false}
+  NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2

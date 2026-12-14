@@ -1,0 +1,16 @@
+# IMP-190-others-group 2026-12-14T05:25:17Z macOS 26.5.2 arm64 Node v22.23.1 load { 9.03 14.18 21.80 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 6114da44cdea11854ae52f57c64ec52e9f5b106c; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ node --test scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs && pnpm test:conversation-order && pnpm test:native-input-history && pnpm -C autobyteus-ts exec vitest run tests/unit/others/setup.test.ts tests/unit/others/test-setup-credential-isolation.test.ts --no-watch
+# Excerpt: totals and the failure only. Full log, gzip: IMP-190-others-group.log.gz
+# tests 116
+# pass 116
+# fail 0
+> autobyteus-workspace@ test:conversation-order /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+> autobyteus-workspace@ test:native-input-history /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+# exit 1

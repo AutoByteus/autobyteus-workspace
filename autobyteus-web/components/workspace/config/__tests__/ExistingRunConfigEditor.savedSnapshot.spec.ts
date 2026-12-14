@@ -104,6 +104,42 @@ beforeEach(() => {
   })
 })
 
+it('follows a switch even if it happens while the opening read is in flight', async () => {
+  const answer = (id: string) => ({ runId: 'host', isActive: true, modelConfigEditability: { editable: false, reason: 'RUN_ACTIVE' },
+    metadataConfig: { agentDefinitionId: 'host', ...launch(), llmModelIdentifier: id } })
+  let finish!: () => void
+  mocks.ownRead.mockReturnValueOnce(new Promise(resolve => { finish = () => resolve(answer('old')) }))
+    .mockReturnValueOnce(answer('current'))
+  const wrapper = mountEditor(); await flushPromises()
+  useRunStatusStore().apply({ type: 'RUN_TREE_CHANGED', payload: { kind: 'agent', runId: 'host' } })
+  await flushPromises()
+  finish(); await flushPromises()
+  expect(mocks.ownRead).toHaveBeenCalledTimes(2)
+  expect(useExistingRunConfigStore().draft).toMatchObject({ isActive: true, draftSelection: { llmModelIdentifier: 'current' } })
+  wrapper.unmount()
+})
+
+it('follows a delegated launch only after the held tree reread, preserving an edit until Refresh', async () => {
+  const wrapper = mountEditor(); await flushPromises()
+  const changed = () => useRunStatusStore().apply({ type: 'RUN_TREE_CHANGED', payload: { kind: 'agent', runId: 'host' } })
+  const store = useDelegatedLaunchDraftStore()
+  await wrapper.get('[data-test="edit-agent:copy"]').trigger('click')
+  changed(); await flushPromises()
+  expect(store.switchedUnderEdit).toEqual({})
+  expect(wrapper.get('[data-test="save-existing-model-config"]').attributes('disabled')).toBeUndefined()
+  mocks.stored.execution_tree.taskExecutions[0].source.launchConfiguration.llmModelIdentifier = 'switched'
+  changed(); await flushPromises()
+  expect(store.switchedUnderEdit['agent:copy']?.llmModelIdentifier).toBe('switched')
+  expect(wrapper.get('[data-test="agent:copy"]').text()).toBe('new:null')
+  expect(wrapper.get('[data-test="existing-run-note"]').text()).toContain('switched')
+  expect(wrapper.get('[data-test="save-existing-model-config"]').attributes('disabled')).toBeDefined()
+  await wrapper.get('[data-test="existing-run-refresh"]').trigger('click')
+  expect(wrapper.get('[data-test="agent:copy"]').text()).toBe('switched:null')
+  expect(store.dirty).toBe(false)
+  expect(wrapper.find('[data-test="existing-run-note"]').exists()).toBe(false)
+  wrapper.unmount()
+})
+
 describe('stopped Agent same-view canonical saved rows', () => {
   it('keeps the accepted saved model in the mounted row after Save, not the stale live view', async () => {
     const wrapper = mountEditor(); await flushPromises()

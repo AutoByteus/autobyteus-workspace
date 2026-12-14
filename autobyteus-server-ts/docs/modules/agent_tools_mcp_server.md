@@ -222,7 +222,7 @@ flags, `CODEX_APP_SERVER_ARGS*`, trusted
 `.codex/config.toml`, or any other durable project file. With no supported tool
 enabled the config is still passed, with `enabled_tools: []`; Codex 0.165.0
 accepts it and reports the server ready (gated e2e
-`tests/e2e/runtime/codex-agent-tools-empty-list.e2e.test.ts`).
+`tests/e2e/runtime/codex-runtime/codex-agent-tools-empty-list.e2e.test.ts`).
 
 ## Configured Tool Boundary
 

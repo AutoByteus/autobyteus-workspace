@@ -4,10 +4,10 @@ import type { ServerDiagnostic } from '../../types/serverStatus'
 import { EventEmitter } from 'events'
 import { BaseServerManager } from './baseServerManager'
 import { logger } from '../logger'
-import axios from 'axios'
 import {
   ServerStatus,
   type ServerHealthResult,
+  type UpdateFailure,
   type ServerStatusSnapshot,
 } from '../../types/serverStatus'
 
@@ -22,6 +22,8 @@ export class ServerStatusManager extends EventEmitter {
   private currentStatus: ServerStatus = ServerStatus.STARTING
   private statusMessage?: string
   private diagnostic?: ServerDiagnostic
+  private targetVersion?: string
+  private updateFailure?: UpdateFailure
   
   constructor(serverManager: BaseServerManager) {
     super()
@@ -33,10 +35,17 @@ export class ServerStatusManager extends EventEmitter {
       }
     })
 
+    this.manager.on('restarting', () => this.emitStatusChange(ServerStatus.RESTARTING))
+    this.manager.on('updating', (version: string) => {
+      this.targetVersion = version
+      this.emitStatusChange(ServerStatus.UPDATING)
+    })
+    this.manager.on('update-failed', (failure: UpdateFailure) => { this.updateFailure = failure })
     // Set up event handlers for server status changes
     this.manager.on('ready', () => {
       logger.info('ServerStatusManager: Server is ready')
-      this.emitStatusChange(ServerStatus.RUNNING)
+      this.emitStatusChange(ServerStatus.RUNNING, undefined, this.updateFailure)
+      this.updateFailure = undefined
     })
     
     this.manager.on('error', (error: Error) => {
@@ -115,8 +124,7 @@ export class ServerStatusManager extends EventEmitter {
           : { status: 'starting', message: 'Server is not running or still starting' }
       }
 
-      const urls = this.manager.getServerUrls()
-      const response = await axios.get(urls.health, { timeout: 5000 })
+      const response = await this.manager.requestHealth(5000)
       // A diagnostic request from a previous running child must not revive a
       // stopped, failed, or restarting startup while its response was in flight.
       if (!this.manager.isRunning() || this.currentStatus !== ServerStatus.RUNNING) {
@@ -160,6 +168,7 @@ export class ServerStatusManager extends EventEmitter {
     
     return {
       status: this.currentStatus,
+      ...(this.currentStatus === ServerStatus.UPDATING && { targetVersion: this.targetVersion }),
       baseUrl: this.manager.getServerBaseUrl(),
       urls,
       healthCheckStatus: this.healthCheckStatus,
@@ -178,15 +187,7 @@ export class ServerStatusManager extends EventEmitter {
     this.diagnostic = diagnostic
     this.currentStatus = status
     this.statusMessage = message
-    const urls = this.manager.getServerUrls()
-    const statusObject: ServerStatusSnapshot = {
-      status,
-      baseUrl: this.manager.getServerBaseUrl(),
-      urls,
-      message,
-      healthCheckStatus: this.healthCheckStatus,
-      diagnostic: this.diagnostic
-    }
+    const statusObject = this.getStatus()
     
     logger.info(`ServerStatusManager: Emitting status change: ${status}`)
     this.emit('status-change', statusObject)

@@ -1,0 +1,13 @@
+# IMP-114-root-red 2026-12-13T16:49:06Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 3f36881ffa793b28a65bfc19350b9bde0a6d1854; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/computers/shared-folders.test.ts -t "host-mounted"
+# Red before production edits; test-only working changes for this case on the SHA above.
+ FAIL  tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > never creates a failed mount on list, host start, resolve, kept start or Add
+AssertionError: expected { …(3) } to match object { missing: true, …(1) }
+ FAIL  tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > rejects a plain directory, its contents and partial mount matches, then sees the exact mount
+AssertionError: expected undefined to be true // Object.is equality
+ FAIL  tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > a link is missing even with a matching mount record, and cannot grant its target
+AssertionError: expected undefined to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  3 failed | 10 skipped (13)
+# exit 1

@@ -2,7 +2,7 @@
  * AC-011: when the embedded server does not exit within the graceful window, the POSIX force step
  * removes the server and everything it started. Real processes: a wedged server (ignores SIGTERM),
  * a runtime-CLI-like child in the server's group, and a tool-command-like child of that CLI leading
- * its own group and ignoring SIGTERM. macOS/Linux only (Windows has its own `taskkill /f /t` path).
+ * its own group and ignoring SIGTERM. macOS/Linux only (Windows stops its WSL distribution).
  */
 import { it, expect, vi, afterEach } from 'vitest'
 import { spawn, type ChildProcess } from 'child_process'
@@ -32,7 +32,7 @@ setInterval(() => {}, 1000);
 
 class WedgedServerManager extends BaseServerManager {
   protected async launchServerProcess(): Promise<void> {}
-  protected getServerRoot(): string { return '/server' }
+  protected async prepareStart(): Promise<void> {}
   adopt(proc: ChildProcess): void { this.serverProcess = proc; this.gracefulShutdownTimeoutMs = 300 }
 }
 

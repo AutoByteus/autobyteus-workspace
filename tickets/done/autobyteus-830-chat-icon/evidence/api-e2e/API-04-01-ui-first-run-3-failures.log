@@ -1,0 +1,113 @@
+# API-04 Sun Dec 13 20:25:06 CET 2026 Lead Radar 36404ac + edited e2e, SDK/server/web from AutoByteus 5a84ce2e6, Darwin arm64 Node v22.23.1
+# RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=/private/tmp/a830e/ab/autobyteus-server-ts AUTOBYTEUS_WEB_DIR=/private/tmp/a830e/ab/autobyteus-web npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch
+# load 29.98 32.11 33.20
+
+ RUN  v3.2.7 /private/tmp/a830e/radar
+
+(node:69722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Enter Tavily API key is not set."," Tavily API key is not set."]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 3264ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 2716ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1583ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1883ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+Running detail: ui delete while running c6eeb945-3517-4a6b-afe1-a9983d148071 running
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 4862ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+Running detail: ui run view e3fb0ca1-2847-425f-9c9d-4c2a78dedd1b running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+UI-80-02 the row opened: http://127.0.0.1:56725/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466138333065253246746d702532466c6561642d72616461722d6532652d7354366c366f25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 60471ms
+   → page.waitForURL: Timeout 60000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+  navigated to "http://127.0.0.1:56725/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466138333065253246746d702532466c6561642d72616461722d6532652d7354366c366f25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:56725/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466138333065253246746d702532466c6561642d72616461722d6532652d7354366c366f25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:56725/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466138333065253246746d702532466c6561642d72616461722d6532652d7354366c366f25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:56725/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466138333065253246746d702532466c6561642d72616461722d6532652d7354366c366f25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+============================================================
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 30717ms
+   → locator.getAttribute: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('iframe').first().contentFrame().getByRole('button', { name: 'Chat with the agent', exact: true })
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload
+UI-789-02 before releasing Send: HTTP 200, ended, not working, user message and failure stored
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload 958ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+API-36: 3937 responses, 0 refused by the node itself with "database is locked" (FU-005), 1 intended refusal, 0 other errors
+API-36 browser errors listed (outside the application): ["console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:56725/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 587ms
+   → expected [ Array(1) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+TimeoutError: page.waitForURL: Timeout 60000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+  navigated to "http://127.0.0.1:56725/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466138333065253246746d702532466c6561642d72616461722d6532652d7354366c366f25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:56725/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466138333065253246746d702532466c6561642d72616461722d6532652d7354366c366f25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:56725/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466138333065253246746d702532466c6561642d72616461722d6532652d7354366c366f25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+  navigated to "http://127.0.0.1:56725/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466138333065253246746d702532466c6561642d72616461722d6532652d7354366c366f25324672656c656173652d657874726163746564__6c6561642d7261646172?view=app"
+============================================================
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:581:18
+    579|     // An agent run opens in the chat view by its run ID (the product'…
+    580|     try {
+    581|       await page.waitForURL((url: URL) => url.pathname === "/chat" && …
+       |                  ^
+    582|     } catch (error) {
+    583|       console.log("UI-80-02 the row opened:", page.url());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+TimeoutError: locator.getAttribute: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('iframe').first().contentFrame().getByRole('button', { name: 'Chat with the agent', exact: true })
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:717:90
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
++ ]
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:954:76
+    952|       /Failed to load resource: the server responded with a status of …
+    953|     console.log("API-36 browser errors listed (outside the application…
+    954|     expect(browserErrors.filter((entry) => !outsideTheApplication(entr…
+       |                                                                            ^
+    955|   }, 120_000);
+    956| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)
+   Start at  20:25:07
+   Duration  126.66s (transform 84ms, setup 0ms, collect 98ms, tests 126.32s, environment 0ms, prepare 39ms)
+
+rc=1
+# end Sun Dec 13 20:27:14 CET 2026 load 46.52 38.33 35.58

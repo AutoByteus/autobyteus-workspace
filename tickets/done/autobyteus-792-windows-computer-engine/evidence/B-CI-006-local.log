@@ -1,0 +1,21 @@
+# B-CI-local-check 006. Recovery environment limit, not a reproduction of the Linux error.
+Sun Dec 13 15:05:50 UTC 2026
+Darwin arm64
+v22.23.1
+Fresh sparse clone from local source (no local object sharing), no checkout of existing build output. WSL job uses bash scripts/release/build-wsl-archive.sh, no host dependency install.
+warning: filtering not recognized by server, ignoring
+cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64
+Root of WSL build commands (no launch):
+16:docker build -f autobyteus-server-ts/docker/Dockerfile.monorepo -t "abt-server:$version" .
+17:docker build -f "$layer/Dockerfile.wsl" --build-arg "RELEASE_IMAGE=abt-server:$version" -t "abt-wsl:$version" "$layer"
+23:unpacked=$(bash "$layer/check-archive.sh" "$archive" "$version")
+Host Docker is not authorized. No Docker CLI invocation, daemon start, user app access or substitute image.
+Unchanged node check-sign-in.mjs in isolation, arguments are placeholders; no ownership check expected before the browser opens. Linux helper and /proc absent.
+26a4ee79894704e7963f4ba17f51090a57c30097bb047cf8014b5ffef0f2fc8f  check-sign-in.mjs
+aa4883041c3c0b6ec463d62453fe3137b865e0feb42d17f7ac4c2b368d858493  check-listeners.mjs
+exit=1
+Error: spawn /usr/local/bin/open-vnc-browser-url.sh ENOENT
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawn /usr/local/bin/open-vnc-browser-url.sh',
+Local Linux sign-in runtime unavailable. The synthetic Mac substitute in IMP-101 is not an image gate. No endpoint remains.

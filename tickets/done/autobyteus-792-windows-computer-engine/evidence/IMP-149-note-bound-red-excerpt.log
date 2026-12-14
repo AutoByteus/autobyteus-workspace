@@ -1,0 +1,17 @@
+# IMP-149-note-bound-red 2026-12-14T02:53:38Z macOS 26.5.2 arm64 Node v22.23.1 load { 14.28 11.13 7.54 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/windowsSetup/__tests__/WindowsSetup.spec.ts; echo "--- starter"; cd autobyteus-server-ts/docker/starter && node --test --test-concurrency=1 tests/server-supervisor.test.mjs
+# excerpt: line numbers are from the full log
+72:    × says from the start that restarting WSL can take about two minutes (CR-18) 11ms
+73:      → Unable to get [data-testid="windows-starting"] within: <div data-v-94de11b0="" class="fixed inset-0 z-50 overflow-y-auto bg-white text-slate-900" data-testid="windows-setup">
+119:    × adds a line once a starting is reported slow, and drops it when it ends 5ms
+120:      → Cannot call text on an empty DOMWrapper.
+121:    × adds a line once a restarting is reported slow, and drops it when it ends 3ms
+122:      → Cannot call text on an empty DOMWrapper.
+200:  Test Files  1 failed (1)
+201:       Tests  3 failed | 19 passed (22)
+275: not ok 9 - port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+303: # tests 10
+305: # pass 9
+306: # fail 1
+311: # exit 1

@@ -18,6 +18,7 @@ export const THIS_COMPUTER_NETWORK_ID = "this-computer";
 
 /** One node's report of the network of the computer it runs on. */
 export type NodeNetwork = {
+  wslNetworking: "nat" | "mirrored" | null;
   computerName: string;
   runsInContainer: boolean;
   /** `AUTOBYTEUS_SERVER_HOST` unless it is a local-only address. */

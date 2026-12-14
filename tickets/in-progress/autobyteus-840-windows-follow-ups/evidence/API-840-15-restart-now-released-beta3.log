@@ -1,0 +1,17 @@
+# FU-792-11 step 7: released beta.3 installed by the founder ("only for me", folder D:\Program Files\AutoByteus, his choice), WSL turned off before.
+# He pressed "Restart now". PC local time is UTC+1; the app log is in UTC.
+# Captured 12:48:39, after the restart and before AutoByteus reopened (the app empties app.log at each start).
+
+now 12:48:39  boot 12:48:15
+12:47:29 1074 The process C:\Windows\System32\shutdown.exe (DESKTOP-2SCELKI) has initiated the restart of computer DESKTOP-2SCELKI on behalf of user DESKTOP-2SCELKI\happy ... Reason Code: 0x800000ff
+
+--- app.log of the run before the restart (health checks left out)
+[2026-12-14T11:47:01.008Z] [INFO] [electron] Application started
+[2026-12-14T11:47:01.140Z] [INFO] [electron] Creating server manager for platform: win32
+[2026-12-14T11:47:01.343Z] [INFO] [electron] Creating node-bound window for entryId=embedded-local; url=file:///D:/Program%20Files/AutoByteus/resources/app.asar/dist/renderer/index.html
+[2026-12-14T11:47:10.437Z] [INFO] [electron] [updater] Update for version 1.5.17-beta.3 is not available (latest version: 1.5.17-beta.3, downgrade is disallowed).
+
+--- after the founder signed in: AutoByteus reopened by itself (captured 12:48:57)
+[2026-12-14T11:48:50.949Z] [INFO] [electron] Application started
+[2026-12-14T11:48:51.285Z] [INFO] [electron] Creating node-bound window for entryId=embedded-local
+app processes: 6; the RunOnce entry AutoByteusSetup is gone

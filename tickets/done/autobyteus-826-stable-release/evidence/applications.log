@@ -1,0 +1,19 @@
+12:25  up  5:14, 8 users, load averages: 10.99 10.07 14.47
+Test signed listing 1.1.0 0.2.2
+Start released v1.5.15 seed
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.1.0"],["autobyteus/proofline","0.2.2"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"0113c9f96321a6d17b7ab2da9bcf2a9c86db52e1995c89fd4816f555bf36db91"}
+Stopped snapshot saved
+12:26  up  5:14, 8 users, load averages: 10.37 9.98 14.36
+Test signed listing 1.2.0 0.3.0
+Start ticket direct
+Owner row Lead Radar LISTING 1.1.0 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Owner row Proofline LISTING 0.2.2 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Both updates available
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.0"],["autobyteus/proofline","0.3.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"0113c9f96321a6d17b7ab2da9bcf2a9c86db52e1995c89fd4816f555bf36db91"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: true
+Start ticket direct
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.0"],["autobyteus/proofline","0.3.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"0113c9f96321a6d17b7ab2da9bcf2a9c86db52e1995c89fd4816f555bf36db91"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: true
+After second start PASS
+20261207_sandboxes_to_computers|SUCCEEDED|1
+20261211_remove_docker_desktop_computers|SUCCEEDED|1

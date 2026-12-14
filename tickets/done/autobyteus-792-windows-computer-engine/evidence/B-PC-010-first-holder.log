@@ -1,0 +1,83 @@
+# B-PC-010-first-holder | 2026-12-14T03:49:03Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | Windows 11 x64, isolated e2e copy, scheduled task in the logged-on session | a Windows program holds 42817 through a first install (NAT); e2e launch guard and launcher precheck skipped (test-only)
+Mon Dec 14 03:49:03 UTC 2026
+test guards skipped: e2e-guard=True launcher-precheck=True
+exit=0
+Mon Dec 14 03:49:04 UTC 2026
+program on 42817 before launch: pid=14256 address=0.0.0.0
+UTC=2026-12-14T03:49:07.0133284Z before-launch Cfree=19555139584 Dfree=123095371776 entries42817=1
+SUCCESS: Attempted to run the scheduled task "ab-api792r10".
+2026-12-14T03:49:07.665Z 128 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T03:49:07.759Z 222 app PID 13504
+exit=0
+Mon Dec 14 03:49:14 UTC 2026
+2026-12-14T03:49:15.976Z {"step":"wsl","status":"needsUser","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433233454,"firstStart":true,"line":"Needs about 10 GB of free space on D:."} Cfree=19554648064
+2026-12-14T03:49:16.838Z {"step":"wsl","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433233454,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19554648064
+2026-12-14T03:49:17.190Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":3211133,"total":2433233454,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19554578432
+2026-12-14T03:49:22.061Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":513933902,"total":2433233454,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19554562048
+2026-12-14T03:49:26.417Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":1015672816,"total":2433233454,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19554562048
+2026-12-14T03:49:31.305Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":1513197660,"total":2433233454,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19554627584
+2026-12-14T03:49:36.032Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":2018674376,"total":2433233454,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19554627584
+2026-12-14T03:50:16.073Z {"step":"setUp","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"running","start":"waiting"},"bytes":2433233454,"total":2433233454,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19554529280
+2026-12-14T03:50:56.398Z {"step":"start","status":"failed","failure":"START_FAILED","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":2433233454,"total":2433233454,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19517005824
+watch exit=2
+exit=0
+Mon Dec 14 03:51:02 UTC 2026
+UTC=2026-12-14T03:51:03.6185105Z
+{"status":"error","diagnostic":{"kind":"port-conflict","port":42817,"inspection":"available","owners":[{"pid":14256,"executable":"port-holder-792.exe"}]},"screen":"Setting up your AutoByteus…\n\nOn Windows, AutoByteus runs in its own computer on this PC. The app sets it up once.\n\nTurn on WSL (Windows Subsystem for Linux)\n\nAlready on\n\nDownload your AutoByteus\n\nDone\n\nSet up on D:\n\nDone\n\n4\n\nStart your AutoByteus\n\nYour AutoByteus didn't start.\n\nBackend port 42817 is already in use.\n\nport-holder-792.exe (PID 14256)\n\nRestart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process.\n\nTry again\nCopy details\n\nSetting up on D: (about 10 GB).","conflictBlock":true,"firstStart":true,"tryAgain":true,"restartButton":false,"note":null}
+netstat rows for local port 42817:
+  TCP 0.0.0.0:42817 LISTENING pid=14256 port-holder-792
+  TCP 127.0.0.1:42817 FIN_WAIT_2 pid=14256 port-holder-792
+exit=0
+Mon Dec 14 03:51:03 UTC 2026
+app.log lines=119 from=0
+    at WindowsServerManager.findPortConflict (D:\autobyteus-test\api792r10\copy\resources\app\dist\electron\server\windowsServerManager.js:90:16)
+    kind: 'port-conflict',
+[2026-12-14T03:50:56.257Z] [ERROR] [electron] ServerStatusManager: Server error: PortConflictError: Backend port 42817 is in use
+    at WindowsServerManager.findPortConflict (D:\autobyteus-test\api792r10\copy\resources\app\dist\electron\server\windowsServerManager.js:90:16)
+    kind: 'port-conflict',
+[2026-12-14T03:50:56.257Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-14T03:50:56.257Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: PortConflictError: Backend port 42817 is in use
+    at WindowsServerManager.findPortConflict (D:\autobyteus-test\api792r10\copy\resources\app\dist\electron\server\windowsServerManager.js:90:16)
+    kind: 'port-conflict',
+[2026-12-14T03:50:56.257Z] [ERROR] [electron] Server initialization failed in background: PortConflictError: Backend port 42817 is in use
+    at WindowsServerManager.findPortConflict (D:\autobyteus-test\api792r10\copy\resources\app\dist\electron\server\windowsServerManager.js:90:16)
+    kind: 'port-conflict',
+exit=0
+Mon Dec 14 03:51:12 UTC 2026
+app.log lines=119 from=0
+[2026-12-14T03:50:37.041Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:39.044Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:41.040Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:43.033Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:45.041Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:47.033Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:49.044Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:51.040Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:53.034Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:55.045Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-14T03:50:56.006Z] [INFO] [electron] ServerStatusManager: Starting internal server
+[2026-12-14T03:50:56.007Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+[2026-12-14T03:50:56.252Z] [INFO] [electron] Windows listeners on port 42817: port-holder-792.exe (pid 14256)
+[2026-12-14T03:50:56.257Z] [ERROR] [electron] ServerStatusManager: Server error: PortConflictError: Backend port 42817 is in use
+[2026-12-14T03:50:56.257Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-14T03:50:56.257Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: PortConflictError: Backend port 42817 is in use
+exit=0
+Mon Dec 14 03:51:17 UTC 2026
+B-PC-010-first-holder 78636
+exit=0
+Mon Dec 14 03:51:28 UTC 2026
+UTC=2026-12-14T03:51:29.6440363Z stopping holder pid=14256
+holders left=0
+exit=0
+Mon Dec 14 03:51:29 UTC 2026
+{"clicked":"[data-testid=windows-try-again]","label":"Try again"}
+exit=0
+Mon Dec 14 03:51:33 UTC 2026
+2026-12-14T03:51:36.167Z {"step":"start","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":2433233454,"total":2433233454,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=19516907520
+2026-12-14T03:51:42.921Z {"step":"ready","status":"done","drive":"D","drives":[{"letter":"D","freeBytes":123086454784,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":2433233454,"total":2433233454,"firstStart":false} Cfree=19514933248
+watch exit=0
+exit=0
+Mon Dec 14 03:52:02 UTC 2026
+UTC=2026-12-14T03:52:03.5268660Z
+{"status":"running","health":"Healthy","message":"","screen":""}
+exit=0

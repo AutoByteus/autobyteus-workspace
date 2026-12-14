@@ -1,0 +1,72 @@
+{
+ "name": "computers-739",
+ "picked": [
+  "agent-tools",
+  "app-runtime",
+  "build-release",
+  "collaboration",
+  "computers",
+  "conversation-view",
+  "mcp-and-tool-lists",
+  "migrations",
+  "node-access",
+  "others",
+  "phone",
+  "remote-collaboration",
+  "rt-acp",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-deepseek",
+  "rt-grok",
+  "rt-native",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "web-shell",
+  "work-journal"
+ ],
+ "why": {
+  "computers": "The sandbox concept is renamed to computer, with a new plain kind, idle removal, desktop streams and the new REST and WebSocket routes.",
+  "agent-tools": "The three agent tools are renamed and their arguments, codes and timeout result change.",
+  "mcp-and-tool-lists": "The MCP adapter provider for the computer tools is renamed and registered under new tool names.",
+  "rt-native": "The tools a run gets are renamed and tests assert exact tool lists.",
+  "rt-codex": "The Codex MCP event names for the renamed tools and its tool-list assertions are affected.",
+  "rt-claude": "The Claude event converter handles the Agent Tools MCP names, which are renamed.",
+  "rt-agy": "The AGY MCP tool-call handling and the exact tool lists are affected by the rename.",
+  "rt-acp": "The ACP-based runtimes share tool-call handling of the renamed tools.",
+  "rt-grok": "The Grok runtime's tool exposure changes with the rename.",
+  "rt-deepseek": "The DeepSeek harness's tool exposure changes with the rename.",
+  "collaboration": "Tool lists in collaboration tests change, and the peer node's computer mark and delegation by peerName are affected.",
+  "app-runtime": "Application agents' tool lists change, and the node-access manager is now passed in from the studio composition.",
+  "work-journal": "The journal converters are renamed to the new tool names, with no converters kept for the old ones.",
+  "remote-collaboration": "The peers record mark becomes computer: true, PeerNodeGql changes, the remote routes get a peer-activity hook, and the peer chip is renamed.",
+  "node-access": "The new /rest/computers and /ws/computer-desktop routes are owner-only, which changes the route permissions.",
+  "settings": "The AUTOBYTEUS_SANDBOX_IMAGE setting is renamed to AUTOBYTEUS_COMPUTER_NODE_IMAGE, with its descriptions.",
+  "migrations": "A new sealed sandboxes-to-computers migration is added to the registry and its order file.",
+  "server-lifecycle": "The composition and routes in build-studio-server change, and the migration runs at startup.",
+  "build-release": "docker/system-level.json is added to the server package files, the Dockerfile base pin changes, and a packaging test is added.",
+  "phone": "The phone's node desktop view title is relabelled and its tile uses the new desktop target.",
+  "web-shell": "The right-side tab is renamed from VNC Viewer to Computers, with localization and tab tests.",
+  "conversation-view": "The create_computer tool card gets an Open computer action.",
+  "runtime-management": "The Agent Runtimes sign-in notes that name the tab, and their localization spec, are updated."
+ },
+ "expected": 76,
+ "hit": 74,
+ "missed": [
+  [
+   "autobyteus-web/electron/server/__tests__/platformServerEnvironment.spec.ts",
+   "desktop-shell"
+  ],
+  [
+   "autobyteus-web/tests/e2e/workspace-responsive-probe.mjs",
+   "workspaces"
+  ]
+ ],
+ "added": 23,
+ "added_hit": 23,
+ "added_missed": [],
+ "cost_files": 1266,
+ "all_files": 3320,
+ "meta": "{\"seconds\":14.394}"
+}

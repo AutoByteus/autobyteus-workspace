@@ -36,9 +36,9 @@ SERVER_DIR = REPO_ROOT / "autobyteus-server-ts"
 VITEST_BIN = SERVER_DIR / "node_modules" / ".bin" / "vitest"
 AGY_FIXTURE = SERVER_DIR / "tests" / "fixtures" / "agy-failure-cli.mjs"
 
-LIVE_SUITE = "tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts"
-AGY_SUITE = "tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts"
-NATIVE_SUITE = "tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts"
+LIVE_SUITE = "tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts"
+AGY_SUITE = "tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts"
+NATIVE_SUITE = "tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts"
 # The live suite groups its tests per runtime under a `describe.each` title (claude, codex, grok).
 SUITES_GROUPED_BY_RUNTIME = frozenset({LIVE_SUITE})
 LIVE_RUNTIMES = ("claude", "codex", "grok")

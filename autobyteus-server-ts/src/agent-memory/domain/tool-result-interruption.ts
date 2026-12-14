@@ -1,3 +1,4 @@
+import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from "autobyteus-ts/memory/turn-interruption-trace.js";
 import { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.js";
 
 /**
@@ -10,8 +11,8 @@ import { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.
  *   `TOOL_EXECUTION_INTERRUPTED` for a call the runtime reports interrupted, `TURN_INTERRUPTED` for a call still open
  *   when the turn is interrupted;
  * - the native memory manager (`autobyteus-ts` `MemoryManager.finalizePendingToolCallsForTurn`, called only on an
- *   interrupt) writes `source: "AgentTurnInterruptedEvent"`. That package cannot import this file, so it keeps its own
- *   literal;
+ *   interrupt) writes core's `AGENT_TURN_INTERRUPTED_SOURCE_EVENT` as the result's `source_event`, which this rule
+ *   reads by that name from core;
  * - a record that carries only an error: the interruption texts (`user_interrupt`, and the sequencer's default text).
  *
  * A failed call writes neither signal and stays a failure; a denial is decided before this rule.
@@ -21,7 +22,7 @@ export const TOOL_EXECUTION_INTERRUPTED_TEXT = "Tool execution interrupted.";
 const INTERRUPTION_SOURCE_EVENTS: ReadonlySet<string> = new Set([
   AgentRunEventType.TOOL_EXECUTION_INTERRUPTED,
   AgentRunEventType.TURN_INTERRUPTED,
-  "AgentTurnInterruptedEvent",
+  AGENT_TURN_INTERRUPTED_SOURCE_EVENT,
 ]);
 
 const INTERRUPTION_ERRORS: ReadonlySet<string> = new Set(["user_interrupt", TOOL_EXECUTION_INTERRUPTED_TEXT]);

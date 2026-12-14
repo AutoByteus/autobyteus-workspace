@@ -47,7 +47,7 @@ export type NodeComputers = Readonly<{
 
 export type FolderWaiting = 'add' | 'access' | null;
 export type AddedFolder = Readonly<{ name: string; path: string; writable: boolean; canBeWritable: boolean; missing: boolean; waiting: FolderWaiting }>;
-export type SharedRoot = Readonly<{ path: string; writable: boolean; canBeWritable: boolean }>;
+export type SharedRoot = Readonly<{ path: string; writable: boolean; canBeWritable: boolean; missing: boolean }>;
 export type SharedFoldersList = Readonly<{ sharedRoot: SharedRoot; added: readonly AddedFolder[]; maxAdded: number }>;
 
 /** Why a folder cannot be added (C-E `SHARED_FOLDER_REFUSED` `reason`, and `listed` for one already in the list). */

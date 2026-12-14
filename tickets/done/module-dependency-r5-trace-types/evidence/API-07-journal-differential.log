@@ -1,0 +1,47 @@
+# API-07-journal-differential | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:19:59Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/journal-diff.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+=== CANDIDATE (HEAD c12461563f) ===
+vitest[cand] exit 0:  Tests 1 passed (1)
+   claude_agent_sdk bytes 743 sha256 fba7aaeb9d05c92f rendered 7 omitted 11 total 18
+   codex_app_server bytes 755 sha256 e28f076fa6673693 rendered 7 omitted 11 total 18
+   autobyteus bytes 749 sha256 f9f4624f389e315b rendered 7 omitted 11 total 18
+=== BASE (journal switch and read-model type at a3492e07f0; same fixed memory) ===
+ autobyteus-server-ts/src/agent-memory/domain/models.ts           | 8 ++------
+ .../src/agent-work-journal/rendering/non-tool-record-lines.ts    | 9 +++------
+ 2 files changed, 5 insertions(+), 12 deletions(-)
+vitest[base] exit 0:  Tests 1 passed (1)
+   claude_agent_sdk bytes 743 sha256 fba7aaeb9d05c92f rendered 7 omitted 11 total 18
+   codex_app_server bytes 755 sha256 e28f076fa6673693 rendered 7 omitted 11 total 18
+   autobyteus bytes 749 sha256 f9f4624f389e315b rendered 7 omitted 11 total 18
+=== COMPARE ===
+candidate vs base: probe output IDENTICAL (journals for 3 runtimes and the per-type switch table)
+--- the switch table on the candidate:
+   system_instruction               {"kind":"omitted","reason":"runtime machinery (D5)"}
+   llm_request_recovery             {"kind":"omitted","reason":"runtime machinery (D5)"}
+   output_limit_recovery            {"kind":"omitted","reason":"runtime machinery (D5)"}
+   operation_boundary               {"kind":"line","text":"Turn interrupted."}
+   tool_continuation                {"kind":"omitted","reason":"tool continuation bookkeeping"}
+   provider_compaction_boundary     {"kind":"omitted","reason":"runtime machinery (D5)"}
+   user                             {"kind":"message","label":"User","text":"C","extraLines":[]}
+   assistant                        {"kind":"message","label":"Agent","text":"C","extraLines":[]}
+   reasoning                        {"kind":"omitted","reason":"model reasoning"}
+   system_task_notification         {"kind":"message","label":"Notice","text":"C","extraLines":[]}
+   future_record_type               {"kind":"message","label":"Record (future_record_type)","text":"C","extraLines":[]}
+   (empty)                          {"kind":"message","label":"Record (type not recorded)","text":"C","extraLines":[]}
+   run-scope system_instruction     {"kind":"omitted","reason":"runtime machinery (D5)"}
+--- hidden text must not appear in any journal:
+   cand contains 'SYSTEM PROMPT must never appear': 0
+   base contains 'SYSTEM PROMPT must never appear': 0
+   cand contains 'rolled back the request': 0
+   base contains 'rolled back the request': 0
+   cand contains 'the answer was cut off': 0
+   base contains 'the answer was cut off': 0
+=== CONTROLS (mutations on the candidate; each must change the probe output) ===
+  [M1-recovery-label] DETECTED: rendered 7 -> 9 , omitted 11 -> 9 , bytes 743 -> 933
+  [M2-output-limit-label-removed] DETECTED: rendered 7 -> 9 , omitted 11 -> 9 , bytes 743 -> 944
+  [M3-system-instruction-label] DETECTED: rendered 7 -> 11 , omitted 11 -> 7 , bytes 743 -> 1820
+  [M4-core-constant-value] DETECTED: rendered 7 -> 9 , omitted 11 -> 9 , bytes 743 -> 933
+cleanup: probe file removed; tracked changes now: 0; probe leftovers: 0
+# exit 0  (2026-12-14T07:20:13Z)

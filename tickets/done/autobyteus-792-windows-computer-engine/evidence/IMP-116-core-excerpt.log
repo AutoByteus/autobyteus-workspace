@@ -1,0 +1,13 @@
+# IMP-116-core 2026-12-13T16:50:12Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine b760e354e7c842dee623e8c21885b6c1cc15a09c; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/computers/{shared-folders,computer-kept,computer-manager,computer-folder-refusals}.test.ts tests/unit/api/rest/shared-folders-route.test.ts
+ ✓ tests/unit/computers/computer-manager.test.ts (38 tests) 2141ms
+ ✓ tests/unit/computers/computer-kept.test.ts (19 tests) 2930ms
+     ✓ refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run  344ms
+     ✓ a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start  321ms
+ ✓ tests/unit/computers/shared-folders.test.ts (13 tests) 509ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (7 tests) 35ms
+ ✓ tests/unit/api/rest/shared-folders-route.test.ts (2 tests) 87ms
+ Test Files  5 passed (5)
+      Tests  79 passed (79)
+# exit 0

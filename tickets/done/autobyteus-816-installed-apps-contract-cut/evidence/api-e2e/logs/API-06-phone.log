@@ -1,0 +1,17 @@
+# API-06 phone Sun Dec 13 09:50:54 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:50  up  2:39, 8 users, load averages: 36.31 32.40 27.05
+78.8 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+46.3 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus
+38.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+11.5 /bin/bash
+(node:54176) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.2.0 0.2.2
+Start ticket phone
+Owner row Lead Radar LISTING 1.1.0 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Owner row Proofline LISTING 0.2.2 MADE_FOR_OLDER_AUTOBYTEUS detail present
+Owner verified signed update before paired phone
+Production phone real packages {"rows":["LR\nLead Radar\nMade for an older AutoByteus.","PR\nProofline\nMade for an older AutoByteus."],"styles":[{"rowOpacity":"1","iconOpacity":"0.6","filter":"grayscale(1)","name":"rgb(71, 85, 105)","reason":"rgb(146, 64, 14)"},{"rowOpacity":"1","iconOpacity":"0.6","filter":"grayscale(1)","name":"rgb(71, 85, 105)","reason":"rgb(146, 64, 14)"}],"forbidden":[]}
+rc=0
+Sun Dec 13 09:50:59 CET 2026
+ 9:50  up  2:39, 8 users, load averages: 37.33 32.67 27.18

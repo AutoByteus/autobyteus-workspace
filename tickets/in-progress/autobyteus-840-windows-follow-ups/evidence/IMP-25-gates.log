@@ -1,0 +1,73 @@
+# IMP-25 — type check and gates at bbc6d242a3
+# 2026-12-14T10:59:29Z Node v22.23.1 load { 37.64 41.68 50.82 }
+# commit bbc6d242a3f36e12cf3e527475f2d35d205ba6ae; uncommitted source:
+$ pnpm -C autobyteus-web typecheck (summary lines)
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 55.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 32.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+$ pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.17-beta.2 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+exit 0
+$ pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.17-beta.2 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit 0
+$ pnpm -C autobyteus-web audit:localization-literals
+exit 0
+$ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3594 test files in 65 groups, 718 folder lines; OK
+exit 0
+$ pnpm check:module-cycles --ticket (result lines)
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+$ python3.11 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9887
+exit 0
+$ python3.11 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 121498
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+# Docker node files: docker/ outside wsl/ against the ticket base
+$ git diff --stat 960f5cdd2f HEAD -- autobyteus-server-ts/docker :!autobyteus-server-ts/docker/wsl
+exit 0
+# source changed since ced93e8ea9 (part 1), outside docker/wsl:
+.gitattributes
+autobyteus-web/build/scripts/build.ts
+autobyteus-web/build/scripts/wslLayerBundle.ts
+autobyteus-web/build/windows/uninstall.nsh
+autobyteus-web/electron/server/__tests__/WindowsServerManagerLayer.spec.ts
+autobyteus-web/electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+autobyteus-web/electron/server/__tests__/WindowsServerManagerShutdown.spec.ts
+autobyteus-web/electron/server/windowsServerManager.ts
+autobyteus-web/electron/updater/__tests__/appUpdater.spec.ts
+autobyteus-web/electron/updater/__tests__/appUpdaterAutomatic.spec.ts
+autobyteus-web/electron/updater/__tests__/appUpdaterAutomaticMac.spec.ts
+autobyteus-web/electron/updater/__tests__/windowsInstallerUpdate.spec.ts
+autobyteus-web/electron/updater/appUpdater.ts
+autobyteus-web/electron/windows/__tests__/desktop-shell/wslHost.spec.ts
+autobyteus-web/electron/windows/__tests__/desktop-shell/wslLayer.spec.ts
+autobyteus-web/electron/windows/wslHost.ts
+autobyteus-web/electron/windows/wslLayer.ts
+autobyteus-web/scripts/__tests__/build-release/wslLayerBundle.spec.ts

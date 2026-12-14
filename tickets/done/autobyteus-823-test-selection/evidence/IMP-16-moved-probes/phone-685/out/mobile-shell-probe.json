@@ -1,0 +1,135 @@
+{
+  "startedAt": "2026-12-13T15:42:00.659Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "alpha": {
+      "port": 57545,
+      "nodeId": "srv_YlUCoNl6GvHQC713lmGTH_frBI95LRRr",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 57546,
+      "nodeId": "srv_Lw2JCX9eiUruWpjP_IG7jNIqft_IxunX",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_79a52daea4da40ca9c433a246300d47a",
+    "writerRun": "release_notes_writer_9ce49511080e4bd4905e95ffd3336db3",
+    "squadRun": "docs_review_team_b6235f812dcb4858a0c6d2f423eed0e6",
+    "reviewer": "release_notes_writer_018850387f9f432fba1db8d86cfa3f30",
+    "memberDelegated": "fact_checker_ba6af5fe1d3546078ec3b3ff61a417c8",
+    "remoteAgentRun": "publisher_178f9bc3f14240cfb25588d0f1b5b27d",
+    "remoteTeamRun": "studio_team_cb4cb302ef1a4dacb689e40fc1baab88",
+    "plain": [
+      "fact_checker_5b5ded101f3e4babb62749c8dfd1c4ca",
+      "fact_checker_89800be061134161bbedbc5a2b05b04e",
+      "fact_checker_9511c7f995f04200a6554d046c376306"
+    ],
+    "org": "delivery_org_badc56eb61a64e76986ba73b317c3f7b",
+    "orgPlanner": "release_notes_writer_260fac718df94fd495e173730934da1a",
+    "reviewOrg": "review_org_9b15cc6f2b6c4a748cef1841479d76b2",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_370ee15abaeb4da98430a5e1c6131824",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_900c1caf4d424f0595a3c86ef9659756",
+    "deliveryLead": "fact_checker_9c42641437d84d1ba62dc63faa42cbe2",
+    "deliveryMate": "release_notes_writer_d7b7a9b17d5e4f54bdb1b3a9e35800c3",
+    "leadDelegated": "changelog_helper_33af1e95f83348a2a9fbd3578210fe96",
+    "approver": "approver_fe4068e13219477a9e8f4cfbc90413b3",
+    "taskA": "launch-a967af-1",
+    "taskB": "launch-a967af-2"
+  },
+  "cases": {
+    "MSP-685-1": {
+      "result": "Pass",
+      "seconds": 78,
+      "run": "release_notes_writer_9e36e0b174d44474957a8e0f5f8a73e7",
+      "fillers": 50,
+      "api": {
+        "latestNotices": 0,
+        "earlierNotices": [
+          {
+            "kind": "system_task_notification",
+            "role": null,
+            "content": "You have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"project_task_manager_79a52daea4da40ca9c433a246300d47a\".\nWhen you finish, or need something you can't get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both).\n\nDescription:\nSynthetic work packet: list the release notes of the demo. Marker D1-PACKET.",
+            "senderId": "system.task_delegation",
+            "messageId": "2812b0ac-ad88-491c-aa5e-55487f9501d8"
+          }
+        ]
+      },
+      "desktop": {
+        "en": {
+          "at": 0,
+          "notice": {
+            "speaker": "system",
+            "text": "New taskNew taskYou have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"projec",
+            "onScreen": true
+          },
+          "next": {
+            "speaker": "agent",
+            "text": "RNrelease notes writerrelease notes writerOK",
+            "onScreen": true
+          },
+          "rows": 102
+        },
+        "zh-CN": {
+          "at": 0,
+          "notice": {
+            "speaker": "system",
+            "text": "新任务新任务You have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"project_task_man",
+            "onScreen": true
+          },
+          "next": {
+            "speaker": "agent",
+            "text": "RNrelease notes writerrelease notes writerOK",
+            "onScreen": true
+          },
+          "rows": 102
+        }
+      },
+      "phone": {
+        "at": 0,
+        "notice": {
+          "speaker": "system",
+          "text": "New taskNew taskYou have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"projec",
+          "onScreen": true
+        },
+        "next": {
+          "speaker": "agent",
+          "text": "RNrelease notes writerrelease notes writerOK",
+          "onScreen": true
+        },
+        "rows": 102
+      }
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-685-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-13T15:44:04.862Z"
+}

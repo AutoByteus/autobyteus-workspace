@@ -1,0 +1,18 @@
+# API-11a-shared-workspace-rerun | f38743e5da8cdd386a698d589f84b7c4432f5d3b | 2026-12-14T06:06:20Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98fu1/probes/shared-ws.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98fu1/gate/clone HEAD=f38743e5da8cdd386a698d589f84b7c4432f5d3b
+....................s............F........
+======================================================================
+FAIL: test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails (scripts.tests.test_public_docker_launcher_shared_workspace.PublicDockerLauncherSharedWorkspaceTest.test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/api98fu1/gate/clone/scripts/tests/test_public_docker_launcher_shared_workspace.py", line 189, in test_targeted_destroy_reports_partial_cleanup_when_state_delete_fails
+    self.assertNotEqual(0, result.returncode)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+----------------------------------------------------------------------
+Ran 42 tests in 31.792s
+FAILED (failures=1, skipped=1)
+unittest exit: 1
+# exit 0  (2026-12-14T06:06:52Z)

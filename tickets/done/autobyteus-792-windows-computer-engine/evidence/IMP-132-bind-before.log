@@ -1,0 +1,141 @@
+# IMP-132-bind-before 2026-12-13T18:17:15Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 5f383d77fd1b3c8a1e38711eb9fd24697da91674; env -i PATH=... HOME=TMPDIR=<scratch>
+# cd autobyteus-server-ts/docker/starter && node --test --test-concurrency=1 --test-name-pattern='successful bind|held port|non-EADDRINUSE|bind probe|port wait' tests/server-supervisor.test.mjs
+# Red before production edits; test-only working changes for this case on the SHA above.
+TAP version 13
+# Subtest: a start waits for a successful bind without connecting to the current listener
+not ok 1 - a start waits for a successful bind without connecting to the current listener
+  ---
+  duration_ms: 338.88325
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:76:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:87:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# node:events:497
+#       throw er; // Unhandled 'error' event
+#       ^
+# Error: listen EADDRINUSE: address already in use 127.0.0.1:60933
+#     at Server.setupListenHandle [as _listen2] (node:net:1941:16)
+#     at listenInCluster (node:net:1998:12)
+#     at node:net:2207:7
+#     at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+# Emitted 'error' event on Server instance at:
+#     at emitErrorNT (node:net:1977:8)
+#     at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+#   code: 'EADDRINUSE',
+#   errno: -48,
+#   syscall: 'listen',
+#   address: '127.0.0.1',
+#   port: 60933
+# }
+# Node.js v22.23.1
+# Subtest: a held port at the deadline is logged, then the real bind reports the failure
+not ok 2 - a held port at the deadline is logged, then the real bind reports the failure
+  ---
+  duration_ms: 807.440375
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:92:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:99:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a non-EADDRINUSE bind error ends the wait without retrying
+not ok 3 - a non-EADDRINUSE bind error ends the wait without retrying
+  ---
+  duration_ms: 63.334417
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:104:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:112:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: bind probe listens on the exact address and resolves only after close
+not ok 4 - bind probe listens on the exact address and resolves only after close
+  ---
+  duration_ms: 0.560875
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: 'probeServerBind is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:123:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+not ok 5 - port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+  ---
+  duration_ms: 1.094833
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:127:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    30000 !== 150000
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 150000
+  actual: 30000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs:137:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1262.340375
+# exit 1

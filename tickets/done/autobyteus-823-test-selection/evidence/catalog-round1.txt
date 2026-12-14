@@ -1,0 +1,106 @@
+autobyteus-808-share-any-folder	changed/removed 28/29	added 13/14	cost 1000/3443 (29%)	groups 16
+    MISSED autobyteus-web/components/agents/__tests__/AgentList.spec.ts  [agent-definitions]
+autobyteus-778-delegation-runtime	changed/removed 37/39	added 4/5	cost 1783/3437 (52%)	groups 28
+    MISSED autobyteus-server-ts/tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts  [projects]
+    MISSED autobyteus-web/utils/__tests__/computerToolResult.spec.ts  [computers]
+autobyteus-789-lead-radar-chat-order-phone	changed/removed 45/50	added 11/11	cost 1374/3426 (40%)	groups 22
+    MISSED autobyteus-server-ts/tests/app-data-migrations/migrate-native-working-context-snapshots-v5/migrate-native-working-context-snapshots-v5-migration.test.ts  [migrations]
+    MISSED autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts  [migrations]
+    MISSED autobyteus-server-ts/tests/e2e/projects/projects-startup-migration.e2e.test.ts  [migrations]
+    MISSED autobyteus-server-ts/tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts  [remote-collaboration]
+    MISSED autobyteus-server-ts/tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts  [computers]
+autobyteus-810-applications-typescript	changed/removed 15/15	added 11/11	cost 407/3414 (12%)	groups 10
+turn-failure-error-and-continue	changed/removed 127/147	added 33/33	cost 2149/3382 (64%)	groups 38
+    MISSED autobyteus-server-ts/tests/unit/application-platform/application-scope-session-renewal.test.ts  [app-runtime]
+    MISSED autobyteus-server-ts/tests/unit/services/agent-streaming/application-run-status-sd01.test.ts  [app-runtime]
+    MISSED autobyteus-server-ts/tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts  [app-runtime]
+    MISSED autobyteus-server-ts/tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts  [app-runtime]
+    MISSED autobyteus-web/components/workspace/collaboration/__tests__/CollaborationMessagesOrgRoot.integration.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/AgentRunTaskRowsLeave.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/AgentRunTaskRowsSelect.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/DelegatedStopButton.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/ProjectsRunsTree.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/TaskWorkerTaskSummaryHosts.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/WorkspaceDelegatedRunRow.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/WorkspaceDelegatedRunRowRemote.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/WorkspaceHistoryWorkspaceSection.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/WorkspaceMemberLeavingTag.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/WorkspaceRowsBackgroundTasks.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/workspaceHistoryTeamBranchStatus.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/history/__tests__/workspaceHistoryTeamDefinitionGroups.spec.ts  [workspaces]
+    MISSED autobyteus-web/stores/__tests__/workspaceSelectionComposition.spec.ts  [workspaces]
+autobyteus-781-applications-on-phone	changed/removed 30/31	added 10/10	cost 702/3364 (21%)	groups 14
+    MISSED autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs  [agent-runs]
+autobyteus-790-windows-start-failure	changed/removed 1/1	added 1/1	cost 269/3363 (8%)	groups 6
+autobyteus-774-applications-page	changed/removed 60/80	added 8/8	cost 863/3364 (26%)	groups 16
+    MISSED autobyteus-server-ts/tests/e2e/projects/projects-graphql.e2e.test.ts  [projects]
+    MISSED autobyteus-server-ts/tests/e2e/runtime/deepseek-harness-live.e2e.test.ts  [rt-deepseek]
+    MISSED autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts  [agent-definitions]
+    MISSED autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts  [teams]
+    MISSED autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts  [user-files]
+    MISSED autobyteus-server-ts/tests/unit/agent-execution/backends/grok/grok-build-runtime-registration.test.ts  [rt-grok]
+    MISSED autobyteus-server-ts/tests/unit/api/graphql/projects-schema.test.ts  [projects]
+    MISSED autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts  [agent-packages]
+    MISSED autobyteus-web/localization/messages/__tests__/zhCnGlossaryConsistency.spec.ts  [conversation-view]
+    MISSED autobyteus-web/tests/e2e/agent-org-draft-retention-probe.mjs  [orgs]
+    MISSED autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs  [orgs]
+    MISSED autobyteus-web/tests/e2e/background-agent-renderer-contention-probe.mjs  [streaming]
+    MISSED autobyteus-web/tests/e2e/codex-command-failure-detail-probe.mjs  [rt-codex]
+    MISSED autobyteus-web/tests/e2e/composer-mention-discoverability-probe.mjs  [composer]
+    MISSED autobyteus-web/tests/e2e/projects-feature-probe.mjs  [projects]
+    MISSED autobyteus-web/tests/e2e/projects-primary-navigation-probe.mjs  [projects]
+    MISSED autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs  [agent-runs]
+    MISSED autobyteus-web/tests/e2e/system-instruction-activity-probe.mjs  [conversation-view]
+    MISSED autobyteus-web/tests/e2e/task-agent-sibling-sidebar-probe.mjs  [collaboration]
+    MISSED autobyteus-web/tests/e2e/workspaces-sidebar-dock-probe.mjs  [workspaces]
+native-long-turn-compaction-and-intake-90	changed/removed 57/60	added 5/6	cost 984/3355 (29%)	groups 17
+    MISSED autobyteus-server-ts/tests/e2e/secret-management/real-e2e-compaction-quality.e2e.test.ts  [node-access]
+    MISSED autobyteus-server-ts/tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts  [mcp-and-tool-lists]
+    MISSED autobyteus-server-ts/tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts  [run-history]
+tool-array-argument-json-text	changed/removed 11/12	added 4/4	cost 1013/3351 (30%)	groups 16
+    MISSED autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts  [app-pages]
+computers-for-applications-752	changed/removed 28/29	added 10/10	cost 1262/3341 (38%)	groups 23
+    MISSED autobyteus-server-ts/tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts  [run-history]
+context-files-any-type-101	changed/removed 21/22	added 2/2	cost 1468/3332 (44%)	groups 24
+    MISSED autobyteus-web/stores/__tests__/fileExplorerNodeRouting.spec.ts  [file-explorer]
+computers-739	changed/removed 71/76	added 21/23	cost 1664/3320 (50%)	groups 27
+    MISSED autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts  [UNASSIGNED]
+    MISSED autobyteus-server-ts/tests/unit/sandboxes/sandbox-pairing.test.ts  [UNASSIGNED]
+    MISSED autobyteus-web/components/workspace/tools/__tests__/NodeDesktopTile.spec.ts  [workspaces]
+    MISSED autobyteus-web/components/workspace/tools/__tests__/VncViewer.spec.ts  [workspaces]
+    MISSED autobyteus-web/tests/e2e/workspace-responsive-probe.mjs  [workspaces]
+autobyteus-736-own-vpn	changed/removed 15/17	added 4/5	cost 495/3315 (15%)	groups 9
+    MISSED autobyteus-web/components/settings/extensions/__tests__/ExtensionCard.spec.ts  [settings]
+    MISSED autobyteus-web/components/settings/nodes/__tests__/NodeRow.spec.ts  [settings]
+followups-685	changed/removed 2/2	added 0/0	cost 1845/3315 (56%)	groups 27
+application-header-and-links-749	changed/removed 23/24	added 11/11	cost 640/3305 (19%)	groups 14
+    MISSED autobyteus-web/tests/e2e/workspace-responsive-probe.mjs  [workspaces]
+run-row-arrow-751	changed/removed 11/15	added 1/1	cost 814/3304 (25%)	groups 9
+    MISSED autobyteus-web/tests/e2e/background-agent-renderer-contention-probe.mjs  [streaming]
+    MISSED autobyteus-web/tests/e2e/owner-scoped-file-reads-probe.mjs  [user-files]
+    MISSED autobyteus-web/tests/e2e/remote-runs-in-tree-probe.mjs  [remote-collaboration]
+    MISSED autobyteus-web/tests/integration/voice-input-extension.integration.test.ts  [extensions]
+ios-1515-demo-fixes-738	changed/removed 4/4	added 4/4	cost 817/3300 (25%)	groups 11
+compaction-card-placement-60	changed/removed 3/3	added 3/3	cost 969/3297 (29%)	groups 16
+autobyteus-55-setup-without-default-runtime	changed/removed 11/11	added 10/10	cost 618/3287 (19%)	groups 12
+autobyteus-737-extension-names	changed/removed 49/51	added 2/2	cost 590/3285 (18%)	groups 11
+    MISSED autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts  [UNASSIGNED]
+    MISSED autobyteus-web/stores/__tests__/remoteCollaborationStore.spec.ts  [collaboration]
+tool-list-vanished-tools	changed/removed 6/6	added 4/4	cost 1001/3281 (31%)	groups 20
+phone-setup-followups	changed/removed 7/7	added 2/2	cost 456/3279 (14%)	groups 8
+application-full-mode-exit-732	changed/removed 84/90	added 21/21	cost 1578/3262 (48%)	groups 25
+    MISSED autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts  [agent-definitions]
+    MISSED autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts  [user-files]
+    MISSED autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts  [agent-packages]
+    MISSED autobyteus-web/services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts  [orgs]
+    MISSED autobyteus-web/stores/__tests__/agentOrgRetainedRecovery.spec.ts  [orgs]
+    MISSED autobyteus-web/utils/__tests__/nodeEndpoints.spec.ts  [remote-collaboration]
+incident-587	changed/removed 3/5	added 0/0	cost 966/2963 (33%)	groups 18
+    MISSED autobyteus-server-ts/tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts  [app-runtime]
+    MISSED autobyteus-server-ts/tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts  [app-runtime]
+incident-628	changed/removed 4/4	added 0/0	cost 1196/3037 (39%)	groups 26
+incident-669	changed/removed 1/1	added 0/0	cost 1589/3107 (51%)	groups 25
+incident-673	changed/removed 2/2	added 0/0	cost 915/3117 (29%)	groups 17
+TOTAL changed/removed 756/833 = 90.8%; added 195/201 = 97.0%; cost median 29%, mean 32%

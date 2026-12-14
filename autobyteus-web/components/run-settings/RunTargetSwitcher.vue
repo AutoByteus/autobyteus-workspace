@@ -95,7 +95,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { Icon } from '@iconify/vue'
-import { initialsFor } from '~/components/chat/chatComposerMenus'
+import { initialsFor } from '~/utils/chat/chatComposerMenus'
 import { useLocalization } from '~/composables/useLocalization'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'

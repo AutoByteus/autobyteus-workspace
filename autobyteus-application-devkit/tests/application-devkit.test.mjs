@@ -516,12 +516,14 @@ test('project watcher replaces resolved input subscriptions after config changes
       'watcher to subscribe to the reconfigured frontend path',
     );
 
-    const changedFrontendPath = path.join(alternateFrontend, 'changed.js');
-    await fs.writeFile(changedFrontendPath, 'export {};\n', 'utf8');
-    await waitForCondition(
-      () => observedPaths.includes(changedFrontendPath),
-      'watcher to observe the reconfigured frontend input',
-    );
+    // The subscription is listed before a polled folder (macOS) has been read for the first time, and a file written
+    // before that read is never reported. So write new files until the watcher reports one from the folder.
+    const frontendObserved = () => observedPaths.some((observed) => path.dirname(observed) === alternateFrontend);
+    for (let index = 0; index < 10 && !frontendObserved(); index += 1) {
+      await fs.writeFile(path.join(alternateFrontend, `changed-${index}.js`), 'export {};\n', 'utf8');
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    assert.ok(frontendObserved(), 'watcher to observe the reconfigured frontend input');
     await rewriteApplicationManifest(target, { id: 'renamed-app' });
     await waitForCondition(
       () => observedPaths.includes(path.join(target, 'application.json')),

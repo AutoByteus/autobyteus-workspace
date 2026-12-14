@@ -1,0 +1,59 @@
+Sun Dec 13 14:53:00 UTC 2026
+B-REUSE 006, test impact after a99113d78a. Reviewed build:
+cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64
+git diff --name-status a99113d78a cee95ba020 -- . excluding tickets
+M	.github/release-notes/release-notes.md
+M	autobyteus-server-ts/docker/wsl/Dockerfile.wsl
+M	autobyteus-server-ts/docker/wsl/autobyteus-wsl-start
+M	autobyteus-server-ts/docker/wsl/check-archive.sh
+A	autobyteus-server-ts/docker/wsl/check-listeners.mjs
+A	autobyteus-server-ts/docker/wsl/check-sign-in.mjs
+A	autobyteus-server-ts/docker/wsl/desktop-programs.mjs
+A	autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs
+M	autobyteus-server-ts/docker/wsl/tests/start.test.mjs
+M	autobyteus-web/components/settings/ExtensionsManager.vue
+M	autobyteus-web/components/settings/__tests__/ExtensionsManager.spec.ts
+M	autobyteus-web/components/settings/extensions/ExtensionCard.vue
+M	autobyteus-web/components/settings/sharedFolders/ComputerEnginePanels.vue
+M	autobyteus-web/components/settings/sharedFolders/YourAutoByteusRow.vue
+M	autobyteus-web/localization/messages/en/extensions.ts
+M	autobyteus-web/localization/messages/zh-CN/extensions.ts
+M	autobyteus-web/package.json
+git diff --exit-code 7f7b6d3d8d cee95ba020 outside tickets
+Merge compared to first parent outside tickets
+ .github/release-notes/release-notes.md | 58 ++++++++--------------------------
+ autobyteus-web/package.json            |  2 +-
+ 2 files changed, 14 insertions(+), 46 deletions(-)
+Implementation excerpts; see full logs in evidence/
+IMP-88-low-pid-red.log
+# tests 2
+# pass 1
+# fail 1
+IMP-89-wsl-stop.log
+# tests 16
+# pass 16
+# fail 0
+IMP-90-programs-excerpt.log
+# tests 25
+# pass 25
+# fail 0
+IMP-92-panels-excerpt.log
+ Test Files  7 passed (7)
+      Tests  102 passed (102)
+IMP-96-engine-view.log
+IMP-98-engine-recheck.log
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+IMP-99-fresh-witness-excerpt.log
+# tests 33
+# pass 33
+# fail 0
+# tests 25
+# pass 25
+# fail 0
+IMP-101-sign-in.log
+ Chromium opened the sign-in page; fixture listener closed.
+IMP-103-web-final-excerpt.log
+IMP-104-tree-excerpt.log
+Licensing is consistent.
+Repository artifact hygiene check passed.

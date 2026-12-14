@@ -1,0 +1,17 @@
+# API-06 file-remedy Sun Dec 13 09:58:59 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:58  up  2:47, 8 users, load averages: 36.97 43.32 35.71
+77.6 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+40.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+23.6 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus
+19.9 (Renderer)
+(node:62051) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Start 6 file-remedy
+Test signed listing 1.2.0 0.3.0
+Start ticket file-remedy
+Refused {"name":"Lead Radar","subtitle":"From a file","action":"Reinstall","message":["Made for an older AutoByteus."],"detailPresent":true}
+Refused {"name":"proofline","subtitle":"From a file","action":"Reinstall","message":["Its files are damaged."],"detailPresent":true}
+Production phone real packages {"rows":["LR\nLead Radar\nMade for an older AutoByteus.","PR\nproofline\nIts files are damaged."],"styles":[{"rowOpacity":"1","iconOpacity":"0.6","filter":"grayscale(1)","name":"rgb(71, 85, 105)","reason":"rgb(146, 64, 14)"},{"rowOpacity":"1","iconOpacity":"0.6","filter":"grayscale(1)","name":"rgb(71, 85, 105)","reason":"rgb(146, 64, 14)"}],"forbidden":[]}
+rc=0
+Sun Dec 13 09:59:24 CET 2026
+ 9:59  up  2:48, 8 users, load averages: 44.76 44.63 36.40

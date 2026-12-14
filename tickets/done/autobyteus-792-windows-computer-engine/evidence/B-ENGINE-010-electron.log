@@ -1,0 +1,106 @@
+# B-ENGINE-010-electron | 2026-12-14T03:35:16Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | macOS arm64, env -i scratch HOME/TMPDIR, load 23.72 27.85 28.64 | cd autobyteus-web; pnpm test:electron --run --maxWorkers=1
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron[39m
+
+ [32m✓[39m updater/__tests__/appUpdater.spec.ts [2m([22m[2m46 tests[22m[2m)[22m[33m 1261[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-tab-manager.spec.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdaterAutomatic.spec.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-shell-controller.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m application/__tests__/managedUpdateSession.spec.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 1734[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdaterAutomaticMac.spec.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdateNotificationRecord.spec.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+[90mstdout[2m | server/__tests__/PortOwnerInspectorFaults.spec.ts[2m > [22m[2mactual advisory inspector faults[2m > [22m[2menforces the real 1000ms subprocess deadline and reaps only its owned child
+[22m[39mAC002 actual deadline receipt {"elapsedMs":1005,"pid":80914,"absent":true}
+
+ [32m✓[39m server/__tests__/PortOwnerInspectorFaults.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 3672[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22menforces the real 1000ms subprocess deadline and reaps only its owned child [33m 1008[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "" does not fabricate an owner [33m 309[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "unstructured text" does not fabricate an owner [33m 366[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "p0\ncnode\n" does not fabricate an owner [33m 345[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "p9007199254740992\ncnode\n" does not fabricate an owner [33m 348[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mempty or malformed evidence "p12\ncnode\npbad\n" does not fabricate an owner [33m 301[2mms[22m[39m
+   [33m[2m✓[22m[39m actual advisory inspector faults[2m > [22mdiscards racing/nonzero partial evidence, recovers fresh, then forgets vanished owners [33m 400[2mms[22m[39m
+ [32m✓[39m server/__tests__/ServerForceStopTree.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1959[2mms[22m[39m
+   [33m[2m✓[22m[39m force-stops a wedged server and its whole tree, leaving no process behind [33m 1957[2mms[22m[39m
+ [32m✓[39m server/__tests__/BackendPortAvailability.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 416[2mms[22m[39m
+   [33m[2m✓[22m[39m nodeUpdateClient (C1)[2m > [22mgives up on a node that does not answer within the timeout (real fetch) [33m 411[2mms[22m[39m
+ [32m✓[39m server/__tests__/WindowsServerManagerPortCheck.spec.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 321[2mms[22m[39m
+ [32m✓[39m privateNetwork/__tests__/nodeRequestFetch.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 261[2mms[22m[39m
+ [32m✓[39m server/__tests__/WindowsServerConnections.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 239[2mms[22m[39m
+ [32m✓[39m server/__tests__/serverOutputLogging.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 131[2mms[22m[39m
+ [32m✓[39m server/__tests__/serverProcessTree.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 105[2mms[22m[39m
+ [32m✓[39m server/__tests__/StartupDelayLifecycle.spec.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 144[2mms[22m[39m
+ [32m✓[39m server/services/__tests__/HealthChecker.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m server/__tests__/BaseServerManager.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m windows/__tests__/windowsStorage.spec.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m server/__tests__/WindowsServerManagerShutdown.spec.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+RESULT {"electron":"42.11.16","cases":[{"id":"AC-002","ok":true,"ms":581,"size":{"width":2560,"height":1800},"tabId":"408beb"},{"id":"AC-001","ok":true,"ms":156,"size":{"width":2560,"height":1800},"tabId":"408beb"},{"id":"AC-005","ok":true,"ms":373,"size":{"width":2560,"height":8000},"tabId":"408beb","boundsBefore":{"x":0,"y":0,"width":1280,"height":900},"boundsAfter":{"x":0,"y":0,"width":1280,"height":900}},{"id":"AC-003","ok":true,"ms":336,"size":{"width":810,"height":1800},"tabId":"ab1a0e","viewportBefore":[980,2176],"viewportAfter":[980,2176]},{"id":"AC-004","ok":true,"ms":181,"size":{"width":2560,"height":1800},"tabId":"76c5d7","attachedWhileShown":true,"attachedWhileMinimized":false},{"id":"AC-004-restored","ok":true,"ms":42,"size":{"width":2560,"height":1800},"tabId":"76c5d7","attachedAfterRestore":true}]}
+ [32m✓[39m browser/__tests__/browser-screenshot-capture.electron.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 7664[2mms[22m[39m
+ [32m✓[39m local-file-protocol/__tests__/local-file-response.spec.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m nodeAccess/__tests__/nodeConnectService.spec.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m __tests__/nodeRegistryStore.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-file-document-request.electron.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 10103[2mms[22m[39m
+ [32m✓[39m windows/__tests__/windowsSetup.spec.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m server/__tests__/platformServerEnvironment.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m server/__tests__/ManagedBackendShutdown.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m server/services/__tests__/AppDataService.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m privateNetwork/__tests__/privateNetworkProxy.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdaterAutoCheck.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/decideNodeAutoUpdate.spec.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdateCheckSchedule.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m local-file-protocol/__tests__/local-file-protocol.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m launch-profile/__tests__/electronLaunchProfile.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m application/__tests__/windowsIpc.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m __tests__/rendererConsoleDiagnostics.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m windows/__tests__/windowsPortHolder.spec.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m server/__tests__/ServerStatusManager.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m shell/__tests__/workspace-shell-window.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/nodeAutoUpdateRecord.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-session-profile.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m __tests__/logger.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 102[2mms[22m[39m
+ [32m✓[39m __tests__/preload.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m launch-profile/__tests__/e2eDataRootSafety.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m server/__tests__/BackendPortBindFaults.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m application/__tests__/ElectronAutomaticUpdateWiring.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m application/__tests__/ApplicationShutdown.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m windows/__tests__/wslHost.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m application/__tests__/ElectronNodeRemovalRevocation.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m server/__tests__/serverRuntimeEnv.spec.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-file-document-request.spec.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-tab-page-operations.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-view-factory.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-runtime.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m application/__tests__/startWindowsNode.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m application/__tests__/ElectronInstallPreparation.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m links/__tests__/externalLinkIpc.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m updater/__tests__/disabledAppUpdater.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m shell/__tests__/workspace-shell-window-registry.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m nodeAccess/__tests__/nodeCredentialAttacher.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdateChannelStore.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m updater/__tests__/electronUpdaterCachedDownload.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m nodeAccess/__tests__/nodeCredentialStore.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdateErrorClassifier.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m nodeAutoUpdate/__tests__/nodeAutoUpdateIpc.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appUpdateAutomaticStore.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-tab-observers.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m updater/__tests__/appReleasePage.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m browser/__tests__/browser-screenshot-artifact-writer.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m browser/__tests__/register-browser-shell-ipc-handlers.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m __tests__/localFileValidation.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m launch-profile/__tests__/e2eLaunchPreflight.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m __tests__/appDataPaths.spec.ts [2m([22m[2m1 test[22m[2m)[22m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m77 passed[39m[22m[90m (77)[39m
+[2m      Tests [22m [1m[32m688 passed[39m[22m[90m (688)[39m
+[2m   Start at [22m 04:35:18
+[2m   Duration [22m 43.69s[2m (transform 797ms, setup 0ms, collect 2.80s, tests 29.01s, environment 12ms, prepare 3.38s)[22m
+
+exit=0

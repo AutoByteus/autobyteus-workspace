@@ -1,13 +1,14 @@
 # Electron Packaging and Server Management
 
-This document describes the design and implementation of the **Electron desktop packaging** in autobyteus-web, which bundles and manages a local Node.js backend server for a fully self-contained desktop application.
+This document describes the design and implementation of the **Electron desktop packaging** in autobyteus-web, which runs a local AutoByteus backend server for the desktop application. On macOS and Linux the app bundles that server. On Windows it carries no server: AutoByteus runs in its own WSL Linux ([Windows: AutoByteus in its own Linux](#windows-autobyteus-in-its-own-linux)).
 
 ## Overview
 
 AutoByteus is packaged as an Electron application that:
 
 - Provides a native desktop experience across Windows, macOS, and Linux
-- Bundles a prepared Node.js backend server with production dependencies and native modules
+- Bundles, on macOS and Linux, a prepared Node.js backend server with production dependencies and native modules
+- Sets up and runs, on Windows 11 x64, its own WSL Linux that holds the server
 - Manages the server lifecycle automatically
 - Uses IPC for secure communication between main and renderer processes
 
@@ -25,9 +26,14 @@ graph TB
         Factory[ServerManagerFactory]
         Status[ServerStatusManager]
         Base[BaseServerManager]
+        Native[NativeServerManager]
         Linux[LinuxServerManager]
         Mac[MacOSServerManager]
         Win[WindowsServerManager]
+    end
+
+    subgraph WindowsOnly["Windows only"]
+        WSL[Own WSL Linux<br/>AutoByteus distribution]
     end
 
     subgraph Resources
@@ -37,13 +43,16 @@ graph TB
 
     Main --> Factory
     Factory --> Linux & Mac & Win
-    Linux & Mac & Win --> Base
+    Linux & Mac --> Native
+    Native --> Base
+    Win --> Base
+    Win --> WSL
     Main --> Status
     Status --> Base
     Main <--> Preload
     Preload <--> Renderer
-    Base --> Server
-    Base --> Data
+    Native --> Server
+    Native --> Data
 ```
 
 ## Directory Structure
@@ -64,7 +73,8 @@ autobyteus-web/
 │   │   ├── baseServerManager.ts      # Abstract base class
 │   │   ├── linuxServerManager.ts     # Linux implementation
 │   │   ├── macOSServerManager.ts     # macOS implementation
-│   │   ├── windowsServerManager.ts   # Windows implementation
+│   │   ├── nativeServerManager.ts    # Shared by macOS and Linux (bundled server)
+│   │   ├── windowsServerManager.ts   # Windows: holds the WSL starter
 │   │   ├── serverManagerFactory.ts   # Factory pattern
 │   │   ├── serverStatusManager.ts    # Status bridge/events
 │   │   ├── serverStatusEnum.ts       # Status enum
@@ -108,7 +118,7 @@ Abstract class providing platform-agnostic server lifecycle management:
 | `isRunning()`     | Check if server is running and ready    |
 | `getServerUrls()` | Get all API endpoint URLs               |
 | `getServerPort()` | Return the active profile-selected port |
-| `getAppDataDir()` | Application data directory              |
+| `getAppDataDir()` | Application data directory (macOS and Linux) |
 
 Key features:
 
@@ -152,8 +162,8 @@ HTTP health. Graceful stop requests the backend's shared close owner, including
 startup cancellation; success requires a complete result and exit code zero,
 not merely signal delivery or pipe EOF. Missing/failed acknowledgement,
 disconnection and forced fallback remain incomplete cleanup, not clean success.
-Windows uses this application request before its bounded captured-child force
-fallback, so taskkill alone is not treated as graceful host cleanup.
+Windows does not use this protocol: its server runs inside WSL, and the app
+stops it there ([Windows: AutoByteus in its own Linux](#windows-autobyteus-in-its-own-linux)).
 
 The desktop waits up to 20 s for the server to exit; the server bounds its own
 cleanup at 10 s and then sweeps the processes it started, so a busy quit
@@ -166,10 +176,11 @@ reads the process table asynchronously (2 s timeout) and records the server's
 descendants in its process group and the groups they lead, sends them SIGTERM
 (runtime CLIs end their own tool commands on SIGTERM, not on SIGKILL or EOF),
 SIGKILLs the server, and after up to 1.5 s SIGKILLs the recorded survivors. The
-2 s exit confirmation is unchanged. Windows keeps `taskkill /pid <pid> /f /t`.
+2 s exit confirmation is unchanged.
 
 `ApplicationShutdown` prevents normal `will-quit` completion until shared
-resource cleanup finishes, with a 30-second application deadline and log flush.
+resource cleanup finishes, with a 30-second application deadline (210 seconds on
+Windows, where the WSL stop is slower) and log flush.
 Repeated quit requests share the work; the updater's explicit installation path
 uses the same preparation. Backend restart and application quit drain the host's
 owned native command scope, including work retained after an agent ends;
@@ -194,8 +205,7 @@ it does not fail, kill/restart the backend, or launch another child. The existin
 status snapshot carries that message while remaining STARTING or RESTARTING.
 Only current-child health establishes readiness. Genuine setup, structured fatal,
 and process failures still terminate startup; explicit stop cancels pending
-observations, including the Windows no-close cleanup path. Old attempt cleanup
-cannot clear a successor.
+observations. Old attempt cleanup cannot clear a successor.
 
 The loading overlay and server monitor display the notice with existing diagnostics.
 Ready, error, or a new attempt clears it. A living but unresponsive backend may stay
@@ -207,16 +217,115 @@ not by launching against a user's existing profile.
 
 ### Platform-Specific Managers
 
-| Platform | Class                  | Entrypoint              |
-| -------- | ---------------------- | ----------------------- |
-| Linux    | `LinuxServerManager`   | `dist/app.js` (Node)    |
-| macOS    | `MacOSServerManager`   | `dist/app.js` (Node)    |
-| Windows  | `WindowsServerManager` | `dist/app.js` (Node)    |
+| Platform | Class                  | What it starts                                     |
+| -------- | ---------------------- | -------------------------------------------------- |
+| Linux    | `LinuxServerManager`   | The bundled `dist/app.js` (Node)                   |
+| macOS    | `MacOSServerManager`   | The bundled `dist/app.js` (Node)                   |
+| Windows  | `WindowsServerManager` | The starter inside the app's own WSL Linux (`wsl.exe`) |
 
-Each extends `BaseServerManager` and implements:
+`LinuxServerManager` and `MacOSServerManager` extend `NativeServerManager`, which
+extends `BaseServerManager` and owns the bundled server root (`getServerRoot()`),
+its data folder and its reset. `WindowsServerManager` extends `BaseServerManager`
+directly. Each implements `launchServerProcess()`.
 
-- `getServerRoot()` - Returns path to the bundled server root directory
-- `launchServerProcess()` - Spawns the server with correct environment
+### Windows: AutoByteus in its own Linux
+
+On Windows 11 x64 the app installs no server and runs none natively
+(autobyteus-792). Its node lives in a WSL 2 distribution of its own, named
+`AutoByteus`, on the drive chosen at the first start
+(`<drive>:\AutoByteus\Linux`). The window reaches it at
+`http://localhost:29695` and treats it as the app's own node, except that it does
+not share this PC's files: agents see Windows folders only through the Shared
+folders list. macOS and Linux are unchanged.
+
+**What the Linux is.** The release's WSL archive: the server Docker image built
+from the same commit, with the WSL layer
+(`autobyteus-server-ts/docker/wsl/layer/`), exported as `tar.gz`. It runs like a Docker
+node: a root start script (`/usr/local/bin/autobyteus-wsl-start`) mounts only the
+recorded folders, starts the node desktop (TigerVNC on a private Unix socket,
+Xfce, Chromium) and runs the node starter as `vncuser`, which is not a sudoer.
+WSL's Windows drive automount, `fstab` mounts and Windows interop are off
+(`wsl.conf`). The desktop's programs wait for their screen server before they
+start (`wait-for-x-wsl.sh`, at most 30 seconds): a program started earlier falls
+back to loopback TCP, and WSL's mirrored networking does not refuse a closed
+127.0.0.1 port, so it waited about two minutes and the desktop stayed black.
+
+**First start** (`electron/windows/windowsSetup.ts`):
+
+1. Checks: Windows 11, x64, virtualization on, and a drive with room. C: must
+   keep at least 10 GB free after the setup, and the setup stops when C: would
+   keep less than 5 GB. Another drive is preferred when one fits.
+2. Turns on WSL when it is off (`wsl --install --no-distribution`, with Windows's
+   permission prompt), then asks for one restart. A `RunOnce` entry reopens the
+   app after it. **Restart now** restarts the PC; if Windows refuses, the screen
+   says to restart from the Start menu, offers Windows's message under Copy
+   details and keeps Restart now to try again. Windows programs are started with
+   a reduced environment (`wslHost.ts`), which must keep `COMPUTERNAME`:
+   `shutdown.exe` exits 203 without it.
+3. Downloads the archive of the app's own version from the GitHub release:
+   `autobyteus-wsl-<version>-x64.json` and the parts it lists
+   (`.tar.gz.001`, …). Each part and the joined file are checked against their
+   SHA-256; a stopped download continues from the last whole part
+   (`wslArchive.ts`).
+4. Imports it (`wsl --import … --version 2`), removes the download and starts
+   the server.
+
+**Later starts, quit and restart.** A later start goes straight to the server.
+The app holds `wsl.exe … autobyteus-wsl-start --start` open and hands it the
+launch credential on stdin. Quit asks the starter to stop inside the Linux
+(`--stop`) and, if that fails, terminates only this distribution. **Your
+AutoByteus → Restart** restarts the server; the Wi-Fi setup's restart button also
+runs `wsl --shutdown`, which stops every WSL Linux on the PC, Docker Desktop's
+included.
+
+**The layer follows the app** (`electron/windows/wslLayer.ts`). The files the
+WSL build writes on top of the base image (`docker/wsl/layer/`) ship in the
+Windows app as `resources/wsl-layer.tar`. Before each start the app pipes that
+tar into the Linux and runs `install-wsl-layer.sh` as root; the image build runs
+the same script. When the Linux already holds the layer's id
+(`/etc/autobyteus/wsl-layer-id`) it changes nothing. Otherwise it makes and checks
+every file first, then replaces them and writes the id last. A failure is logged
+and the Linux starts with its earlier files; the next start tries again. When
+`wsl.conf` changed, the app terminates the distribution before starting it.
+
+- A layer file may use only what every released archive already has. A change
+  that needs a new package, base image or starter cannot go this way: it needs
+  the base replaced, which the app cannot do yet.
+- The id is a hash of the files' bytes, and the archive is built on Linux but the
+  app on Windows: `.gitattributes` checks the layer out with LF, and the Windows
+  build fails on a carriage return or, in CI, on a file that differs from `HEAD`.
+
+**Updates.** The archive is used only to set the Linux up. After a desktop
+update, the layer is brought to the app's version before the start (above), and
+the app asks the node to switch to the app's own version before the
+window uses it, with the same signed server packages (`linux-x64`) and the same
+starter rollback as a Docker node
+(`windowsServerManager.ts`, `afterHealth`).
+
+**Shared folders.** `%USERPROFILE%\AutoByteus-Shared` is always mounted, at
+`/home/vncuser/AutoByteus-Shared`. Another Windows folder is mounted at
+`/mnt/<drive>/…` with Read or Read, write, only after the user picks it. The app
+keeps the list in `windows-shared-folders.json` in its `userData` and refuses a
+drive root, the user profile, system and application data folders, folders that
+hold sign-in keys and AutoByteus's own folder (`windowsSharedFolders.ts`,
+`windowsPaths.ts`). Only local drive paths are accepted.
+
+**Other devices.** Under WSL's default NAT networking only this PC reaches the
+node, so the app offers the two `.wslconfig` lines for mirrored networking, the
+Hyper-V firewall command and a WSL restart. It changes neither file nor firewall
+itself.
+
+**Installing an update.** The update installs without the installer's pages and
+reopens the app: the app calls `quitAndInstall(true, true)`, and the installer
+also makes itself silent when `electron-updater` starts it (`customInit` in
+`build/windows/uninstall.nsh`), because the arguments come from the version
+already installed. An install for all users still shows Windows' permission
+prompt; if the user declines it, nothing is installed and the app stays closed
+until it is opened again.
+
+**Uninstall** (`build/windows/uninstall.nsh`). An interactive uninstall asks
+whether to remove **Your AutoByteus** and all its data; the default is to keep
+it for the next install. A silent or update uninstall always keeps it.
 
 ### ServerStatusManager
 
@@ -353,7 +462,7 @@ unvalidated renderer URL path.
 | `read-local-text-file` | Securely read local file content |
 | `open-external-link`   | Open URL in system browser       |
 | `application-page:open-url` | Open an application's outside link in the system browser after the host's checks (`{ applicationId, url }`; `http`/`https` only, checked again here; logs the application, never the URL; autobyteus-749) |
-| `reset-server-data`    | Destructively clear the entire server app-data directory, including the application DB and derived vault key |
+| `reset-server-data`    | Destructively clear the entire server app-data directory, including the application DB and derived vault key (macOS and Linux; refused on Windows) |
 | `get-platform`         | Return OS platform string        |
 
 ### App Lifecycle
@@ -445,12 +554,16 @@ const options: Configuration = {
   extraMetadata: { main: "dist/electron/main.js" },
   asar: true,
   mac: {
+    extraResources: [{ from: "resources/server", to: "server" }],
     hardenedRuntime: true,
     entitlements: "build/entitlements.mac.plist",
     sign: "./build/dist/macSign.js",
   },
+  linux: {
+    extraResources: [{ from: "resources/server", to: "server" }],
+  },
+  nsis: { include: "build/windows/uninstall.nsh" }, // Windows carries no server
   extraResources: [
-    { from: "resources/server", to: "server" },
     { from: "build/icons", to: "icons" },
     NO_VNC_THIRD_PARTY_NOTICE_EXTRA_RESOURCE,
     ...PRODUCT_LICENSE_EXTRA_RESOURCES,
@@ -471,7 +584,7 @@ Every desktop build ships the AutoByteus product licence. `build/scripts/product
 - `PRODUCT_COPYRIGHT` is the electron-builder `copyright` value. It becomes the macOS About-panel line (`NSHumanReadableCopyright`) and the Windows `LegalCopyright` file property. Do not override the About panel in code.
 - The build preflight in `build/scripts/build.ts` fails if any of the three source files is missing.
 
-`tests/integration/product-license-packaging.integration.test.ts` covers this contract. The licensing model itself is defined in the root `LICENSING.md`. `scripts/check_licensing.py` guards it and runs as a gate in every release workflow.
+`tests/integration/build-release/product-license-packaging.integration.test.ts` covers this contract. The licensing model itself is defined in the root `LICENSING.md`. `scripts/check_licensing.py` guards it and runs as a gate in every release workflow.
 
 ### Platform Targets
 
@@ -602,7 +715,7 @@ the following together:
 4. the versioned notice filename, package/commit provenance, corresponding-source
    links, upstream license contents, and helper constants;
 5. generic web, Electron renderer, and packaged application notice outputs; and
-6. `tests/integration/novnc-package-contract.integration.test.ts`, focused VNC
+6. `tests/integration/computers/novnc-package-contract.integration.test.ts`, focused VNC
    lifecycle coverage, Nuxt generation, and a desktop package smoke build.
 
 Do not move to a future stable noVNC release merely because its version is newer.
@@ -638,10 +751,10 @@ The package keeps the ordinary `AutoByteus` product name, app ID, signing
 configuration, and release/update channel in both runtime profiles. E2E values
 are launch inputs; there is no separate E2E artifact or artifact naming scheme.
 
-`scripts/prepare-server.sh` / `scripts/prepare-server.mjs` build the Node server, deploy it into `resources/server`, and rebuild native modules (e.g., `node-pty`) for the Electron runtime. Native rebuilds use the direct `@electron/rebuild` dev dependency, exposed through the `electron-rebuild` CLI, and the scripts fail if that workspace-provided CLI is unavailable. Do not add a `pnpm dlx electron-rebuild` fallback: ad-hoc fallback installs can resolve a rebuild stack that is not reviewed with the pinned Electron ABI.
-The server package holds runtime content only: `autobyteus-server-ts/package.json` `files` lists `dist`, `prisma` and `application-packages` (plus the files npm and pnpm always include), and the scripts deploy it with `pnpm deploy --legacy --prod`, so development packages stay out. The Prisma CLI, which the running server starts to migrate its database, is therefore a production dependency of the server. Every install of a release build follows `pnpm-lock.yaml` (`--frozen-lockfile`): both prepare scripts, the Docker builder and the release workflow. The one exception in kind is the Windows staging install: it needs a flat `node_modules`, which pnpm does not produce from the lockfile, so `prepare-server.mjs` runs `npm install` bounded by `--before=<time>`: nothing published after the commit being built enters the package. The time is the commit time of the checkout, or `AUTOBYTEUS_NPM_BEFORE` (ISO 8601) when an older commit is rebuilt; with neither the build stops. It is a bound, not an identity. `pnpm deploy` also leaves a mirrored `node_modules/.bin` folder under `autobyteus-server-ts/autobyteus-web/`; both scripts remove it. Source checks for these rules: `scripts/tests/test_install_from_lockfile.py` and `autobyteus-server-ts/tests/architecture/server-package-contents.test.ts`.
-`prepare-server.mjs` (the Windows preparer) builds the server bundle in a staging folder, `autobyteus-web/.server-packaging-stage/`, which is rebuilt from nothing every run and published to `resources/server`; it removes the folder at the end of every run, also when a step fails, and git ignores it in case a run is killed, so no staging files are left in the package after a desktop build (autobyteus-609).
-After staging, both scripts (and the Docker server package, `Dockerfile.monorepo`) remove the Claude Agent SDK's platform binary packages (`@anthropic-ai/claude-agent-sdk-<platform>`, about 200 MB each) with `scripts/claude-agent-sdk-binary-packaging.mjs`: Claude runs use the user's installed `claude`, and the server always passes its path, so the SDK never loads its own copy. The SDK package `@anthropic-ai/claude-agent-sdk` stays; the step fails the build if it is missing (autobyteus-514).
+`scripts/prepare-server.sh` (macOS and Linux) builds the Node server, deploys it into `resources/server`, and rebuilds native modules (e.g., `node-pty`) for the Electron runtime. Native rebuilds use the direct `@electron/rebuild` dev dependency, exposed through the `electron-rebuild` CLI, and the script fails if that workspace-provided CLI is unavailable. Do not add a `pnpm dlx electron-rebuild` fallback: ad-hoc fallback installs can resolve a rebuild stack that is not reviewed with the pinned Electron ABI.
+The server package holds runtime content only: `autobyteus-server-ts/package.json` `files` lists `dist`, `prisma` and `application-packages` (plus the files npm and pnpm always include), and the script deploys it with `pnpm deploy --legacy --prod`, so development packages stay out. The Prisma CLI, which the running server starts to migrate its database, is therefore a production dependency of the server. Every install of a release build follows `pnpm-lock.yaml` (`--frozen-lockfile`): the prepare script, the Docker builder and the release workflow. `pnpm deploy` also leaves a mirrored `node_modules/.bin` folder under `autobyteus-server-ts/autobyteus-web/`; the script removes it. Source checks for these rules: `scripts/tests/test_install_from_lockfile.py` and `autobyteus-server-ts/tests/architecture/build-release/server-package-contents.test.ts`.
+On Windows `prepare-server` does nothing and says so: the Windows app carries no server. Its server is in the release's WSL archive, which the `build-wsl` job of the desktop release workflow builds with `scripts/release/build-wsl-archive.sh`, on every release and build-only run; `autobyteus-server-ts/docker/wsl/check-archive.sh` checks the rejoined archive before it is published.
+After staging, the script (and the Docker server package, `Dockerfile.monorepo`) remove the Claude Agent SDK's platform binary packages (`@anthropic-ai/claude-agent-sdk-<platform>`, about 200 MB each) with `scripts/claude-agent-sdk-binary-packaging.mjs`: Claude runs use the user's installed `claude`, and the server always passes its path, so the SDK never loads its own copy. The SDK package `@anthropic-ai/claude-agent-sdk` stays; the step fails the build if it is missing (autobyteus-514).
 The web project only calls the server packaging boundary; any shared server-side prerequisites remain owned by `autobyteus-server-ts` rather than being prepared directly from `autobyteus-web`.
 
 Renderer contract packages that Nuxt consumes only while generating the renderer
@@ -980,6 +1093,12 @@ For updater compatibility, published release assets must include:
   - `*.zip`, `*.zip.blockmap`
   - `latest-mac.yml`
 
+- Windows:
+  - `*.exe`, `latest.yml`
+  - `autobyteus-wsl-<version>-x64.json` and every part it lists
+    (`autobyteus-wsl-<version>-x64.tar.gz.001`, …, each at most
+    1,900,000,000 bytes); the installed app needs them at its first start
+
 The desktop release workflow (`.github/workflows/release-desktop.yml`) is aligned to upload these files.
 
 ### Release-Preparation Window
@@ -1025,7 +1144,7 @@ manual-install recovery instruction.
 
 ## Server Resource Packaging
 
-The bundled server is located at `resources/server/` and includes:
+On macOS and Linux the bundled server is located at `resources/server/` and includes (the Windows package has none):
 
 | File/Directory       | Purpose                                   |
 | -------------------- | ----------------------------------------- |
@@ -1111,7 +1230,7 @@ Where:
 
 - **Linux**: `~/.autobyteus/`
 - **macOS**: `~/.autobyteus/`
-- **Windows**: `%USERPROFILE%\\.autobyteus\\`
+- **Windows**: the server data is inside the app's WSL Linux, in `/home/autobyteus/data`. `%USERPROFILE%\.autobyteus\` still holds the desktop's logs, and in `server-data` any data of a native Windows AutoByteus from before autobyteus-792, which the app neither moves nor deletes
 
 Electron/Chromium production `userData` remains in the normal product-named OS
 application-data directory. Existing production state is directly usable; this
@@ -1182,6 +1301,10 @@ pnpm test:e2e:electron:isolation \
   --executable /absolute/path/to/AutoByteus \
   --output-dir test-results/electron-launch-profile
 ```
+
+On Windows an E2E launch gets a distribution of its own,
+`AutoByteus-E2E-<hash of its data root>`, inside that root, so it never touches
+`AutoByteus` (`electron/launch-profile/windowsDistribution.ts`).
 
 `prepareElectronE2ELaunch()` builds by default or reuses the selected exact
 artifact, chooses or validates a non-default port, and creates a unique safe
@@ -1334,6 +1457,7 @@ platform validation responsibility rather than an inferred pass.
 - Backend policy:
   - macOS arm64 uses the MLX worker bundle
   - macOS x64, Linux x64, and Windows x64 use the `faster-whisper` worker bundle
+  - a Windows desktop's own node runs in WSL, so it installs the Linux x64 build
 
 #### Capture Startup And Ownership
 
@@ -1384,7 +1508,7 @@ Synthetic archive-timestamp hazards are not proof of an actual installed failure
 These destination/resource rules do not change runtime release assets, local
 model policy, the `transcribe` action's result shape or the extension's saved settings. See
 [Projects](projects.md#optional-local-voice-destination) for Project/Task authoring scope
-and the [composer voice lifetime regression](../tests/e2e/composer-voice-lifetime-probe.mjs)
+and the [composer voice lifetime regression](../tests/e2e/extensions/composer-voice-lifetime-probe.mjs)
 for repeatable renderer/native-browser coverage and its evidence limits.
 
 ## Related Documentation

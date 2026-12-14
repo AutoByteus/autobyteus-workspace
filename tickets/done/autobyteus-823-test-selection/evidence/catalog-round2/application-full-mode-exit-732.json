@@ -1,0 +1,86 @@
+{
+ "name": "application-full-mode-exit-732",
+ "picked": [
+  "agent-runs",
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "collaboration",
+  "composer",
+  "conversation-view",
+  "migrations",
+  "node-access",
+  "orgs",
+  "others",
+  "phone",
+  "projects",
+  "remote-collaboration",
+  "restart-resume",
+  "rt-native",
+  "run-history",
+  "run-settings",
+  "server-lifecycle",
+  "settings",
+  "streaming",
+  "teams",
+  "web-shell",
+  "workspaces"
+ ],
+ "why": {
+  "app-pages": "The entered-app host, bar, Full screen control, running rows and chips, Stop dialog, simplified application page and card are all rewritten, and the immersive panel is removed.",
+  "app-runtime": "Adds the run-control service for Enter and Stop, stop marks, the launcher gate, the running feed, observer working state, tool refusal for a stopped app, and folder-record storage.",
+  "app-config": "The setup page and Configure are simplified, the launch configuration view gains defaultWorkspaceRootPath, and the default agent folder changes to workspace/.",
+  "app-catalog": "Install, replace and remove now allocate or keep a short folder record, and a never-opened app that is removed must not leave stray state.",
+  "run-history": "App runs and app folders are hidden by default, owner fields are added, deleting an app run is refused, and the new setting switches them back on.",
+  "workspaces": "WorkspaceManager hides or labels app folders, and the workspace sections get no remove or add button for them.",
+  "agent-runs": "Run lifecycle observation gains working and waiting phases, a user stop of an app run is routed to the host, and a run's request is recorded as its title.",
+  "teams": "Team run service emits working phases, routes terminateTeamRun for app-owned runs, and team history gets visibility and owner fields.",
+  "orgs": "Org lists reuse the team run and history services, and the change to run status and visibility reaches them.",
+  "collaboration": "Collaboration root history inherits the run-history filtering, and app-owned runs are handled in collaboration lookups.",
+  "migrations": "Adds the application short-folders migration, rewrites run references, adds a new capability, and requires classifying every earlier migration that writes workspaceRootPath.",
+  "server-lifecycle": "Startup holds application storage until the migration is terminal, composition roots change, a server setting is added, and the new REST route, WebSocket and GraphQL types are registered.",
+  "settings": "Adds the Show application runs switch, renames the Applications card, and moves Settings from its own layout into the default layout.",
+  "web-shell": "The default layout hosts the kept pages, the left panel and icon strip get running rows and a dot, the Settings layout is removed, and the Full screen presentation is renamed.",
+  "streaming": "A new running-applications feed arrives, run lifecycle events change, and the run view is hydrated read-only.",
+  "composer": "For an app-owned run the message box is replaced by a notice, and the new-run button is removed.",
+  "conversation-view": "The run view for app-owned runs is read-only with a notice, and the changed run view payload is rendered.",
+  "run-settings": "Model settings are read-only for app runs, and the agent and team editors with the Default or Custom folder are rebuilt.",
+  "node-access": "A new stop REST route and a new /ws/applications/running feed need route permission rules, and the node-access doc says they must not be phone routes.",
+  "restart-resume": "The stop mark must survive a restart, a stopped app stays held after startup, and orchestration recovery now reads A rows that have platform state.",
+  "projects": "The server composition and startup change, and project run lists must be confirmed to be unaffected by app-run hiding.",
+  "remote-collaboration": "Startup e2e and the server composition change, and remote runs share the run-history visibility rule.",
+  "phone": "The phone uses the same web code, so the read-only app run view and the changed run list and settings must be checked there.",
+  "rt-native": "It holds the application-agent-tools tests for the native backend, and the stopped refusal changes the tool invoker."
+ },
+ "expected": 90,
+ "hit": 85,
+ "missed": [
+  [
+   "autobyteus-application-devkit/tests/application-config-export.test.mjs",
+   "app-sdks"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts",
+   "runtime-management"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts",
+   "agent-definitions"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts",
+   "user-files"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts",
+   "agent-packages"
+  ]
+ ],
+ "added": 21,
+ "added_hit": 21,
+ "added_missed": [],
+ "cost_files": 1625,
+ "all_files": 3262,
+ "meta": "{\"seconds\":22.795}"
+}

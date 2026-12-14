@@ -138,7 +138,7 @@ const displayUserName = computed(() => otherOwnerNode.value
   : props.userDisplayName?.trim() || 'You');
 const workspaceId = computed(() => workspaceStore.activeWorkspace?.workspaceId ?? null);
 const isEmbeddedElectronRuntime = computed(
-  () => windowNodeContextStore.isEmbeddedWindow && typeof window !== 'undefined' && Boolean(window.electronAPI),
+  () => windowNodeContextStore.sharesThisComputersFiles && typeof window !== 'undefined' && Boolean(window.electronAPI),
 );
 const displayedAttachments = computed(() =>
   (props.message.contextFilePaths ?? []).map((attachment) => ({

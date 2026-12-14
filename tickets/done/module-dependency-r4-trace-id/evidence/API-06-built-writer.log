@@ -1,0 +1,21 @@
+# API-06-built-writer | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:52:32Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api06.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+--- workspace layout: autobyteus-server-ts/dist with autobyteus-ts linked from the workspace
+lrwxrwxrwx 1 nobody nogroup 19 Dec 13 19:47 node_modules/autobyteus-ts -> ../../autobyteus-ts
+/tmp/api98r4/gate/clone/autobyteus-ts
+--- normal mode
+probe mode=normal root=/tmp/api98r4/gate/clone/autobyteus-server-ts node=v22.23.5
+owner module resolved to /tmp/api98r4/gate/clone/autobyteus-ts/dist/memory/models/raw-trace-item.js
+PASS 1 compiled writer: imports createRawTraceId from "autobyteus-ts/memory/models/raw-trace-item.js", id: input.id ?? createRawTraceId(); no node:crypto, randomUUID or template
+PASS 2 owner createRawTraceId(1720000000123) = rt_1720000000123_c475abd1-8c4e-4749-8700-2951ebd79834
+PASS 3 built writer, user + assistant + turn failure in one millisecond: rt_1720000000123_104256f1-d182-469a-ac58-acbd194a0060 rt_1720000000123_c619276b-ddb8-4c8b-abbc-98c0aae5a377 rt_1720000000123_64e56c37-2784-4625-94c1-29947fe14a61
+PASS 4 stored line 1 equals the old-template record byte for byte with the uuid masked: {"id":"rt_<ms>_<uuid>","ts":1600000000.5,"turn_id":"turn-1","seq":1,"trace_type":"user","content":"hello","source_event":"test-user"}
+PASS 5 supplied id kept: rt_runtime_switch_abc123; a build alone writes nothing (3 records)
+PASS 6 a writer recreated on the same folder adds a fourth distinct id: rt_1720000000123_75b6f841-d49c-4c8c-b921-59d53e4d36bf
+--- sentinel mode (resolve hook replaces only the owner export for the writer's import)
+probe mode=sentinel root=/tmp/api98r4/gate/clone/autobyteus-server-ts node=v22.23.5
+owner module resolved to /tmp/api98r4/gate/clone/autobyteus-ts/dist/memory/models/raw-trace-item.js
+PASS 7 with only the owner export replaced for the writer: appendRawTrace and appendTurnFailure store id "rt_SENTINEL_FROM_OWNER"; a supplied id is still kept (rt_runtime_switch_keepme)
+# exit 0  (2026-12-13T19:52:32Z)

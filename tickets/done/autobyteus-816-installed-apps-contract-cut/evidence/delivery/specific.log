@@ -1,0 +1,10 @@
+GitHub: 27 assets; missing set() extra set()
+6 server files through 2026-12-13T09:54:17Z 4 updater files from 2026-12-13T10:15:39Z
+1.5.16-beta.10 sha256:ceab73de76af8dd560a5cfce0ea7f2a6da32ee2899296957e5cd48ad63166f9a {'amd64': 'sha256:e0f311856395564d1d36bf12f35e740cf2a937b1d1f7c64a8a57d0bb2ac2326b', 'arm64': 'sha256:91ed1bc2e60119aa7bb46178003718157de8be31d761525fc0384b9bdf2069c3'}
+beta sha256:daf75c23232cba4fbb5ad8288e131298f95fe10f913619d9bc9b70ba2f059ba6 {'amd64': 'sha256:f02d4c3fbf0216dc39f571518e7203c014dcea443779444553c0a2ad0c8c397a', 'arm64': 'sha256:d3c6245fe142ccd6a88bae719da214d179ef6eadf37bc041a6b0246c78ab1b99'}
+At release verification, version and beta alias matched; later alias: sha256:daf75c23232cba4fbb5ad8288e131298f95fe10f913619d9bc9b70ba2f059ba6
+Android APK Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49094419330
+Server Docker Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49094419307
+Desktop Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49094419344
+iOS App Store Connect Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49094419287
+['Upload iOS build/test artifacts', 'Upload IPA to App Store Connect/TestFlight', 'Summarize iOS TestFlight upload', 'Upload iOS publish artifacts']

@@ -1,0 +1,30 @@
+# B-LINUX-012-app-output | 2026-12-14T07:27:29Z | 7def4fb3e0 build (run 49225904656 / 49225908790), app code equal to merged b6882cd23a | macOS arm64 host, Lima 2.3.1 vz VM, Ubuntu 24.04 arm64
+# excerpt of the app's own output in that run (604 lines): status changes, server command, every ERROR line except a boxed update notice
+[2026-12-14T07:22:11.239Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+[2026-12-14T07:22:11.265Z] [INFO] [electron] Executing: /tmp/.mount_app.ApNAeNiB/autobyteus /tmp/.mount_app.ApNAeNiB/resources/server/dist/app.js --port 29695 --data-dir /home/normy.guest/.autobyteus/server-data
+[2026-12-14T07:22:16.245Z] [ERROR] [electron.embedded-server.stderr] Overwriting existing tool definition for name: 'search_web'
+[2026-12-14T07:22:16.538Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:16.574Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:16.608Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:21.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:21.207Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:21.215Z] [ERROR] [electron.embedded-server.stderr] Could not connect to LM Studio at http://localhost:1234. Ensure the server is running. fetch failed
+[2026-12-14T07:22:21.215Z] [ERROR] [electron.embedded-server.stderr] Could not connect to Ollama server at http://localhost:11434. Ensure it's running. fetch failed
+[2026-12-14T07:22:21.321Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:21.451Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T07:22:22.414Z] [INFO] [electron] Executing: /tmp/.mount_app.ApNAeNiB/autobyteus /tmp/.mount_app.ApNAeNiB/resources/server/dist/app.js --port 29695 --data-dir /home/normy.guest/.autobyteus/server-data
+[2026-12-14T07:22:25.959Z] [ERROR] [electron.embedded-server.stderr] Overwriting existing tool definition for name: 'search_web'
+[2026-12-14T07:22:26.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:26.212Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:29.473Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:29.571Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:29.632Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T07:22:39.690Z] [ERROR] [electron.server.base-server-manager] Failed to start server: PortConflictError: Backend port 29695 is in use
+[2026-12-14T07:22:39.691Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-14T07:22:39.691Z] [ERROR] [electron] ServerStatusManager: Server error: PortConflictError: Backend port 29695 is in use
+[2026-12-14T07:22:39.691Z] [ERROR] [electron] ServerStatusManager: Restart failed: PortConflictError: Backend port 29695 is in use
+[2026-12-14T07:22:41.183Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T07:22:41.184Z] [INFO] [electron] Executing: /tmp/.mount_app.ApNAeNiB/autobyteus /tmp/.mount_app.ApNAeNiB/resources/server/dist/app.js --port 29695 --data-dir /home/normy.guest/.autobyteus/server-data
+[2026-12-14T07:22:43.628Z] [ERROR] [electron.embedded-server.stderr] Overwriting existing tool definition for name: 'search_web'
+[2026-12-14T07:22:43.706Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T07:22:43.741Z] [INFO] [electron] ServerStatusManager: Emitting status change: running

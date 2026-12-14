@@ -1,0 +1,29 @@
+# API-12 web Sun Dec 13 09:54:40 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:54  up  2:43, 8 users, load averages: 30.54 35.26 29.66
+103.5 Renderer)
+42.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+32.3 Chrome
+20.8 node
+
+> autobyteus@1.5.16-beta.9 test:e2e:application-listing /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-installed-apps-contract-cut/autobyteus-web
+> node tests/e2e/application-listing-probe.mjs -- --output-dir=/private/tmp/a816e/listing-web
+
+Pass: /private/tmp/a816e/listing-web/result.json
+rc=0
+Sun Dec 13 09:56:04 CET 2026
+ 9:56  up  2:44, 8 users, load averages: 81.62 50.46 35.99
+P01 Pass Start: the retired line is removed, writing it is refused, no application process, no list fetch (AC-008, AC-010) 5054 ms
+P02 Pass Applications in the navigation; the page as owner: Available from the list, one list fetch (AC-001, AC-010) 11936 ms
+P03 Pass Install from the list: Installed, Open goes to its page; Info (AC-002) 1151 ms
+P04 Pass Update to x: the new version, saved configuration kept; a failed update keeps the version (AC-003) 1732 ms
+P05 Pass The list without the installed version: needs a newer AutoByteus, then no longer in the list (AC-003) 750 ms
+P06 Pass The list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001) 2615 ms
+P07 Pass Remove… asks first, then the app leaves and its data folder stays (AC-004) 963 ms
+P08 Pass A file: the warning, Install, the same app → Replace; a refused file shows the reason (AC-005) 2592 ms
+P09 Pass A folder: a bad path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed (AC-006) 4727 ms
+P10 Pass Settings: no Applications section; ?section=applications opens the default; Show application runs switches (AC-009) 4599 ms
+P11 Pass A phone's credential in a browser: installed apps open, the owner note, no owner controls (AC-007) 763 ms
+P12 Pass A desktop window bound to a node that needs connecting: the owner note names the node, no owner request (AC-007, DS-001) 2664 ms
+P13 Pass zh-CN: the page reads in Chinese with no raw message keys 944 ms
+P14 Pass A restart with ENABLE_APPLICATIONS=true in .env: the line is removed, the page opens (AC-008) 3713 ms
+Browser 158.0.8127.108 Unexpected browser errors: 0 Product findings: 0 {'firstBackend': 'terminated:2457', 'frontend': 'terminated:4398', 'backend': 'terminated:15843', 'tempRoot': 'removed'}

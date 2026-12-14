@@ -1,0 +1,31 @@
+{
+ "name": "holdout-native-app-tool-search",
+ "picked": [
+  "agent-tools",
+  "app-runtime",
+  "collaboration",
+  "mcp-and-tool-lists",
+  "others",
+  "rt-native",
+  "ts-agent",
+  "ts-tools"
+ ],
+ "why": {
+  "rt-native": "The native runtime's ApplicationAgentTool gets its own definition and maps gateway input errors to ToolArgumentsError. Native tool search and the live-model run also fall here.",
+  "ts-agent": "AgentToolSearch, SearchToolsTool, LlmPhase and ToolPhase change: the signatures take tool instances, and the tool phase appends the schema line to mismatch answers. Their tests change with them.",
+  "ts-tools": "BaseTool now throws the new ToolArgumentsError, and the tools index exports it. The byte-identity check against ToolSchemaProvider output also falls here.",
+  "app-runtime": "Application tools and the shared application-tool gateway must stay unchanged (AC-007). Application-agent-tool suites need to run and prove it.",
+  "agent-tools": "The server's agent_tools module doc changes, and tool-search and call_tool tests assert answer texts. Registered searchable tools get a new mismatch tail.",
+  "mcp-and-tool-lists": "MCP tools are searchable and get their definitions from the instance first. Their reconfiguration behaviour (R-02) and the tool-list tests need re-checking.",
+  "collaboration": "Per-run platform tools such as send_message_to and the discovery tools carry their own definition. They are now resolved instance-first, so tests that assert their search results or request definitions could change."
+ },
+ "expected": 3,
+ "hit": 3,
+ "missed": [],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 618,
+ "all_files": 3256,
+ "meta": "{\"seconds\":8.117}"
+}

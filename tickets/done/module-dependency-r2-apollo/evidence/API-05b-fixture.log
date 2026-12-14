@@ -1,0 +1,62 @@
+# API-05b | 2026-12-12T20:04:35Z | Linux aarch64 Node v22.23.5 | b4219262a37a5432e4961aac3948e3ae8c03905d
+# ISO env NODE_OPTIONS=--require=/tmp/api98r2/cdn.cjs pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/api98r2/API-05b
+# Temporary fixture. No repository code, assertions or product responses changed.
+# /tmp/api98r2/bin/ffmpeg = imageio-ffmpeg 9.0.2 executable; /tmp/pnpmbin/pnpm = Corepack
+# Outside test namespace: in /tmp/api98r2, with private HOME, npm pack monaco-editor@0.55.1 --ignore-scripts --fetch-retries=1 --fetch-timeout=20000 --registry=https://registry.npmjs.org --loglevel=error --json. Verified npm integrity and extracted package/min/vs only.
+eec3721fb6b1dc5a0bd1a73e38a5eb5d0c3791af684f7d2571efb90ad8634871  /tmp/api98r2/monaco-editor-0.55.1.tgz
+# ISO wrapper:
+#!/bin/bash
+set -euo pipefail
+export D=/tmp/api98r2
+before=$(readlink /proc/self/ns/net)
+exec env -i PATH="$D/bin:/tmp/pnpmbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOME=$D/home TMPDIR=$D/tmp COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 NUXT_TELEMETRY_DISABLED=1 LANG=C.UTF-8 unshare --user --map-root-user --net -- bash -ec '
+ip link set lo up
+after=$(readlink /proc/self/ns/net)
+echo "netns $1 -> $after"
+test "$1" != "$after"
+ip -brief link show up
+test "$(ip -o link show up | cut -d: -f2 | xargs)" = lo
+test -z "$(ip -o addr show | grep -vE "^[0-9]+: lo " || :)"
+test -z "$(ip route list)"
+test -z "$(ip -6 route list | grep -v "dev lo" || :)"
+echo "Verified private loopback only; no external routes"
+shift
+exec "$@"
+' iso "$before" "$@"
+# Temporary cdn.cjs (preloaded in probe process only):
+// Temporary API-05b: isolated browser fixture for the exact CDN package, and history evidence.
+if (process.argv[1]?.endsWith('/tests/e2e/mobile-shell-probe.mjs')) {
+  const pw = require('node:module').createRequire(process.argv[1])('playwright-core')
+  const launch = pw.chromium.launch.bind(pw.chromium)
+  const prefix = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs/'
+  const seen = new Set()
+  pw.chromium.launch = async (...args) => {
+    const browser = await launch(...args)
+    const create = browser.newContext.bind(browser)
+    browser.newContext = async (...opts) => {
+      const ctx = await create(...opts)
+      const kind = opts[0]?.isMobile ? 'phone' : 'desktop'
+      await ctx.route(url => url.href.startsWith(prefix), async route => {
+        const name = new URL(route.request().url()).pathname.split('/min/vs/')[1]
+        if (!name || !/^[\w.\/-]+$/.test(name) || name.includes('..')) return route.abort()
+        if (!seen.has(name)) console.log('[local asset]', name)
+        seen.add(name)
+        return route.fulfill({ path: __dirname + '/package/min/vs/' + name,
+          headers: { 'access-control-allow-origin': '*' } })
+      })
+      let count = 0
+      ctx.on('response', r => {
+        if (count >= 8 || r.request().method() !== 'POST' || !r.url().includes('/graphql')) return
+        try {
+          const op = r.request().postDataJSON().operationName
+          if (['ListWorkspaceRunHistory','ListCollaborationRootHistory'].includes(op)) {
+            count++; console.log('[history]', kind, op, r.status())
+          }
+        } catch {}
+      })
+      return ctx
+    }
+    return browser
+  }
+  console.log('[fixture]', prefix)
+}

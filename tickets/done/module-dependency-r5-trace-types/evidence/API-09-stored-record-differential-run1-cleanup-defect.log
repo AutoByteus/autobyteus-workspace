@@ -1,0 +1,29 @@
+# API-09-stored-record-differential | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:22:23Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/record-diff.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+=== CANDIDATE (HEAD c12461563f) ===
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+--- candidate stored lines:
+--- listRawTraceDicts() (normalized)
+{"id":"<id>","ts":<ts>,"turn_id":"turn-0","seq":1,"trace_type":"user","content":"API09 earlier user turn","source_event":"api09"}
+{"id":"<id>","ts":<ts>,"turn_id":"turn-1","seq":1,"trace_type":"llm_request_recovery","content":"LLM request 'turn-1:llm:1' rolled back: synthetic provider failure","source_event":"api09.restore","correlation_id":"llm_recovery_<t>_<n>"}
+{"id":"<id>","ts":<ts>,"turn_id":"turn-2","seq":1,"trace_type":"llm_request_recovery","content":"LLM request 'turn-2:llm:1' rolled back: no source event given","source_event":"LlmPhase.requestRecovery","correlation_id":"llm_recovery_<t>_<n>"}
+{"id":"<id>","ts":<ts>,"turn_id":"turn-3","seq":1,"trace_type":"llm_request_recovery","content":"LLM request 'turn-3:llm:1' rolled back: blank source event","source_event":"LlmPhase.requestRecovery","correlation_id":"llm_recovery_<t>_<n>"}
+--- files under the run memory folder (normalized lines)
+[file agents/agent-api09/raw_traces_active.jsonl] 1095 chars
+  {"id":"<id>","ts":<ts>,"turn_id":"turn-0","seq":1,"trace_type":"user","content":"API09 earlier user turn","source_event":"api09"}
+  {"id":"<id>","ts":<ts>,"turn_id":"turn-1","seq":1,"trace_type":"llm_request_recovery","content":"LLM request 'turn-1:llm:1' rolled back: synthetic provider failure","source_event":"api09.restore","correlation_id":"llm_recovery_<t>_<n>"}
+  {"id":"<id>","ts":<ts>,"turn_id":"turn-2","seq":1,"trace_type":"llm_request_recovery","content":"LLM request 'turn-2:llm:1' rolled back: no source event given","source_event":"LlmPhase.requestRecovery","correlation_id":"llm_recovery_<t>_<n>"}
+  {"id":"<id>","ts":<ts>,"turn_id":"turn-3","seq":1,"trace_type":"llm_request_recovery","content":"LLM request 'turn-3:llm:1' rolled back: blank source event","source_event":"LlmPhase.requestRecovery","correlation_id":"llm_recovery_<t>_<n>"}
+=== BASE (the recovery boundary file at a3492e07f0: literal 'llm_request_recovery' in the file) ===
+97:      traceType: 'llm_request_recovery',
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+=== COMPARE ===
+candidate vs base: stored lines IDENTICAL (11 lines)
+--- stored value check: every stored recovery line carries trace_type llm_request_recovery
+   lines with the exact stored value: 6
+cleanup: probe removed; tracked changes now: 1; probe leftovers: 0
+# exit 0  (2026-12-14T07:22:26Z)

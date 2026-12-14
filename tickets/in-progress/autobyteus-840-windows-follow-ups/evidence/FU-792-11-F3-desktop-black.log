@@ -1,0 +1,37 @@
+FU-792-11 finding F3 — the Computers screen is black for over 2 minutes after every start (v1.5.17-beta.2)
+machine: founder's PC, Windows 11 Home 10.0.22631, Your AutoByteus in mirrored networking (.wslconfig from the Phone access setup card)
+date: 2026-12-14; PC time (UTC+1). commands run over SSH with `wsl.exe -d AutoByteus`
+
+=== seen (founder, on the PC) ===
+Computers > Your AutoByteus: "Connected · Control", black; the desktop appeared after a long wait (FU-792-11-F3-pc-black-screen.jpg)
+
+=== start times (ps lstart) ===
+screen server (Xvnc) started   10:37:48   panel/window manager 10:40:02   -> 134 s   (after the Windows restart)
+screen server (Xvnc) started   10:44:50   panel 10:47:04                  -> 134 s   (after quit/reopen of the app)
+screen server (Xvnc) started   10:52:43   panel 10:54:59                  -> 136 s   (after quit/reopen of the app)
+
+=== what waits (ss -tanp state syn-sent) ===
+127.0.0.1:6099 users:xrdb   seen 10:52:57 .. 10:54:59 (and 10:45:17 .. 10:45:53 on the previous start)
+/var/log/xfce-stderr: "xrdb: Connection timed out", "xrdb: Can't open display ':99'"
+
+=== why ===
+/etc/supervisor/wsl/desktop-wsl.conf starts tigervnc (priority 100) and startxfce4 (priority 200) together; supervisor has no
+"depends_on", so the session starts before the X socket exists. xrdb then tries TCP 127.0.0.1:6099.
+
+=== connect to a port with nothing on it, inside Your AutoByteus (wslinfo: mirrored; tcp_syn_retries 6 = about 127 s) ===
+127.0.0.1 port 6099:  no answer, gave up after 6007 ms
+127.0.0.1 port 18089: no answer, gave up after 6010 ms
+127.0.0.1 port 11434: no answer, gave up after 6010 ms
+::1       port 6099:  refused after 13 ms
+
+=== control ===
+DISPLAY=:99 xrdb -query with the screen server running: rc=0 in 8 ms
+
+=== not done ===
+not re-measured in WSL's default (NAT) networking, where Linux refuses a closed port at once
+
+=== the phone's "Opening your runs…" (FU-792-11-F3-phone-opening-your-runs.jpg, 10:40): NOT reproduced, cause unknown ===
+same mobile page from a Mac on the same network, paired as a temporary phone (revoked afterwards):
+  warm server: tap connect -> run list at 0.7 s, 87 requests, none over 1 s
+  13 s after the server started: run list at 0.6 s, 85 requests, none over 1 s
+health over the network: 12 calls, 12-17 ms

@@ -1,0 +1,24 @@
+# IMP-87-reviewed-tree 2026-12-13T13:35:37Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 717e7dadefee7d1c7f07e979c202bb72797dfda2; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+git diff --check 7e5824ad1e HEAD
+git diff --exit-code 2be8978256 HEAD -- .github/workflows/release-desktop.yml scripts/desktop-package/{desktop-signing-witness.test.mjs,sign-release.mjs,release-record.mjs,verify-release.mjs} scripts/validate_linux_updater_metadata.py
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import {checkSigningCodeToTag,reviewedSigningCode} from './scripts/desktop-package/check-release-trust.mjs'
+const latest = reviewedSigningCode.at(-1), older = reviewedSigningCode.at(-2)
+assert.equal(checkSigningCodeToTag(), '2be8978256')
+const workflow='.github/workflows/release-desktop.yml'
+assert.deepEqual(Object.keys(latest.digests).filter(f=>latest.digests[f]!==older.digests[f]),[workflow])
+console.log('Committed signing-code match:',latest.reviewedAt, latest.digests[workflow])
+JS
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+Committed signing-code match: 2be8978256 d518d01c2975e5aacd29a917b5efee6fd7455bdcf8edf8f3ada74160475a2576
+Licensing is consistent.
+Tracked files scanned: 9856
+Repository artifact hygiene check passed.
+Tracked files scanned: 119782
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0

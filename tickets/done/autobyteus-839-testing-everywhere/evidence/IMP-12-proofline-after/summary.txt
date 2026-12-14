@@ -1,0 +1,23 @@
+# Proofline fast layer and live-suite names
+worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-839-proofline; commit: 3212643; dirty paths: 0
+date: 2026-12-14T09:27:02Z; load: { 25.92 42.26 44.43 }; node v22.23.1
+env: env -i HOME=<the user's HOME> PATH TMPDIR=<short temp> CHROME_BIN=<Google Chrome> NODE_OPTIONS=<names reporter + spec>
+scripts: test = node --test "test/!(live)/**/*.test.js"; test:live = node --test "test/live/**/*.test.js"
+
+== npm test
+exit 0; 18s
+ℹ tests 138
+ℹ suites 0
+ℹ pass 133
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 5
+ℹ todo 0
+skip reasons:
+== npm run test:live (no PROOFLINE_LIVE: names only)
+exit 0; 0s
+ℹ tests 1
+ℹ pass 0
+ℹ fail 0
+ℹ skipped 1
+files: 24 in npm test, 1 in test:live

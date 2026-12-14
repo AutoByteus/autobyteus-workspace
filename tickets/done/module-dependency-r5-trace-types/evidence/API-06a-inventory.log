@@ -1,0 +1,117 @@
+# API-06a-inventory | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:19:44Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/inventory.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+pattern: llm_request_recovery|output_limit_recovery|['"]system_instruction['"]|SYSTEM_INSTRUCTIONS_SUPPLIED   (frozen migrations excluded)
+hits at base a3492e07f0: 40 ; hits at HEAD: 37
+=== removed and added hits (HEAD vs base), by file:line:text
+12,13c12,13
+< autobyteus-server-ts/src/agent-memory/domain/models.ts:   sourceEvent: "SYSTEM_INSTRUCTIONS_SUPPLIED";
+< autobyteus-server-ts/src/agent-memory/domain/models.ts:   traceType: "system_instruction";
+---
+> autobyteus-server-ts/src/agent-memory/domain/models.ts:   SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+> autobyteus-server-ts/src/agent-memory/domain/models.ts:   sourceEvent: typeof SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT;
+16,18d15
+< autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:     case "llm_request_recovery":
+< autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:     case "output_limit_recovery":
+< autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:     case "system_instruction":
+31c28
+< autobyteus-ts/src/memory/llm-request-recovery.ts:       traceType: 'llm_request_recovery',
+---
+> autobyteus-ts/src/memory/llm-request-recovery-trace.ts: export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+=== every hit at HEAD, grouped by file
+autobyteus-server-ts/src/agent-collaboration/execution/events/agent-presentation-event.ts:109:  | Correlated<"SYSTEM_INSTRUCTIONS_SUPPLIED", { traceId: string; content: string; ts: number }>
+autobyteus-server-ts/src/agent-collaboration/execution/events/agent-presentation-message-projector.ts:43:    case "SYSTEM_INSTRUCTIONS_SUPPLIED": return parse({ type, payload: { trace_id: event.detail
+autobyteus-server-ts/src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.ts:288:      case AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED: {
+autobyteus-server-ts/src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.ts:298:          eventType: "SYSTEM_INSTRUCTIONS_SUPPLIED",
+autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:220:      case ClaudeSessionEventName.SYSTEM_INSTRUCTIONS_SUPPLIED: {
+autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:226:          eventType: AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED,
+autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-name.ts:2:  SYSTEM_INSTRUCTIONS_SUPPLIED = "system/instructionsSupplied",
+autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-system-instruction-capture.ts:21:    method: ClaudeSessionEventName.SYSTEM_INSTRUCTIONS_SUPPLIED,
+autobyteus-server-ts/src/agent-execution/domain/agent-run-event.ts:4:  SYSTEM_INSTRUCTIONS_SUPPLIED = "SYSTEM_INSTRUCTIONS_SUPPLIED",
+autobyteus-server-ts/src/agent-execution/domain/system-instructions-supplied-event.ts:11:  eventType: AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED;
+autobyteus-server-ts/src/agent-execution/domain/system-instructions-supplied-event.ts:20:  eventType: AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED,
+autobyteus-server-ts/src/agent-memory/domain/models.ts:6:  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-server-ts/src/agent-memory/domain/models.ts:46:  sourceEvent: typeof SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT;
+autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator.ts:113:      case AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED:
+autobyteus-server-ts/src/agent-team-execution/domain/team-agent-event.ts:92:  | Correlated<"SYSTEM_INSTRUCTIONS_SUPPLIED", { traceId: string; content: string; ts: number }>
+autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts:58:    if (event.kind === "system_instruction") return null;
+autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts:121:  kind: "system_instruction";
+autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts:143:): event is EventMonitorReplayEvent => event.kind !== "system_instruction";
+autobyteus-server-ts/src/run-history/projection/history-run-events.ts:35:    if (item.kind === "system_instruction") {
+autobyteus-server-ts/src/run-history/projection/history-run-events.ts:36:      push(AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED, { trace_id: item.activityId, content: item.content, ts: item.ts }, a
+autobyteus-server-ts/src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts:216:        kind: "system_instruction",
+autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:110:      case AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED: {
+autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper.ts:113:        return new ServerMessage(ServerMessageType.SYSTEM_INSTRUCTIONS_SUPPLIED, systemPayload);
+autobyteus-server-ts/src/services/agent-streaming/agent-stream-snapshot.ts:33:  historyFrames(runId, window.replay.filter((item) => item.kind === "system_instruction" || keep(turnIdOfReplayTurnGroup(i
+autobyteus-server-ts/src/services/agent-streaming/models.ts:11:  SYSTEM_INSTRUCTIONS_SUPPLIED = "SYSTEM_INSTRUCTIONS_SUPPLIED",
+autobyteus-server-ts/src/services/agent-streaming/runtime-event-debug.ts:33:  if (event.eventType === AgentRunEventType.SYSTEM_INSTRUCTIONS_SUPPLIED) {
+autobyteus-ts/src/memory/index.ts:37:  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/llm-request-recovery-trace.ts:5:export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+autobyteus-ts/src/memory/memory-manager.ts:437:  /** Hidden recovery note: an `output_limit_recovery` trace (not replayed) plus a USER message linked to it. */
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:1:export const SYSTEM_INSTRUCTION_TRACE_TYPE = 'system_instruction' as const;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:2:export const SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT = 'SYSTEM_INSTRUCTIONS_SUPPLIED' as const;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:9:  source_event: typeof SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:39:    || value.source_event !== SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:49:    source_event: SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/output-limit-recovery-trace.ts:5:export const OUTPUT_LIMIT_RECOVERY_TRACE_TYPE = 'output_limit_recovery';
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:11:  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:140:      source_event: SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+=== the CODE VALUES (a quoted trace type string) outside the owner modules
+autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts:58:    if (event.kind === "system_instruction") return null;
+autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts:121:  kind: "system_instruction";
+autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts:143:): event is EventMonitorReplayEvent => event.kind !== "system_instruction";
+autobyteus-server-ts/src/run-history/projection/history-run-events.ts:35:    if (item.kind === "system_instruction") {
+autobyteus-server-ts/src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts:216:        kind: "system_instruction",
+autobyteus-server-ts/src/services/agent-streaming/agent-stream-snapshot.ts:33:  historyFrames(runId, window.replay.filter((item) => item.kind === "system_instruction" || keep(turnIdOfReplayTurnGroup(i
+autobyteus-ts/src/memory/llm-request-recovery-trace.ts:5:export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:1:export const SYSTEM_INSTRUCTION_TRACE_TYPE = 'system_instruction' as const;
+autobyteus-ts/src/memory/output-limit-recovery-trace.ts:5:export const OUTPUT_LIMIT_RECOVERY_TRACE_TYPE = 'output_limit_recovery';
+=== where the three owner constants are defined (export const ...)
+autobyteus-server-ts/src/app-data-migrations/frozen/autobyteus-ts/memory/models/system-instruction-trace.ts:1:export const SYSTEM_INSTRUCTION_TRACE_TYPE = 'system_instruction' as const;
+autobyteus-ts/src/memory/llm-request-recovery-trace.ts:5:export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:1:export const SYSTEM_INSTRUCTION_TRACE_TYPE = 'system_instruction' as const;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:2:export const SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT = 'SYSTEM_INSTRUCTIONS_SUPPLIED' as const;
+autobyteus-ts/src/memory/output-limit-recovery-trace.ts:5:export const OUTPUT_LIMIT_RECOVERY_TRACE_TYPE = 'output_limit_recovery';
+=== every production use of the owner constants (src, excluding the owner files)
+autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-records.ts:2:import { SYSTEM_INSTRUCTION_TRACE_TYPE } from "autobyteus-ts/memory/models/system-instruction-trace.js";
+autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-records.ts:60:  if (type === TURN_FAILURE_TRACE_TYPE || type === SYSTEM_INSTRUCTION_TRACE_TYPE) return null;
+autobyteus-server-ts/src/agent-memory/domain/models.ts:5:  SYSTEM_INSTRUCTION_TRACE_TYPE,
+autobyteus-server-ts/src/agent-memory/domain/models.ts:6:  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-server-ts/src/agent-memory/domain/models.ts:45:  traceType: typeof SYSTEM_INSTRUCTION_TRACE_TYPE;
+autobyteus-server-ts/src/agent-memory/domain/models.ts:46:  sourceEvent: typeof SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT;
+autobyteus-server-ts/src/agent-memory/services/raw-trace-record-normalizer.ts:4:  SYSTEM_INSTRUCTION_TRACE_TYPE,
+autobyteus-server-ts/src/agent-memory/services/raw-trace-record-normalizer.ts:107:    if (record.trace_type !== SYSTEM_INSTRUCTION_TRACE_TYPE) {
+autobyteus-server-ts/src/agent-memory/services/raw-trace-record-normalizer.ts:111:    parseRawTraceFileAttachments(record.file_attachments, SYSTEM_INSTRUCTION_TRACE_TYPE);
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:1:import { LLM_REQUEST_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/llm-request-recovery-trace.js";
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:2:import { SYSTEM_INSTRUCTION_TRACE_TYPE } from "autobyteus-ts/memory/models/system-instruction-trace.js";
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:4:import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/output-limit-recovery-trace.js";
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:73:    case SYSTEM_INSTRUCTION_TRACE_TYPE:
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:75:    case LLM_REQUEST_RECOVERY_TRACE_TYPE:
+autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:76:    case OUTPUT_LIMIT_RECOVERY_TRACE_TYPE:
+autobyteus-ts/src/memory/index.ts:36:  SYSTEM_INSTRUCTION_TRACE_TYPE,
+autobyteus-ts/src/memory/index.ts:37:  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/llm-request-recovery-trace.ts:5:export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+autobyteus-ts/src/memory/llm-request-recovery.ts:13:import { LLM_REQUEST_RECOVERY_TRACE_TYPE } from './llm-request-recovery-trace.js';
+autobyteus-ts/src/memory/llm-request-recovery.ts:98:      traceType: LLM_REQUEST_RECOVERY_TRACE_TYPE,
+autobyteus-ts/src/memory/memory-manager.ts:61:import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from './output-limit-recovery-trace.js';
+autobyteus-ts/src/memory/memory-manager.ts:439:    const trace = this.appendRawTrace({ turnId: input.turnId, traceType: OUTPUT_LIMIT_RECOVERY_TRACE_TYPE, content: input.content, sourceEvent: 'OutputLi
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:1:export const SYSTEM_INSTRUCTION_TRACE_TYPE = 'system_instruction' as const;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:2:export const SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT = 'SYSTEM_INSTRUCTIONS_SUPPLIED' as const;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:7:  trace_type: typeof SYSTEM_INSTRUCTION_TRACE_TYPE;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:9:  source_event: typeof SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT;
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:37:    || value.trace_type !== SYSTEM_INSTRUCTION_TRACE_TYPE
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:39:    || value.source_event !== SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:47:    trace_type: SYSTEM_INSTRUCTION_TRACE_TYPE,
+autobyteus-ts/src/memory/models/system-instruction-trace.ts:49:    source_event: SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/output-limit-recovery-trace.ts:5:export const OUTPUT_LIMIT_RECOVERY_TRACE_TYPE = 'output_limit_recovery';
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:10:  SYSTEM_INSTRUCTION_TRACE_TYPE,
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:11:  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:138:      trace_type: SYSTEM_INSTRUCTION_TRACE_TYPE,
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:140:      source_event: SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:159:      .filter((record) => record.trace_type !== SYSTEM_INSTRUCTION_TRACE_TYPE);
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:166:      .filter((record) => record.trace_type !== SYSTEM_INSTRUCTION_TRACE_TYPE);
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:197:      .filter((record) => record.trace_type !== SYSTEM_INSTRUCTION_TRACE_TYPE)
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:397:    if (selectedTurnRecords.some((record) => record.trace_type === SYSTEM_INSTRUCTION_TRACE_TYPE)) {
+autobyteus-ts/src/memory/store/run-memory-file-store.ts:406:      || index <= lastSelectedPhysicalIndex && record.trace_type === SYSTEM_INSTRUCTION_TRACE_TYPE,
+# exit 0  (2026-12-14T07:19:45Z)

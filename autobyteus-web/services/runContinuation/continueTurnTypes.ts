@@ -1,9 +1,13 @@
-/** The model a user picked for "Switch and continue" (autobyteus-83): the runtime and the model, as the picker names them. */
+import { continueTurnSwitchToSchema, type ContinueTurnSwitchTo as SwitchWire } from '@autobyteus/agent-presentation-contracts';
+
+/** The picked launch. Null settings ask for this model's defaults. */
 export interface ContinueTurnSwitchTo {
   runtimeKind: string;
   llmModelIdentifier: string;
+  llmConfig: Record<string, unknown> | null;
 }
 
-/** The wire form of a Continue's picked model (`switch_to`), or null for a plain Continue. */
-export const switchToWire = (switchTo: ContinueTurnSwitchTo | null): { runtime_kind: string; llm_model_identifier: string } | null =>
-  switchTo ? { runtime_kind: switchTo.runtimeKind, llm_model_identifier: switchTo.llmModelIdentifier } : null;
+export const switchToWire = (choice: ContinueTurnSwitchTo | null): SwitchWire | null =>
+  choice ? continueTurnSwitchToSchema.parse({
+    runtime_kind: choice.runtimeKind, llm_model_identifier: choice.llmModelIdentifier, llm_config: choice.llmConfig,
+  }) : null;

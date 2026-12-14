@@ -1,0 +1,331 @@
+# Lead Radar: moved files change only in paths; python3 -I probes/check_moved_diff.py <repo> moves/lead-radar.tsv 93fdd25 HEAD (ad29678)
+path-only tests/agent/agent-instructions.test.ts:3
+  - import { FIRST_SEARCH_COMPLETE } from "../src/backend/services/search-result-service.js";
+  + import { FIRST_SEARCH_COMPLETE } from "../../src/backend/services/search-result-service.js";
+path-only tests/agent/agent-instructions.test.ts:7
+  - const instructions = readFileSync(new URL("../src/agents/lead-radar/agent.md", import.meta.url), "utf8");
+  + const instructions = readFileSync(new URL("../../src/agents/lead-radar/agent.md", import.meta.url), "utf8");
+path-only tests/agent/agent-instructions.test.ts:17
+  - const instructions = readFileSync(new URL("../src/agents/lead-radar/agent.md", import.meta.url), "utf8");
+  + const instructions = readFileSync(new URL("../../src/agents/lead-radar/agent.md", import.meta.url), "utf8");
+path-only tests/agent/manifest.test.ts:4
+  - import { PLATFORMS } from "../src/backend/domain/platforms.js";
+  + import { PLATFORMS } from "../../src/backend/domain/platforms.js";
+path-only tests/agent/manifest.test.ts:5
+  - import backend from "../src/backend/index.js";
+  + import backend from "../../src/backend/index.js";
+path-only tests/agent/manifest.test.ts:7
+  - const root = join(import.meta.dirname, "..");
+  + const root = join(import.meta.dirname, "../..");
+path-only tests/start/search-settings.test.ts:3
+  - import { createSearchLaunchService, buildLaunchMessage } from "../src/backend/services/search-launch-service.js";
+  + import { createSearchLaunchService, buildLaunchMessage } from "../../src/backend/services/search-launch-service.js";
+path-only tests/start/search-settings.test.ts:4
+  - import { createSearchReadService } from "../src/backend/services/search-read-service.js";
+  + import { createSearchReadService } from "../../src/backend/services/search-read-service.js";
+path-only tests/start/search-settings.test.ts:5
+  - import { createSearchSettingsService } from "../src/backend/services/search-settings-service.js";
+  + import { createSearchSettingsService } from "../../src/backend/services/search-settings-service.js";
+path-only tests/start/search-settings.test.ts:6
+  - import { unwatchSearchRun } from "../src/backend/services/search-run-monitor.js";
+  + import { unwatchSearchRun } from "../../src/backend/services/search-run-monitor.js";
+path-only tests/start/search-settings.test.ts:7
+  - import { createFakeAppContext, DEFAULT_SNAPSHOT, type FakeAppContext } from "./support/fake-app-context.js";
+  + import { createFakeAppContext, DEFAULT_SNAPSHOT, type FakeAppContext } from "../support/fake-app-context.js";
+path-only tests/results/search-result-service.test.ts:2
+  - import { createSearchResultService, FIRST_SEARCH_COMPLETE } from "../src/backend/services/search-result-service.js";
+  + import { createSearchResultService, FIRST_SEARCH_COMPLETE } from "../../src/backend/services/search-result-service.js";
+path-only tests/results/search-result-service.test.ts:3
+  - import { createFakeAppContext, type FakeAppContext } from "./support/fake-app-context.js";
+  + import { createFakeAppContext, type FakeAppContext } from "../support/fake-app-context.js";
+path-only tests/results/search-result-service.test.ts:4
+  - import { insertRunningSearch, lead, queries, leadList, profile, recordLeadPosts } from "./support/sample-results.js";
+  + import { insertRunningSearch, lead, queries, leadList, profile, recordLeadPosts } from "../support/sample-results.js";
+path-only tests/results/result-rules.test.ts:2
+  - import { createCompanyResultService } from "../src/backend/services/company-result-service.js";
+  + import { createCompanyResultService } from "../../src/backend/services/company-result-service.js";
+path-only tests/results/result-rules.test.ts:3
+  - import { createSearchReadService } from "../src/backend/services/search-read-service.js";
+  + import { createSearchReadService } from "../../src/backend/services/search-read-service.js";
+path-only tests/results/result-rules.test.ts:4
+  - import { createSearchResultService } from "../src/backend/services/search-result-service.js";
+  + import { createSearchResultService } from "../../src/backend/services/search-result-service.js";
+path-only tests/results/result-rules.test.ts:5
+  - import { createFakeAppContext, type FakeAppContext } from "./support/fake-app-context.js";
+  + import { createFakeAppContext, type FakeAppContext } from "../support/fake-app-context.js";
+path-only tests/results/result-rules.test.ts:6
+  - import { insertRunningSearch, lead, leadList, profile, queries, recordLeadPosts, recordResults } from "./support/sample-results.js";
+  + import { insertRunningSearch, lead, leadList, profile, queries, recordLeadPosts, recordResults } from "../support/sample-results.js";
+path-only tests/results/result-rules.test.ts:7
+  - import type { SearchSettings } from "../src/backend/domain/lead-radar-model.js";
+  + import type { SearchSettings } from "../../src/backend/domain/lead-radar-model.js";
+path-only tests/results/quote-matcher.test.ts:2
+  - import { domainOf, isOnDomain, namesProduct, normalizeText, normalizeUrl, quoteFound, websiteIn } from "../src/backend/services/quote-matcher.js";
+  + import { domainOf, isOnDomain, namesProduct, normalizeText, normalizeUrl, quoteFound, websiteIn } from "../../src/backend/services/quote-matcher.js";
+path-only tests/results/read-and-decision.test.ts:2
+  - import { createDraftDecisionService } from "../src/backend/services/draft-decision-service.js";
+  + import { createDraftDecisionService } from "../../src/backend/services/draft-decision-service.js";
+path-only tests/results/read-and-decision.test.ts:3
+  - import { createSearchReadService } from "../src/backend/services/search-read-service.js";
+  + import { createSearchReadService } from "../../src/backend/services/search-read-service.js";
+path-only tests/results/read-and-decision.test.ts:4
+  - import { createSearchResultService } from "../src/backend/services/search-result-service.js";
+  + import { createSearchResultService } from "../../src/backend/services/search-result-service.js";
+path-only tests/results/read-and-decision.test.ts:5
+  - import { createFakeAppContext, type FakeAppContext } from "./support/fake-app-context.js";
+  + import { createFakeAppContext, type FakeAppContext } from "../support/fake-app-context.js";
+path-only tests/results/read-and-decision.test.ts:6
+  - import { insertRunningSearch, lead, queries, profile, recordLeadPosts } from "./support/sample-results.js";
+  + import { insertRunningSearch, lead, queries, profile, recordLeadPosts } from "../support/sample-results.js";
+path-only tests/tavily/tavily.test.ts:2
+  - import { createSearchLifecycleService } from "../src/backend/services/search-lifecycle-service.js";
+  + import { createSearchLifecycleService } from "../../src/backend/services/search-lifecycle-service.js";
+path-only tests/tavily/tavily.test.ts:3
+  - import { unwatchSearchRun } from "../src/backend/services/search-run-monitor.js";
+  + import { unwatchSearchRun } from "../../src/backend/services/search-run-monitor.js";
+path-only tests/tavily/tavily.test.ts:4
+  - import { createSearchLaunchService } from "../src/backend/services/search-launch-service.js";
+  + import { createSearchLaunchService } from "../../src/backend/services/search-launch-service.js";
+path-only tests/tavily/tavily.test.ts:12
+  - } from "../src/backend/services/tavily-client.js";
+  + } from "../../src/backend/services/tavily-client.js";
+path-only tests/tavily/tavily.test.ts:13
+  - import { createTavilySearchService } from "../src/backend/services/tavily-search-service.js";
+  + import { createTavilySearchService } from "../../src/backend/services/tavily-search-service.js";
+path-only tests/tavily/tavily.test.ts:14
+  - import { createFakeAppContext, type FakeAppContext } from "./support/fake-app-context.js";
+  + import { createFakeAppContext, type FakeAppContext } from "../support/fake-app-context.js";
+path-only tests/tavily/tavily.test.ts:15
+  - import { insertRunningSearch } from "./support/sample-results.js";
+  + import { insertRunningSearch } from "../support/sample-results.js";
+path-only tests/lifecycle/search-lifecycle-service.test.ts:2
+  - import { createSearchLaunchService } from "../src/backend/services/search-launch-service.js";
+  + import { createSearchLaunchService } from "../../src/backend/services/search-launch-service.js";
+path-only tests/lifecycle/search-lifecycle-service.test.ts:8
+  - } from "../src/backend/services/search-lifecycle-service.js";
+  + } from "../../src/backend/services/search-lifecycle-service.js";
+path-only tests/lifecycle/search-lifecycle-service.test.ts:9
+  - import { createSearchResultService } from "../src/backend/services/search-result-service.js";
+  + import { createSearchResultService } from "../../src/backend/services/search-result-service.js";
+path-only tests/lifecycle/search-lifecycle-service.test.ts:10
+  - import { unwatchSearchRun } from "../src/backend/services/search-run-monitor.js";
+  + import { unwatchSearchRun } from "../../src/backend/services/search-run-monitor.js";
+path-only tests/lifecycle/search-lifecycle-service.test.ts:11
+  - import { createFakeAppContext, type FakeAppContext } from "./support/fake-app-context.js";
+  + import { createFakeAppContext, type FakeAppContext } from "../support/fake-app-context.js";
+path-only tests/lifecycle/search-lifecycle-service.test.ts:12
+  - import { insertRunningSearch, lead, queries, profile, recordLeadPosts } from "./support/sample-results.js";
+  + import { insertRunningSearch, lead, queries, profile, recordLeadPosts } from "../support/sample-results.js";
+path-only tests/chat/search-chat-service.test.ts:2
+  - import { createSearchChatService, NO_CONVERSATION } from "../src/backend/services/search-chat-service.js";
+  + import { createSearchChatService, NO_CONVERSATION } from "../../src/backend/services/search-chat-service.js";
+path-only tests/chat/search-chat-service.test.ts:3
+  - import { createSearchLaunchService } from "../src/backend/services/search-launch-service.js";
+  + import { createSearchLaunchService } from "../../src/backend/services/search-launch-service.js";
+path-only tests/chat/search-chat-service.test.ts:4
+  - import { createSearchLifecycleService, FOLLOW_FAILED, IDLE_SHUTDOWN_REASON } from "../src/backend/services/search-lifecycle-service.js";
+  + import { createSearchLifecycleService, FOLLOW_FAILED, IDLE_SHUTDOWN_REASON } from "../../src/backend/services/search-lifecycle-service.js";
+path-only tests/chat/search-chat-service.test.ts:5
+  - import { createSearchResultService } from "../src/backend/services/search-result-service.js";
+  + import { createSearchResultService } from "../../src/backend/services/search-result-service.js";
+path-only tests/chat/search-chat-service.test.ts:6
+  - import { isWatched, unwatchSearchRun } from "../src/backend/services/search-run-monitor.js";
+  + import { isWatched, unwatchSearchRun } from "../../src/backend/services/search-run-monitor.js";
+path-only tests/chat/search-chat-service.test.ts:7
+  - import { runInSearchQueue } from "../src/backend/services/search-work-queue.js";
+  + import { runInSearchQueue } from "../../src/backend/services/search-work-queue.js";
+path-only tests/chat/search-chat-service.test.ts:8
+  - import { createFakeAppContext, type FakeAppContext } from "./support/fake-app-context.js";
+  + import { createFakeAppContext, type FakeAppContext } from "../support/fake-app-context.js";
+path-only tests/chat/search-chat-service.test.ts:9
+  - import { insertRunningSearch, lead, queries, profile, recordLeadPosts } from "./support/sample-results.js";
+  + import { insertRunningSearch, lead, queries, profile, recordLeadPosts } from "../support/sample-results.js";
+path-only tests/chat/page-chat.test.ts:2
+  - import { requestOfLaunchMessage } from "../src/backend/domain/launch-message.js";
+  + import { requestOfLaunchMessage } from "../../src/backend/domain/launch-message.js";
+path-only tests/chat/page-chat.test.ts:3
+  - import type { SearchDetail } from "../src/backend/domain/lead-radar-model.js";
+  + import type { SearchDetail } from "../../src/backend/domain/lead-radar-model.js";
+path-only tests/chat/page-chat.test.ts:4
+  - import { buildLaunchMessage } from "../src/backend/services/search-launch-service.js";
+  + import { buildLaunchMessage } from "../../src/backend/services/search-launch-service.js";
+path-only tests/chat/page-chat.test.ts:5
+  - import { changeNotes } from "../src/frontend/change-notes.js";
+  + import { changeNotes } from "../../src/frontend/change-notes.js";
+path-only tests/chat/page-chat.test.ts:6
+  - import { postAge } from "../src/frontend/post-age.js";
+  + import { postAge } from "../../src/frontend/post-age.js";
+path-only tests/chat/page-chat.test.ts:7
+  - import { describeLeadRadarStep, searchConversation } from "../src/frontend/search-chat.js";
+  + import { describeLeadRadarStep, searchConversation } from "../../src/frontend/search-chat.js";
+path-only tests/chat/page-chat.test.ts:8
+  - import { settings } from "./support/sample-results.js";
+  + import { settings } from "../support/sample-results.js";
+path-only tests/deletion/search-deletion-service.test.ts:2
+  - import { createCompanyResultService } from "../src/backend/services/company-result-service.js";
+  + import { createCompanyResultService } from "../../src/backend/services/company-result-service.js";
+path-only tests/deletion/search-deletion-service.test.ts:3
+  - import { createSearchDeletionService } from "../src/backend/services/search-deletion-service.js";
+  + import { createSearchDeletionService } from "../../src/backend/services/search-deletion-service.js";
+path-only tests/deletion/search-deletion-service.test.ts:4
+  - import { createSearchLaunchService } from "../src/backend/services/search-launch-service.js";
+  + import { createSearchLaunchService } from "../../src/backend/services/search-launch-service.js";
+path-only tests/deletion/search-deletion-service.test.ts:5
+  - import { createSearchLifecycleService } from "../src/backend/services/search-lifecycle-service.js";
+  + import { createSearchLifecycleService } from "../../src/backend/services/search-lifecycle-service.js";
+path-only tests/deletion/search-deletion-service.test.ts:6
+  - import { createSearchReadService } from "../src/backend/services/search-read-service.js";
+  + import { createSearchReadService } from "../../src/backend/services/search-read-service.js";
+path-only tests/deletion/search-deletion-service.test.ts:7
+  - import { createSearchResultService } from "../src/backend/services/search-result-service.js";
+  + import { createSearchResultService } from "../../src/backend/services/search-result-service.js";
+path-only tests/deletion/search-deletion-service.test.ts:8
+  - import { unwatchSearchRun } from "../src/backend/services/search-run-monitor.js";
+  + import { unwatchSearchRun } from "../../src/backend/services/search-run-monitor.js";
+path-only tests/deletion/search-deletion-service.test.ts:9
+  - import { createFakeAppContext, type FakeAppContext } from "./support/fake-app-context.js";
+  + import { createFakeAppContext, type FakeAppContext } from "../support/fake-app-context.js";
+path-only tests/deletion/search-deletion-service.test.ts:10
+  - import { insertRunningSearch, lead, profile, queries, recordLeadPosts, recordResults } from "./support/sample-results.js";
+  + import { insertRunningSearch, lead, profile, queries, recordLeadPosts, recordResults } from "../support/sample-results.js";
+path-only tests/database/busy-database.test.ts:3
+  - import { createSearchLifecycleService } from "../src/backend/services/search-lifecycle-service.js";
+  + import { createSearchLifecycleService } from "../../src/backend/services/search-lifecycle-service.js";
+path-only tests/database/busy-database.test.ts:4
+  - import { createSearchResultService } from "../src/backend/services/search-result-service.js";
+  + import { createSearchResultService } from "../../src/backend/services/search-result-service.js";
+path-only tests/database/busy-database.test.ts:5
+  - import { createFakeAppContext, type FakeAppContext } from "./support/fake-app-context.js";
+  + import { createFakeAppContext, type FakeAppContext } from "../support/fake-app-context.js";
+path-only tests/database/busy-database.test.ts:6
+  - import { insertRunningSearch, profile } from "./support/sample-results.js";
+  + import { insertRunningSearch, profile } from "../support/sample-results.js";
+path-only tests/database/migration.test.ts:6
+  - import { withAppDatabase } from "../src/backend/repositories/app-database.js";
+  + import { withAppDatabase } from "../../src/backend/repositories/app-database.js";
+path-only tests/database/migration.test.ts:7
+  - import { createLeadRepository } from "../src/backend/repositories/lead-repository.js";
+  + import { createLeadRepository } from "../../src/backend/repositories/lead-repository.js";
+path-only tests/database/migration.test.ts:8
+  - import { createSearchRepository } from "../src/backend/repositories/search-repository.js";
+  + import { createSearchRepository } from "../../src/backend/repositories/search-repository.js";
+path-only tests/database/migration.test.ts:9
+  - import { postAge } from "../src/frontend/post-age.js";
+  + import { postAge } from "../../src/frontend/post-age.js";
+path-only tests/database/migration.test.ts:10
+  - import { applyMigrations } from "./support/fake-app-context.js";
+  + import { applyMigrations } from "../support/fake-app-context.js";
+path-only tests/database/migration.test.ts:12
+  - const MIGRATION_002 = join(import.meta.dirname, "../src/backend/migrations/002_chat_and_request.sql");
+  + const MIGRATION_002 = join(import.meta.dirname, "../../src/backend/migrations/002_chat_and_request.sql");
+path-only tests/page/search-style.test.ts:5
+  - const css = readFileSync(join(import.meta.dirname, "../src/frontend/styles.css"), "utf8");
+  + const css = readFileSync(join(import.meta.dirname, "../../src/frontend/styles.css"), "utf8");
+path-only tests/others/secret-gate.test.ts:9
+  - const GATE = resolve(__dirname, "..", "scripts", "check_secrets.sh");
+  + const GATE = resolve(__dirname, "..", "..", "scripts", "check_secrets.sh");
+path-only tests/e2e/real-node/lead-radar.e2e.test.ts:30
+  - import { POST_AGE_DAYS, POSTS, PRODUCT_PAGE, dayOf, quoteOf } from "./support/corpus.js";
+  + import { POST_AGE_DAYS, POSTS, PRODUCT_PAGE, dayOf, quoteOf } from "../support/corpus.js";
+path-only tests/e2e/real-node/lead-radar.e2e.test.ts:36
+  - } from "./support/harness.js";
+  + } from "../support/harness.js";
+path-only tests/e2e/real-node/lead-radar.e2e.test.ts:37
+  - import { answerFromCorpus, type TavilyBehavior } from "./support/tavily-stub.js";
+  + import { answerFromCorpus, type TavilyBehavior } from "../support/tavily-stub.js";
+path-only tests/e2e/real-node/lead-radar.e2e.test.ts:38
+  - import type { ModelReply, ModelRequest } from "./support/scripted-model.js";
+  + import type { ModelReply, ModelRequest } from "../support/scripted-model.js";
+path-only tests/e2e/page/lead-radar.ui.e2e.test.ts:26
+  - * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<..> AUTOBYTEUS_WEB_DIR=<..> npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch
+  + * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<..> AUTOBYTEUS_WEB_DIR=<..> npx vitest run tests/e2e/page/lead-radar.ui.e2e.test.ts --no-watch
+path-only tests/e2e/page/lead-radar.ui.e2e.test.ts:31
+  - import { POST_AGE_DAYS, POSTS, dayOf, quoteOf } from "./support/corpus.js";
+  + import { POST_AGE_DAYS, POSTS, dayOf, quoteOf } from "../support/corpus.js";
+path-only tests/e2e/page/lead-radar.ui.e2e.test.ts:35
+  - } from "./support/harness.js";
+  + } from "../support/harness.js";
+path-only tests/e2e/page/lead-radar.ui.e2e.test.ts:36
+  - import { answerFromCorpus } from "./support/tavily-stub.js";
+  + import { answerFromCorpus } from "../support/tavily-stub.js";
+path-only tests/e2e/page/lead-radar.ui.e2e.test.ts:37
+  - import { loadBrowser, reserveLoopbackPort, startStudioWeb, warmStudioWeb, type StudioWeb } from "./support/studio-web.js";
+  + import { loadBrowser, reserveLoopbackPort, startStudioWeb, warmStudioWeb, type StudioWeb } from "../support/studio-web.js";
+path-only tests/e2e/page/lead-radar.phone.e2e.test.ts:26
+  - * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<..> AUTOBYTEUS_WEB_DIR=<..> npx vitest run tests/e2e/lead-radar.phone.e2e.test.ts --no-watch
+  + * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<..> AUTOBYTEUS_WEB_DIR=<..> npx vitest run tests/e2e/page/lead-radar.phone.e2e.test.ts --no-watch
+path-only tests/e2e/page/lead-radar.phone.e2e.test.ts:31
+  - import { POST_AGE_DAYS, POSTS, dayOf, quoteOf } from "./support/corpus.js";
+  + import { POST_AGE_DAYS, POSTS, dayOf, quoteOf } from "../support/corpus.js";
+path-only tests/e2e/page/lead-radar.phone.e2e.test.ts:32
+  - import { PROFILE_WITH_SITE, callTool, e2eEnabled, gate, heldBy, makeSyntheticKey, searchThenChat, startEnvironment, waitFor, waitWorkEnded, type Environment, type Json } from "./support/harness.js";
+  + import { PROFILE_WITH_SITE, callTool, e2eEnabled, gate, heldBy, makeSyntheticKey, searchThenChat, startEnvironment, waitFor, waitWorkEnded, type Environment, type Json } from "../support/harness.js";
+path-only tests/e2e/page/lead-radar.phone.e2e.test.ts:33
+  - import { answerFromCorpus } from "./support/tavily-stub.js";
+  + import { answerFromCorpus } from "../support/tavily-stub.js";
+path-only tests/e2e/page/lead-radar.phone.e2e.test.ts:34
+  - import { loadBrowser } from "./support/studio-web.js";
+  + import { loadBrowser } from "../support/studio-web.js";
+path-only tests/e2e/deletion/search-deletion.e2e.test.ts:14
+  - *   (AC-003, a search whose run never started, is proven by tests/search-deletion-service.test.ts: on a real node the
+  + *   (AC-003, a search whose run never started, is proven by tests/deletion/search-deletion-service.test.ts: on a real node the
+path-only tests/e2e/deletion/search-deletion.e2e.test.ts:36
+  - * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<path> npx vitest run tests/e2e/search-deletion.e2e.test.ts --no-watch
+  + * Run: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<path> npx vitest run tests/e2e/deletion/search-deletion.e2e.test.ts --no-watch
+path-only tests/e2e/deletion/search-deletion.e2e.test.ts:41
+  - import { POSTS, quoteOf } from "./support/corpus.js";
+  + import { POSTS, quoteOf } from "../support/corpus.js";
+path-only tests/e2e/deletion/search-deletion.e2e.test.ts:45
+  - } from "./support/harness.js";
+  + } from "../support/harness.js";
+path-only tests/e2e/deletion/search-deletion.e2e.test.ts:46
+  - import { answerFromCorpus } from "./support/tavily-stub.js";
+  + import { answerFromCorpus } from "../support/tavily-stub.js";
+path-only tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:23
+  - import { ALL_POSTS, POSTS, quoteOf } from "./support/corpus.js";
+  + import { ALL_POSTS, POSTS, quoteOf } from "../support/corpus.js";
+path-only tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:24
+  - import { PROFILE, SLOT_KEY, callTool, closing, e2eEnabled, findFiles, appRows, playSteps, repositoryRoot, sleep, waitFor, type Json } from "./support/harness.js";
+  + import { PROFILE, SLOT_KEY, callTool, closing, e2eEnabled, findFiles, appRows, playSteps, repositoryRoot, sleep, waitFor, type Json } from "../support/harness.js";
+path-only tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:25
+  - import { startScriptedModel, scriptedModelIdentifier, type ModelRequest, type ScriptedModel } from "./support/scripted-model.js";
+  + import { startScriptedModel, scriptedModelIdentifier, type ModelRequest, type ScriptedModel } from "../support/scripted-model.js";
+path-only tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:26
+  - import { startStudioNode, type StudioNode } from "./support/studio-node.js";
+  + import { startStudioNode, type StudioNode } from "../support/studio-node.js";
+path-only tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:27
+  - import { answerFromCorpus, startTavilyStub, type TavilyStub } from "./support/tavily-stub.js";
+  + import { answerFromCorpus, startTavilyStub, type TavilyStub } from "../support/tavily-stub.js";
+files 21; changed lines 99; problems 0
+exit 0
+
+## git diff -M --stat 93fdd25..HEAD
+ DESIGN.md                                               |   2 +-
+ RELEASE.md                                              |   2 +-
+ TEST-CATALOG.md                                         | 141 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ TESTING.md                                              | 106 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-------
+ scripts/check_secrets.sh                                |   2 +-
+ tests/{ => agent}/agent-instructions.test.ts            |   6 ++---
+ tests/{ => agent}/manifest.test.ts                      |   6 ++---
+ tests/{ => chat}/page-chat.test.ts                      |  14 +++++------
+ tests/{ => chat}/search-chat-service.test.ts            |  16 ++++++-------
+ tests/{ => database}/busy-database.test.ts              |   8 +++----
+ tests/{ => database}/migration.test.ts                  |  12 +++++-----
+ tests/{ => deletion}/search-deletion-service.test.ts    |  18 +++++++-------
+ tests/e2e/{ => database}/upgrade-from-1.1.0.e2e.test.ts |  10 ++++----
+ tests/e2e/{ => deletion}/search-deletion.e2e.test.ts    |  10 ++++----
+ tests/e2e/{ => page}/lead-radar.phone.e2e.test.ts       |  10 ++++----
+ tests/e2e/{ => page}/lead-radar.ui.e2e.test.ts          |  10 ++++----
+ tests/e2e/{ => real-node}/lead-radar.e2e.test.ts        |   8 +++----
+ tests/{ => lifecycle}/search-lifecycle-service.test.ts  |  12 +++++-----
+ tests/{ => others}/secret-gate.test.ts                  |   2 +-
+ tests/others/test-catalog.test.ts                       | 164 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/others/test-catalog.ts                            | 178 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/{ => page}/search-style.test.ts                   |   2 +-
+ tests/{ => results}/quote-matcher.test.ts               |   2 +-
+ tests/{ => results}/read-and-decision.test.ts           |  10 ++++----
+ tests/{ => results}/result-rules.test.ts                |  12 +++++-----
+ tests/{ => results}/search-result-service.test.ts       |   6 ++---
+ tests/{ => start}/search-settings.test.ts               |  10 ++++----
+ tests/{ => tavily}/tavily.test.ts                       |  14 +++++------
+ 28 files changed, 683 insertions(+), 110 deletions(-)

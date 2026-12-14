@@ -1,0 +1,11 @@
+# IMP-04-ticket 2026-12-13T04:06:12Z 26.5.2 Darwin arm64 Node v22.23.1 uid 501
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine @ 860e41a744c7bc4804ac554c8fe1e06777e974c9 + staged ticket evidence
+# env -i PATH="$PATH" HOME=<temp> TMPDIR=<temp> sh -c "python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py"
+Licensing is consistent.
+Tracked files scanned: 9795
+Repository artifact hygiene check passed.
+Tracked files scanned: 119169
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+# Cleanup: rmdir of the temporary HOME failed after check exit 0 (Library); inspected and removed that test-only root, verified absent.

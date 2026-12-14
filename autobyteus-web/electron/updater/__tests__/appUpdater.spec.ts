@@ -511,7 +511,7 @@ describe('AppUpdater', () => {
     expect(stateAfterInstall.message).toBe('Installing update and restarting...');
 
     await vi.advanceTimersByTimeAsync(100);
-    expect(autoUpdaterMock.quitAndInstall).toHaveBeenCalledWith(false, true);
+    expect(autoUpdaterMock.quitAndInstall).toHaveBeenCalledWith(true, true);
   });
 
   it('awaits preparation before installation and does not install when preparation fails', async () => {
@@ -523,7 +523,7 @@ describe('AppUpdater', () => {
     updater.installUpdateAndRestart(); await vi.advanceTimersByTimeAsync(100);
     expect(prepare).toHaveBeenCalledOnce(); expect(autoUpdaterMock.quitAndInstall).not.toHaveBeenCalled();
     finish(); await vi.advanceTimersByTimeAsync(0);
-    expect(autoUpdaterMock.quitAndInstall).toHaveBeenCalledWith(false, true);
+    expect(autoUpdaterMock.quitAndInstall).toHaveBeenCalledWith(true, true);
   });
 
   it('turns failed preparation into install error without invoking installation', async () => {

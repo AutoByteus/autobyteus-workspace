@@ -1,0 +1,37 @@
+# B-NET-010-reopen | 2026-12-14T04:04:16Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | mirrored, VM held by the root sleep; window close (quit), relaunch at once by the test task; e2e launch guard and launcher precheck skipped (test-only: both bind 42817 on Windows)
+Mon Dec 14 04:04:16 UTC 2026
+test guards skipped: e2e-guard=True launcher-precheck=True
+exit=0
+Mon Dec 14 04:04:17 UTC 2026
+"window close requested 2026-12-14T04:04:18.490Z"
+UTC=2026-12-14T04:04:22.2369733Z app 13256 exited=True
+2026-12-14T04:04:22.175Z 589682 app exit 0 null Cfree=19505266688
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-876a0cd48c17237bba45    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Mon Dec 14 04:04:23 UTC 2026
+UTC=2026-12-14T04:04:25.3554281Z before-launch Cfree=19505631232 Dfree=116945354752 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r10".
+2026-12-14T04:04:26.043Z 123 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T04:04:26.066Z 146 app PID 14716
+exit=0
+Mon Dec 14 04:04:26 UTC 2026
+04:04:27.3Z "starting ; Starting AutoByteus… ;  ;  ; "
+04:04:31.4Z "running ;  ;  ;  ; "
+watched 4 s
+exit=0
+Mon Dec 14 04:04:31 UTC 2026
+app.log lines=138 from=0
+[2026-12-14T04:04:27.035Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+[2026-12-14T04:04:27.355Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T04:04:27.718Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T04:04:27.721Z","starter":"server-started","pid":1643,"version":"1.5.16","source":"builtIn"}
+exit=0

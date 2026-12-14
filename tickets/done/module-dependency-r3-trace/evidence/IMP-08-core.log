@@ -1,0 +1,35 @@
+# IMP-08-core | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:55:00Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-ts exec vitest run tests/unit/agent/loop/agent-turn-runner.test.ts tests/unit/agent/runtime/agent-runtime.test.ts tests/unit/agent/status/status-deriver.test.ts tests/unit/agent/status/status-update-utils.test.ts tests/unit/memory/memory-manager.test.ts tests/unit/llm/api/anthropic-conversation-prefix-flow.test.ts tests/integration/agent/agent-loop-event-sequence.test.ts tests/integration/agent/runtime/agent-runtime.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+# Selected checks from /tmp/98r3-imp-RLnkvrOw/IMP-08-core.log
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > final text answer with reasoning 125ms
+ ✓ tests/integration/agent/runtime/agent-runtime.test.ts > Agent runtime integration > interrupts an in-flight LLM turn without stopping the runtime 64ms
+ ✓ tests/integration/agent/runtime/agent-runtime.test.ts > Agent runtime integration > rejects restore without a strict v5 snapshot and leaves interruption raw evidence untouched 78ms
+ ✓ tests/integration/agent/runtime/agent-runtime.test.ts > Agent runtime integration > retains interrupted streamed assistant text while fencing partial native tool payloads 61ms
+ ✓ tests/integration/agent/runtime/agent-runtime.test.ts > Agent runtime integration > interrupts pending tool approval with a terminal tool lifecycle and memory-owned provider-safe context 147ms
+ ✓ tests/integration/agent/runtime/agent-runtime.test.ts > Agent runtime integration > retains completed tool result facts when a later tool in the batch is interrupted 89ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream 125ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > accepted inputs on a failed call (REQ-013) > a Stop during the call keeps the turn input with its media 119ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3) 118ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > appends operation-boundary notes and closes interrupted tool calls with source-accurate synthetic results 3ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > keeps complete native tool-call history while adding an operation-boundary note 3ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > repairs partial native tool batches as native results while retaining completed facts 2ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > provider error mid-stream 109ms
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not publish final LLM completion after an interrupt accepted at the post-LLM seam 5ms
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > commits the final ordered processed batch once before pure continuation construction and emits the ephemeral continuation event 3ms
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not process tool results or publish terminal tool success after an interrupt accepted at the post-tool seam 1ms
+ ✓ tests/unit/agent/runtime/agent-runtime.test.ts > AgentRuntime > interrupt returns no_active_turn when worker is inactive 0ms
+ ✓ tests/unit/agent/runtime/agent-runtime.test.ts > AgentRuntime > interrupt signals the active turn without stopping the worker 1ms
+ ✓ tests/unit/agent/runtime/agent-runtime.test.ts > AgentRuntime > interrupt rejects mismatched turn ids without signaling the active turn 1ms
+ ✓ tests/unit/llm/api/anthropic-conversation-prefix-flow.test.ts > Anthropic conversation requests through the native agent path > sends an append-only, byte-identical prefix across a tool continuation and an independent turn, keeping thinking (AC-002, AC-004) 32ms
+ ✓ tests/unit/llm/api/anthropic-conversation-prefix-flow.test.ts > Anthropic conversation requests through the native agent path > keeps the top-level system byte-identical after an interruption and sends the boundary note after the history (AC-011) 23ms
+ ✓ tests/unit/agent/status/status-update-utils.test.ts > status_update_utils > builds status update data for interrupt request and settlement 0ms
+ ✓ tests/unit/agent/status/status-deriver.test.ts > AgentStatusDeriver > handles turn interrupt transitions 0ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop during the boundary compaction with a message waiting: nothing applied, the message refused (AC-010) 215ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > stopping the agent with a message waiting refuses it as runtime_stopped 67ms
+ Test Files  8 passed (8)
+      Tests  114 passed (114)
+   Start at  12:55:01
+   Duration  14.38s (transform 3.03s, setup 253ms, import 4.34s, tests 13.28s, environment 0ms)
+
+# exit 0

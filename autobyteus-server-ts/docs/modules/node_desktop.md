@@ -1,8 +1,8 @@
 # Node Desktop
 
-The **node desktop** is the virtual graphical desktop inside a Docker node: Xvnc display `:99`
-with RFB on `127.0.0.1:5900` in the server's own network namespace, where the node's agents run
-their browser and sign-ins. The desktop app's **Computers** tab shows it (below the tiles of the viewed run's computers, [computers.md](./computers.md)). Every viewer reaches it
+The **node desktop** is the virtual graphical desktop inside a Docker node, or inside the Windows
+app's own WSL Linux (autobyteus-792): Xvnc display `:99`, with RFB on `127.0.0.1:5900` in a Docker
+node and on a private Unix socket in WSL, where the node's agents run their browser and sign-ins. The desktop app's **Computers** tab shows it (below the tiles of the viewed run's computers, [computers.md](./computers.md)). Every viewer reaches it
 only through the node's own server address; the node decides whether it has one, checks access with
 the same rules as its other WebSocket routes, enforces View only, and never lets a viewer resize it.
 
@@ -14,9 +14,12 @@ shared with the computers' screens) and the entries
 ## Availability
 
 `resolveNodeDesktop(env)` (`node-desktop-availability.ts`) is the only rule: a server run by the
-Docker starter (`AUTOBYTEUS_STARTER_SOCKET` set, node-update contract C4) is a Docker node, and every
-Docker node image runs Xvnc at `127.0.0.1:5900`. An embedded or development server has no node
-desktop. Nothing else names the target; a client cannot name a host, port or URL.
+node starter (`AUTOBYTEUS_STARTER_SOCKET` set, node-update contract C4) has a node desktop. Its
+target is `127.0.0.1:5900`, the Docker node's Xvnc, unless `AUTOBYTEUS_NODE_DESKTOP_SOCKET` names a
+Unix socket: the WSL start script sets `/run/autobyteus/vnc.sock` and Xvnc there listens on no TCP
+port, because Windows forwards a WSL Linux's TCP listeners to the PC. An embedded or development
+server has no node desktop. Nothing else names the target; a client cannot name a host, port, path
+or URL.
 
 ## Routes
 
@@ -35,7 +38,7 @@ desktop. Nothing else names the target; a client cannot name a host, port or URL
   2. validates the query: exactly one `mode` (`view` or `control`), at most one `access_token`,
      nothing else;
   3. resolves the node desktop;
-  4. starts the stream, which only then opens TCP to Xvnc.
+  4. starts the stream, which only then connects to Xvnc.
 
   A viewer that sends bytes before the stream starts is closed (an RFB viewer speaks only after
   the server's version string).
@@ -100,12 +103,12 @@ viewer opens on its own (first open, Reconnect, window visible again) is View on
   as a Provide, which noVNC 1.7.0 misreads in View only and which would put the clipboard on the
   viewer's device. Plain text, Request, Peek, Notify and Provide are dropped.
 
-The web contract test `autobyteus-web/tests/integration/novnc-desktop-stream-filter-contract.integration.test.ts`
+The web contract test `autobyteus-web/tests/integration/computers/novnc-desktop-stream-filter-contract.integration.test.ts`
 runs every encoder of noVNC's `RFB.messages` through the filter and fails when a noVNC upgrade adds one.
 
 ## Stream lifecycle
 
-`DesktopStream` (`src/desktop-streams/desktop-stream.ts`) bridges one viewer WebSocket to Xvnc's TCP port:
+`DesktopStream` (`src/desktop-streams/desktop-stream.ts`) bridges one viewer WebSocket to Xvnc's TCP port or Unix socket:
 
 - Xvnc bytes go to the viewer unchanged. When the viewer's `bufferedAmount` reaches
   8 MiB − 64 KiB − 16 bytes, reading from Xvnc pauses; it resumes below 1 MiB. One TCP read is at
@@ -143,3 +146,6 @@ already open under it and `max` that limit. No device ID, credential or address 
 Docker nodes publish only the backend port (launcher config hash `v9`, compose file). Inside the
 node Xvnc (5900), websockify (6080) and the Chrome debug proxy (9223) still listen on the
 container interface until the image changes (slice S2 of autobyteus-394), but none is published.
+
+The Windows app's WSL Linux runs no websockify and no Chrome debug proxy, and its Xvnc has no TCP
+port (`docker/wsl/`, checked by `docker/wsl/check-listeners.mjs` when the release archive is built).

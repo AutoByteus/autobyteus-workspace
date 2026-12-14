@@ -1,0 +1,159 @@
+// API-09 temporary probe: the BASE writer (git show fba99dbaf6:...external-runtime-memory-writer.ts, copied next to the candidate as
+// external-runtime-memory-writer.base.ts) and the CANDIDATE writer record the same Codex/Claude-style event stream through the real
+// RuntimeMemoryEventAccumulator, with a fixed clock. The stored files are compared byte for byte after each distinct generated id is
+// replaced by its order of first appearance (so an id that is referenced from two places stays a reference).
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { SenderType } from "autobyteus-ts/agent/sender-type.js";
+import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
+import { RuntimeMemoryEventAccumulator } from "../../../src/agent-memory/services/runtime-memory-event-accumulator.js";
+import { ExternalRuntimeMemoryWriter as CandidateWriter } from "../../../src/agent-memory/store/external-runtime-memory-writer.js";
+import { ExternalRuntimeMemoryWriter as BaseWriter } from "../../../src/agent-memory/store/external-runtime-memory-writer.base.js";
+import { AgentRunEventType, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
+
+const NOW = 1_720_000_000_123;
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const roots: string[] = [];
+const mkdir = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "api98r4-diff-"));
+  roots.push(dir);
+  return dir;
+};
+afterAll(() => roots.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+
+let tick = 0;
+const ev = (eventType: AgentRunEventType, payload: Record<string, unknown>): AgentRunEvent => ({
+  eventType, runId: "run-1", payload, statusHint: null, occurredAt: 1_800_000_000_000 + (tick += 7),
+});
+
+type AnyWriter = BaseWriter | CandidateWriter;
+const accumulatorOf = (writer: AnyWriter) => new RuntimeMemoryEventAccumulator({
+  runId: "run-1",
+  writer: writer as unknown as CandidateWriter,
+  toolTraceLifecycleGroups: writer.readToolTraceLifecycleGroups(),
+});
+
+const text = (acc: RuntimeMemoryEventAccumulator, id: string, turn: string, type: "text" | "reasoning", delta: string) => {
+  acc.recordRunEvent(ev(AgentRunEventType.SEGMENT_START, { id, turn_id: turn, segment_type: type }));
+  acc.recordRunEvent(ev(AgentRunEventType.SEGMENT_CONTENT, { id, turn_id: turn, segment_type: type, delta }));
+  acc.recordRunEvent(ev(AgentRunEventType.SEGMENT_END, { id, turn_id: turn }));
+};
+const input = (acc: RuntimeMemoryEventAccumulator, turn: string, message: AgentInputUserMessage) => {
+  for (const row of inputRowEvents("run-1", { message, turnId: turn, preface: null })) acc.recordRunEvent({ ...row, occurredAt: 1_800_000_000_000 + (tick += 7) });
+};
+
+/** Turn 1 of a Codex-style run: user input, reasoning, a tool call and its result, the answer, a compaction that rotates, the end. */
+const firstTurn = (acc: RuntimeMemoryEventAccumulator) => {
+  acc.recordRunEvent(ev(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
+  input(acc, "turn-1", new AgentInputUserMessage("Please list the files"));
+  text(acc, "reasoning-1", "turn-1", "reasoning", "I will run ls.");
+  acc.recordRunEvent(ev(AgentRunEventType.TOOL_EXECUTION_STARTED, { turnId: "turn-1", turn_id: "turn-1", invocation_id: "tool-1", tool_name: "run_bash", arguments: { command: "ls" } }));
+  acc.recordRunEvent(ev(AgentRunEventType.TOOL_EXECUTION_SUCCEEDED, { turn_id: "turn-1", invocation_id: "tool-1", tool_name: "run_bash", result: "a.txt\nb.txt" }));
+  text(acc, "text-1", "turn-1", "text", "There are two files.");
+  acc.recordRunEvent(ev(AgentRunEventType.COMPACTION_STATUS, {
+    kind: "provider_compaction_boundary", semantic_compaction: false, rotation_eligible: true, turn_id: "turn-1",
+    runtime_kind: "claude_agent_sdk", provider: "claude", source_surface: "claude.compact_boundary",
+    boundary_key: "claude:session-1:claude.compact_boundary:boundary-1:turn-1", provider_session_id: "session-1",
+    provider_event_id: "op-2", status: "compacted", trigger: "auto", pre_tokens: 1000, post_tokens: 100, duration_ms: 12,
+  }));
+  acc.recordRunEvent(ev(AgentRunEventType.TURN_COMPLETED, { turnId: "turn-1" }));
+};
+/** Turn 2: an inter-agent delivery, a second tool call, the answer, then the provider's usage limit (a turn_failure record). */
+const secondTurn = (acc: RuntimeMemoryEventAccumulator) => {
+  acc.recordRunEvent(ev(AgentRunEventType.TURN_STARTED, { turnId: "turn-2", origin: "input" }));
+  input(acc, "turn-2", new AgentInputUserMessage("From the researcher", SenderType.AGENT, null, { input_origin: "inter_agent_delivery", sender_agent_id: "run-researcher" }));
+  acc.recordRunEvent(ev(AgentRunEventType.TOOL_EXECUTION_STARTED, { turnId: "turn-2", turn_id: "turn-2", invocation_id: "tool-2", tool_name: "run_bash", arguments: { command: "pwd" } }));
+  acc.recordRunEvent(ev(AgentRunEventType.TOOL_EXECUTION_FAILED, { turn_id: "turn-2", invocation_id: "tool-2", tool_name: "run_bash", error: "denied" }));
+  text(acc, "text-2", "turn-2", "text", "I could not run pwd.");
+  acc.recordRunEvent(ev(AgentRunEventType.TURN_FAILED, {
+    turn_id: "turn-2", code: "RUNTIME_ERROR", message: "You've hit your usage limit.", error_kind: "usage_limit",
+    runtime_kind: "codex_app_server", llm_model_identifier: "gpt-5.5",
+  }));
+};
+
+/** Every file under a memory folder with its text; each distinct generated id becomes <rt_ms_uuid#n> in order of first appearance. */
+const snapshot = (dir: string) => {
+  const files: Array<[string, string]> = [];
+  const walk = (current: string) => {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else files.push([path.relative(dir, full), fs.readFileSync(full, "utf8")]);
+    }
+  };
+  walk(dir);
+  const seen = new Map<string, number>();
+  const re = new RegExp(`rt_${NOW}_${UUID}`, "g");
+  const mask = (s: string) => s.replace(re, (id) => {
+    if (!seen.has(id)) seen.set(id, seen.size + 1);
+    return `<rt_ms_uuid#${seen.get(id)}>`;
+  });
+  return { files: files.map(([rel, body]) => [mask(rel), mask(body)] as [string, string]), distinctIds: seen.size, rawUnmasked: files.map(([, b]) => b).join("") };
+};
+
+describe("API-09 base writer vs candidate writer through the real accumulator", () => {
+  const withClock = <T,>(fn: () => T): T => {
+    const clock = vi.spyOn(Date, "now").mockReturnValue(NOW);
+    try { return fn(); } finally { clock.mockRestore(); }
+  };
+  const run = (WriterClass: new (i: { memoryDir: string }) => AnyWriter) => {
+    tick = 0;
+    const dir = mkdir();
+    withClock(() => {
+      const writer = new WriterClass({ memoryDir: dir });
+      const acc = accumulatorOf(writer);
+      firstTurn(acc);
+      secondTurn(acc);
+    });
+    return { dir, snap: snapshot(dir) };
+  };
+
+  it("A: the same event stream stores the same files, byte for byte, apart from the uuids", () => {
+    const base = run(BaseWriter);
+    const candidate = run(CandidateWriter);
+    // the stream wrote real records, a rotated archive and a turn failure (the comparison is not over an empty folder)
+    const active = new RunMemoryFileStore(candidate.dir).listRawTraceDicts();
+    expect(active.map((r) => r.trace_type)).toContain("turn_failure");
+    expect(candidate.snap.files.length).toBeGreaterThan(1);
+    expect(candidate.snap.distinctIds).toBeGreaterThanOrEqual(8);
+    expect(candidate.snap.distinctIds).toBe(base.snap.distinctIds);
+    expect(candidate.snap.files).toEqual(base.snap.files);
+    // every generated id in the candidate is of the one shape and the candidate used the clock's time
+    const ids = candidate.snap.rawUnmasked.match(new RegExp(`"id":"rt_[^"]*"`, "g")) ?? [];
+    expect(ids.length).toBeGreaterThanOrEqual(8);
+    for (const id of ids) expect(id).toMatch(new RegExp(`^"id":"rt_${NOW}_${UUID}"$`));
+    console.log(`API-09 A: ${candidate.snap.files.length} files, ${candidate.snap.distinctIds} distinct ids, ${candidate.snap.files.map(([n]) => n).join(", ")}`);
+    console.log("API-09 A masked active file (candidate):\n" + candidate.snap.files.find(([n]) => n.endsWith("raw_traces_active.jsonl"))![1]);
+  });
+
+  it("B: a folder the BASE wrote is read and extended by the candidate: lines unchanged, sequence and tool pairing continue", () => {
+    tick = 0;
+    const allBase = run(BaseWriter);
+    // the base writes turn 1, then a server restart: a candidate writer on the same folder records turn 2
+    tick = 0;
+    const dir = mkdir();
+    withClock(() => {
+      const first = new BaseWriter({ memoryDir: dir });
+      firstTurn(accumulatorOf(first));
+    });
+    const afterBase = fs.readFileSync(path.join(dir, "raw_traces_active.jsonl"), "utf8");
+    withClock(() => {
+      const second = new CandidateWriter({ memoryDir: dir });
+      secondTurn(accumulatorOf(second));
+    });
+    const mixed = snapshot(dir);
+    // the base's lines are still the first lines of the active file, unchanged
+    expect(fs.readFileSync(path.join(dir, "raw_traces_active.jsonl"), "utf8").startsWith(afterBase)).toBe(true);
+    expect(mixed.distinctIds).toBe(allBase.snap.distinctIds);
+    expect(mixed.files).toEqual(allBase.snap.files);
+    // ids are unique across the two writers (one file and its archive, read back through the real store)
+    const store = new RunMemoryFileStore(dir);
+    const ids = [...store.listArchiveTurnRawTracesOrdered(), ...store.listTurnRawTracesOrdered()].map((trace) => trace.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    console.log(`API-09 B: base-written turn 1 + candidate-written turn 2 = the all-base folder; ${ids.length} records, all ids unique`);
+  });
+});

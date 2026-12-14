@@ -1,6 +1,6 @@
 // Context-file uploads on the built production server with no size limit (autobyteus-673 SR-004): the real `dist/app.js`,
 // its real multipart registration, node-access gate and settings storage, over real HTTP. The in-process integration test
-// (`tests/integration/api/rest/context-file-size-limits.integration.test.ts`) covers the routes with a hand-built Fastify
+// (`tests/integration/api/rest/context-files/context-file-size-limits.integration.test.ts`) covers the routes with a hand-built Fastify
 // app; this file covers what only the production composition shows.
 //
 // Cases (a node started with both old size keys set to 1 in its environment):

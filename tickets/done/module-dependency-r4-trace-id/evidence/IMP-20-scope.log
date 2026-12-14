@@ -1,0 +1,9 @@
+# IMP-20-scope | 4cd43dd36b1fb86b9ea3ae548069b2ec9adf8149 | 2026-12-13T19:20:01Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r4-imp-w35o7HXT/scope.py fba99dbaf6e470abb655c6aec567ff6674514f23 4cd43dd36b1fb86b9ea3ae548069b2ec9adf8149 autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer.ts autobyteus-server-ts/tests/unit/agent-memory/external-runtime-memory-writer.test.ts autobyteus-server-ts/docs/modules/agent_memory.md
+Only changed paths outside tickets: ['autobyteus-server-ts/docs/modules/agent_memory.md', 'autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer.ts', 'autobyteus-server-ts/tests/unit/agent-memory/external-runtime-memory-writer.test.ts']
+autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer.ts: exactly import line + expression; nonblank lines 179 -> 178
+numstat (added, removed) by path: {'autobyteus-server-ts/docs/modules/agent_memory.md': ['1', '1'], 'autobyteus-server-ts/tests/unit/agent-memory/external-runtime-memory-writer.test.ts': ['34', '0']}
+Writer test file: additions only; existing assertions untouched.
+Core raw-trace-item.ts unchanged; other ID formats (raw-trace-ingestion, memory-manager-tool-protocol-safety, runtime-switch) unchanged: True
+No other product, manifest, rule, fixture, golden or gate change.
+# exit 0

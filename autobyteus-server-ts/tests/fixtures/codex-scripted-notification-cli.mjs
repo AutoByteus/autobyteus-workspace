@@ -9,7 +9,7 @@
 //   (awaiting the response is a barrier: stdout keeps the order)
 // - test/requests -> every request received so far
 // - test/exit    -> exits the process (app-server crash/close)
-// Used by: tests/integration/agent-execution/codex-segment-turn-rejection-logging.integration.test.ts
+// Used by: tests/integration/agent-execution/codex-runtime/codex-segment-turn-rejection-logging.integration.test.ts
 import readline from 'node:readline';
 let nextThread = 1;
 let nextTurn = 1;

@@ -1,0 +1,8 @@
+# IMP-01 refresh check (design step 1)
+base: 0c5c22e231f9102a1842d1131cf37713bace8770 (docs(autobyteus-816): record beta.10, Proofline 0.3.0 and signed update verification)
+date: 2026-12-13T12:01:22Z
+regenerated into a scratch folder by build_catalog.py, move_list.py, catalog_folder_lines.py; compared with the ticket's catalog/ files:
+assignment.tsv: EQUAL (3498 lines, sha1 f303e6c3fddf)
+move-list.tsv: EQUAL (1152 lines, sha1 e90a6415bb87)
+folder-lines.tsv: EQUAL (707 lines, sha1 815bdb1a8506)
+git diff --name-only 2da2ce0824 HEAD outside tickets/: 0 files

@@ -1,0 +1,4 @@
+# B-SHELL-010-prep | 2026-12-14T03:42:59Z | ab74281aebd4dc53683c52a84272fba3e3a69165 Darwin arm64 node v22.23.1 | env -i, HOME/TMPDIR under scratch | pnpm -C autobyteus-web exec tsc -p electron/tsconfig.json --outDir <mac-harness>/dist
+ab74281aebd4dc53683c52a84272fba3e3a69165
+exit=0
+e2eDataRootSafety compiled for the isolated harness

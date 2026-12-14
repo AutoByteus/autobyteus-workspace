@@ -1,6 +1,7 @@
 export enum ServerStatus {
   STARTING = 'starting',
   RUNNING = 'running',
+  UPDATING = 'updating',
   ERROR = 'error',
   RESTARTING = 'restarting',
   SHUTTING_DOWN = 'shutting-down',
@@ -18,6 +19,7 @@ export type ServerStatusSnapshot = Readonly<{
   status: ServerStatus
   baseUrl: string
   urls: EmbeddedServerUrls
+  targetVersion?: string
   diagnostic?: ServerDiagnostic
   healthCheckStatus: string
   message?: string
@@ -33,4 +35,5 @@ export interface PortConflictDiagnostic {
   kind: 'port-conflict'; port: number; owners: Array<{ pid: number; executable?: string }>;
   inspection: 'available' | 'unavailable'; observedAt: string;
 }
-export type ServerDiagnostic = PortConflictDiagnostic | { kind: 'shutdown-incomplete'; message: string };
+export type UpdateFailure = { kind: 'update-failed'; message: string; version: string; targetVersion: string }
+export type ServerDiagnostic = UpdateFailure | PortConflictDiagnostic | { kind: 'shutdown-incomplete'; message: string };

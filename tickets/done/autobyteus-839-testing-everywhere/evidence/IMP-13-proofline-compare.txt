@@ -1,0 +1,47 @@
+# Proofline before/after test names (design step 5, AC-005)
+command: compare_tests.py node-lines, before IMP-09 at bed662f, after IMP-12 at 3212643; date: 2026-12-14T09:27:27Z
+
+== npm test
+kind node-lines; before 123 tests in 23 files; after 138 tests in 24 files
+statuses before {'passed': 118, 'skipped': 5}; after {'passed': 133, 'skipped': 5}
+  test/ask-and-full-text/ask.test.js: 6 -> 6
+  test/ask-and-full-text/commands.test.js: 7 -> 7
+  test/ask-and-full-text/fulltext-summary.test.js: 3 -> 3
+  test/ask-and-full-text/fulltext.test.js: 6 -> 6
+  test/dossier/agent-unknown-target.test.js: 6 -> 6
+  test/dossier/dossier-route.test.js: 10 -> 10
+  test/dossier/event-sender.test.js: 3 -> 3
+  test/dossier/grounding.test.js: 3 -> 3
+  test/dossier/input.test.js: 1 -> 1
+  test/dossier/verify.test.js: 4 -> 4
+  test/model-and-settings/errors.test.js: 5 -> 5
+  test/model-and-settings/model-client.test.js: 8 -> 8
+  test/model-and-settings/model-name.test.js: 2 -> 2
+  test/model-and-settings/settings.test.js: 4 -> 4
+  test/others/browser-helper.test.js: 12 -> 12
+  test/others/check-secrets.test.js: 3 -> 3
+  test/others/test-catalog.test.js: 0 -> 15  (added: the catalog's check)
+  test/package/manifest.test.js: 3 -> 3
+  test/package/release-workflow.test.js: 11 -> 11
+  test/page/isolation.test.js: 5 -> 5
+  test/page/page.test.js: 12 -> 12
+  test/sources/lru.test.js: 2 -> 2
+  test/sources/ncbi.test.js: 6 -> 6
+  test/sources/pubmed.test.js: 1 -> 1
+missing 0; unexpected extra 0; expected extra (added files) 15
+exit 0
+
+== test:live
+kind node-lines; before 1 tests in 1 files; after 1 tests in 1 files
+statuses before {'skipped': 1}; after {'skipped': 1}
+  test/live/dossier/dossier.live.test.js: 1 -> 1
+missing 0; unexpected extra 0; expected extra (added files) 0
+exit 0
+
+== skipped tests, before and after
+same 5 skipped:
+  the GNU tar here accepts the options the package step uses (a failure is loud, never a skip)
+  the package step makes proofline-<version>.tar.gz with only the application and the README, owned by 0/0, and a checksum that verifies
+  the package step refuses a package that is not exactly the application and the README: a stray file, no README, no manifest
+  the publish step creates the release for the tag with both assets, and marks a hyphenated version a pre-release
+  the tag check passes for the package version and records it; any other tag fails with a message and records nothing

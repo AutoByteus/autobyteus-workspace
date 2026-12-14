@@ -46,6 +46,7 @@
             type="button"
             class="mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
             :disabled="working"
+            ref="fileChoice"
             data-testid="application-file-choose"
             @click="fileInput?.click()"
           >
@@ -124,6 +125,7 @@
               {{ working && problemFor === 'folder' ? t('applicationsPage.working') : t('applicationsPage.folder.install') }}
             </button>
           </div>
+          <WindowsFolderRefusal v-if="refusedFolder" :path="refusedFolder" @again="browse" />
           <p class="mt-2 flex items-start gap-1.5 text-xs leading-5 text-slate-500" data-testid="application-folder-tip">
             <Icon icon="heroicons:information-circle" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
             <span>{{ t('applicationsPage.folder.tip') }}</span>
@@ -139,6 +141,7 @@
 </template>
 
 <script setup lang="ts">
+import WindowsFolderRefusal from '~/components/folderPicker/WindowsFolderRefusal.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -149,6 +152,7 @@ import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { canUseLocalFolderPicker } from '~/utils/mobileFeatureGates'
 
+const props = defineProps<{ reinstallPackageId?: string }>()
 const emit = defineEmits<{ close: [] }>()
 const { t } = useLocalization()
 const packages = useApplicationPackagesStore()
@@ -156,6 +160,7 @@ const page = useApplicationsPageStore()
 const nodeContext = useWindowNodeContextStore()
 
 const panel = ref<HTMLElement | null>(null)
+const fileChoice = ref<HTMLButtonElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const folderInput = ref<HTMLInputElement | null>(null)
 const folderPath = ref('')
@@ -194,6 +199,12 @@ const installChosen = async (replace: boolean): Promise<void> => {
   begin('file')
   working.value = true
   const before = packageIds()
+  // The card opened the normal file dialog. Never skip the warning or Replace confirmation.
+  const target = props.reinstallPackageId
+  if (target) {
+    delete page.failures[target]
+    if (replace) page.pending[target] = 'reinstall'
+  }
   try {
     const installed = await packages.installFile(file, replace)
     await page.markNewInstalls(before, installed.replaced ? 'replaced' : 'installed', installed.replaced ? installed.packageId : null)
@@ -206,7 +217,10 @@ const installChosen = async (replace: boolean): Promise<void> => {
       return
     }
     problem.value = error instanceof Error ? error.message : String(error)
+    if (target) page.failures[target] = problem.value
     clearChosen()
+  } finally {
+    if (target && replace) delete page.pending[target]
   }
 }
 
@@ -227,12 +241,14 @@ const installFolder = async (): Promise<void> => {
   }
 }
 
+const refusedFolder = ref('')
 async function browse(): Promise<void> {
   if (picking.value || working.value) return
   picking.value = true
   try {
     const picked = await pickFolderPath()
-    if (picked) folderPath.value = picked
+    refusedFolder.value = picked && 'refused' in picked ? picked.windowsPath : ''
+    if (picked && 'path' in picked) folderPath.value = picked.path
   } finally {
     picking.value = false
     folderInput.value?.focus()
@@ -249,7 +265,8 @@ let returnFocus: HTMLElement | null = null
 onMounted(async () => {
   returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
   await nextTick()
-  panel.value?.focus()
+  if (props.reinstallPackageId) fileChoice.value?.focus()
+  else panel.value?.focus()
 })
 onBeforeUnmount(() => { if (returnFocus?.isConnected) returnFocus.focus() })
 </script>
