@@ -1,0 +1,141 @@
+# IMP-119-panels-red 2026-12-13T16:53:54Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine b760e354e7c842dee623e8c21885b6c1cc15a09c; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 SharedRoot.spec.ts
+# Red before production edits; test-only working changes for this case on the SHA above.
+
+> autobyteus@1.5.16 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 SharedRoot.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/sharedFolders/__tests__/SharedRoot.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/sharedFolders/__tests__/SharedRoot.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/settings/sharedFolders/__tests__/SharedRoot.spec.ts (3 tests | 3 failed) 29ms
+   × DS-B3a: Windows implicit share > uses the node mount state despite the implicit Windows grant, then restores access on refresh 20ms
+     → Unable to get [data-testid="shared-folder-missing"] within: <li class="shared-folder-row relative flex flex-wrap items-center gap-x-3 gap-y-2 py-3 pl-4 pr-4 sm:flex-nowrap" data-testid="shared-folder-row-root"><span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2.5 5.5A1.75 1.75 0 0 1 4.25 3.75h3.3c.46 0 .9.18 1.23.5l1.2 1.25h5.77c.97 0 1.75.78 1.75 1.75v7.25c0 .97-.78 1.75-1.75 1.75H4.25c-.97 0-1.75-.78-1.75-1.75z"></path></svg></span>
+  <div class="min-w-0 flex-1 basis-40 max-sm:pr-8">
+    <div class="flex min-w-0 items-center gap-2"><span class="truncate text-sm font-semibold text-slate-900" title="In a computer: /home/autobyteus/shared/autobyteus-shared">AutoByteus-Shared</span>
+      <!--v-if-->
+    </div>
+    <p class="mt-0.5 text-xs text-slate-500 [overflow-wrap:anywhere]" title="D:\My Files\AutoByteus-Shared">D:\My Files\AutoByteus-Shared · always shared</p>
+    <!--v-if-->
+    <!--v-if-->
+    <p class="mt-1 text-xs leading-5 text-slate-500" data-testid="shared-folders-hint">Put files or folders here, then tell your agent: “Use my folder …”.</p>
+  </div>
+  <div class="flex flex-shrink-0 items-center gap-2 max-sm:w-full">
+    <!-- autobyteus-808 REQ-014: a list entry's access. One bordered select with one down arrow; each choice carries its own
+       short line (DEC-029: "Read" / "Read, write"); "Read, write" says why when this folder cannot have it; the kept
+       computers using it are named with what the change resets (DEC-038). -->
+    <div class="relative"><button type="button" class="flex min-w-[7.75rem] max-sm:min-w-0 items-center justify-between gap-1.5 rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-haspopup="listbox" aria-expanded="false" aria-label="Access for AutoByteus-Shared" data-testid="shared-folder-access-root"><span class="whitespace-nowrap">Read, write</span><svg class="h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg></button>
+      <!--v-if-->
+    </div><button type="button" class="flex-shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 max-sm:px-2.5" data-testid="shared-folder-open-root">Open</button>
+    <div class="max-sm:absolute max-sm:right-2 max-sm:top-2.5">
+      <!-- autobyteus-808: a row's ⋯ menu (Shared folders and Computers): the row's less frequent actions, and an optional
+       calm line that says what the menu cannot do and where to do it. -->
+      <div class="relative flex-shrink-0"><button type="button" class="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="More actions for AutoByteus-Shared" aria-haspopup="menu" aria-expanded="false" data-testid="shared-folder-root-more"><svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <circle cx="4.5" cy="10" r="1.5"></circle>
+            <circle cx="10" cy="10" r="1.5"></circle>
+            <circle cx="15.5" cy="10" r="1.5"></circle>
+          </svg></button>
+        <!--v-if-->
+      </div>
+    </div>
+  </div>
+</li>
+   × DS-B3a: Windows implicit share > excludes a missing root from the new computer choices without forgetting a saved selection 6ms
+     → expected true to be false // Object.is equality
+   × DS-B3a: Windows implicit share > excludes a missing root from the kept computer choices without forgetting a saved selection 3ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/settings/sharedFolders/__tests__/SharedRoot.spec.ts > DS-B3a: Windows implicit share > uses the node mount state despite the implicit Windows grant, then restores access on refresh
+Error: Unable to get [data-testid="shared-folder-missing"] within: <li class="shared-folder-row relative flex flex-wrap items-center gap-x-3 gap-y-2 py-3 pl-4 pr-4 sm:flex-nowrap" data-testid="shared-folder-row-root"><span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2.5 5.5A1.75 1.75 0 0 1 4.25 3.75h3.3c.46 0 .9.18 1.23.5l1.2 1.25h5.77c.97 0 1.75.78 1.75 1.75v7.25c0 .97-.78 1.75-1.75 1.75H4.25c-.97 0-1.75-.78-1.75-1.75z"></path></svg></span>
+  <div class="min-w-0 flex-1 basis-40 max-sm:pr-8">
+    <div class="flex min-w-0 items-center gap-2"><span class="truncate text-sm font-semibold text-slate-900" title="In a computer: /home/autobyteus/shared/autobyteus-shared">AutoByteus-Shared</span>
+      <!--v-if-->
+    </div>
+    <p class="mt-0.5 text-xs text-slate-500 [overflow-wrap:anywhere]" title="D:\My Files\AutoByteus-Shared">D:\My Files\AutoByteus-Shared · always shared</p>
+    <!--v-if-->
+    <!--v-if-->
+    <p class="mt-1 text-xs leading-5 text-slate-500" data-testid="shared-folders-hint">Put files or folders here, then tell your agent: “Use my folder …”.</p>
+  </div>
+  <div class="flex flex-shrink-0 items-center gap-2 max-sm:w-full">
+    <!-- autobyteus-808 REQ-014: a list entry's access. One bordered select with one down arrow; each choice carries its own
+       short line (DEC-029: "Read" / "Read, write"); "Read, write" says why when this folder cannot have it; the kept
+       computers using it are named with what the change resets (DEC-038). -->
+    <div class="relative"><button type="button" class="flex min-w-[7.75rem] max-sm:min-w-0 items-center justify-between gap-1.5 rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-haspopup="listbox" aria-expanded="false" aria-label="Access for AutoByteus-Shared" data-testid="shared-folder-access-root"><span class="whitespace-nowrap">Read, write</span><svg class="h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg></button>
+      <!--v-if-->
+    </div><button type="button" class="flex-shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 max-sm:px-2.5" data-testid="shared-folder-open-root">Open</button>
+    <div class="max-sm:absolute max-sm:right-2 max-sm:top-2.5">
+      <!-- autobyteus-808: a row's ⋯ menu (Shared folders and Computers): the row's less frequent actions, and an optional
+       calm line that says what the menu cannot do and where to do it. -->
+      <div class="relative flex-shrink-0"><button type="button" class="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="More actions for AutoByteus-Shared" aria-haspopup="menu" aria-expanded="false" data-testid="shared-folder-root-more"><svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <circle cx="4.5" cy="10" r="1.5"></circle>
+            <circle cx="10" cy="10" r="1.5"></circle>
+            <circle cx="15.5" cy="10" r="1.5"></circle>
+          </svg></button>
+        <!--v-if-->
+      </div>
+    </div>
+  </div>
+</li>
+ ❯ DOMWrapper.BaseWrapper.get ../node_modules/.pnpm/@vue+test-utils@2.4.6/node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:7279:15
+    7277|             return result;
+    7278|         }
+    7279|         throw new Error("Unable to get ".concat(selector, " within: ")…
+       |               ^
+    7280|     };
+    7281|     BaseWrapper.prototype.getComponent = function (selector) {
+ ❯ components/settings/sharedFolders/__tests__/SharedRoot.spec.ts:40:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  components/settings/sharedFolders/__tests__/SharedRoot.spec.ts > DS-B3a: Windows implicit share > excludes a missing root from the new computer choices without forgetting a saved selection
+ FAIL  components/settings/sharedFolders/__tests__/SharedRoot.spec.ts > DS-B3a: Windows implicit share > excludes a missing root from the kept computer choices without forgetting a saved selection
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ components/settings/sharedFolders/__tests__/SharedRoot.spec.ts:75:42
+     73|       const root = '[data-testid="computer-form-folder-autobyteus-shar…
+     74|       expect(dialog.find('[data-testid="computer-form-folder-books"]')…
+     75|       expect(dialog.find(root).exists()).toBe(false);
+       |                                          ^
+     76|       folders.list = listed(false);
+     77|       await flushPromises();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  17:53:57
+   Duration  7.06s (transform 4.02s, setup 6.40s, collect 170ms, tests 29ms, environment 198ms, prepare 116ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

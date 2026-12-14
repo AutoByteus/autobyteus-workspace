@@ -9,10 +9,11 @@
 //                server's exit code (supervisord starts it again);
 //   updating     between beginUpdate() and endUpdate() an exit is only a step result: UpdateRun
 //                awaits the `exited` promise start() returned.
-import { portInUse, sleep, spawnServer, stopServer } from './server-process.mjs'
+import { probeServerBind, sleep, spawnServer, stopServer } from './server-process.mjs'
 
 export class ServerSupervisor {
   #host
+  #launchCredential
   #port
   #dataDir
   #socketPath
@@ -27,8 +28,9 @@ export class ServerSupervisor {
   /** Resolves with { code, signal } when the server exits while supervising. */
   supervisedExit = new Promise((resolve) => { this.#resolveSupervisedExit = resolve })
 
-  constructor({ host, port, dataDir, socketPath, stopMs, portFreeMs, log }) {
+  constructor({ launchCredential, host, port, dataDir, socketPath, stopMs, portFreeMs, log }) {
     this.#host = host
+    this.#launchCredential = launchCredential
     this.#port = port
     this.#dataDir = dataDir
     this.#socketPath = socketPath
@@ -48,12 +50,18 @@ export class ServerSupervisor {
 
   /** Starts a package's server. Resolves once it is spawned, with its pid and its `exited` promise. */
   async start(serverPackage) {
-    if (this.#closed) throw new Error('The starter is stopping; no server is started')
     if (this.#child) throw new Error('A server is already running')
     await this.#waitForFreePort()
+    if (this.#closed) throw new Error('The starter is stopping; no server is started')
     const child = await spawnServer({
       packageDir: serverPackage.dir, host: this.#host, port: this.#port, dataDir: this.#dataDir,
-      env: { ...process.env, AUTOBYTEUS_STARTER_SOCKET: this.#socketPath }, log: this.#log,
+      env: {
+        ...process.env,
+        AUTOBYTEUS_STARTER_SOCKET: this.#socketPath,
+        AUTOBYTEUS_RELEASE_VERSION: serverPackage.version,
+        ...(this.#launchCredential ? { AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: this.#launchCredential } : {}),
+      },
+      log: this.#log,
     })
     const pid = child.process.pid
     const exited = child.exited.then((ended) => {
@@ -94,12 +102,26 @@ export class ServerSupervisor {
 
   async #waitForFreePort() {
     const deadline = Date.now() + this.#portFreeMs
-    while (await portInUse(this.#port)) {
-      if (Date.now() >= deadline) {
+    let nextLog = 0
+    while (!this.#closed) {
+      try {
+        await probeServerBind(this.#host, this.#port)
+        return
+      } catch (error) {
+        // Only a busy address can clear as the previous listener's sockets age.
+        // For any other failure, let the actual server report its startup error.
+        if (error.code !== 'EADDRINUSE') return
+      }
+      const now = Date.now()
+      if (now >= deadline) {
         this.#log('server-port-still-in-use', { port: this.#port, waitedMs: this.#portFreeMs })
         return
       }
-      await sleep(250)
+      if (now >= nextLog) {
+        this.#log('server-port-busy', { host: this.#host, port: this.#port, remainingMs: deadline - now })
+        nextLog = now + 5_000
+      }
+      await sleep(Math.min(250, deadline - now))
     }
   }
 }

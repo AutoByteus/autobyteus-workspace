@@ -12,7 +12,7 @@
       <ToastContainer />
       <SkillNameConflictDialog />
 
-      <NuxtLayout v-if="isAppReady">
+      <NuxtLayout v-if="isAppReady || (setup.wslRestarting && serverStore.status === ServerStatus.RESTARTING)">
         <NuxtPage />
       </NuxtLayout>
     </AppLocalizationGate>
@@ -22,6 +22,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useServerStore } from '~/stores/serverStore'
+import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import ServerLoading from '~/components/server/ServerLoading.vue'
 import ServerShutdown from '~/components/server/ServerShutdown.vue'
@@ -45,8 +46,9 @@ const isEmbeddedWindow = computed(() => windowNodeContextStore.isEmbeddedWindow)
 // A browser page (the phone's included) is an embedded window by default but runs no server: mounting the overlays
 // there would check a health URL at every start (autobyteus-435 REQ-001).
 const showsServerOverlays = computed(() => isEmbeddedWindow.value && isElectronEnvironment())
+const setup = useWindowsSetupStore()
 const isAppReady = computed(() =>
-  !isEmbeddedWindow.value || serverStore.status === ServerStatus.RUNNING
+  !isEmbeddedWindow.value || (serverStore.status === ServerStatus.RUNNING && !serverStore.updateFailure)
 )
 // Agents, Teams, Orgs, packages and the `@` menus follow agent package definition changes without a page reload.
 // The phone opens the feed only while it has a paired session (to the paired node, with its credential).

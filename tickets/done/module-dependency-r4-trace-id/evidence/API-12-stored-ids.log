@@ -1,0 +1,156 @@
+# API-12-stored-ids | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T20:04:06Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api12.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+derived tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts from tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts : audit case inserted before line 1068 of the original (the close of the main describe, which opened at line 289 )
+difference between the original and the derived file (the audit case and one constant only):
+62a63
+1067a1069,1128
+RUN_TURN_FAILURE_CONTINUE_E2E=1 pnpm exec vitest run tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts --no-watch --reporter=verbose
+
+ RUN  v4.1.12 /tmp/api98r4/gate/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api98r4/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-01 a Team member, the Team running: one failure, Error on the status frames, Continue accepted once without replaying the failed request; a second is already_continued; a member that never failed has no card 4201ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-02 the Team stopped, the server restarted: the lists keep the member in Error; Continue on a member that has not started since restarts it and continues once (PRB-002, AC-012 b, AC-013) 4352ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new launch; marker row then continue row with its preface (AC-012 b, AC-013, AC-016 a) 4711ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-13 the Team stopped and restarted, a Settings switch of the failed lead to AutoByteus, then a typed message: the new runtime reads the hand-over before the text, the stored row carries it as its `preface`, no other row does (AC-016 b, REQ-011) 4330ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04 an Org stopped and its server restarted, a direct agent unit: Continue 4673ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue 5248ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04d an Org stopped (the server not restarted), a direct agent unit: Continue 2582ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue 3079ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04h an Org stopped (the server not restarted), a direct agent unit: Switch and continue 3075ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04i an Org stopped (the server not restarted), a Team unit's member: Continue 2548ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04k an Org running, a direct agent unit: Switch and continue 3110ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04g control: a typed message to the same stopped Org's units starts them (the Org restores and the unit takes the input), so only Continue is left out 2256ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04c an Org that is running: Continue on a direct agent unit and Switch and continue on a Team unit's member 3032ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04b a stopped Org's member rows read Error, as REQ-004 says of every status on desktop and phone: the Org's rows as a client builds them (its tree, then the run-status feed of what the rows hold), after the Stop and the server restart 4365ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04j a stale click on a stopped Org: the failure was continued, the Org stopped again, a second Continue answers already_continued with no second turn (the unit is restored before the claim answers: IR-004 known risk 3, its state recorded) 6623ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continues on AutoByteus, the Org's tree holds the new launch, the switch is recorded 1240ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-17 an archived Org's direct agent unit: Switch and continue is refused, 'the run was archived', and nothing starts (SR-015: a unit is listed, archived and deleted with its Org) 4822ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-18 a live Org with one unit working and another failed: the Org's own entry in the feed reads running (busy before error) while the failure is open on the failed unit; when the working unit fails too it reads error (DEC-021, the fold the Org row shows) 13957ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-05 two clients click Continue on the same failure (AC-008): one continue turn, the other is already_continued; the continue fails again: a new card, the old card cannot continue again 2017ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-06 Continue and Switch and continue raced from two clients, in both orders (AC-015, QR-002): exactly one continue turn, the other refused as already continued 94857ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-07 the user types a message after a failure (AC-009): it runs, the status leaves Error, the old failure cannot be continued, its card stays 912ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-08 a refused switch changes nothing (a model the node cannot run, an unknown runtime); the same failure then continues on a valid pick 2689ms
+stdout | tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-820 rejects an invalid switch setting before commit, then applies the corrected effort on the first turn
+TFC-820 {"refused":"gpt-e2e can't run now: Value is not one of the supported options.","effort":"high","stored":{"reasoning_effort":"high"}}
+
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-820 rejects an invalid switch setting before commit, then applies the corrected effort on the first turn 1950ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-09 a native AutoByteus run: the provider fails (HTTP 500) on the first call, and after a tool call; one card each, also after a reload and a restart; Continue's request holds the failed input once, the earlier tool call and its result, and the continue sentence (AC-006, AC-007, AC-011) 8665ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-10 ARCH-REV-009's named residual: a newer turn stopped as soon as it starts (before its first record can be read back): the failed flag is the same on the run's ending frame as on the not-live lists, in every attempt 27497ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-11 the failure card carries the same text the wire carries today, and no raw provider payload (QR-001): on a native run the card's message equals the run's terminal ERROR message, live, in the stored history and in the run's files 392ms
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-12 no model can run now (AC-014, server side): the node's reading lists no usable model but the failed one's blocked, the suggestion is null, and Continue is still available 1497ms
+stdout | tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > API-12 every raw-trace record the flows above stored has an id of a known form; what the server's writer makes is rt_<ms>_<uuid> with the clock's time and unique; the runtime-switch marker keeps its own id
+API-12 scanned 59 raw-trace files, 239 records across 48 run folders
+API-12   28  assistant · generated rt_<ms>_<uuid>
+API-12    4  llm_request_recovery · generated rt_<ms>_<uuid>
+API-12   59  system_instruction · generated rt_<ms>_<uuid>
+API-12   23  system_task_notification · generated rt_<ms>_<uuid>
+API-12   11  system_task_notification · runtime-switch marker rt_runtime_switch_<24 hex>
+API-12    1  tool_call · core tool call/result rt_<ms>_<turn>_<tool>_(call|result)
+API-12    1  tool_result · core tool call/result rt_<ms>_<turn>_<tool>_(call|result)
+API-12   54  turn_failure · generated rt_<ms>_<uuid>
+API-12   58  user · generated rt_<ms>_<uuid>
+API-12 turn_failure records: codex_app_server: rt_1797192294286_1b7ee749-9554-4239-ae75-8d09c6187e1f; codex_app_server: rt_1797192296642_312cce44-8295-44c7-87df-0573996df9ec; codex_app_server: rt_1797192285545_3db37035-b307-424e-8fcc-8ed81b3ac53c; codex_app_server: rt_1797192282475_d134d532-3aa9-4748-bec5-9c15affd131e; codex_app_server: rt_1797192311843_c4ebbc94-4289-4e56-9f1d-3ba8ef84758a; codex_app_server: rt_1797192328717_6d207461-a8ce-4fe7-ae6f-50cf02a43d0e; codex_app_server: rt_1797192269941_0635fac3-2e7b-4cc4-b8e9-cf557c32da28; codex_app_server: rt_1797192291201_0516da46-8f7d-4ac4-aad2-0dd443f53ed3; codex_app_server: rt_1797192304015_3fbfd50c-6e3a-4887-8aa7-0a5ce3dfd53a; codex_app_server: rt_1797192274654_8952f9d3-7433-4406-9eef-82adaf1b7369; codex_app_server: rt_1797192279890_f1a456a6-e2b0-469c-b7d5-237845682498; codex_app_server: rt_1797192288600_f104d995-94d5-4332-a9c3-e22a8459733c; codex_app_server: rt_1797192299639_25db9ed2-12d3-4e19-b664-f2ab0df44f42; codex_app_server: rt_1797192252583_a24b0668-d772-4e7e-bd15-67961a187b3c; codex_app_server: rt_1797192260697_d782144d-c5f5-4473-b57e-7ab760d1e450; codex_app_server: rt_1797192256330_0d764296-3753-4a5a-811a-4c9374d86cca; codex_app_server: rt_1797192265437_8bca852c-3028-42da-8cbd-a0cf8a71bed3; codex_app_server: rt_1797192330299_4550c777-8c7d-4bc5-8b7f-5750c2615459; codex_app_server: rt_1797192330443_55a501e5-85c8-4229-95c5-c1d28c7958a2; codex_app_server: rt_1797192332322_8e93bcda-8e1a-4c06-9edd-42a47f5b435d; codex_app_server: rt_1797192424802_6f71988b-bc15-4486-a054-a8f5c3d509dc; codex_app_server: rt_1797192427157_73296c93-ef8c-4eb4-9a56-2f72a66872a0; codex_app_server: rt_1797192428078_1411c843-c98f-4c82-85bc-cf519164fea6; autobyteus: rt_1797192434081_82888045-be3b-4b21-886f-54958315a38a; autobyteus: rt_1797192435823_8a04c27c-d39a-469a-8db4-fad49b893d04; codex_app_server: rt_1797192441407_f77539f9-fb33-4168-9a8f-8be72437465b; codex_app_server: rt_1797192445556_423021b3-63c9-43b5-a9de-1baa740b8715; codex_app_server: rt_1797192445982_63d73dd1-bdc5-4546-ad49-a6fde1dc9e12; codex_app_server: rt_1797192450142_75a287d3-55ff-4ebc-9093-53bd0a5521b0; codex_app_server: rt_1797192450576_90d9363a-c340-4d4e-aa80-cebc0e17cb58; codex_app_server: rt_1797192454738_62640f42-0a54-4b2d-b9c4-5d30e8711beb; codex_app_server: rt_1797192455136_533217b2-0db5-4da4-a9a1-69b63c0fcac3; codex_app_server: rt_1797192459305_8d3fa34d-3680-4fe8-b82d-12a9d48c3169; codex_app_server: rt_1797192459721_0204ebac-64d4-4dff-b72f-d2eb5cb9cb00; codex_app_server: rt_1797192463882_c12ec95d-dfce-49ca-aecf-3c7ebb7fe311; codex_app_server: rt_1797192464304_3ec3b400-3af6-4f08-a0e0-e5fbf3cb9a10; codex_app_server: rt_1797192468480_c0f4ddc7-5bc9-4920-af3a-8c5262117b59; autobyteus: rt_1797192468752_6893b7b9-2c2f-436d-afc3-ef2793bb53ee; codex_app_server: rt_1797192469343_7e8f21ca-f54f-493f-a9a5-ea965c0e45b0; autobyteus: rt_1797192431968_7651dc41-d0d8-4ce6-b9d7-e50470c793a8; codex_app_server: rt_1797192279903_83297a4d-0261-44e3-92ad-d413b7e61a4e; codex_app_server: rt_1797192299646_c08e86fc-92dd-454e-a9b7-d05545ddacc3; codex_app_server: rt_1797192288606_4f857b65-7b7f-448a-8151-959100a4153b; codex_app_server: rt_1797192311843_170fdc7a-6491-4bcc-8ee9-8cf462eaf1bc; codex_app_server: rt_1797192274661_c5164840-9177-4639-8dc5-10abfafbd9c4; codex_app_server: rt_1797192296651_c9df7966-4f86-4322-a4bd-c60b46c3bd1d; codex_app_server: rt_1797192294291_a46d98be-7aaa-432b-830e-2050cffb45b7; codex_app_server: rt_1797192316768_56a424c0-7f0a-4cc6-9a3a-c3a4f7dd47b7; codex_app_server: rt_1797192285552_79e7b639-c5de-4273-b843-63960155ee33; codex_app_server: rt_1797192269947_5304a901-d0b9-4e67-99f8-1d278fb4488e; codex_app_server: rt_1797192282483_3720140a-3d8f-486f-b8a7-e3f6a333b7bf; codex_app_server: rt_1797192310254_2e9d64db-1836-4c57-9c5a-e7c1c4b9bcad; codex_app_server: rt_1797192304015_09a878aa-d396-4400-83ce-ba6a142f2e4f; codex_app_server: rt_1797192291202_ad7f43f2-d5bb-4d68-8893-26f3e4ccf584
+
+ ✓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > API-12 every raw-trace record the flows above stored has an id of a known form; what the server's writer makes is rt_<ms>_<uuid> with the clock's time and unique; the runtime-switch marker keeps its own id 41ms
+ ↓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A real Claude run fails its first turn and Continue makes it answer (built server, test vault) > TFC-14 a real Claude run: the first turn fails (not signed in), one card and Error; after a restart signed in, Continue is accepted once and the real model answers the kept input
+ ↓ tests/e2e/run-events/api98r4-tfc-stored-ids.e2e.test.ts > A stopped Team of many members whose latest turns failed: the failure flag's read cost (built server, scripted Codex) > TFC-15 a stopped Team of many members whose latest turns failed, each with a long raw trace: the failure flag's read stays a tail read
+
+ Test Files  1 passed (1)
+      Tests  28 passed | 2 skipped (30)
+   Start at  20:04:07
+   Duration  223.24s (transform 294ms, setup 173ms, import 241ms, tests 221.96s, environment 0ms)
+
+# exit 0  (2026-12-13T20:07:50Z)

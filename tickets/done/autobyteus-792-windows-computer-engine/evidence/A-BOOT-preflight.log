@@ -1,0 +1,9 @@
+# A-BOOT 2026-12-13 Darwin arm64 DEC-010; env -i PATH=<system> HOME=<root> TMPDIR=<root> node T/evidence/A-BOOT.mjs boot
+ 7:25  up 13 mins, 8 users, load averages: 39.62 65.28 66.66
+# system counts: limactl=0 Virtualization.VirtualMachine=0
+awk: nonterminated character class (^|\/)(limactl|lima|
+ source line number 1
+ context is
+	index($0,owner)>0 && $1 ~ /(^|\/)(limactl|lima|ssh|docker|qemu[^ >>>  / <<<
+# preflight exit 2 before Node: macOS awk delimiter in process filter; no started file, VM or data folder
+# X 8b1482dc2be817ffb62d5efb911100964f44d036, preflight before Node start

@@ -1,0 +1,13 @@
+IMP-08 | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | 9aad078bc4
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+cd autobyteus-web && nice -n 15 node ./scripts/typecheck.mjs
+9:43  up  2:32, 8 users, load averages: 40.42 33.74 23.95
+wt2.log
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 48.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 35.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0

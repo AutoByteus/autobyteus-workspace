@@ -1,0 +1,4 @@
+Start 10 fresh
+Official beta server, built-in listing URL & key. Isolated root.
+Live response {"status":"VERIFIED","items":[{"listingId":"autobyteus/proofline","installedVersion":null,"version":"0.3.0","installedPackageId":null,"updateAvailable":false},{"listingId":"autobyteus/lead-radar","installedVersion":null,"version":"1.2.0","installedPackageId":null,"updateAvailable":false}]}
+Proofline 0.3.0 Install enabled and signed-list install succeeded.

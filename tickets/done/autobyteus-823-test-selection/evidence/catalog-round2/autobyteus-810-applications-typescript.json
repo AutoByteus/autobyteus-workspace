@@ -1,0 +1,33 @@
+{
+ "name": "autobyteus-810-applications-typescript",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "computers",
+  "others",
+  "server-lifecycle"
+ ],
+ "why": {
+  "app-sdks": "Contracts, backend SDK, frontend SDK and devkit all change (typed handlers, typed client, typecheck/release/test commands, config resolver, source maps), as do the three example apps and the devkit engine-config test fix.",
+  "app-runtime": "The worker entry now enables source maps and writes stack reports, and a required stderr echo is added through the supervisor, launcher, runtime builder and orchestration assembly, which the tests for those owners construct.",
+  "app-pages": "The example application frontends are converted to TypeScript and tests move from the server into the apps. Page behavior and the application e2e/REST tests must still pass.",
+  "app-catalog": "`release` writes the package file in the frozen C-2 layout, which AutoByteus's file install must accept, so package and bundle install tests need to run.",
+  "app-config": "Settings values read through `context.configuration` are now typed from `configurationFields`, and null semantics were corrected, so configuration contracts and their tests are affected.",
+  "build-release": "verify-packed script, SDK release workflow gates, npm publication and the AutoByteus release are part of this ticket, and package test scripts change.",
+  "server-lifecycle": "The standalone host and Studio compositions are modified, five server tests are moved, and the typecheck baseline is updated.",
+  "computers": "Computer Desk is changed to typed inputs and calls, and the frontend SDK computer-screen entry must accept the typed client."
+ },
+ "expected": 15,
+ "hit": 15,
+ "missed": [],
+ "added": 11,
+ "added_hit": 11,
+ "added_missed": [],
+ "cost_files": 370,
+ "all_files": 3414,
+ "meta": "{\"seconds\":10.444}"
+}

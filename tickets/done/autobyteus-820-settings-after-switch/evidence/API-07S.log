@@ -1,0 +1,4 @@
+API-07S Sun Dec 13 10:00:54 CET 2026 | worktree root 4d97fea506 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:00  up  2:49, 8 users, load averages: 33.57 41.82 36.17
+bash -ec node\ --check\ \"\$1\"\;\ node\ --check\ \"\$2\" _ autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs autobyteus-web/tests/e2e/turn-failure-demo-probe.mjs
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 0

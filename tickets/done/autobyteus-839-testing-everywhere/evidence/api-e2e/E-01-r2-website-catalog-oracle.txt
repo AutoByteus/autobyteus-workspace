@@ -1,0 +1,21 @@
+# E-01 (round 2) catalog oracle, website 634860b (main product's parseCatalog/resolve; design tables with SR-003's apps-page, items 2 and 11) — 2026-12-14 12:18:20 UTC
+# item 2 includes apps-page beyond the design's text: tests/browser/apps-page/apps-page.test.ts:241 asserts the header's current-section mark
+== web: 47 test files, 14 groups, 26 folder lines
+  main product parseCatalog problems: 0; resolve problems: 0
+  every test under exactly one line: true
+  groups and folders equal the design table (by id): true; order: articles html-articles migrations admin-auth downloads site apps-page homepage-downloads homepage-offers homepage-apps homepage-tutorials homepage-animation homepage-diagrams others
+  paths named under Code: 48, missing: 0
+  link 1: (worded)
+  link 2: homepage-animation, homepage-tutorials, homepage-offers, homepage-diagrams, apps-page
+  link 3: homepage-offers, homepage-apps, homepage-tutorials
+  link 4: (worded)
+  link 5: articles, html-articles
+  link 6: migrations
+  link 7: admin-auth, articles, html-articles
+  link 8: downloads, homepage-downloads
+  link 9: site
+  link 10: (worded)
+  link 11: apps-page, homepage-apps
+  test-like files outside the definition: 0
+FAILURES 0
+exit 0

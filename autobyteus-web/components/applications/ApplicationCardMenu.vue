@@ -9,7 +9,10 @@
       type="button"
       data-testid="application-card-menu-button"
       class="inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-      :class="open ? 'bg-slate-100 text-slate-800' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'"
+      :class="[
+        open ? 'text-slate-800' : 'text-slate-500 hover:text-slate-700',
+        muted ? (open ? 'bg-slate-200' : 'hover:bg-slate-200') : (open ? 'bg-slate-100' : 'hover:bg-slate-100'),
+      ]"
       :aria-label="t('applicationsPage.menu.label', { name })"
       aria-haspopup="menu"
       :aria-expanded="open"
@@ -61,7 +64,7 @@ import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { joinApplicationNames } from '~/utils/application/applicationNameList'
 
-defineProps<{ name: string; canInfo: boolean; canReload: boolean; canRemove: boolean; together: string[]; disabled?: boolean }>()
+defineProps<{ name: string; canInfo: boolean; canReload: boolean; canRemove: boolean; together: string[]; disabled?: boolean; muted?: boolean }>()
 const emit = defineEmits<{ info: []; reload: []; remove: [] }>()
 const { t, resolvedLocale } = useLocalization()
 

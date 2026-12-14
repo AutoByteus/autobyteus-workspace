@@ -1,0 +1,84 @@
+# DR-001 integration evidence · module-dependency-r6-interrupt-event · delivery engineer · 2026-12-14 UTC
+# Ticket head before the merge fe5546ad2ec8efcaba8734eac1a2b99f35347f22 (API/E2E's Pass plus its docs-only fe5546ad2e); merge commit caa54c3a131e92c4e17e58d2a69b7f737d4c0655; new base origin/personal f386c171d3309e7760da1848fb05b5db63853d22.
+# Runs: env -i, disposable HOME and TMPDIR, private user and network namespace (loopback only, no routes), Prisma engines copied from the shared cache and sha256-checked.
+# No node on port 8000 or 8001, no provider, no vault key, no real data. Raw logs trimmed to the lines that carry the result.
+
+## 1. Refresh and merge (10:11 to 10:12 UTC)
+bootstrap base / merge-base : 64ff07346de643917c4cc99997f19f278c03044e
+new base origin/personal    : f386c171d3309e7760da1848fb05b5db63853d22 (15 commits, 3 merges; before: 15 behind, 12 ahead, then 13 ahead when API/E2E added fe5546ad2e)
+git merge --no-ff origin/personal -> caa54c3a131e92c4e17e58d2a69b7f737d4c0655, parents fe5546ad2e, f386c171d3, no conflict, no checkpoint commit needed (tracked tree clean)
+own set (merge-base..ticket head): 135 paths, 6 product
+incoming set (ticket head..merge): 58 paths; same list as old base..new base: yes
+own ∩ incoming: 0 paths
+incoming paths under autobyteus-ts/: 0; under autobyteus-server-ts/: 0
+pnpm-lock.yaml changed by incoming: 0; guides changed by incoming (DESIGN, TESTING, RELEASE, GLOSSARY, TEST-CATALOG): 0
+refs to the incoming Windows files from core/server src+tests: 0
+
+## 2. Prisma engine cache (logs/cache)
+darwin-arm64/libquery-engine: OK
+darwin/libquery-engine: OK
+debian-openssl-1.1.x/libquery-engine: OK
+debian-openssl-3.0.x/libquery-engine: OK
+linux-arm64-openssl-3.0.x/libquery-engine: OK
+debian-openssl-1.1.x/schema-engine: OK
+debian-openssl-3.0.x/schema-engine: OK
+linux-arm64-openssl-3.0.x/schema-engine: OK
+# exit 0
+
+## 3. Strict module-cycle graph against the freshly fetched base (logs/strict)
+target:    origin/personal = f386c171d3309e7760da1848fb05b5db63853d22
+candidate: caa54c3a131e92c4e17e58d2a69b7f737d4c0655 (HEAD)
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+
+## 4. Licensing, artifact hygiene, test catalog (logs/gates)
+Licensing is consistent.
+Tracked files scanned: 9878
+Repository artifact hygiene check passed.
+Tracked files scanned: 121690
+check:test-catalog: 3589 test files in 65 groups, 718 folder lines; OK
+# exit 0
+
+## 5. Secret gate over origin/personal..HEAD (logs/secrets)
+secret gate: scanning 14 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+
+## 6. Server typecheck on the merge commit (logs/tc-server)
+# /tmp/del98r6.jGDWKJ/iso pnpm -C autobyteus-server-ts typecheck
+outer=net:[4026532572] private=net:[4026532970] HOME=/tmp/del98r6.jGDWKJ/home node=v22.23.5 pnpm=10.28.2
+Scope: 3 of 14 workspace projects
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 28.2s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 82.5s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0
+
+## 7. Web typecheck on the merge commit (logs/tc-web)
+# /tmp/del98r6.jGDWKJ/iso pnpm -C autobyteus-web typecheck
+Scope: 3 of 14 workspace projects
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 88.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 49.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0
+
+## 8. Whitespace check, evidence of other roles excluded (their captured network-namespace header lines end in a space; left verbatim)
+git diff --check: clean
+
+## 9. Scope oracle on the merge commit
+product files changed against the new base (outside tickets/):
+  autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts
+  autobyteus-server-ts/tests/unit/agent-memory/native-interrupted-tool-result-agreement.test.ts
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts
+  autobyteus-ts/src/memory/memory-manager.ts
+  autobyteus-ts/src/memory/operation-boundary-trace.ts
+  autobyteus-ts/src/memory/turn-interruption-trace.ts
+group 3 (ticket tests that exercise an incoming file): none, see delivery-coverage-investigation.md
+native-input-history test still red on the new base (FU-002, Task autobyteus-827): module present in merged tree = no; the test still imports it = 1

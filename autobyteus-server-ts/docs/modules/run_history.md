@@ -1021,8 +1021,9 @@ team member metadata -> member memoryDir -> chat raw traces -> historical replay
   `isInterruptedToolResult` (`src/agent-memory/domain/tool-result-interruption.ts`),
   from what each writer already stores, with no writer change and no migration:
   the result's source event (`TOOL_EXECUTION_INTERRUPTED`, `TURN_INTERRUPTED`, or
-  the native memory manager's `AgentTurnInterruptedEvent`) or, for a record that
-  carries only an error, the interruption texts (`user_interrupt`,
+  the native memory manager's `AgentTurnInterruptedEvent`, which the rule takes
+  from core's [`AGENT_TURN_INTERRUPTED_SOURCE_EVENT`](../../../autobyteus-ts/src/memory/turn-interruption-trace.ts))
+  or, for a record that carries only an error, the interruption texts (`user_interrupt`,
   `Tool execution interrupted.`). A failed call writes neither and stays a
   failure; a denial is decided before this rule. The replay builder
   (`raw-trace-to-historical-replay-events.ts`) and the work journal read it, and

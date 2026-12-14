@@ -1,0 +1,59 @@
+# B-PC API-REV-005 2026-12-13T14:10:58.324Z ace5b3d1dd, Mac arm64 node v22.23.1 read-only check of live production catalog (no installation or write)
+curl -fsSL https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json (and .sig)
+json sha256 dee11de3652d9cc5281358c618f53b50b40a56ec681e3d8652559c42a66a4b04
+verified with the committed Ed25519 public key (extension-catalog-source.ts)
+voice-input Voice Input 1.0.0 desktop-node
+private-network-tailscale Tailscale 1.1.0 every-node
+private-network-own-vpn Your VPN 1.0.0 every-node
+computer-engine entry present: false
+
+Owned first-start renderer (standalone read of document.body.innerText.slice(0,1250);
+copied from control output at 14:06 UTC, not a reconstruction from the catalog).
+The second read including textLength and ownRow is in B-PC-005-start.log:
+Back to Workspace
+Profile
+API Keys
+Agent Runtimes
+Model Routing
+Token Statistics
+Display
+Language
+Local Tools
+MCP Servers
+Agent Packages
+Server Settings
+Extensions
+Updates
+
+EXTENSIONS
+
+Optional capabilities
+
+Extensions add capabilities to a node. AutoByteus offers only extensions it has signed, and each one says what it needs before you install it.
+
+Extensions of
+Embedded Node
+· this computer
+
+Voice Input
+1.0.0
+Not installed
+
+Dictate instead of typing. Speech becomes text on this computer. Uses the microphone; downloads about 2 GB on install.
+
+Install
+NETWORK PROVIDERS
+Tailscale
+1.1.0
+Not installed
+
+Connect your AutoByteus nodes through your Tailscale account. This computer needs no Tailscale app: AutoByteus joins as a machine of its own. AutoByteus is never opened to the internet. Needs no administrator password; downloads about 30 MB on install.
+
+Install
+Your VPN
+1.0.0
+Not installed
+
+Use the VPN this computer is already on, such as WireGuard or OpenVPN. Your VPN app keeps the connection; AutoByteus only uses it and is never opened to the internet. Nothing to download.
+
+Install

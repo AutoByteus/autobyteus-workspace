@@ -1,0 +1,22 @@
+# IMP-115-start-recheck 2026-12-13T16:49:16Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 01cbc4d0c270fbfd9e458ff305e13a80a2e9cd2b; env -i PATH=... HOME=TMPDIR=<scratch>
+# cd autobyteus-server-ts/docker && node --test --test-name-pattern='clears and logs|running mode|restart detaches|same-session rename|preserves a planted|replaces an empty|move-aside collision|only --start|failed implicit' wsl/tests/start.test.mjs
+ok 1 - start clears and logs orphan names before mapping folders, never on a short share call
+ok 2 - running mode: echo " mirrored "
+ok 3 - running mode: echo nat
+ok 4 - running mode: return 127
+ok 5 - running mode: echo mirrored; return 1
+ok 6 - running mode: echo mirrored-other
+ok 7 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 8 - a same-session rename at mount cannot redirect the implicit share
+ok 9 - preserves a planted link and mounts a new pinned directory
+ok 10 - preserves a planted file and mounts a new pinned directory
+ok 11 - preserves a planted non-empty directory and mounts a new pinned directory
+ok 12 - replaces an empty user directory and keeps the new root-owned one
+ok 13 - a move-aside collision overwrites neither entry and does not mount
+ok 14 - only --start holds a launch, independent of the order of shares
+ok 15 - a failed implicit mount leaves no empty mount point on first start or restart
+# tests 15
+# pass 15
+# fail 0
+# exit 0

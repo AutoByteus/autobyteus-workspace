@@ -39,7 +39,7 @@ export type AgentChatOptions = {
   placeholder?: string;
   /** Up to four messages offered in an empty conversation; a tap sends one. */
   suggestions?: string[];
-  /** Default "Chat with the agent". */
+  /** What the launcher is called: its accessible name and tooltip. Default "Chat with the agent". */
   launcherLabel?: string;
   /** The empty conversation's title (default "Ask <agentName>") and line under it. */
   emptyTitle?: string;

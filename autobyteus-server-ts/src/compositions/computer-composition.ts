@@ -58,7 +58,10 @@ export const composeComputers = (input: Readonly<{
     role: new ComputerEngineRole(input.extensions), docker, hostNodeId,
     hostFolders: () => sharedFolders!.hostFolders(),
   });
-  sharedFolders = new SharedFolders({ store: new SharedFoldersStore(input.appDataDir), engine, places });
+  sharedFolders = new SharedFolders({
+    store: new SharedFoldersStore(input.appDataDir), engine, places,
+    sharedRootFromHost: process.env.AUTOBYTEUS_SHARED_ROOT_FROM_HOST === "1",
+  });
   const runLabelsOf = async (runId: string): Promise<RunLabels> => {
     const row = await getAgentRunHistoryCatalogService().getCatalogRow(runId).catch(() => null);
     const lookup = input.runLookup.getLookupByRunId(runId);

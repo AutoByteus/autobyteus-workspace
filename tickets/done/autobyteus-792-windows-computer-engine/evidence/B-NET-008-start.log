@@ -1,0 +1,89 @@
+# B-NET-008-start | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | DEC-023(d) CR-14: real setup transition and mirrored launch in owned distribution; MAC client and rollback.
+Sun Dec 13 17:52:08 UTC 2026
+"clicked Back to Workspace"
+Sun Dec 13 17:52:09 UTC 2026
+"clicked Nodes"
+Sun Dec 13 17:52:11 UTC 2026
+{"clicked":"[data-testid=\"node-manager-tab-phoneSetup\"]","label":"Phone Setup"}
+Sun Dec 13 17:52:13 UTC 2026
+{"state":"Off","steps":"Let other devices reach Your AutoByteus\n\nFor now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.\n\n1\n\nAdd these two lines to %USERPROFILE%\\.wslconfig:\n\n[wsl2]\nnetworkingMode=mirrored\nCopy\n\nThis changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.\n\n2\n\nAllow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:\n\nNew-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\nRestart WSL and AutoByteus","ways":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","wsl-setup-card","wsl-setup-step-1","wsl-setup-wslconfig","wsl-setup-copy-wslconfig","wsl-setup-warning","wsl-setup-step-2","wsl-setup-firewall","wsl-setup-copy-firewall","wsl-setup-step-3","wsl-setup-restart","connected-phones","phones-empty"],"addr":[]}
+Sun Dec 13 17:52:14 UTC 2026
+{"status":200,"mode":"nat","keys":["computerName","runsInContainer","wslNetworking","configuredBaseUrl","localNetwork","tailscale","vpnAddresses"],"wifi":false,"addresses":[],"info":{"drive":"D","diskBytes":6153043968,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false}}
+Sun Dec 13 17:52:17 UTC 2026
+Verified test app, sole owned guest, 192.168.2.137, no config/rule; Cfree=19762397184
+created temporary 33 byte file, SHA256=F0257C640F72D3300E8802F7878CEFA85374D2CBBDE465F8D32ECF7294BD9311
+Sun Dec 13 17:52:23 UTC 2026
+{"Name":"ab-api792r8-42817","Direction":1,"VMCreatorId":"{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}","LocalPorts":"42817","Protocol":"TCP","Action":2,"Enabled":1}
+Sun Dec 13 17:52:25 UTC 2026
+"clicked Manage Nodes"
+Sun Dec 13 17:52:26 UTC 2026
+{"clicked":"[data-testid=\"node-manager-tab-phoneSetup\"]","label":"Phone Setup"}
+Sun Dec 13 17:52:28 UTC 2026
+{"state":"Off","steps":"Let other devices reach Your AutoByteus\n\nFor now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.\n\n1\n\nAdd these two lines to %USERPROFILE%\\.wslconfig:\n\n[wsl2]\nnetworkingMode=mirrored\nCopy\n\nThis changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.\n\n2\n\nAllow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:\n\nNew-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\n\nSaved. WSL needs a restart to use it.\n\nRestart WSL and AutoByteus","ways":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","wsl-setup-card","wsl-setup-step-1","wsl-setup-wslconfig","wsl-setup-copy-wslconfig","wsl-setup-warning","wsl-setup-step-2","wsl-setup-firewall","wsl-setup-copy-firewall","wsl-setup-step-3","wsl-setup-state","wsl-setup-restart","connected-phones","phones-empty"],"addr":[]}
+Sun Dec 13 17:52:31 UTC 2026
+{"clicked":"[data-testid=\"wsl-setup-restart\"]","label":"Restart WSL and AutoByteus"}
+Sun Dec 13 17:52:32 UTC 2026
+"Copy\n3\n\nSaved. WSL needs a restart to use it.\n\nRestart WSL and AutoByteus\nRestart WSL and AutoByteus?\n\nYour other WSL Linux programs and Docker Desktop will stop once.\n\nCancel\nRestart\nCONNECTED PHONES\n\nNo phones are connected yet."
+Sun Dec 13 17:52:33 UTC 2026
+only owned guest running
+Sun Dec 13 17:52:37 UTC 2026
+[{"now":"restarting/Healthy","ms":244},{"now":"error/Healthy","ms":11860}]
+Sun Dec 13 17:52:57 UTC 2026
+{"info":{"drive":"D","diskBytes":6180306944,"version":"1.5.16","wslNetworkingRequested":"mirrored","wslConfigNewerThanVm":false},"status":"error","health":"Healthy"}
+Sun Dec 13 17:53:02 UTC 2026
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+[2026-12-13T17:52:50.452Z] [ERROR] [electron.embedded-server.stderr] Overwriting existing tool definition for name: 'search_web'
+[2026-12-13T17:52:50.537Z] [ERROR] [electron.embedded-server.stderr] [2026-12-13T17:52:50.537Z] [ERROR] [server.runtime] Failed to initialize HTTP server: Error: listen EADDRINUSE: address already in use 0.0.0.0:42817
+[2026-12-13T17:52:50.538Z] [ERROR] [electron.embedded-server.stderr] {"protocol":"autobyteus.embedded-server.platform-fatal.v1","code":"HTTP_SERVER_INITIALIZATION_FAILED","summary":"Failed to initialize HTTP server: Error: listen EADDRINUSE: address
+[2026-12-13T17:52:50.571Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:52:50.571Z","starter":"server-exited","pid":76,"version":"1.5.16","code":1,"signal":null}
+[2026-12-13T17:52:50.582Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+[2026-12-13T17:52:50.584Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server startup failed [HTTP_SERVER_INITIALIZATION_FAILED]: Failed to initialize HTTP server: Error: listen EADDRINUSE: address already in use 0.0.0.0:42817 Server
+    at platformFatalError (D:\autobyteus-test\api792r8\copy\resources\app\dist\electron\server\embeddedServerPlatformFatal.js:54:39)
+[2026-12-13T17:52:50.585Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-13T17:52:50.585Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server startup failed [HTTP_SERVER_INITIALIZATION_FAILED]: Failed to initialize HTTP server: Error: listen EADDRINUSE: address already in use 0.0.
+    at platformFatalError (D:\autobyteus-test\api792r8\copy\resources\app\dist\electron\server\embeddedServerPlatformFatal.js:54:39)
+Sun Dec 13 17:53:03 UTC 2026
+"AutoByteus isn’t responding\n\nRestarting it usually helps. Your work is kept.\n\nShow details\nRestart AutoByteus"
+Sun Dec 13 17:53:11 UTC 2026
+[{"State":8,"LocalAddress":"127.0.0.1","LocalPort":65182,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":5980,"CreationTime":"\/Date(1797184315000)\/"},{"State":8,"LocalAddress":"127.0.0.1","LocalPort":64534,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":5980,"CreationTime":"\/Date(1797184315000)\/"},{"State":8,"LocalAddress":"127.0.0.1","LocalPort":63307,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":5980,"CreationTime":"\/Date(1797184315000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":63020,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":8,"LocalAddress":"127.0.0.1","LocalPort":61967,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":5980,"CreationTime":"\/Date(1797184315000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":60953,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":8,"LocalAddress":"127.0.0.1","LocalPort":59742,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":5980,"CreationTime":"\/Date(1797184315000)\/"},{"State":8,"LocalAddress":"127.0.0.1","LocalPort":59677,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":5980,"CreationTime":"\/Date(1797184315000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":54643,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":51477,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":49541,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":49533,"RemoteAddress":"127.0.0.1","RemotePort":42817,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":49545,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":7,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":59677,"OwningProcess":7320,"CreationTime":"\/Date(1797184315000)\/"},{"State":7,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":64534,"OwningProcess":7320,"CreationTime":"\/Date(1797184315000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":52944,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":50569,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":7,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":61967,"OwningProcess":7320,"CreationTime":"\/Date(1797184315000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":63289,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":7,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":63307,"OwningProcess":7320,"CreationTime":"\/Date(1797184315000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":50071,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":54312,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":7,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":59742,"OwningProcess":7320,"CreationTime":"\/Date(1797184315000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":54503,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":60955,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":54569,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":7,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":65182,"OwningProcess":7320,"CreationTime":"\/Date(1797184315000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":61451,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":55175,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"},{"State":11,"LocalAddress":"127.0.0.1","LocalPort":42817,"RemoteAddress":"127.0.0.1","RemotePort":50238,"OwningProcess":0,"CreationTime":"\/Date(-11644473600000)\/"}]
+check complete
+Sun Dec 13 17:53:13 UTC 2026
+    0     5     1 S    Relay(6)             31
+    0    41     5 Ss   supervisord          31
+    0   157   156 S    Relay(158)            0
+mirrored
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+Sun Dec 13 17:53:15 UTC 2026
+[2026-12-13T17:52:38.726Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T17:52:38.796Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:52:38.805Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T17:52:38.870Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:52:38.879Z","starter":"server-exited","pid":66,"version":"1.5.16","code":0,"signal":null}
+[2026-12-13T17:52:38.888Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:52:40.475Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T17:52:45.210Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:52:45.212Z","starter":"server-started","pid":76,"version":"1.5.16","source":"builtIn"}
+[2026-12-13T17:52:45.292Z] [INFO] [electron.embedded-server.stdout] App root directory: /opt/autobyteus/server-package
+[2026-12-13T17:52:45.295Z] [INFO] [electron.embedded-server.stdout] Logging config file is ignored in Node.js: /opt/autobyteus/server-package/logging_config.ini
+[2026-12-13T17:52:45.295Z] [INFO] [electron.embedded-server.stdout] APP ROOT DIRECTORY: /opt/autobyteus/server-package
+[2026-12-13T17:52:49.477Z] [INFO] [electron.embedded-server.stdout] Using Prisma engine overrides from bundled: /opt/autobyteus/server-package/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openss
+[2026-12-13T17:52:50.475Z] [INFO] [electron.embedded-server.stdout] {"level":30,"time":1797184370474,"pid":76,"hostname":"[test-host]","msg":"Server listening at http://127.0.0.1:46391"}
+[2026-12-13T17:52:50.537Z] [ERROR] [electron.embedded-server.stderr] [2026-12-13T17:52:50.537Z] [ERROR] [server.runtime] Failed to initialize HTTP server: Error: listen EADDRINUSE: address already in use 0.0.0.0:42817
+[2026-12-13T17:52:50.538Z] [ERROR] [electron.embedded-server.stderr] {"protocol":"autobyteus.embedded-server.platform-fatal.v1","code":"HTTP_SERVER_INITIALIZATION_FAILED","summary":"Failed to initialize HTTP server: Error: listen EADDRINUSE: address
+[2026-12-13T17:52:50.571Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T17:52:50.571Z","starter":"server-exited","pid":76,"version":"1.5.16","code":1,"signal":null}
+[2026-12-13T17:52:50.582Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+[2026-12-13T17:52:50.584Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server startup failed [HTTP_SERVER_INITIALIZATION_FAILED]: Failed to initialize HTTP server: Error: listen EADDRINUSE: address already in use 0.0.0.0:42817 Server
+[2026-12-13T17:52:50.585Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server startup failed [HTTP_SERVER_INITIALIZATION_FAILED]: Failed to initialize HTTP server: Error: listen EADDRINUSE: address already in use 0.0.
+Sun Dec 13 17:53:22 UTC 2026
+2026-12-13T17:53:24.3609467Z
+State=CloseWait test-port-local=False count=6 owner=5980 who=test-AutoByteus
+State=TimeWait test-port-local=False count=8 owner=0 who=other/exited
+State=FinWait2 test-port-local=True count=6 owner=7320 who=other/exited
+check complete

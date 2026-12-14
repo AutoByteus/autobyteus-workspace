@@ -1,5 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { RawTraceItem, type RawTraceItemOptions } from "autobyteus-ts/memory/models/raw-trace-item.js";
+import { createRawTraceId, RawTraceItem, type RawTraceItemOptions } from "autobyteus-ts/memory/models/raw-trace-item.js";
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
 import {
   buildToolTraceLifecycleIndex,
@@ -56,7 +55,7 @@ export class ExternalRuntimeMemoryWriter {
   /** The record `appendRawTrace` would write, with its sequence number taken but nothing written. `id` is the caller's own. */
   buildRawTrace(input: RuntimeMemoryTraceInput & { id?: string }): RawTraceItem {
     const options: RawTraceItemOptions = {
-      id: input.id ?? `rt_${Date.now()}_${randomUUID()}`,
+      id: input.id ?? createRawTraceId(),
       ts: toTimestampSeconds(input.ts),
       turnId: input.turnId,
       seq: this.nextSeq(input.turnId),

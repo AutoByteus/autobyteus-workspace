@@ -1,3 +1,4 @@
+import { switchChoiceOf } from "./continue-turn-command.js";
 import { executePeerCommand, PEER_MENTIONS_REFUSAL } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import { createTeamRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TeamMemberExecutionCommand } from "../../agent-team-execution/domain/team-member-execution-command.js";
@@ -284,7 +285,7 @@ export class AgentTeamStreamHandler {
     const target = await this.teamInputTarget(root, agentRunId);
     if (!target) return answer(NOT_CONTINUABLE);
     answer(await this.continuation.continueTurn({
-      target, turnId, switchTo: payload.switch_to ? { runtimeKind: payload.switch_to.runtime_kind, llmModelIdentifier: payload.switch_to.llm_model_identifier } : null,
+      target, turnId, switchTo: switchChoiceOf(payload.switch_to),
     }));
   }
 

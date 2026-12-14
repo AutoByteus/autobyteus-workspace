@@ -1,0 +1,12 @@
+[s1516 update-test] test-signed listing offers autobyteus/proofline 0.3.1 min 1.5.16-beta.9, autobyteus/lead-radar 1.2.2 min 1.5.16-beta.9
+[s1516 update-test] node up {"status":"ok","message":"Server is running"}
+[s1516 update-test] listing item {"listingId":"autobyteus/lead-radar","installedVersion":"1.2.1","version":"1.2.2","updateAvailable":true,"needsNewerAutoByteus":false,"minimumAutoByteus":null}
+[s1516 update-test] listing item {"listingId":"autobyteus/proofline","installedVersion":"0.3.0","version":"0.3.1","updateAvailable":true,"needsNewerAutoByteus":false,"minimumAutoByteus":null}
+[s1516 update-test] card button Update to 1.2.2
+[s1516 update-test] card button Update to 0.3.1
+[s1516 update-test] after  {"records":[["autobyteus/lead-radar","1.2.2"],["autobyteus/proofline","0.3.1"]],"searches":2,"leads":6,"drafts":6,"prooflineModel":"nvidia/nemotron-test-830","vaultEntries":3,"detailsDigest":"45474eef0a05851c"}
+[s1516 update-test] kept: app IDs, searches, leads, drafts, settings, both configurations, stored keys
+[s1516 update-test] Lead Radar new {"topRows":0,"heroTop":0,"headlineTop":36,"launcher":{"name":"Chat with the agent","words":"","width":48}}
+[s1516 update-test] Proofline new {"rowHeight":48.8,"headlineTop":72.8,"link":"How we measure"}
+[s1516 update-test] Proofline "How we measure" and "Back to the app" work
+[s1516 update-test] PASS

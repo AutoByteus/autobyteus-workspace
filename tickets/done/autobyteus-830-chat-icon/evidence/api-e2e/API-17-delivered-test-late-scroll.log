@@ -1,0 +1,47 @@
+# API-17: the phone test as delivered (f7c4b15), with the page's scrollIntoView starting 3 s late (temporary line in my scratch copy)
+# command: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<my clone> AUTOBYTEUS_WEB_DIR=<my clone> npx vitest run tests/e2e/lead-radar.phone.e2e.test.ts --no-watch
+# Lead Radar f7c4b15 (changed files:  M tests/e2e/lead-radar.phone.e2e.test.ts?? tsconfig.tsbuildinfo); AutoByteus 6bcf695aef (v1.5.16, stable) server, web and phone bundle
+# release file: lead-radar-1.2.2.tar.gz, sha256 f284e6056fbc40d61fd9b6d6d7cad8573bca9b47f2da1a1c5059cb7579224ccb
+# Darwin arm64, Node v22.23.1, env -i, scratch HOME, stand-in Codex login file; 2026-12-14 08:24:07; load 69.82 54.48 52.42
+
+ RUN  v3.2.7 /private/tmp/ab830r4.Y7uC4A/radar
+
+(node:51654) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+PHONE-789-01 hint: {"placeholder":"Ask about these leads","value":"","textWidth":160,"room":280,"scrollHeight":45,"clientHeight":45}
+
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+PHONE-789-01 show: {"leadTop":2258.640625,"addedBox":{"x":41,"y":2306.640625,"width":308,"height":253.71875}}
+
+ × tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close 4842ms
+   → 16 px below the top edge: expected 2259 to be 16 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+AssertionError: 16 px below the top edge: expected 2259 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 2259
+
+ ❯ tests/e2e/lead-radar.phone.e2e.test.ts:263:61
+    261|     const leadTop = await added.evaluate((lead: Element) => lead.getBo…
+    262|     console.log("PHONE-789-01 show:", JSON.stringify({ leadTop, addedB…
+    263|     expect(Math.round(leadTop), "16 px below the top edge").toBe(16);
+       |                                                             ^
+    264|     expect(peek.height, "peek: the bar only").toBeLessThan(120);
+    265|     expect(addedBox && addedBox.y >= 0 && addedBox.y + Math.min(addedB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  08:24:08
+   Duration  10.16s (transform 68ms, setup 0ms, collect 88ms, tests 9.83s, environment 0ms, prepare 59ms)
+
+# exit: 1  load at end 69.86 55.03 52.64

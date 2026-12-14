@@ -1,0 +1,21 @@
+{
+ "group": "node-access",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/unit/secret-management/live-e2e-audio-assertions.test.ts",
+   "group": "others",
+   "why": "Tests a helper that makes audio assertions in live e2e runs. It is test infrastructure, not secrets or node access."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/secret-management/live-e2e-compaction-boundary.test.ts",
+   "group": "others",
+   "why": "Tests a live-e2e helper for compaction boundaries. It is test infrastructure, not secrets or node access."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/secret-management/live-e2e-compaction-observation.test.ts",
+   "group": "others",
+   "why": "Tests a live-e2e helper for observing compaction. It is test infrastructure, not secrets or node access."
+  }
+ ],
+ "raw": ""
+}

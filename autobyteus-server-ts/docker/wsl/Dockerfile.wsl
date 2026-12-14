@@ -1,0 +1,15 @@
+ARG RELEASE_IMAGE
+FROM ${RELEASE_IMAGE}
+
+USER root
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    qemu-system-x86 qemu-utils ovmf seabios util-linux iproute2 procps \
+    && rm -rf /var/lib/apt/lists/* \
+    && test "$(id -u vncuser)" = 1000 && test "$(id -g vncuser)" = 1000 \
+    && rm -f /etc/sudoers.d/vncuser && gpasswd -d vncuser sudo \
+    && (getent group kvm || groupadd --system kvm) \
+    && usermod -aG kvm vncuser && chown -R vncuser:vncuser /home/autobyteus
+
+# The Linux layer (layer/), installed by the same installer the Windows app runs on an existing
+# install. It fails the build if the base lacks the expected desktop programs or VNC invocation.
+RUN --mount=type=bind,source=layer,target=/tmp/layer bash /tmp/layer/install-wsl-layer.sh /tmp/layer

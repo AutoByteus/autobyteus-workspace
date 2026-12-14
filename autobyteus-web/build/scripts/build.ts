@@ -15,6 +15,7 @@ import {
   PRODUCT_LICENSE_REQUIRED_FILES,
 } from './productLicensePackaging'
 import { buildLinuxAppImage, type LinuxTargetArch } from './linuxAppImageBuild'
+import { packWslLayer, WSL_LAYER_EXTRA_RESOURCE } from './wslLayerBundle'
 
 // Load environment variables from .env.local (for Apple credentials)
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local') })
@@ -243,12 +244,7 @@ const options: Configuration = {
   ],
   // Default icon for all platforms
   icon: 'build/icons/512x512.png',
-  // Include the resources directory which contains the server
   extraResources: [
-    {
-      from: "resources/server",
-      to: "server"
-    },
     {
       from: "build/icons",
       to: "icons"
@@ -263,11 +259,13 @@ const options: Configuration = {
   // Default artifact name pattern
   artifactName: `${artifactBaseName}_\${platform}-\${version}.\${ext}`,
   win: {
+    extraResources: [WSL_LAYER_EXTRA_RESOURCE],
     target: ['nsis'],
     icon: 'build/icons/icon.ico',
     artifactName: `${artifactBaseName}_windows-\${version}.\${ext}`
   },
   nsis: {
+    include: 'build/windows/uninstall.nsh',
     oneClick: false,                    // Allow user to customize installation
     allowToChangeInstallationDirectory: true, // Allow user to change installation directory
     perMachine: false,                  // Install for current user only by default
@@ -280,6 +278,7 @@ const options: Configuration = {
     differentialPackage: false         // Disable differential updates
   },
   mac: {
+    extraResources: [{ from: "resources/server", to: "server" }],
     target: ['dmg', 'zip'],
     icon: 'build/icons/icon.icns',
     // Custom naming for macOS builds based on architecture
@@ -309,6 +308,7 @@ const options: Configuration = {
     sign: !!process.env.APPLE_SIGNING_IDENTITY
   },
   linux: {
+    extraResources: [{ from: "resources/server", to: "server" }],
     target: ['AppImage'],
     ...(buildFlavor === 'personal' ? { executableArgs: ['--autobyteus-appimage-desktop-entry'] } : {}),
     icon: 'build/icons', // Linux will use the icons directory containing multiple sizes
@@ -447,22 +447,16 @@ async function main(): Promise<void> {
       }
     }
 
-    const requiredServerFiles = [
-      'package.json',
-      'dist/app.js',
-      'prisma/schema.prisma'
-    ]
-    for (const file of requiredServerFiles) {
-      const filePath = `resources/server/${file}`
-      if (!existsSync(filePath)) {
-        throw new Error(`Missing required server file for packaging: ${filePath}`)
-      }
+    if (platform === 'WINDOWS' || platform === 'ALL') {
+      // Every release build sets CI: it packs only the committed bytes.
+      await packWslLayer(path.resolve(process.cwd(), '../autobyteus-server-ts/docker/wsl/layer'),
+        WSL_LAYER_EXTRA_RESOURCE.from, Boolean(process.env.CI))
     }
-    const requiredServerDirs = ['dist', 'prisma', 'node_modules']
-    for (const dir of requiredServerDirs) {
-      const dirPath = `resources/server/${dir}`
-      if (!existsSync(dirPath)) {
-        throw new Error(`Missing required server directory for packaging: ${dirPath}`)
+
+    if (platform !== 'WINDOWS') {
+      for (const item of ['package.json', 'dist/app.js', 'prisma/schema.prisma', 'dist', 'prisma', 'node_modules']) {
+        const file = `resources/server/${item}`
+        if (!existsSync(file)) throw new Error(`Missing required server resource for packaging: ${file}`)
       }
     }
 

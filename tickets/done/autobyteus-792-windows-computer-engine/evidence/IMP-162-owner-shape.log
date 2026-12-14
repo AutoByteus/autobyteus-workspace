@@ -1,0 +1,24 @@
+# IMP-162-owner-shape 2026-12-14T03:04:44Z macOS 26.5.2 arm64 Node v22.23.1 load { 32.21 31.13 21.13 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 2035660702f71d9fbc056158cd0798bc355a7d58; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:electron --run --maxWorkers=1 electron/windows/__tests__/windowsPortHolder.spec.ts electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts > "$TMPDIR/t.log" 2>&1; t=$?; grep -E "✓|×|Tests |Test Files" "$TMPDIR/t.log"; nice -n 10 pnpm -C autobyteus-web typecheck > "$TMPDIR/web.log" 2>&1; w=$?; grep "^\[typecheck\]" "$TMPDIR/web.log"; pnpm check:module-cycles --ticket > "$TMPDIR/m.log" 2>&1; m=$?; grep -E "^candidate|new reciprocal|^  NEW|^review|^result" "$TMPDIR/m.log"; python3 scripts/check_repository_artifact_hygiene.py | tail -4; echo "tests $t typecheck $w cycles $m"; [ $t = 0 ] && [ $w = 0 ] && [ $m = 0 ]
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (6 tests) 63ms
+ ✓ windows/__tests__/windowsPortHolder.spec.ts (18 tests) 5ms
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 42.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+candidate: 2035660702f71d9fbc056158cd0798bc355a7d58 (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (4)
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status
+Repository artifact hygiene check passed.
+Tracked files scanned: 120064
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+tests 0 typecheck 0 cycles 0
+# exit 0

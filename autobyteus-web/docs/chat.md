@@ -193,7 +193,7 @@ server, which rejects run input with empty text.
   share), so a skill's or a semantic memory folder's workspace, which is a view, never appears. Its search box (the
   model-menu search styling, placeholder "Search workspaces") is always shown and
   focused on open, and sits outside the listbox. `filterWorkspaceOptions`
-  (`chatComposerMenus.ts`) filters the temp workspace and user workspaces by
+  (`utils/chat/chatComposerMenus.ts`) filters the temp workspace and user workspaces by
   case-insensitive name or path. No match shows an empty state, while "Open
   another folder…" stays available. ArrowDown moves from the search box into the
   results, ArrowUp moves back, Enter picks the highlighted or first match (never
@@ -619,65 +619,65 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
 
 ## Tests
 
-- `stores/__tests__/chatDraftStore.spec.ts`
+- `stores/__tests__/composer/chatDraftStore.spec.ts`
 - `services/chat/__tests__/chatLaunchService.spec.ts`
 - `composables/runSettings/__tests__/useRunStart.spec.ts`, `useRunStopAction.spec.ts`;
   `utils/runSettings/__tests__/launchReadiness.spec.ts`, `modelOptions.spec.ts`,
   `runMemberTree.spec.ts`, `startModelDefaults.spec.ts`;
   `components/run-settings/__tests__/OrgLaunchPage.spec.ts`, `RunMembersLine.spec.ts`
 - Browser probe: `pnpm test:e2e:run-settings-live`
-  (`tests/e2e/run-settings-live-probe.mjs`): Agent/Team/Org Run and **+**,
+  (`tests/e2e/run-settings/run-settings-live-probe.mjs`): Agent/Team/Org Run and **+**,
   member overrides, Fast mode, first-send `@`, saved-run stop/Cancel/Save with
   server readback, start-surface tools and control geometry. It runs in an owned
   temp data root and needs Chrome, logged-in `claude` and `codex` CLIs and a
   prior `pnpm -C autobyteus-server-ts build`.
-- `composables/__tests__/useDraftRunPromotionRouteSync.spec.ts`
-- `components/chat/__tests__/ChatComposer.spec.ts`, `chatComposerMenus.spec.ts`
-- `components/chat/__tests__/ChatThinkingControl.spec.ts`, `chatThinkingMenu.spec.ts`,
-  `ChatWorkspaceMenu.spec.ts`; `utils/__tests__/llmThinkingConfigAdapter.spec.ts`
-- Browser probe: `pnpm test:e2e:chat-composer-polish` (`tests/e2e/chat-composer-polish-probe.mjs`)
+- `composables/__tests__/composer/useDraftRunPromotionRouteSync.spec.ts`
+- `components/chat/__tests__/composer/ChatComposer.spec.ts`, `chatComposerMenus.spec.ts`
+- `components/chat/__tests__/run-settings/ChatThinkingControl.spec.ts`, `chatThinkingMenu.spec.ts`,
+  `ChatWorkspaceMenu.spec.ts`; `utils/__tests__/run-settings/llmThinkingConfigAdapter.spec.ts`
+- Browser probe: `pnpm test:e2e:chat-composer-polish` (`tests/e2e/composer/chat-composer-polish-probe.mjs`)
 - `composables/popover/__tests__/useAnchoredPopover.spec.ts`;
-  `components/chat/__tests__/ChatMessageInput.spec.ts`, `ChatModelMenu.spec.ts`
+  `components/chat/__tests__/composer/ChatMessageInput.spec.ts`, `ChatModelMenu.spec.ts`
 - Browser probe: `pnpm test:e2e:chat-composer-menus-open-upward`
-  (`tests/e2e/chat-composer-menus-open-upward-probe.mjs`). It needs Chrome, a
+  (`tests/e2e/composer/chat-composer-menus-open-upward-probe.mjs`). It needs Chrome, a
   logged-in `claude` CLI and a prior `pnpm -C autobyteus-server-ts build`.
-- `composables/chat/__tests__/useChatModelCatalog.spec.ts`,
+- `composables/chat/__tests__/run-settings/useChatModelCatalog.spec.ts`,
   `useChatModelCatalog.refresh.spec.ts`; model-list refresh:
   `components/common/__tests__/ModelListRefreshControl.spec.ts`,
-  `components/chat/__tests__/ChatModelMenu.refresh.spec.ts`,
+  `components/chat/__tests__/run-settings/ChatModelMenu.refresh.spec.ts`,
   `components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts`,
-  `composables/__tests__/useLockedModelOptionsRefresh.spec.ts`,
+  `composables/__tests__/run-settings/useLockedModelOptionsRefresh.spec.ts`,
   `services/runConfigEditing/__tests__/existingRunModelOptionsState.spec.ts`,
-  `stores/__tests__/existingRunModelOptionsActions.spec.ts`,
-  `stores/__tests__/delegatedLaunchDraftStore.spec.ts`
-- Browser probe: `node tests/e2e/model-list-journeys-probe.mjs --output-dir <fresh dir>`
+  `stores/__tests__/run-settings/existingRunModelOptionsActions.spec.ts`,
+  `stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts`
+- Browser probe: `node tests/e2e/llm-providers/model-list-journeys-probe.mjs --output-dir <fresh dir>`
   (the Claude CLI changes while the app runs: new-run picker, a stopped Team
   member's settings, the saved run's locked menu, discovered-provider refresh, a
   failing CLI at refresh and at first open). `--cli scripted` (default) needs no
   credentials; `--cli real` needs the test vault, two Claude Code versions and a
   prior `pnpm -C autobyteus-server-ts build`.
-- `components/workspace/agent/__tests__/AgentWorkspaceView.spec.ts`
+- `components/workspace/agent/__tests__/workspaces/AgentWorkspaceView.spec.ts`
 - `components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts`
 - `components/workspace/config/__tests__/RunConfigPanel.spec.ts`,
   `ExistingRunConfigEditor.workspace.spec.ts`
-- `composables/__tests__/useRightSideTabs.contextualDefault.spec.ts`
-- `pages/__tests__/chat.spec.ts`, `pages/__tests__/workspace-chat-redirect.spec.ts`
+- `composables/__tests__/web-shell/useRightSideTabs.contextualDefault.spec.ts`
+- `pages/__tests__/web-shell/chat.spec.ts`, `pages/__tests__/workspaces/workspace-chat-redirect.spec.ts`
 - `components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts`,
   `utils/collaborators/__tests__/collaboratorMentionText.spec.ts`,
   `services/collaborators/__tests__/*.spec.ts`,
   `services/agentCollaboration/__tests__/agentRunCollaborationContext.spec.ts`,
-  `stores/__tests__/agentRunCollaborationStore.spec.ts`,
+  `stores/__tests__/collaboration/agentRunCollaborationStore.spec.ts`,
   `services/runSubmission/__tests__/localUserSubmission.spec.ts`,
   `components/agentInput/__tests__/CollaboratorAddFailureNotice.spec.ts`,
   `utils/collaboration/__tests__/memberDisplayName.spec.ts`
 - Browser probe: `pnpm test:e2e:cross-scope-agent-mentions`
-  (`tests/e2e/cross-scope-agent-mentions-live-probe.mjs`): `@` in standalone,
+  (`tests/e2e/collaboration/cross-scope-agent-mentions-live-probe.mjs`): `@` in standalone,
   Team and Org runs, briefing with `send_message_to`, "From <Sender>:" live and
   on replay, the add-failure notice and the Agent-root lifecycle. It runs in an
   owned temp data root on a real runtime. It needs Chrome, a logged-in runtime
   CLI and a prior `pnpm -C autobyteus-server-ts build`; case F01 needs LM Studio.
 - Browser probe: `pnpm test:e2e:composer-mention-discoverability`
-  (`tests/e2e/composer-mention-discoverability-probe.mjs`): native selection,
+  (`tests/e2e/composer/composer-mention-discoverability-probe.mjs`): native selection,
   editing/undo/paste, keyboard menus, completed upload-client retention,
   rejection/acceptance, context switching, wrapping/scroll/resize, English/zh-CN
   and forced colors. It needs installed dependencies, Nuxt preparation, built

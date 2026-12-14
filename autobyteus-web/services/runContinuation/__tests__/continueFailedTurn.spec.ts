@@ -26,9 +26,9 @@ describe('continueFailedTurn (autobyteus-83 DS-007)', () => {
   it('a Continue with a picked model is a switch, and sends the model', async () => {
     const segment = card();
     const send = vi.fn(async () => undefined);
-    await continueFailedTurn(segment, { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5' }, send);
+    await continueFailedTurn(segment, { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5', llmConfig: { reasoning_effort: 'high' } }, send);
     expect(segment.pending).toBe('switch');
-    expect(send).toHaveBeenCalledWith('t1', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5' });
+    expect(send).toHaveBeenCalledWith('t1', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5', llmConfig: { reasoning_effort: 'high' } });
   });
 
   it('a command that cannot be sent ends the pending state at once with the "nothing changed" line', async () => {

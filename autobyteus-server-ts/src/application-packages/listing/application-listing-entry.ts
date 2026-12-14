@@ -22,6 +22,8 @@ export type ApplicationListingEntry = Readonly<{
   publisher: string;
   /** `x.y.z` of the released package. */
   version: string;
+  /** Display hint only. The requirements decide compatibility. */
+  minimumAutoByteus: string | null;
   /** A `data:image/…;base64,…` URL. */
   icon: string;
   /** Per application language, for example `zh-CN`. */
@@ -36,11 +38,12 @@ export type ApplicationListingEntry = Readonly<{
 export class ApplicationListingEntryError extends Error {}
 
 const LISTING_ID = /^([a-z0-9][a-z0-9-]*)\/([a-z0-9][a-z0-9-]*)$/;
+const MINIMUM_AUTOBYTEUS = /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const ICON = /^data:image\/(?:png|svg\+xml|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/;
 export const APPLICATION_LISTING_ICON_MAX_LENGTH = 65_536;
 
-/** What this AutoByteus supports of each key an entry may require. An entry naming another key, or another value, needs a newer AutoByteus. */
+/** What this AutoByteus supports of each key an entry may require. Unknown keys need a newer node. */
 const SUPPORTED_REQUIREMENTS: Readonly<Record<string, string>> = {
   manifestVersion: APPLICATION_MANIFEST_VERSION,
   frontendSdkContractVersion: APPLICATION_FRONTEND_SDK_CONTRACT_VERSION,
@@ -92,6 +95,8 @@ export const readApplicationListingEntry = (value: unknown): ApplicationListingE
     description: text(value.description, "description"),
     publisher: text(value.publisher, "publisher"),
     version,
+    minimumAutoByteus: typeof value.minimumAutoByteus === "string" && MINIMUM_AUTOBYTEUS.test(value.minimumAutoByteus)
+      ? value.minimumAutoByteus : null,
     icon,
     translations: readTranslations(value.translations),
     requires: value.requires as Record<string, string>,
@@ -100,6 +105,22 @@ export const readApplicationListingEntry = (value: unknown): ApplicationListingE
   };
 };
 
-/** Whether this AutoByteus runs the application: every key it requires is known and its value is the supported one. */
-export const isRunnableHere = (entry: ApplicationListingEntry): boolean =>
-  Object.entries(entry.requires).every(([key, required]) => SUPPORTED_REQUIREMENTS[key] === required);
+export type ListingRunnability = "RUNNABLE" | "NEEDS_NEWER_AUTOBYTEUS" | "MADE_FOR_OLDER_AUTOBYTEUS";
+
+/** Exact matches run. An unknown requirement or a newer contract takes priority over an older one. */
+export const runnabilityHere = (entry: ApplicationListingEntry): ListingRunnability => {
+  let older = false;
+  for (const [key, required] of Object.entries(entry.requires)) {
+    if (!Object.hasOwn(SUPPORTED_REQUIREMENTS, key)) return "NEEDS_NEWER_AUTOBYTEUS";
+    const supported = SUPPORTED_REQUIREMENTS[key];
+    if (required === supported) continue;
+    if (/^\d+$/.test(required) && /^\d+$/.test(supported) && Number(required) < Number(supported)) {
+      older = true;
+    } else {
+      return "NEEDS_NEWER_AUTOBYTEUS";
+    }
+  }
+  return older ? "MADE_FOR_OLDER_AUTOBYTEUS" : "RUNNABLE";
+};
+
+export const isRunnableHere = (entry: ApplicationListingEntry): boolean => runnabilityHere(entry) === "RUNNABLE";

@@ -1,0 +1,16 @@
+{
+ "group": "ts-other",
+ "flags": [
+  {
+   "path": "autobyteus-ts/tests/unit/setup.test.ts",
+   "group": "others",
+   "why": "Tests the shared test setup helper, not a feature of autobyteus-ts."
+  },
+  {
+   "path": "autobyteus-ts/tests/unit/test-setup-credential-isolation.test.ts",
+   "group": "others",
+   "why": "Tests the test-setup credential isolation helper, which is test infrastructure."
+  }
+ ],
+ "raw": ""
+}

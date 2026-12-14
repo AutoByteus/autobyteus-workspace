@@ -1,0 +1,10 @@
+# IMP-12d-fresh-built-probe | bfbb10975f | 2026-12-14T07:00:08Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso sh -c cd autobyteus-server-ts && node ./zz-built-probe.mjs
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+PASS: core constant values -- llm_request_recovery, system_instruction, output_limit_recovery
+PASS: built journal omits system_instruction -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: built journal omits llm_request_recovery -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: built journal omits output_limit_recovery -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: built journal still shows an unnamed type -- {"kind":"message","label":"Record (future_record_type)","text":"kept","extraLines":[]}
+PASS: subpath resolves into core's built dist -- /tmp/98r5-imp-zKEmTVFz/fresh/autobyteus-ts/dist/memory/llm-request-recovery-trace.js
+# exit 0

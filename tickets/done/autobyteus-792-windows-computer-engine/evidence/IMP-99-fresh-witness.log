@@ -1,0 +1,394 @@
+# IMP-99-fresh-witness 2026-12-13T14:42:15Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 7f7b6d3d8d8fb30d4355c7c5f111e1f2d9722737; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+commit=$(git rev-parse HEAD)
+git clone --no-local --no-tags --depth=1 --single-branch --no-checkout --upload-pack='git -c pack.threads=1 upload-pack' "$PWD" "$TMPDIR/clean"
+cd "$TMPDIR/clean"
+git sparse-checkout set --cone scripts/desktop-package .github/workflows scripts/release autobyteus-server-ts/docker/wsl autobyteus-web/build
+git checkout --quiet --detach "$commit"
+git rev-parse HEAD
+test -z "$(git status --porcelain)"
+shasum -a 256 .github/workflows/release-desktop.yml
+node --test scripts/desktop-package/desktop-signing-witness.test.mjs
+node -e 'const {scripts,version}=require("./autobyteus-web/package.json"); console.log(version,scripts["test:nuxt"],scripts["test:electron"]);if(version!=="1.5.16") process.exit(1)'
+head -5 scripts/release/build-wsl-archive.sh
+cd autobyteus-server-ts/docker/wsl
+set -eo pipefail; bash -n check-archive.sh; bash -n autobyteus-wsl-start; bash -n ../../../scripts/release/build-wsl-archive.sh; for end in CHECK DESKTOP; do sed -n "/<<'$end'$/,/^$end$/p" check-archive.sh | sed '1d;$d' | bash -n; done; node --check check-sign-in.mjs; node --test --test-concurrency=1 tests/*.test.mjs
+Cloning into '/private/tmp/i792.4SmOCN/clean'...
+7f7b6d3d8d8fb30d4355c7c5f111e1f2d9722737
+d518d01c2975e5aacd29a917b5efee6fd7455bdcf8edf8f3ada74160475a2576  .github/workflows/release-desktop.yml
+TAP version 13
+# Subtest: current generation with both verified architectures; unrelated failed run not authoritative
+ok 1 - current generation with both verified architectures; unrelated failed run not authoritative
+  ---
+  duration_ms: 4.240334
+  type: 'test'
+  ...
+# Subtest: missing secret refuses
+ok 2 - missing secret refuses
+  ---
+  duration_ms: 0.424333
+  type: 'test'
+  ...
+# Subtest: branch policy refuses
+ok 3 - branch policy refuses
+  ---
+  duration_ms: 0.364125
+  type: 'test'
+  ...
+# Subtest: extra policy refuses
+ok 4 - extra policy refuses
+  ---
+  duration_ms: 0.302416
+  type: 'test'
+  ...
+# Subtest: review gate refuses
+ok 5 - review gate refuses
+  ---
+  duration_ms: 0.265625
+  type: 'test'
+  ...
+# Subtest: setup claim refuses
+ok 6 - setup claim refuses
+  ---
+  duration_ms: 0.181625
+  type: 'test'
+  ...
+# Subtest: public-only input refuses
+ok 7 - public-only input refuses
+  ---
+  duration_ms: 0.31425
+  type: 'test'
+  ...
+# Subtest: secret updated at job start refuses
+ok 8 - secret updated at job start refuses
+  ---
+  duration_ms: 0.370291
+  type: 'test'
+  ...
+# Subtest: later creation refuses
+ok 9 - later creation refuses
+  ---
+  duration_ms: 0.4775
+  type: 'test'
+  ...
+# Subtest: recreated env refuses
+ok 10 - recreated env refuses
+  ---
+  duration_ms: 0.534375
+  type: 'test'
+  ...
+# Subtest: anchor overwritten refuses
+ok 11 - anchor overwritten refuses
+  ---
+  duration_ms: 0.416417
+  type: 'test'
+  ...
+# Subtest: job failed refuses
+ok 12 - job failed refuses
+  ---
+  duration_ms: 0.285167
+  type: 'test'
+  ...
+# Subtest: wrong attempt refuses
+ok 13 - wrong attempt refuses
+  ---
+  duration_ms: 0.226833
+  type: 'test'
+  ...
+# Subtest: wrong repo refuses
+ok 14 - wrong repo refuses
+  ---
+  duration_ms: 0.215208
+  type: 'test'
+  ...
+# Subtest: manual run refuses
+ok 15 - manual run refuses
+  ---
+  duration_ms: 0.209375
+  type: 'test'
+  ...
+# Subtest: unbound tag refuses
+ok 16 - unbound tag refuses
+  ---
+  duration_ms: 0.228542
+  type: 'test'
+  ...
+# Subtest: different signer code refuses
+ok 17 - different signer code refuses
+  ---
+  duration_ms: 0.226125
+  type: 'test'
+  ...
+# Subtest: label only refuses
+ok 18 - label only refuses
+  ---
+  duration_ms: 0.211208
+  type: 'test'
+  ...
+# Subtest: missing arch refuses
+ok 19 - missing arch refuses
+  ---
+  duration_ms: 0.343917
+  type: 'test'
+  ...
+# Subtest: wrong version refuses
+ok 20 - wrong version refuses
+  ---
+  duration_ms: 0.273791
+  type: 'test'
+  ...
+# Subtest: superseded asset refuses
+ok 21 - superseded asset refuses
+  ---
+  duration_ms: 0.574958
+  type: 'test'
+  ...
+# Subtest: wrong public key refuses
+ok 22 - wrong public key refuses
+  ---
+  duration_ms: 0.384167
+  type: 'test'
+  ...
+# Subtest: invalid arm64 signature refuses
+ok 23 - invalid arm64 signature refuses
+  ---
+  duration_ms: 0.347375
+  type: 'test'
+  ...
+# Subtest: metadata not record refuses
+ok 24 - metadata not record refuses
+  ---
+  duration_ms: 0.211583
+  type: 'test'
+  ...
+# Subtest: permission failure refuses
+ok 25 - permission failure refuses
+  ---
+  duration_ms: 0.213542
+  type: 'test'
+  ...
+# Subtest: no successful current witness, including first bootstrap
+ok 26 - no successful current witness, including first bootstrap
+  ---
+  duration_ms: 0.315375
+  type: 'test'
+  ...
+# Subtest: (a) a witness that ran an older reviewed version is accepted and names it
+ok 27 - (a) a witness that ran an older reviewed version is accepted and names it
+  ---
+  duration_ms: 0.911875
+  type: 'test'
+  ...
+# Subtest: (b) a witness whose files equal no single reviewed version is refused
+ok 28 - (b) a witness whose files equal no single reviewed version is refused
+  ---
+  duration_ms: 0.438709
+  type: 'test'
+  ...
+# Subtest: (c) the commit to tag with the latest digests passes and returns its reviewedAt
+ok 29 - (c) the commit to tag with the latest digests passes and returns its reviewedAt
+  ---
+  duration_ms: 0.066333
+  type: 'test'
+  ...
+# Subtest: (d) one changed file at the commit to tag is refused, naming that file
+ok 30 - (d) one changed file at the commit to tag is refused, naming that file
+  ---
+  duration_ms: 0.075292
+  type: 'test'
+  ...
+# Subtest: (e) a commit to tag equal to an older reviewed version only is refused
+ok 31 - (e) a commit to tag equal to an older reviewed version only is refused
+  ---
+  duration_ms: 0.059334
+  type: 'test'
+  ...
+# Subtest: (f) repository drift: the signing files on disk equal the latest reviewed version
+ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+  ---
+  duration_ms: 0.439
+  type: 'test'
+  ...
+# Subtest: (g) every reviewed version lists exactly the five signing files
+ok 33 - (g) every reviewed version lists exactly the five signing files
+  ---
+  duration_ms: 0.445
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68.683709
+1.5.16 cross-env NUXT_TEST=true vitest vitest --config ./electron/vitest.config.ts
+#!/bin/bash
+# Called from the repository root on the x64 release runner, also for a build without publication.
+set -euo pipefail
+version=$(node -p "require('./autobyteus-web/package.json').version")
+base=autobyteus-wsl-$version-x64
+TAP version 13
+# Subtest: WSL build selects only the six named programs and rewrites only the TigerVNC command
+ok 1 - WSL build selects only the six named programs and rewrites only the TigerVNC command
+  ---
+  duration_ms: 65.160208
+  type: 'test'
+  ...
+# Subtest: build and archive reject missing
+ok 2 - build and archive reject missing
+  ---
+  duration_ms: 65.882458
+  type: 'test'
+  ...
+# Subtest: build and archive reject duplicate
+ok 3 - build and archive reject duplicate
+  ---
+  duration_ms: 65.912458
+  type: 'test'
+  ...
+# Subtest: build and archive reject wrong VNC command
+ok 4 - build and archive reject wrong VNC command
+  ---
+  duration_ms: 68.079083
+  type: 'test'
+  ...
+# Subtest: archive rejects extra sections including a prefix match or the original VNC command
+ok 5 - archive rejects extra sections including a prefix match or the original VNC command
+  ---
+  duration_ms: 162.61825
+  type: 'test'
+  ...
+# Subtest: archive names the server port, auxiliary loopback port and runtime callback by owner
+ok 6 - archive names the server port, auxiliary loopback port and runtime callback by owner
+  ---
+  duration_ms: 0.794834
+  type: 'test'
+  ...
+# Subtest: archive needs the actual server on its own port
+ok 7 - archive needs the actual server on its own port
+  ---
+  duration_ms: 1.090917
+  type: 'test'
+  ...
+# Subtest: even a server listener must stay on loopback and off desktop ports
+ok 8 - even a server listener must stay on loopback and off desktop ports
+  ---
+  duration_ms: 1.1325
+  type: 'test'
+  ...
+# Subtest: unidentified, desktop and unrelated node owners fail, including a shared socket
+ok 9 - unidentified, desktop and unrelated node owners fail, including a shared socket
+  ---
+  duration_ms: 0.556125
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 6 before the desktop 9
+ok 10 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 23.777833
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 11 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 19.338625
+  type: 'test'
+  ...
+# Subtest: stop rejects zero or zero-padded PIDs even with matching identities
+ok 12 - stop rejects zero or zero-padded PIDs even with matching identities
+  ---
+  duration_ms: 18.212541
+  type: 'test'
+  ...
+# Subtest: stop skips a reused single-digit PID but still stops the verified desktop
+ok 13 - stop skips a reused single-digit PID but still stops the verified desktop
+  ---
+  duration_ms: 50.152375
+  type: 'test'
+  ...
+# Subtest: no launch line refuses before starting anything
+ok 14 - no launch line refuses before starting anything
+  ---
+  duration_ms: 7.867292
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 15 - running mode: echo " mirrored "
+  ---
+  duration_ms: 716.380125
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 16 - running mode: echo nat
+  ---
+  duration_ms: 589.546209
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 17 - running mode: return 127
+  ---
+  duration_ms: 608.720792
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 18 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 593.208667
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 19 - running mode: echo mirrored-other
+  ---
+  duration_ms: 580.604208
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 20 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 626.102209
+  type: 'test'
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 21 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 22.61625
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 22 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 661.698375
+  type: 'test'
+  ...
+# Subtest: links and non-root implicit targets are not mounted or repaired through the user path
+ok 23 - links and non-root implicit targets are not mounted or repaired through the user path
+  ---
+  duration_ms: 745.020958
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 24 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 627.121833
+  type: 'test'
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+ok 25 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 694.773167
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7112.211625
+# exit 0

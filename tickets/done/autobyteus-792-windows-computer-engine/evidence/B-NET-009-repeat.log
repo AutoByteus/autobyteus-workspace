@@ -1,0 +1,193 @@
+# B-NET-009-repeat | 2026-12-13T19:22:06Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | exact repeat: NAT -> mirrored via Phone Setup, then Phone access on, pair, Settings restart (first stop of the new mirrored VM)
+Sun Dec 13 19:22:12 UTC 2026
+"clicked Nodes"
+exit=0
+Sun Dec 13 19:22:13 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:22:14 UTC 2026
+UTC=2026-12-13T19:22:16.1944811Z config bytes=33 rule count=1 ports=42817
+exit=0
+Sun Dec 13 19:22:16 UTC 2026
+"clicked Manage Nodes"
+exit=0
+Sun Dec 13 19:22:16 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:22:17 UTC 2026
+{"state":"Off","card":"Let other devices reach Your AutoByteus\n\nFor now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.\n\n1\n\nAdd these two lines to %USERPROFILE%\\.wslconfig:\n\n[wsl2]\nnetworkingMode=mirrored\nCopy\n\nThis changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.\n\n2\n\nAllow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:\n\nNew-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\n\nSaved. WSL needs a restart to us","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","wsl-setup-card","wsl-setup-step-1","wsl-setup-wslconfig","wsl-setup-copy-wslconfig","wsl-setup-warning","wsl-setup-step-2","wsl-setup-firewall","wsl-setup-copy-firewall","wsl-setup-step-3","wsl-setup-state","wsl-setup-restart","connected-phones","phones-revoke-all","phones-active-list","phones-active-row","phones-revoke","phones-active-row","phones-revoke"],"addr":[]}
+exit=0
+Sun Dec 13 19:22:23 UTC 2026
+UTC=2026-12-13T19:22:24.6920756Z
+Listen 127.0.0.1:42817->0.0.0.0:0 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:64303 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:49518 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:52712 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:49200 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:53422 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:55468 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:54621 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:49209 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:62032 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:42817->127.0.0.1:52401 wslrelay.exe(main) pid=4160
+Established 127.0.0.1:49200->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+Established 127.0.0.1:49209->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+Established 127.0.0.1:49518->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+Established 127.0.0.1:52401->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+Established 127.0.0.1:52712->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+Established 127.0.0.1:53422->127.0.0.1:42817 AutoByteus.exe(main) pid=13800
+Established 127.0.0.1:54621->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+Established 127.0.0.1:55468->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+Established 127.0.0.1:62032->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+Established 127.0.0.1:64303->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+TimeWait 127.0.0.1:50843->127.0.0.1:42817 -
+TimeWait 127.0.0.1:51302->127.0.0.1:42817 -
+TimeWait 127.0.0.1:58182->127.0.0.1:42817 -
+TimeWait 127.0.0.1:58351->127.0.0.1:42817 -
+TimeWait 127.0.0.1:60807->127.0.0.1:42817 -
+TimeWait 127.0.0.1:61013->127.0.0.1:42817 -
+TimeWait 127.0.0.1:65425->127.0.0.1:42817 -
+exit=0
+Sun Dec 13 19:22:25 UTC 2026
+UTC=2026-12-13T19:22:26.5959635Z before-click
+{"confirmed":true,"at":"2026-12-13T19:22:27.625Z"}
+UTC=2026-12-13T19:22:27.6644153Z after-click
+19:22:28.195Z windows local-port-42817 Listen:1 TimeWait:3
+19:22:29.104Z windows local-port-42817 TimeWait:3
+exit=0
+Sun Dec 13 19:22:31 UTC 2026
+UTC=2026-12-13T19:22:32.5766397Z
+SynSent ::1:54926->::1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+SynSent 127.0.0.1:65186->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=1900
+TimeWait 127.0.0.1:42817->127.0.0.1:52401 -
+TimeWait 127.0.0.1:42817->127.0.0.1:55468 -
+TimeWait 127.0.0.1:42817->127.0.0.1:62032 -
+TimeWait 127.0.0.1:49200->127.0.0.1:42817 -
+TimeWait 127.0.0.1:49209->127.0.0.1:42817 -
+TimeWait 127.0.0.1:49518->127.0.0.1:42817 -
+TimeWait 127.0.0.1:50843->127.0.0.1:42817 -
+TimeWait 127.0.0.1:51302->127.0.0.1:42817 -
+TimeWait 127.0.0.1:52712->127.0.0.1:42817 -
+TimeWait 127.0.0.1:53422->127.0.0.1:42817 -
+TimeWait 127.0.0.1:54621->127.0.0.1:42817 -
+TimeWait 127.0.0.1:58182->127.0.0.1:42817 -
+TimeWait 127.0.0.1:58351->127.0.0.1:42817 -
+TimeWait 127.0.0.1:60807->127.0.0.1:42817 -
+TimeWait 127.0.0.1:61013->127.0.0.1:42817 -
+TimeWait 127.0.0.1:64303->127.0.0.1:42817 -
+TimeWait 127.0.0.1:65425->127.0.0.1:42817 -
+exit=0
+Sun Dec 13 19:22:37 UTC 2026
+app.log lines=180 from=0
+[2026-12-13T19:22:27.806Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:22:27.815Z","starter":"server-exited","pid":42,"version":"1.5.16","code":0,"signal":null}
+[2026-12-13T19:22:33.505Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:22:33.508Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":149989}
+[2026-12-13T19:22:38.594Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:22:38.602Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":144895}
+exit=0
+# Attribution (before-click snapshot above vs server-side TIME_WAIT after): peer ports 52401, 55468, 62032 were all
+# AutoByteus.exe(network.mojom.NetworkService) (renderer) connections. With B-REPRO-009-electron-websocket (closeAllConnections
+# leaves WebSockets open), these are the renderer's WebSockets, closed by the node first.
+Sun Dec 13 19:24:35 UTC 2026
+app.log lines=904 from=180
+[2026-12-13T19:24:27.515Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:24:27.514Z","starter":"server-started","pid":77,"version":"1.5.16","source":"builtIn"}
+[2026-12-13T19:24:33.161Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T19:24:33.210Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T19:24:33.483Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T19:24:33.497Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+exit=0
+Sun Dec 13 19:24:36 UTC 2026
+UTC=2026-12-13T19:24:37.6385264Z
+{"status":"running","health":"Healthy","message":"","screen":""}
+exit=0
+Sun Dec 13 19:24:43 UTC 2026
+{"clicked":"[data-testid=phone-access-switch]","label":""}
+exit=0
+Sun Dec 13 19:24:45 UTC 2026
+{"clicked":"[data-testid=phone-show-qr]","label":"Allow and show QR code"}
+exit=0
+Sun Dec 13 19:24:46 UTC 2026
+{"state":"On","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-wifi-allowed","phone-wifi-switch","phone-code","phone-qr-image","phone-code-line","phone-code-timer","phone-code-close","phone-code-footnote","phone-firewall-help","phone-firewall-command","phone-firewall-copy","phone-about-code-toggle","phone-how-it-works","phone-how-toggle","connected-phones","phones-revoke-all","phones-active-list","phones-active-row","phones-revoke"],"addr":[]}
+exit=0
+Sun Dec 13 19:24:53 UTC 2026
+"clicked Settings"
+exit=0
+Sun Dec 13 19:24:54 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings]","label":"Server Settings"}
+exit=0
+Sun Dec 13 19:24:57 UTC 2026
+{"clicked":"[data-testid=settings-nav-server-settings-advanced]","label":"Advanced"}
+exit=0
+Sun Dec 13 19:24:59 UTC 2026
+"clicked Server Status & Logs"
+exit=0
+Sun Dec 13 19:24:59 UTC 2026
+{"present":true,"disabled":false}
+exit=0
+Sun Dec 13 19:25:00 UTC 2026
+UTC=2026-12-13T19:25:02.4463263Z
+vncuser processes: at-spi2-registr x1, at-spi-bus-laun x1, copyq x3, dbus-daemon x2, dconf-service x1, gpg-agent x1, gvfs-afc-volume x1, gvfsd x1, gvfsd-metadata x1, gvfsd-trash x1, gvfs-goa-volume x1, gvfs-gphoto2-vo x1, gvfs-mtp-volume x1, gvfs-udisks2-vo x1, nm-applet x1, node x2, panel-10-notifi x1, panel-14-action x1, panel-6-systray x1, panel-8-pulseau x1, sleep x1, ssh-agent x1, Thunar x1, tumblerd x1, xfce4-notifyd x1, xfce4-panel x1, xfce4-session x1, xfconfd x1, xfdesktop x1, xfsettingsd x1, xfwm4 x1, xiccd x1, Xvnc x1,
+exit=0
+Sun Dec 13 19:25:08 UTC 2026
+app.log lines=924 from=0
+exit=0
+Sun Dec 13 19:25:12 UTC 2026
+UTC=2026-12-13T19:25:14.2754058Z before-click
+{"clicked":"server-monitor-restart-button","at":"2026-12-13T19:25:14.391Z"}
+UTC=2026-12-13T19:25:14.4084249Z after-click
+exit=0
+Sun Dec 13 19:25:08 UTC 2026
+2026-12-13T19:25:09.872Z watch start
+2026-12-13T19:25:09.885Z bind 127.0.0.1 EADDRINUSE
+2026-12-13T19:25:09.887Z bind 0.0.0.0 EADDRINUSE
+2026-12-13T19:26:25.101Z watch end
+exit=0
+Sun Dec 13 19:26:29 UTC 2026
+app.log lines=981 from=924
+[2026-12-13T19:25:14.390Z] [INFO] [electron] ServerStatusManager: Restarting server
+[2026-12-13T19:25:14.390Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T19:25:14.474Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:25:14.475Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:25:14.546Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:25:14.546Z","starter":"server-exited","pid":77,"version":"1.5.16","code":0,"signal":null}
+[2026-12-13T19:25:14.558Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:25:22.165Z] [INFO] [electron] Ending remaining vncuser processes:
+153 at-spi-bus-laun
+159 dbus-daemon
+178 ssh-agent
+183 gpg-agent
+251 xiccd
+[2026-12-13T19:25:27.429Z] [ERROR] [electron.server.base-server-manager] Failed to start server: PortConflictError: Backend port 42817 is in use
+    owners: [],
+    inspection: 'unavailable',
+[2026-12-13T19:25:27.430Z] [ERROR] [electron] ServerStatusManager: Server error: PortConflictError: Backend port 42817 is in use
+    owners: [],
+    inspection: 'unavailable',
+[2026-12-13T19:25:27.430Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-13T19:25:27.430Z] [ERROR] [electron] ServerStatusManager: Restart failed: PortConflictError: Backend port 42817 is in use
+    owners: [],
+    inspection: 'unavailable',
+exit=0
+Sun Dec 13 19:26:30 UTC 2026
+UTC=2026-12-13T19:26:31.6291623Z
+{"status":"error","health":"Healthy","message":"Backend port 42817 is in use","screen":"AutoByteus isn’t responding\n\nRestarting it usually helps. Your work is kept.\n\nShow details\nRestart AutoByteus"}
+exit=0
+Sun Dec 13 19:26:41 UTC 2026
+UTC=2026-12-13T19:26:42.5807386Z
+netstat:
+TCP    127.0.0.1:50460        127.0.0.1:42817        TIME_WAIT       0
+TCP    127.0.0.1:51659        127.0.0.1:42817        TIME_WAIT       0
+TCP    127.0.0.1:53650        127.0.0.1:42817        TIME_WAIT       0
+TCP    127.0.0.1:62078        127.0.0.1:42817        TIME_WAIT       0
+TCP    127.0.0.1:62957        127.0.0.1:42817        TIME_WAIT       0
+TCP    127.0.0.1:64893        127.0.0.1:42817        TIME_WAIT       0
+Get-NetTCPConnection local 42817:
+excluded ranges containing 42817:
+
+vm=False
+bind 127.0.0.1 free bind 0.0.0.0 free
+exit=0
+Sun Dec 13 19:26:59 UTC 2026
+app.log lines=981 from=0
+exit=0
+Sun Dec 13 19:27:00 UTC 2026
+UTC=2026-12-13T19:27:01.7282336Z before-click
+{"clicked":"windows-restart","at":"2026-12-13T19:27:01.846Z"}
+UTC=2026-12-13T19:27:01.8616318Z after-click
+exit=0

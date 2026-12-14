@@ -1,0 +1,5 @@
+# FU-792-11 finding F2 — reloaded history shows the composed model input as the user's message (v1.5.17-beta.2)
+# steps: attach files to a message, send (live view shows the typed text and file chips), reopen the app or open the run on the phone
+# seen: founder's PC (desktop after reopen, FU-792-11-F2-…png) and his phone (FU-792-11-CM-4-2-…png), 2026-12-14; not checked on macOS or Linux
+# shown: '**[Context]**' with the files' contents, '**[Message]**', 'Reference files:' with /home/autobyteus/data/... paths
+# code: autobyteus-server-ts/src/agent-customization/processors/prompt/user-input-context-building-processor.ts:132 builds the text; no reader removes it

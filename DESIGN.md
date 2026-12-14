@@ -135,6 +135,7 @@ how to apply them; they do not replace user-approved product requirements.
    enforces with a message to update; never a silent break. The application
    package format itself (manifest, backend bundle and SDK contract versions)
    stays a clean cut.
+   Since autobyteus-792 the Windows app carries no engine for the devkit: AutoByteus runs in its own Linux.
 
    **The fourth exception: the application listing contract** (autobyteus-46).
    Listed applications are released from their own repositories, separately from

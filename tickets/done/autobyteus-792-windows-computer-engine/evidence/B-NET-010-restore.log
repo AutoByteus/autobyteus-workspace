@@ -1,0 +1,75 @@
+# B-NET-010-restore | 2026-12-14T04:12:06Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | quit, remove the test firewall rule and exact .wslconfig, wsl --shutdown, reopen in NAT, quit
+Mon Dec 14 04:12:06 UTC 2026
+"window close requested 2026-12-14T04:12:07.796Z"
+UTC=2026-12-14T04:12:10.9239706Z app 15072 exited=True
+2026-12-14T04:12:10.844Z 226848 app exit 0 null Cfree=19501092864
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-876a0cd48c17237bba45    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Mon Dec 14 04:12:11 UTC 2026
+after restoration: config=False; rule count=0
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-876a0cd48c17237bba45    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Mon Dec 14 04:12:19 UTC 2026
+UTC=2026-12-14T04:12:21.3637471Z before-launch Cfree=19535122432 Dfree=116952752128 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r10".
+2026-12-14T04:12:22.000Z 120 integrity=medium profile=e2e distribution=AutoByteus-E2E-876a0cd48c17237bba45 contract=2 Cfree=19535261696
+2026-12-14T04:12:22.025Z 144 app PID 10612
+exit=0
+Mon Dec 14 04:12:22 UTC 2026
+04:12:23.3Z "starting ; Starting AutoByteus… ;  ;  ; "
+04:12:32.7Z "running ;  ;  ;  ; "
+watched 10 s
+exit=0
+Mon Dec 14 04:12:32 UTC 2026
+UTC=2026-12-14T04:12:33.9509446Z netstat rows for local port 42817:
+  TCP 127.0.0.1:42817 LISTENING pid=2488 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=2488 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=2488 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=2488 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=2488 wslrelay
+  TCP 127.0.0.1:42817 ESTABLISHED pid=2488 wslrelay
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=42,fd=35))
+nat
+exit=0
+Mon Dec 14 04:12:34 UTC 2026
+app.log lines=136 from=0
+[2026-12-14T04:12:23.063Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+[2026-12-14T04:12:23.121Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T04:12:25.529Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T04:12:25.532Z","starter":"server-started","pid":42,"version":"1.5.16","source":"builtIn"}
+exit=0
+Mon Dec 14 04:12:40 UTC 2026
+"window close requested 2026-12-14T04:12:41.599Z"
+UTC=2026-12-14T04:12:44.0871037Z app 10612 exited=True
+2026-12-14T04:12:44.044Z 22163 app exit 0 null Cfree=19495735296
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-876a0cd48c17237bba45    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0

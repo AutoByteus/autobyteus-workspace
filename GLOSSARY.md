@@ -494,7 +494,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Install kinds** (of an application package): from the listing (`LISTING`), from a file (`FILE`), from a folder
   (`LOCAL_PATH`, linked in place, for developers). The UI does not say "package".
 - **AutoByteus installation** (application devkit): a place on the developer's machine that carries a built AutoByteus
-  server the devkit can run: a desktop install (macOS `.app`, the Windows install folder, an extracted Linux AppImage) or
+  server the devkit can run: a desktop install (macOS `.app`, an extracted Linux AppImage; the Windows app has none) or
   a built server folder (a repository checkout's `autobyteus-server-ts`). A *Managed Linux desktop installation* (below)
   is one kind of the first. The devkit finds it from `--autobyteus`, `AUTOBYTEUS_INSTALLATION`, then the standard desktop
   location. It is not an application's installation into AutoByteus (an imported package).

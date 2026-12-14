@@ -1,0 +1,54 @@
+# B-PC, ae327b1f13, D:\autobyteus-test\api792r4; schtasks /SC ONCE /IT /RL LIMITED, launch.cjs, e2e profile, view.mjs watch via loopback port 42818. Local artifact on 42819, backend 42817. Times UTC.
+Sun Dec 13 13:17:55 UTC 2026
+SUCCESS: The scheduled task "ab-api792r4" has successfully been created.
+{"LogonType":3,"RunLevel":0}
+UTC=2026-12-13T13:17:58.6682090Z before-launch Cfree=20228915200 Dfree=123194773504
+SUCCESS: Attempted to run the scheduled task "ab-api792r4".
+2026-12-13T13:17:59.444Z 168 integrity=medium profile=e2e distribution=AutoByteus-E2E-b600248c9aa18e4e8030 contract=2 Cfree=20228894720
+2026-12-13T13:17:59.591Z 284 app PID 11652
+2026-12-13T13:18:05.939Z null Cfree=20228354048
+2026-12-13T13:18:06.124Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=20228354048
+2026-12-13T13:18:07.353Z {"step":"wsl","status":"needsUser","drive":"D","drives":[{"letter":"D","freeBytes":123185401856,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433231506,"firstStart":true,"line":"Needs about 10 GB of free space on D:."} Cfree=20228288512
+2026-12-13T13:18:08.908Z {"step":"wsl","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123185401856,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433231506,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20228202496
+2026-12-13T13:18:09.257Z {"step":"download","status":"failed","failure":"DOWNLOAD_FAILED","drive":"D","drives":[{"letter":"D","freeBytes":123185401856,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433231506,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20228255744
+Sun Dec 13 13:18:13 UTC 2026
+{"code":"DOWNLOAD_FAILED","detail":"Error: EPERM: operation not permitted, ftruncate"}
+Sun Dec 13 13:18:24 UTC 2026
+2026-12-13T13:17:59.444Z 168 integrity=medium profile=e2e distribution=AutoByteus-E2E-b600248c9aa18e4e8030 contract=2 Cfree=20228894720
+2026-12-13T13:17:59.591Z 284 app PID 11652
+2026-12-13T13:18:06.537Z 7230 fixture GET autobyteus-wsl-1.5.16-beta.11-x64.json 576
+2026-12-13T13:18:06.545Z 7238 fixture done autobyteus-wsl-1.5.16-beta.11-x64.json
+{"Name":"autobyteus-wsl-1.5.16-beta.11-x64.tar.gz","Length":0,"Attributes":32}
+  NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+
+
+B-PC-failure 58940
+Sun Dec 13 13:18:40 UTC 2026
+{"at":"2026-12-13T13:18:41.889Z","action":"Try again","seen":[{"key":"check:running:","utc":"2026-12-13T13:18:41.890Z"},{"key":"wsl:running:","utc":"2026-12-13T13:18:42.720Z"},{"key":"wsl:needsUser:","utc":"2026-12-13T13:18:42.774Z"},{"key":"wsl:running:","utc":"2026-12-13T13:18:44.284Z"},{"key":"download:running:","utc":"2026-12-13T13:18:44.628Z"},{"key":"download:failed:DOWNLOAD_FAILED","utc":"2026-12-13T13:18:44.629Z"}],"bytes":{"totalBytes":2433231506,"doneBytes":0},"observed":"Error: EPERM: operation not permitted, ftruncate","display":"2\n\nDownload your AutoByteus\n\nThe download didn't finish. Check your internet connection; Try again continues where it stopped.\n\nTry again\nCopy details"}
+Sun Dec 13 13:18:49 UTC 2026
+"window.close() requested on test copy"
+Sun Dec 13 13:18:56 UTC 2026
+2026-12-13T13:17:59.591Z 284 app PID 11652
+2026-12-13T13:18:06.537Z 7230 fixture GET autobyteus-wsl-1.5.16-beta.11-x64.json 576
+2026-12-13T13:18:06.545Z 7238 fixture done autobyteus-wsl-1.5.16-beta.11-x64.json
+2026-12-13T13:18:42.378Z 43071 fixture GET autobyteus-wsl-1.5.16-beta.11-x64.json 576
+2026-12-13T13:18:42.380Z 43073 fixture done autobyteus-wsl-1.5.16-beta.11-x64.json
+2026-12-13T13:18:51.704Z 52397 app exit 0 null Cfree=20228157440
+{"task":"Ready","appStillRunning":false,"Cfree":20228214784,"bytes":0}
+  NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2

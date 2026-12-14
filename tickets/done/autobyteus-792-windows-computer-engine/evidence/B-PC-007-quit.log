@@ -1,0 +1,100 @@
+# B-PC-007-quit | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | window.close, WSL list, process and supervisor evidence
+# B-PC 007 normal close using window.close() on owned renderer; held exit status separate from outer app.
+Sun Dec 13 15:58:44 UTC 2026
+"test window close requested"
+Close request 2026-12-13T15:58:46.9319689Z
+Elapsed=3.6140318 Task=Ready result=0 Cfree=20099706880
+2026-12-13T15:55:49.610Z 30575 fixture done autobyteus-wsl-1.5.16-x64.tar.gz.002
+2026-12-13T15:58:49.746Z 210711 app exit 0 null Cfree=20099575808
+[2026-12-13T15:58:47.487Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+  NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+
+
+
+Sun Dec 13 15:58:54 UTC 2026
+2026-12-13T15:59:27.1152682Z
+task=Ready Cfree=20099608576
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 15:59:31 UTC 2026
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+health exit=28
+Sun Dec 13 15:59:45 UTC 2026
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 15:59:51 UTC 2026
+2026-12-13T15:59:59.7755185Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 16:00:03 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+  UID   PID  PPID S COMMAND         ELAPSED
+    0     1     0 S init(AutoByteus     177
+    0     5     1 S Relay(6)            177
+ 1000   106     5 S ssh-agent           175
+ 1000   111     5 S gpg-agent           175
+ 1000   167     5 S xiccd               173
+    0   804     1 S SessionLeader         0
+    0   805   804 S Relay(806)            0
+    0   806   805 S bash                  0
+    0   809   806 S bash                  0
+    0   811   809 R ps                    0
+    0   812   809 S head                  0
+2026-12-13 16:57:10,564 INFO exited: disable_screensaver (exit status 0; expected)
+2026-12-13 16:58:48,262 WARN received SIGTERM indicating exit request
+2026-12-13 16:58:48,263 INFO waiting for dbus, tigervnc, xfce, fcitx, copyq to die
+2026-12-13 16:58:48,368 INFO stopped: copyq (exit status 0)
+2026-12-13 16:58:49,370 WARN stopped: fcitx (terminated by SIGTERM)
+2026-12-13 16:58:49,376 WARN stopped: xfce (terminated by SIGTERM)
+2026-12-13 16:58:49,423 INFO stopped: tigervnc (exit status 0)
+2026-12-13 16:58:49,430 INFO stopped: dbus (exit status 0)
+               total        used        free      shared  buff/cache   available
+Mem:      8246222848   455356416  6614790144     3198976  1339699200  7790866432
+Swap:     2147483648           0  2147483648

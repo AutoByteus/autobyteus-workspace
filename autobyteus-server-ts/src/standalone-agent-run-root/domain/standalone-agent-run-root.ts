@@ -194,7 +194,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
     return this.operationGate.run(async () => {
       this.assertAdmitting();
       if (agentRunId.trim() !== this.agentRunId) return { kind: "failed", reason: "it is not this run's agent" };
-      const input = { from: request.from, launch: { runtimeKind: request.launch.runtimeKind, llmModelIdentifier: request.launch.llmModelIdentifier }, cause: request.cause };
+      const input = { from: request.from, launch: request.launch, cause: request.cause };
       const refusal = await this.options.agentHandle.checkInPlaceRuntimeSwitch(input);
       if (refusal) return refusal.kind === "already_switched" ? refusal : { kind: "failed", reason: refusal.reason };
       const live = this.options.agentHandle.getActiveRun();

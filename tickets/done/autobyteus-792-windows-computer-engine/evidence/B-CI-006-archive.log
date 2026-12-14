@@ -1,0 +1,72 @@
+# B-CI 006: GET gh api actions/runs/49124166445/jobs and GET archive job logs. Times UTC; selected lines with job log numbers.
+2026-12-13T14:54:35Z 49124166445 cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64 151112487998 Build and verify Windows Linux archive in_progress None
+2026-12-13T14:54:35Z 49124166445 cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64 151112488073 Build Windows x64 in_progress None
+2026-12-13T15:04:02Z 49124166445 cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64 151112487998 Build and verify Windows Linux archive completed failure
+1609 2026-12-13T15:03:42.1047640Z ##[error]Process completed with exit code 1.
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49124166445/job/151112487998
+Set up job	success	2026-12-13T14:54:33Z	2026-12-13T14:54:33Z
+Run actions/checkout@v4	success	2026-12-13T14:54:33Z	2026-12-13T14:55:45Z
+Run actions/setup-node@v4	success	2026-12-13T14:55:45Z	2026-12-13T14:55:46Z
+Build the release image, export it for WSL and check the rejoined archive	failure	2026-12-13T14:55:46Z	2026-12-13T15:03:42Z
+Run actions/upload-artifact@v4	skipped	2026-12-13T15:03:42Z	2026-12-13T15:03:42Z
+Post Run actions/setup-node@v4	skipped	2026-12-13T15:03:42Z	2026-12-13T15:03:42Z
+Post Run actions/checkout@v4	success	2026-12-13T15:03:42Z	2026-12-13T15:03:42Z
+Complete job	success	2026-12-13T15:03:42Z	2026-12-13T15:03:42Z
+Log excerpts, 1-based lines; Chromium diagnostic truncated after failure message.
+1568 2026-12-13T14:59:59.0422869Z #10 [stage-0 6/6] RUN --mount=type=bind,source=desktop-programs.mjs,target=/tmp/desktop-programs.mjs     set -eu;     conf=/etc/supervisor/wsl/desktop-wsl.conf;     base=/etc/supervisor/conf.d/base.conf;     original="$(find /usr /opt -name start-vnc.sh -type f -print -quit)";     test -n "$original";     node /tmp/desktop-programs.mjs generate < "$base" > "$conf";     script=/usr/local/bin/start-vnc-wsl.sh;     sed -E 's@-rfbport[[:space:]]+[^[:space:]]+@-rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600@g' "$original" > "$script";     grep -Fq -- '-rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock' "$script";     chmod 755 "$script"; bash -n "$script"
+1569 2026-12-13T14:59:59.0547671Z #10 DONE 0.2s
+1578 2026-12-13T15:00:01.3993915Z #11 naming to docker.io/library/abt-wsl:1.5.16 done
+1585 2026-12-13T15:02:36.2056144Z WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+1586 2026-12-13T15:02:42.1637756Z [400:400:1213/150242.162513:ERROR:content/browser/zygote_host/zygote_host_impl_linux.cc:130] No usable sandbox! [remainder omitted]
+1587 2026-12-13T15:03:27.0687736Z node:events:1007
+1591 2026-12-13T15:03:27.0691131Z AbortError: The operation was aborted
+1600 2026-12-13T15:03:27.0694461Z   code: 'ABORT_ERR',
+1601 2026-12-13T15:03:27.0694724Z   [cause]: DOMException [TimeoutError]: The operation was aborted due to timeout
+1602 2026-12-13T15:03:27.0695061Z       at new DOMException (node:internal/per_context/domexception:76:18)
+1603 2026-12-13T15:03:27.0695365Z       at Timeout._onTimeout (node:internal/abort_controller:155:9)
+1604 2026-12-13T15:03:27.0695645Z       at listOnTimeout (node:internal/timers:585:17)
+1605 2026-12-13T15:03:27.0695923Z       at process.processTimers (node:internal/timers:521:7)
+1606 2026-12-13T15:03:27.0696142Z }
+1607 2026-12-13T15:03:27.0696218Z
+1608 2026-12-13T15:03:27.0696284Z Node.js v22.23.5
+1609 2026-12-13T15:03:42.1047640Z ##[error]Process completed with exit code 1.
+Counts from raw job log:
+No usable sandbox! 1
+Chromium opened the sign-in page; fixture listener closed. 0
+127.0.0.1:29700 node pid= 0
+ABORT_ERR 1
+Observed job identity, runner, base, steps (numbered excerpts)
+12 2026-12-13T14:54:33.2338055Z Ubuntu
+13 2026-12-13T14:54:33.2338435Z 26.04.1
+17 2026-12-13T14:54:33.2339748Z Image: ubuntu-26.04
+18 2026-12-13T14:54:33.2340129Z Version: 20261129.15.1
+266 2026-12-13T14:55:45.7662655Z cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64
+282 2026-12-13T14:55:46.2619060Z ##[group]Run bash scripts/release/build-wsl-archive.sh
+342 2026-12-13T14:56:01.3440124Z #11 [runtime  1/16] FROM docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+Same inputs as previous successful archive? git diff --exit-code ace5b3d1dd cee95ba020 (workflow, release wrapper, Dockerfile.monorepo, open-vnc-browser-url.sh)
+No diff in those paths; WSL layer and check changed. Job 151088731449 did not run the new desktop check.
+Exact source line references from cee95ba020:
+scripts/release/build-wsl-archive.sh
+23:unpacked=$(bash "$layer/check-archive.sh" "$archive" "$version")
+autobyteus-server-ts/docker/wsl/check-archive.sh
+19:docker run --rm --network none --mount "$checks" -i "$image" /bin/bash -seu -- "$version" <<'CHECK'
+35:setpriv --reuid=1000 --regid=1000 --init-groups node --input-type=module <<'JS'
+50:docker run --rm --init --network none --mount "$checks" --shm-size=256m \
+61:  if test -S /run/autobyteus/vnc.sock && pgrep -u 1000 -x xfce4-session >/dev/null &&
+62:     curl -fs --max-time 2 http://127.0.0.1:29700/rest/health >/dev/null; then
+67:if ((i == 120)); then echo 'WSL desktop or server not ready'; exit 1; fi
+68:test "$(cat /run/autobyteus-root/starter.pid)" = "$held"
+69:HOME=/home/vncuser LANG=C.UTF-8 setpriv --reuid=1000 --regid=1000 --init-groups \
+70:  node /archive-check/check-sign-in.mjs "$held" "$AUTOBYTEUS_SERVER_PORT"
+autobyteus-server-ts/docker/wsl/check-sign-in.mjs
+25:const opened = once(page, 'opened', { signal: AbortSignal.timeout(45_000) })
+26:const browser = spawn('/usr/local/bin/open-vnc-browser-url.sh', [
+30:await opened
+32:console.error('Chromium opened the sign-in page; fixture listener closed.')
+41:const snapshot = execFileSync('ss', ['-ltnHp'], { encoding: 'utf8' })
+autobyteus-server-ts/docker/open-vnc-browser-url.sh
+5:  echo "usage: open-vnc-browser-url.sh <url>" >&2
+13:  echo "open-vnc-browser-url.sh: vncuser account not found" >&2
+25:  /usr/bin/xdg-open "${url}")
+35:echo "open-vnc-browser-url.sh: unsupported uid ${current_uid}; expected root (0) or vncuser (${vnc_uid})" >&2
+Fresh hosted check is the first execution of this gate. No local or user Docker; no older image reused.

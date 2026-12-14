@@ -1,0 +1,41 @@
+{
+ "group": "agent-definitions",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts",
+   "group": "agent-packages",
+   "why": "Live refresh of agent package definitions is an agent-packages feature."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-private-skills.e2e.test.ts",
+   "group": "agent-packages",
+   "why": "Its main subject is private skills inside agent packages."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages-graphql.e2e.test.ts",
+   "group": "agent-packages",
+   "why": "It tests the agent packages GraphQL API."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/integration/agent-definition/github-agent-package-import.integration.test.ts",
+   "group": "agent-packages",
+   "why": "It tests importing an agent package from GitHub."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-customization/processors/persistence/token-usage-persistence-processor.test.ts",
+   "group": "token-usage",
+   "why": "It tests persistence of token usage records."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/api/graphql/converters/tool-definition-converter.test.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "It converts tool definitions for the API, which is tool management, not agent definitions."
+  },
+  {
+   "path": "autobyteus-web/pages/__tests__/org-definition-navigation.spec.ts",
+   "group": "orgs",
+   "why": "It tests navigation for org definitions."
+  }
+ ],
+ "raw": ""
+}

@@ -1,0 +1,14 @@
+# B-PC-009-ready | 2026-12-13 | 110d507787 | Windows 11 x64 WSL2 / isolated e2e task and Mac | DEC-023(b) verify active Windows console, disk reserve, existing distributions, ports and paths before staging.
+Sun Dec 13 18:38:34 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T18:38:36.0253798Z"}
+[{"Name":"C","Free":19717832704},{"Name":"D","Free":126674444288}]
+{"newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeVersion":"v24.13.0","busyPorts":0,"nodePath":"C:\\Program Files\\nodejs\\node.exe"}
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2

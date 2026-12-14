@@ -1,0 +1,12 @@
+AutoByteus beta v1.5.17-beta.1 rollout, read 2026-12-14
+prerelease=true draft=false assets=27
+docker 1.5.17-beta.1 sha256:030ff15e086b2d227c10f0ab281516aa56c561f9bc198dd2b99c7868c02fdad2
+docker beta sha256:030ff15e086b2d227c10f0ab281516aa56c561f9bc198dd2b99c7868c02fdad2
+docker latest sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+docker 1.5.16 sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+npm @autobyteus/application-sdk-contracts latest=0.4.2 integrity=sha512-Yt008oxWAeeUvLIpfgc/O5Pv+GphlS1C0hyPxqo30oOeITAbguaLTmX6V0ZEnAK0Pmu3GzFz3zliV16ubrtZbg==
+npm @autobyteus/application-frontend-sdk latest=0.4.2 integrity=sha512-57WhJVZlnTL0SWm7bdeoWU8IWEb0T4yhgDh/E6yQOFUhDIRkeubylPj+g4NkY4pGzYmiZm5obX/HQO56WYGeRQ==
+npm @autobyteus/application-backend-sdk latest=0.4.2 integrity=sha512-dmr+eJD+xbt0HWMcHf+p7wJ9i8hYEzK8TAFJrTNxr1HcH5zqQX0nbMRFquGAFEDACd4Q3ETP4cS0FOvNsYac/w==
+npm @autobyteus/application-devkit latest=0.4.2 integrity=sha512-oXuOjsn2Q3BaMDD54SWsU0F8AlH63li+CQ0kWsN6DuyYF3fknyhAhaRiXiLgyuhUSlBSW8svMyKqpk836iE9SQ==
+lead-radar lead-radar-1.2.1.tar.gz sha256:d963f01ec30e513c32faa5241977117893dc0cb093fab98e42269b9f0e2ae2cf
+lead-radar lead-radar-1.2.1.tar.gz.sha256 sha256:5d631e17561333e4c1037cba6b0fefd072bb732de315184e80ac3a98d991dd4c

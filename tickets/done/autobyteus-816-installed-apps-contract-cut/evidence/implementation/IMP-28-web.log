@@ -1,0 +1,64 @@
+# IMP-28-web | IR-005 | 2026-12-13 | macOS arm64, Node 22.23.1 | codegen:local, focused Nuxt and prepared web type gate; final product f3252b7a22
+1 min loads: codegen 76.05, codegen2 12.13, web1 34.71, type-web1 31.52.
+Serial, isolated HOME/TMPDIR, capped workers. Each block gives start, uptime, HEAD, command, output excerpt. Raw local logs (ephemeral): /tmp/p816.IKpDpp/ir5/<block>.log
+codegen: in progress before C2; codegen2: with C2 as committed at 47f37ffb6d. Typecheck cwd autobyteus-web. Current output checked separately in IMP-30.
+
+--- codegen ---
+Sun Dec 13 07:18:59 CET 2026
+ 7:18  up 7 mins, 8 users, load averages: 76.05 137.30 83.54
+8e7cf58ea7
+pnpm -C autobyteus-web codegen:local
+[SUCCESS] Generate to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-installed-apps-contract-cut/autobyteus-web/generated/graphql.ts
+[SUCCESS] Generate outputs
+
+--- codegen2 ---
+Sun Dec 13 07:28:21 CET 2026
+ 7:28  up 17 mins, 8 users, load averages: 12.13 42.37 56.90
+287144fa76
+pnpm -C autobyteus-web codegen:local
+[SUCCESS] Generate to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-816-installed-apps-contract-cut/autobyteus-web/generated/graphql.ts
+[SUCCESS] Generate outputs
+
+--- web1 ---
+Sun Dec 13 07:30:57 CET 2026
+ 7:30  up 19 mins, 8 users, load averages: 34.71 39.09 53.06
+f3252b7a22
+pnpm -C autobyteus-web test:nuxt run --maxWorkers=1 components/applications/__tests__ components/mobile/applications/__tests__ stores/__tests__/applicationStore.spec.ts stores/__tests__/applicationsPageStore.spec.ts stores/__tests__/applicationListingStore.spec.ts pages/__tests__/applications-recovery.spec.ts scripts/__tests__/mobileBuildChecks.spec.ts
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts (16 tests) 102ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (7 tests) 28ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts (10 tests) 31ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (4 tests) 40ms
+ ✓ stores/__tests__/applicationStore.spec.ts (8 tests) 119ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationHost.spec.ts (8 tests) 76ms
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (45 tests) 150ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (12 tests) 59ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (6 tests) 60ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts (5 tests) 33ms
+ ✓ stores/__tests__/applicationsPageStore.spec.ts (13 tests) 16ms
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts (3 tests) 13ms
+ ✓ components/applications/__tests__/ApplicationInstallDialog.spec.ts (9 tests) 70ms
+ ✓ stores/__tests__/applicationListingStore.spec.ts (9 tests) 10ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (7 tests) 222ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts (5 tests) 44ms
+ ✓ components/applications/__tests__/ApplicationAvailableCard.spec.ts (8 tests) 20ms
+ ✓ pages/__tests__/applications-recovery.spec.ts (5 tests) 43ms
+ ✓ components/applications/__tests__/ApplicationRemoveDialog.spec.ts (4 tests) 25ms
+ ✓ components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts (4 tests) 13ms
+ ✓ components/applications/__tests__/ApplicationInfoDialog.spec.ts (3 tests) 16ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationLinkConfirm.spec.ts (1 test) 8ms
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 184ms
+ Test Files  23 passed (23)
+      Tests  200 passed (200)
+   Duration  42.55s (transform 4.75s, setup 31.81s, collect 2.16s, tests 1.38s, environment 2.87s, prepare 1.68s)
+
+--- type-web1 ---
+Sun Dec 13 07:31:43 CET 2026
+ 7:31  up 20 mins, 8 users, load averages: 31.52 38.03 51.97
+f3252b7a22
+node scripts/typecheck.mjs
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 44.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 34.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

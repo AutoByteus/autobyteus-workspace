@@ -1,0 +1,101 @@
+# API-15: typecheck and unit tests on the fixed test files (scratch clone of f7c4b15 plus my two test files); 2026-12-14 08:26:24; load 37.47 46.39 49.43
+
+> @autobyteus/lead-radar@1.2.2 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+
+> @autobyteus/lead-radar@1.2.2 test
+> vitest run --no-watch
+
+
+ RUN  v3.2.7 /private/tmp/ab830r4.Y7uC4A/radar
+
+(node:65398) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65400) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65396) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65401) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65399) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65395) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65394) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65393) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65397) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/upgrade-from-1.1.0.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/search-deletion.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/lead-radar.e2e.test.ts (24 tests | 24 skipped)
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/lead-radar.phone.e2e.test.ts (1 test | 1 skipped)
+stderr | tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed, without sending
+Lead Radar could not subscribe to the run of search 6b24d676-8166-47ca-be42-67a60557b54c: Error: transport
+    at /private/tmp/ab830r4.Y7uC4A/radar/tests/search-lifecycle-service.test.ts:122:38
+    at file:///private/tmp/ab830r4.Y7uC4A/radar/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///private/tmp/ab830r4.Y7uC4A/radar/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///private/tmp/ab830r4.Y7uC4A/radar/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///private/tmp/ab830r4.Y7uC4A/radar/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///private/tmp/ab830r4.Y7uC4A/radar/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at runSuite (file:///private/tmp/ab830r4.Y7uC4A/radar/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///private/tmp/ab830r4.Y7uC4A/radar/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///private/tmp/ab830r4.Y7uC4A/radar/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+
+(node:65420) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65417) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65419) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65421) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65418) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/page-chat.test.ts (14 tests) 19ms
+ ✓ tests/search-deletion-service.test.ts (5 tests) 200ms
+ ✓ tests/read-and-decision.test.ts (7 tests) 221ms
+stderr | tests/search-chat-service.test.ts > SearchChatService: a chat message to a search's agent (autobyteus-789, DS-L2) > when the reopened run cannot be followed, the message is not sent, chat work ends and the run is ended
+Lead Radar could not subscribe to the run of search 39b3ffb2-6e5d-4863-8717-b026635c21f9: Error: transport
+    at /private/tmp/ab830r4.Y7uC4A/radar/tests/search-chat-service.test.ts:118:36
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///private/tmp/ab830r4.Y7uC4A/radar/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+ ✓ tests/quote-matcher.test.ts (16 tests) 4ms
+ ✓ tests/search-chat-service.test.ts (11 tests) 284ms
+(node:65430) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65429) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/search-settings.test.ts (19 tests) 540ms
+ ✓ tests/migration.test.ts (1 test) 47ms
+(node:65473) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/manifest.test.ts (7 tests) 12ms
+ ✓ tests/result-rules.test.ts (31 tests) 978ms
+ ✓ tests/tavily.test.ts (53 tests) 1004ms
+ ✓ tests/search-lifecycle-service.test.ts (46 tests) 1119ms
+(node:65472) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/search-style.test.ts (1 test) 2ms
+(node:65943) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/agent-instructions.test.ts (2 tests) 4ms
+ ✓ tests/secret-gate.test.ts (7 tests) 581ms
+ ✓ tests/search-result-service.test.ts (32 tests) 1460ms
+ ✓ tests/busy-database.test.ts (2 tests) 840ms
+   ✓ a busy database > a tool write waits for a reader in another process and succeeds  427ms
+   ✓ a busy database > a failure write waits for a reader in another process and the search ends failed  413ms
+
+ Test Files  16 passed | 5 skipped (21)
+      Tests  254 passed | 42 skipped (296)
+   Start at  08:26:27
+   Duration  2.11s (transform 1.08s, setup 0ms, collect 2.75s, tests 7.32s, environment 2ms, prepare 1.64s)
+
+# exit: 0

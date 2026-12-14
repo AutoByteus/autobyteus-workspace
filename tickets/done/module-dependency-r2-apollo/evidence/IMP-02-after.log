@@ -1,0 +1,16 @@
+# IMP-02-after | f625bc712c4162992dbf3c90824811e4d3b1cd7e | 2026-12-12T19:00:17Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# investigation-notes.md reproduction (NUL separators displayed as colons), REF=HEAD
+f625bc712c4162992dbf3c90824811e4d3b1cd7e typescript 5.9.3, vue compiler-sfc 3.5.44 4688 {
+  files: 1588,
+  depths: {
+    '1': { modules: 21, edges: 72, pairs: 11 },
+    '2': { modules: 166, edges: 949, pairs: 72 },
+    '3': { modules: 208, edges: 1189, pairs: 81 }
+  }
+}
+readers 84
+file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 1 plugin false reader true
+file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 134 plugin true reader false
+value-file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 1 plugin false reader true
+value-file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 131 plugin true reader false
+# exit 0

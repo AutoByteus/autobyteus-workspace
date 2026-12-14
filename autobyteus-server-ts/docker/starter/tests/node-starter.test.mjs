@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import path from 'node:path'
 import { afterEach, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { NodeStarter } from '../starter.mjs'
+import { NodeStarter } from '../node-starter.mjs'
 import { freePort, installPackage, makeStarterRoot, memoryLog, writeState } from './fixtures.mjs'
 
 const TEST_LIMITS = { stopMs: 5_000, portFreeMs: 2_000, selfCheckMs: 10_000, confirmHealthMs: 10_000, confirmAliveMs: 1_000, spareBytes: 0 }

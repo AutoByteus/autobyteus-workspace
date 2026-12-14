@@ -1,0 +1,60 @@
+
+  it("API-12 every raw-trace record the flows above stored has an id of a known form; what the server's writer makes is rt_<ms>_<uuid> with the clock's time and unique; the runtime-switch marker keeps its own id", async () => {
+    const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+    const generated = new RegExp(`^rt_(\\d+)_${UUID}$`);
+    const forms: Array<[string, RegExp]> = [
+      ["generated rt_<ms>_<uuid>", generated],
+      ["runtime-switch marker rt_runtime_switch_<24 hex>", /^rt_runtime_switch_[0-9a-f]{24}$/],
+      ["core tool call/result rt_<ms>_<turn>_<tool>_(call|result)", /^rt_\d+_.+_(call|result)$/],
+      ["core recovery rt_recovery_…", /^rt_recovery_/],
+    ];
+    const files: string[] = [];
+    const walk = async (dir: string): Promise<void> => {
+      for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) await walk(full);
+        else if (/^raw_traces_.*\.jsonl$/.test(entry.name)) files.push(full);
+      }
+    };
+    await walk(node.memory);
+    expect(files.length, "the flows left raw-trace files").toBeGreaterThan(5);
+    const tally = new Map<string, number>();
+    const byRun = new Map<string, string[]>();
+    const unknown: string[] = [];
+    const outOfWindow: string[] = [];
+    const failureRuntimes = new Set<string>();
+    const failureGenerated: string[] = [];
+    let records = 0;
+    const lo = AUDIT_FROM - 5_000;
+    const hi = Date.now() + 5_000;
+    for (const file of files) {
+      for (const record of await jsonLines(file)) {
+        records += 1;
+        const id = String(record.id);
+        const form = forms.find(([, pattern]) => pattern.test(id))?.[0];
+        if (!form) { unknown.push(`${path.relative(node.memory, file)} ${id}`); continue; }
+        const key = `${record.trace_type} · ${form}`;
+        tally.set(key, (tally.get(key) ?? 0) + 1);
+        const run = path.dirname(file);
+        byRun.set(run, [...(byRun.get(run) ?? []), id]);
+        const ms = generated.exec(id)?.[1];
+        if (ms !== undefined && (Number(ms) < lo || Number(ms) > hi)) outOfWindow.push(`${id} (${record.trace_type})`);
+        if (record.trace_type === "turn_failure") { failureRuntimes.add(String(record.runtime_kind)); failureGenerated.push(`${record.runtime_kind}: ${id}`); }
+      }
+    }
+    console.log(`API-12 scanned ${files.length} raw-trace files, ${records} records across ${byRun.size} run folders`);
+    for (const [key, count] of [...tally.entries()].sort()) console.log(`API-12 ${String(count).padStart(4)}  ${key}`);
+    console.log(`API-12 turn_failure records: ${failureGenerated.join("; ")}`);
+    expect(unknown, "no id of an unknown form").toEqual([]);
+    expect(outOfWindow, "a generated id's time is the clock's time of this run").toEqual([]);
+    for (const [run, ids] of byRun) expect(new Set(ids).size, `ids unique in ${run}`).toBe(ids.length);
+    const all = [...byRun.values()].flat();
+    expect(new Set(all).size, "ids unique across every run").toBe(all.length);
+    // not vacuous: failures of both a Codex run and a native run, each with a generated id; at least one switch marker
+    expect([...failureRuntimes].sort()).toEqual(expect.arrayContaining(["autobyteus", CODEX]));
+    for (const entry of failureGenerated) expect(entry.split(": ")[1]).toMatch(generated);
+    expect([...tally.keys()].some((key) => key.startsWith("system_task_notification") && key.includes("runtime-switch marker")), "a switch marker was stored").toBe(true);
+    expect([...tally.keys()].filter((key) => key.endsWith("generated rt_<ms>_<uuid>")).map((key) => key.split(" · ")[0]), "generated ids on user and assistant records too")
+      .toEqual(expect.arrayContaining(["user", "assistant"]));
+    evidence["API-12"] = { files: files.length, records, tally: Object.fromEntries(tally) };
+  }, 60_000);

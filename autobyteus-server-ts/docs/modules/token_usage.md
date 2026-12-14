@@ -892,7 +892,7 @@ LMSTUDIO_MODEL_ID='qwen3.5-27b:lmstudio@127.0.0.1:1234' \
 CODEX_E2E_TOOL_MODEL='gpt-5.4-mini' \
 CLAUDE_E2E_MODEL='sonnet' \
 pnpm -C autobyteus-server-ts exec vitest run \
-  tests/e2e/runtime/token-usage-runtime-graphql.e2e.test.ts
+  tests/e2e/runtime/token-usage/token-usage-runtime-graphql.e2e.test.ts
 ```
 
 - Never run migration proof against a user's live production profile; use

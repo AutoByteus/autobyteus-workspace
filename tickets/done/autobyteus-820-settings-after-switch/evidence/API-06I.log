@@ -1,0 +1,13 @@
+API-06I Sun Dec 13 10:26:03 CET 2026 | worktree root bec6bdc0d1 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:26  up  3:14, 8 users, load averages: 21.91 29.13 33.71
+bash -ec cd\ \"\$1\"\;\ git\ rev-parse\ HEAD\;\ pnpm\ install\ --frozen-lockfile\ \&\&\ python3\ scripts/check_repository_artifact_hygiene.py\ \&\&\ python3\ scripts/check_licensing.py _ /tmp/api820.xzBNIx/fresh
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 0
+bec6bdc0d13632eec88669fe550ea2fbd88cd881
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 10.3s using pnpm v10.28.2
+Repository artifact hygiene check passed.
+Tracked files scanned: 119209
+Path-length threshold: 200
+Licensing is consistent.
+Tracked files scanned: 9800

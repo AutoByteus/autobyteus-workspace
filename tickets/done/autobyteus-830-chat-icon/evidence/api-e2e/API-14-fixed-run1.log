@@ -1,0 +1,27 @@
+# API-14: the fixed phone test, run 1 of 3, on delivery's release file
+# command: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<my clone> AUTOBYTEUS_WEB_DIR=<my clone> npx vitest run tests/e2e/lead-radar.phone.e2e.test.ts --no-watch
+# Lead Radar 1f3d0c3 (changed files:  M tests/e2e/lead-radar.phone.e2e.test.ts?? tsconfig.tsbuildinfo); AutoByteus 6ae9c73e53 (v1.5.17-beta.1) server and phone bundle
+# release file: delivery's lead-radar-1.2.1.tar.gz, sha256 d963f01ec30e513c32faa5241977117893dc0cb093fab98e42269b9f0e2ae2cf
+# Darwin arm64, Node v22.23.1, env -i, scratch HOME, stand-in Codex login file; 2026-12-14 05:20:48; load 44.31 34.87 31.71
+
+ RUN  v3.2.7 /private/tmp/ab830r3.0dFsxe/radar
+
+(node:91375) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+PHONE-789-01 hint: {"placeholder":"Ask about these leads","value":"","textWidth":160,"room":280,"scrollHeight":45,"clientHeight":45}
+
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+PHONE-789-01 show: {"topbarBox":{"x":0,"y":48,"width":390,"height":55},"addedBox":{"x":41,"y":119.640625,"width":308,"height":253.71875}}
+
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+PHONE-789-01 sheet: {"half":{"shown":true,"size":"half","top":334,"height":462,"width":390,"viewport":{"width":390,"height":796},"launcher":false,"scroll":{"scrollWidth":390,"clientWidth":390}},"tall":{"shown":true,"size":"tall","top":8,"height":788,"width":390,"viewport":{"width":390,"height":796},"launcher":false,"scroll":{"scrollWidth":390,"clientWidth":390}},"peek":{"shown":true,"size":"peek","top":728,"height":68,"width":390,"viewport":{"width":390,"height":796},"launcher":false,"scroll":{"scrollWidth":390,"clientWidth":390}},"back":{"shown":true,"size":"half","top":334,"height":462,"width":390,"viewport":{"width":390,"height":796},"launcher":false,"scroll":{"scrollWidth":390,"clientWidth":390}},"closed":{"shown":false,"size":"half","top":0,"height":0,"width":0,"viewport":{"width":390,"height":796},"launcher":true,"scroll":{"scrollWidth":390,"clientWidth":390}},"addedBox":{"x":41,"y":119.640625,"width":308,"height":253.71875}}
+
+ ✓ tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close 8195ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  05:20:49
+   Duration  12.68s (transform 62ms, setup 0ms, collect 82ms, tests 12.30s, environment 0ms, prepare 100ms)
+
+# exit: 0  load at end 52.13 37.15 32.58

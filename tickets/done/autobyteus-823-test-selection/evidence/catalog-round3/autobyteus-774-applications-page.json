@@ -1,0 +1,122 @@
+{
+ "name": "autobyteus-774-applications-page",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "migrations",
+  "node-access",
+  "others",
+  "phone",
+  "run-settings",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "teams",
+  "web-shell"
+ ],
+ "why": {
+  "app-pages": "The Applications page is merged with Settings \u2192 Applications, with new cards, dialogs and a page store. Tests on the removed capability store, middleware and navigation gates change. The removed REST routes and the application-execution-resources route are also covered here.",
+  "app-catalog": "The manifest entry parser and bundle provider change, and the application GraphQL type loses `executionResourceSlots`. Installing and listing tests for Lead Radar-shaped packages are affected.",
+  "app-runtime": "The launch-configuration service, normalizer, overlay and store are reworked, and the platform-runtime REST contract and binding lose two entries. The capability service is removed from the composition, and apps' `requireRunnable` paths still have to work.",
+  "app-config": "Application configuration and launch settings change: saved member settings are realigned, the other-resource choice is gone, and runtime sign-in readiness is added for Antigravity and Grok.",
+  "app-sdks": "The SDK contracts, devkit tests and READMEs change, as do the `application.json` files of the in-repo apps (Brief Studio, Socratic Math Teacher, Computer Desk).",
+  "settings": "The Applications section is removed from Settings, the Applications switch leaves Server Settings, and the 'Show application runs' card moves to a new component.",
+  "web-shell": "Navigation is no longer gated by a feature flag, the global feature-flags middleware is removed, and localization messages change.",
+  "phone": "The Applications navigation entry stays gated by the mobile runtime gate. The shell navigation composable changes, so the mobile gate specs must still pass.",
+  "run-settings": "`RunSettingsCard`, `RunMembersSection` and `RunMemberRow` change, and the Configure panel is rebuilt on them. Normal-run specs must stay green.",
+  "teams": "The shared member rows used by team run configuration change, and the application team launch profile editor is rewritten.",
+  "node-access": "Two REST routes are removed and the PUT body changes, so route permission tests are affected. The owner-only rule must be preserved.",
+  "server-lifecycle": "`ENABLE_APPLICATIONS` is added to the retired settings, which touches AppConfig. The server composition (`build-studio-server`) and schema wiring change, and server-settings registration is removed.",
+  "migrations": "A stored `.env` line is retired at start, saved-settings rows are read differently and `resource_ref_json` is ignored. Data-continuity paths must be checked.",
+  "runtime-management": "The launch host-capability validator now reports a signed-out runtime as a sign-in problem, and the credential readiness adapter reads runtime sign-in for Antigravity and Grok."
+ },
+ "expected": 80,
+ "hit": 61,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/projects/projects-graphql.e2e.test.ts",
+   "projects"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/deepseek-harness-live.e2e.test.ts",
+   "rt-deepseek"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts",
+   "agent-definitions"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts",
+   "user-files"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/agent-execution/backends/grok/grok-build-runtime-registration.test.ts",
+   "rt-grok"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/projects-schema.test.ts",
+   "projects"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts",
+   "agent-packages"
+  ],
+  [
+   "autobyteus-web/components/settings/__tests__/ServerSettingsCompactionFailure.spec.ts",
+   "compaction"
+  ],
+  [
+   "autobyteus-web/tests/e2e/agent-org-draft-retention-probe.mjs",
+   "orgs"
+  ],
+  [
+   "autobyteus-web/tests/e2e/agent-org-task-team-disclosure-probe.mjs",
+   "orgs"
+  ],
+  [
+   "autobyteus-web/tests/e2e/background-agent-renderer-contention-probe.mjs",
+   "streaming"
+  ],
+  [
+   "autobyteus-web/tests/e2e/codex-command-failure-detail-probe.mjs",
+   "rt-codex"
+  ],
+  [
+   "autobyteus-web/tests/e2e/composer-mention-discoverability-probe.mjs",
+   "composer"
+  ],
+  [
+   "autobyteus-web/tests/e2e/projects-feature-probe.mjs",
+   "projects"
+  ],
+  [
+   "autobyteus-web/tests/e2e/projects-primary-navigation-probe.mjs",
+   "projects"
+  ],
+  [
+   "autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs",
+   "agent-runs"
+  ],
+  [
+   "autobyteus-web/tests/e2e/system-instruction-activity-probe.mjs",
+   "conversation-view"
+  ],
+  [
+   "autobyteus-web/tests/e2e/task-agent-sibling-sidebar-probe.mjs",
+   "collaboration"
+  ],
+  [
+   "autobyteus-web/tests/e2e/workspaces-sidebar-dock-probe.mjs",
+   "workspaces"
+  ]
+ ],
+ "added": 8,
+ "added_hit": 8,
+ "added_missed": [],
+ "cost_files": 884,
+ "all_files": 3364,
+ "meta": "{\"seconds\":14.273}"
+}

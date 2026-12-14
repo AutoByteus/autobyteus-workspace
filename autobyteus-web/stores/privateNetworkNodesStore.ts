@@ -85,6 +85,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   const pending = ref<PendingPairRequest[]>([])
   const outstanding = ref<OutstandingPairRequest[]>([])
   const localNetwork = ref<NodeNetwork['localNetwork']>(null)
+  const wslNat = ref(false)
   /** This computer's own (embedded) node is on the private network: the desktop reaches private addresses through it. */
   const thisComputerReady = ref(false)
   /**
@@ -159,7 +160,10 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
       query<{ nodeVisibility: { privateNetwork: boolean; localNetwork: boolean } }>(GetNodeVisibility).then((data) => { if (data) visibility.value = { ...data.nodeVisibility } }).catch(() => undefined),
       loadFound(),
       loadRequests(),
-      apiService.get<{ network: NodeNetwork }>('/remote-access/network').then((response) => { localNetwork.value = response.data.network.localNetwork }).catch(() => undefined),
+      apiService.get<{ network: NodeNetwork }>('/remote-access/network').then((response) => {
+        localNetwork.value = response.data.network.localNetwork
+        wslNat.value = response.data.network.wslNetworking === 'nat'
+      }).catch(() => undefined),
     ])
     const embedded = input.isEmbeddedWindow !== false
       ? { state: state.value, machines: overview.value?.machines ?? [] }
@@ -310,7 +314,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   /** This node accepts connections from the local network it is on (the existing per-network setting). */
   async function allowLocal(): Promise<void> {
     const network = localNetwork.value
-    if (!network) throw new Error('This node is not on a local network it can allow.')
+    if (wslNat.value || !network) throw new Error('This node is not on a local network it can allow.')
     await apiService.put(`/remote-access/network/local-networks/${encodeURIComponent(network.networkId)}`, { allowed: true })
     localNetwork.value = { ...network, allowed: true }
   }
@@ -321,7 +325,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   }
 
   return {
-    overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, thisComputerMachines, phases,
+    overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, wslNat, thisComputerReady, thisComputerMachines, phases,
     state, joined, ready, thisMachine, ownerAccount, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress,
     needsLocalAllow, localShown, outgoing, addressFormOf,
     load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,

@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
 import { useApplicationPackagesStore, type ApplicationPackageListItem } from '~/stores/applicationPackagesStore'
-import { useApplicationStore, type ApplicationCatalogEntry } from '~/stores/applicationStore'
+import { useApplicationStore } from '~/stores/applicationStore'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import type { ApplicationListingItem } from '~/types/applicationListing'
@@ -13,8 +13,15 @@ import type { ApplicationListingItem } from '~/types/applicationListing'
  * what only the page shows: Reload/Remove of a file or folder install in progress or failed, and the short "Installed",
  * "Replaced", "Reloaded" mark on a card after this window did it. The design's store shape does not prescribe the build.
  */
-export type PackageAction = 'reload' | 'remove'
+export type PackageAction = 'reload' | 'remove' | 'reinstall'
 export type CardMark = 'installed' | 'replaced' | 'reloaded'
+
+/** What Remove… acts on: a runnable application or one the node refused (autobyteus-816, AR-003); both carry these. */
+export interface RemovableApplication {
+  id: string
+  name: string
+  packageId: string
+}
 
 export interface RemoveTarget {
   /** The name in the dialog's title: the application, or the folder that holds several. */
@@ -102,6 +109,11 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
       await Promise.all([useApplicationStore().fetchApplications(true), useApplicationPackagesStore().fetchApplicationPackages().catch(() => undefined)])
     },
 
+    async reinstall(listingId: string): Promise<void> {
+      await useApplicationListingStore().reinstall(listingId)
+      await Promise.all([useApplicationStore().fetchApplications(true), useApplicationPackagesStore().fetchApplicationPackages().catch(() => undefined)])
+    },
+
     async reload(packageId: string): Promise<void> {
       if (this.pending[packageId]) return
       const packages = useApplicationPackagesStore()
@@ -117,14 +129,23 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
       }
     },
 
-    askRemove(application: ApplicationCatalogEntry, pkg: ApplicationPackageListItem | null, listingItem: ApplicationListingItem | null): void {
-      const together = useApplicationStore().applications.filter((candidate) => candidate.packageId === application.packageId).map((candidate) => candidate.name)
+    /** Both the menu and the Remove dialog name every app of this install, runnable or refused. */
+    namesOfInstall(packageId: string): string[] {
+      const catalog = useApplicationStore()
+      return [...catalog.applications, ...catalog.unavailableApplications]
+        .filter((app) => app.packageId === packageId)
+        .map((app) => app.name)
+        .sort((a, b) => a.localeCompare(b))
+    },
+
+    askRemove(application: RemovableApplication, pkg: ApplicationPackageListItem | null, listingItem: ApplicationListingItem | null): void {
+      const together = this.namesOfInstall(application.packageId)
       const kind: RemoveTarget['kind'] = pkg?.sourceKind === 'FILE' ? 'file'
         : pkg?.sourceKind === 'LOCAL_PATH' ? (together.length > 1 ? 'folderMany' : 'folder') : 'listing'
       this.removing = {
         name: kind === 'folderMany' ? (pkg?.displayName ?? application.name) : application.name,
         kind,
-        applications: together.sort((a, b) => a.localeCompare(b)),
+        applications: together,
         packageId: application.packageId,
         listingItem,
       }

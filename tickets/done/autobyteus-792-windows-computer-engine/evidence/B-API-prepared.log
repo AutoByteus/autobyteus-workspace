@@ -1,0 +1,29 @@
+# B-API-prepared • excerpts in order, raw exit 1
+Sun Dec 13 12:10:39 UTC 2026
+13:10  up  5:59, 8 users, load averages: 40.12 38.87 36.97
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD 12597c6080e5b668f8a4c23c5b4fd8fc4c30b5b6
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir bash /private/tmp/b792-ylSiU9/api2
++ test -f autobyteus-server-ts/dist/app.js
++ pnpm -C autobyteus-application-frontend-sdk build
++ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.9s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 32.9s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
++ pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-files/node-files.e2e.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/e2e/private-network/private-network-two-server.e2e.test.ts --no-watch --maxWorkers=1
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts (10 tests | 2 skipped) 9820ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1629ms
+ ❯ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts (3 tests | 1 failed) 392ms
+     × serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way 28ms
+ ✓ tests/e2e/node-files/node-files.e2e.test.ts (6 tests) 260ms
+AssertionError: expected [ 'computerName', …(6) ] to deeply equal [ 'computerName', …(5) ]
++ Received
++   "wslNetworking",
+ ❯ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts:327:41
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 27 passed | 2 skipped (30)
+   Start at  13:11:30
+   Duration  23.93s (transform 7.13s, setup 206ms, import 10.91s, tests 12.10s, environment 0ms)
+# exit 1

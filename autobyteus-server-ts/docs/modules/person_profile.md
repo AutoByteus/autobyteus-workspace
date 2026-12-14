@@ -47,6 +47,6 @@ header, never in the address.
 The picture is for display only. Only its GraphQL resolver imports this module:
 agent execution, memory, work journals, memory search and sync, run history,
 team, org and collaboration code never do
-(`tests/architecture/person-profile-boundaries.test.ts`). An agent's input, its
+(`tests/architecture/others/person-profile-boundaries.test.ts`). An agent's input, its
 model requests, stored traces and work journal never hold the address
 (`tests/e2e/person-profile/person-avatar-built-server.e2e.test.ts`).

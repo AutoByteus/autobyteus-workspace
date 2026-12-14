@@ -130,7 +130,7 @@ leaves nothing behind. A tool result leaves out empty fields.
 ## Shared folders
 
 The **Shared folders list** (autobyteus-808) is the one place computers get the user's folders from. It is
-**AutoByteus-Shared** (`~/AutoByteus-Shared`, always in the list, made when missing) and up to 10 folders the user added
+**AutoByteus-Shared** (`~/AutoByteus-Shared`, made when missing; see below for the Windows app's node) and up to 10 folders the user added
 in Settings → Extensions → Computer Engine. `SharedFolders` owns it; it is stored in
 `<app-data-dir>/computer-lists/shared-folders.json`:
 
@@ -167,6 +167,12 @@ in Settings → Extensions → Computer Engine. `SharedFolders` owns it; it is s
   missing and left out (the engine's start skips it, a kept computer starts without it and says so).
 - **Removing** an added folder keeps its files. Kept computers forget it in the manager's next step
   (`SharedFolders.onRemoved` → `ComputerManager.forgetFolder`); running computers keep it until their next start.
+- **The Windows app's node** (autobyteus-792) runs in a WSL Linux that sees only what the app mounts into it.
+  `AUTOBYTEUS_SHARED_ROOT_FROM_HOST=1` tells core not to make AutoByteus-Shared: it is there only when
+  `/proc/self/mountinfo` shows the app's mount at that path, and is otherwise reported `missing` (shown "not shared
+  right now"), left out, and refused by name or path. A Windows folder is first mounted by the app
+  (`/mnt/<drive>/…`, or `/home/vncuser/AutoByteus-Shared/…`) and then added to this list: core's list decides what a
+  computer may get, the app's record what the Linux can see ([Electron Packaging](../../../autobyteus-web/docs/electron_packaging.md#windows-autobyteus-in-its-own-linux)).
 
 ## Creation
 
@@ -388,7 +394,7 @@ Since autobyteus-752 an application uses the computers its agents create (develo
   (`removeAll`, `removeBindingComputers`), the port that run control, the package catalog and run deletion ask through.
   The port is declared by those askers in `src/application-orchestration/domain/application-computer-removal.ts`, so
   `application-orchestration` never imports this folder (SR-006; guarded by
-  `tests/architecture/application-computers-dependency-rules.test.ts`).
+  `tests/architecture/others/application-computers-dependency-rules.test.ts`).
 - `studio-application-computer-service.ts`: **which application owns a computer** is derived only in `ownerOf`, never
   stored: the computer's `owner.runId` → the application run lookup → `{ applicationId, bindingId }` (a binding's
   run or a team member's run); a user's own run and a kept computer have none. `list` gives the application's computers (not `removing`,

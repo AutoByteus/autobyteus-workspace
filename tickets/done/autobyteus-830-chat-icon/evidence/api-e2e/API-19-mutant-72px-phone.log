@@ -1,0 +1,44 @@
+# API-19: mutant: scroll-margin-top back to 72px (built in a scratch copy), phone suite, expected to fail at the Show position
+# command: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<my clone> AUTOBYTEUS_WEB_DIR=<my clone> npx vitest run tests/e2e/lead-radar.phone.e2e.test.ts --no-watch
+# Lead Radar f7c4b15 (changed files:  M src/frontend/styles.css M tests/e2e/lead-radar.phone.e2e.test.ts M tests/e2e/lead-radar.ui.e2e.test.ts?? tsconfig.tsbuildinfo); AutoByteus 6bcf695aef (v1.5.16, stable) server, web and phone bundle
+# release file: lead-radar-1.2.2.tar.gz, sha256 01254385d7566f86ccd910163d00800d0554824a6bface476127773e3d37c339
+# Darwin arm64, Node v22.23.1, env -i, scratch HOME, stand-in Codex login file; 2026-12-14 08:26:38; load 41.25 46.95 49.60
+
+ RUN  v3.2.7 /private/tmp/ab830r4.Y7uC4A/radar-m72
+
+(node:67625) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+PHONE-789-01 hint: {"placeholder":"Ask about these leads","value":"","textWidth":160,"room":280,"scrollHeight":45,"clientHeight":45}
+
+ × tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close 14481ms
+   → Matcher did not succeed in time.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+Error: Matcher did not succeed in time.
+ ❯ tests/e2e/lead-radar.phone.e2e.test.ts:254:8
+    252|     // left (autobyteus-830), so the lead comes to rest its scroll mar…
+    253|     await expect.poll(() => added.evaluate((lead: Element) => lead.get…
+    254|       .toSatisfy((top: number) => Math.abs(top - 16) <= 1);
+       |        ^
+    255|     const addedBox: Json = await added.boundingBox();
+    256|     console.log("PHONE-789-01 show:", JSON.stringify({ leadTop: await …
+
+Caused by: Error: expect(received).toSatisfy()
+
+Expected value to satisfy:
+[Function anonymous]
+
+Received:
+71.640625
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  08:26:39
+   Duration  20.90s (transform 61ms, setup 0ms, collect 77ms, tests 20.59s, environment 0ms, prepare 48ms)
+
+# exit: 1  load at end 43.56 47.11 49.58

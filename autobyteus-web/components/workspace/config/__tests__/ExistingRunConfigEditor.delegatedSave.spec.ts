@@ -37,7 +37,7 @@ vi.mock('~/stores/existingRunConfigStore', async () => {
       metadata: { agentDefinitionId: 'writer', runtimeKind: 'codex_app_server', autoExecuteTools: true, llmModelIdentifier: 'gpt-5.5', workspaceRootPath: null },
       draftSelection: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-6', llmConfig: null }, delegatedSnapshot: null,
     },
-    loadingCanonical: false, saving: false, reconciling: false, reconciliationRequired: false,
+    loadingCanonical: false, saving: false, reconciling: false, switchedUnderEdit: {}, reconciliationRequired: false,
     feedback: null, fieldErrors: [], modelOptionsByAddress: {}, dirty: true, canSave: true,
     loadAgentCanonical: vi.fn(), clear: vi.fn(), applyCachedAgentLifecycle: vi.fn(),
     // A committed own save leaves nothing of the run's own unsaved.

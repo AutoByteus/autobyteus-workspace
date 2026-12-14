@@ -1,3 +1,5 @@
+import { windowsOperation } from '~/utils/windowsOperation'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useLocalization } from '~/composables/useLocalization'
 import { defineStore } from 'pinia'
 import axios from 'axios'
@@ -10,6 +12,8 @@ import { ServerStatus, type ServerStatusSnapshot, type ServerDiagnostic } from '
 // Define the state interface
 interface ServerState {
   diagnostic?: ServerDiagnostic
+  targetVersion?: string
+  updateFailure?: Extract<ServerDiagnostic, { kind: 'update-failed' }>
   status: ServerStatus
   port: number
   urls: {
@@ -47,6 +51,7 @@ const createInitialServerState = (): ServerState => {
     errorMessage: '',
     isElectron,
     healthCheckStatus: '',
+    targetVersion: undefined, updateFailure: undefined,
     connectionAttempts: 0,
     maxConnectionAttempts: 5,
     isInitialStartup: true,
@@ -311,6 +316,11 @@ export const useServerStore = defineStore('server', {
         }
       }
       
+      if (serverStatus.status === ServerStatus.UPDATING) this.targetVersion = serverStatus.targetVersion
+      if (serverStatus.diagnostic?.kind === 'update-failed') {
+        this.updateFailure = serverStatus.diagnostic
+        this.targetVersion = serverStatus.diagnostic.targetVersion
+      } else if (serverStatus.status !== ServerStatus.RUNNING) this.updateFailure = undefined
       this.diagnostic = serverStatus.status === ServerStatus.ERROR ? serverStatus.diagnostic : undefined
       this.statusMessage = serverStatus.status === ServerStatus.STARTING || serverStatus.status === ServerStatus.RESTARTING
         ? serverStatus.message || ''
@@ -333,15 +343,18 @@ export const useServerStore = defineStore('server', {
         return
       }
       
+      if (this.status === ServerStatus.UPDATING || this.status === ServerStatus.RESTARTING) return
       console.log('serverStore: Initiating server restart.')
-      this.diagnostic = undefined
-      this.statusMessage = ''
-      this.status = ServerStatus.RESTARTING; // Optimistically update UI
-      this.errorMessage = ''
-      
       try {
-        // The backend will now handle the full restart process.
-        // The onServerStatus listener will catch the final RUNNING or ERROR state.
+        if (!useWindowNodeContextStore().nodeSharesThisComputer) {
+          // A refused Windows restart must leave the running UI intact.
+          await windowsOperation(async () => { await window.electronAPI.restartServer() }, () => {})
+          return
+        }
+        this.diagnostic = undefined
+        this.statusMessage = ''
+        this.status = ServerStatus.RESTARTING
+        this.errorMessage = ''
         await window.electronAPI.restartServer()
       } catch (error) {
         console.error('serverStore: Failed to trigger Agent Server restart:', error)

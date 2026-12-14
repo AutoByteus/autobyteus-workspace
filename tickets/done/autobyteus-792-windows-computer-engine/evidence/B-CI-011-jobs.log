@@ -1,0 +1,168 @@
+# B-CI-011-jobs | 2026-12-14T06:42:20Z | 7def4fb3e076423f508339ddf4027e77e07a75ec | build_only runs: Desktop 49225904656, Server Docker 49225908790; gh api jobs/<id> and jobs/<id>/logs
+== Build Linux x64 job 151438942450
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Checkout workspace + submodules
+  success	Setup pnpm
+  success	Setup Node
+  success	Install Linux build deps
+  success	Install workspace dependencies
+  success	Setup pinned native toolchain
+  success	Prepare desktop public trust or disposable build-only identity
+  success	Check native and signed-record units
+  success	Build Electron Linux x64
+  success	Sign build-only final bytes with disposable trust
+  success	Verify Linux x64 AppImage and updater metadata
+  success	Verify Linux x64 AppImage runs in a clean Ubuntu image
+  success	Verify Linux x64 Prisma engines
+  success	Verify Linux x64 packaged server startup
+  success	Upload Linux x64 artifacts
+2140:2026-12-14T06:24:47.2180703Z Embedding runtime validation passed
+2563:2026-12-14T06:26:16.9986364Z Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+2809:2026-12-14T06:26:19.1425421Z Packaged server startup validation passed for /home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-web/electron-dist/linux-unpacked/resources/server
+2876:2026-12-14T06:26:26.9841960Z SHA256 digest of uploaded artifact zip is 9b9be013a99bc46d53ed48f3d22363fea5d7fb0d8b44fe86884127655c1fd184
+2879:2026-12-14T06:26:27.3184928Z Artifact linux-x64 has been successfully uploaded! Final size is 360316808 bytes. Artifact ID is 16723711274
+== Build Linux ARM64 job 151438942417
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Checkout workspace + submodules
+  success	Setup pnpm
+  success	Setup Node
+  success	Install Linux build deps
+  success	Install workspace dependencies
+  success	Setup pinned native toolchain
+  success	Prepare desktop public trust or disposable build-only identity
+  success	Check native and signed-record units
+  success	Build Electron Linux ARM64
+  success	Sign build-only final bytes with disposable trust
+  success	Verify Linux ARM64 AppImage and updater metadata
+  success	Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+  success	Verify Linux ARM64 Prisma engines
+  success	Verify Linux ARM64 packaged server startup
+  success	Upload Linux ARM64 artifacts
+2138:2026-12-14T06:27:05.7348870Z Embedding runtime validation passed
+2559:2026-12-14T06:29:08.6972578Z Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+2802:2026-12-14T06:29:13.9269267Z Packaged server startup validation passed for /home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+2868:2026-12-14T06:29:23.4988920Z SHA256 digest of uploaded artifact zip is 483518067a469f847c80e480fbc24ffa54a900b60c3349c80c14530e8ce66cd9
+2871:2026-12-14T06:29:23.8664717Z Artifact linux-arm64 has been successfully uploaded! Final size is 350664799 bytes. Artifact ID is 16724005400
+== Build and verify Windows Linux archive job 151438942412
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Run actions/checkout@v4
+  success	Run actions/setup-node@v4
+  success	Build the release image, export it for WSL and check the rejoined archive
+  success	Run actions/upload-artifact@v4
+1265:2026-12-14T06:25:31.0681616Z #47 22.81 Embedding runtime validation passed
+1570:2026-12-14T06:31:44.5813769Z Chromium opened the sign-in page; fixture listener closed.
+1571:2026-12-14T06:31:44.6346888Z LISTEN 0      511    127.0.0.1:36517 0.0.0.0:* users:(("node",pid=43,fd=40))
+1572:2026-12-14T06:31:44.6348644Z LISTEN 0      511    127.0.0.1:36285 0.0.0.0:* users:(("node",pid=43,fd=41))
+1573:2026-12-14T06:31:44.6349848Z LISTEN 0      511    127.0.0.1:29700 0.0.0.0:* users:(("node",pid=43,fd=42))
+1905:2026-12-14T06:32:30.2716389Z SHA256 digest of uploaded artifact zip is cb547a89259d3b27749dc7a2457ca224ad56d78669579928c572d318fe77853c
+1908:2026-12-14T06:32:30.6537873Z Artifact wsl-x64 has been successfully uploaded! Final size is 2433238740 bytes. Artifact ID is 16723344143
+== Build Windows x64 job 151438942472
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Checkout workspace + submodules
+  success	Setup pnpm
+  success	Setup Node
+  success	Install workspace dependencies
+  success	Install Python setuptools for node-gyp
+  success	Build Electron Windows x64
+  success	Upload Windows artifacts
+1438:2026-12-14T06:29:17.1161424Z SHA256 digest of uploaded artifact zip is 7d1040962dc33b9dcbda8a33d5ab04120a41f04ee2b6a71d810fb3124ab426cb
+1441:2026-12-14T06:29:17.4310255Z Artifact windows-x64 has been successfully uploaded! Final size is 144030906 bytes. Artifact ID is 16723711963
+== Build Server Image (linux/amd64) job 151438187662
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Checkout workspace
+  success	Check licensing consistency
+  success	Set up Node.js
+  success	Check system level
+  success	Free runner disk space when low
+  success	Set up Docker Buildx
+  success	Login to Docker Hub
+  success	Build and push the image
+  success	Record the image digest
+  success	Upload the image digest
+1738:2026-12-14T06:24:11.3196202Z #47 19.99 Embedding runtime validation passed
+2115:2026-12-14T06:25:44.4357499Z SHA256 digest of uploaded artifact zip is 93ee75febaa6150e985cedc4f04fce171995dececd005db5531e9304a006beb7
+2118:2026-12-14T06:25:44.7549990Z Artifact server-image-digest-amd64 has been successfully uploaded! Final size is 185 bytes. Artifact ID is 16723781133
+== Build Server Image (linux/arm64) job 151438187724
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Checkout workspace
+  success	Check licensing consistency
+  success	Set up Node.js
+  success	Check system level
+  success	Free runner disk space when low
+  success	Set up Docker Buildx
+  success	Login to Docker Hub
+  success	Build and push the image
+  success	Record the image digest
+  success	Upload the image digest
+1713:2026-12-14T06:23:44.3977760Z #47 22.10 Embedding runtime validation passed
+2090:2026-12-14T06:25:02.8771705Z SHA256 digest of uploaded artifact zip is 8daa6f0fd24ad1309754f78b022ce42af46fc0f204ee2c7010918656ced89d07
+2093:2026-12-14T06:25:03.2500241Z Artifact server-image-digest-arm64 has been successfully uploaded! Final size is 185 bytes. Artifact ID is 16723725174
+== Publish Server Image job 151441772431
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Download the image digests
+  success	Set up Docker Buildx
+  success	Login to Docker Hub
+  success	Create and check the multi-arch image
+  success	Publish summary
+  skipped	Checkout tags for the beta decision
+  skipped	Move beta tag
+369:2026-12-14T06:26:56.3651395Z The dry-run index lists linux/amd64 sha256:3a3db72c52f77b016aa15af349cbb0a317079148cb50605ae55150d23f61656a and linux/arm64 sha256:5dc816b80684afd8e73717da4d530f7016a9fcd57294a8663fd42d4a0a61fa36.
+== Publish Server Package (linux/amd64) job 151441919760
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Checkout the package scripts
+  success	Set up Node.js
+  success	Free runner disk space when low
+  success	Extract the built-in server package
+  success	Archive, describe and sign the server package
+  skipped	Wait for the GitHub release
+  skipped	Upload the server package to the release
+  success	Summarize the build-only server package
+== Publish Server Package (linux/arm64) job 151441919944
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Checkout the package scripts
+  success	Set up Node.js
+  success	Free runner disk space when low
+  success	Extract the built-in server package
+  success	Archive, describe and sign the server package
+  skipped	Wait for the GitHub release
+  skipped	Upload the server package to the release
+  success	Summarize the build-only server package
+== extra: WSL job 151438942412, program check line
+1562:2026-12-14T06:31:33.5390584Z WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+== added 2026-12-14T06:47:59Z, after the macOS jobs ended
+== Build macOS ARM64 job 151438942433
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Checkout workspace + submodules
+  success	Setup pnpm
+  success	Setup Node
+  success	Install workspace dependencies
+  success	Install Python setuptools for node-gyp
+  success	Import Apple code signing certificate
+  success	Build Electron macOS ARM64
+  success	Verify bundled Prisma ARM64 engine target
+  success	Verify packaged terminal runtime ARM64
+  success	Verify macOS signing policy ARM64
+  success	Upload macOS artifacts
+1622:2026-12-14T06:30:46.7013590Z Embedding runtime validation passed
+2234:2026-12-14T06:46:02.1212820Z SHA256 digest of uploaded artifact zip is 7c36f5e519cd3101dfa69c5aada605e7602310db4b702664cde5333459b3cce2
+2237:2026-12-14T06:46:02.5848860Z Artifact macos-arm64 has been successfully uploaded! Final size is 791330947 bytes. Artifact ID is 16724248290
+== Build macOS Intel x64 job 151438942363
+head 7def4fb3e076423f508339ddf4027e77e07a75ec conclusion success
+  success	Checkout workspace + submodules
+  success	Setup pnpm
+  success	Setup Node
+  success	Install workspace dependencies
+  success	Install Python setuptools for node-gyp
+  success	Import Apple code signing certificate
+  success	Build Electron macOS Intel x64
+  success	Verify bundled Prisma x64 engine target
+  success	Verify packaged terminal runtime x64
+  success	Verify macOS signing policy x64
+  success	Upload macOS Intel artifacts
+1622:2026-12-14T06:31:52.6183000Z Embedding runtime validation passed
+2253:2026-12-14T06:46:03.4629790Z SHA256 digest of uploaded artifact zip is 25ab1a1acb2b7eaa3296bd450e34bf5eb1d81265faed8729bb12ba3341659f58
+2256:2026-12-14T06:46:04.0188480Z Artifact macos-x64 has been successfully uploaded! Final size is 840052092 bytes. Artifact ID is 16724019544
+run 49225904656 completed success updated 2026-12-14T06:46:11Z
+run 49225908790 completed success updated 2026-12-14T06:28:25Z
+Sign authenticated Linux desktop releases: skipped
+Publish GitHub Release: skipped

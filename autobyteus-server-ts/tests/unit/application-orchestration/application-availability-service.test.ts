@@ -62,6 +62,8 @@ const buildSnapshot = (): ApplicationCatalogSnapshot => ({
       packageRootPath: "/tmp",
       applicationRootPath: "/tmp/broken-app",
       message: "manifest invalid",
+      refusal: "INVALID",
+      name: null,
       discoveredAt: refreshedAt,
     },
   ],

@@ -1,6 +1,7 @@
 # Windows SQLite URL Repair
 
 Use this only for affected Windows desktop installs where AutoByteus fails to start because Prisma cannot open SQLite.
+It applies to AutoByteus for Windows from before autobyteus-792, which ran its server natively; a later Windows app runs AutoByteus in its own WSL Linux and has no such server.
 
 ## Symptom
 

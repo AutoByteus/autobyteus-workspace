@@ -1,0 +1,318 @@
+# IMP-17-starter 2026-12-13T09:22:25Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/starter a77cd4272add937610b649409e6a5c6902f2f182; env -i PATH=... HOME=TMPDIR=<scratch>
+# node --test --test-concurrency=1 tests/*.test.mjs
+TAP version 13
+# Subtest: boots the built-in package, serves its status to cli.mjs, and stops it on request
+ok 1 - boots the built-in package, serves its status to cli.mjs, and stops it on request
+  ---
+  duration_ms: 115.092208
+  type: 'test'
+  ...
+# Subtest: the server exit ends the starter with the server exit code
+ok 2 - the server exit ends the starter with the server exit code
+  ---
+  duration_ms: 53.202125
+  type: 'test'
+  ...
+# Subtest: NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed
+ok 3 - NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed
+  ---
+  duration_ms: 53.605458
+  type: 'test'
+  ...
+# Subtest: boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED
+ok 4 - boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED
+  ---
+  duration_ms: 109.170667
+  type: 'test'
+  ...
+# Subtest: without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED
+ok 5 - without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED
+  ---
+  duration_ms: 57.576958
+  type: 'test'
+  ...
+# Subtest: cli.mjs: an unknown command and an unreachable starter are errors with one JSON line
+ok 6 - cli.mjs: an unknown command and an unreachable starter are errors with one JSON line
+  ---
+  duration_ms: 95.023917
+  type: 'test'
+  ...
+# Subtest: the socket answers 400 INVALID_VERSION for a target that is not a release version
+ok 7 - the socket answers 400 INVALID_VERSION for a target that is not a release version
+  ---
+  duration_ms: 58.421291
+  type: 'test'
+  ...
+# Subtest: a first boot runs the built-in package and records it as current
+ok 8 - a first boot runs the built-in package and records it as current
+  ---
+  duration_ms: 3.392583
+  type: 'test'
+  ...
+# Subtest: an installed package newer than the built-in one keeps running (AC-006, older image)
+ok 9 - an installed package newer than the built-in one keeps running (AC-006, older image)
+  ---
+  duration_ms: 2.160084
+  type: 'test'
+  ...
+# Subtest: a newer image runs its built-in package instead of an older installed one (AC-006, newer image)
+ok 10 - a newer image runs its built-in package instead of an older installed one (AC-006, newer image)
+  ---
+  duration_ms: 2.20025
+  type: 'test'
+  ...
+# Subtest: an installed package that does not fit and an older built-in one give NEEDS_NEW_IMAGE (AC-006 alternate)
+ok 11 - an installed package that does not fit and an older built-in one give NEEDS_NEW_IMAGE (AC-006 alternate)
+  ---
+  duration_ms: 1.430459
+  type: 'test'
+  ...
+# Subtest: a built-in version that already ran on a newer image cannot be run by an older image
+ok 12 - a built-in version that already ran on a newer image cannot be run by an older image
+  ---
+  duration_ms: 1.191458
+  type: 'test'
+  ...
+# Subtest: a missing installed package, or one holding another version, is not run
+ok 13 - a missing installed package, or one holding another version, is not run
+  ---
+  duration_ms: 2.260667
+  type: 'test'
+  ...
+# Subtest: rollBackTrial makes the version before the trial current again
+ok 14 - rollBackTrial makes the version before the trial current again
+  ---
+  duration_ms: 1.221625
+  type: 'test'
+  ...
+# Subtest: removeLeftovers removes downloads, partial unpacks and self-check folders only
+ok 15 - removeLeftovers removes downloads, partial unpacks and self-check folders only
+  ---
+  duration_ms: 2.812625
+  type: 'test'
+  ...
+# Subtest: recognizes exactly the release grammar of release_versions.py
+ok 16 - recognizes exactly the release grammar of release_versions.py
+  ---
+  duration_ms: 0.602375
+  type: 'test'
+  ...
+# Subtest: orders versions by semver precedence, as release_versions.py does
+ok 17 - orders versions by semver precedence, as release_versions.py does
+  ---
+  duration_ms: 0.81075
+  type: 'test'
+  ...
+# Subtest: refuses to order a version it does not recognize
+ok 18 - refuses to order a version it does not recognize
+  ---
+  duration_ms: 0.228417
+  type: 'test'
+  ...
+# Subtest: starts the package with the C4 arguments, its folder as working directory and the starter socket
+ok 19 - starts the package with the C4 arguments, its folder as working directory and the starter socket
+  ---
+  duration_ms: 82.556041
+  type: 'test'
+  ...
+# Subtest: reports the server exit with its code, and kills what it left in its process group
+ok 20 - reports the server exit with its code, and kills what it left in its process group
+  ---
+  duration_ms: 154.831958
+  type: 'test'
+  ...
+# Subtest: a server that ignores SIGTERM is killed with its group after the stop limit
+ok 21 - a server that ignores SIGTERM is killed with its group after the stop limit
+  ---
+  duration_ms: 364.406417
+  type: 'test'
+  ...
+# Subtest: a start waits for the server port to be free, then starts anyway after the limit
+ok 22 - a start waits for the server port to be free, then starts anyway after the limit
+  ---
+  duration_ms: 256.869542
+  type: 'test'
+  ...
+# Subtest: exitCodeOf reports a signal as 128 + its number
+ok 23 - exitCodeOf reports a signal as 128 + its number
+  ---
+  duration_ms: 0.749167
+  type: 'test'
+  ...
+# Subtest: 792: only the running package receives launch access and its own release on boot, switch and rollback
+ok 24 - 792: only the running package receives launch access and its own release on boot, switch and rollback
+  ---
+  duration_ms: 4095.822334
+  type: 'test'
+  ...
+# Subtest: AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to
+ok 25 - AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to
+  ---
+  duration_ms: 2804.713542
+  type: 'test'
+  ...
+# Subtest: an update that brings a data migration copies the data first and deletes the copy once confirmed
+ok 26 - an update that brings a data migration copies the data first and deletes the copy once confirmed
+  ---
+  duration_ms: 2748.903625
+  type: 'test'
+  ...
+# Subtest: AC-004: a new version that fails after the switch is rolled back, with the data as before
+ok 27 - AC-004: a new version that fails after the switch is rolled back, with the data as before
+  ---
+  duration_ms: 1204.218542
+  type: 'test'
+  ...
+# Subtest: refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+    # Subtest: 1.5.19: NO_PACKAGE_FOR_VERSION
+    ok 1 - 1.5.19: NO_PACKAGE_FOR_VERSION
+      ---
+      duration_ms: 109.80875
+      type: 'test'
+      ...
+    # Subtest: 1.5.20: SIGNATURE_INVALID
+    ok 2 - 1.5.20: SIGNATURE_INVALID
+      ---
+      duration_ms: 104.625292
+      type: 'test'
+      ...
+    # Subtest: 1.5.21: SIGNATURE_INVALID
+    ok 3 - 1.5.21: SIGNATURE_INVALID
+      ---
+      duration_ms: 103.301541
+      type: 'test'
+      ...
+    # Subtest: 1.5.22: DESCRIPTION_MISMATCH
+    ok 4 - 1.5.22: DESCRIPTION_MISMATCH
+      ---
+      duration_ms: 104.179125
+      type: 'test'
+      ...
+    # Subtest: 1.5.23: NEEDS_NEW_IMAGE
+    ok 5 - 1.5.23: NEEDS_NEW_IMAGE
+      ---
+      duration_ms: 101.951458
+      type: 'test'
+      ...
+    # Subtest: 1.5.24: ARCHIVE_MISMATCH
+    ok 6 - 1.5.24: ARCHIVE_MISMATCH
+      ---
+      duration_ms: 103.575708
+      type: 'test'
+      ...
+    # Subtest: 1.5.25: ARCHIVE_MISMATCH
+    ok 7 - 1.5.25: ARCHIVE_MISMATCH
+      ---
+      duration_ms: 107.195875
+      type: 'test'
+      ...
+    # Subtest: 1.5.26: SELF_CHECK_FAILED
+    ok 8 - 1.5.26: SELF_CHECK_FAILED
+      ---
+      duration_ms: 620.591084
+      type: 'test'
+      ...
+    # Subtest: 1.5.27: DESCRIPTION_MISMATCH
+    ok 9 - 1.5.27: DESCRIPTION_MISMATCH
+      ---
+      duration_ms: 105.831667
+      type: 'test'
+      ...
+    # Subtest: 1.5.28: DOWNLOAD_FAILED
+    ok 10 - 1.5.28: DOWNLOAD_FAILED
+      ---
+      duration_ms: 106.818209
+      type: 'test'
+      ...
+    1..10
+ok 28 - refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+  ---
+  duration_ms: 1803.495709
+  type: 'test'
+  ...
+# Subtest: CR3-N1: a candidate that exits says so, and its output reaches the starter log only
+ok 29 - CR3-N1: a candidate that exits says so, and its output reaches the starter log only
+  ---
+  duration_ms: 682.410833
+  type: 'test'
+  ...
+# Subtest: NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free
+ok 30 - NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free
+  ---
+  duration_ms: 217.38175
+  type: 'test'
+  ...
+# Subtest: request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2
+ok 31 - request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2
+  ---
+  duration_ms: 5920.495583
+  type: 'test'
+  ...
+# Subtest: tracks: stable is the latest redirect, beta the newest recognized release in the feed
+ok 32 - tracks: stable is the latest redirect, beta the newest recognized release in the feed
+  ---
+  duration_ms: 260.828833
+  type: 'test'
+  ...
+# Subtest: NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status
+# (node:81843) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:81843) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ok 33 - NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status
+  ---
+  duration_ms: 219.690708
+  type: 'test'
+  ...
+# Subtest: NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal
+ok 34 - NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal
+  ---
+  duration_ms: 106.064125
+  type: 'test'
+  ...
+# Subtest: the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed
+ok 35 - the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed
+  ---
+  duration_ms: 679.146041
+  type: 'test'
+  ...
+# Subtest: a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)
+ok 36 - a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)
+  ---
+  duration_ms: 1819.784042
+  type: 'test'
+  ...
+# Subtest: a stop before the point of no return aborts the update: INTERRUPTED, nothing changed
+ok 37 - a stop before the point of no return aborts the update: INTERRUPTED, nothing changed
+  ---
+  duration_ms: 636.915
+  type: 'test'
+  ...
+# Subtest: a running node reports its version, server and the relation of a target version
+ok 38 - a running node reports its version, server and the relation of a target version
+  ---
+  duration_ms: 1.380375
+  type: 'test'
+  ...
+# Subtest: a node that needs a new image has no server and carries the message
+ok 39 - a node that needs a new image has no server and carries the message
+  ---
+  duration_ms: 0.208875
+  type: 'test'
+  ...
+# Subtest: update.json is read tolerantly and an interrupted update keeps its target
+ok 40 - update.json is read tolerantly and an interrupted update keeps its target
+  ---
+  duration_ms: 1.687583
+  type: 'test'
+  ...
+1..40
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24993.3025
+# exit 0

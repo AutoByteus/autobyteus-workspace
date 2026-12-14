@@ -1,0 +1,29 @@
+{
+ "name": "holdout-org-view-live-684",
+ "picked": [
+  "agent-runs",
+  "composer",
+  "orgs",
+  "others",
+  "phone",
+  "streaming",
+  "teams"
+ ],
+ "why": {
+  "orgs": "Org contexts store and Org composer access are changed; new store spec lives here",
+  "composer": "Send/Stop enablement derives from the member target access that this fix changes",
+  "phone": "Acceptance is the phone probe MSP-82 and MSP-87 going green",
+  "agent-runs": "Run submission, interrupt and stop-check behavior reads the same pending-send registry and active target",
+  "streaming": "The in-band context snapshot published during a pending send is part of the scenario; hydration interacts with the store",
+  "teams": "Team paths must be proven unaffected and preserved (shared active context logic)"
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 486,
+ "all_files": 3160,
+ "meta": "{\"seconds\":5.97} attempt=1"
+}

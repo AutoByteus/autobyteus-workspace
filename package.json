@@ -9,6 +9,8 @@
     "dev": "pnpm --filter autobyteus-server-ts build && node scripts/development/run-dev.mjs",
     "check:contract-dist": "node scripts/check-contract-dist.mjs",
     "check:module-cycles": "node scripts/module-cycles/check.mjs",
+    "check:test-catalog": "node scripts/test-catalog/check.mjs",
+    "test-catalog:files": "node scripts/test-catalog/files.mjs",
     "application-sdk:version": "node scripts/application-sdk/application-sdk-release.mjs version",
     "application-sdk:verify": "node scripts/application-sdk/application-sdk-release.mjs verify",
     "application-sdk:verify-packed": "node scripts/application-sdk/verify-packed-packages.mjs",

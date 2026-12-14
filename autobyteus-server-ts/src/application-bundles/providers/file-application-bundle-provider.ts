@@ -9,13 +9,17 @@ import type {
 import type {
   ApplicationCatalogDiagnostic,
   ApplicationCatalogSnapshot,
+  ApplicationRefusal,
 } from "../domain/application-catalog-snapshot.js";
 import type { ApplicationPackageRegistrySnapshot } from "../../application-packages/domain/application-package-registry-snapshot.js";
 import {
+  ApplicationManifestParseError,
   getApplicationManifestPath,
   parseApplicationManifest,
+  readApplicationManifestName,
 } from "../utils/application-manifest.js";
 import {
+  ApplicationBackendManifestParseError,
   parseApplicationBackendManifest,
 } from "../utils/application-backend-manifest.js";
 import {
@@ -133,18 +137,26 @@ const buildApplicationSource = (
   writable: record.bundle.writable,
 });
 
+/** The refusal a parser decided for a contract version that is not this node's; any other failure is INVALID. */
+const refusalOf = (error: unknown): ApplicationRefusal =>
+  (error instanceof ApplicationManifestParseError || error instanceof ApplicationBackendManifestParseError)
+    ? error.refusal ?? "INVALID"
+    : "INVALID";
+
 const createDiagnostic = (
   root: BundleRootDescriptor,
   localApplicationId: string,
   applicationRootPath: string,
-  message: string,
+  error: unknown,
 ): ApplicationCatalogDiagnostic => ({
   applicationId: buildCanonicalApplicationId(root.packageId, localApplicationId),
   localApplicationId,
   packageId: root.packageId,
   packageRootPath: root.packageRootPath,
   applicationRootPath,
-  message,
+  message: error instanceof Error ? error.message : String(error),
+  refusal: refusalOf(error),
+  name: readApplicationManifestName(applicationRootPath),
   discoveredAt: new Date().toISOString(),
 });
 
@@ -233,12 +245,7 @@ export class FileApplicationBundleProvider {
     } catch (error) {
       return {
         record: null,
-        diagnostic: createDiagnostic(
-          root,
-          localApplicationId,
-          applicationRootPath,
-          error instanceof Error ? error.message : String(error),
-        ),
+        diagnostic: createDiagnostic(root, localApplicationId, applicationRootPath, error),
       };
     }
   }
@@ -349,7 +356,7 @@ export class FileApplicationBundleProvider {
             { packageId: record.packageId, packageRootPath: record.packageRootPath },
             record.bundle.localApplicationId,
             record.bundle.applicationRootPath,
-            error instanceof Error ? error.message : String(error),
+            error,
           ),
         );
       }

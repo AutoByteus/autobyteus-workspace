@@ -1,0 +1,418 @@
+# B-API-010 | 2026-12-14T04:23:34Z | 96499c4d5998f62e30c14e0d9ac76fce984397a1 (source = ab74281aebd4dc53683c52a84272fba3e3a69165) | env -i, scratch HOME/TMPDIR: pnpm -C autobyteus-server-ts exec vitest run <3 e2e files> --no-watch --maxWorkers=1
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [32m✓[39m tests/e2e/private-network/private-network-two-server.e2e.test.ts [2m([22m[2m10 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 10772[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN) [33m 352[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the network the node is visible on, otherwise Fastify's exact 404 [33m 4679[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-09 NAS-47 by provider (autobyteus-737 AC-014, REQ-013): both records keep the provider they were paired over; A's own key from machine-a, arriving through another provider, is refused as not that peer, and taken again through its own [33m 400[2mms[22m[39m
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mkeeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-4Hi07w
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mkeeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/devices/revoked from 100.64.1.2
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mkeeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+[22m[39mNode request refused REMOTE_ACCESS_DEVICE_REVOKED /rest/protected-probe from 100.64.1.2
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mNAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-yBU3MG
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mNAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/remote-access/settings from 100.64.1.2
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mNAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /rest/protected-probe from 100.64.1.2
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mNAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+[22m[39mNode request refused NODE_CREDENTIAL_REQUIRED /graphql from 100.64.1.2
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mreports the starter's active WSL mode (nat) only outside containers (AC-B15)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-lOl7qk
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mreports the starter's active WSL mode (nat) only outside containers (AC-B15)
+[22m[39mConfig file path: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-lOl7qk/.env
+Loading environment from: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-lOl7qk/.env
+◇ injected env (1) from ../../../../../../private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-lOl7qk/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-lOl7qk
+DB DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-lOl7qk/db
+LOGS DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-lOl7qk/logs
+DOWNLOAD DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-lOl7qk/download
+MEMORY DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-lOl7qk/memory
+============================================================
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mreports the starter's active WSL mode (mirrored) only outside containers (AC-B15)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-GicAyR
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mreports the starter's active WSL mode (mirrored) only outside containers (AC-B15)
+[22m[39mConfig file path: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-GicAyR/.env
+Loading environment from: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-GicAyR/.env
+◇ injected env (0) from ../../../../../../private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-GicAyR/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-GicAyR
+DB DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-GicAyR/db
+LOGS DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-GicAyR/logs
+DOWNLOAD DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-GicAyR/download
+MEMORY DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-GicAyR/memory
+============================================================
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mserves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-il9UTq
+
+[90mstdout[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mserves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+[22m[39mConfig file path: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-il9UTq/.env
+Loading environment from: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-il9UTq/.env
+◇ injected env (0) from ../../../../../../private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-il9UTq/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-il9UTq
+DB DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-il9UTq/db
+LOGS DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-il9UTq/logs
+DOWNLOAD DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-il9UTq/download
+MEMORY DIRECTORY: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-phone-access-routes-il9UTq/memory
+============================================================
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mserves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/network from 192.168.1.30
+
+[90mstderr[2m | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts[2m > [22m[2mPhone Access running REST route behavior[2m > [22m[2mserves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+[22m[39mNode request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/network/tailscale-serve from 192.168.1.30
+
+ [32m✓[39m tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 614[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy [33m 428[2mms[22m[39m
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mGET /rest/node-desktop requires a starter to report a node desktop
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-jlKnVm
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mstreams the WSL starter desktop over its private socket (AC-B14)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-mC0668
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mstreams the WSL starter desktop over its private socket (AC-B14)
+[22m[39m[node-desktop] stream ended mode=control viewer=owner durationMs=1 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mNAS-01 streams the node desktop to the owner's desktop in either mode
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-xIAzHm
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mNAS-01 streams the node desktop to the owner's desktop in either mode
+[22m[39m[node-desktop] stream ended mode=control viewer=owner durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses every other query with 4400 before any desktop connection (AC-003)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-EFlnTJ
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2manswers 4404 NODE_DESKTOP_UNAVAILABLE on a node without a node desktop
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-sl74CJ
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mNAS-12 NAS-10 refuses invalid, revoked and disabled phone credentials before any desktop connection (AC-005)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-LITBRK
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-Cuf4Cm
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[22m[39m[node-desktop] stream ended mode=view viewer=owner durationMs=207 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[22m[39m[node-desktop] stream ended mode=view viewer=owner durationMs=207 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[22m[39m[node-desktop] stream ended mode=view viewer=owner durationMs=208 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[22m[39m[node-desktop] stream ended mode=view viewer=owner durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-2VcpqO
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[22m[39m[node-desktop] stream ended mode=view viewer=phone durationMs=4 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[22m[39m[node-desktop] stream ended mode=view viewer=phone durationMs=5 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mrefuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[22m[39m[node-desktop] stream ended mode=view viewer=owner durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstderr[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mNAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+[22m[39mRemote Access: last-seen of paired device device_a4e2ce6ef789a67a57136bb85e85c25d was not saved: Error: ENOENT: no such file or directory, open '/private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-2VcpqO/remote-access/paired-devices.json.10836.1797222229009.146b181b5fd57.tmp'
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mNAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-zxUfTP
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mNAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+[22m[39m[node-desktop] stream ended mode=view viewer=owner durationMs=21 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mNAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+[22m[39m[node-desktop] stream ended mode=view viewer=phone durationMs=22 toViewer=12 fromViewer=0 reason=viewer-closed
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mNAS-37 ends open phone streams at once when Phone Access is turned off (AC-012)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/ab792r10.SkPCYU/tmp/autobyteus-node-desktop-routes-VDJeGs
+
+[90mstdout[2m | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts[2m > [22m[2mnode desktop routes[2m > [22m[2mNAS-37 ends open phone streams at once when Phone Access is turned off (AC-012)
+[22m[39m[node-desktop] stream ended mode=view viewer=owner durationMs=14 toViewer=12 fromViewer=0 reason=viewer-closed
+
+ [32m✓[39m tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 541[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m23 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (25)[39m
+[2m   Start at [22m 05:23:35
+[2m   Duration [22m 13.66s[2m (transform 460ms, setup 211ms, import 791ms, tests 11.93s, environment 0ms)[22m
+
+exit=0
+
+# gated rerun | 2026-12-14T04:24:35Z | env -i: pnpm -C autobyteus-server-ts build, then RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<tests/fixtures/agy-failure-cli.mjs> vitest run private-network-two-server.e2e.test.ts
+build exit=0
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.43                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+ [32m✓[39m tests/e2e/private-network/private-network-two-server.e2e.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 13331[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN) [33m 361[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the network the node is visible on, otherwise Fastify's exact 404 [33m 4701[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY) [33m 1577[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-09 NAS-47 by provider (autobyteus-737 AC-014, REQ-013): both records keep the provider they were paired over; A's own key from machine-a, arriving through another provider, is refused as not that peer, and taken again through its own [33m 400[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-10 autobyteus-737 AC-017, REQ-016: while another provider is on, a peer paired over this one is unavailable and the agent's answer names it ("Network Stand-in is not on"); with its provider on again it is reached [33m 1951[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 05:25:01
+[2m   Duration [22m 14.58s[2m (transform 215ms, setup 128ms, import 602ms, tests 13.33s, environment 0ms)[22m
+
+exit=0

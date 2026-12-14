@@ -1,0 +1,38 @@
+# FU-792-11-CM-0-state | 2026-12-14T08:19:24Z | v1.5.17-beta.2 (c1610584f0) not yet installed | Windows PC, read-only over SSH at 08:13Z
+Mon Dec 14 08:13:37 UTC 2026
+os: Microsoft Windows 11 Home 10.0.22631 | booted 2026-12-14T09:09:43 | logged on: DESKTOP-2SCELKI\happy
+admin session: True
+wsl --status exit 50 :
+feature Microsoft-Windows-Subsystem-Linux = Disabled
+feature VirtualMachinePlatform = Disabled
+hypervisor present: True | firmware virtualization: False
+SmartAppControl state (0 off,1 on,2 evaluation): 0
+UAC admin prompt behavior: 5
+drive C: free 42.5 GB
+drive D: free 136.2 GB
+installed (AutoByteus/WSL/Docker):
+exists C:\Users\happy\AppData\Local\Programs\AutoByteus : False
+exists C:\Users\happy\AppData\Roaming\AutoByteus : False
+exists C:\Users\happy\.autobyteus : False
+exists C:\Users\happy\AutoByteus-Shared : False
+exists C:\Users\happy\.wslconfig : False
+exists D:\AutoByteus : True
+exists C:\AutoByteus : False
+D:\autobyteus-test: downloads, not-shared, proto, shared-ro, shared-rw, wsl.conf
+start menu entries matching autobyteus: autobyteus-test
+tasks of mine:
+listeners 29695/42817:
+AutoByteus processes: 0
+exit=0
+== D:\AutoByteus before first start (the founder's own old source checkout; top level only: files, MB)
+== D:\AutoByteus  created 2026-01-16T18:11:24 changed 2026-02-06T10:38:23 owner DESKTOP-2SCELKI\happy
+  autobyteus\  16177 files  486.2 MB  changed 2026-01-22T12:30:07
+  autobyteus-server\  35786 files  3814.7 MB  changed 2026-01-20T13:21:36
+  autobyteus-server-ts\  971 files  39.2 MB  changed 2026-02-06T10:36:11
+  autobyteus-ts\  2916 files  8.5 MB  changed 2026-02-06T10:36:03
+  autobyteus-web\  57846 files  2510.2 MB  changed 2026-02-06T10:47:48
+  google-python-genai\  345 files  49.1 MB  changed 2026-01-17T07:52:48
+  node_modules\  64054 files  1281.8 MB  changed 2026-02-06T10:39:00
+  repository_prisma\  118 files  36 MB  changed 2026-02-06T10:36:59
+  pnpm-lock.yaml  1 files  0.5 MB  changed 2026-02-06T10:34:58
+  pnpm-workspace.yaml  1 files  0 MB  changed 2026-02-06T10:38:20

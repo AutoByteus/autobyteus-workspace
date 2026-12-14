@@ -1,0 +1,60 @@
+{
+ "name": "incident-587",
+ "picked": [
+  "agent-runs",
+  "agent-tools",
+  "collaboration",
+  "memory",
+  "memory-sync",
+  "node-access",
+  "orgs",
+  "others",
+  "remote-collaboration",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "run-history",
+  "server-lifecycle",
+  "settings",
+  "stream-contracts",
+  "teams",
+  "user-files"
+ ],
+ "why": {
+  "collaboration": "delegate_task and send_message_to now accept reference_files across nodes, and the routing rule changes so every cross-node send must name its node (RF-14: NODE_REQUIRED / NODE_MISMATCH).",
+  "remote-collaboration": "PeerClient and PeerGateway get two new peer routes and a `files` field on four existing requests. The two-server E2E (stopped peer, tampering proxy) belongs here.",
+  "node-access": "New peer routes carry signed raw bodies; signPeerRequest now accepts a Buffer; the gate's body-hash check and route permissions apply to the new routes.",
+  "agent-tools": "The delegate_task and send_message_to tool contracts change: the attachment refusals are removed, `files_sent` is added, and tool descriptions and timeouts are updated.",
+  "teams": "Team targets receive files in the coordinator's folder, and Team root accept and delivery steps change under RF-14.",
+  "orgs": "The Org root's accept and deliverExact steps change, and the Org run history delete must trigger the received-files cleanup.",
+  "memory-sync": "Memory Sync's path policy and export scanner must skip `received_files/` (DEC-007, AC-011).",
+  "memory": "Agent folders gain `received_files/`, and the message-log lines of remote messages now carry referenceFiles.",
+  "run-history": "Deleting run history (agent, team, org) now triggers the received-files sweep and removes received files with the run.",
+  "agent-runs": "The root accept paths for work packets and messages change, as does the order in which a delegated run starts. The standalone root message delivery is affected.",
+  "rt-codex": "The Codex MCP config materializer sets `tool_timeout_sec: 3600` for the agent tools server.",
+  "rt-claude": "The Claude MCP config materializer sets `timeout: 3_600_000` for the agent tools server.",
+  "rt-native": "AutoByteus native runs use the changed tools, and AC-009 requires the long call to complete on this runtime.",
+  "settings": "A new server setting, AUTOBYTEUS_RECEIVED_FILE_MAX_MB, is added and documented.",
+  "server-lifecycle": "The composition wiring of the new owners (OutgoingFiles, ReceivedFiles) and the startup sweep.",
+  "user-files": "Received files open through the Messages views and the reference content route, and they are read-only.",
+  "stream-contracts": "The collaboration message and work-packet shapes gain a files descriptor, and the message schema is shared."
+ },
+ "expected": 5,
+ "hit": 3,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts",
+   "app-runtime"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts",
+   "app-runtime"
+  ]
+ ],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 966,
+ "all_files": 2963,
+ "meta": "{\"seconds\":11.063}"
+}

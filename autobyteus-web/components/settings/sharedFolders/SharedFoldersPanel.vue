@@ -1,6 +1,6 @@
 <template>
   <!-- autobyteus-808 (flow parts 1–3): the Computer Engine card's Shared folders. AutoByteus-Shared and the folders in it
-       work at once, always; any other folder is added with the system picker (up to 10) and, while computers run, waits
+       work at once when present; any other folder is added with the system picker (up to 10) and, while computers run, waits
        for the engine's restart. Shown in the desktop app, in this computer's own window only (DEC-034). -->
   <section id="shared-folders" class="scroll-mt-6" data-testid="shared-folders-panel">
     <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
@@ -20,6 +20,16 @@
       </button>
     </div>
 
+    <div v-if="store.ownWindows && windows.issue" role="alert" data-testid="windows-share-error" class="mt-4 flex gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ t(`windowsShare.${windows.issue.code}`, { detail: windows.issue.detail }) }}</p>
+      <button type="button" class="font-medium underline" @click="windows.issue = null">{{ t('sharedFolders.dismiss') }}</button>
+    </div>
+    <template v-if="store.ownWindows">
+      <p v-for="path in windows.stillSeen" :key="path" role="status" class="mt-3 break-all rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        <strong>{{ path }}</strong> · {{ t('windowsShare.stillSeen') }}
+      </p>
+    </template>
+
     <!-- A folder that cannot be added: its reason, until the next action or dismissed. -->
     <div
       v-if="store.refusal"
@@ -36,10 +46,7 @@
 
     <p v-if="store.status === 'error' && !store.list" class="mt-4 text-sm text-red-700" role="alert" data-testid="shared-folders-error">{{ t('workspace.components.workspace.tools.ComputersPanel.cannot_reach_node') }}</p>
     <ul v-if="store.list" class="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200" data-testid="shared-folders-list">
-      <SharedFolderRow
-        kind="shared"
-        :folder="{ name: SHARED_ROOT_NAME, path: store.list.sharedRoot.path, writable: store.list.sharedRoot.writable, canBeWritable: true, missing: false, waiting: null }"
-      />
+      <SharedFolderRow v-if="store.rootFolder" kind="shared" :folder="store.rootFolder" />
       <li v-if="store.added.length || store.draft" class="flex items-baseline justify-between gap-3 bg-slate-50/70 px-4 pb-1.5 pt-3" data-testid="shared-folders-added-heading">
         <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('sharedFolders.addedHeading') }}</span>
         <span class="text-xs tabular-nums text-slate-400">{{ t('sharedFolders.addedCount', { count: store.added.length, max: store.maxAdded }) }}</span>
@@ -107,13 +114,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
-import { SHARED_ROOT_NAME, useSharedFoldersStore } from '~/stores/sharedFoldersStore';
+import { useSharedFoldersStore } from '~/stores/sharedFoldersStore';
+import { useWindowsSharedFoldersStore } from '~/stores/windowsSharedFoldersStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import SharedFolderRow from '~/components/settings/sharedFolders/SharedFolderRow.vue';
 import SharedFolderDraftRow from '~/components/settings/sharedFolders/SharedFolderDraftRow.vue';
 
 const { t } = useLocalization();
 const store = useSharedFoldersStore();
+const windows = useWindowsSharedFoldersStore();
 const computers = useManagedComputersStore();
 const removeCancel = ref<HTMLButtonElement | null>(null);
 

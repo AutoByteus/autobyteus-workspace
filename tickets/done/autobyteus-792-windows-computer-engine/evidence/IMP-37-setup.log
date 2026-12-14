@@ -1,0 +1,237 @@
+# IMP-37-setup 2026-12-13T10:21:36Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web e2def35ba78496343eb8cead6d8281e4a87e120c; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm test:nuxt --run --maxWorkers=1 WindowsSetup.spec.ts ApplicationInstallDialog.spec.ts SkillSourcesModal.spec.ts RunSettingsCard.workspace.spec.ts
+
+> autobyteus@1.5.16-beta.9 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 WindowsSetup.spec.ts ApplicationInstallDialog.spec.ts SkillSourcesModal.spec.ts RunSettingsCard.workspace.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/skills/SkillSourcesModal.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/skills/SkillSourcesModal.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/skills/SkillSourcesModal.spec.ts (42 tests) 527ms
+stderr | components/applications/__tests__/ApplicationInstallDialog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/__tests__/ApplicationInstallDialog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/__tests__/ApplicationInstallDialog.spec.ts (8 tests) 64ms
+stderr | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts (12 tests) 34ms
+stderr | components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts > shared folder choice in settings (AC-002/006) > an editable placed Team propagates the correct member address only on confirmation
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <RunMemberRow node= {
+  key: [32m'/product'[39m,
+  kind: [32m'team'[39m,
+  name: [32m'Product'[39m,
+  isCoordinator: [33mfalse[39m,
+  values: {
+    workspace: { kind: [32m'folder'[39m, rootPath: [32m'/owned/root'[39m },
+    runtimeKind: [32m'autobyteus'[39m,
+    llmModelIdentifier: [32m''[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mtrue[39m
+  },
+  parentValues: {
+    workspace: { kind: [32m'folder'[39m, rootPath: [32m'/owned/root'[39m },
+    runtimeKind: [32m'autobyteus'[39m,
+    llmModelIdentifier: [32m''[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mtrue[39m
+  },
+  fields: [ [32m'workspace'[39m ],
+  customized: {},
+  customizedOptionKeys: [],
+  modelRequired: [33mfalse[39m,
+  launchNotes: [],
+  children: []
+} expandedKeys= Set(1) { [32m'/product'[39m } ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts > shared folder choice in settings (AC-002/006) > a locked member stays fixed, without a menu or native invocation
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <RunMemberRow node= {
+  key: [32m'/product'[39m,
+  kind: [32m'team'[39m,
+  name: [32m'Product'[39m,
+  isCoordinator: [33mfalse[39m,
+  values: {
+    workspace: { kind: [32m'folder'[39m, rootPath: [32m'/owned/root'[39m },
+    runtimeKind: [32m'autobyteus'[39m,
+    llmModelIdentifier: [32m''[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mtrue[39m
+  },
+  parentValues: {
+    workspace: { kind: [32m'folder'[39m, rootPath: [32m'/owned/root'[39m },
+    runtimeKind: [32m'autobyteus'[39m,
+    llmModelIdentifier: [32m''[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mtrue[39m
+  },
+  fields: [ [32m'workspace'[39m ],
+  customized: {},
+  customizedOptionKeys: [],
+  modelRequired: [33mfalse[39m,
+  launchNotes: [],
+  children: []
+} expandedKeys= Set(1) { [32m'/product'[39m } locked= { workspace: [33mtrue[39m }  ... > 
+  at <VTUROOT>
+
+stderr | components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts > existing-run workspace policy (AC-002/007) > never unlocks a saved org root even when editable
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <RunMemberRow key="/product" node= {
+  key: [32m'/product'[39m,
+  kind: [32m'team'[39m,
+  name: [32m'Product'[39m,
+  isCoordinator: [33mfalse[39m,
+  values: {
+    workspace: { kind: [32m'folder'[39m, rootPath: [32m'/owned/root'[39m },
+    runtimeKind: [32m'autobyteus'[39m,
+    llmModelIdentifier: [32m''[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mtrue[39m
+  },
+  parentValues: {
+    workspace: { kind: [32m'folder'[39m, rootPath: [32m'/owned/root'[39m },
+    runtimeKind: [32m'autobyteus'[39m,
+    llmModelIdentifier: [32m''[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mtrue[39m
+  },
+  fields: [ [32m'workspace'[39m ],
+  customized: {},
+  customizedOptionKeys: [],
+  modelRequired: [33mfalse[39m,
+  launchNotes: [],
+  children: []
+} expanded-keys= Set(0) {}  ... > 
+  at <RunMembersSection key=6 title="Title" nodes= [
+  {
+    key: [32m'/product'[39m,
+    kind: [32m'team'[39m,
+    name: [32m'Product'[39m,
+    isCoordinator: [33mfalse[39m,
+    values: {
+      workspace: [36m[Object][39m,
+      runtimeKind: [32m'autobyteus'[39m,
+      llmModelIdentifier: [32m''[39m,
+      llmConfig: [1mnull[22m,
+      autoExecuteTools: [33mtrue[39m
+    },
+    parentValues: {
+      workspace: [36m[Object][39m,
+      runtimeKind: [32m'autobyteus'[39m,
+      llmModelIdentifier: [32m''[39m,
+      llmConfig: [1mnull[22m,
+      autoExecuteTools: [33mtrue[39m
+    },
+    fields: [ [32m'workspace'[39m ],
+    customized: {},
+    customizedOptionKeys: [],
+    modelRequired: [33mfalse[39m,
+    launchNotes: [],
+    children: []
+  }
+]  ... > 
+  at <ExistingRunSettings kind="org" name="Owned saved run" isActive=false  ... > 
+  at <VTUROOT>
+
+stderr | components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts > existing-run workspace policy (AC-002/007) > keeps active Org members locked; stopped editable members emit only draft intent, never Save
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <RunMemberRow key="/product" node= {
+  key: [32m'/product'[39m,
+  kind: [32m'team'[39m,
+  name: [32m'Product'[39m,
+  isCoordinator: [33mfalse[39m,
+  values: {
+    workspace: { kind: [32m'folder'[39m, rootPath: [32m'/owned/root'[39m },
+    runtimeKind: [32m'autobyteus'[39m,
+    llmModelIdentifier: [32m''[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mtrue[39m
+  },
+  parentValues: {
+    workspace: { kind: [32m'folder'[39m, rootPath: [32m'/owned/root'[39m },
+    runtimeKind: [32m'autobyteus'[39m,
+    llmModelIdentifier: [32m''[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mtrue[39m
+  },
+  fields: [ [32m'workspace'[39m ],
+  customized: {},
+  customizedOptionKeys: [],
+  modelRequired: [33mfalse[39m,
+  launchNotes: [],
+  children: []
+} expanded-keys= Set(0) {}  ... > 
+  at <RunMembersSection key=6 title="Title" nodes= [
+  {
+    key: [32m'/product'[39m,
+    kind: [32m'team'[39m,
+    name: [32m'Product'[39m,
+    isCoordinator: [33mfalse[39m,
+    values: {
+      workspace: [36m[Object][39m,
+      runtimeKind: [32m'autobyteus'[39m,
+      llmModelIdentifier: [32m''[39m,
+      llmConfig: [1mnull[22m,
+      autoExecuteTools: [33mtrue[39m
+    },
+    parentValues: {
+      workspace: [36m[Object][39m,
+      runtimeKind: [32m'autobyteus'[39m,
+      llmModelIdentifier: [32m''[39m,
+      llmConfig: [1mnull[22m,
+      autoExecuteTools: [33mtrue[39m
+    },
+    fields: [ [32m'workspace'[39m ],
+    customized: {},
+    customizedOptionKeys: [],
+    modelRequired: [33mfalse[39m,
+    launchNotes: [],
+    children: []
+  }
+]  ... > 
+  at <ExistingRunSettings kind="org" name="Owned saved run" isActive=true  ... > 
+  at <VTUROOT>
+
+ ✓ components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts (8 tests) 84ms
+
+ Test Files  4 passed (4)
+      Tests  70 passed (70)
+   Start at  11:21:40
+   Duration  14.15s (transform 4.41s, setup 11.03s, collect 835ms, tests 710ms, environment 629ms, prepare 390ms)
+
+# exit 0

@@ -1,0 +1,33 @@
+{
+ "name": "holdout-codex-relay-https-19",
+ "picked": [
+  "computers",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "rt-codex",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "rt-codex": "The Codex app-server launch config gets a new loginToken branch with a placeholder login and a custom provider, so Codex launch-shape tests change and must run.",
+  "runtime-management": "Codex becomes a login-token runtime on relayed nodes, which changes its availability and signed-in state, and the C1 runtime list and its tests.",
+  "node-access": "The credential-proxy code (relay table, Codex login reader, peer handler, relay offer, refusals) lives here, and its unit and integration tests change.",
+  "remote-collaboration": "The relay call goes over the signed peer channel between nodes, and the two-node integration tests and startup e2e exercise the relay path.",
+  "computers": "The sandbox start offer (readRelayOffer) now lists codex_app_server, and Docker-node and sandbox tests may assert the start variables.",
+  "settings": "The server setting description for AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES (server-settings-service) changes and its tests may assert the text.",
+  "web-shell": "The web localization files (en and zh-CN serverSettingDescriptions) change, and the localization message tests check them.",
+  "server-lifecycle": "The startup parser for the C1 setting changes what is accepted (codex_app_server) while unknown names still stop startup, which touches startup and composition tests."
+ },
+ "expected": 4,
+ "hit": 4,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 446,
+ "all_files": 3224,
+ "meta": "{\"seconds\":7.857}"
+}

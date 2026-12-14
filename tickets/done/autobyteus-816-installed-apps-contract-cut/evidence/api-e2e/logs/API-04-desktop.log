@@ -1,0 +1,40 @@
+# API-04 desktop Sun Dec 13 08:25:36 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 8:25  up  1:14, 8 users, load averages: 6.73 9.97 13.10
+[api-04] Sun Dec 13 08:26:42 CET 2026 dir /private/tmp/a816e/desk commit 1946b9289; dist dirs before install: 3
+[api-04] == Release metadata: artifact hygiene
+Repository artifact hygiene check passed.
+[api-04] == Release metadata: licensing
+Licensing is consistent.
+[api-04] == Install workspace dependencies
+[api-04] == Build Electron macOS ARM64 (unsigned)
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 41.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 23.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Normalizing packaged terminal native resources...
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.9.dmg
+  • Detected arm64 process, HFS+ is unavailable. Creating dmg with APFS - supports Mac OSX 10.12+
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.9.dmg.blockmap
+  '/private/tmp/a816e/desk/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.9.dmg.blockmap',
+  '/private/tmp/a816e/desk/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.9.dmg',
+[api-04] == Verify bundled Prisma ARM64 engine target
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[api-04] == Verify packaged terminal runtime ARM64
+[terminal-runtime] ok: node-pty spawn probe
+[api-04] artifact 401398637 autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.9.dmg
+[api-04] exit 0 Sun Dec 13 08:34:07 CET 2026
+rc=0
+ 8:34  up  1:22, 8 users, load averages: 13.47 10.47 11.85
+[terminal-runtime] node-pty root: /private/tmp/a816e/desk/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/a816e/desk/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/a816e/desk/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/a816e/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/a816e/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/a816e/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/a816e/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/a816e/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/a816e/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe

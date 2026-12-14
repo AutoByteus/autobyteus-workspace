@@ -612,7 +612,7 @@ Principles 4 (capability-area reuse) and 9 (dependency direction).
 
 - **The design said (SR-007):** forget an application's link trust when its package is removed, by having `ApplicationPackageCommandService.removeApplicationPackage` call the trust service in its `finalizeAfterCommit`.
 - **What the repository already had:**
-  - The architecture test `tests/architecture/application-framework-boundaries.test.ts` (AFB-003) allows `application-packages` to reach `application-orchestration` only through the catalog transition service.
+  - The architecture test `tests/architecture/others/application-framework-boundaries.test.ts` (AFB-003) allows `application-packages` to reach `application-orchestration` only through the catalog transition service.
   - `ApplicationCatalogTransitionService` already cleans up after applications that leave the catalog: it removes their secrets with `committedPlan.goneApplicationIds` after each commit.
   - Three design reviews and three code reviews passed the import. The whole unit suite then failed on AFB-003 in API/E2E.
 - **The fix (SR-010):** the transition owner forgets the trust of gone applications next to the secrets, through a narrow dependency, and never throws after the commit. A package update that drops an application now forgets it too, as removal does.
@@ -724,3 +724,10 @@ Principle 4 (reuse the owner that already does the work) and Principle 11 (one o
 - **Why it mattered:** each new root kind, or each change to how one restores, would have needed another hand-written restore that matches someone else's lookup.
 - **It was visible in the spine:** DS-007 read "stream handler: same admission and restore as its SEND_MESSAGE → … → LiveAgentRoots.postNotice(agentRunId, notice)". The restore produces the root, and the arrow to the continuation carried only the agent id, so the next step looked the root up again. The overlap check asked whether "live root lookup" had one owner (it had), not whether the spine needed a lookup at all.
 - **Notice it by:** for each arrow of a spine, write what crosses it. A later step that recomputes or looks up what an earlier step already produced (a root, a memory directory) means two owners. A new command that reuses a service written for another caller is the other warning sign. Write down that service's premise (here, "the run is live") and check the new caller's cases against it. When the handler has to prepare state so that a second lookup finds what the handler already holds, deliver through what it holds.
+
+### Case 53: A Switch Changes The Launch Without Telling Its Readers (autobyteus-820, AR-001, AR-002, AR-005)
+
+- **The symptom:** after Switch and continue, the next turn used the new model but Settings still showed the old one. A fresh read of a delegated Team member was correct. Neither its Team nor its parent got a change notice.
+- **The fix:** a switch and a Settings Save change the same launch. Reuse Settings' model controls, restricting their choices to models that can run now. Report a committed switch through the same row-change feed as Save, including when posting the next message failed after commit.
+- **Why a notice alone was not enough:** Settings can hold edits to several agents, and the notice can be about a different row. Compare each new launch with the original for that scope. Follow clean changes; keep and flag only edits whose launch changed. For a delegated run, compare when the held tree publishes its new rows, not when it starts reading them.
+- **Notice it by:** list every command that changes the value, then trace each view to the read it actually holds. Test an open editor with an unrelated notice, a change to an edited row, and a change to another row.

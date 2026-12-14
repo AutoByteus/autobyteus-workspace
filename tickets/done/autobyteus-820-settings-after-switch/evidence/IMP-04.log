@@ -1,0 +1,21 @@
+IMP-04 | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | 298247ef77
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+pnpm -C autobyteus-web icons:build && pnpm -C autobyteus-web icons:check
+9:26  up  2:15, 8 users, load averages: 9.52 11.41 11.47
+icons.log
+[icons] wrote 183 icons from 5 collections (86 KB).
+[icons] the bundle is current.
+exit 0
+
+pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web guard:localization-boundary && pnpm -C autobyteus-web audit:localization-literals && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py
+9:27  up  2:15, 8 users, load averages: 8.20 10.80 11.24
+cheap.log
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+Licensing is consistent.
+Tracked files scanned: 9798
+Repository artifact hygiene check passed.
+Tracked files scanned: 119176
+exit 0

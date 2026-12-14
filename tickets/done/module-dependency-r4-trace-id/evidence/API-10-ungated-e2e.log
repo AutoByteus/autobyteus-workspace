@@ -1,0 +1,414 @@
+# API-10-ungated-e2e | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:55:47Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api10.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+pnpm exec vitest run tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts --no-watch --reporter=verbose
+
+ RUN  v4.1.12 /tmp/api98r4/gate/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api98r4/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:9307) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e
+Platform detection: Windows=false
+App root directory: /tmp/api98r4/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/api98r4/gate/tmp/run-projection-toolcalls-gql-EVNnMH
+Updated config file path to /tmp/api98r4/gate/tmp/run-projection-toolcalls-gql-EVNnMH/.env
+AgentRunManager initialized.
+
+stderr | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > serves local replay dynamic and MCP Codex tool rows through getRunProjection
+Memory file missing: /tmp/api98r4/gate/tmp/run-projection-toolcalls-gql-EVNnMH/memory/agents/run-codex-toolcalls-graphql/raw_traces_manifest.json
+
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > serves local replay dynamic and MCP Codex tool rows through getRunProjection 18ms
+stderr | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > reopens a newly recorded provider-shaped Codex command failure with its enriched diagnostic
+Memory file missing: /tmp/api98r4/gate/tmp/run-projection-toolcalls-gql-EVNnMH/memory/agents/run-codex-command-failure-local-replay/raw_traces_manifest.json
+
+stderr | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > preserves Codex reasoning across runtime writes and reloads through getRunProjection
+Memory file missing: /tmp/api98r4/gate/tmp/run-projection-toolcalls-gql-EVNnMH/memory/agents/run-codex-reasoning-durability-graphql/raw_traces_manifest.json
+
+stderr | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > preserves the exact packaged tool-update reasoning sequence through GraphQL reload
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'codex_app_server',
+  runId: 'run-codex-ordered-tool-reasoning-graphql',
+  turnId: 'turn-result-first',
+  eventType: 'SEGMENT_END',
+  segmentId: 'tool-result-first',
+  reason: 'SEGMENT_NOT_STARTED'
+}
+[AgentSegmentLifecycleRejected] {
+  runtimeKind: 'codex_app_server',
+  runId: 'run-codex-ordered-tool-reasoning-graphql',
+  turnId: 'turn-unseen-insufficient-terminal',
+  eventType: 'SEGMENT_END',
+  segmentId: 'web-search-insufficient',
+  reason: 'SEGMENT_NOT_STARTED'
+}
+[RuntimeToolTraceSequencer] deferred terminal tool event 'web-search-insufficient' in turn 'turn-unseen-insufficient-terminal' because authoritative call arguments were unavailable.
+[AgentSegmentLifecycleRejectedSummary] {
+  runtimeKind: 'codex_app_server',
+  runId: 'run-codex-ordered-tool-reasoning-graphql',
+  turnId: 'turn-unseen-insufficient-terminal',
+  count: 1
+}
+
+stderr | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > preserves the exact packaged tool-update reasoning sequence through GraphQL reload
+Memory file missing: /tmp/api98r4/gate/tmp/run-projection-toolcalls-gql-EVNnMH/memory/agents/run-codex-ordered-tool-reasoning-graphql/raw_traces_manifest.json
+
+stderr | tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > returns empty standalone Codex projection instead of native recovery when local replay is absent
+Memory file missing: /tmp/api98r4/gate/tmp/run-projection-toolcalls-gql-EVNnMH/memory/agents/run-codex-local-replay-absent/raw_traces_manifest.json
+
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > reopens a newly recorded provider-shaped Codex command failure with its enriched diagnostic 14ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > projects an active name-bearing result without recovering archived call arguments 15ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > preserves Codex reasoning across runtime writes and reloads through getRunProjection 8ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > preserves the exact packaged tool-update reasoning sequence through GraphQL reload 13ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts > Run projection tool-call GraphQL e2e > returns empty standalone Codex projection instead of native recovery when local replay is absent 4ms
+(node:9329) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Platform detection: Windows=false
+App root directory: /tmp/api98r4/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r4/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN
+Updated config file path to /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/.env
+Loading environment from: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/.env
+◇ injected env (2) from ../../tmp/grok-compaction-replay-e2e-9lEcbN/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/api98r4/gate/clone/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/api98r4/gate/clone/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN
+DB DIRECTORY: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/db
+LOGS DIRECTORY: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/logs
+DOWNLOAD DIRECTORY: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/download
+MEMORY DIRECTORY: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+AgentRunManager initialized.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Creating temp workspace at: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/temp_workspace.
+Initialized TempWorkspace at /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Registered required tool unit: Browser Tools
+
+stderr | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Agent Definition created successfully with ID: grok-compaction-replay-037de0af-d891-41c9-be59-3de06e380ad7
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)
+Creating new workspace for rootPath: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-DEnCle
+Created metadata-only FileSystemWorkspace at /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-DEnCle.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)
+Created and registered workspace ID: agent_ws_041cfecea43796a2368d270819c2938d63631d4a747bf4a41e7ad54035fd6b90
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)
+Creating new workspace for rootPath: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-DEnCle
+Created metadata-only FileSystemWorkspace at /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-DEnCle.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)
+Reusing registered workspace ID: agent_ws_041cfecea43796a2368d270819c2938d63631d4a747bf4a41e7ad54035fd6b90
+
+stderr | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)
+Memory file missing: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/memory/agents/grok_compaction_replay_037de0af_d891_41c9_be59_3_8320ebef75474fb68d73dcd6b5929418/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)
+Agent websocket attached for run grok_compaction_replay_037de0af_d891_41c9_be59_3_8320ebef75474fb68d73dcd6b5929418
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)
+Created agent session e78e3ba8-8a55-4f45-a90e-c12e044f3667 for run grok_compaction_replay_037de0af_d891_41c9_be59_3_8320ebef75474fb68d73dcd6b5929418
+Agent WebSocket connected: session=e78e3ba8-8a55-4f45-a90e-c12e044f3667, run=grok_compaction_replay_037de0af_d891_41c9_be59_3_8320ebef75474fb68d73dcd6b5929418
+
+stderr | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)
+Memory file missing: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/memory/agents/grok_compaction_replay_037de0af_d891_41c9_be59_3_8320ebef75474fb68d73dcd6b5929418/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2) 663ms
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)
+Creating new workspace for rootPath: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-w9kV2W
+Created metadata-only FileSystemWorkspace at /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-w9kV2W.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)
+Created and registered workspace ID: agent_ws_ae7a872a1d0aa1ed87f648373885f3907450e165b05042b4f9d8aba21776f67c
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)
+Creating new workspace for rootPath: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-w9kV2W
+Created metadata-only FileSystemWorkspace at /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-w9kV2W.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)
+Reusing registered workspace ID: agent_ws_ae7a872a1d0aa1ed87f648373885f3907450e165b05042b4f9d8aba21776f67c
+
+stderr | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)
+Memory file missing: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/memory/agents/grok_compaction_replay_037de0af_d891_41c9_be59_3_ea4d8344714c413c965fdf7485b9e750/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)
+Agent websocket attached for run grok_compaction_replay_037de0af_d891_41c9_be59_3_ea4d8344714c413c965fdf7485b9e750
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)
+Created agent session 42acdb41-67a6-4806-be88-f9523a04f2b0 for run grok_compaction_replay_037de0af_d891_41c9_be59_3_ea4d8344714c413c965fdf7485b9e750
+Agent WebSocket connected: session=42acdb41-67a6-4806-be88-f9523a04f2b0, run=grok_compaction_replay_037de0af_d891_41c9_be59_3_ea4d8344714c413c965fdf7485b9e750
+
+stderr | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)
+Memory file missing: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/memory/agents/grok_compaction_replay_037de0af_d891_41c9_be59_3_ea4d8344714c413c965fdf7485b9e750/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3) 917ms
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)
+Creating new workspace for rootPath: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-Z4QfUx
+Created metadata-only FileSystemWorkspace at /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-Z4QfUx.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)
+Created and registered workspace ID: agent_ws_db16a776c51e0e4a824e165715cf31b64a67fe6ab3ef946fef696795292ce10b
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)
+Creating new workspace for rootPath: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-Z4QfUx
+Created metadata-only FileSystemWorkspace at /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/workspace-Z4QfUx.
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)
+Reusing registered workspace ID: agent_ws_db16a776c51e0e4a824e165715cf31b64a67fe6ab3ef946fef696795292ce10b
+
+stderr | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)
+Memory file missing: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/memory/agents/grok_compaction_replay_037de0af_d891_41c9_be59_3_778d3b81993742c1ba9dd7ce46ee7b76/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)
+Agent websocket attached for run grok_compaction_replay_037de0af_d891_41c9_be59_3_778d3b81993742c1ba9dd7ce46ee7b76
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)
+Created agent session 384681ca-9188-4785-96b6-f979e1065d3a for run grok_compaction_replay_037de0af_d891_41c9_be59_3_778d3b81993742c1ba9dd7ce46ee7b76
+Agent WebSocket connected: session=384681ca-9188-4785-96b6-f979e1065d3a, run=grok_compaction_replay_037de0af_d891_41c9_be59_3_778d3b81993742c1ba9dd7ce46ee7b76
+
+stderr | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)
+Memory file missing: /tmp/api98r4/gate/tmp/grok-compaction-replay-e2e-9lEcbN/memory/agents/grok_compaction_replay_037de0af_d891_41c9_be59_3_778d3b81993742c1ba9dd7ce46ee7b76/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay) > records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4) 594ms
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Closed agent session 384681ca-9188-4785-96b6-f979e1065d3a
+Agent WebSocket disconnected: 384681ca-9188-4785-96b6-f979e1065d3a
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Closed agent session 42acdb41-67a6-4806-be88-f9523a04f2b0
+Agent WebSocket disconnected: 42acdb41-67a6-4806-be88-f9523a04f2b0
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Closed agent session e78e3ba8-8a55-4f45-a90e-c12e044f3667
+Agent WebSocket disconnected: e78e3ba8-8a55-4f45-a90e-c12e044f3667
+
+stdout | tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts > Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 replay)
+Agent Definition with ID grok-compaction-replay-037de0af-d891-41c9-be59-3de06e380ad7 deleted successfully.
+
+stdout | tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts > Codex MCP tool arguments memory/projection integration > persists an early MCP call plus minimal result and projects both UI surfaces 9ms
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  19:55:47
+   Duration  20.14s (transform 10.59s, setup 260ms, import 16.04s, tests 2.78s, environment 0ms)
+
+# exit 0  (2026-12-13T19:56:08Z)

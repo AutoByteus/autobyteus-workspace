@@ -1,0 +1,2501 @@
+# IMP-18 — catalog groups for part 3 (build-release, desktop-shell, others)
+# 2026-12-14T10:40:07Z macOS 26.5.2 arm64 Node v22.23.1 Python 3.11.15 load { 34.48 61.08 59.12 }
+# commit 3c8e7bf626a06b10e970d021457bb6811222a05c; env -i, HOME and TMPDIR scratch; uncommitted source:
+-- build-release: WSL image tests
+$ nice -n 10 node --test autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs autobyteus-server-ts/docker/wsl/tests/layer.test.mjs autobyteus-server-ts/docker/wsl/tests/start.test.mjs autobyteus-server-ts/docker/wsl/tests/wait-for-x.test.mjs
+TAP version 13
+# Subtest: WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+ok 1 - WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+  ---
+  duration_ms: 76.795
+  type: 'test'
+  ...
+# Subtest: build and archive reject missing
+ok 2 - build and archive reject missing
+  ---
+  duration_ms: 72.5725
+  type: 'test'
+  ...
+# Subtest: build and archive reject duplicate
+ok 3 - build and archive reject duplicate
+  ---
+  duration_ms: 71.383167
+  type: 'test'
+  ...
+# Subtest: build and archive reject wrong VNC command
+ok 4 - build and archive reject wrong VNC command
+  ---
+  duration_ms: 72.680041
+  type: 'test'
+  ...
+# Subtest: archive rejects extra sections including a prefix match or the original VNC command
+ok 5 - archive rejects extra sections including a prefix match or the original VNC command
+  ---
+  duration_ms: 174.258375
+  type: 'test'
+  ...
+# Subtest: archive rejects an X program that does not wait for the X server
+ok 6 - archive rejects an X program that does not wait for the X server
+  ---
+  duration_ms: 137.384459
+  type: 'test'
+  ...
+# Subtest: archive rejects a wait on dbus or on the X server itself
+ok 7 - archive rejects a wait on dbus or on the X server itself
+  ---
+  duration_ms: 71.556916
+  type: 'test'
+  ...
+# Subtest: archive names the server port, auxiliary loopback port and runtime callback by owner
+ok 8 - archive names the server port, auxiliary loopback port and runtime callback by owner
+  ---
+  duration_ms: 0.923625
+  type: 'test'
+  ...
+# Subtest: archive needs the actual server on its own port
+ok 9 - archive needs the actual server on its own port
+  ---
+  duration_ms: 1.880042
+  type: 'test'
+  ...
+# Subtest: even a server listener must stay on loopback and off desktop ports
+ok 10 - even a server listener must stay on loopback and off desktop ports
+  ---
+  duration_ms: 0.951459
+  type: 'test'
+  ...
+# Subtest: unidentified, desktop and unrelated node owners fail, including a shared socket
+ok 11 - unidentified, desktop and unrelated node owners fail, including a shared socket
+  ---
+  duration_ms: 0.342125
+  type: 'test'
+  ...
+# Subtest: a first run installs every file with its mode and writes the id
+ok 12 - a first run installs every file with its mode and writes the id
+  ---
+  duration_ms: 271.785375
+  type: 'test'
+  ...
+# Subtest: every new file is written before any is replaced; what others name goes first, wsl.conf and then the mark last
+ok 13 - every new file is written before any is replaced; what others name goes first, wsl.conf and then the mark last
+  ---
+  duration_ms: 217.402708
+  type: 'test'
+  ...
+# Subtest: a second run with the same files reports unchanged and writes nothing
+ok 14 - a second run with the same files reports unchanged and writes nothing
+  ---
+  duration_ms: 225.950792
+  type: 'test'
+  ...
+# Subtest: the id covers every file in the layer folder
+ok 15 - the id covers every file in the layer folder
+  ---
+  duration_ms: 63.509625
+  type: 'test'
+  ...
+# Subtest: a changed file installs again, and only a changed wsl.conf asks for a restart of the Linux
+ok 16 - a changed file installs again, and only a changed wsl.conf asks for a restart of the Linux
+  ---
+  duration_ms: 635.774333
+  type: 'test'
+  ...
+# Subtest: a shell script with a syntax error changes nothing
+ok 17 - a shell script with a syntax error changes nothing
+  ---
+  duration_ms: 655.903292
+  type: 'test'
+  ...
+# Subtest: a base.conf the desktop check rejects changes nothing
+ok 18 - a base.conf the desktop check rejects changes nothing
+  ---
+  duration_ms: 437.089584
+  type: 'test'
+  ...
+# Subtest: a base without start-vnc.sh changes nothing
+ok 19 - a base without start-vnc.sh changes nothing
+  ---
+  duration_ms: 493.443417
+  type: 'test'
+  ...
+# Subtest: a VNC script without the port to replace changes nothing
+ok 20 - a VNC script without the port to replace changes nothing
+  ---
+  duration_ms: 505.568084
+  type: 'test'
+  ...
+# Subtest: a missing layer file changes nothing
+ok 21 - a missing layer file changes nothing
+  ---
+  duration_ms: 407.685083
+  type: 'test'
+  ...
+# Subtest: an interrupted replace leaves no mark, and the next run completes and clears what was left
+ok 22 - an interrupted replace leaves no mark, and the next run completes and clears what was left
+  ---
+  duration_ms: 817.458333
+  type: 'test'
+  ...
+# Subtest: stop sweeps detached user sessions only after starter and desktop exit
+ok 23 - stop sweeps detached user sessions only after starter and desktop exit
+  ---
+  duration_ms: 54.463959
+  type: 'test'
+  ...
+# Subtest: only residual uid 1000 tasks get KILL after the five-second grace
+ok 24 - only residual uid 1000 tasks get KILL after the five-second grace
+  ---
+  duration_ms: 180.87075
+  type: 'test'
+  ...
+# Subtest: start clears and logs orphan names before mapping folders, never on a short share call
+ok 25 - start clears and logs orphan names before mapping folders, never on a short share call
+  ---
+  duration_ms: 872.356416
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 6 before the desktop 9
+ok 26 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 25.861084
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 27 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 23.963416
+  type: 'test'
+  ...
+# Subtest: stop rejects zero or zero-padded PIDs even with matching identities
+ok 28 - stop rejects zero or zero-padded PIDs even with matching identities
+  ---
+  duration_ms: 25.284667
+  type: 'test'
+  ...
+# Subtest: stop skips a reused single-digit PID but still stops the verified desktop
+ok 29 - stop skips a reused single-digit PID but still stops the verified desktop
+  ---
+  duration_ms: 122.154959
+  type: 'test'
+  ...
+# Subtest: start removes a leftover X99 socket and lock before the desktop starts
+ok 30 - start removes a leftover X99 socket and lock before the desktop starts
+  ---
+  duration_ms: 561.483958
+  type: 'test'
+  ...
+# Subtest: no launch line refuses before starting anything
+ok 31 - no launch line refuses before starting anything
+  ---
+  duration_ms: 12.097959
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 32 - running mode: echo " mirrored "
+  ---
+  duration_ms: 710.904791
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 33 - running mode: echo nat
+  ---
+  duration_ms: 1047.570625
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 34 - running mode: return 127
+  ---
+  duration_ms: 625.478958
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 35 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 618.8725
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 36 - running mode: echo mirrored-other
+  ---
+  duration_ms: 605.741334
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 37 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 667.784334
+  type: 'test'
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 38 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 29.573667
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 39 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 623.032917
+  type: 'test'
+  ...
+# Subtest: preserves a planted link and mounts a new pinned directory
+ok 40 - preserves a planted link and mounts a new pinned directory
+  ---
+  duration_ms: 663.427625
+  type: 'test'
+  ...
+# Subtest: preserves a planted file and mounts a new pinned directory
+ok 41 - preserves a planted file and mounts a new pinned directory
+  ---
+  duration_ms: 679.536625
+  type: 'test'
+  ...
+# Subtest: preserves a planted non-empty directory and mounts a new pinned directory
+ok 42 - preserves a planted non-empty directory and mounts a new pinned directory
+  ---
+  duration_ms: 664.451583
+  type: 'test'
+  ...
+# Subtest: replaces an empty user directory and keeps the new root-owned one
+ok 43 - replaces an empty user directory and keeps the new root-owned one
+  ---
+  duration_ms: 644.948542
+  type: 'test'
+  ...
+# Subtest: a move-aside collision overwrites neither entry and does not mount
+ok 44 - a move-aside collision overwrites neither entry and does not mount
+  ---
+  duration_ms: 592.067292
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 45 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 564.915
+  type: 'test'
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+ok 46 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 709.651375
+  type: 'test'
+  ...
+# Subtest: a listening X server starts the program at once, with its arguments unchanged
+ok 47 - a listening X server starts the program at once, with its arguments unchanged
+  ---
+  duration_ms: 377.387167
+  type: 'test'
+  ...
+# Subtest: the program starts only after a late X server listens
+ok 48 - the program starts only after a late X server listens
+  ---
+  duration_ms: 519.53325
+  type: 'test'
+  ...
+# Subtest: without an X server the program still starts after the bounded wait; a plain file is no server
+ok 49 - without an X server the program still starts after the bounded wait; a plain file is no server
+  ---
+  duration_ms: 1616.860291
+  type: 'test'
+  ...
+# Subtest: the default bound is 30 seconds of 0.1 s checks
+ok 50 - the default bound is 30 seconds of 0.1 s checks
+  ---
+  duration_ms: 3538.125292
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11389.084833
+exit 0
+-- build-release: node-test
+$ nice -n 10 node --test autobyteus-web/scripts/electron-e2e/__tests__/directElectronProcessAdapter.node-test.mjs autobyteus-web/scripts/electron-e2e/__tests__/electronE2ELaunchPreparation.node-test.mjs autobyteus-web/scripts/electron-e2e/__tests__/electronE2ESession.node-test.mjs autobyteus-web/scripts/electron-e2e/__tests__/playwrightElectronProcessAdapter.node-test.mjs autobyteus-web/scripts/electron-launch/__tests__/appExecutable.node-test.mjs autobyteus-web/scripts/electron-launch/__tests__/launchEnvironment.node-test.mjs autobyteus-web/scripts/electron-launch/__tests__/launchPorts.node-test.mjs autobyteus-web/scripts/electron-launch/__tests__/processGroupControl.node-test.mjs autobyteus-web/scripts/electron-launch/__tests__/windowsProcessTree.node-test.mjs autobyteus-web/scripts/isolated-app/__tests__/cli.node-test.mjs autobyteus-web/scripts/isolated-app/__tests__/instanceLifecycle.node-test.mjs autobyteus-web/scripts/isolated-app/__tests__/instanceProcess.node-test.mjs autobyteus-web/scripts/isolated-app/__tests__/instanceRegistry.node-test.mjs
+TAP version 13
+# Subtest: direct adapter spawns the exact artifact in a controllable process tree
+ok 1 - direct adapter spawns the exact artifact in a controllable process tree
+  ---
+  duration_ms: 8.616875
+  type: 'test'
+  ...
+# Subtest: direct launch failure preserves its primary error and retains the root when tree completion fails
+ok 2 - direct launch failure preserves its primary error and retains the root when tree completion fails
+  ---
+  duration_ms: 0.559375
+  type: 'test'
+  ...
+# Subtest: maps each host platform to its own build script, never the all-platform one
+ok 3 - maps each host platform to its own build script, never the all-platform one
+  ---
+  duration_ms: 0.430333
+  type: 'test'
+  ...
+# Subtest: refuses a platform without a build script and names it
+ok 4 - refuses a platform without a build script and names it
+  ---
+  duration_ms: 0.255708
+  type: 'test'
+  ...
+# Subtest: every mapped script exists in package.json
+ok 5 - every mapped script exists in package.json
+  ---
+  duration_ms: 7.4335
+  type: 'test'
+  ...
+# Subtest: builds with the script of the requested platform before preparing the launch
+ok 6 - builds with the script of the requested platform before preparing the launch
+  ---
+  duration_ms: 270.109042
+  type: 'test'
+  ...
+# Subtest: skips the build when build is false
+ok 7 - skips the build when build is false
+  ---
+  duration_ms: 1.21525
+  type: 'test'
+  ...
+# Subtest: refuses a data root under the account home's app folder while HOME is a scratch folder; accepts a fresh one
+ok 8 - refuses a data root under the account home's app folder while HOME is a scratch folder; accepts a fresh one
+  ---
+  duration_ms: 160.732708
+  type: 'test'
+  ...
+# Subtest: session disposes its owned root only after affirmative whole-tree completion
+ok 9 - session disposes its owned root only after affirmative whole-tree completion
+  ---
+  duration_ms: 10.339291
+  type: 'test'
+  ...
+# Subtest: session retains the root and fails when whole-tree completion is unconfirmed
+ok 10 - session retains the root and fails when whole-tree completion is unconfirmed
+  ---
+  duration_ms: 0.304833
+  type: 'test'
+  ...
+# Subtest: session rejects a non-affirmative controller result without disposing the root
+ok 11 - session rejects a non-affirmative controller result without disposing the root
+  ---
+  duration_ms: 0.110916
+  type: 'test'
+  ...
+# Subtest: foreign port occupancy is diagnostic and cannot veto owned-root disposal
+ok 12 - foreign port occupancy is diagnostic and cannot veto owned-root disposal
+  ---
+  duration_ms: 2.363583
+  type: 'test'
+  ...
+# Subtest: Playwright adapter lets Playwright own launch and exposes its application
+ok 13 - Playwright adapter lets Playwright own launch and exposes its application
+  ---
+  duration_ms: 1.053958
+  type: 'test'
+  ...
+# Subtest: verified Playwright launch rejection disposes an owned root and preserves the primary error
+ok 14 - verified Playwright launch rejection disposes an owned root and preserves the primary error
+  ---
+  duration_ms: 0.133583
+  type: 'test'
+  ...
+# Subtest: Playwright rejection retains caller-owned roots
+ok 15 - Playwright rejection retains caller-owned roots
+  ---
+  duration_ms: 0.249083
+  type: 'test'
+  ...
+# Subtest: Playwright rejection never replaces its primary error with disposal failure
+ok 16 - Playwright rejection never replaces its primary error with disposal failure
+  ---
+  duration_ms: 0.118875
+  type: 'test'
+  ...
+# Subtest: explicit executable file and macOS .app bundle both resolve to the binary
+ok 17 - explicit executable file and macOS .app bundle both resolve to the binary
+  ---
+  duration_ms: 9.92475
+  type: 'test'
+  ...
+# Subtest: explicit application errors carry APP_NOT_FOUND
+ok 18 - explicit application errors carry APP_NOT_FOUND
+  ---
+  duration_ms: 3.306667
+  type: 'test'
+  ...
+# Subtest: installed application has no default location on Linux
+ok 19 - installed application has no default location on Linux
+  ---
+  duration_ms: 0.167083
+  type: 'test'
+  ...
+# Subtest: installed application resolves from ~/Applications on macOS when present
+ok 20 - installed application resolves from ~/Applications on macOS when present
+  ---
+  duration_ms: 3.038583
+  type: 'test'
+  ...
+# Subtest: worktree discovery requires exactly one packaged executable
+ok 21 - worktree discovery requires exactly one packaged executable
+  ---
+  duration_ms: 5.411333
+  type: 'test'
+  ...
+# Subtest: resources directory follows the macOS bundle and Linux unpacked layouts
+ok 22 - resources directory follows the macOS bundle and Linux unpacked layouts
+  ---
+  duration_ms: 0.261125
+  type: 'test'
+  ...
+# Subtest: isolated-launch gate accepts the required contract and newer ones
+ok 23 - isolated-launch gate accepts the required contract and newer ones
+  ---
+  duration_ms: 4.920916
+  type: 'test'
+  ...
+# Subtest: isolated-launch gate refuses missing, malformed, non-integer and lower contracts
+ok 24 - isolated-launch gate refuses missing, malformed, non-integer and lower contracts
+  ---
+  duration_ms: 7.290791
+  type: 'test'
+  ...
+# Subtest: packed AppImages are detected by magic or suffix without being executed
+ok 25 - packed AppImages are detected by magic or suffix without being executed
+  ---
+  duration_ms: 2.467542
+  type: 'test'
+  ...
+# Subtest: an extracted AppImage layout goes through the normal marker gate
+ok 26 - an extracted AppImage layout goes through the normal marker gate
+  ---
+  duration_ms: 2.123292
+  type: 'test'
+  ...
+# Subtest: --edit-test-vault needs isolated-launch contract 2; contract 1 is refused with the way forward (autobyteus-779)
+ok 27 - --edit-test-vault needs isolated-launch contract 2; contract 1 is refused with the way forward (autobyteus-779)
+  ---
+  duration_ms: 0.207042
+  type: 'test'
+  ...
+# Subtest: isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623; CHROME_DEVEL_SANDBOX, autobyteus-22 E)
+ok 28 - isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623; CHROME_DEVEL_SANDBOX, autobyteus-22 E)
+  ---
+  duration_ms: 1.781375
+  type: 'test'
+  ...
+# Subtest: the test update feed reaches the app only through an explicit launch opt-in
+ok 29 - the test update feed reaches the app only through an explicit launch opt-in
+  ---
+  duration_ms: 0.133917
+  type: 'test'
+  ...
+# Subtest: the test-vault edit setting reaches the app only through an explicit launch opt-in (autobyteus-779)
+ok 30 - the test-vault edit setting reaches the app only through an explicit launch opt-in (autobyteus-779)
+  ---
+  duration_ms: 0.095667
+  type: 'test'
+  ...
+# Subtest: the shared list names the edit setting outside the AUTOBYTEUS_TEST_ knob prefix (autobyteus-779)
+ok 31 - the shared list names the edit setting outside the AUTOBYTEUS_TEST_ knob prefix (autobyteus-779)
+  ---
+  duration_ms: 0.106042
+  type: 'test'
+  ...
+# Subtest: a loopback-only listener makes the port unavailable
+ok 32 - a loopback-only listener makes the port unavailable
+  ---
+  duration_ms: 9.958291
+  type: 'test'
+  ...
+# Subtest: selectListenerPort rejects the production port and honours exclusions
+ok 33 - selectListenerPort rejects the production port and honours exclusions
+  ---
+  duration_ms: 0.579584
+  type: 'test'
+  ...
+# Subtest: whole-tree controller waits for a delayed descendant after the root has exited
+ok 34 - whole-tree controller waits for a delayed descendant after the root has exited
+  ---
+  duration_ms: 103.175584
+  type: 'test'
+  ...
+# Subtest: whole-tree controller force-escalates the same owned tree when a descendant ignores graceful close
+ok 35 - whole-tree controller force-escalates the same owned tree when a descendant ignores graceful close
+  ---
+  duration_ms: 5.873
+  type: 'test'
+  ...
+# Subtest: whole-tree controller fails when absence cannot be confirmed
+ok 36 - whole-tree controller fails when absence cannot be confirmed
+  ---
+  duration_ms: 3.444583
+  type: 'test'
+  ...
+# Subtest: POSIX process-group controller closes a detached group owned by an earlier invocation
+ok 37 - POSIX process-group controller closes a detached group owned by an earlier invocation
+  ---
+  duration_ms: 102.630167
+  type: 'test'
+  ...
+# Subtest: Windows cleanup fails closed when a late child remains after the root exits
+ok 38 - Windows cleanup fails closed when a late child remains after the root exits
+  ---
+  duration_ms: 5.427417
+  type: 'test'
+  ...
+# Subtest: Windows cleanup never targets a reused root PID with another creation identity
+ok 39 - Windows cleanup never targets a reused root PID with another creation identity
+  ---
+  duration_ms: 0.276959
+  type: 'test'
+  ...
+# Subtest: Windows cleanup accepts root absence only after targeting the captured creation identity
+ok 40 - Windows cleanup accepts root absence only after targeting the captured creation identity
+  ---
+  duration_ms: 0.214958
+  type: 'test'
+  ...
+# Subtest: relative paths resolve against INIT_CWD and are rejected without it
+ok 41 - relative paths resolve against INIT_CWD and are rejected without it
+  ---
+  duration_ms: 0.884083
+  type: 'test'
+  ...
+# Subtest: options are validated per command
+ok 42 - options are validated per command
+  ---
+  duration_ms: 0.544875
+  type: 'test'
+  ...
+# Subtest: --edit-test-vault is a start option only; restart replays the record (autobyteus-779)
+ok 43 - --edit-test-vault is a start option only; restart replays the record (autobyteus-779)
+  ---
+  duration_ms: 0.221459
+  type: 'test'
+  ...
+# Subtest: start has no default control port in the parser or usage text
+ok 44 - start has no default control port in the parser or usage text
+  ---
+  duration_ms: 0.097125
+  type: 'test'
+  ...
+# Subtest: runCli prints one schema-v1 JSON value and maps error categories to exit codes
+ok 45 - runCli prints one schema-v1 JSON value and maps error categories to exit codes
+  ---
+  duration_ms: 0.441292
+  type: 'test'
+  ...
+# Subtest: start launches detached with the isolated overlay, records the instance and reports its facts
+ok 46 - start launches detached with the isolated overlay, records the instance and reports its facts
+  ---
+  duration_ms: 17.066125
+  type: 'test'
+  ...
+# Subtest: start without --control-port skips a busy candidate and uses the next free port
+ok 47 - start without --control-port skips a busy candidate and uses the next free port
+  ---
+  duration_ms: 4.354292
+  type: 'test'
+  ...
+# Subtest: start without --control-port fails cleanly when no free candidate is found
+ok 48 - start without --control-port fails cleanly when no free candidate is found
+  ---
+  duration_ms: 2.624417
+  type: 'test'
+  ...
+# Subtest: parallel default starts get distinct control ports
+ok 49 - parallel default starts get distinct control ports
+  ---
+  duration_ms: 4.458959
+  type: 'test'
+  ...
+# Subtest: start without --control-port never picks an explicitly requested server port
+ok 50 - start without --control-port never picks an explicitly requested server port
+  ---
+  duration_ms: 3.290208
+  type: 'test'
+  ...
+# Subtest: start honors an explicit --control-port
+ok 51 - start honors an explicit --control-port
+  ---
+  duration_ms: 3.904417
+  type: 'test'
+  ...
+# Subtest: start refuses a busy explicit control port and names the owning instance
+ok 52 - start refuses a busy explicit control port and names the owning instance
+  ---
+  duration_ms: 4.289084
+  type: 'test'
+  ...
+# Subtest: readiness failure closes the group, removes the owned root and record, and reports the log tail
+ok 53 - readiness failure closes the group, removes the owned root and record, and reports the log tail
+  ---
+  duration_ms: 3.554042
+  type: 'test'
+  ...
+# Subtest: usage and environment errors happen before anything is launched
+ok 54 - usage and environment errors happen before anything is launched
+  ---
+  duration_ms: 3.604625
+  type: 'test'
+  ...
+# Subtest: Linux has no default installed app
+ok 55 - Linux has no default installed app
+  ---
+  duration_ms: 0.677959
+  type: 'test'
+  ...
+# Subtest: stop ends the group, deletes an owned root and removes the record
+ok 56 - stop ends the group, deletes an owned root and removes the record
+  ---
+  duration_ms: 3.756209
+  type: 'test'
+  ...
+# Subtest: stop of an instance whose app already quit sends no signal and still applies root disposal
+ok 57 - stop of an instance whose app already quit sends no signal and still applies root disposal
+  ---
+  duration_ms: 3.863042
+  type: 'test'
+  ...
+# Subtest: caller-provided roots are never deleted and --keep retains owned roots
+ok 58 - caller-provided roots are never deleted and --keep retains owned roots
+  ---
+  duration_ms: 5.937333
+  type: 'test'
+  ...
+# Subtest: restart keeps id, ports, data root and ownership flags
+ok 59 - restart keeps id, ports, data root and ownership flags
+  ---
+  duration_ms: 3.315
+  type: 'test'
+  ...
+# Subtest: list reports liveness per record
+ok 60 - list reports liveness per record
+  ---
+  duration_ms: 12.810458
+  type: 'test'
+  ...
+# Subtest: --build builds the worktree before resolving its executable
+ok 61 - --build builds the worktree before resolving its executable
+  ---
+  duration_ms: 1.538417
+  type: 'test'
+  ...
+# Subtest: start refuses an app without isolated-launch support before any port, root or spawn work
+ok 62 - start refuses an app without isolated-launch support before any port, root or spawn work
+  ---
+  duration_ms: 2.535541
+  type: 'test'
+  ...
+# Subtest: start refuses a packed AppImage with extraction guidance as a usage error
+ok 63 - start refuses a packed AppImage with extraction guidance as a usage error
+  ---
+  duration_ms: 1.687792
+  type: 'test'
+  ...
+# Subtest: restart re-checks isolated-launch support and leaves the instance running when refused
+ok 64 - restart re-checks isolated-launch support and leaves the instance running when refused
+  ---
+  duration_ms: 3.564834
+  type: 'test'
+  ...
+# Subtest: --from-worktree launches the worktree build when it carries the marker
+ok 65 - --from-worktree launches the worktree build when it carries the marker
+  ---
+  duration_ms: 5.699208
+  type: 'test'
+  ...
+# Subtest: --edit-test-vault without the test-vault selector is a usage error before any build or launch
+ok 66 - --edit-test-vault without the test-vault selector is a usage error before any build or launch
+  ---
+  duration_ms: 1.125166
+  type: 'test'
+  ...
+# Subtest: --edit-test-vault refuses an app with isolated-launch contract 1; a plain launch of it still starts
+ok 67 - --edit-test-vault refuses an app with isolated-launch contract 1; a plain launch of it still starts
+  ---
+  duration_ms: 3.439083
+  type: 'test'
+  ...
+# Subtest: an editable start launches with the edit setting, records it, and restart replays it
+ok 68 - an editable start launches with the edit setting, records it, and restart replays it
+  ---
+  duration_ms: 5.775291
+  type: 'test'
+  ...
+# Subtest: a plain start is never editable, even when the caller exports the edit setting; restart keeps it read-only
+ok 69 - a plain start is never editable, even when the caller exports the edit setting; restart keeps it read-only
+  ---
+  duration_ms: 5.122958
+  type: 'test'
+  ...
+# Subtest: restart of a record written before --edit-test-vault existed replays it read-only
+ok 70 - restart of a record written before --edit-test-vault existed replays it read-only
+  ---
+  duration_ms: 4.410042
+  type: 'test'
+  ...
+# Subtest: restart of an editable instance re-checks the selector and contract 2 and leaves it running when refused
+ok 71 - restart of an editable instance re-checks the selector and contract 2 and leaves it running when refused
+  ---
+  duration_ms: 4.374291
+  type: 'test'
+  ...
+# Subtest: instance args carry the control port, occlusion switches and identity marker
+ok 72 - instance args carry the control port, occlusion switches and identity marker
+  ---
+  duration_ms: 1.231916
+  type: 'test'
+  ...
+# Subtest: identity guard: absent group, reused pid, marked leader and leaderless live group
+ok 73 - identity guard: absent group, reused pid, marked leader and leaderless live group
+  ---
+  duration_ms: 0.186792
+  type: 'test'
+  ...
+# Subtest: readiness waits for backend health and the renderer main page
+ok 74 - readiness waits for backend health and the renderer main page
+  ---
+  duration_ms: 2.792667
+  type: 'test'
+  ...
+# Subtest: readiness reports an early exit and a timeout
+ok 75 - readiness reports an early exit and a timeout
+  ---
+  duration_ms: 20.494291
+  type: 'test'
+  ...
+# Subtest: records round-trip atomically and ignore unrelated or invalid files
+ok 76 - records round-trip atomically and ignore unrelated or invalid files
+  ---
+  duration_ms: 2.775167
+  type: 'test'
+  ...
+# Subtest: ids encode the control port and are unique
+ok 77 - ids encode the control port and are unique
+  ---
+  duration_ms: 0.768166
+  type: 'test'
+  ...
+# Subtest: default id resolution requires exactly one record
+ok 78 - default id resolution requires exactly one record
+  ---
+  duration_ms: 9.790917
+  type: 'test'
+  ...
+1..78
+# tests 78
+# suites 0
+# pass 78
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 517.026083
+exit 0
+-- build-release: scripts-node
+$ nice -n 10 node --test scripts/application-sdk/application-sdk-release.test.mjs scripts/desktop-package/desktop-signing-witness.test.mjs scripts/desktop-package/desktop-trust-provision.test.mjs scripts/desktop-package/release-pipeline.test.mjs scripts/desktop-package/release-record.test.mjs scripts/desktop-package/verify-clean-image-runtime.test.mjs scripts/development/run-dev.test.mjs
+TAP version 13
+# Subtest: versions order like semantic versions
+ok 1 - versions order like semantic versions
+  ---
+  duration_ms: 0.988583
+  type: 'test'
+  ...
+# Subtest: the minimum is the earliest v* release that contains the last SDK source change
+ok 2 - the minimum is the earliest v* release that contains the last SDK source change
+  ---
+  duration_ms: 486.772917
+  type: 'test'
+  ...
+# Subtest: a change to the devkit source does not move the minimum
+ok 3 - a change to the devkit source does not move the minimum
+  ---
+  duration_ms: 321.78475
+  type: 'test'
+  ...
+# Subtest: a release on another branch does not count
+ok 4 - a release on another branch does not count
+  ---
+  duration_ms: 363.267292
+  type: 'test'
+  ...
+# Subtest: no release carries the SDK source: refuse with the fix
+ok 5 - no release carries the SDK source: refuse with the fix
+  ---
+  duration_ms: 227.066875
+  type: 'test'
+  ...
+# Subtest: uncommitted SDK source changes are refused
+ok 6 - uncommitted SDK source changes are refused
+  ---
+  duration_ms: 125.14925
+  type: 'test'
+  ...
+# Subtest: version sets the four versions, the starter ranges and the minimum
+ok 7 - version sets the four versions, the starter ranges and the minimum
+  ---
+  duration_ms: 363.9835
+  type: 'test'
+  ...
+# Subtest: version writes nothing when no release carries the SDK source, or the version is invalid
+ok 8 - version writes nothing when no release carries the SDK source, or the version is invalid
+  ---
+  duration_ms: 214.569708
+  type: 'test'
+  ...
+# Subtest: verify (branch run) checks versions and starter ranges, not the minimum
+ok 9 - verify (branch run) checks versions and starter ranges, not the minimum
+  ---
+  duration_ms: 148.268708
+  type: 'test'
+  ...
+# Subtest: verify reports a starter range that does not match the version
+ok 10 - verify reports a starter range that does not match the version
+  ---
+  duration_ms: 89.853541
+  type: 'test'
+  ...
+# Subtest: verify --tag checks the tag version and the committed minimum
+ok 11 - verify --tag checks the tag version and the committed minimum
+  ---
+  duration_ms: 400.555167
+  type: 'test'
+  ...
+# Subtest: verify --tag fails when no release carries the SDK source
+ok 12 - verify --tag fails when no release carries the SDK source
+  ---
+  duration_ms: 194.689041
+  type: 'test'
+  ...
+# Subtest: the command line: exit codes and usage
+ok 13 - the command line: exit codes and usage
+  ---
+  duration_ms: 139.205709
+  type: 'test'
+  ...
+# Subtest: current generation with both verified architectures; unrelated failed run not authoritative
+ok 14 - current generation with both verified architectures; unrelated failed run not authoritative
+  ---
+  duration_ms: 5.744417
+  type: 'test'
+  ...
+# Subtest: missing secret refuses
+ok 15 - missing secret refuses
+  ---
+  duration_ms: 0.400334
+  type: 'test'
+  ...
+# Subtest: branch policy refuses
+ok 16 - branch policy refuses
+  ---
+  duration_ms: 0.378583
+  type: 'test'
+  ...
+# Subtest: extra policy refuses
+ok 17 - extra policy refuses
+  ---
+  duration_ms: 0.3065
+  type: 'test'
+  ...
+# Subtest: review gate refuses
+ok 18 - review gate refuses
+  ---
+  duration_ms: 0.269666
+  type: 'test'
+  ...
+# Subtest: setup claim refuses
+ok 19 - setup claim refuses
+  ---
+  duration_ms: 0.186875
+  type: 'test'
+  ...
+# Subtest: public-only input refuses
+ok 20 - public-only input refuses
+  ---
+  duration_ms: 0.354584
+  type: 'test'
+  ...
+# Subtest: secret updated at job start refuses
+ok 21 - secret updated at job start refuses
+  ---
+  duration_ms: 0.367625
+  type: 'test'
+  ...
+# Subtest: later creation refuses
+ok 22 - later creation refuses
+  ---
+  duration_ms: 0.54025
+  type: 'test'
+  ...
+# Subtest: recreated env refuses
+ok 23 - recreated env refuses
+  ---
+  duration_ms: 0.551625
+  type: 'test'
+  ...
+# Subtest: anchor overwritten refuses
+ok 24 - anchor overwritten refuses
+  ---
+  duration_ms: 0.432959
+  type: 'test'
+  ...
+# Subtest: job failed refuses
+ok 25 - job failed refuses
+  ---
+  duration_ms: 0.29475
+  type: 'test'
+  ...
+# Subtest: wrong attempt refuses
+ok 26 - wrong attempt refuses
+  ---
+  duration_ms: 0.23125
+  type: 'test'
+  ...
+# Subtest: wrong repo refuses
+ok 27 - wrong repo refuses
+  ---
+  duration_ms: 0.223125
+  type: 'test'
+  ...
+# Subtest: manual run refuses
+ok 28 - manual run refuses
+  ---
+  duration_ms: 0.224583
+  type: 'test'
+  ...
+# Subtest: unbound tag refuses
+ok 29 - unbound tag refuses
+  ---
+  duration_ms: 0.241
+  type: 'test'
+  ...
+# Subtest: different signer code refuses
+ok 30 - different signer code refuses
+  ---
+  duration_ms: 0.23625
+  type: 'test'
+  ...
+# Subtest: label only refuses
+ok 31 - label only refuses
+  ---
+  duration_ms: 0.233334
+  type: 'test'
+  ...
+# Subtest: missing arch refuses
+ok 32 - missing arch refuses
+  ---
+  duration_ms: 0.364541
+  type: 'test'
+  ...
+# Subtest: wrong version refuses
+ok 33 - wrong version refuses
+  ---
+  duration_ms: 0.291875
+  type: 'test'
+  ...
+# Subtest: superseded asset refuses
+ok 34 - superseded asset refuses
+  ---
+  duration_ms: 0.364292
+  type: 'test'
+  ...
+# Subtest: wrong public key refuses
+ok 35 - wrong public key refuses
+  ---
+  duration_ms: 0.4465
+  type: 'test'
+  ...
+# Subtest: invalid arm64 signature refuses
+ok 36 - invalid arm64 signature refuses
+  ---
+  duration_ms: 0.38925
+  type: 'test'
+  ...
+# Subtest: metadata not record refuses
+ok 37 - metadata not record refuses
+  ---
+  duration_ms: 0.237291
+  type: 'test'
+  ...
+# Subtest: permission failure refuses
+ok 38 - permission failure refuses
+  ---
+  duration_ms: 0.225958
+  type: 'test'
+  ...
+# Subtest: no successful current witness, including first bootstrap
+ok 39 - no successful current witness, including first bootstrap
+  ---
+  duration_ms: 0.336333
+  type: 'test'
+  ...
+# Subtest: (a) a witness that ran an older reviewed version is accepted and names it
+ok 40 - (a) a witness that ran an older reviewed version is accepted and names it
+  ---
+  duration_ms: 0.999
+  type: 'test'
+  ...
+# Subtest: (b) a witness whose files equal no single reviewed version is refused
+ok 41 - (b) a witness whose files equal no single reviewed version is refused
+  ---
+  duration_ms: 0.478959
+  type: 'test'
+  ...
+# Subtest: (c) the commit to tag with the latest digests passes and returns its reviewedAt
+ok 42 - (c) the commit to tag with the latest digests passes and returns its reviewedAt
+  ---
+  duration_ms: 0.090167
+  type: 'test'
+  ...
+# Subtest: (d) one changed file at the commit to tag is refused, naming that file
+ok 43 - (d) one changed file at the commit to tag is refused, naming that file
+  ---
+  duration_ms: 0.083583
+  type: 'test'
+  ...
+# Subtest: (e) a commit to tag equal to an older reviewed version only is refused
+ok 44 - (e) a commit to tag equal to an older reviewed version only is refused
+  ---
+  duration_ms: 0.06775
+  type: 'test'
+  ...
+# Subtest: (f) repository drift: the signing files on disk equal the latest reviewed version
+ok 45 - (f) repository drift: the signing files on disk equal the latest reviewed version
+  ---
+  duration_ms: 1.194333
+  type: 'test'
+  ...
+# Subtest: (g) every reviewed version lists exactly the five signing files
+ok 46 - (g) every reviewed version lists exactly the five signing files
+  ---
+  duration_ms: 0.565708
+  type: 'test'
+  ...
+# Subtest: ordered first setup, sole backup, no accidental replacement
+ok 47 - ordered first setup, sole backup, no accidental replacement
+  ---
+  duration_ms: 37.925708
+  type: 'test'
+  ...
+# Subtest: interruption after material write 1 cannot regenerate
+ok 48 - interruption after material write 1 cannot regenerate
+  ---
+  duration_ms: 0.615667
+  type: 'test'
+  ...
+# Subtest: interruption after material write 2 cannot regenerate
+ok 49 - interruption after material write 2 cannot regenerate
+  ---
+  duration_ms: 23.502042
+  type: 'test'
+  ...
+# Subtest: interruption after material write 3 cannot regenerate
+ok 50 - interruption after material write 3 cannot regenerate
+  ---
+  duration_ms: 7.825709
+  type: 'test'
+  ...
+# Subtest: interruption after material write 4 cannot regenerate
+ok 51 - interruption after material write 4 cannot regenerate
+  ---
+  duration_ms: 8.418125
+  type: 'test'
+  ...
+# Subtest: interruption after material write 5 cannot regenerate
+ok 52 - interruption after material write 5 cannot regenerate
+  ---
+  duration_ms: 13.019
+  type: 'test'
+  ...
+# Subtest: interruption after material write 6 cannot regenerate
+ok 53 - interruption after material write 6 cannot regenerate
+  ---
+  duration_ms: 12.74275
+  type: 'test'
+  ...
+# Subtest: claimed or partial setup refuses before generation
+ok 54 - claimed or partial setup refuses before generation
+  ---
+  duration_ms: 0.438375
+  type: 'test'
+  ...
+# Subtest: stdin-only exact destination; child diagnostics not surfaced on failure
+ok 55 - stdin-only exact destination; child diagnostics not surfaced on failure
+  ---
+  duration_ms: 3.241083
+  type: 'test'
+  ...
+# Subtest: claim race is create-only; second operator cannot create file
+ok 56 - claim race is create-only; second operator cannot create file
+  ---
+  duration_ms: 0.783083
+  type: 'test'
+  ...
+# Subtest: explicit saved confirmation and exact backup identity required
+ok 57 - explicit saved confirmation and exact backup identity required
+  ---
+  duration_ms: 13.850458
+  type: 'test'
+  ...
+# Subtest: inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+ok 58 - inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+  ---
+  duration_ms: 0.496167
+  type: 'test'
+  ...
+# Subtest: disposable rotation checks the prior witness and fingerprint; unused on production
+ok 59 - disposable rotation checks the prior witness and fingerprint; unused on production
+  ---
+  duration_ms: 24.9145
+  type: 'test'
+  ...
+# Subtest: unsafe directory or existing destination never overwritten
+ok 60 - unsafe directory or existing destination never overwritten
+  ---
+  duration_ms: 0.958166
+  type: 'test'
+  ...
+# Subtest: changed protection or lost claim refuses before upload and preserves custody
+ok 61 - changed protection or lost claim refuses before upload and preserves custody
+  ---
+  duration_ms: 23.851041
+  type: 'test'
+  ...
+# Subtest: CLI refuses tracing before it can acquire a claim or generate material
+ok 62 - CLI refuses tracing before it can acquire a claim or generate material
+  ---
+  duration_ms: 49.987333
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: one prior signed sidecar on an older release
+ok 63 - empty settings do not allow first provisioning: one prior signed sidecar on an older release
+  ---
+  duration_ms: 0.649291
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: prior signer executed but assets absent
+ok 64 - empty settings do not allow first provisioning: prior signer executed but assets absent
+  ---
+  duration_ms: 0.37225
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: prior ambiguous execution
+ok 65 - empty settings do not allow first provisioning: prior ambiguous execution
+  ---
+  duration_ms: 0.35575
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: active managed release
+ok 66 - empty settings do not allow first provisioning: active managed release
+  ---
+  duration_ms: 0.337583
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: release metadata denied
+ok 67 - empty settings do not allow first provisioning: release metadata denied
+  ---
+  duration_ms: 0.3515
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: job metadata denied
+ok 68 - empty settings do not allow first provisioning: job metadata denied
+  ---
+  duration_ms: 0.310833
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: release disappeared
+ok 69 - empty settings do not allow first provisioning: release disappeared
+  ---
+  duration_ms: 0.746833
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: previously observed run unavailable
+ok 70 - empty settings do not allow first provisioning: previously observed run unavailable
+  ---
+  duration_ms: 0.325
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: unknown workflow code
+ok 71 - empty settings do not allow first provisioning: unknown workflow code
+  ---
+  duration_ms: 0.308042
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: partial release page
+ok 72 - empty settings do not allow first provisioning: partial release page
+  ---
+  duration_ms: 0.313208
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: partial asset listing
+ok 73 - empty settings do not allow first provisioning: partial asset listing
+  ---
+  duration_ms: 1.589791
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: attempt mismatch
+ok 74 - empty settings do not allow first provisioning: attempt mismatch
+  ---
+  duration_ms: 0.565584
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: missing signer
+ok 75 - empty settings do not allow first provisioning: missing signer
+  ---
+  duration_ms: 0.310292
+  type: 'test'
+  ...
+# Subtest: empty settings do not allow first provisioning: earlier successful attempt later skipped
+ok 76 - empty settings do not allow first provisioning: earlier successful attempt later skipped
+  ---
+  duration_ms: 0.4325
+  type: 'test'
+  ...
+# Subtest: complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+ok 77 - complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+  ---
+  duration_ms: 8.337958
+  type: 'test'
+  ...
+# Subtest: scope conflict appearing during read-only history inspection still refuses before claim
+ok 78 - scope conflict appearing during read-only history inspection still refuses before claim
+  ---
+  duration_ms: 0.509833
+  type: 'test'
+  ...
+# Subtest: custody reserved during history inspection is preserved before any provisioning write
+ok 79 - custody reserved during history inspection is preserved before any provisioning write
+  ---
+  duration_ms: 0.897708
+  type: 'test'
+  ...
+# Subtest: production trust cannot use absent provisioning or a build-only key implicitly
+ok 80 - production trust cannot use absent provisioning or a build-only key implicitly
+  ---
+  duration_ms: 121.798208
+  type: 'test'
+  ...
+# Subtest: build-only trust is fresh, separate from supplied production public key
+ok 81 - build-only trust is fresh, separate from supplied production public key
+  ---
+  duration_ms: 49.477917
+  type: 'test'
+  ...
+# Subtest: signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+ok 82 - signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+  ---
+  duration_ms: 630.1075
+  type: 'test'
+  ...
+# Subtest: canonical
+ok 83 - canonical
+  ---
+  duration_ms: 1.187084
+  type: 'test'
+  ...
+# Subtest: duplicate
+ok 84 - duplicate
+  ---
+  duration_ms: 0.192792
+  type: 'test'
+  ...
+# Subtest: unknown
+ok 85 - unknown
+  ---
+  duration_ms: 0.062041
+  type: 'test'
+  ...
+# Subtest: missing
+ok 86 - missing
+  ---
+  duration_ms: 0.111167
+  type: 'test'
+  ...
+# Subtest: float
+ok 87 - float
+  ---
+  duration_ms: 0.069542
+  type: 'test'
+  ...
+# Subtest: channel
+ok 88 - channel
+  ---
+  duration_ms: 0.135708
+  type: 'test'
+  ...
+# Subtest: version
+ok 89 - version
+  ---
+  duration_ms: 0.092083
+  type: 'test'
+  ...
+# Subtest: writer
+ok 90 - writer
+  ---
+  duration_ms: 0.04675
+  type: 'test'
+  ...
+# Subtest: too-large
+ok 91 - too-large
+  ---
+  duration_ms: 0.281208
+  type: 'test'
+  ...
+# Subtest: no-newline
+ok 92 - no-newline
+  ---
+  duration_ms: 0.352291
+  type: 'test'
+  ...
+# Subtest: wrong-product
+ok 93 - wrong-product
+  ---
+  duration_ms: 1.26675
+  type: 'test'
+  ...
+# Subtest: wrong-signature
+ok 94 - wrong-signature
+  ---
+  duration_ms: 0.167917
+  type: 'test'
+  ...
+# Subtest: runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+ok 95 - runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+  ---
+  duration_ms: 346.970167
+  type: 'test'
+  ...
+# Subtest: a container failure fails the check with the container message
+ok 96 - a container failure fails the check with the container message
+  ---
+  duration_ms: 199.78675
+  type: 'test'
+  ...
+# Subtest: a missing IMAGE argument or a missing docker fails loudly
+ok 97 - a missing IMAGE argument or a missing docker fails loudly
+  ---
+  duration_ms: 92.23275
+  type: 'test'
+  ...
+# Subtest: development template accepts exactly the approved credential-free schema
+ok 98 - development template accepts exactly the approved credential-free schema
+  ---
+  duration_ms: 2.2255
+  type: 'test'
+  ...
+# Subtest: materialization owns the fixed development data paths and routing keys
+ok 99 - materialization owns the fixed development data paths and routing keys
+  ---
+  duration_ms: 30.4145
+  type: 'test'
+  ...
+# Subtest: runtime materialization retains non-launcher settings, replaces owned assignments and drops former locations
+ok 100 - runtime materialization retains non-launcher settings, replaces owned assignments and drops former locations
+  ---
+  duration_ms: 0.440708
+  type: 'test'
+  ...
+# Subtest: occupied fixed ports are rejected before stack startup
+ok 101 - occupied fixed ports are rejected before stack startup
+  ---
+  duration_ms: 6.479291
+  type: 'test'
+  ...
+1..101
+# tests 101
+# suites 0
+# pass 101
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3137.57775
+exit 0
+-- build-release: scripts-python
+$ nice -n 10 python3.11 -m unittest scripts/tests/test_application_sdk_release_workflow.py scripts/tests/test_check_licensing.py scripts/tests/test_check_repository_artifact_hygiene.py scripts/tests/test_declared_imports.py scripts/tests/test_desktop_release_beta.py scripts/tests/test_desktop_release_clean_image_step.py scripts/tests/test_desktop_release_server_package_wait.py scripts/tests/test_desktop_release_trust_boundary.py scripts/tests/test_docker_build_context_sources.py scripts/tests/test_install_from_lockfile.py scripts/tests/test_merge_latest_mac_metadata.py scripts/tests/test_public_docker_launcher_access_code.py scripts/tests/test_public_docker_launcher_shared_workspace.py scripts/tests/test_public_docker_launcher_state_ownership.py scripts/tests/test_public_docker_launcher_stop.py scripts/tests/test_public_docker_launcher_update.py scripts/tests/test_release_channel_workflow_steps.py scripts/tests/test_release_smoke.py scripts/tests/test_release_versions.py scripts/tests/test_server_docker_browser_bridge.py scripts/tests/test_server_docker_cli_install_failures.py scripts/tests/test_server_docker_cli_latest_defaults.py scripts/tests/test_server_package_release.py
+...........................................................................................s.....................ss......................s..............................................................................................................................................
+----------------------------------------------------------------------
+Ran 280 tests in 188.224s
+
+OK (skipped=4)
+exit 0
+-- build-release: web
+$ nice -n 10 pnpm -C autobyteus-web test:nuxt scripts/__tests__/build-release/buildIconBundle.spec.ts scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts scripts/__tests__/build-release/linuxAppImageBuild.spec.ts scripts/__tests__/build-release/localizationLiteralAudit.spec.ts scripts/__tests__/build-release/macSigningPolicy.spec.ts scripts/__tests__/build-release/mobileBuildChecks.spec.ts scripts/__tests__/build-release/typecheckGate.spec.ts scripts/__tests__/build-release/workspace-package-roots.test.mjs scripts/__tests__/build-release/wslLayerBundle.spec.ts tests/integration/build-release/electron-package-boundary.integration.test.ts tests/integration/build-release/product-license-packaging.integration.test.ts --run --maxWorkers=2
+
+> autobyteus@1.5.17-beta.2 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> cross-env NUXT_TEST=true vitest scripts/__tests__/build-release/buildIconBundle.spec.ts scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts scripts/__tests__/build-release/linuxAppImageBuild.spec.ts scripts/__tests__/build-release/localizationLiteralAudit.spec.ts scripts/__tests__/build-release/macSigningPolicy.spec.ts scripts/__tests__/build-release/mobileBuildChecks.spec.ts scripts/__tests__/build-release/typecheckGate.spec.ts scripts/__tests__/build-release/workspace-package-roots.test.mjs scripts/__tests__/build-release/wslLayerBundle.spec.ts tests/integration/build-release/electron-package-boundary.integration.test.ts tests/integration/build-release/product-license-packaging.integration.test.ts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts (29 tests) 324ms
+ ✓ scripts/__tests__/build-release/wslLayerBundle.spec.ts (6 tests) 872ms
+ ✓ scripts/__tests__/build-release/buildIconBundle.spec.ts (3 tests) 321ms
+ ✓ scripts/__tests__/build-release/linuxAppImageBuild.spec.ts (7 tests) 18ms
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 128ms
+stderr | scripts/__tests__/build-release/localizationLiteralAudit.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | scripts/__tests__/build-release/localizationLiteralAudit.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ scripts/__tests__/build-release/claudeAgentSdkBinaryPackaging.spec.ts (7 tests) 91ms
+ ✓ scripts/__tests__/build-release/localizationLiteralAudit.spec.ts (8 tests) 29ms
+stderr | tests/integration/build-release/product-license-packaging.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | scripts/__tests__/build-release/workspace-package-roots.test.mjs
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/build-release/product-license-packaging.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | scripts/__tests__/build-release/workspace-package-roots.test.mjs
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/build-release/product-license-packaging.integration.test.ts (4 tests | 1 skipped) 4ms
+ ✓ scripts/__tests__/build-release/workspace-package-roots.test.mjs (3 tests) 15ms
+stderr | tests/integration/build-release/electron-package-boundary.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | scripts/__tests__/build-release/macSigningPolicy.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/build-release/electron-package-boundary.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | scripts/__tests__/build-release/macSigningPolicy.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ scripts/__tests__/build-release/macSigningPolicy.spec.ts (4 tests) 3ms
+ ✓ tests/integration/build-release/electron-package-boundary.integration.test.ts (2 tests) 37ms
+
+ Test Files  11 passed (11)
+      Tests  80 passed | 1 skipped (81)
+   Start at  11:43:42
+   Duration  14.51s (transform 4.68s, setup 22.74s, collect 609ms, tests 1.84s, environment 1.17s, prepare 857ms)
+
+exit 0
+-- desktop-shell: electron
+$ nice -n 10 pnpm -C autobyteus-web test:electron --run __tests__/appDataPaths.spec.ts __tests__/localFileValidation.spec.ts __tests__/logger.spec.ts __tests__/nodeRegistryStore.spec.ts __tests__/preload.spec.ts __tests__/rendererConsoleDiagnostics.spec.ts application/__tests__/desktop-shell/ApplicationShutdown.spec.ts application/__tests__/desktop-shell/startWindowsNode.spec.ts application/__tests__/desktop-shell/windowsIpc.spec.ts browser/__tests__/browser-file-document-request.electron.spec.ts browser/__tests__/browser-file-document-request.spec.ts browser/__tests__/browser-runtime.spec.ts browser/__tests__/browser-screenshot-artifact-writer.spec.ts browser/__tests__/browser-screenshot-capture.electron.spec.ts browser/__tests__/browser-session-profile.spec.ts browser/__tests__/browser-shell-controller.spec.ts browser/__tests__/browser-tab-manager.spec.ts browser/__tests__/browser-tab-observers.spec.ts browser/__tests__/browser-tab-page-operations.spec.ts browser/__tests__/browser-view-factory.spec.ts browser/__tests__/register-browser-shell-ipc-handlers.spec.ts launch-profile/__tests__/e2eDataRootSafety.spec.ts launch-profile/__tests__/e2eLaunchPreflight.spec.ts launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts launch-profile/__tests__/electronLaunchProfile.spec.ts local-file-protocol/__tests__/local-file-protocol.spec.ts local-file-protocol/__tests__/local-file-response.spec.ts server/__tests__/BackendPortAvailability.spec.ts server/__tests__/BackendPortBindFaults.spec.ts server/__tests__/BaseServerManager.spec.ts server/__tests__/ManagedBackendShutdown.spec.ts server/__tests__/PortOwnerInspectorFaults.spec.ts server/__tests__/ServerForceStopTree.spec.ts server/__tests__/ServerStatusManager.spec.ts server/__tests__/StartupDelayLifecycle.spec.ts server/__tests__/WindowsServerConnections.spec.ts server/__tests__/WindowsServerManagerLayer.spec.ts server/__tests__/WindowsServerManagerPortCheck.spec.ts server/__tests__/WindowsServerManagerShutdown.spec.ts server/__tests__/platformServerEnvironment.spec.ts server/__tests__/serverOutputLogging.spec.ts server/__tests__/serverProcessTree.spec.ts server/__tests__/serverRuntimeEnv.spec.ts server/services/__tests__/AppDataService.spec.ts server/services/__tests__/HealthChecker.spec.ts shell/__tests__/workspace-shell-window-registry.spec.ts shell/__tests__/workspace-shell-window.spec.ts windows/__tests__/desktop-shell/windowsPortHolder.spec.ts windows/__tests__/desktop-shell/windowsSetup.spec.ts windows/__tests__/desktop-shell/windowsStorage.spec.ts windows/__tests__/desktop-shell/wslHost.spec.ts windows/__tests__/desktop-shell/wslLayer.spec.ts
+
+> autobyteus@1.5.17-beta.2 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run __tests__/appDataPaths.spec.ts __tests__/localFileValidation.spec.ts __tests__/logger.spec.ts __tests__/nodeRegistryStore.spec.ts __tests__/preload.spec.ts __tests__/rendererConsoleDiagnostics.spec.ts application/__tests__/desktop-shell/ApplicationShutdown.spec.ts application/__tests__/desktop-shell/startWindowsNode.spec.ts application/__tests__/desktop-shell/windowsIpc.spec.ts browser/__tests__/browser-file-document-request.electron.spec.ts browser/__tests__/browser-file-document-request.spec.ts browser/__tests__/browser-runtime.spec.ts browser/__tests__/browser-screenshot-artifact-writer.spec.ts browser/__tests__/browser-screenshot-capture.electron.spec.ts browser/__tests__/browser-session-profile.spec.ts browser/__tests__/browser-shell-controller.spec.ts browser/__tests__/browser-tab-manager.spec.ts browser/__tests__/browser-tab-observers.spec.ts browser/__tests__/browser-tab-page-operations.spec.ts browser/__tests__/browser-view-factory.spec.ts browser/__tests__/register-browser-shell-ipc-handlers.spec.ts launch-profile/__tests__/e2eDataRootSafety.spec.ts launch-profile/__tests__/e2eLaunchPreflight.spec.ts launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts launch-profile/__tests__/electronLaunchProfile.spec.ts local-file-protocol/__tests__/local-file-protocol.spec.ts local-file-protocol/__tests__/local-file-response.spec.ts server/__tests__/BackendPortAvailability.spec.ts server/__tests__/BackendPortBindFaults.spec.ts server/__tests__/BaseServerManager.spec.ts server/__tests__/ManagedBackendShutdown.spec.ts server/__tests__/PortOwnerInspectorFaults.spec.ts server/__tests__/ServerForceStopTree.spec.ts server/__tests__/ServerStatusManager.spec.ts server/__tests__/StartupDelayLifecycle.spec.ts server/__tests__/WindowsServerConnections.spec.ts server/__tests__/WindowsServerManagerLayer.spec.ts server/__tests__/WindowsServerManagerPortCheck.spec.ts server/__tests__/WindowsServerManagerShutdown.spec.ts server/__tests__/platformServerEnvironment.spec.ts server/__tests__/serverOutputLogging.spec.ts server/__tests__/serverProcessTree.spec.ts server/__tests__/serverRuntimeEnv.spec.ts server/services/__tests__/AppDataService.spec.ts server/services/__tests__/HealthChecker.spec.ts shell/__tests__/workspace-shell-window-registry.spec.ts shell/__tests__/workspace-shell-window.spec.ts windows/__tests__/desktop-shell/windowsPortHolder.spec.ts windows/__tests__/desktop-shell/windowsSetup.spec.ts windows/__tests__/desktop-shell/windowsStorage.spec.ts windows/__tests__/desktop-shell/wslHost.spec.ts windows/__tests__/desktop-shell/wslLayer.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/electron
+
+ ✓ server/__tests__/serverOutputLogging.spec.ts (4 tests) 257ms
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (11 tests) 337ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 354ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 289ms
+ ✓ local-file-protocol/__tests__/local-file-response.spec.ts (12 tests) 114ms
+stdout | server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+AC002 actual deadline receipt {"elapsedMs":1005,"pid":73706,"absent":true}
+
+ ✓ server/__tests__/serverProcessTree.spec.ts (5 tests) 83ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (10 tests) 101ms
+ ✓ __tests__/logger.spec.ts (4 tests) 237ms
+ ✓ __tests__/preload.spec.ts (6 tests) 78ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts (25 tests) 486ms
+ ✓ server/__tests__/BackendPortAvailability.spec.ts (4 tests) 1819ms
+   ✓ reports a conflict from an [::] dual-stack holder (the incident shape) without killing it; recovers once it exits (AC-005)  807ms
+   ✓ reports real loopback conflict without killing listener; fresh retry succeeds  1010ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 80ms
+ ✓ browser/__tests__/browser-tab-manager.spec.ts (14 tests) 93ms
+ ✓ server/__tests__/WindowsServerManagerLayer.spec.ts (6 tests) 61ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 46ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts (10 tests) 91ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts (16 tests) 67ms
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 2036ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  2035ms
+ ✓ browser/__tests__/browser-tab-page-operations.spec.ts (4 tests) 34ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 19ms
+ ✓ launch-profile/__tests__/electronLaunchProfile.spec.ts (6 tests) 47ms
+ ✓ server/__tests__/ManagedBackendShutdown.spec.ts (7 tests) 83ms
+ ✓ __tests__/nodeRegistryStore.spec.ts (9 tests) 9ms
+ ✓ browser/__tests__/browser-shell-controller.spec.ts (12 tests) 10ms
+ ✓ application/__tests__/desktop-shell/windowsIpc.spec.ts (5 tests) 9ms
+ ✓ windows/__tests__/desktop-shell/wslHost.spec.ts (5 tests) 8ms
+ ✓ server/__tests__/BackendPortBindFaults.spec.ts (5 tests) 12ms
+ ✓ application/__tests__/desktop-shell/ApplicationShutdown.spec.ts (5 tests) 6ms
+ ✓ launch-profile/__tests__/e2eLaunchPreflight.spec.ts (1 test) 14ms
+ ✓ local-file-protocol/__tests__/local-file-protocol.spec.ts (6 tests) 7ms
+ ✓ browser/__tests__/browser-view-factory.spec.ts (3 tests) 4ms
+ ✓ launch-profile/__tests__/e2eDataRootSafety.spec.ts (6 tests) 8ms
+ ✓ server/services/__tests__/AppDataService.spec.ts (13 tests) 8ms
+ ✓ browser/__tests__/browser-screenshot-artifact-writer.spec.ts (2 tests) 21ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts (18 tests) 12ms
+ ✓ __tests__/localFileValidation.spec.ts (1 test) 7ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (20 tests) 5ms
+ ✓ application/__tests__/desktop-shell/startWindowsNode.spec.ts (4 tests) 15ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 4ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts (6 tests) 5ms
+ ✓ browser/__tests__/browser-file-document-request.spec.ts (25 tests) 4ms
+ ✓ browser/__tests__/browser-session-profile.spec.ts (3 tests) 3ms
+ ✓ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests) 3945ms
+   ✓ actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child  1013ms
+   ✓ actual advisory inspector faults > rejects over-32KiB output rather than publishing a truncated owner  357ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "" does not fabricate an owner  433ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "unstructured text" does not fabricate an owner  338ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p0\ncnode\n" does not fabricate an owner  366ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "pNaN\ncnode\n" does not fabricate an owner  341ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p9007199254740992\ncnode\n" does not fabricate an owner  335ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p12\ncnode\npbad\n" does not fabricate an owner  319ms
+   ✓ actual advisory inspector faults > discards racing/nonzero partial evidence, recovers fresh, then forgets vanished owners  414ms
+ ✓ browser/__tests__/register-browser-shell-ipc-handlers.spec.ts (2 tests) 3ms
+ ✓ launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts (3 tests) 2ms
+ ✓ shell/__tests__/workspace-shell-window-registry.spec.ts (3 tests) 3ms
+ ✓ browser/__tests__/browser-runtime.spec.ts (1 test) 4ms
+ ✓ browser/__tests__/browser-tab-observers.spec.ts (1 test) 2ms
+ ✓ shell/__tests__/workspace-shell-window.spec.ts (4 tests) 3ms
+ ✓ __tests__/appDataPaths.spec.ts (1 test) 2ms
+ ✓ browser/__tests__/browser-file-document-request.electron.spec.ts (4 tests) 46773ms
+RESULT {"electron":"42.11.16","cases":[{"id":"AC-002","ok":true,"ms":357,"size":{"width":2560,"height":1800},"tabId":"efc2af"},{"id":"AC-001","ok":true,"ms":192,"size":{"width":2560,"height":1800},"tabId":"efc2af"},{"id":"AC-005","ok":true,"ms":626,"size":{"width":2560,"height":8000},"tabId":"efc2af","boundsBefore":{"x":0,"y":0,"width":1280,"height":900},"boundsAfter":{"x":0,"y":0,"width":1280,"height":900}},{"id":"AC-003","ok":true,"ms":170,"size":{"width":810,"height":1800},"tabId":"8032c0","viewportBefore":[980,2176],"viewportAfter":[980,2176]},{"id":"AC-004","ok":true,"ms":162,"size":{"width":2560,"height":1800},"tabId":"5aeb8c","attachedWhileShown":true,"attachedWhileMinimized":false},{"id":"AC-004-restored","ok":true,"ms":48,"size":{"width":2560,"height":1800},"tabId":"5aeb8c","attachedAfterRestore":true}]}
+ ✓ browser/__tests__/browser-screenshot-capture.electron.spec.ts (7 tests) 48398ms
+
+ Test Files  52 passed (52)
+      Tests  385 passed (385)
+   Start at  11:44:00
+   Duration  49.40s (transform 2.09s, setup 0ms, collect 7.11s, tests 106.12s, environment 87ms, prepare 4.30s)
+
+exit 0
+-- desktop-shell and others: web
+$ nice -n 10 pnpm -C autobyteus-web test:nuxt components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts shared/__tests__/localFileUrl.spec.ts stores/__tests__/desktop-shell/browserShellStore.spec.ts tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts scripts/__tests__/others/demoImportBoundary.spec.ts tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts tests/integration/others/localization-boundary-guard.integration.test.ts tests/integration/others/md-centric-graphql-documents.integration.test.ts tests/integration/others/prompt-engineering-removal.integration.test.ts tests/integration/others/web-boundary-guard.integration.test.ts --run --maxWorkers=2
+
+> autobyteus@1.5.17-beta.2 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts shared/__tests__/localFileUrl.spec.ts stores/__tests__/desktop-shell/browserShellStore.spec.ts tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts scripts/__tests__/others/demoImportBoundary.spec.ts tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts tests/integration/others/localization-boundary-guard.integration.test.ts tests/integration/others/md-centric-graphql-documents.integration.test.ts tests/integration/others/prompt-engineering-removal.integration.test.ts tests/integration/others/web-boundary-guard.integration.test.ts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/others/localization-boundary-guard.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/localization-boundary-guard.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts (11 tests) 77ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 312ms
+stderr | tests/integration/others/web-boundary-guard.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/others/web-boundary-guard.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 123ms
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > says from the start that restarting WSL can take about two minutes (CR-18)
+serverStore: Updating server status with: {
+  status: 'restarting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'starting' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: 'starting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'error', message: 'Backend port 42817 is in use' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'restarting' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: 'restarting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: 'error', message: 'Backend port 42817 is in use' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > shows no slow-start line while an update runs
+serverStore: Updating server status with: {
+  status: 'starting',
+  message: 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
+}
+serverStore: Updating server status with: { status: 'updating', targetVersion: '1.6.1' }
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the Windows program that holds the port, as Mac and Linux do (CR-17)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object], [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the program that holds the port on a first install too (CR-20)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > adds nothing to a first install that failed for another reason (CR-20)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: undefined
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the button each Windows screen has, in Chinese too (O-1)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'Backend port 42817 is in use',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts > names the button each Windows screen has, in Chinese too (O-1)
+serverStore: Updating server status with: {
+  status: 'error',
+  message: 'x',
+  diagnostic: {
+    kind: 'port-conflict',
+    port: 42817,
+    inspection: 'available',
+    observedAt: 'now',
+    owners: [ [Object] ]
+  }
+}
+
+ ✓ components/windowsSetup/__tests__/desktop-shell/WindowsSetup.spec.ts (27 tests) 123ms
+stderr | tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/desktop-shell/browserShellStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/desktop-shell/browserShellStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 29ms
+ ✓ stores/__tests__/desktop-shell/browserShellStore.spec.ts (8 tests) 7ms
+stderr | shared/__tests__/localFileUrl.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | shared/__tests__/localFileUrl.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ shared/__tests__/localFileUrl.spec.ts (4 tests) 3ms
+ ✓ tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts (4 tests | 1 skipped) 3ms
+stderr | tests/integration/others/prompt-engineering-removal.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | tests/integration/others/md-centric-graphql-documents.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/prompt-engineering-removal.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/others/md-centric-graphql-documents.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 4ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 424ms
+   ✓ the demo boundary > has no product file importing demo/  423ms
+
+ Test Files  11 passed (11)
+      Tests  71 passed | 1 skipped (72)
+   Start at  11:44:55
+   Duration  19.32s (transform 5.01s, setup 31.86s, collect 367ms, tests 1.11s, environment 1.81s, prepare 1.09s)
+
+exit 0
+-- others that read the tree
+$ nice -n 10 node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs
+TAP version 13
+# Subtest: parseArguments: one mode at most, and nothing unknown
+ok 1 - parseArguments: one mode at most, and nothing unknown
+  ---
+  duration_ms: 1.904625
+  type: 'test'
+  ...
+# Subtest: contract walk: ticket evidence passes, strict is refused until the base is integrated, and a crossing pair fails after the merge
+ok 2 - contract walk: ticket evidence passes, strict is refused until the base is integrated, and a crossing pair fails after the merge
+  ---
+  duration_ms: 2196.121042
+  type: 'test'
+  ...
+# Subtest: ticket stage: a ticket that adds both directions itself fails, and its report says it is not delivery evidence
+ok 3 - ticket stage: a ticket that adds both directions itself fails, and its report says it is not delivery evidence
+  ---
+  duration_ms: 838.966709
+  type: 'test'
+  ...
+# Subtest: --base compares an ancestor; a same-commit replay is complete and says nothing new
+ok 4 - --base compares an ancestor; a same-commit replay is complete and says nothing new
+  ---
+  duration_ms: 683.035958
+  type: 'test'
+  ...
+# Subtest: a change that removes a pair is listed as removed and exits 0; the report is deterministic
+ok 5 - a change that removes a pair is listed as removed and exits 0; the report is deterministic
+  ---
+  duration_ms: 892.561292
+  type: 'test'
+  ...
+# Subtest: review findings do not change the exit; a computed import is a site without its expression text
+ok 6 - review findings do not change the exit; a computed import is a site without its expression text
+  ---
+  duration_ms: 520.87575
+  type: 'test'
+  ...
+# Subtest: a candidate cannot allow itself: files that look like an allowance or a baseline change nothing
+ok 7 - a candidate cannot allow itself: files that look like an allowance or a baseline change nothing
+  ---
+  duration_ms: 544.578959
+  type: 'test'
+  ...
+# Subtest: it writes nothing and runs no source: refs, index and files are as they were, and a top-level side effect never happens
+ok 8 - it writes nothing and runs no source: refs, index and files are as they were, and a top-level side effect never happens
+  ---
+  duration_ms: 624.065417
+  type: 'test'
+  ...
+# Subtest: uncommitted check inputs refuse the run: modified, untracked, staged and conflicted; unrelated and test files do not
+ok 9 - uncommitted check inputs refuse the run: modified, untracked, staged and conflicted; unrelated and test files do not
+  ---
+  duration_ms: 648.470667
+  type: 'test'
+  ...
+# Subtest: an unmerged path refuses the run with its name
+ok 10 - an unmerged path refuses the run with its name
+  ---
+  duration_ms: 645.695166
+  type: 'test'
+  ...
+# Subtest: refusals name their cause and keep stdout empty: bad arguments, a missing target, an unrelated target, a non-ancestor base
+ok 11 - refusals name their cause and keep stdout empty: bad arguments, a missing target, an unrelated target, a non-ancestor base
+  ---
+  duration_ms: 699.012958
+  type: 'test'
+  ...
+# Subtest: coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, an alias outside the web scope, syntax error
+ok 12 - coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, an alias outside the web scope, syntax error
+  ---
+  duration_ms: 3087.031667
+  type: 'test'
+  ...
+# Subtest: the spawned command exits with the status of the comparison: 0, 1 and 2, with the report on stdout and the refusal on stderr
+ok 13 - the spawned command exits with the status of the comparison: 0, 1 and 2, with the report on stdout and the refusal on stderr
+  ---
+  duration_ms: 1172.597583
+  type: 'test'
+  ...
+# Subtest: the parsers come from the tool checkout: a copy of the tool without autobyteus-web/package.json cannot load them and exits 2
+ok 14 - the parsers come from the tool checkout: a copy of the tool without autobyteus-web/package.json cannot load them and exits 2
+  ---
+  duration_ms: 256.806334
+  type: 'test'
+  ...
+# Subtest: the same revision: no difference and exit 0
+ok 15 - the same revision: no difference and exit 0
+  ---
+  duration_ms: 2.154625
+  type: 'test'
+  ...
+# Subtest: a smaller revision: removed pairs are listed, never credited, and the exit is 0
+ok 16 - a smaller revision: removed pairs are listed, never credited, and the exit is 0
+  ---
+  duration_ms: 0.756375
+  type: 'test'
+  ...
+# Subtest: a new reciprocal pair fails at every depth where it exists, with a witness for each direction
+ok 17 - a new reciprocal pair fails at every depth where it exists, with a witness for each direction
+  ---
+  duration_ms: 1.069459
+  type: 'test'
+  ...
+# Subtest: an exchanged pair keeps every total equal and still fails; the old one is only listed as removed
+ok 18 - an exchanged pair keeps every total equal and still fails; the old one is only listed as removed
+  ---
+  duration_ms: 0.443333
+  type: 'test'
+  ...
+# Subtest: a returning pair is a new pair: the base is the only reference, not history
+ok 19 - a returning pair is a new pair: the base is the only reference, not history
+  ---
+  duration_ms: 0.1955
+  type: 'test'
+  ...
+# Subtest: a renamed folder carrying the same pair is a new pair
+ok 20 - a renamed folder carrying the same pair is a new pair
+  ---
+  duration_ms: 0.185833
+  type: 'test'
+  ...
+# Subtest: a new pair inside an existing cyclic group fails and also reports the group finding
+ok 21 - a new pair inside an existing cyclic group fails and also reports the group finding
+  ---
+  duration_ms: 0.266125
+  type: 'test'
+  ...
+# Subtest: a zero-pair revision with one-way imports only is exit 0
+ok 22 - a zero-pair revision with one-way imports only is exit 0
+  ---
+  duration_ms: 0.096542
+  type: 'test'
+  ...
+# Subtest: a pair made only of type-only imports is still a pair
+ok 23 - a pair made only of type-only imports is still a pair
+  ---
+  duration_ms: 0.658625
+  type: 'test'
+  ...
+# Subtest: a three-way loop with no reciprocal pair does not fail, and the new group is a finding
+ok 24 - a three-way loop with no reciprocal pair does not fail, and the new group is a finding
+  ---
+  duration_ms: 0.46025
+  type: 'test'
+  ...
+# Subtest: an enlarged group of the same size as a removed one is judged by membership, not size
+ok 25 - an enlarged group of the same size as a removed one is judged by membership, not size
+  ---
+  duration_ms: 0.22925
+  type: 'test'
+  ...
+# Subtest: a merge of two groups is one finding that names both prior sizes
+ok 26 - a merge of two groups is one finding that names both prior sizes
+  ---
+  duration_ms: 0.2585
+  type: 'test'
+  ...
+# Subtest: a new edge inside a group whose membership is unchanged is a finding with its witness
+ok 27 - a new edge inside a group whose membership is unchanged is a finding with its witness
+  ---
+  duration_ms: 0.123917
+  type: 'test'
+  ...
+# Subtest: a type-only direction that now carries a value import is a finding, not a failure
+ok 28 - a type-only direction that now carries a value import is a finding, not a failure
+  ---
+  duration_ms: 0.148958
+  type: 'test'
+  ...
+# Subtest: a direction that was already a value direction is not a flip
+ok 29 - a direction that was already a value direction is not a flip
+  ---
+  duration_ms: 0.119875
+  type: 'test'
+  ...
+# Subtest: computed sites and tracked assets are findings by identity and multiplicity, not by line
+ok 30 - computed sites and tracked assets are findings by identity and multiplicity, not by line
+  ---
+  duration_ms: 0.243416
+  type: 'test'
+  ...
+# Subtest: removed computed sites and assets are not findings
+ok 31 - removed computed sites and assets are not findings
+  ---
+  duration_ms: 0.075166
+  type: 'test'
+  ...
+# Subtest: package directions: an added and a removed direction are listed with counts and a witness
+ok 32 - package directions: an added and a removed direction are listed with counts and a witness
+  ---
+  duration_ms: 0.200583
+  type: 'test'
+  ...
+# Subtest: an inventory change is a finding: a scope added or removed between the two revisions
+ok 33 - an inventory change is a finding: a scope added or removed between the two revisions
+  ---
+  duration_ms: 0.099625
+  type: 'test'
+  ...
+# Subtest: a blocker and warnings together: the exit is 1 and the findings are still reported
+ok 34 - a blocker and warnings together: the exit is 1 and the findings are still reported
+  ---
+  duration_ms: 0.113083
+  type: 'test'
+  ...
+# Subtest: the witness prefers an occurrence the change introduced over an older one that sorts earlier
+ok 35 - the witness prefers an occurrence the change introduced over an older one that sorts earlier
+  ---
+  duration_ms: 0.147208
+  type: 'test'
+  ...
+# Subtest: the comparison is deterministic: the same inputs give the same JSON
+ok 36 - the comparison is deterministic: the same inputs give the same JSON
+  ---
+  duration_ms: 0.494875
+  type: 'test'
+  ...
+# Subtest: strongly connected components: only groups of more than one node, by member
+ok 37 - strongly connected components: only groups of more than one node, by member
+  ---
+  duration_ms: 1.293166
+  type: 'test'
+  ...
+# Subtest: strongly connected components: a long chain closed by one edge is one group and does not recurse
+ok 38 - strongly connected components: a long chain closed by one edge is one group and does not recurse
+  ---
+  duration_ms: 39.959583
+  type: 'test'
+  ...
+# Subtest: folder views: every depth projects the same files, short paths stay short and the scope folder is "."
+ok 39 - folder views: every depth projects the same files, short paths stay short and the scope folder is "."
+  ---
+  duration_ms: 0.746666
+  type: 'test'
+  ...
+# Subtest: a pair is two directed folder edges; its key is the lexical order of the folders, at its own depth
+ok 40 - a pair is two directed folder edges; its key is the lexical order of the folders, at its own depth
+  ---
+  duration_ms: 0.300459
+  type: 'test'
+  ...
+# Subtest: edges inside one folder are not folder edges, but they are file edges; a pair can exist at depth 3 only
+ok 41 - edges inside one folder are not folder edges, but they are file edges; a pair can exist at depth 3 only
+  ---
+  duration_ms: 0.50775
+  type: 'test'
+  ...
+# Subtest: the same folder names in two scopes are two identities
+ok 42 - the same folder names in two scopes are two identities
+  ---
+  duration_ms: 0.496291
+  type: 'test'
+  ...
+# Subtest: the file view without type-only imports keeps dynamic imports and drops type imports
+ok 43 - the file view without type-only imports keeps dynamic imports and drops type imports
+  ---
+  duration_ms: 0.202459
+  type: 'test'
+  ...
+# Subtest: witness: a value import first, then dynamic, then type-only, then the smallest location; a preferred one before them
+ok 44 - witness: a value import first, then dynamic, then type-only, then the smallest location; a preferred one before them
+  ---
+  duration_ms: 0.117875
+  type: 'test'
+  ...
+# Subtest: package graph: bare package names and cross-scope imports are package directions, never self edges
+ok 45 - package graph: bare package names and cross-scope imports are package directions, never self edges
+  ---
+  duration_ms: 0.346708
+  type: 'test'
+  ...
+# Subtest: computed sites and assets keep multiplicity and drop line offsets from their identity
+ok 46 - computed sites and assets keep multiplicity and drop line offsets from their identity
+  ---
+  duration_ms: 2.235375
+  type: 'test'
+  ...
+# Subtest: a scope with no edge is still counted, and every occurrence is kept for witnesses
+ok 47 - a scope with no edge is still counted, and every occurrence is kept for witnesses
+  ---
+  duration_ms: 0.296583
+  type: 'test'
+  ...
+# Subtest: openRepository: a folder outside any work tree is a diagnostic
+ok 48 - openRepository: a folder outside any work tree is a diagnostic
+  ---
+  duration_ms: 33.175042
+  type: 'test'
+  ...
+# Subtest: strict: the fetched target must be contained in HEAD, and it is the base
+ok 49 - strict: the fetched target must be contained in HEAD, and it is the base
+  ---
+  duration_ms: 483.389375
+  type: 'test'
+  ...
+# Subtest: strict: a target that moved on, or diverged from the branch, is not contained and the diagnostic says what to do
+ok 50 - strict: a target that moved on, or diverged from the branch, is not contained and the diagnostic says what to do
+  ---
+  duration_ms: 589.823916
+  type: 'test'
+  ...
+# Subtest: a missing fetched target is a diagnostic that names the fetch, and the check never fetches
+ok 51 - a missing fetched target is a diagnostic that names the fetch, and the check never fetches
+  ---
+  duration_ms: 487.83675
+  type: 'test'
+  ...
+# Subtest: ticket: the single merge base of the target and HEAD is the base
+ok 52 - ticket: the single merge base of the target and HEAD is the base
+  ---
+  duration_ms: 560.848334
+  type: 'test'
+  ...
+# Subtest: ticket: several merge bases are refused, and the diagnostic names the remedy
+ok 53 - ticket: several merge bases are refused, and the diagnostic names the remedy
+  ---
+  duration_ms: 860.900458
+  type: 'test'
+  ...
+# Subtest: ticket: unrelated histories are refused
+ok 54 - ticket: unrelated histories are refused
+  ---
+  duration_ms: 567.107917
+  type: 'test'
+  ...
+# Subtest: a shallow clone: the ticket merge base is refused; the strict check still works when the target is contained
+ok 55 - a shallow clone: the ticket merge base is refused; the strict check still works when the target is contained
+  ---
+  duration_ms: 631.47275
+  type: 'test'
+  ...
+# Subtest: base: an ancestor of HEAD is accepted (diagnostic only); a non-ancestor and an unknown name are refused
+ok 56 - base: an ancestor of HEAD is accepted (diagnostic only); a non-ancestor and an unknown name are refused
+  ---
+  duration_ms: 794.032833
+  type: 'test'
+  ...
+# Subtest: a ref that looks like a Git option is a name, never an option
+ok 57 - a ref that looks like a Git option is a name, never an option
+  ---
+  duration_ms: 401.049125
+  type: 'test'
+  ...
+# Subtest: dirtyInputs: modified, staged, untracked, renamed and unmerged inputs block; unrelated and test files do not
+ok 58 - dirtyInputs: modified, staged, untracked, renamed and unmerged inputs block; unrelated and test files do not
+  ---
+  duration_ms: 446.285292
+  type: 'test'
+  ...
+# Subtest: dirtyInputs: a merge conflict is reported as a conflict, and an ignored file is not an input
+ok 59 - dirtyInputs: a merge conflict is reported as a conflict, and an ignored file is not an input
+  ---
+  duration_ms: 627.582458
+  type: 'test'
+  ...
+# Subtest: readTree: only the relevant paths come back, with mode, type and object id; spaces and non-ASCII names survive
+ok 60 - readTree: only the relevant paths come back, with mode, type and object id; spaces and non-ASCII names survive
+  ---
+  duration_ms: 514.1585
+  type: 'test'
+  ...
+# Subtest: readTree: a symlink and its mode are visible to the caller, which decides
+ok 61 - readTree: a symlink and its mode are visible to the caller, which decides
+  ---
+  duration_ms: 512.865292
+  type: 'test'
+  ...
+# Subtest: readBlobs: batches, duplicates, empty and binary blobs, and a missing object
+ok 62 - readBlobs: batches, duplicates, empty and binary blobs, and a missing object
+  ---
+  duration_ms: 660.206708
+  type: 'test'
+  ...
+# Subtest: the parsers are the ones autobyteus-web declares
+ok 63 - the parsers are the ones autobyteus-web declares
+  ---
+  duration_ms: 0.832333
+  type: 'test'
+  ...
+# Subtest: a missing parser package is a diagnostic that names the remedy, not a crash
+ok 64 - a missing parser package is a diagnostic that names the remedy, not a crash
+  ---
+  duration_ms: 1.128375
+  type: 'test'
+  ...
+# Subtest: static imports: a type-only declaration or only inline type bindings are T; everything else is V
+ok 65 - static imports: a type-only declaration or only inline type bindings are T; everything else is V
+  ---
+  duration_ms: 4.532292
+  type: 'test'
+  ...
+# Subtest: re-exports follow the same rule; a plain export has no module
+ok 66 - re-exports follow the same rule; a plain export has no module
+  ---
+  duration_ms: 1.717208
+  type: 'test'
+  ...
+# Subtest: import-equals, import types, require and literal dynamic imports
+ok 67 - import-equals, import types, require and literal dynamic imports
+  ---
+  duration_ms: 1.536958
+  type: 'test'
+  ...
+# Subtest: computed targets are review sites with a stable identity, and the expression text is never kept
+ok 68 - computed targets are review sites with a stable identity, and the expression text is never kept
+  ---
+  duration_ms: 1.442875
+  type: 'test'
+  ...
+# Subtest: comments and strings that look like imports are not imports
+ok 69 - comments and strings that look like imports are not imports
+  ---
+  duration_ms: 0.827291
+  type: 'test'
+  ...
+# Subtest: line numbers are those of the statement start, and tsx files parse
+ok 70 - line numbers are those of the statement start, and tsx files parse
+  ---
+  duration_ms: 1.058292
+  type: 'test'
+  ...
+# Subtest: a .vue file contributes its script and script-setup blocks, with their own line offsets, and nothing from the template
+ok 71 - a .vue file contributes its script and script-setup blocks, with their own line offsets, and nothing from the template
+  ---
+  duration_ms: 7.259833
+  type: 'test'
+  ...
+# Subtest: a .vue file with only a template has no import, and unsupported or broken sources stop the check with their path
+ok 72 - a .vue file with only a template has no import, and unsupported or broken sources stop the check with their path
+  ---
+  duration_ms: 1.773958
+  type: 'test'
+  ...
+# Subtest: the reader parses a blob once per script family and hands the same result to every revision
+ok 73 - the reader parses a blob once per script family and hands the same result to every revision
+  ---
+  duration_ms: 0.206541
+  type: 'test'
+  ...
+# Subtest: resolution splits a file into files, packages and assets; externals vanish; a miss names the file and line
+ok 74 - resolution splits a file into files, packages and assets; externals vanish; a miss names the file and line
+  ---
+  duration_ms: 0.226459
+  type: 'test'
+  ...
+# Subtest: path policy: sources are sources, and tests, declarations, configuration, tooling and tickets are not
+ok 75 - path policy: sources are sources, and tests, declarations, configuration, tooling and tickets are not
+  ---
+  duration_ms: 0.788833
+  type: 'test'
+  ...
+# Subtest: path policy: manifests, and the check inputs that include them, tracked assets and sources
+ok 76 - path policy: manifests, and the check inputs that include them, tracked assets and sources
+  ---
+  duration_ms: 0.42125
+  type: 'test'
+  ...
+# Subtest: the inventory of the required scopes: 17 scopes, each with its file, and package names by manifest
+ok 77 - the inventory of the required scopes: 17 scopes, each with its file, and package names by manifest
+  ---
+  duration_ms: 1.115625
+  type: 'test'
+  ...
+# Subtest: the deepest scope owns a file: a nested template package, the web internal marker and a file outside every scope
+ok 78 - the deepest scope owns a file: a nested template package, the web internal marker and a file outside every scope
+  ---
+  duration_ms: 0.23225
+  type: 'test'
+  ...
+# Subtest: the root package.json is the runner and owns no scope; ignored manifests and tests do not count
+ok 79 - the root package.json is the runner and owns no scope; ignored manifests and tests do not count
+  ---
+  duration_ms: 0.177458
+  type: 'test'
+  ...
+# Subtest: a manifest no reviewed rule classifies stops the check instead of being skipped
+ok 80 - a manifest no reviewed rule classifies stops the check instead of being skipped
+  ---
+  duration_ms: 2.727916
+  type: 'test'
+  ...
+# Subtest: bad manifests: empty, invalid JSON, not an object, non-string name, duplicate name, not a regular file
+ok 81 - bad manifests: empty, invalid JSON, not an object, non-string name, duplicate name, not a regular file
+  ---
+  duration_ms: 0.577708
+  type: 'test'
+  ...
+# Subtest: a source symlink or submodule in a scope stops the check
+ok 82 - a source symlink or submodule in a scope stops the check
+  ---
+  duration_ms: 0.327417
+  type: 'test'
+  ...
+# Subtest: a missing required scope is a coverage error; a scope without sources is another; there is no silent switch of owner
+ok 83 - a missing required scope is a coverage error; a scope without sources is another; there is no silent switch of owner
+  ---
+  duration_ms: 0.659375
+  type: 'test'
+  ...
+# Subtest: a new package with a reviewed layout becomes a scope without a rule change
+ok 84 - a new package with a reviewed layout becomes a scope without a rule change
+  ---
+  duration_ms: 0.556833
+  type: 'test'
+  ...
+# Subtest: resolver: relative paths, the .js counterpart of a .ts file, directory indexes, extensions, queries and hashes
+ok 85 - resolver: relative paths, the .js counterpart of a .ts file, directory indexes, extensions, queries and hashes
+  ---
+  duration_ms: 0.891
+  type: 'test'
+  ...
+# Subtest: resolver: a relative import into another scope resolves to that scope, and a missing local file is a coverage error
+ok 86 - resolver: a relative import into another scope resolves to that scope, and a missing local file is a coverage error
+  ---
+  duration_ms: 0.473084
+  type: 'test'
+  ...
+# Subtest: resolver: a tracked asset resolves as an asset, never as code, and an unresolved asset is an error
+ok 87 - resolver: a tracked asset resolves as an asset, never as code, and an unresolved asset is an error
+  ---
+  duration_ms: 0.226958
+  type: 'test'
+  ...
+# Subtest: resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph
+ok 88 - resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph
+  ---
+  duration_ms: 0.530542
+  type: 'test'
+  ...
+# Subtest: resolver: a bare package name or subpath is a package direction (the longest name wins); anything else is external
+ok 89 - resolver: a bare package name or subpath is a package direction (the longest name wins); anything else is external
+  ---
+  duration_ms: 0.261083
+  type: 'test'
+  ...
+# Subtest: isTestFile: the definition, tickets excluded
+ok 90 - isTestFile: the definition, tickets excluded
+  ---
+  duration_ms: 1.463333
+  type: 'test'
+  ...
+# Subtest: a correct catalog: each file resolves to its one line, no problem
+ok 91 - a correct catalog: each file resolves to its one line, no problem
+  ---
+  duration_ms: 1.473167
+  type: 'test'
+  ...
+# Subtest: refusal: a test file in no line's folder (uncovered)
+ok 92 - refusal: a test file in no line's folder (uncovered)
+  ---
+  duration_ms: 0.18125
+  type: 'test'
+  ...
+# Subtest: refusal: a line under no defined group (unknown group)
+ok 93 - refusal: a line under no defined group (unknown group)
+  ---
+  duration_ms: 0.150417
+  type: 'test'
+  ...
+# Subtest: refusal: a line that names a file
+ok 94 - refusal: a line that names a file
+  ---
+  duration_ms: 0.272959
+  type: 'test'
+  ...
+# Subtest: refusal: a line that names a missing folder
+ok 95 - refusal: a line that names a missing folder
+  ---
+  duration_ms: 0.092334
+  type: 'test'
+  ...
+# Subtest: refusal: a line that covers no test file (empty line)
+ok 96 - refusal: a line that covers no test file (empty line)
+  ---
+  duration_ms: 0.128167
+  type: 'test'
+  ...
+# Subtest: refusal: a line without the trailing slash
+ok 97 - refusal: a line without the trailing slash
+  ---
+  duration_ms: 0.136959
+  type: 'test'
+  ...
+# Subtest: refusal: a repeated line
+ok 98 - refusal: a repeated line
+  ---
+  duration_ms: 0.344958
+  type: 'test'
+  ...
+# Subtest: refusal: a nested line
+ok 99 - refusal: a nested line
+  ---
+  duration_ms: 2.054208
+  type: 'test'
+  ...
+# Subtest: refusal: a group without a line
+ok 100 - refusal: a group without a line
+  ---
+  duration_ms: 0.164083
+  type: 'test'
+  ...
+# Subtest: refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id)
+ok 101 - refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id)
+  ---
+  duration_ms: 0.154833
+  type: 'test'
+  ...
+# Subtest: a group's other prose and the sections after Groups are not read as lines
+ok 102 - a group's other prose and the sections after Groups are not read as lines
+  ---
+  duration_ms: 0.062083
+  type: 'test'
+  ...
+# Subtest: layerOf: each row of the ordered rule, first match wins
+ok 103 - layerOf: each row of the ordered rule, first match wins
+  ---
+  duration_ms: 0.442583
+  type: 'test'
+  ...
+# Subtest: layerOf row 9: a case module by the probe that imports it and the arguments it declares
+ok 104 - layerOf row 9: a case module by the probe that imports it and the arguments it declares
+  ---
+  duration_ms: 0.086792
+  type: 'test'
+  ...
+# Subtest: layerOf row 20: the package's test script, another script that names the file, or no script
+ok 105 - layerOf row 20: the package's test script, another script that names the file, or no script
+  ---
+  duration_ms: 0.376
+  type: 'test'
+  ...
+# Subtest: runnersIn on a tree: static and dynamic imports, ../ specifiers, a case module imported by a case module, run lines, scripts
+ok 106 - runnersIn on a tree: static and dynamic imports, ../ specifiers, a case module imported by a case module, run lines, scripts
+  ---
+  duration_ms: 6.35175
+  type: 'test'
+  ...
+# Subtest: check: exit 0 and a summary on a tree that agrees with its catalog, from a subfolder too
+ok 107 - check: exit 0 and a summary on a tree that agrees with its catalog, from a subfolder too
+  ---
+  duration_ms: 172.484542
+  type: 'test'
+  ...
+# Subtest: check: exit 1 names an untracked test file outside every line, and a line that covers nothing
+ok 108 - check: exit 1 names an untracked test file outside every line, and a line that covers nothing
+  ---
+  duration_ms: 145.262792
+  type: 'test'
+  ...
+# Subtest: check: a test file deleted from disk but not from the index is not counted (a plain rm)
+ok 109 - check: a test file deleted from disk but not from the index is not counted (a plain rm)
+  ---
+  duration_ms: 137.112792
+  type: 'test'
+  ...
+# Subtest: check: exit 1 names a case module that no probe imports
+ok 110 - check: exit 1 names a case module that no probe imports
+  ---
+  duration_ms: 133.970583
+  type: 'test'
+  ...
+# Subtest: check: exit 1 names a case module of another probe than the phone's with no run line or two; the phone's need none
+ok 111 - check: exit 1 names a case module of another probe than the phone's with no run line or two; the phone's need none
+  ---
+  duration_ms: 394.888417
+  type: 'test'
+  ...
+# Subtest: check: exit 1 on a catalog it cannot parse
+ok 112 - check: exit 1 on a catalog it cannot parse
+  ---
+  duration_ms: 129.677084
+  type: 'test'
+  ...
+# Subtest: check: exit 2 without a catalog, outside a repository, or with an argument
+ok 113 - check: exit 2 without a catalog, outside a repository, or with an argument
+  ---
+  duration_ms: 241.631333
+  type: 'test'
+  ...
+# Subtest: files: each file of the named groups under its layer key, groups in the order named
+ok 114 - files: each file of the named groups under its layer key, groups in the order named
+  ---
+  duration_ms: 128.608209
+  type: 'test'
+  ...
+# Subtest: files: exit 1 on an unknown id, on no id, and on a catalog it cannot parse; a check problem only warns
+ok 115 - files: exit 1 on an unknown id, on no id, and on a catalog it cannot parse; a check problem only warns
+  ---
+  duration_ms: 366.18975
+  type: 'test'
+  ...
+# Subtest: files: exit 2 without a catalog
+ok 116 - files: exit 2 without a catalog
+  ---
+  duration_ms: 111.84775
+  type: 'test'
+  ...
+1..116
+# tests 116
+# suites 0
+# pass 116
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12895.834708
+exit 0
+# end 2026-12-14T10:45:30Z load { 114.21 78.82 65.85 }

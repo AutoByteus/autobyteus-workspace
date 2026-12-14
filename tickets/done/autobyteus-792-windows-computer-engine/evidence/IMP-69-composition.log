@@ -1,0 +1,26 @@
+# IMP-69-composition 2026-12-13T11:45:08Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 64570e351e811a4b3bc4c3d557d38aa8f414ee18; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm test:electron --run --maxWorkers=1 windows/__tests__/ windowsIpc.spec.ts startWindowsNode.spec.ts WindowsServerManagerShutdown.spec.ts ElectronAutomaticUpdateWiring.spec.ts ElectronInstallPreparation.spec.ts ElectronNodeRemovalRevocation.spec.ts
+
+> autobyteus@1.5.16-beta.11 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 windows/__tests__/ windowsIpc.spec.ts startWindowsNode.spec.ts WindowsServerManagerShutdown.spec.ts ElectronAutomaticUpdateWiring.spec.ts ElectronInstallPreparation.spec.ts ElectronNodeRemovalRevocation.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ windows/__tests__/wslHost.spec.ts (3 tests) 5ms
+ ✓ windows/__tests__/windowsStorage.spec.ts (24 tests) 25ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (14 tests) 17ms
+ ✓ windows/__tests__/windowsSetup.spec.ts (15 tests) 14ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 6ms
+ ✓ application/__tests__/windowsIpc.spec.ts (5 tests) 6ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ application/__tests__/startWindowsNode.spec.ts (4 tests) 4ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts (3 tests) 4ms
+
+ Test Files  9 passed (9)
+      Tests  80 passed (80)
+   Start at  12:45:09
+   Duration  1.78s (transform 210ms, setup 0ms, collect 398ms, tests 86ms, environment 1ms, prepare 346ms)
+
+# exit 0

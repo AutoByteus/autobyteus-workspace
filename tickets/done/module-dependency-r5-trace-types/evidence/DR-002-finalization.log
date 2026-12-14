@@ -1,0 +1,39 @@
+# DR-002 finalization evidence · module-dependency-r5-trace-types · delivery engineer · 2026-12-14 UTC
+# Authority: DEC-005 (standing user rule, requirements-doc.md and solution-handoff.md). No release.
+
+## Commits
+base before the merge        origin/personal c1610584f068378db92d18791448a48ca588f413 (fetched 07:38, 07:39, 07:50, 07:50, 07:51 UTC; unchanged since the DR-001 merge)
+DR-001 integration merge     695a99b524b8994bf6522f3f2b829d90da78a0fa   parents e238c22144 and c1610584f0
+ticket (archive + records)   3c1ac4fd24fac7044e0d88050a1d21c4d16d9dfc   tickets/in-progress -> tickets/done: 120 renames, 6 additions (the five delivery records and DR-001-integration.log), 1 modification (agent_work_journal.md)
+merge (--no-ff)              12701d5aa7b68258ef0c9d9721980082b6da0ad5   parents c1610584f0 (first) and 3c1ac4fd24 (second)
+tree of merge 33a8b0d2e6312082422983a13d17b8423548f86f = tree of ticket 33a8b0d2e6312082422983a13d17b8423548f86f
+
+## Gates on the real commits
+DR-001 merge 695a99b524: strict module cycles, licensing, hygiene, test catalog, secret gate, both typechecks, ticket E2E, diff --check, scope oracle: see DR-001-integration.log
+staged archive: git diff --cached --check clean (evidence of other roles excluded); hygiene passed; licensing consistent
+merge target:    origin/personal = c1610584f068378db92d18791448a48ca588f413
+merge candidate: 12701d5aa7b68258ef0c9d9721980082b6da0ad5 (HEAD)
+merge   total pairs: depth 1 94; depth 2 231; depth 3 265
+merge new reciprocal folder pairs: 0
+merge removed pairs (listed, never credited): 0
+merge result: no new reciprocal folder pair (exit 0)
+merge review: no finding
+merge Licensing is consistent.
+merge Repository artifact hygiene check passed.
+merge check:test-catalog: 3588 test files in 65 groups, 718 folder lines; OK
+merge secret gate: scanning 13 commit(s) in origin/personal..HEAD
+merge secret gate: PASS (no secrets found)
+
+## Push (07:51 UTC)
+git push origin HEAD:personal  ->  c1610584f0..12701d5aa7  HEAD -> personal  (normal push, no force)
+git ls-remote origin refs/heads/personal  ->  12701d5aa7b68258ef0c9d9721980082b6da0ad5 = merge
+
+## User's checkout /home/autobyteus/workspace/autobyteus-workspace
+on personal, 0 local-only commits, 0 tracked modifications, 247 commits behind (this ticket's 13 plus 234 from other work since a3492e07f0)
+git merge --ff-only origin/personal: a3492e07f0 -> 12701d5aa7b68258ef0c9d9721980082b6da0ad5
+untracked paths unchanged: .claude/ autobyteus-application-sdk-contracts/dist/ task-plans/ web-ui-sites/ (not staged, not touched). No stash, reset, checkout or commit there.
+
+## Cleanup
+git branch -d codex/module-dependency-r5-trace-types  (merged, deleted)
+remote ticket branches: none existed (the ticket branch was never published)
+generated dist/ folders are untracked build output; never staged

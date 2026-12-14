@@ -62,6 +62,9 @@ The tools and environments where agents live and users interact.
 
 ### Testing Overview
 We follow a **colocated testing strategy** where tests live alongside the code in `__tests__` directories.
+Every test also sits in its feature group's folder, which can be a sub-folder of `__tests__`: see
+[TESTING.md, Using the test catalog](../TESTING.md#using-the-test-catalog) and run `pnpm check:test-catalog`
+from the repository root after adding or moving a test.
 *   **Philosophy**: See **[Testing Strategy in Architecture](./ARCHITECTURE.md#testing-strategy)**.
 *   **Key Commands**:
     *   `pnpm test`: Run all tests (Nuxt + Electron).

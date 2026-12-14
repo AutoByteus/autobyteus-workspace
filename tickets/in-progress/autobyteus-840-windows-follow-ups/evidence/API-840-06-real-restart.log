@@ -1,0 +1,34 @@
+# API-840-06 (AC-1) — real restart from the fixed code, then continuation after sign-in
+# command: scheduled task (logged-on user, not elevated): AutoByteus.exe (ELECTRON_RUN_AS_NODE=1) API-840-06-restart.js -> built WindowsSetup.act('restartNow') -> WslHost.run('shutdown.exe',['/r','/t','0']), nothing altered
+# commit: 309b61f9e9 (source ced93e8ea9); environment: Windows 11 Home 10.0.22631, DESKTOP-2SCELKI, installed v1.5.17-beta.2 app open on 'Restart now'; date: 2026-12-14 (PC time = UTC+1); founder approved
+# replaced: only the button press. The founder signed in by hand.
+
+=== before the restart ===
+free before: C 40.1 GB | D 135.47 GB
+boot before: 12/14/2026 09:09:43
+2026-12-14T08:56:11.553Z calling act('restartNow')
+2026-12-14T08:56:11.586Z returned | detail "" | app log []
+
+=== after the restart ===
+now: 2026-12-14 09:58:07 +01:00  |  boot: 09:56:23
+--- session:
+--- System log since 09:55 (1074 restart requested, 6006 log stopped, 6005 log started, 7001 sign-in):
+09:55:29 id=1074 The process C:\Windows\System32\shutdown.exe (DESKTOP-2SCELKI) has initiated the restart of computer DESKTOP-2SCELKI on behalf of user DESKTOP-2SCELKI\happy for the following reason: No title for this reason could be found Reason Code: 0x800000ff Shut-down Typ
+09:55:29 id=1075 The last restart/shutdown request of computer DESKTOP-2SCELKI was aborted by user DESKTOP-2SCELKI\happy 
+09:55:29 id=1074 The process C:\Windows\System32\shutdown.exe (DESKTOP-2SCELKI) has initiated the restart of computer DESKTOP-2SCELKI on behalf of user DESKTOP-2SCELKI\happy for the following reason: No title for this reason could be found Reason Code: 0x800000ff Shut-down Typ
+09:55:29 id=1075 The last restart/shutdown request of computer DESKTOP-2SCELKI was aborted by user DESKTOP-2SCELKI\happy 
+09:56:11 id=1074 The process C:\Windows\System32\shutdown.exe (DESKTOP-2SCELKI) has initiated the restart of computer DESKTOP-2SCELKI on behalf of user DESKTOP-2SCELKI\happy for the following reason: No title for this reason could be found Reason Code: 0x800000ff Shut-down Typ
+09:56:14 id=6006 The Event log service was stopped.
+09:56:31 id=6005 The Event log service was started.
+09:56:42 id=7001 User Log-on Notification for Customer Experience Improvement Program
+--- restart.log:
+2026-12-14T08:56:11.553Z calling act('restartNow')
+2026-12-14T08:56:11.586Z returned | detail "" | app log []
+--- RunOnce AutoByteusSetup still there: False
+--- AutoByteus processes:
+09:57:03 pid=9872 parent=explorer :: "D:\Program Files\AutoByteus\AutoByteus.exe" --resume-wsl=D
+09:57:04 pid=9412 parent=AutoByteus :: "D:\Program Files\AutoByteus\AutoByteus.exe" --type=gpu-process --user-data-dir="C:\Users\happy\AppData\Roaming\autobyteus" --gpu-preferences=SAAAAAAAAADgAAAEAAAAAAAAAAAAAGAAAQAAAA
+09:57:04 pid=9320 parent=AutoByteus :: "D:\Program Files\AutoByteus\AutoByteus.exe" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-GB --service-sandbox-type=none --user-data-dir="C:\Users\happy
+09:57:04 pid=9748 parent=AutoByteus :: "D:\Program Files\AutoByteus\AutoByteus.exe" --type=renderer --user-data-dir="C:\Users\happy\AppData\Roaming\autobyteus" --standard-schemes=local-file --cors-schemes=local-file --f
+09:57:06 pid=9268 parent=AutoByteus :: "D:\Program Files\AutoByteus\AutoByteus.exe" --type=utility --utility-sub-type=audio.mojom.AudioService --lang=en-GB --service-sandbox-type=audio --video-capture-use-gpu-memory-buf
+09:57:06 pid=5400 parent=AutoByteus :: "D:\Program Files\AutoByteus\AutoByteus.exe" --type=utility --utility-sub-type=video_capture.mojom.VideoCaptureService --lang=en-GB --service-sandbox-type=none --video-capture-use-

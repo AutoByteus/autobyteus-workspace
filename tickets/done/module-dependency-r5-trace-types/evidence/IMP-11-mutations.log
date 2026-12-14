@@ -1,0 +1,39 @@
+# IMP-11-mutations | bfbb10975f | 2026-12-14T06:55:06Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r5-imp-zKEmTVFz/mutate.py
+## M1 core constant value mistyped  (autobyteus-ts/src/memory/llm-request-recovery-trace.ts)
+   core recovery test: exit 1; summary 'Tests\s+\d+ failed' found; reason 'llm_request_recovery' found -> KILLED
+      Tests  2 failed (2)
+      ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      FAIL  tests/unit/memory/llm-request-recovery.test.ts > LLM request recovery boundary > restores the pre-request working context and compaction state while preserving recovery traces
+      FAIL  tests/unit/memory/llm-request-recovery.test.ts > LLM request recovery boundary > settles each captured request exactly once for either restore or commit
+   server journal renderer test: exit 1; summary 'Tests\s+\d+ failed' found; reason 'Record \(llm_request_recovery\)|llm_request_recovery' found -> KILLED
+      Tests  1 failed | 24 passed (25)
+      ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      FAIL  tests/agent-work-journal/rendering/work-journal/work-journal-file-renderer.test.ts > REQ-W2 nothing lost silently (AC-W2) > attachments appear as references, Claude background-task notices and i
+   reverted: yes
+## M2 journal case label for the recovery type mistyped  (autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts)
+   server journal renderer test: exit 1; summary 'Tests\s+\d+ failed' found; reason 'llm_request_recovery' found -> KILLED
+      Tests  1 failed | 24 passed (25)
+      ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      FAIL  tests/agent-work-journal/rendering/work-journal/work-journal-file-renderer.test.ts > REQ-W2 nothing lost silently (AC-W2) > attachments appear as references, Claude background-task notices and i
+   reverted: yes
+## M3 journal case label for the output-limit type removed  (autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts)
+   server journal renderer test: exit 1; summary 'Tests\s+\d+ failed' found; reason 'output_limit_recovery' found -> KILLED
+      Tests  1 failed | 24 passed (25)
+      ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      FAIL  tests/agent-work-journal/rendering/work-journal/work-journal-file-renderer.test.ts > REQ-W2 nothing lost silently (AC-W2) > attachments appear as references, Claude background-task notices and i
+   reverted: yes
+## M4 journal case label for the system instruction removed  (autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts)
+   server journal renderer test: exit 1; summary 'Tests\s+\d+ failed' found; reason 'system_instruction|System instructions|You are an agent' found -> KILLED
+      Tests  2 failed | 23 passed (25)
+      ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      FAIL  tests/agent-work-journal/rendering/work-journal/work-journal-file-renderer.test.ts > REQ-W2 nothing lost silently (AC-W2) > rendered + intentionally omitted records = source records
+      FAIL  tests/agent-work-journal/rendering/work-journal/work-journal-file-renderer.test.ts > REQ-W2 nothing lost silently (AC-W2) > attachments appear as references, Claude background-task notices and i
+   reverted: yes
+## M5 run-scope source event typed from the wrong constant  (autobyteus-server-ts/src/agent-memory/domain/models.ts)
+   server src typecheck: exit 2; summary 'error TS' found; reason 'SYSTEM_INSTRUCTIONS_SUPPLIED|not assignable' found -> KILLED
+      src/agent-memory/services/raw-trace-record-normalizer.ts(118,7): error TS2322: Type '{ scope: "run"; id: string; traceType: "system_instruction"; sourceEvent: "SYSTEM_INSTRUCTIONS_SUPPLIED"; content: 
+   reverted: yes
+tracked files changed after all mutations: none
+mutation result: PASS (all killed for the right reasons)
+# exit 0

@@ -1,0 +1,23 @@
+# B-PC-010-holder-program | 2026-12-14T03:48:59Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | a renamed copy of node.exe (port-holder-792.exe) listens on Windows 0.0.0.0:42817
+Mon Dec 14 03:48:59 UTC 2026
+UTC=2026-12-14T03:49:00.6341203Z starting holder
+2026-12-14T03:49:01.915Z Windows program holds 0.0.0.0:42817 pid 14256 after failed tries 0
+holder process ended
+exit=0
+# B-PC-010-holder-program (second run) | 2026-12-14T03:53:00Z | port-holder-792.exe on Windows 0.0.0.0:42817 for the later opening
+Mon Dec 14 03:53:00 UTC 2026
+UTC=2026-12-14T03:53:01.3121115Z starting holder
+2026-12-14T03:53:01.374Z Windows program holds 0.0.0.0:42817 pid 11216 after failed tries 0
+holder process ended
+exit=0
+# B-PC-010-holder-program (third run, mirrored) | 2026-12-14T04:04:46Z
+Mon Dec 14 04:04:46 UTC 2026
+UTC=2026-12-14T04:04:47.3678528Z starting holder
+holder process ended
+exit=0
+# B-PC-010-holder-program (fourth run, mirrored, started with WSL down) | 2026-12-14T04:08:16Z
+Mon Dec 14 04:08:16 UTC 2026
+UTC=2026-12-14T04:08:16.8296998Z starting holder
+2026-12-14T04:08:16.892Z Windows program holds 0.0.0.0:42817 pid 1896 after failed tries 0
+holder process ended
+exit=0

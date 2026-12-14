@@ -80,7 +80,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation';
 import { readNodeRuntimes, resetOf } from '~/services/runContinuation/nodeRuntimeReading';
-import type { FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
+import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
 
 const props = defineProps<{
   segment: TurnFailureSegment;
@@ -146,6 +146,6 @@ const onContinue = () => { void active.continueFailedTurnOf(props.segment, null)
  */
 const pickerOpen = ref(false);
 const agentDefinitionId = computed(() => active.activeAgentContext?.config.agentDefinitionId ?? '');
-const onSwitch = (launch: FailedLaunch) => { void active.continueFailedTurnOf(props.segment, launch); };
+const onSwitch = (launch: ContinueTurnSwitchTo) => { void active.continueFailedTurnOf(props.segment, launch); };
 watch(open, (value) => { if (!value) pickerOpen.value = false; });
 </script>

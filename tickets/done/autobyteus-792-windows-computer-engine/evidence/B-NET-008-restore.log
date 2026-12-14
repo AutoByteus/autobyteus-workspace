@@ -1,0 +1,60 @@
+# B-NET-008-restore | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Restore previous state by exact name, WSL shutdown when no user guests active, then reopen test copy in NAT.
+Sun Dec 13 17:57:05 UTC 2026
+after restoration: config=False; rule count=0
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 17:57:11 UTC 2026
+UTC=2026-12-13T17:57:14.0430465Z before-launch Cfree=19782885376 Dfree=117020459008
+SUCCESS: Attempted to run the scheduled task "ab-api792r8".
+2026-12-13T17:57:14.596Z 123 integrity=medium profile=e2e distribution=AutoByteus-E2E-7c09fc1c38999e6a8ef3 contract=2 Cfree=19783024640
+2026-12-13T17:57:14.622Z 148 app PID 7700
+2026-12-13T17:57:15.201Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19783024640
+2026-12-13T17:57:15.581Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19783024640
+2026-12-13T17:57:24.133Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19744751616
+Sun Dec 13 17:57:23 UTC 2026
+{"status":200,"mode":"nat","keys":["computerName","runsInContainer","wslNetworking","configuredBaseUrl","localNetwork","tailscale","vpnAddresses"],"wifi":false,"addresses":[],"info":{"drive":"D","diskBytes":6194987008,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false}}
+Sun Dec 13 17:57:25 UTC 2026
+Starter 6
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:45747 0.0.0.0:* users:(("node",pid=51,fd=33))
+verified 127.0.0.1:45747 51 server 51
+LISTEN 0      511         127.0.0.1:34235 0.0.0.0:* users:(("node",pid=51,fd=34))
+verified 127.0.0.1:34235 51 server 51
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=51,fd=35))
+verified 127.0.0.1:42817 51 server 51
+Sun Dec 13 17:57:26 UTC 2026
+config=False; rule count=0
+Sun Dec 13 17:57:30 UTC 2026
+"test window close requested"
+Close request 2026-12-13T17:57:33.7497629Z
+Elapsed=3.6299544 Task=Ready result=0 Cfree=19744604160
+2026-12-13T17:57:14.622Z 148 app PID 7700
+2026-12-13T17:57:36.244Z 21770 app exit 0 null Cfree=19744604160
+[2026-12-13T17:57:34.278Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:57:36.148Z] [INFO] [electron] Ending remaining vncuser processes:
+115 ssh-agent
+120 gpg-agent
+193 xiccd
+wait=10.0492241 s after task Ready, running=True
+wait=13.8725212 s after task Ready, running=False
+2026-12-13T17:57:51.4084951Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2

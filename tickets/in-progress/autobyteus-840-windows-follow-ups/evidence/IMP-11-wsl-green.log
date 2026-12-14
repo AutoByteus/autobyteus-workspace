@@ -1,0 +1,257 @@
+# IMP-11-wsl-green: all WSL image tests with the change (source as committed in da9cf9ba9d). macOS 26.5.2 arm64
+HEAD 438785a84f; 2026-12-14T10:23:50Z; node v22.23.1; load { 27.79 45.16 43.96 }
+uncommitted source:
+ M autobyteus-server-ts/docker/wsl/Dockerfile.wsl
+ M autobyteus-server-ts/docker/wsl/autobyteus-wsl-start
+ M autobyteus-server-ts/docker/wsl/check-archive.sh
+ M autobyteus-server-ts/docker/wsl/desktop-programs.mjs
+ M autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs
+ M autobyteus-server-ts/docker/wsl/tests/start.test.mjs
+?? autobyteus-server-ts/docker/wsl/tests/wait-for-x.test.mjs
+?? autobyteus-server-ts/docker/wsl/wait-for-x-wsl.sh
+command: env -i … node --test "autobyteus-server-ts/docker/wsl/tests/*.test.mjs"
+TAP version 13
+# Subtest: WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+ok 1 - WSL build selects the six named programs, rewrites TigerVNC and makes only the four X programs wait
+  ---
+  duration_ms: 108.411584
+  type: 'test'
+  ...
+# Subtest: build and archive reject missing
+ok 2 - build and archive reject missing
+  ---
+  duration_ms: 84.726834
+  type: 'test'
+  ...
+# Subtest: build and archive reject duplicate
+ok 3 - build and archive reject duplicate
+  ---
+  duration_ms: 75.68825
+  type: 'test'
+  ...
+# Subtest: build and archive reject wrong VNC command
+ok 4 - build and archive reject wrong VNC command
+  ---
+  duration_ms: 71.473084
+  type: 'test'
+  ...
+# Subtest: archive rejects extra sections including a prefix match or the original VNC command
+ok 5 - archive rejects extra sections including a prefix match or the original VNC command
+  ---
+  duration_ms: 177.091375
+  type: 'test'
+  ...
+# Subtest: archive rejects an X program that does not wait for the X server
+ok 6 - archive rejects an X program that does not wait for the X server
+  ---
+  duration_ms: 144.106042
+  type: 'test'
+  ...
+# Subtest: archive rejects a wait on dbus or on the X server itself
+ok 7 - archive rejects a wait on dbus or on the X server itself
+  ---
+  duration_ms: 71.440583
+  type: 'test'
+  ...
+# Subtest: archive names the server port, auxiliary loopback port and runtime callback by owner
+ok 8 - archive names the server port, auxiliary loopback port and runtime callback by owner
+  ---
+  duration_ms: 0.818083
+  type: 'test'
+  ...
+# Subtest: archive needs the actual server on its own port
+ok 9 - archive needs the actual server on its own port
+  ---
+  duration_ms: 2.024666
+  type: 'test'
+  ...
+# Subtest: even a server listener must stay on loopback and off desktop ports
+ok 10 - even a server listener must stay on loopback and off desktop ports
+  ---
+  duration_ms: 1.1855
+  type: 'test'
+  ...
+# Subtest: unidentified, desktop and unrelated node owners fail, including a shared socket
+ok 11 - unidentified, desktop and unrelated node owners fail, including a shared socket
+  ---
+  duration_ms: 0.367792
+  type: 'test'
+  ...
+# Subtest: stop sweeps detached user sessions only after starter and desktop exit
+ok 12 - stop sweeps detached user sessions only after starter and desktop exit
+  ---
+  duration_ms: 49.566709
+  type: 'test'
+  ...
+# Subtest: only residual uid 1000 tasks get KILL after the five-second grace
+ok 13 - only residual uid 1000 tasks get KILL after the five-second grace
+  ---
+  duration_ms: 223.292792
+  type: 'test'
+  ...
+# Subtest: start clears and logs orphan names before mapping folders, never on a short share call
+ok 14 - start clears and logs orphan names before mapping folders, never on a short share call
+  ---
+  duration_ms: 1035.428375
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 6 before the desktop 9
+ok 15 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 27.348917
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 16 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 29.868917
+  type: 'test'
+  ...
+# Subtest: stop rejects zero or zero-padded PIDs even with matching identities
+ok 17 - stop rejects zero or zero-padded PIDs even with matching identities
+  ---
+  duration_ms: 28.361083
+  type: 'test'
+  ...
+# Subtest: stop skips a reused single-digit PID but still stops the verified desktop
+ok 18 - stop skips a reused single-digit PID but still stops the verified desktop
+  ---
+  duration_ms: 65.416791
+  type: 'test'
+  ...
+# Subtest: start removes a leftover X99 socket and lock before the desktop starts
+ok 19 - start removes a leftover X99 socket and lock before the desktop starts
+  ---
+  duration_ms: 586.652041
+  type: 'test'
+  ...
+# Subtest: no launch line refuses before starting anything
+ok 20 - no launch line refuses before starting anything
+  ---
+  duration_ms: 10.230625
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 21 - running mode: echo " mirrored "
+  ---
+  duration_ms: 773.82275
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 22 - running mode: echo nat
+  ---
+  duration_ms: 745.039709
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 23 - running mode: return 127
+  ---
+  duration_ms: 554.256625
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 24 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 573.926792
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 25 - running mode: echo mirrored-other
+  ---
+  duration_ms: 564.324333
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 26 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 654.5955
+  type: 'test'
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 27 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 28.633125
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 28 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 653.972
+  type: 'test'
+  ...
+# Subtest: preserves a planted link and mounts a new pinned directory
+ok 29 - preserves a planted link and mounts a new pinned directory
+  ---
+  duration_ms: 692.551208
+  type: 'test'
+  ...
+# Subtest: preserves a planted file and mounts a new pinned directory
+ok 30 - preserves a planted file and mounts a new pinned directory
+  ---
+  duration_ms: 699.861875
+  type: 'test'
+  ...
+# Subtest: preserves a planted non-empty directory and mounts a new pinned directory
+ok 31 - preserves a planted non-empty directory and mounts a new pinned directory
+  ---
+  duration_ms: 713.563167
+  type: 'test'
+  ...
+# Subtest: replaces an empty user directory and keeps the new root-owned one
+ok 32 - replaces an empty user directory and keeps the new root-owned one
+  ---
+  duration_ms: 662.486709
+  type: 'test'
+  ...
+# Subtest: a move-aside collision overwrites neither entry and does not mount
+ok 33 - a move-aside collision overwrites neither entry and does not mount
+  ---
+  duration_ms: 605.34375
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 34 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 583.7455
+  type: 'test'
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+ok 35 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 738.834875
+  type: 'test'
+  ...
+# Subtest: a listening X server starts the program at once, with its arguments unchanged
+ok 36 - a listening X server starts the program at once, with its arguments unchanged
+  ---
+  duration_ms: 315.663459
+  type: 'test'
+  ...
+# Subtest: the program starts only after a late X server listens
+ok 37 - the program starts only after a late X server listens
+  ---
+  duration_ms: 401.148375
+  type: 'test'
+  ...
+# Subtest: without an X server the program still starts after the bounded wait; a plain file is no server
+ok 38 - without an X server the program still starts after the bounded wait; a plain file is no server
+  ---
+  duration_ms: 1464.071
+  type: 'test'
+  ...
+# Subtest: the default bound is 30 seconds of 0.1 s checks
+ok 39 - the default bound is 30 seconds of 0.1 s checks
+  ---
+  duration_ms: 3126.722625
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11363.21775
+exit 0

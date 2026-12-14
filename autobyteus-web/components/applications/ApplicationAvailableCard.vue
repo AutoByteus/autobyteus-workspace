@@ -43,12 +43,20 @@
         {{ busyLabel }}
       </p>
       <p
+        v-else-if="item.madeForOlderAutoByteus"
+        class="text-sm text-slate-500"
+        :title="$t('applicationsPage.card.madeForOlderTitle', { name: shown.name })"
+        data-testid="application-available-made-for-older"
+      >
+        {{ $t('applicationsPage.card.madeForOlder') }}
+      </p>
+      <p
         v-else-if="item.needsNewerAutoByteus"
         class="text-sm text-slate-500"
         :title="$t('applicationsPage.card.needsNewerTitle', { name: shown.name })"
         data-testid="application-available-needs-newer"
       >
-        {{ $t('applicationsPage.card.needsNewer') }}
+        {{ item.minimumAutoByteus ? $t('applicationsPage.card.needsMinimum', { minimum: item.minimumAutoByteus }) : $t('applicationsPage.card.needsNewer') }}
       </p>
       <button
         v-else

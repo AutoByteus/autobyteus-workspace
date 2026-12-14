@@ -1,0 +1,18 @@
+# API-04 cause 4: a navigation that aborts Studio's in-flight application list logs the line API-36 failed on (probe, 3 rounds)
+# Commit: AutoByteus 5a84ce2e6f (SDK, server, web), Lead Radar 36404ac plus this round's e2e edits. macOS arm64, 2026-12-13.
+# Temporary diagnostics lived in my scratch copy only (API-04-diag-scripts.txt); never committed.
+
+A830-PROBE round 1: held=2 errors=["Failed to fetch runtime availabilities: Error: Failed to fetch","Failed to fetch applications: ApolloError: Failed to fetch","Failed to fetch applications: ApolloError: Failed to fetch"]
+A830-PROBE round 2: held=2 errors=["Failed to fetch applications: ApolloError: Failed to fetch","Failed to fetch applications: ApolloError: Failed to fetch"]
+A830-PROBE round 3: held=2 errors=["Failed to fetch applications: ApolloError: Failed to fetch","Failed to fetch applications: ApolloError: Failed to fetch"]
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > A830-PROBE: a navigation while Studio's applications fetch is in flight 8021ms
+rc=0
+
+## the one occurrence, in the run whose UI-789-01 stopped midway (run r4)
+   → Timed out after 10000 ms waiting for: the button's idle colour again
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Error: Timed out after 10000 ms waiting for: the button's idle colour again
+     32|     if (Date.now() > deadline) throw new Error(`Timed out after ${time…
++   "console: Failed to fetch applications: ApolloError: Failed to fetch
+      Tests  2 failed | 7 passed (9)
+rc=1

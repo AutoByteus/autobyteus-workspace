@@ -1,0 +1,27 @@
+Check: IMP-14 — why the first Proofline test run failed, and the macOS dialogs it opened
+Command: npm test with HOME in a scratch folder and the Playwright Chromium started as test/helpers/browser.js starts it (no --use-mock-keychain)
+Commit: Proofline bed662f; test/helpers/browser.js is unchanged by this ticket
+Environment: macOS arm64; fresh scratch clone, env -i, HOME and TMPDIR in a new empty folder ($D); the Mac is shared, load average is in each log
+Date: 2026-12-14
+Observed: macOS opened six SecurityAgent keychain dialogs on the screen while the tests ran (one kind offers "Reset To Defaults"); Chrome hung; 3 of 123 tests failed (22, 23, 24 in browser-helper.test.js). I stopped my stuck browsers; the dialogs were closed by the user. Nothing was clicked by me.
+Cause: with no keychain in the scratch HOME, Chromium asks macOS for one. With the two flags it does not: the same tests pass (IMP-13), with no dialog.
+Look for: "not ok 22", "not ok 23", "not ok 24", "no DevTools answer on port", "# fail 3"
+
+----- excerpt of the failing run's header, failures and totals
+Mon Dec 14 07:32:41 CET 2026
+ 7:32  up 1 day, 21 mins, 8 users, load averages: 17.40 25.58 39.02
+bed662f
+env D=/private/tmp/imp830r2.Bi07dy CHROME_BIN=/Users/normy/Library/Caches/ms-playwright/chromium-1208/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing bash /private/tmp/imp830r2.Bi07dy/proofline-ci.sh
+
+140:not ok 22 - a retry that recovers is reported in the run's output, with the reason the first start failed
+147:    the script ended by itself: ETIMEDOUT
+200:not ok 23 - close() ends the browser and everything it started, and removes its profile
+208:      attempt 1 of 2: no DevTools answer on port 49336 in 45 s; the browser was still running; its stderr: (nothing)
+209:      attempt 2 of 2: no DevTools answer on port 49660 in 45 s; the browser was still running; its stderr: (nothing)
+221:not ok 24 - a launch that is never closed cannot outlive its test process: the browser is killed and its profile removed when the process ends
+228:    the script ended by itself: ETIMEDOUT
+876:# tests 123
+878:# pass 115
+879:# fail 3
+881:# skipped 5
+884:exit=1

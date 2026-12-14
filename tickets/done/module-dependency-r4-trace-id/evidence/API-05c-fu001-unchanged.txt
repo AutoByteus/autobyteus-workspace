@@ -1,0 +1,16 @@
+# API-05c-fu001-unchanged | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T20:09:04Z | Linux aarch64 | the inputs of the FU-001 failure are the same on the base and on the candidate
+# git diff --stat fba99dbaf6e470abb655c6aec567ff6674514f23 HEAD -- <the failing file, the server typecheck script and package scripts, the frontend SDK, the brief-studio app, the shared typecheck gate>
+# (empty above = none of them changed between the base and the candidate)
+# the failing file and the integration test that imports it
+applications/brief-studio/frontend-src/generated/graphql-client.ts
+autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:131:    "../../../../applications/brief-studio/frontend-src/generated/graphql-client.ts"
+# the first line of the failing file
+import type { ApplicationClient } from "@autobyteus/application-frontend-sdk";
+# the server's prepare:shared (no build of the frontend SDK)
+15:    "prepare:shared": "pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build",
+# frontend SDK declaration entry point it needs
+5:  "main": "dist/index.js",
+6:  "types": "dist/index.d.ts",
+36:  "exports": {
+38:      "import": "./dist/index.js",
+39:      "types": "./dist/index.d.ts"

@@ -35,6 +35,7 @@ graph TD
 ### 1. Frontend Client
 Built with **Nuxt 3** and **Vue 3**, the frontend is responsible for state management, UI rendering, and real-time event handling.
 *   **State Management**: Uses Pinia stores to manage concerns like `agentRunStore`, `fileExplorerStore`.
+*   **GraphQL for the current app:** `plugins/30.apollo.client.ts` creates and registers the Apollo client on each Nuxt app. Callers use `getApolloClient()` from `utils/apolloClient.ts`, which reads the current app and throws if no client was bound. The plugin and reader both import the typed field key from `utils/apollo/clientBinding.ts`. Importing the reader does not import startup code or create a client.
 *   **Real-time Updates**: heavily relies on WebSockets for streaming agent responses and file system events.
 
 ### 2. Backend Server
@@ -74,7 +75,7 @@ To ensure reliability across the "Concerns," we adopt a colocated testing strate
 *   **Scope**: Tests cover both the web frontend logic and the Electron-specific integrations.
 
 ### How We Test
-1.  **Write**: create a `__tests__` folder in your module's directory. Add `.spec.ts` (for components) or `.test.ts` (for utils) files.
+1.  **Write**: create a `__tests__` folder in your module's directory. Add `.spec.ts` (for components) or `.test.ts` (for utils) files. Where that folder already has feature-group sub-folders, put the test in its group's sub-folder ([TEST-CATALOG.md](../TEST-CATALOG.md); `pnpm check:test-catalog` from the repository root).
 2.  **Run**: Use `pnpm test` for the full suite or `pnpm test:nuxt` for faster web-only iterations.
 
 For detailed commands and performance tips, refer to the **[Testing Section in README](./README.md#testing)**.

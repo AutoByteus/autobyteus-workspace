@@ -316,3 +316,15 @@ regexTarget = "secret"
 regexes = [
   '''^691c15d153e0f7fc4bd6e20c357742fc5f7ec1b0a20f93cabba2111b6d30bd36\.?$''',
 ]
+
+# autobyteus-792: after "API-REV-002 records:" the report cites its parent
+# commit. The generic rule includes the sentence's period in the Git SHA.
+# Match only that reference in the original report revision.
+[[allowlists]]
+description = "autobyteus-792 API-REV-002 evidence commit with punctuation"
+targetRules = ["generic-api-key"]
+condition = "AND"
+commits = ["f7e312a3132d0f2e593be1f8f3c894020f6fd4eb"]
+paths = ['''^tickets/in-progress/autobyteus-792-windows-computer-engine/release-deployment-report\.md$''']
+regexTarget = "secret"
+regexes = ['''^f2a7795ef60879d684d3d36e19f6548bda452147\.$''']

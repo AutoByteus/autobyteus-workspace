@@ -1,0 +1,10 @@
+# IMP-151-note-bound-green 2026-12-14T02:54:21Z macOS 26.5.2 arm64 Node v22.23.1 load { 12.89 11.11 7.69 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/windowsSetup/__tests__/WindowsSetup.spec.ts; rc=$?; echo "--- starter"; cd autobyteus-server-ts/docker/starter && node --test --test-concurrency=1 tests/server-supervisor.test.mjs tests/node-starter.test.mjs tests/update-flow.test.mjs && exit $rc
+# excerpt: line numbers are from the full log
+67:  Test Files  1 passed (1)
+68:       Tests  22 passed (22)
+343: # tests 41
+345: # pass 41
+346: # fail 0
+351: # exit 0

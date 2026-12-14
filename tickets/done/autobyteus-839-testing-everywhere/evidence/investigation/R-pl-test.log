@@ -1,0 +1,755 @@
+Commit: LR 93fdd25 / PL bed662f / web 5827380; macOS arm64, Node v22.23.1; 2026-12-14; see investigation-notes.md R4-R8
+
+> proofline@0.3.1 test
+> node --test "test/*.test.js"
+
+TAP version 13
+# Subtest: unknown symbol plus unrelated PubMed hits ends in "no data" and never calls the writer
+ok 1 - unknown symbol plus unrelated PubMed hits ends in "no data" and never calls the writer
+  ---
+  duration_ms: 1164.460333
+  type: 'test'
+  ...
+# Subtest: a junk word that both databases still answer with a closest hit ("cancer") ends in "no data"
+ok 2 - a junk word that both databases still answer with a closest hit ("cancer") ends in "no data"
+  ---
+  duration_ms: 1522.352542
+  type: 'test'
+  ...
+# Subtest: an alias still works: HER2 resolves through the UniProt entry for ERBB2 and a dossier is written
+ok 3 - an alias still works: HER2 resolves through the UniProt entry for ERBB2 and a dossier is written
+  ---
+  duration_ms: 1525.86225
+  type: 'test'
+  ...
+# Subtest: FU-001: when UniProt and Open Targets both cannot be reached, the run fails with SOURCES_UNREACHABLE, not "no data"
+ok 4 - FU-001: when UniProt and Open Targets both cannot be reached, the run fails with SOURCES_UNREACHABLE, not "no data"
+  ---
+  duration_ms: 1523.572291
+  type: 'test'
+  ...
+# Subtest: FU-001: one gene database answering is enough to say "no data" for an unknown name
+ok 5 - FU-001: one gene database answering is enough to say "no data" for an unknown name
+  ---
+  duration_ms: 1525.539791
+  type: 'test'
+  ...
+# Subtest: a stopped run is not reported as an outage: the signal is rethrown
+ok 6 - a stopped run is not reported as an outage: the signal is rethrown
+  ---
+  duration_ms: 760.979875
+  type: 'test'
+  ...
+# Subtest: validation: a good body passes; question length, sources and target are enforced
+ok 7 - validation: a good body passes; question length, sources and target are enforced
+  ---
+  duration_ms: 1.57975
+  type: 'test'
+  ...
+# Subtest: validation of the conversation history: at most 4 pairs, each turn clipped to 600 characters
+ok 8 - validation of the conversation history: at most 4 pairs, each turn clipped to 600 characters
+  ---
+  duration_ms: 0.309917
+  type: 'test'
+  ...
+# Subtest: paperIds replace the old `fulltext` field; the whole body is bounded (150 KB)
+ok 9 - paperIds replace the old `fulltext` field; the whole body is bounded (150 KB)
+  ---
+  duration_ms: 0.757416
+  type: 'test'
+  ...
+# Subtest: answer path: verified claims, an unverified claim is kept and flagged, an unknown source id is dropped
+ok 10 - answer path: verified claims, an unverified claim is kept and flagged, an unknown source id is dropped
+  ---
+  duration_ms: 25.919791
+  type: 'test'
+  ...
+# Subtest: notFound path: the model says so, or answers without any usable claim
+ok 11 - notFound path: the model says so, or answers without any usable claim
+  ---
+  duration_ms: 0.910666
+  type: 'test'
+  ...
+# Subtest: follow-up: earlier turns go to the model as context, but quotes are verified against the SOURCES only
+ok 12 - follow-up: earlier turns go to the model as context, but quotes are verified against the SOURCES only
+  ---
+  duration_ms: 0.361667
+  type: 'test'
+  ...
+# Subtest: on CI a browser is present, so the page tests and the tests below are not skipped
+ok 13 - on CI a browser is present, so the page tests and the tests below are not skipped
+  ---
+  duration_ms: 0.562458
+  type: 'test'
+  ...
+# Subtest: a browser that starts and never opens its DevTools port: the launch fails with the reason, within a bound, and leaves nothing behind
+ok 14 - a browser that starts and never opens its DevTools port: the launch fails with the reason, within a bound, and leaves nothing behind
+  ---
+  duration_ms: 2056.441375
+  type: 'test'
+  ...
+# Subtest: a browser that exits at once with a status and a message: both are in the Error, and the launch does not wait out its time limit
+ok 15 - a browser that exits at once with a status and a message: both are in the Error, and the launch does not wait out its time limit
+  ---
+  duration_ms: 759.712667
+  type: 'test'
+  ...
+# Subtest: a browser that cannot be started at all is reported as that
+ok 16 - a browser that cannot be started at all is reported as that
+  ---
+  duration_ms: 252.865584
+  type: 'test'
+  ...
+# Subtest: a browser that opens its DevTools connection and never answers: the launch fails with the reason, within a bound, and leaves nothing behind
+ok 17 - a browser that opens its DevTools connection and never answers: the launch fails with the reason, within a bound, and leaves nothing behind
+  ---
+  duration_ms: 1520.877292
+  type: 'test'
+  ...
+# Subtest: a browser that ignores SIGTERM is ended with SIGKILL, and nothing of it is left
+ok 18 - a browser that ignores SIGTERM is ended with SIGKILL, and nothing of it is left
+  ---
+  duration_ms: 3508.827833
+  type: 'test'
+  ...
+# Subtest: the run does not hang: a failed launch lets its test process end by itself, and the stand-in browser is gone
+ok 19 - the run does not hang: a failed launch lets its test process end by itself, and the stand-in browser is gone
+  ---
+  duration_ms: 1070.051084
+  type: 'test'
+  ...
+# Subtest: the browser starts without D-Bus and with the rest of the environment; the test process's own environment is not changed
+ok 20 - the browser starts without D-Bus and with the rest of the environment; the test process's own environment is not changed
+  ---
+  duration_ms: 505.349834
+  type: 'test'
+  ...
+# browser helper: started on attempt 2 of 3 after: attempt 1 of 3: the browser stopped before it answered on DevTools port 64158; the browser exited with status 9; its stderr: stand-in browser: the first start fails
+# Subtest: a first start that fails is retried and the second start is used
+ok 21 - a first start that fails is retried and the second start is used
+  ---
+  duration_ms: 1138.38375
+  type: 'test'
+  ...
+# Subtest: a retry that recovers is reported in the run's output, with the reason the first start failed
+ok 22 - a retry that recovers is reported in the run's output, with the reason the first start failed
+  ---
+  duration_ms: 1200.867708
+  type: 'test'
+  ...
+# Subtest: close() ends the browser and everything it started, and removes its profile
+ok 23 - close() ends the browser and everything it started, and removes its profile
+  ---
+  duration_ms: 477.089459
+  type: 'test'
+  ...
+# Subtest: a launch that is never closed cannot outlive its test process: the browser is killed and its profile removed when the process ends
+ok 24 - a launch that is never closed cannot outlive its test process: the browser is killed and its profile removed when the process ends
+  ---
+  duration_ms: 819.223875
+  type: 'test'
+  ...
+# Subtest: a clean tree passes, and an obvious fake key is not mistaken for a real one
+ok 25 - a clean tree passes, and an obvious fake key is not mistaken for a real one
+  ---
+  duration_ms: 121.514
+  type: 'test'
+  ...
+# Subtest: the shape of a real key fails the scan; the output names the file and never contains the value
+ok 26 - the shape of a real key fails the scan; the output names the file and never contains the value
+  ---
+  duration_ms: 91.653416
+  type: 'test'
+  ...
+# Subtest: an env-file line with a long value fails too; without --tree or --keys the script says how to use it
+ok 27 - an env-file line with a long value fails too; without --tree or --keys the script says how to use it
+  ---
+  duration_ms: 120.662208
+  type: 'test'
+  ...
+# Subtest: ask: a valid question is answered with its claims verified, and the result says how much full text it had
+ok 28 - ask: a valid question is answered with its claims verified, and the result says how much full text it had
+  ---
+  duration_ms: 23.696917
+  type: 'test'
+  ...
+# Subtest: AR-005: paper ids that are not in the backend cache are skipped, and the result says so (found < requested) while the answer comes from the abstracts
+ok 29 - AR-005: paper ids that are not in the backend cache are skipped, and the result says so (found < requested) while the answer comes from the abstracts
+  ---
+  duration_ms: 0.868209
+  type: 'test'
+  ...
+# Subtest: ask: invalid input, no key, an unreachable model and a model error are results with a code, never an exception
+ok 30 - ask: invalid input, no key, an unreachable model and a model error are results with a code, never an exception
+  ---
+  duration_ms: 1.64025
+  type: 'test'
+  ...
+# Subtest: AR-006: a question that stalls ends at its own deadline with TIMEOUT and the question message; the default deadline is 75 s
+ok 31 - AR-006: a question that stalls ends at its own deadline with TIMEOUT and the question message; the default deadline is 75 s
+  ---
+  duration_ms: 151.211
+  type: 'test'
+  ...
+# Subtest: readFullText: reads the dossier's PubMed papers into the cache (C4), then ask finds them by id; read and of are reported (FU-012)
+ok 32 - readFullText: reads the dossier's PubMed papers into the cache (C4), then ask finds them by id; read and of are reported (FU-012)
+  ---
+  duration_ms: 225.627375
+  type: 'test'
+  ...
+# Subtest: readFullText: a dossier without PubMed papers is answered at once; invalid bodies, no key and a lost model service are results with a code
+ok 33 - readFullText: a dossier without PubMed papers is answered at once; invalid bodies, no key and a lost model service are results with a code
+  ---
+  duration_ms: 0.388709
+  type: 'test'
+  ...
+# Subtest: the BASE_URL the commands call is the Token Factory API
+ok 34 - the BASE_URL the commands call is the Token Factory API
+  ---
+  duration_ms: 0.466208
+  type: 'test'
+  ...
+# Subtest: a run: events in the contract order, then close 1000; onMessage returns at once; the key goes to the model only
+ok 35 - a run: events in the contract order, then close 1000; onMessage returns at once; the key goes to the model only
+  ---
+  duration_ms: 1168.504708
+  type: 'test'
+  ...
+# Subtest: CR-001: another configured model is named in the run status, and the start event carries its id
+ok 36 - CR-001: another configured model is named in the run status, and the start event carries its id
+  ---
+  duration_ms: 1516.511458
+  type: 'test'
+  ...
+# Subtest: no key saved: one KEY_NOT_SET error, then close; no model or database call is made
+ok 37 - no key saved: one KEY_NOT_SET error, then close; no model or database call is made
+  ---
+  duration_ms: 11.464708
+  type: 'test'
+  ...
+# Subtest: a vault that cannot be read: KEY_UNAVAILABLE
+ok 38 - a vault that cannot be read: KEY_UNAVAILABLE
+  ---
+  duration_ms: 11.7375
+  type: 'test'
+  ...
+# Subtest: AR-003: a first frame that is binary, not JSON, not a run or not a valid target ends in INVALID_INPUT, with no model call
+ok 39 - AR-003: a first frame that is binary, not JSON, not a run or not a valid target ends in INVALID_INPUT, with no model call
+  ---
+  duration_ms: 76.976375
+  type: 'test'
+  ...
+# Subtest: AR-003: only the first frame counts; later text or binary frames are ignored and start nothing
+ok 40 - AR-003: only the first frame counts; later text or binary frames are ignored and start nothing
+  ---
+  duration_ms: 1422.257125
+  type: 'test'
+  ...
+# Subtest: FU-001: both gene databases down is the error SOURCES_UNREACHABLE; FU-003: an unreachable model; a model error with its status
+ok 41 - FU-001: both gene databases down is the error SOURCES_UNREACHABLE; FU-003: an unreachable model; a model error with its status
+  ---
+  duration_ms: 1540.9335
+  type: 'test'
+  ...
+# Subtest: AR-001: the page closes while a tool call is in flight: no error event, no rejection escapes, the process stays up
+ok 42 - AR-001: the page closes while a tool call is in flight: no error event, no rejection escapes, the process stays up
+  ---
+  duration_ms: 790.116792
+  type: 'test'
+  ...
+# Subtest: AR-002: the hard stop ends a stalled run with TIMEOUT and closes; a page close ends the same stall with no event
+ok 43 - AR-002: the hard stop ends a stalled run with TIMEOUT and closes; a page close ends the same stall with no event
+  ---
+  duration_ms: 183.785167
+  type: 'test'
+  ...
+# Subtest: a run needs no cleanup between sessions: two routes in a row do not share state
+ok 44 - a run needs no cleanup between sessions: two routes in a row do not share state
+  ---
+  duration_ms: 2820.014917
+  type: 'test'
+  ...
+# Subtest: a ProoflineError keeps its code and its message; a code has a default message
+ok 45 - a ProoflineError keeps its code and its message; a code has a default message
+  ---
+  duration_ms: 0.802666
+  type: 'test'
+  ...
+# Subtest: a missing key says what it is needed for: one message per action, one code; the key being unavailable is one message for all
+ok 46 - a missing key says what it is needed for: one message per action, one code; the key being unavailable is one message for all
+  ---
+  duration_ms: 0.199041
+  type: 'test'
+  ...
+# Subtest: any other error is FAILED with at most 200 characters of its message
+ok 47 - any other error is FAILED with at most 200 characters of its message
+  ---
+  duration_ms: 0.076542
+  type: 'test'
+  ...
+# Subtest: TIMEOUT comes only from a deadline signal that has fired, with the caller's message
+ok 48 - TIMEOUT comes only from a deadline signal that has fired, with the caller's message
+  ---
+  duration_ms: 1.710542
+  type: 'test'
+  ...
+# Subtest: when the page is gone there is nobody to tell: null, even with a fired deadline
+ok 49 - when the page is gone there is nobody to tell: null, even with a fired deadline
+  ---
+  duration_ms: 0.124417
+  type: 'test'
+  ...
+# Subtest: events go out in order as JSON text, and flush waits for them
+ok 50 - events go out in order as JSON text, and flush waits for them
+  ---
+  duration_ms: 16.229875
+  type: 'test'
+  ...
+# Subtest: a failed send closes the channel: later events are dropped, nothing throws, nothing rejects
+ok 51 - a failed send closes the channel: later events are dropped, nothing throws, nothing rejects
+  ---
+  duration_ms: 22.115666
+  type: 'test'
+  ...
+# Subtest: a send that throws at once (not a promise) and an event that cannot be serialized are both contained
+ok 52 - a send that throws at once (not a promise) and an event that cannot be serialized are both contained
+  ---
+  duration_ms: 0.374209
+  type: 'test'
+  ...
+# Subtest: the status line and the fine print count the same papers, and the passages are the sum over those papers
+ok 53 - the status line and the fine print count the same papers, and the passages are the sum over those papers
+  ---
+  duration_ms: 1.116583
+  type: 'test'
+  ...
+# Subtest: a separate total that disagrees with the list is never shown: two papers cannot come with 407 passages
+ok 54 - a separate total that disagrees with the list is never shown: two papers cannot come with 407 passages
+  ---
+  duration_ms: 0.153167
+  type: 'test'
+  ...
+# Subtest: one paper is singular; nothing found and malformed input say so without numbers
+ok 55 - one paper is singular; nothing found and malformed input say so without numbers
+  ---
+  duration_ms: 0.206625
+  type: 'test'
+  ...
+# Subtest: passages are cut at sentence ends, about 800 characters, and tiny fragments are dropped
+ok 56 - passages are cut at sentence ends, about 800 characters, and tiny fragments are dropped
+  ---
+  duration_ms: 1.72125
+  type: 'test'
+  ...
+# Subtest: JATS: title, licence, sections as passage labels; figures and references are not read
+ok 57 - JATS: title, licence, sections as passage labels; figures and references are not read
+  ---
+  duration_ms: 0.957125
+  type: 'test'
+  ...
+# Subtest: topK returns the nearest items first
+ok 58 - topK returns the nearest items first
+  ---
+  duration_ms: 0.144459
+  type: 'test'
+  ...
+# Subtest: providers are tried in order and the second only gets the PMIDs the first did not resolve; failures and abstract-only papers are skipped; results are cached
+ok 59 - providers are tried in order and the second only gets the PMIDs the first did not resolve; failures and abstract-only papers are skipped; results are cached
+  ---
+  duration_ms: 16.128625
+  type: 'test'
+  ...
+# Subtest: at most 6 papers per dossier, and no second provider once the cap is reached
+ok 60 - at most 6 papers per dossier, and no second provider once the cap is reached
+  ---
+  duration_ms: 3.339
+  type: 'test'
+  ...
+# Subtest: the question picks the closest passages; they become citable sources F1.. and quotes verify against the PASSAGE text only
+ok 61 - the question picks the closest passages; they become citable sources F1.. and quotes verify against the PASSAGE text only
+  ---
+  duration_ms: 3.191083
+  type: 'test'
+  ...
+# Subtest: names are compared ignoring case, dashes, spaces and punctuation
+ok 62 - names are compared ignoring case, dashes, spaces and punctuation
+  ---
+  duration_ms: 0.841208
+  type: 'test'
+  ...
+# Subtest: a target is grounded only when a retrieved UniProt/Open Targets record is known by that name
+ok 63 - a target is grounded only when a retrieved UniProt/Open Targets record is known by that name
+  ---
+  duration_ms: 0.140209
+  type: 'test'
+  ...
+# Subtest: the registry collects record names from sources but does not keep them on the sources
+ok 64 - the registry collects record names from sources but does not keep them on the sources
+  ---
+  duration_ms: 0.127042
+  type: 'test'
+  ...
+# Subtest: REQ-1: target must be letters, digits or dashes up to 40 characters
+ok 65 - REQ-1: target must be letters, digits or dashes up to 40 characters
+  ---
+  duration_ms: 0.720583
+  type: 'test'
+  ...
+# Subtest: no browser storage, cookies or popups
+ok 66 - no browser storage, cookies or popups
+  ---
+  duration_ms: 1.06
+  type: 'test'
+  ...
+# Subtest: no absolute URL into the node: the page reads only its own files by relative URL and the backend through the SDK client
+ok 67 - no absolute URL into the node: the page reads only its own files by relative URL and the backend through the SDK client
+  ---
+  duration_ms: 0.649416
+  type: 'test'
+  ...
+# Subtest: a link that leaves the page opens in a new context without access to it
+ok 68 - a link that leaves the page opens in a new context without access to it
+  ---
+  duration_ms: 0.270458
+  type: 'test'
+  ...
+# Subtest: every backend call goes through the application client the entry hands down; only app.js imports the SDK
+ok 69 - every backend call goes through the application client the entry hands down; only app.js imports the SDK
+  ---
+  duration_ms: 0.18425
+  type: 'test'
+  ...
+# Subtest: the notices are kept word for word on the page
+ok 70 - the notices are kept word for word on the page
+  ---
+  duration_ms: 0.068417
+  type: 'test'
+  ...
+# Subtest: the least recently used entry goes first; reading an entry keeps it
+ok 71 - the least recently used entry goes first; reading an entry keeps it
+  ---
+  duration_ms: 0.819375
+  type: 'test'
+  ...
+# Subtest: a stored null is a value (a PMID with no open-access copy), not a miss
+ok 72 - a stored null is a value (a PMID with no open-access copy), not a miss
+  ---
+  duration_ms: 0.082958
+  type: 'test'
+  ...
+# Subtest: C1: the three configuration fields, with the key required and secret, the model defaulted, and the NCBI key optional
+ok 73 - C1: the three configuration fields, with the key required and secret, the model defaulted, and the NCBI key optional
+  ---
+  duration_ms: 1.023125
+  type: 'test'
+  ...
+# Subtest: the manifest and the backend agree: id, ids of commands and query, one WebSocket route, definition contract 7
+ok 74 - the manifest and the backend agree: id, ids of commands and query, one WebSocket route, definition contract 7
+  ---
+  duration_ms: 0.159791
+  type: 'test'
+  ...
+# Subtest: the package: version 0.3.1, Apache-2.0, only the SDKs as runtime dependencies, the devkit as a dev dependency
+ok 75 - the package: version 0.3.1, Apache-2.0, only the SDKs as runtime dependencies, the devkit as a dev dependency
+  ---
+  duration_ms: 0.0705
+  type: 'test'
+  ...
+# Subtest: the key goes only into the Authorization header; the model is the client's unless a call names another
+ok 76 - the key goes only into the Authorization header; the model is the client's unless a call names another
+  ---
+  duration_ms: 15.267125
+  type: 'test'
+  ...
+# Subtest: FU-003: a network failure is MODEL_UNREACHABLE with the plain message, not "fetch failed"
+ok 77 - FU-003: a network failure is MODEL_UNREACHABLE with the plain message, not "fetch failed"
+  ---
+  duration_ms: 0.425125
+  type: 'test'
+  ...
+# Subtest: an HTTP error status is MODEL_ERROR with the status and nothing else; 4xx is not retried; 503 is retried
+ok 78 - an HTTP error status is MODEL_ERROR with the status and nothing else; 4xx is not retried; 503 is retried
+  ---
+  duration_ms: 701.404625
+  type: 'test'
+  ...
+# Subtest: the caller's own signal is rethrown untouched, so its owner can name the failure (page closed, hard stop, deadline)
+ok 79 - the caller's own signal is rethrown untouched, so its owner can name the failure (page closed, hard stop, deadline)
+  ---
+  duration_ms: 42.194041
+  type: 'test'
+  ...
+# Subtest: a request that times out by itself is MODEL_UNREACHABLE
+ok 80 - a request that times out by itself is MODEL_UNREACHABLE
+  ---
+  duration_ms: 32.068584
+  type: 'test'
+  ...
+# Subtest: chatJson asks once more with a correction when the answer is not JSON
+ok 81 - chatJson asks once more with a correction when the answer is not JSON
+  ---
+  duration_ms: 1.340125
+  type: 'test'
+  ...
+# Subtest: embeddings: ordered by index, batched, token count summed; an HTTP error is not retried
+ok 82 - embeddings: ordered by index, batched, token count summed; an HTTP error is not retried
+  ---
+  duration_ms: 1.115625
+  type: 'test'
+  ...
+# Subtest: prices are read once per base URL and then served from the table (prices only, no key)
+ok 83 - prices are read once per base URL and then served from the table (prices only, no key)
+  ---
+  duration_ms: 0.500166
+  type: 'test'
+  ...
+# Subtest: the default model keeps the name the page shipped with
+ok 84 - the default model keeps the name the page shipped with
+  ---
+  duration_ms: 0.466
+  type: 'test'
+  ...
+# Subtest: another model is named by its id without the vendor prefix
+ok 85 - another model is named by its id without the vendor prefix
+  ---
+  duration_ms: 0.100166
+  type: 'test'
+  ...
+# Subtest: the NCBI key is sent as api_key only when there is one, and an error never contains it
+ok 86 - the NCBI key is sent as api_key only when there is one, and an error never contains it
+  ---
+  duration_ms: 507.112708
+  type: 'test'
+  ...
+# Subtest: HTTP 429 is retried with backoff and then succeeds; any other status is not retried
+ok 87 - HTTP 429 is retried with backoff and then succeeds; any other status is not retried
+  ---
+  duration_ms: 1493.585958
+  type: 'test'
+  ...
+# Subtest: calls from concurrent runs share one queue with a gap (faster with a key)
+ok 88 - calls from concurrent runs share one queue with a gap (faster with a key)
+  ---
+  duration_ms: 1636.898542
+  type: 'test'
+  ...
+# Subtest: an aborted run makes no NCBI request
+ok 89 - an aborted run makes no NCBI request
+  ---
+  duration_ms: 111.855375
+  type: 'test'
+  ...
+# Subtest: FU-012: the PubMed -> PMC link of a PMID is asked for once; misses are remembered too; only unknown PMIDs are sent
+ok 90 - FU-012: the PubMed -> PMC link of a PMID is asked for once; misses are remembered too; only unknown PMIDs are sent
+  ---
+  duration_ms: 494.044417
+  type: 'test'
+  ...
+# Subtest: AR-007: the link cache is bounded: the least recently used PMIDs go first, and a request larger than the bound is still answered whole
+ok 91 - AR-007: the link cache is bounded: the least recently used PMIDs go first, and a request larger than the bound is still answered whole
+  ---
+  duration_ms: 496.363459
+  type: 'test'
+  ...
+# Subtest: the rendered page
+    # Subtest: a live run: progress, steps, the dossier with its verification, each claim with the link to its source, the metrics
+    ok 1 - a live run: progress, steps, the dossier with its verification, each claim with the link to its source, the metrics
+      ---
+      duration_ms: 857.775458
+      type: 'test'
+      ...
+    # Subtest: the chat: full text read first ("Read N of M papers"), the answer with its verification, the call with paper ids
+    ok 2 - the chat: full text read first ("Read N of M papers"), the answer with its verification, the call with paper ids
+      ---
+      duration_ms: 1030.454417
+      type: 'test'
+      ...
+    # Subtest: a lost full-text cache: the answer says it came from abstracts, and the papers are read again
+    ok 3 - a lost full-text cache: the answer says it came from abstracts, and the papers are read again
+      ---
+      duration_ms: 934.80775
+      type: 'test'
+      ...
+    # Subtest: a question that hits its deadline shows the backend's message in the chat
+    ok 4 - a question that hits its deadline shows the backend's message in the chat
+      ---
+      duration_ms: 931.560625
+      type: 'test'
+      ...
+    # Subtest: error events and a dropped connection: the message is shown, nothing half-built stays, the button comes back
+    ok 5 - error events and a dropped connection: the message is shown, nothing half-built stays, the button comes back
+      ---
+      duration_ms: 757.986625
+      type: 'test'
+      ...
+    # Subtest: no key saved: the setup hint shows (status query), the saved examples and the evaluation view work without a backend
+    ok 6 - no key saved: the setup hint shows (status query), the saved examples and the evaluation view work without a backend
+      ---
+      duration_ms: 232.035792
+      type: 'test'
+      ...
+    # Subtest: CR-001: the default model keeps the shipped wording; another configured model is named in the trust strip, the footer and the run's first line
+    ok 7 - CR-001: the default model keeps the shipped wording; another configured model is named in the trust strip, the footer and the run's first line
+      ---
+      duration_ms: 433.867667
+      type: 'test'
+      ...
+    # Subtest: a page with its own origin: every source title and the evaluation footer link is a link that opens a new tab; no URL text, no Copy link, no notice
+    ok 8 - a page with its own origin: every source title and the evaluation footer link is a link that opens a new tab; no URL text, no Copy link, no notice
+      ---
+      duration_ms: 4008.994875
+      type: 'test'
+      ...
+    # Subtest: inside a node (an opaque origin, no popups): the same links, which the page leaves for AutoByteus to open; a citation leads to its claim and is the page's own
+    ok 9 - inside a node (an opaque origin, no popups): the same links, which the page leaves for AutoByteus to open; a citation leads to its claim and is the page's own
+      ---
+      duration_ms: 3941.155417
+      type: 'test'
+      ...
+    # Subtest: a key refusal names the refused action and brings the setup note up to date: a run, full text, a question; any other failure keeps its own text
+    ok 10 - a key refusal names the refused action and brings the setup note up to date: a run, full text, a question; any other failure keeps its own text
+      ---
+      duration_ms: 2573.011667
+      type: 'test'
+      ...
+    # Subtest: FU-004: at 390 × 844 the notice shows together with the form, without scrolling
+    ok 11 - FU-004: at 390 × 844 the notice shows together with the form, without scrolling
+      ---
+      duration_ms: 321.309792
+      type: 'test'
+      ...
+    1..11
+ok 92 - the rendered page
+  ---
+  duration_ms: 16831.843709
+  type: 'test'
+  ...
+# Subtest: parses id, title, year, journal and labelled abstract; decodes entities; skips articles without abstract
+ok 93 - parses id, title, year, journal and labelled abstract; decodes entities; skips articles without abstract
+  ---
+  duration_ms: 0.871
+  type: 'test'
+  ...
+# Subtest: a tag v* starts the release; its job needs the verify job, which is ci.yml called as a workflow; the steps run in order
+ok 94 - a tag v* starts the release; its job needs the verify job, which is ci.yml called as a workflow; the steps run in order
+  ---
+  duration_ms: 0.865958
+  type: 'test'
+  ...
+# Subtest: ci.yml: install with the dev dependencies, test, scan, build, validate with the engine of the named release
+ok 95 - ci.yml: install with the dev dependencies, test, scan, build, validate with the engine of the named release
+  ---
+  duration_ms: 0.13975
+  type: 'test'
+  ...
+# Subtest: ci.yml: a hung check ends as a failed job in minutes: the job and its Tests step have a time limit
+ok 96 - ci.yml: a hung check ends as a failed job in minutes: the job and its Tests step have a time limit
+  ---
+  duration_ms: 0.120666
+  type: 'test'
+  ...
+# Subtest: the tools check reads each tool's identity and archives nothing, so a busy folder cannot turn the step-running tests off
+ok 97 - the tools check reads each tool's identity and archives nothing, so a busy folder cannot turn the step-running tests off
+  ---
+  duration_ms: 0.406875
+  type: 'test'
+  ...
+# Subtest: the tools check names what is missing: no tar, a tar that is not GNU (macOS), no sha256sum
+ok 98 - the tools check names what is missing: no tar, a tar that is not GNU (macOS), no sha256sum
+  ---
+  duration_ms: 0.223708
+  type: 'test'
+  ...
+# Subtest: on CI the step-running tests cannot be skipped: a missing tool fails here
+ok 99 - on CI the step-running tests cannot be skipped: a missing tool fails here
+  ---
+  duration_ms: 0.056208
+  type: 'test'
+  ...
+# Subtest: the GNU tar here accepts the options the package step uses (a failure is loud, never a skip)
+ok 100 - the GNU tar here accepts the options the package step uses (a failure is loud, never a skip) # SKIP needs GNU tar and sha256sum, as on the release runner: tar is not GNU tar (bsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8 )
+  ---
+  duration_ms: 0.101
+  type: 'test'
+  ...
+# Subtest: the tag check passes for the package version and records it; any other tag fails with a message and records nothing
+ok 101 - the tag check passes for the package version and records it; any other tag fails with a message and records nothing # SKIP needs GNU tar and sha256sum, as on the release runner: tar is not GNU tar (bsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8 )
+  ---
+  duration_ms: 0.035833
+  type: 'test'
+  ...
+# Subtest: the package step makes proofline-<version>.tar.gz with only the application and the README, owned by 0/0, and a checksum that verifies
+ok 102 - the package step makes proofline-<version>.tar.gz with only the application and the README, owned by 0/0, and a checksum that verifies # SKIP needs GNU tar and sha256sum, as on the release runner: tar is not GNU tar (bsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8 )
+  ---
+  duration_ms: 0.262125
+  type: 'test'
+  ...
+# Subtest: the package step refuses a package that is not exactly the application and the README: a stray file, no README, no manifest
+ok 103 - the package step refuses a package that is not exactly the application and the README: a stray file, no README, no manifest # SKIP needs GNU tar and sha256sum, as on the release runner: tar is not GNU tar (bsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8 )
+  ---
+  duration_ms: 0.330417
+  type: 'test'
+  ...
+# Subtest: the publish step creates the release for the tag with both assets, and marks a hyphenated version a pre-release
+ok 104 - the publish step creates the release for the tag with both assets, and marks a hyphenated version a pre-release # SKIP needs GNU tar and sha256sum, as on the release runner: tar is not GNU tar (bsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8 )
+  ---
+  duration_ms: 0.094042
+  type: 'test'
+  ...
+# Subtest: a saved key: state SET, the key resolves to its value, the model default applies
+ok 105 - a saved key: state SET, the key resolves to its value, the model default applies
+  ---
+  duration_ms: 0.6625
+  type: 'test'
+  ...
+# Subtest: a chosen model and an NCBI key are read
+ok 106 - a chosen model and an NCBI key are read
+  ---
+  duration_ms: 0.087792
+  type: 'test'
+  ...
+# Subtest: no key: resolveKey throws KEY_NOT_SET; a vault that cannot be read: KEY_UNAVAILABLE; an unreadable configuration: KEY_UNAVAILABLE
+ok 107 - no key: resolveKey throws KEY_NOT_SET; a vault that cannot be read: KEY_UNAVAILABLE; an unreadable configuration: KEY_UNAVAILABLE
+  ---
+  duration_ms: 0.440875
+  type: 'test'
+  ...
+# Subtest: C5 status: model, key state and whether an NCBI key is set; never a key value
+ok 108 - C5 status: model, key state and whether an NCBI key is set; never a key value
+  ---
+  duration_ms: 1.154542
+  type: 'test'
+  ...
+# Subtest: verbatim quote is verified, ignoring case, punctuation and whitespace
+ok 109 - verbatim quote is verified, ignoring case, punctuation and whitespace
+  ---
+  duration_ms: 1.229292
+  type: 'test'
+  ...
+# Subtest: paraphrase, wrong source text and empty quote are not verified
+ok 110 - paraphrase, wrong source text and empty quote are not verified
+  ---
+  duration_ms: 0.103958
+  type: 'test'
+  ...
+# Subtest: an ellipsis joins fragments that each occur in the source
+ok 111 - an ellipsis joins fragments that each occur in the source
+  ---
+  duration_ms: 0.65725
+  type: 'test'
+  ...
+# Subtest: verifyDossier flags each claim and counts them
+ok 112 - verifyDossier flags each claim and counts them
+  ---
+  duration_ms: 0.627
+  type: 'test'
+  ...
+1..112
+# tests 123
+# suites 0
+# pass 118
+# fail 0
+# cancelled 0
+# skipped 5
+# todo 0
+# duration_ms 17123.9835

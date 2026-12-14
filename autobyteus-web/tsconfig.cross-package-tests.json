@@ -13,13 +13,13 @@
   "include": [
     ".nuxt/nuxt.d.ts",
     "types/**/*.d.ts",
-    "components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts",
+    "components/conversation/__tests__/conversation-view/UserMessageStoredUploadNames.spec.ts",
     "services/runHydration/__tests__/acceptedInputIdentity.spec.ts",
-    "tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts",
-    "tests/integration/novnc-desktop-stream-filter-contract.integration.test.ts",
-    "tests/integration/voice-input-extension.integration.test.ts",
-    "tests/integration/private-network-one-click-pair.integration.test.ts",
-    "tests/integration/server-setting-descriptions-catalog.integration.test.ts"
+    "tests/integration/codex-runtime/codex-turn-lifecycle-native-to-live-projection.integration.test.ts",
+    "tests/integration/computers/novnc-desktop-stream-filter-contract.integration.test.ts",
+    "tests/integration/extensions/voice-input-extension.integration.test.ts",
+    "tests/integration/remote-collaboration/private-network-one-click-pair.integration.test.ts",
+    "tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts"
   ],
   "exclude": []
 }

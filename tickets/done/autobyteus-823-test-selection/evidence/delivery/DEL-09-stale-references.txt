@@ -1,0 +1,2 @@
+# DEL-09 references to moved old paths, tree b508773bf7 (merge 73af8c68f7 plus the two docs commits) (python3 -I DEL-stale-refs.py <root> <ticket folder>)
+moves read: 1155; tracked files read: 9822; hits: 0

@@ -1,0 +1,258 @@
+# B-NET-007-wifi | 2026-12-13 | 05604f6fe0 | Windows 11 x64 WSL2 and Mac arm64 client | saved configuration, firewall, UI WSL restart, ss, QR client, GraphQL, mDNS, disable
+Sun Dec 13 16:25:15 UTC 2026
+Verified test app, sole owned guest, 192.168.2.137, no config/rule; Cfree=19834351616
+created temporary 33 byte file, SHA256=F0257C640F72D3300E8802F7878CEFA85374D2CBBDE465F8D32ECF7294BD9311
+Sun Dec 13 16:25:21 UTC 2026
+{"Name":"ab-api792r7-42817","Direction":1,"VMCreatorId":"{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}","LocalPorts":"42817","Protocol":"TCP","Action":2,"Enabled":1}
+Sun Dec 13 16:25:23 UTC 2026
+{"status":200,"mode":"nat","keys":["computerName","runsInContainer","wslNetworking","configuredBaseUrl","localNetwork","tailscale","vpnAddresses"],"wifi":false,"addresses":[],"info":{"drive":"D","diskBytes":6153043968,"version":"1.5.16","wslNetworkingRequested":"mirrored","wslConfigNewerThanVm":true}}
+Sun Dec 13 16:25:25 UTC 2026
+"no automatic update; reopen Phone Setup"
+Sun Dec 13 16:25:31 UTC 2026
+"clicked Manage Nodes"
+Sun Dec 13 16:25:32 UTC 2026
+{"clicked":"[data-testid=\"node-manager-tab-phoneSetup\"]","label":"Phone Setup"}
+Sun Dec 13 16:25:33 UTC 2026
+"Saved. WSL needs a restart to use it."
+Sun Dec 13 16:25:35 UTC 2026
+{"clicked":"[data-testid=\"wsl-setup-restart\"]","label":"Restart WSL and AutoByteus"}
+Sun Dec 13 16:25:36 UTC 2026
+undefined
+Sun Dec 13 16:25:39 UTC 2026
+"AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\n\nSaved. WSL needs a restart to use it.\n\nRestart WSL and AutoByteus\nRestart WSL and AutoByteus?\n\nYour other WSL Linux programs and Docker Desktop will stop once.\n\nCancel\nRestart\nCONNECTED PHONES\n\nNo phones are connected yet."
+Sun Dec 13 16:25:41 UTC 2026
+only owned active; checked just before WSL restart
+Sun Dec 13 16:25:44 UTC 2026
+[{"now":"restarting/Healthy","ms":244}]
+Sun Dec 13 16:26:06 UTC 2026
+{"status":"restarting","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"}
+Sun Dec 13 16:26:08 UTC 2026
+2026-12-13T16:26:09.6045184Z
+task=Running Cfree=19830054912
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-01d6d18a9818ddf73de0    Running         2
+
+  AutoByteus-792-R7-standin              Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 16:26:13 UTC 2026
+mirrored
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+Sun Dec 13 16:26:14 UTC 2026
+"FirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\n\nSaved. WSL needs a restart to use it.\n\nRestarting…\nCONNECTED PHONES\n\nNo phones are connected yet."
+Sun Dec 13 16:26:19 UTC 2026
+{"status":"restarting","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"}
+Sun Dec 13 16:26:34 UTC 2026
+Starter 6
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+Sun Dec 13 16:26:38 UTC 2026
+mirrored
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+    6     5 Ssl+ node                 49
+   44     5 Ss   supervisord          48
+Sun Dec 13 16:26:40 UTC 2026
+{"status":"restarting","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"}
+Sun Dec 13 16:26:48 UTC 2026
+2026-12-13 17:25:51,858 CRIT Server 'unix_http_server' running without any HTTP authentication checking
+2026-12-13 17:25:51,860 INFO daemonizing the supervisord process
+2026-12-13 17:25:51,860 INFO supervisord started with pid 44
+2026-12-13 17:25:52,869 INFO spawned: 'dbus' with pid 54
+2026-12-13 17:25:52,878 INFO spawned: 'tigervnc' with pid 55
+2026-12-13 17:25:52,887 INFO spawned: 'xfce' with pid 56
+2026-12-13 17:25:52,893 INFO spawned: 'fcitx' with pid 57
+2026-12-13 17:25:52,897 INFO spawned: 'disable_screensaver' with pid 59
+2026-12-13 17:25:52,900 INFO spawned: 'copyq' with pid 60
+2026-12-13 17:25:52,902 INFO success: disable_screensaver entered RUNNING state, process has stayed up for > than 0 seconds (startsecs)
+2026-12-13 17:25:54,480 INFO success: xfce entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2026-12-13 17:25:54,480 INFO success: fcitx entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2026-12-13 17:25:55,481 INFO success: tigervnc entered RUNNING state, process has stayed up for > than 2 seconds (startsecs)
+2026-12-13 17:25:58,485 INFO success: dbus entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+2026-12-13 17:25:58,486 INFO success: copyq entered RUNNING state, process has stayed up for > than 5 seconds (startsecs)
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+  UID   PID  PPID STAT COMMAND         ELAPSED
+    0     1     0 Sl+  init(AutoByteus      59
+    0     4     1 Ss   SessionLeader        58
+    0     5     4 S    Relay(6)             58
+ 1000     6     5 Ssl+ node                 58
+    0    44     5 Ss   supervisord          58
+ 1000    54    44 S    dbus-daemon          57
+ 1000    55    44 S    Xvnc                 57
+ 1000    56    44 S    sh                   57
+ 1000    57    44 S    sleep                57
+ 1000    59    44 S    bash                 57
+ 1000    60    44 Sl   copyq                57
+ 1000    70    56 S    xrdb                 57
+ 1000    75    59 S    xset                 57
+ 1000    83    60 Sl   copyq                56
+ 1000    88    60 S    copyq                56
+    0   122     1 Ss   SessionLeader         0
+    0   123   122 S    Relay(124)            0
+Sun Dec 13 16:26:49 UTC 2026
+[2026-12-13T16:19:02.032Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T16:19:45.449Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T16:25:46.139Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+Sun Dec 13 16:26:57 UTC 2026
+{"status":"restarting","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"}
+Sun Dec 13 16:26:58 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+70.90 561.60
+Sun Dec 13 04:27:00 PM UTC 2026
+    6     5 Ssl+ node                 69
+   44     5 Ss   supervisord          68
+Sun Dec 13 16:27:06 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+78.89 625.49
+    6     5 Ssl+ node                 77
+   44     5 Ss   supervisord          76
+localhost-ok
+Sun Dec 13 16:27:08 UTC 2026
+{"s":"d -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\n\nSaved. WSL needs a restart to use it.\n\nRestarting…\nCONNECTED PHONES\n\nNo phones are connected yet."}
+Sun Dec 13 16:27:14 UTC 2026
+app.log 12/13/2026 16:26:53
+[2026-12-13T16:27:16.011Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-13T16:27:16.127Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-13T16:27:16.228Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-13T16:27:16.535Z] [INFO] [electron] ServerStatusManager: Checking server health
+Sun Dec 13 16:27:20 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+93.07 738.87
+  PID  PPID STAT COMMAND         ELAPSED WCHAN
+    1     0 Sl+  init(AutoByteus      91 do_sys_poll
+    4     1 Ss   SessionLeader        91 vsock_connectible_wait_data
+    5     4 S    Relay(6)             91 do_sys_poll
+    6     5 Ssl+ node                 91 do_epoll_wait
+   44     5 Ss   supervisord          90 do_sys_poll
+   54    44 S    dbus-daemon          89 do_epoll_wait
+   55    44 S    Xvnc                 89 do_epoll_wait
+   56    44 S    sh                   89 do_wait
+   57    44 S    sleep                89 do_sys_pause
+   59    44 S    bash                 89 do_wait
+   60    44 Sl   copyq                89 do_sys_poll
+   70    56 S    xrdb                 89 wait_woken
+   75    59 S    xset                 89 wait_woken
+   83    60 Sl   copyq                89 do_sys_poll
+   88    60 S    copyq                89 do_sys_poll
+  156     1 Ss   SessionLeader         0 vsock_connectible_wait_data
+  157   156 S    Relay(158)            0 do_sys_poll
+external-DNS-ok
+Sun Dec 13 16:27:27 UTC 2026
+[2026-12-13T16:25:46.032Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T16:25:46.038Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T16:25:46.114Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T16:25:46.120Z","starter":"server-exited","pid":968,"version":"1.5.1
+Sun Dec 13 16:27:31 UTC 2026
+{"status":"restarting","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy","message":"Startup is taking longer than usual. Waiting for the backend; see logs for details."}
+Sun Dec 13 16:27:36 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+u_str LISTEN 0      5                     /run/autobyteus/vnc.sock 6194 * 0 users:(("Xvnc",pid=55,fd=9))
+    6     5 Ssl+ node                106
+   44     5 Ss   supervisord         106
+Sun Dec 13 16:27:42 UTC 2026
+[2026-12-13T16:25:36.248Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T16:25:41.238Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T16:25:45.965Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T16:25:46.032Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T16:25:46.038Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T16:25:46.114Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T16:25:46.120Z","starter":"server-exited","pid":968,"version":"1.5.1
+[2026-12-13T16:25:46.139Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T16:27:29.140Z] [WARN] [electron.server.base-server-manager] Startup is taking longer than usual. Waiting for the backend; see logs for details.
+[2026-12-13T16:27:29.140Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+Sun Dec 13 16:27:47 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+SYN-SENT 127.0.0.1:48170 127.0.0.1:42817
+Sun Dec 13 04:27:48 PM UTC 2026
+Sun Dec 13 16:27:51 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+SYN-SENT 0      1      127.0.0.1:48170 127.0.0.1:42817 users:(("node",pid=6,fd=21))
+Sun Dec 13 04:27:53 PM UTC 2026
+Pre-ready listener guard at 16:26:34 UTC expected 1 server but observed zero while still restarting; not a post-start inventory.
+Sun Dec 13 16:27:59 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+SYN-SENT 0      1      127.0.0.1:48170 127.0.0.1:42817 users:(("node",pid=6,fd=21))
+Sun Dec 13 04:28:01 PM UTC 2026
+Sun Dec 13 16:28:01 UTC 2026
+{"status":"restarting","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy","message":"Startup is taking longer than usual. Waiting for the backend; see logs for details."}
+Sun Dec 13 16:28:07 UTC 2026
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+    6     5 Ssl+ node                138
+   44     5 Ss   supervisord         137
+   56    44 Sl   xfce4-session       136
+  214     6 Rsl  node                  3
+  293    56 Rl   xfce4-panel           1
+  322    56 Sl   xfce4-notifyd         0
+Sun Dec 13 16:28:09 UTC 2026
+{"status":"restarting","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy","message":"Startup is taking longer than usual. Waiting for the backend; see logs for details."}
+Sun Dec 13 16:28:12 UTC 2026
+{"status":"running","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"}
+Sun Dec 13 16:28:14 UTC 2026
+Starter 6
+LISTEN 0      511           0.0.0.0:42817 0.0.0.0:* users:(("node",pid=214,fd=35))
+verified 0.0.0.0:42817 214 server 214
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:45299 0.0.0.0:* users:(("node",pid=214,fd=33))
+verified 127.0.0.1:45299 214 server 214
+LISTEN 0      511         127.0.0.1:46419 0.0.0.0:* users:(("node",pid=214,fd=32))
+verified 127.0.0.1:46419 214 server 214
+Sun Dec 13 16:28:18 UTC 2026
+{"status":200,"mode":"mirrored","keys":["computerName","runsInContainer","wslNetworking","configuredBaseUrl","tailscale","vpnAddresses","localNetwork"],"wifi":true,"addresses":["192.168.2.137"],"info":{"drive":"D","diskBytes":6165626880,"version":"1.5.16","wslNetworkingRequested":"mirrored","wslConfigNewerThanVm":false}}
+Sun Dec 13 16:28:20 UTC 2026
+{"state":"Off","ways":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-way-status","phone-wifi-question","phone-show-qr","phone-how-it-works","phone-how-toggle","phone-how-body","connected-phones","phones-empty"],"addr":[]}
+ status=403 client=192.168.2.158
+Sun Dec 13 16:28:24 UTC 2026
+"Phones\n\nShow a code, then scan it with the AutoByteus app to connect a phone to [test PC name withheld].\n\nPhone access\nOff\n\nNo phone can reach this node. Your phones stay connected and work again when you turn it back on.\n\nSame Wi-Fi or LAN\nTailscale\nYour VPN\nCompany address\n\nThis node doesn’t accept devices on this Wi-Fi or LAN yet.\n\nAllow phones on this network?\n\nFine for home and office networks. Not for public Wi-Fi.\n\nThis network. We ask once for each network.\n\nTurn on, allow an"
+Sun Dec 13 16:28:26 UTC 2026
+{"clicked":"[data-testid=\"phone-access-switch\"]","label":""}
+Sun Dec 13 16:28:27 UTC 2026
+"Phones\n\nShow a code, then scan it with the AutoByteus app to connect a phone to [test PC name withheld].\n\nPhone access\nOn\n\nPhones you connected can reach this node.\n\nSame Wi-Fi or LAN\nTailscale\nYour VPN\nCompany address\n\nThis node doesn’t accept devices on this Wi-Fi or LAN yet.\n\nAllow phones on this network?\n\nFine for home and office networks. Not for public Wi-Fi.\n\nThis network. We ask once for"
+Sun Dec 13 16:28:33 UTC 2026
+{"clicked":"[data-testid=\"phone-show-qr\"]","label":"Allow and show QR code"}
+Sun Dec 13 16:28:36 UTC 2026
+{"state":"On","ways":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-wifi-allowed","phone-wifi-switch","phone-code","phone-qr-image","phone-code-line","phone-code-timer","phone-code-close","phone-code-footnote","phone-firewall-help","phone-firewall-command","phone-firewall-copy","phone-about-code-toggle","phone-how-it-works","phone-how-toggle","connected-phones","phones-empty"],"addr":[]}
+AssertionError in client at line 17
+QR: decoded by test client; PC address and port match; pairing data withheld
+/graphql 401 client=192.168.2.158
+without credential refused NODE_CREDENTIAL_REQUIRED
+/rest/remote-access/pairing-exchanges 201 client=192.168.2.158
+paired as Mac-792-r7; device credential held in process only
+/graphql 200 client=192.168.2.158
+with paired identity query succeeded
+/rest/remote-access/devices/revoked 403 client=192.168.2.158
+owner-only route correctly unavailable
+Sun Dec 13 16:28:56 UTC 2026
+[2026-12-13T16:28:22.183Z refused NODE_NETWORK_REFUSED /rest/health from 192.168.2.158
+[2026-12-13T16:28:51.329Z refused NODE_CREDENTIAL_REQUIRED /graphql from 192.168.2.158
+[2026-12-13T16:28:51.393Z refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/devices/revoked from 192.168.2.158
+Sun Dec 13 16:28:57 UTC 2026
+{"paired":false}
+Sun Dec 13 16:28:58 UTC 2026
+"clicked Manage Nodes"
+Sun Dec 13 16:29:00 UTC 2026
+"false"
+Sun Dec 13 16:29:06 UTC 2026
+{"clicked":"[data-testid=\"local-network-visible-switch\"]","label":""}
+Sun Dec 13 16:29:07 UTC 2026
+{"visible":"true","prompt":false}
+Matched _autobyteus._tcp at 192.168.2.137:42817. Node ID shape verified true
+owned DNS-SD result: true
+Sun Dec 13 16:29:27 UTC 2026
+{"clicked":"[data-testid=\"local-network-visible-switch\"]","label":""}
+Sun Dec 13 16:29:28 UTC 2026
+{"clicked":"[data-testid=\"node-manager-tab-phoneSetup\"]","label":"Phone Setup"}
+Sun Dec 13 16:29:29 UTC 2026
+{"paired":true,"count":2,"options":["Revoke all","Revoke"]}
+Sun Dec 13 16:29:30 UTC 2026
+{"state":"On","ways":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-way-status","phone-wifi-allowed","phone-wifi-switch","phone-show-qr","phone-how-it-works","phone-how-toggle","connected-phones","phones-revoke-all","phones-active-list","phones-active-row","phones-revoke"],"addr":[]}
+Sun Dec 13 16:29:34 UTC 2026
+{"clicked":"[data-testid=\"phones-revoke\"]","label":"Revoke"}
+Sun Dec 13 16:29:41 UTC 2026
+{"clicked":"[data-testid=\"phone-wifi-switch\"]","label":""}
+Sun Dec 13 16:29:42 UTC 2026
+{"clicked":"[data-testid=\"phone-access-switch\"]","label":""}
+Sun Dec 13 16:29:43 UTC 2026
+{"state":"Off","ways":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-way-status","phone-wifi-question","phone-show-qr","phone-how-it-works","phone-how-toggle","connected-phones","phones-empty","phones-history","phones-history-toggle"],"addr":[]}
+Sun Dec 13 16:31:24 UTC 2026
+Note: first QR extractor expected PNG but the element was not PNG. The same image was drawn to an in-memory canvas and decoded as PNG. No pairing use by the first extractor. First connected-list lookup stale; after tab reopen paired=true, revoked and phones-empty.

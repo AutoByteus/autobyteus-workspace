@@ -1,0 +1,46 @@
+{
+ "name": "application-header-and-links-749",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "desktop-shell",
+  "extensions",
+  "node-access",
+  "others",
+  "remote-access",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "app-pages": "The entered-application header, Full screen, running rows, the link box and the iframe host all change, and the application page tests assert them.",
+  "app-runtime": "Link trust table T, its owner service, and the catalog transition service and runtime wiring that forget trust all change. The `linkTrust` dependency is also removed from the package command service.",
+  "app-config": "A new 'Ask before opening links' section appears in Configure, and the link-settings REST routes and the owner-only configuration routes change.",
+  "app-catalog": "The package command service loses its `linkTrust` dependency, and trust is now forgotten when the catalog changes (a package is removed or an update drops an application).",
+  "app-sdks": "The SDK contracts gain the open-link event, and the frontend SDK gains a link router and `openExternalLink`. Packed-SDK verification covers the new exports, and the devkit standalone host is a derived consumer.",
+  "node-access": "`node-route-permissions` gains owner-only application action routes (REQ-008), and `node_access_model.md` gets a new scenario row.",
+  "desktop-shell": "The Electron preload and the main-process `application-page:open-url` channel change, and desktop full-screen behaviour is affected.",
+  "web-shell": "The strip tile, the layout store's full-screen presentation, and the en/zh-CN localization catalogs all change, and layout tests assert them.",
+  "extensions": "`externalLinkIpc.ts` moves from `electron/extensions` to `electron/links` and gains a third channel, so the extension link tests need their import paths updated.",
+  "server-lifecycle": "The `build-studio-server` composition and the runtime's `hostManagement` input are modified, so composition tests are affected.",
+  "remote-access": "A paired phone's credential is now refused on the application action routes, so phone pairing and remote access tests need to confirm what a phone can still do.",
+  "build-release": "The ticket includes an AutoByteus beta and an Application SDK npm release, and the packed-SDK check covers the new exports."
+ },
+ "expected": 24,
+ "hit": 23,
+ "missed": [
+  [
+   "autobyteus-web/tests/e2e/workspace-responsive-probe.mjs",
+   "workspaces"
+  ]
+ ],
+ "added": 11,
+ "added_hit": 11,
+ "added_missed": [],
+ "cost_files": 545,
+ "all_files": 3305,
+ "meta": "{\"seconds\":12.497}"
+}

@@ -24,13 +24,15 @@ import type {
   BrowserShellSnapshot,
 } from './browserShell';
 
+import type { FolderDialogResult, WindowsDesktop } from '../shared/windows';
+
 type Cleanup = () => void;
 
 export {};
 
 declare global {
   interface Window {
-    electronAPI: {
+    electronAPI: WindowsDesktop & {
       sendPing: (message: string) => void;
       onPong: (callback: (response: string) => void) => void;
 
@@ -102,7 +104,7 @@ declare global {
       onAppQuitting: (callback: () => void) => Cleanup;
       startShutdown: () => void;
       resetServerData: () => Promise<{ success: boolean; error?: string }>;
-      showFolderDialog: () => Promise<{ canceled: boolean; path: string | null; error?: string }>;
+      showFolderDialog: () => Promise<FolderDialogResult & { error?: string }>;
       openFolder: (folderPath: string) => Promise<{ success: boolean; error?: string }>;
       getPathForFile: (file: File) => Promise<string | null>;
     };

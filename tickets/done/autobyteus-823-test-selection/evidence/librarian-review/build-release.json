@@ -1,0 +1,16 @@
+{
+ "group": "build-release",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/unit/scripts/migrate-agent-run-history-index-v2.test.ts",
+   "group": "migrations",
+   "why": "Tests a migration script for stored run-history index data (v2 upgrade), not a build or release script."
+  },
+  {
+   "path": "autobyteus-web/scripts/__tests__/demoImportBoundary.spec.ts",
+   "group": "others",
+   "why": "It is a code-base-wide import boundary guard, not a build or packaging check."
+  }
+ ],
+ "raw": ""
+}

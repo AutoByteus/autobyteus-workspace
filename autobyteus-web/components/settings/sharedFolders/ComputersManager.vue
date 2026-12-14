@@ -30,7 +30,8 @@
     </p>
 
     <!-- One list (flow 5.1): running first, then stopped, each by name. -->
-    <ul v-if="store.computers.length" class="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200" data-testid="computers-list">
+    <ul v-if="windowNode.isWindowsOwnWindow || store.computers.length" class="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200" data-testid="computers-list">
+      <li v-if="windowNode.isWindowsOwnWindow"><YourAutoByteusRow /></li>
       <ComputerRow v-for="computer in ordered" :key="computer.computerId" :computer="computer" />
     </ul>
     <div v-else-if="store.status === 'loaded' && store.phase === 'idle'" class="mt-4 rounded-xl border border-dashed border-slate-300 px-6 py-8 text-center" data-testid="computers-empty">
@@ -52,10 +53,13 @@ import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { buildAgentRunChatRoute, resolveSelectionRoute } from '~/services/workspace/workspaceNavigationService';
 import { shownStateOf, useManagedComputersStore } from '~/stores/managedComputersStore';
 import { computerTitleOf } from '~/utils/computerTitle';
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import YourAutoByteusRow from './YourAutoByteusRow.vue';
 import ComputerRow from '~/components/settings/sharedFolders/ComputerRow.vue';
 import ComputerDialogs from '~/components/settings/sharedFolders/ComputerDialogs.vue';
 
 const { t } = useLocalization();
+const windowNode = useWindowNodeContextStore();
 const store = useManagedComputersStore();
 const release = store.observe();
 onBeforeUnmount(release);

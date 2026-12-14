@@ -1,0 +1,2 @@
+run	file_before	file_after	line	col	kind	old	new	target
+r05-web-components-zm01	autobyteus-web/docs/chat.md	autobyteus-web/docs/chat.md	664	45	manual	pages/__tests__/workspace-chat-redirect.spec.ts	pages/__tests__/workspaces/workspace-chat-redirect.spec.ts	-

@@ -1,0 +1,159 @@
+# IMP-21 — part 4: the updates group, Electron and web
+# 2026-12-14T10:50:16Z macOS 26.5.2 arm64 Node v22.23.1 load { 37.91 55.51 59.52 }
+# commit 4b01d191a110454138a37b895a219b5f0c520e11; env -i, HOME and TMPDIR scratch; uncommitted source:
+ M autobyteus-web/electron/updater/__tests__/appUpdater.spec.ts
+ M autobyteus-web/electron/updater/__tests__/appUpdaterAutomatic.spec.ts
+ M autobyteus-web/electron/updater/__tests__/appUpdaterAutomaticMac.spec.ts
+ M autobyteus-web/electron/updater/appUpdater.ts
+-- updates: electron
+$ nice -n 10 pnpm -C autobyteus-web test:electron --run application/__tests__/updates/ElectronAutomaticUpdateWiring.spec.ts application/__tests__/updates/ElectronInstallPreparation.spec.ts application/__tests__/updates/managedUpdateSession.spec.ts nodeAutoUpdate/__tests__/decideNodeAutoUpdate.spec.ts nodeAutoUpdate/__tests__/nodeAutoUpdateIpc.spec.ts nodeAutoUpdate/__tests__/nodeAutoUpdateRecord.spec.ts nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts updater/__tests__/appReleasePage.spec.ts updater/__tests__/appUpdateAutomaticStore.spec.ts updater/__tests__/appUpdateChannelStore.spec.ts updater/__tests__/appUpdateCheckSchedule.spec.ts updater/__tests__/appUpdateErrorClassifier.spec.ts updater/__tests__/appUpdateNotificationRecord.spec.ts updater/__tests__/appUpdater.spec.ts updater/__tests__/appUpdaterAutoCheck.spec.ts updater/__tests__/appUpdaterAutomatic.spec.ts updater/__tests__/appUpdaterAutomaticMac.spec.ts updater/__tests__/disabledAppUpdater.spec.ts updater/__tests__/electronUpdaterCachedDownload.spec.ts
+
+> autobyteus@1.5.17-beta.2 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run application/__tests__/updates/ElectronAutomaticUpdateWiring.spec.ts application/__tests__/updates/ElectronInstallPreparation.spec.ts application/__tests__/updates/managedUpdateSession.spec.ts nodeAutoUpdate/__tests__/decideNodeAutoUpdate.spec.ts nodeAutoUpdate/__tests__/nodeAutoUpdateIpc.spec.ts nodeAutoUpdate/__tests__/nodeAutoUpdateRecord.spec.ts nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts updater/__tests__/appReleasePage.spec.ts updater/__tests__/appUpdateAutomaticStore.spec.ts updater/__tests__/appUpdateChannelStore.spec.ts updater/__tests__/appUpdateCheckSchedule.spec.ts updater/__tests__/appUpdateErrorClassifier.spec.ts updater/__tests__/appUpdateNotificationRecord.spec.ts updater/__tests__/appUpdater.spec.ts updater/__tests__/appUpdaterAutoCheck.spec.ts updater/__tests__/appUpdaterAutomatic.spec.ts updater/__tests__/appUpdaterAutomaticMac.spec.ts updater/__tests__/disabledAppUpdater.spec.ts updater/__tests__/electronUpdaterCachedDownload.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/electron
+
+ ✓ updater/__tests__/appUpdateErrorClassifier.spec.ts (4 tests) 8ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts (32 tests) 70ms
+ ✓ updater/__tests__/electronUpdaterCachedDownload.spec.ts (1 test) 18ms
+ ✓ updater/__tests__/appUpdaterAutomaticMac.spec.ts (17 tests) 94ms
+ ✓ updater/__tests__/appUpdaterAutomatic.spec.ts (23 tests) 120ms
+ ✓ updater/__tests__/appUpdateNotificationRecord.spec.ts (19 tests) 41ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdateIpc.spec.ts (4 tests) 7ms
+ ✓ nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts (8 tests) 420ms
+   ✓ nodeUpdateClient (C1) > gives up on a node that does not answer within the timeout (real fetch)  415ms
+ ✓ updater/__tests__/appUpdaterAutoCheck.spec.ts (9 tests) 41ms
+ ✓ application/__tests__/updates/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 7ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdateRecord.spec.ts (10 tests) 13ms
+ ✓ updater/__tests__/appUpdateChannelStore.spec.ts (9 tests) 13ms
+ ✓ updater/__tests__/appUpdateCheckSchedule.spec.ts (9 tests) 25ms
+ ✓ nodeAutoUpdate/__tests__/decideNodeAutoUpdate.spec.ts (36 tests) 6ms
+ ✓ updater/__tests__/appUpdateAutomaticStore.spec.ts (4 tests) 63ms
+ ✓ updater/__tests__/appReleasePage.spec.ts (3 tests) 4ms
+ ✓ updater/__tests__/disabledAppUpdater.spec.ts (3 tests) 3ms
+ ✓ application/__tests__/updates/ElectronInstallPreparation.spec.ts (3 tests) 5ms
+ ✓ updater/__tests__/appUpdater.spec.ts (46 tests) 1252ms
+ ✓ application/__tests__/updates/managedUpdateSession.spec.ts (31 tests) 1715ms
+
+ Test Files  20 passed (20)
+      Tests  280 passed (280)
+   Start at  11:50:18
+   Duration  2.27s (transform 1.22s, setup 0ms, collect 3.34s, tests 3.92s, environment 3ms, prepare 1.65s)
+
+exit 0
+-- updates: web
+$ nice -n 10 pnpm -C autobyteus-web test:nuxt components/settings/__tests__/updates/UpdateChecksCard.githubWait.spec.ts components/settings/__tests__/updates/UpdateChecksCard.spec.ts components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.ts components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts components/settings/nodes/__tests__/updates/nodeServerUpdateStore.spec.ts services/updateNotifications/__tests__/updateNotificationChangeFeed.spec.ts stores/__tests__/updates/appUpdateStore.autoCheck.spec.ts stores/__tests__/updates/appUpdateStore.automatic.spec.ts stores/__tests__/updates/appUpdateStore.spec.ts stores/__tests__/updates/updateAutomationStore.spec.ts stores/__tests__/updates/updateNotificationsStore.spec.ts --run --maxWorkers=2
+
+> autobyteus@1.5.17-beta.2 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/settings/__tests__/updates/UpdateChecksCard.githubWait.spec.ts components/settings/__tests__/updates/UpdateChecksCard.spec.ts components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.ts components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts components/settings/nodes/__tests__/updates/nodeServerUpdateStore.spec.ts services/updateNotifications/__tests__/updateNotificationChangeFeed.spec.ts stores/__tests__/updates/appUpdateStore.autoCheck.spec.ts stores/__tests__/updates/appUpdateStore.automatic.spec.ts stores/__tests__/updates/appUpdateStore.spec.ts stores/__tests__/updates/updateAutomationStore.spec.ts stores/__tests__/updates/updateNotificationsStore.spec.ts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/updates/appUpdateStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/updates/appUpdateStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/updates/appUpdateStore.spec.ts (19 tests) 15ms
+ ✓ components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.ts (18 tests) 62ms
+stderr | stores/__tests__/updates/updateNotificationsStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/updates/updateNotificationsStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/updates/updateNotificationsStore.spec.ts (12 tests) 20ms
+ ✓ components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts (14 tests) 53ms
+stderr | components/settings/__tests__/updates/UpdateChecksCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/updates/nodeServerUpdateStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/__tests__/updates/UpdateChecksCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/updates/nodeServerUpdateStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/nodes/__tests__/updates/nodeServerUpdateStore.spec.ts (9 tests) 23ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.spec.ts (8 tests) 90ms
+stderr | stores/__tests__/updates/appUpdateStore.automatic.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/updates/updateAutomationStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/updates/appUpdateStore.automatic.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/updates/updateAutomationStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/updates/updateAutomationStore.spec.ts (5 tests) 6ms
+ ✓ stores/__tests__/updates/appUpdateStore.automatic.spec.ts (7 tests) 7ms
+stderr | stores/__tests__/updates/appUpdateStore.autoCheck.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/__tests__/updates/UpdateChecksCard.githubWait.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/updates/appUpdateStore.autoCheck.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/__tests__/updates/UpdateChecksCard.githubWait.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/updates/appUpdateStore.autoCheck.spec.ts (3 tests) 5ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.githubWait.spec.ts (1 test) 38ms
+stderr | services/updateNotifications/__tests__/updateNotificationChangeFeed.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | services/updateNotifications/__tests__/updateNotificationChangeFeed.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/updateNotifications/__tests__/updateNotificationChangeFeed.spec.ts (3 tests) 3ms
+
+ Test Files  11 passed (11)
+      Tests  99 passed (99)
+   Start at  11:50:24
+   Duration  19.05s (transform 4.68s, setup 30.14s, collect 1.17s, tests 323ms, environment 1.95s, prepare 1.11s)
+
+exit 0
+# end 2026-12-14T10:50:43Z load { 57.11 58.31 60.38 }

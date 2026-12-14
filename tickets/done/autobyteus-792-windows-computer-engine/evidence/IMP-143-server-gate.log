@@ -1,0 +1,13 @@
+# IMP-143-server-gate 2026-12-13T18:28:18Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 5f2444b29975bd7a3e988435a5d18f1fc98ce40c; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+git diff --exit-code b760e354e7 HEAD -- . ':!tickets' ':!autobyteus-web' ':!autobyteus-server-ts/docker/starter'
+echo "No changes to server pretypecheck inputs since IMP-118"
+cd autobyteus-server-ts
+nice -n 15 node ./scripts/typecheck.mjs
+No changes to server pretypecheck inputs since IMP-118
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.6s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 32.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0

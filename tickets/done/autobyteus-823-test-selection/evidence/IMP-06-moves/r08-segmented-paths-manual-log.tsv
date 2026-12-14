@@ -1,0 +1,3 @@
+run	file_before	file_after	line	col	kind	old	new	target
+r08-segmented-paths-zm01	autobyteus-web/tests/integration/computers/novnc-package-contract.integration.test.ts	autobyteus-web/tests/integration/computers/novnc-package-contract.integration.test.ts	64	77	manual	'__tests__', 'useVncSession.spec.ts'	'__tests__', 'computers', 'useVncSession.spec.ts'	-
+r08-segmented-paths-zm02	autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts	autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts	9	4	manual	../applications/application-computers-live.e2e.test.ts	../applications/computers/application-computers-live.e2e.test.ts	-

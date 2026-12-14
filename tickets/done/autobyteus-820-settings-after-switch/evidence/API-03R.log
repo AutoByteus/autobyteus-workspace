@@ -1,0 +1,18 @@
+API-03R Sun Dec 13 10:18:46 CET 2026 | worktree root 54cf2b8263 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:18  up  3:07, 8 users, load averages: 42.82 43.55 39.27
+clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-820-settings-after-switch/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose --maxWorkers=4 tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts -t RS-09\|RS-04\|SB-0\[123\]
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+sb_org_member_3dac69_a9d6e17453844ffea34e2cd0250ff551 [('user', 'ECHO_INPUT'), ('assistant', 'ECHO:"ECHO_INPUT"')]
+sb_team_member_5c8982_714845706b474af6b986ca11b3d611d4 [('user', 'ECHO_INPUT'), ('assistant', 'ECHO:"ECHO_INPUT"')]
+ FAIL  tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts > switching back to Antigravity: Org member, delegated copy and Team member > SB-01: an Org member Antigravity -> native -> Antigravity: restart before the third era, a start that fails after the capsule was made, then the retry
+Error: Timed out: direct era 1: turn end
+ FAIL  tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts > switching back to Antigravity: Org member, delegated copy and Team member > SB-03: a Team member Antigravity -> native -> Antigravity with a restart between the save and the message of the third era
+Error: Timed out: worker era 1: turn end
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 3 passed | 8 skipped (13)
+   Duration  269.36s (transform 500ms, setup 462ms, import 435ms, tests 267.78s, environment 0ms)
+exit 1
+RS-09 (autobyteus-440): Antigravity -> native -> Antigravity -> native -> Antigravity on one run: every hop completes, each archived segment holds only the previous agent's records, one marker per switch, and the earlier Antigravity capsule is replaced 4447ms
+RS-04: a pending switch survives a server restart; an activated switch whose notice was not yet delivered still delivers it, once, after a restart 8386ms
+SB-01: an Org member Antigravity -> native -> Antigravity: restart before the third era, a start that fails after the capsule was made, then the retry 120345ms
+SB-02: a delegated copy Antigravity -> native -> Antigravity 5149ms
+SB-03: a Team member Antigravity -> native -> Antigravity with a restart between the save and the message of the third era 120226ms

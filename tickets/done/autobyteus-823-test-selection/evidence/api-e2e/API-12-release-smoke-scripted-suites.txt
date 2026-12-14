@@ -1,0 +1,15 @@
+Case: API-12
+Command: the two scripted steps of scripts/release_smoke.py with its step environment (smoke-scripted.sh)
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+commit ebd6b9df3af3918f65d41a7c833e0907515f28d7  date Sun Dec 13 19:03:57 CET 2026
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts (10 tests) 7860ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+AGY suite exit 0
+ ✓ tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts (4 tests) 1426ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+native suite exit 0

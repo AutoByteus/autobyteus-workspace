@@ -1,0 +1,67 @@
+{
+ "name": "native-long-turn-compaction-and-intake-90",
+ "picked": [
+  "agent-runs",
+  "background-tasks",
+  "collaboration",
+  "compaction",
+  "composer",
+  "memory",
+  "others",
+  "restart-resume",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "stream-contracts",
+  "streaming",
+  "teams",
+  "ts-agent",
+  "ts-llm",
+  "ts-memory"
+ ],
+ "why": {
+  "rt-native": "The native turn loop, request boundary, mid-turn compaction, size-refusal resend and the native backend's append are the core of the change.",
+  "rt-codex": "The shared server input contract changes (the `delivery` field is removed) and the recovery bookkeeping loses its next-turn branches; Codex append dispatch must stay unchanged.",
+  "rt-claude": "The same shared input contract and recovery changes touch the Claude append path, which must behave as before.",
+  "agent-runs": "AgentRun, the input admission state, root-shutdown cancel of undelivered input, dispatch results, recovery gating and turn failure messages all change.",
+  "streaming": "The recovery block shape (`heldTurnId` replaces `position`), compaction status events carrying a mid-turn execution turn id, and in-turn messages shown in the stream.",
+  "composer": "The input hint reads the recoverable block state, and user messages sent during a running turn now go through append.",
+  "compaction": "Planning calibration, the no-recent and partial fallbacks, failure policy, threshold gate, and the removal of the next-turn recovery.",
+  "memory": "Per-input raw trace ids, the memory-ingest processor, the working-context recovery snapshot and the accepted-compaction builder change.",
+  "teams": "Native team members now receive messages from other members mid-turn, and Team stop and restore interact with the intake.",
+  "collaboration": "Agent-to-agent messages to a native agent are taken into the running turn instead of waiting for it to end.",
+  "restart-resume": "Restore starts with a fresh compaction state; the runtime stop closes the intake; termination and fence logic is simplified.",
+  "background-tasks": "System notices such as background-task completion are now appended in-turn through the same intake pipeline.",
+  "ts-agent": "The turn runner, LlmPhase, assembler, AgentTurn, intake, runtime and Agent API, and the worker and scheduler wiring all change.",
+  "ts-memory": "The compaction planner, budget strategy, coordinator, executor, validator, threshold gate and memory manager facade change.",
+  "ts-llm": "A new context-length refusal classifier sits beside provider errors, and every provider's mid-turn request shape needs converter checks.",
+  "stream-contracts": "The presentation contract `agent-input-state-dto` changes the recovery block from `position` to `heldTurnId`."
+ },
+ "expected": 60,
+ "hit": 57,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/secret-management/real-e2e-compaction-quality.e2e.test.ts",
+   "node-access"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/agent-execution/backends/immediate-tool-list-apply.test.ts",
+   "mcp-and-tool-lists"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts",
+   "run-history"
+  ]
+ ],
+ "added": 6,
+ "added_hit": 5,
+ "added_missed": [
+  [
+   "autobyteus-server-ts/tests/integration/agent-execution/autobyteus-active-turn-append.integration.test.ts",
+   "extensions"
+  ]
+ ],
+ "cost_files": 984,
+ "all_files": 3355,
+ "meta": "{\"seconds\":13.392}"
+}

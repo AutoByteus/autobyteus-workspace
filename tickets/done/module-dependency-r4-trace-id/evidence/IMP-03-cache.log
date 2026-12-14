@@ -1,0 +1,12 @@
+# IMP-03-cache | 91e2e713c2 (earlier ac4f48d3c7) | 2026-12-13T19:11:09Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r4-imp-w35o7HXT/cache /tmp/98r4-imp-w35o7HXT/home
+darwin-arm64/libquery-engine: OK
+# Run before the commits were re-recorded with the attribution trailer: ac4f48d3c7 is now 91e2e713c2 (same tree). Cache setup in the scratch HOME only; no project edits.
+darwin/libquery-engine: OK
+debian-openssl-1.1.x/libquery-engine: OK
+debian-openssl-3.0.x/libquery-engine: OK
+linux-arm64-openssl-3.0.x/libquery-engine: OK
+debian-openssl-1.1.x/schema-engine: OK
+debian-openssl-3.0.x/schema-engine: OK
+linux-arm64-openssl-3.0.x/schema-engine: OK
+# exit 0

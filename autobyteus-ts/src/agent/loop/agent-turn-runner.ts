@@ -17,6 +17,8 @@ import { ToolResultPipeline } from '../pipelines/tool-result-pipeline.js';
 import { ToolContinuationInputBuilder } from './tool-continuation-input-builder.js';
 import { LlmPhase, type LlmPhaseOutcome } from './llm-phase.js';
 import { CompleteResponse } from '../../llm/utils/response-types.js';
+import { OPERATION_BOUNDARY_TRACE_TYPE } from '../../memory/operation-boundary-trace.js';
+import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from '../../memory/turn-interruption-trace.js';
 import {
   MAX_OUTPUT_LIMIT_RECOVERIES,
   buildOutputLimitExhaustedMessage,
@@ -117,14 +119,14 @@ export class AgentTurnRunner {
             appendToWorkingContext: false
           });
           memoryManager.finalizePendingToolCallsForTurn(turnId, reason, {
-            source: 'AgentTurnInterruptedEvent',
+            source: AGENT_TURN_INTERRUPTED_SOURCE_EVENT,
             appendToWorkingContext: false,
           });
           memoryManager.appendRawTrace({
             turnId,
-            traceType: 'operation_boundary',
+            traceType: OPERATION_BOUNDARY_TRACE_TYPE,
             content: memoryManager.buildOperationBoundaryNote({ scope: interruptionScope, reason }),
-            sourceEvent: 'AgentTurnInterruptedEvent'
+            sourceEvent: AGENT_TURN_INTERRUPTED_SOURCE_EVENT
           });
           await memoryManager.projectWorkingContextForNextLlm({
             mode: 'llm_safe',

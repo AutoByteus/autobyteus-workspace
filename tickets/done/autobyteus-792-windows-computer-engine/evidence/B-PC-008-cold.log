@@ -1,0 +1,36 @@
+# B-PC-008-cold | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Reproduction of B-PC-007-cold from Stopped, no guest diagnostic sessions. Observe held exit and natural Stopped.
+Sun Dec 13 17:36:11 UTC 2026
+UTC=2026-12-13T17:36:14.0462013Z before-launch Cfree=19783458816 Dfree=117064298496
+SUCCESS: Attempted to run the scheduled task "ab-api792r8".
+2026-12-13T17:36:14.638Z 138 integrity=medium profile=e2e distribution=AutoByteus-E2E-7c09fc1c38999e6a8ef3 contract=2 Cfree=19783438336
+2026-12-13T17:36:14.666Z 165 app PID 6960
+2026-12-13T17:36:15.277Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19783438336
+2026-12-13T17:36:15.698Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19783438336
+2026-12-13T17:36:23.249Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19782909952
+Sun Dec 13 17:36:22 UTC 2026
+{"info":{"drive":"D","diskBytes":6119489536,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false},"status":"running","health":"Healthy"}
+Sun Dec 13 17:36:26 UTC 2026
+"test window close requested"
+Close request 2026-12-13T17:36:28.4531566Z
+Elapsed=3.648813 Task=Ready result=0 Cfree=19782279168
+2026-12-13T17:36:14.666Z 165 app PID 6960
+2026-12-13T17:36:31.095Z 16594 app exit 0 null Cfree=19782123520
+[2026-12-13T17:36:28.984Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T17:36:30.981Z] [INFO] [electron] Ending remaining vncuser processes:
+106 ssh-agent
+111 gpg-agent
+184 xiccd
+wait=10.0689091 s after task Ready, running=True
+wait=13.8937419 s after task Ready, running=False
+2026-12-13T17:36:46.1363539Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2

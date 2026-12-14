@@ -1,0 +1,46 @@
+# E-01 catalog oracle — command: node e01_oracle.mjs <clones> — commits LR bba0c63, PL 8197053, WEB 5705a4f — env: this Mac, Node v22.23.1 — 2026-12-14 09:57:44 UTC
+== lr: 22 test files, 11 groups, 14 folder lines
+  main product parseCatalog problems: 0; resolve problems: 0
+  every test under exactly one line: true
+  groups and folders equal the design table: true
+  paths named under Code: 33, missing: 0
+  link 1: lifecycle, start, results, tavily, chat, deletion, real-node
+  link 2: (worded)
+  link 3: real-node, page, deletion, database
+  link 4: database
+  link 5: agent, real-node
+  link 6: start, tavily, page, real-node
+  link 7: (worded)
+  test-like files outside the definition: 0
+== pl: 25 test files, 7 groups, 8 folder lines
+  main product parseCatalog problems: 0; resolve problems: 0
+  every test under exactly one line: true
+  groups and folders equal the design table: true
+  paths named under Code: 26, missing: 0
+  link 1: model-and-settings, dossier, ask-and-full-text, page
+  link 2: model-and-settings, dossier, ask-and-full-text
+  link 3: dossier, ask-and-full-text, page
+  link 4: sources, dossier, ask-and-full-text
+  link 5: model-and-settings, package, page
+  link 6: page, others
+  link 7: package
+  link 8: (worded)
+  test-like files outside the definition: 0
+== web: 42 test files, 13 groups, 23 folder lines
+  main product parseCatalog problems: 0; resolve problems: 0
+  every test under exactly one line: true
+  groups and folders equal the design table: true
+  paths named under Code: 42, missing: 0
+  link 1: (worded)
+  link 2: homepage-animation, homepage-tutorials, homepage-offers, homepage-diagrams
+  link 3: homepage-offers, homepage-apps, homepage-tutorials
+  link 4: (worded)
+  link 5: articles, html-articles
+  link 6: migrations
+  link 7: admin-auth, articles, html-articles
+  link 8: downloads, homepage-downloads
+  link 9: site
+  link 10: (worded)
+  test-like files outside the definition: 0
+FAILURES 0
+exit 0

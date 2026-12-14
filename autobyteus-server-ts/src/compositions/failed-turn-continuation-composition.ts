@@ -7,7 +7,7 @@ import type { RootTeamRun } from "../agent-team-execution/domain/root-team-run.j
 import { AgentRunMetadataStore } from "../run-history/store/agent-run-metadata-store.js";
 import type { StandaloneAgentRunRoot } from "../standalone-agent-run-root/domain/standalone-agent-run-root.js";
 import { ContinueTurnCommand } from "../services/agent-streaming/continue-turn-command.js";
-import { agentInputTargetOf } from "./live-agent-root-of.js";
+import { agentInputTargetOf, type LaunchChanged } from "./live-agent-root-of.js";
 
 /**
  * The user's Continue on a failed turn (autobyteus-83 DS-007, SR-014), composed once for the three view streams: the
@@ -20,6 +20,7 @@ import { agentInputTargetOf } from "./live-agent-root-of.js";
 export const composeFailedTurnContinuation = (input: Readonly<{
   memoryDir: string;
   claims: TurnFailureClaims;
+  launchChanged: LaunchChanged;
   standaloneRuns: Pick<StandaloneRunCommandPort, "inputRefusal"> & Readonly<{ resolveRoot(agentRunId: string): Promise<StandaloneAgentRunRoot | null> }>;
 }>) => {
   const continuation = new FailedTurnContinuation({ claims: input.claims });
@@ -31,14 +32,14 @@ export const composeFailedTurnContinuation = (input: Readonly<{
   };
   const standaloneInputTarget = async (agentRunId: string): Promise<AgentInputTarget | null> => {
     const root = await input.standaloneRuns.resolveRoot(agentRunId);
-    return root ? agentInputTargetOf({ kind: "agent", root }, agentRunId, standaloneMemoryDir) : null;
+    return root ? agentInputTargetOf({ kind: "agent", root }, agentRunId, standaloneMemoryDir, input.launchChanged) : null;
   };
   return Object.freeze({
     continuation,
     agentStreamCommand: new ContinueTurnCommand({ standaloneRuns: input.standaloneRuns, standaloneInputTarget, continuation }),
     teamInputTarget: (root: RootTeamRun, agentRunId: string): Promise<AgentInputTarget | null> =>
-      agentInputTargetOf({ kind: "agent_team", root }, agentRunId, standaloneMemoryDir),
+      agentInputTargetOf({ kind: "agent_team", root }, agentRunId, standaloneMemoryDir, input.launchChanged),
     unitInputTarget: (unit: OrgUnitRoot, agentRunId: string): Promise<AgentInputTarget | null> =>
-      agentInputTargetOf(unit, agentRunId, standaloneMemoryDir),
+      agentInputTargetOf(unit, agentRunId, standaloneMemoryDir, input.launchChanged),
   });
 };

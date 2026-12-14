@@ -1,0 +1,33 @@
+{
+ "name": "holdout-mixed-delegation-gate-702",
+ "picked": [
+  "agent-runs",
+  "background-tasks",
+  "collaboration",
+  "others",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "teams"
+ ],
+ "why": {
+  "collaboration": "The ticket rewrites the live delegation suite: delegated copies, replies, wake by run ID, refusal for unrelated runs, grandchild wake, and the delegator-stop rules (CM-5, CM-7, CM-13).",
+  "agent-runs": "The suite proves live run lifecycle for delegated copies: idle shutdown after grace, not shut down while waiting for approval, wake, stop and restore of the delegator.",
+  "teams": "A delegated catalog Team copy must idle out as a whole and wake through its coordinator, and the helper is extended so a worker can be a Team.",
+  "rt-codex": "The rewritten suite runs live on Codex, with a throwaway CODEX_HOME and its own gate, and gives a verdict for that runtime.",
+  "rt-claude": "The rewritten suite runs live on Claude, which is also the runtime used for the mutation runs, and gives a verdict for that runtime.",
+  "rt-native": "The AutoByteus native runtime is one of the three runtimes proven live, run on DeepSeek from the test vault.",
+  "rt-agy": "The shared delegated-copy helper from 701 is extended, and 701's AGY gate calls it, so that gate must still typecheck and behave the same.",
+  "background-tasks": "701's background gate uses the extended helper, and the delegated copy's running or idle state is a background-work concern, so it must still pass."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 573,
+ "all_files": 3218,
+ "meta": "{\"seconds\":7.993}"
+}

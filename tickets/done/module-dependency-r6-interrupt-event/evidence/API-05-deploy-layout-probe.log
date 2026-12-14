@@ -1,0 +1,42 @@
+# API-05-deploy-layout-probe | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:42:13Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/deploy.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+$ pnpm -C <clone> --filter autobyteus-server-ts deploy /tmp/api98r6/gate/tmp/deploy-r6 --legacy --prod   (as autobyteus-web/scripts/prepare-server.mjs:191)
+└─┬ nuxt 3.21.11
+  └─┬ @nuxt/cli 3.37.0
+    └── ✕ unmet peer @nuxt/schema@^4.4.6: found 3.21.11
+.                                        | +346 ++++++++++++++++++++++++++++++++
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0,                               │
+│   autobyteus-ts@file:autobyteus-ts.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+deploy exit code: 0
+--- deployed layout: core module present
+-rw-r--r-- 1 nobody nogroup 587 Dec 14 09:42 /tmp/api98r6/gate/tmp/deploy-r6/node_modules/autobyteus-ts/dist/memory/turn-interruption-trace.d.ts
+-rw-r--r-- 1 nobody nogroup 577 Dec 14 09:42 /tmp/api98r6/gate/tmp/deploy-r6/node_modules/autobyteus-ts/dist/memory/turn-interruption-trace.js
+deployed autobyteus-ts is a copy, not a link to the workspace: LINK (resolves to /tmp/api98r6/gate/tmp/deploy-r6/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts)
+deployed server rule module imports:
+1:import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from "autobyteus-ts/memory/turn-interruption-trace.js";
+--- built probe from the deployed folder:
+PASS: core subpath resolves -- /tmp/api98r6/gate/tmp/deploy-r6/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/memory/turn-interruption-trace.js
+PASS: core built constant value -- AgentTurnInterruptedEvent
+PASS: built rule module imports the core leaf -- import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from "autobyteus-ts/memory/turn-interruption-trace.js";
+PASS: built rule module spells no quoted source event
+PASS: source event alone decides (a reason that is no known text)
+PASS: guard: the error alone does not
+PASS: another source event with that error does not
+PASS: known error texts still decide
+PASS: runtime events still decide
+PASS: a failed call stays a failure
+PASS: built writer stores the call's result with the owner's source event -- {"source_event":"AgentTurnInterruptedEvent","tool_error":"agreement-test-stop"}
+PASS: built rule reads the built writer's record as interrupted
+PASS: built boundary reader finds the note by type and the owner's source event
+built probe result: PASS
+resolved core path is inside the deployed folder: yes /tmp/api98r6/gate/tmp/deploy-r6/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/memory/turn-interruption-trace.js
+deployed folder removed
+# exit 0  (2026-12-14T09:42:19Z)

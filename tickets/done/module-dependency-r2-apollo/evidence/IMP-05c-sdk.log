@@ -1,0 +1,7 @@
+# IMP-05c-sdk | f625bc712c4162992dbf3c90824811e4d3b1cd7e | 2026-12-12T19:08:48Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# clean pnpm -C autobyteus-application-frontend-sdk build
+
+> @autobyteus/application-frontend-sdk@0.3.0 build /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+# exit 0

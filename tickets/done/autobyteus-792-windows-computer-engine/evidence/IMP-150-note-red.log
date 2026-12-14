@@ -1,0 +1,116 @@
+# IMP-150-note-red 2026-12-14T02:53:59Z macOS 26.5.2 arm64 Node v22.23.1 load { 12.57 10.94 7.55 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/windowsSetup/__tests__/WindowsSetup.spec.ts
+
+> autobyteus@1.5.16 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/windowsSetup/__tests__/WindowsSetup.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: [32m'starting'[39m }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: [32m'restarting'[39m }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: [32m'restarting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > shows no slow-start line while an update runs
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+serverStore: Updating server status with: { status: [32m'updating'[39m, targetVersion: [32m'1.6.1'[39m }
+
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts (22 tests | 3 failed) 64ms
+   ✓ pauses while choosing; one action when the drive panel closes 15ms
+   ✓ shows NOT_X64 instead of starting any step 2ms
+   ✓ shows WINDOWS_TOO_OLD instead of starting any step 2ms
+   ✓ shows VIRTUALIZATION_OFF instead of starting any step 2ms
+   ✓ offers a retry on the failed wsl step for WSL_PROMPT_REFUSED (AC-B9) 2ms
+   ✓ offers a retry on the failed download step for DOWNLOAD_FAILED (AC-B9) 2ms
+   ✓ offers a retry on the failed download step for ARCHIVE_MISMATCH (AC-B9) 2ms
+   ✓ offers a retry on the failed setUp step for C_BELOW_5_GB (AC-B9) 2ms
+   ✓ waits for Check again when neither drive fits (AC-B4) 2ms
+   ✓ shows BIOS guidance and copies WSL text on setUp 2ms
+   ✓ shows BIOS guidance and copies WSL text on start 2ms
+   ✓ later opening, update and rollback remain distinct from initial setup and never offer reset 3ms
+   ✓ offers first install once: notInstalled 0ms
+   ✓ offers first install once: installed 0ms
+   ✓ offers first install once: notAvailableHere 0ms
+   ✓ offers first install once: failed 0ms
+   ✓ uses the fixed port and warns before an explicit WSL restart, then shows the NAT fallback 10ms
+   ✓ explains Docker discovery instead of declaring its published port unreachable; re-reads on focus 4ms
+   × says from the start that restarting WSL can take about two minutes (CR-18) 4ms
+     → Cannot call text on an empty DOMWrapper.
+   × adds a line once a starting is reported slow, and drops it when it ends 2ms
+     → Cannot call text on an empty DOMWrapper.
+   × adds a line once a restarting is reported slow, and drops it when it ends 1ms
+     → Cannot call text on an empty DOMWrapper.
+   ✓ shows no slow-start line while an update runs 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/windowsSetup/__tests__/WindowsSetup.spec.ts > says from the start that restarting WSL can take about two minutes (CR-18)
+Error: Cannot call text on an empty DOMWrapper.
+ ❯ Object.get ../node_modules/.pnpm/@vue+test-utils@2.4.6/node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:1574:27
+    1572|                     return function () { return false; };
+    1573|                 default:
+    1574|                     throw new Error("Cannot call ".concat(String(prop)…
+       |                           ^
+    1575|             }
+    1576|         }
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts:194:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+ FAIL  components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+Error: Cannot call text on an empty DOMWrapper.
+ ❯ Object.get ../node_modules/.pnpm/@vue+test-utils@2.4.6/node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:1574:27
+    1572|                     return function () { return false; };
+    1573|                 default:
+    1574|                     throw new Error("Cannot call ".concat(String(prop)…
+       |                           ^
+    1575|             }
+    1576|         }
+ ❯ components/windowsSetup/__tests__/WindowsSetup.spec.ts:208:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 19 passed (22)
+   Start at  03:54:01
+   Duration  6.62s (transform 4.08s, setup 5.98s, collect 113ms, tests 64ms, environment 196ms, prepare 119ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

@@ -1,0 +1,115 @@
+# IMP-07-built | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:54:55Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso node --input-type=module
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+AgentFactory (Singleton) initialized.
+PASS compiled runner, server and import resolution /home/autobyteus/workspace/.codex/worktrees/module-dependency-r3-trace/autobyteus-ts/dist/memory/operation-boundary-trace.js operation_boundary
+PASS JSONL literal bytes, one projected note, journal identical old/new and regenerated: open Turn interrupted by the user.
+PASS JSONL literal bytes, one projected note, journal identical old/new and regenerated: closed Turn interrupted by the user.
+PASS JSONL literal bytes, one projected note, journal identical old/new and regenerated: open Turn interrupted (runtime_stop).
+PASS JSONL literal bytes, one projected note, journal identical old/new and regenerated: closed Turn interrupted (runtime_stop).
+PASS no manager: no write, notification and event intact
+PASS prompt: absent, empty, wrong turn/type/source alone, latest valid before negatives, re-projection
+PASS journal: independent of source/turn, no reason, unknown type fallback
+# exit 0
+
+# Disposable probe via stdin in autobyteus-server-ts; only compiled modules, no test aliases
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {OPERATION_BOUNDARY_TRACE_TYPE as type} from 'autobyteus-ts/memory/operation-boundary-trace.js'
+import {FileMemoryStore} from 'autobyteus-ts/memory/store/file-store.js'
+import {MemoryManager} from 'autobyteus-ts/memory/memory-manager.js'
+import {AgentTurn} from 'autobyteus-ts/agent/agent-turn.js'
+import {AgentRuntime} from 'autobyteus-ts/agent/runtime/agent-runtime.js'
+import {AgentTurnRunner} from 'autobyteus-ts/agent/loop/agent-turn-runner.js'
+import {AgentInputUserMessage} from 'autobyteus-ts/agent/message/agent-input-user-message.js'
+import {UserMessageReceivedEvent} from 'autobyteus-ts/agent/events/agent-events.js'
+import {ToolInvocation} from 'autobyteus-ts/agent/tool-invocation.js'
+import {WorkJournalService} from './dist/agent-work-journal/services/work-journal-service.js'
+import {nonToolRecordLine} from './dist/agent-work-journal/rendering/non-tool-record-lines.js'
+
+const resolved = fileURLToPath(import.meta.resolve('autobyteus-ts/memory/operation-boundary-trace.js'))
+assert.equal(resolved,fs.realpathSync('../autobyteus-ts/dist/memory/operation-boundary-trace.js'))
+assert.equal(type,'operation_boundary')
+assert.doesNotMatch(fs.readFileSync(resolved,'utf8'),/^import /m)
+for(const f of ['../autobyteus-ts/dist/agent/loop/agent-turn-runner.js','./dist/agent-work-journal/rendering/non-tool-record-lines.js']){
+  const text=fs.readFileSync(f,'utf8')
+  assert.match(text,/import \{ OPERATION_BOUNDARY_TRACE_TYPE \} from .*memory\/operation-boundary-trace\.js/)
+  assert.doesNotMatch(text,/operation_boundary/)
+}
+console.log('PASS compiled runner, server and import resolution',resolved,type)
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'imp-07-'))
+const turnId='turn_1', sourceEvent='AgentTurnInterruptedEvent'
+const opts={fenceIncompleteToolProtocolScope:{kind:'agent_turn',id:turnId},includeCommittedFacts:true}
+const read=p=>fs.readFileSync(p,'utf8')
+const journal=async (store,regenerate=false)=>{
+  const pkg=await new WorkJournalService().ensureCurrent({runId:store.agentId,memoryDir:store.agentDir,runtimeKind:'autobyteus'},{regenerate})
+  return pkg.files.map(f=>[f.state,read(f.path)])
+}
+const create=id=>new FileMemoryStore(fs.mkdtempSync(path.join(root,'item-')),id)
+const notes=m=>m.getWorkingContextMessages().filter(x=>x.role==='system').map(x=>x.content)
+try{
+for(const reason of ['user_interrupt','runtime_stop',null]){
+  const store=create('agent_test'), manager=reason?new MemoryManager({store}):null
+  const turn=new AgentTurn(turnId), events=[]
+  const state={memoryManager:manager,activeTurn:turn,eventStore:{append:e=>events.push(e.constructor.name)},clearPendingToolApprovalsForTurn(){}}
+  const context={agentId:store.agentId,state,statusManager:{notifier:{notifyAgentTurnInterrupted:(id,r)=>events.push([id,r])}}}
+  const request=o=>AgentRuntime.prototype.interrupt.call({context,worker:{isAlive:()=>true},applyEventAndDeriveStatus:async()=>{}},o)
+  if(reason==='runtime_stop')manager.ingestToolIntents([new ToolInvocation('read_file',{},'call_1',turnId)],turnId)
+  const before=store.listRawTraceDicts()
+  assert.equal((await request({turnId:'wrong'})).status,'turn_mismatch')
+  if(reason==='user_interrupt') assert.equal((await request({timeoutMs:0})).status,'settlement_timeout')
+  else assert.equal(turn.interrupt(reason??'user_interrupt').status,'accepted')
+  assert.equal(turn.interrupt('again').status,'already_interrupted')
+  assert.deepEqual(store.listRawTraceDicts(),before)
+  const runner=new AgentTurnRunner(context,turn)
+  const outcome=await runner.run(new UserMessageReceivedEvent(new AgentInputUserMessage('input')))
+  assert.deepEqual(outcome,{kind:'interrupted',turnId,reason:reason??'user_interrupt'})
+  assert.deepEqual(events,[[turnId,outcome.reason],sourceEvent])
+  const rows=store.listRawTraceDicts()
+  if(!manager){ assert.equal(rows.length,0); console.log('PASS no manager: no write, notification and event intact'); continue }
+  const stop=reason==='runtime_stop'
+  assert.deepEqual(rows.map(x=>x.trace_type),stop?['tool_call','tool_result','operation_boundary']:['operation_boundary'])
+  const row=rows.at(-1), {id,ts}=row
+  assert.match(id,/^rt_\d+_[0-9a-f-]+$/); assert.ok(ts>0)
+  const content="System note: turn 'turn_1' was interrupted before normal completion. Reason: "+reason+". Preserve accepted user input and completed facts as history, but treat the interrupted request as cancelled. Do not retry, resume, or execute any incomplete tool-call protocol or requested actions from that turn unless a later user message explicitly asks to perform them again. Treat the next user message as the active instruction."
+  const historical={id,ts,turn_id:'turn_1',seq:stop?3:1,trace_type:'operation_boundary',content,source_event:'AgentTurnInterruptedEvent'}
+  const old=create(store.agentId)
+  fs.mkdirSync(old.agentDir,{recursive:true})
+  const bytes=[...rows.slice(0,-1),historical].map(x=>JSON.stringify(x)+'\n').join('')
+  const filename='raw_traces_active.jsonl'
+  assert.equal(read(path.join(store.agentDir,filename)),bytes)
+  fs.writeFileSync(path.join(old.agentDir,filename),bytes)
+  assert.deepEqual(old.listTurnRawTracesOrdered().at(-1).toDict(),historical)
+  assert.deepEqual(notes(manager),[content])
+  await manager.projectWorkingContextForNextLlm(opts)
+  assert.deepEqual(notes(manager),[content])
+  const expected=stop?'Turn interrupted (runtime_stop).':'Turn interrupted by the user.'
+  for(const phase of ['open','closed']){
+    if(phase==='closed')for(const s of [store,old])s.pruneRawTracesById(rows.map(x=>x.id),true)
+    const actual=await journal(store)
+    assert.deepEqual(actual,await journal(old))
+    assert.deepEqual(actual,await journal(store,true))
+    const text=actual.find(([name])=>name===phase)[1]
+    assert.equal(text.split(expected).length,2)
+    assert.doesNotMatch(text,/System note:|Do not retry|Treat the next user message/)
+    console.log('PASS JSONL literal bytes, one projected note, journal identical old/new and regenerated:',phase,expected)
+  }
+}
+const negatives=[{turnId:'other'},{traceType:'other'},{sourceEvent:'other'}]
+for(const cases of [[],[{content:''}],...negatives.map(x=>[x]),[{content:'older'},{content:'latest'},...negatives]]){
+  const m=new MemoryManager({store:create('history')})
+  for(const entry of cases)m.appendRawTrace({turnId,sourceEvent,traceType:'operation_boundary',content:'excluded',...entry})
+  await m.projectWorkingContextForNextLlm(opts)
+  await m.projectWorkingContextForNextLlm(opts)
+  assert.deepEqual(notes(m),cases.length>1?['latest']:[])
+}
+console.log('PASS prompt: absent, empty, wrong turn/type/source alone, latest valid before negatives, re-projection')
+const line=(content,traceType='operation_boundary')=>nonToolRecordLine({traceType,turnId:'other',sourceEvent:'other',content},{})
+assert.deepEqual(line('private'),{kind:'line',text:'Turn interrupted.'})
+assert.deepEqual(line('Reason: user_interrupt. private'),{kind:'line',text:'Turn interrupted by the user.'})
+assert.deepEqual(line('other text','other'),{kind:'message',label:'Record (other)',text:'other text',extraLines:[]})
+console.log('PASS journal: independent of source/turn, no reason, unknown type fallback')
+}finally{fs.rmSync(root,{recursive:true,force:true})}

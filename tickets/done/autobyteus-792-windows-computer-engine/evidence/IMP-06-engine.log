@@ -1,0 +1,188 @@
+# IMP-06-engine 2026-12-13T04:17:28Z 26.5.2 Darwin arm64 Node v22.23.1 uid 501
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-stamp-read @ b6c7c1d558428de8822fea1313fa40e18e2e548c
+# env -i PATH="$PATH" HOME=<temp> TMPDIR=<temp> node --test tests/computer-engine.test.mjs
+TAP version 13
+# Subtest: the description: contract version 4, provides computer-engine, every node, Apple silicon Macs only
+ok 1 - the description: contract version 4, provides computer-engine, every node, Apple silicon Macs only
+  ---
+  duration_ms: 52.946875
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout; every pin is an https URL with a SHA-256
+ok 2 - the package packs with the contract layout; every pin is an https URL with a SHA-256
+  ---
+  duration_ms: 14.737333
+  type: 'test'
+  ...
+# Subtest: install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+ok 3 - install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+  ---
+  duration_ms: 412.021
+  type: 'test'
+  ...
+# Subtest: a download that does not match its pin: refused, nothing created, no partial file
+ok 4 - a download that does not match its pin: refused, nothing created, no partial file
+  ---
+  duration_ms: 4.518791
+  type: 'test'
+  ...
+# Subtest: a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+ok 5 - a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+  ---
+  duration_ms: 949.123792
+  type: 'test'
+  ...
+# Subtest: an Update whose download fails leaves the old machine and stamp; the old version still starts
+ok 6 - an Update whose download fails leaves the old machine and stamp; the old version still starts
+  ---
+  duration_ms: 402.40125
+  type: 'test'
+  ...
+# Subtest: DS-015: an Update with new programs replaces them in place; the machine and its image are kept, the stamp last
+ok 7 - DS-015: an Update with new programs replaces them in place; the machine and its image are kept, the stamp last
+  ---
+  duration_ms: 746.3045
+  type: 'test'
+  ...
+# Subtest: an Update with only a new Lima swaps it without starting the machine; a new image alone changes nothing
+ok 8 - an Update with only a new Lima swaps it without starting the machine; a new image alone changes nothing
+  ---
+  duration_ms: 361.055084
+  type: 'test'
+  ...
+# Subtest: an Update whose Docker step fails: the machine stopped by force and kept, the stamp marks what it replaced; the next Update finishes it
+ok 9 - an Update whose Docker step fails: the machine stopped by force and kept, the stamp marks what it replaced; the next Update finishes it
+  ---
+  duration_ms: 918.94875
+  type: 'test'
+  ...
+# Subtest: SR-025: an Update cut short inside a program's replacement: the stamp already marks both programs; the retry keeps the machine and finishes
+ok 10 - SR-025: an Update cut short inside a program's replacement: the stamp already marks both programs; the retry keeps the machine and finishes
+  ---
+  duration_ms: 555.953084
+  type: 'test'
+  ...
+# Subtest: SR-025: a new engine alone: the stamp is marked before the machine boots; a machine that does not boot is kept, and the retry boots it and finishes
+ok 11 - SR-025: a new engine alone: the stamp is marked before the machine boots; a machine that does not boot is kept, and the retry boots it and finishes
+  ---
+  duration_ms: 459.219208
+  type: 'test'
+  ...
+# Subtest: SR-025: the stamp is replaced by a rename, never written in place; a write cut short leaves the earlier stamp
+ok 12 - SR-025: the stamp is replaced by a rename, never written in place; a write cut short leaves the earlier stamp
+  ---
+  duration_ms: 539.903709
+  type: 'test'
+  ...
+# Subtest: 792 AC-A2: the genuine 770 record with four hashes is cleared and set up again
+ok 13 - 792 AC-A2: the genuine 770 record with four hashes is cleared and set up again
+  ---
+  duration_ms: 766.754875
+  type: 'test'
+  ...
+# Subtest: 792 REQ-A1: an unreadable setup record blocks install, status and start without touching the machine
+ok 14 - 792 REQ-A1: an unreadable setup record blocks install, status and start without touching the machine
+  ---
+  duration_ms: 379.5735
+  type: 'test'
+  ...
+# Subtest: 792 REQ-A1: status still propagates a machine query failure after reading a valid record
+ok 15 - 792 REQ-A1: status still propagates a machine query failure after reading a valid record
+  ---
+  duration_ms: 371.515125
+  type: 'test'
+  ...
+# Subtest: 792 REQ-A2: an Update downloads only changed programs, even when unchanged archives are missing
+ok 16 - 792 REQ-A2: an Update downloads only changed programs, even when unchanged archives are missing
+  ---
+  duration_ms: 419.38675
+  type: 'test'
+  ...
+# Subtest: start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+ok 17 - start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+  ---
+  duration_ms: 491.398708
+  type: 'test'
+  ...
+# Subtest: CRR-003 CR-6: a running machine with other folders stops, gets its new lima.yaml and boots; with the same folders it answers at once
+ok 18 - CRR-003 CR-6: a running machine with other folders stops, gets its new lima.yaml and boots; with the same folders it answers at once
+  ---
+  duration_ms: 803.033
+  type: 'test'
+  ...
+# Subtest: C-2: a mount point that is not a normalized path under /host/r/ or /host/w/ refuses the start before the machine starts
+ok 19 - C-2: a mount point that is not a normalized path under /host/r/ or /host/w/ refuses the start before the machine starts
+  ---
+  duration_ms: 413.361583
+  type: 'test'
+  ...
+# Subtest: a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+ok 20 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+  ---
+  duration_ms: 567.23325
+  type: 'test'
+  ...
+# Subtest: a stop while the start waits for Docker in the machine ends the wait at once
+ok 21 - a stop while the start waits for Docker in the machine ends the wait at once
+  ---
+  duration_ms: 448.122042
+  type: 'test'
+  ...
+# Subtest: the lifecycle stop during a start cancels it within the bound, behind no action
+ok 22 - the lifecycle stop during a start cancels it within the bound, behind no action
+  ---
+  duration_ms: 418.73075
+  type: 'test'
+  ...
+# Subtest: the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)
+ok 23 - the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)
+  ---
+  duration_ms: 456.580458
+  type: 'test'
+  ...
+# Subtest: start and stop otherwise run in call order: a start after a stop waits for it
+ok 24 - start and stop otherwise run in call order: a start after a stop waits for it
+  ---
+  duration_ms: 468.196875
+  type: 'test'
+  ...
+# Subtest: the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+ok 25 - the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+  ---
+  duration_ms: 3427.050417
+  type: 'test'
+  ...
+# Subtest: a start that fails says why; another platform is refused at install
+ok 26 - a start that fails says why; another platform is refused at install
+  ---
+  duration_ms: 397.216333
+  type: 'test'
+  ...
+# Subtest: SR-007: the machine is in ctx.shortDir, so a long ctx.dir installs; nothing of it is in ctx.dir
+ok 27 - SR-007: the machine is in ctx.shortDir, so a long ctx.dir installs; nothing of it is in ctx.dir
+  ---
+  duration_ms: 380.32775
+  type: 'test'
+  ...
+# Subtest: a short folder whose socket paths reach macOS's limit: Install refused before any download, start refused too (CRR-001 F-1)
+ok 28 - a short folder whose socket paths reach macOS's limit: Install refused before any download, start refused too (CRR-001 F-1)
+  ---
+  duration_ms: 356.229917
+  type: 'test'
+  ...
+# Subtest: an AutoByteus that gives no ctx.shortDir: refused with what to do
+ok 29 - an AutoByteus that gives no ctx.shortDir: refused with what to do
+  ---
+  duration_ms: 0.423791
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16074.726584
+# exit 0

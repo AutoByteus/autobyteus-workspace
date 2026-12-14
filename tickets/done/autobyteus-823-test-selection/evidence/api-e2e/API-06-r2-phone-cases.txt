@@ -1,0 +1,160 @@
+Case: API-06 (round 2)
+Command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<ids> --output-dir=<fresh> (the web-phone-case key's command); phone_gate.cjs
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+== one case id per module (38); the first run, then the reruns
+agent-runs/desktop-stopped-call-trace-cases.mjs            MSP-102    Pass     
+conversation-view/earlier-page-notice-cases.mjs            MSP-685-1  Pass     
+orgs/desktop-org-composer-cases.mjs                        MSP-684-1  Pass     
+phone/mobile-activity-details-cases.mjs                    MSP-94     Pass     
+phone/mobile-any-type-context-files-cases.mjs              MSP-101-1  Pass     
+phone/mobile-applications-781-cases.mjs                    MSP-781-1  not run  phone-rerun: Pass
+phone/mobile-applications-789-cases.mjs                    MSP-789-1  not run  phone-rerun: Fail; phone-only-789: Pass
+phone/mobile-applications-816-cases.mjs                    MSP-816-1  Pass     
+phone/mobile-background-tasks-cases.mjs                    MSP-47     Pass     
+phone/mobile-closed-delegation-cases.mjs                   MSP-93     Pass     
+phone/mobile-closed-task-rows-cases.mjs                    MSP-24     Pass     
+phone/mobile-code-wrap-cases.mjs                           MSP-50     Pass     
+phone/mobile-compaction-card-cases.mjs                     MSP-60-1   Pass     
+phone/mobile-context-file-size-cases.mjs                   MSP-53     Pass     
+phone/mobile-conversation-order-688-cases.mjs              MSP-688-1  Pass     
+phone/mobile-conversation-order-cases.mjs                  MSP-105    Pass     
+phone/mobile-conversation-order-live-cases.mjs             MSP-106    not run  env-gated: the module printed its skip line (RUN_MOBILE_SHELL_LIVE_ORDER, test vault); no case run
+phone/mobile-definition-avatar-cases.mjs                   MSP-121    Fail     phone-rerun: Pass
+phone/mobile-delegated-launches-cases.mjs                  MSP-778-1  Pass     
+phone/mobile-every-run-settings-cases.mjs                  MSP-67     Pass     
+phone/mobile-file-open-cases.mjs                           MSP-28     Pass     
+phone/mobile-file-viewer-media-cases.mjs                   MSP-111    Pass     
+phone/mobile-file-word-wrap-cases.mjs                      MSP-108    Pass     
+phone/mobile-file-zoom-cases.mjs                           MSP-43     Pass     
+phone/mobile-heading-links-cases.mjs                       MSP-44     Pass     
+phone/mobile-live-file-refresh-cases.mjs                   MSP-39     Pass     
+phone/mobile-live-reconnect-cases.mjs                      MSP-21     Pass     
+phone/mobile-person-avatar-cases.mjs                       MSP-124    Pass     
+phone/mobile-restored-run-cases.mjs                        MSP-75     Pass     
+phone/mobile-run-reachability-738-cases.mjs                MSP-738-1  Pass     
+phone/mobile-run-settings-cases.mjs                        MSP-66     Pass     
+phone/mobile-send-delivery-cases.mjs                       MSP-85     Pass     
+phone/mobile-stop-generation-cases.mjs                     MSP-80     Pass     
+phone/mobile-stopped-delegator-cases.mjs                   MSP-704-1  Pass     
+phone/mobile-task-context-tool-cases.mjs                   MSP-123    Pass     
+phone/mobile-team-stream-recovery-cases.mjs                MSP-119    Pass     
+phone/mobile-turn-failure-cases.mjs                        MSP-83-1   Pass     
+phone/mobile-viewer-polish-cases.mjs                       MSP-115    Pass     
+
+== phone-one: all 38 ids, head; started at load 556; exit 1: MSP-121 timed out, then the 781 stack's app build failed (no SDK dist in my clone) and ended the probe
+probe result Fail: 34 Pass, 1 Fail
+start 20:55:14 load { 556.56 385.77 203.57 }
+MSP-43 Pass
+MSP-47 Pass
+MSP-94 Pass
+MSP-102 Pass
+MSP-685-1 Pass
+MSP-105 Pass
+MSP-688-1 Pass
+MSP-106, MSP-107 skipped: set RUN_MOBILE_SHELL_LIVE_ORDER=1 and AUTOBYTEUS_TEST_VAULT (real models)
+MSP-60-1 Pass
+MSP-66 Pass
+MSP-67 Pass
+MSP-80 Pass
+MSP-85 Pass
+MSP-684-1 Pass
+MSP-119 Pass
+MSP-121 Fail: locator.click: Timeout 30000ms exceeded.
+  - waiting for locator('[data-testid="mobile-run-row-agent:project_task_manager_11a5735d142c4b8997896b6787a8e139"] [data-testid="mobile-run-open"]')
+MSP-778-1 Pass
+MSP-123 Pass
+MSP-124 Pass
+MSP-21 Pass
+MSP-24 Pass
+MSP-28 Pass
+MSP-704-1 Pass
+MSP-39 Pass
+MSP-44 Pass
+MSP-50 Pass
+MSP-108 Pass
+MSP-111 Pass
+MSP-115 Pass
+MSP-53 Pass
+MSP-101-1 Pass
+MSP-75 Pass
+MSP-83-1 Pass
+MSP-93 Pass
+MSP-738-1 Pass
+MSP-816-1 Pass
+mobile-shell probe: Fail
+Error: Build failed with 1 error:
+../../../mobile-shell-probe-P8eg5d/apps781/packages/phone-probe-page.mjs:2:33: ERROR: Could not resolve "/private/tmp/api823r2.ZBaUUM/clone/autobyteus-application-frontend-sdk/dist/index.js" (originally "@autobyteus/application-frontend-sdk
+exit=1 end 21:12:32 load { 19.32 107.91 173.79 }
+
+== phone-rerun: the four unproven ids, head, after building the four application SDK packages in the clone
+probe result Fail: MSP-121 Pass, MSP-781-1 Pass, MSP-789-1 Fail
+start 21:13:10 load { 14.28 96.85 167.10 }
+[mobile-shell] MSP-106, MSP-107 skipped: set RUN_MOBILE_SHELL_LIVE_ORDER=1 and AUTOBYTEUS_TEST_VAULT (real models)
+[mobile-shell] MSP-121 Pass
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-789-1 Fail: locator.click: Timeout 30000ms exceeded.
+  - waiting for locator('[data-testid="mobile-application-row-bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466d6f62696c652d7368656c6c2d70726f62652d776e64647067253246617070733738312532467061636b61676573
+mobile-shell probe: Fail
+exit=1 end 21:14:58 load { 12.65 70.37 148.13 }
+
+== phone-789: MSP-781-1..6 then MSP-789-1..2, head
+probe result Pass: MSP-781-1 Pass, MSP-781-2 Pass, MSP-781-3 Pass, MSP-781-4 Pass, MSP-781-5 Pass, MSP-781-6 Pass, MSP-789-1 Pass, MSP-789-2 Pass
+start 21:15:46 load { 10.59 60.86 140.16 }
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-781-2 Pass
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-781-4 Pass
+[mobile-shell] MSP-781-5 Pass
+[mobile-shell] MSP-781-6 Pass
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 Pass
+mobile-shell probe: Pass
+exit=0 end 21:17:26
+
+== phone-only-789: MSP-789-1,MSP-789-2 alone, head
+probe result Pass: MSP-789-1 Pass, MSP-789-2 Pass
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 Pass
+mobile-shell probe: Pass
+exit=0
+
+== phone-only-live: MSP-106,MSP-107 alone, head, without the gate
+probe result Fail: no case
+[mobile-shell] MSP-106, MSP-107 skipped: set RUN_MOBILE_SHELL_LIVE_ORDER=1 and AUTOBYTEUS_TEST_VAULT (real models)
+mobile-shell probe: Fail
+exit=1
+
+== phone-pair: MSP-781-1,MSP-789-1, head, repeated
+probe result Fail: MSP-781-1 Pass, MSP-789-1 Fail
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-789-1 Fail: locator.click: Timeout 30000ms exceeded.
+  - waiting for locator('[data-testid="mobile-application-row-bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466d6f62696c652d7368656c6c2d70726f62652d374c51667441253246617070733738312532467061636b61676573
+mobile-shell probe: Fail
+exit=1
+
+== phone-base-pair: MSP-781-1,MSP-789-1, base 0c5c22e231 from the old path
+probe result Fail: MSP-781-1 Pass, MSP-789-1 Fail
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-789-1 Fail: locator.click: Timeout 30000ms exceeded.
+  - waiting for locator('[data-testid="mobile-application-row-bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466d6f62696c652d7368656c6c2d70726f62652d307876515833253246617070733738312532467061636b61676573
+mobile-shell probe: Fail
+exit=1
+
+== static read: every call of the imported runners in the probe, and the conditions around it
+case modules imported 38; with no function called 1
+conditions around the calls:
+  38 x (no condition)
+applications-789 has no direct call there; the 781 module calls it:
+./mobile-applications-789-cases.mjs
+    MOBILE_APPLICATIONS_789_CASE_IDS: not called directly
+    runMobileApplications789Cases() line 635: (no condition)
+
+case modules imported 1; with no function called 0
+conditions around the calls:
+  1 x (no condition)
+mobile-applications-781-cases.mjs:173  if (probe.selected && ![...ids, ...MOBILE_APPLICATIONS_789_CASE_IDS].some(id => probe.selected.has(id))) return;
+mobile-conversation-order-live-cases.mjs:34  if (process.env.RUN_MOBILE_SHELL_LIVE_ORDER !== '1' || !process.env.AUTOBYTEUS_TEST_VAULT) { ... skipped ... return; }
+IMP-21 line 46 records it: env-gated like the RUN_* suites (selected by the command, skipped without the live env).

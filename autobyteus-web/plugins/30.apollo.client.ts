@@ -1,32 +1,20 @@
 import { ApolloClient, ApolloLink, HttpLink, InMemoryCache, Observable, type NormalizedCacheObject } from '@apollo/client/core';
 import { onError } from '@apollo/client/link/error';
+import type { NuxtApp } from '#app';
 import { useNodeAccessStore } from '~/stores/nodeAccessStore';
 import { useUiErrorStore } from '~/stores/uiErrorStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { BOUND_APOLLO_CLIENT_KEY } from '~/utils/apollo/clientBinding';
 import { getRemoteAccessAuthHeaders } from '~/utils/remoteAccess/authorizedTransport';
 import { resolveCurrentGraphqlHttpEndpoint } from '~/utils/remoteAccess/mobileSessionBootstrap';
 import { credentialRefusalError, isNetworkCredentialRefusal, isNetworkNeedsConnecting } from '~/utils/nodeCredentialRefusal';
 
-export const BOUND_APOLLO_CLIENT_KEY = '__boundApolloClient';
-
-export type NuxtAppLike = {
-  [BOUND_APOLLO_CLIENT_KEY]?: ApolloClient<NormalizedCacheObject>;
-};
-
-// The binding registerBoundApolloClient writes, as the Nuxt app's own field (read by utils/apolloClient.ts).
-declare module '#app' {
-  interface NuxtApp {
-    [BOUND_APOLLO_CLIENT_KEY]?: NuxtAppLike[typeof BOUND_APOLLO_CLIENT_KEY];
-  }
-}
+type ApolloBinding = Pick<NuxtApp, typeof BOUND_APOLLO_CLIENT_KEY>;
 
 export function buildBoundApolloClient(
-  graphqlHttpEndpoint: string | (() => string),
+  resolveGraphqlHttpEndpoint: () => string,
 ): ApolloClient<NormalizedCacheObject> {
   const uiErrorStore = useUiErrorStore();
-  const resolveGraphqlHttpEndpoint = typeof graphqlHttpEndpoint === 'function'
-    ? graphqlHttpEndpoint
-    : () => graphqlHttpEndpoint;
 
   const errorLink = onError(({ graphQLErrors, networkError, operation }) => {
     if (graphQLErrors && graphQLErrors.length > 0) {
@@ -65,7 +53,7 @@ export function buildBoundApolloClient(
   }));
 
   const httpLink = new HttpLink({
-    uri: () => resolveGraphqlHttpEndpoint(),
+    uri: resolveGraphqlHttpEndpoint,
     fetch: globalThis.fetch,
   });
   const authLink = new ApolloLink((operation, forward) => {
@@ -97,7 +85,7 @@ export function buildBoundApolloClient(
 }
 
 export function registerBoundApolloClient(
-  nuxtApp: NuxtAppLike,
+  nuxtApp: ApolloBinding,
   client: ApolloClient<NormalizedCacheObject>,
 ): void {
   nuxtApp[BOUND_APOLLO_CLIENT_KEY] = client;
@@ -116,5 +104,5 @@ export default defineNuxtPlugin((nuxtApp) => {
     void windowNodeContextStore.bindingRevision;
     return resolveCurrentGraphqlHttpEndpoint();
   });
-  registerBoundApolloClient(nuxtApp as NuxtAppLike, client);
+  registerBoundApolloClient(nuxtApp as ApolloBinding, client);
 });

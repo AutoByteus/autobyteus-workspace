@@ -45,7 +45,7 @@ const loadRouteOf = (
   windowNodeContextStore: ReturnType<typeof useWindowNodeContextStore>,
 ): FileLoadRoute => {
   if (!isAbsoluteLocalPath(filePath)) return 'workspace-or-external'
-  return windowNodeContextStore.isEmbeddedWindow && hasTrustedElectronLocalFileCapability() ? 'local' : 'node-file'
+  return windowNodeContextStore.sharesThisComputersFiles && hasTrustedElectronLocalFileCapability() ? 'local' : 'node-file'
 }
 
 /** The object URLs this store made for node files; each is revoked when its file closes or is read again. */

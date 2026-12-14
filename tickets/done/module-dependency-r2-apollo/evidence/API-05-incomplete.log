@@ -1,0 +1,130 @@
+# API-05 | 2026-12-12T19:54:14Z | Linux aarch64 Node v22.23.5 | 5f9e412de4d6b2b89ef9541d1240de9153febd56
+# ISO pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/api98r2/whole
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+
+> autobyteus@1.5.16-beta.6 test:e2e:mobile-shell /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --output-dir=/tmp/api98r2/whole
+
+[mobile-shell] MSP-01 …
+[mobile-shell] MSP-01 Pass
+[mobile-shell] MSP-15 …
+[mobile-shell] MSP-15 Pass
+[mobile-shell] MSP-02 …
+[mobile-shell] MSP-02 Pass
+[mobile-shell] MSP-03 …
+[mobile-shell] MSP-03 Pass
+[mobile-shell] MSP-04 …
+[mobile-shell] MSP-04 Pass
+[mobile-shell] MSP-05 …
+[mobile-shell] MSP-05 Pass
+[mobile-shell] MSP-06 …
+[mobile-shell] MSP-06 Pass
+[mobile-shell] MSP-07 …
+[mobile-shell] MSP-07 Pass
+[mobile-shell] MSP-38 …
+[mobile-shell] MSP-38 Pass
+[mobile-shell] MSP-08 …
+[mobile-shell] MSP-08 Fail: locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-artifacts"]') to be visible
+
+[mobile-shell] MSP-33 …
+[mobile-shell] MSP-33 Pass
+[mobile-shell] MSP-36 …
+[mobile-shell] MSP-36 Pass
+[mobile-shell] MSP-16 …
+[mobile-shell] MSP-16 Fail: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-run-conversation"]').locator('[data-event-monitor-file-action-control="true"][title="/tmp/api98r2/tmp/mobile-shell-probe-ukaj8o/alpha/outside-427/private.txt"]').last()
+
+[mobile-shell] MSP-43 …
+[mobile-shell] MSP-43 Pass
+[mobile-shell] MSP-47 …
+[mobile-shell] MSP-47 Pass
+[mobile-shell] MSP-48 …
+[mobile-shell] MSP-48 Pass
+[mobile-shell] MSP-49 …
+[mobile-shell] MSP-49 Pass
+[mobile-shell] MSP-59 …
+[mobile-shell] MSP-59 Pass
+[mobile-shell] MSP-78 …
+[mobile-shell] MSP-78 Pass
+[mobile-shell] MSP-104 …
+[mobile-shell] MSP-104 Pass
+[mobile-shell] MSP-94 …
+[mobile-shell] MSP-94 Pass
+[mobile-shell] MSP-95 …
+[mobile-shell] MSP-95 Pass
+[mobile-shell] MSP-96 …
+[mobile-shell] MSP-96 Pass
+[mobile-shell] MSP-97 …
+[mobile-shell] MSP-97 Pass
+[mobile-shell] MSP-98 skipped: set RUN_MOBILE_SHELL_LIVE_TOOL_LOGS=1 and AUTOBYTEUS_TEST_VAULT (a real model)
+[mobile-shell] MSP-102 …
+# Execution session 70518 exited 143 here. No finishedAt or cleanup receipt; no suite verdict.
+# Stopped verified remaining frontend group 9870, verified no PIDs in private net:[4026535566], isolated old TMPDIR.
+{
+  "MSP-01": {
+    "result": "Pass",
+    "seconds": 29.6,
+    "desktopIds": [
+      "project_task_manager_1c6018cbfd7d47738032b701f2982160",
+      "approver_ad2fd4a12bb14a4a8a922cda67b58cab",
+      "delivery_team_7195bf39f36f4f44bd61aa7ffc62e981",
+      "delivery_org_577b042f75b14bc483ea34b3fd6988c1",
+      "review_org_336332df2c6d4dca8ea80f929c80816f",
+      "fact_checker_463fb560a7f142f0bceb54d5856c6e84",
+      "fact_checker_a47088c68fd8403bbd8bbcde890d2af7",
+      "fact_checker_b6a96f4547614ad288ba83d202a44fd6"
+    ],
+    "phoneIds": [
+      "project_task_manager_1c6018cbfd7d47738032b701f2982160",
+      "approver_ad2fd4a12bb14a4a8a922cda67b58cab",
+      "delivery_team_7195bf39f36f4f44bd61aa7ffc62e981",
+      "delivery_org_577b042f75b14bc483ea34b3fd6988c1",
+      "review_org_336332df2c6d4dca8ea80f929c80816f",
+      "fact_checker_463fb560a7f142f0bceb54d5856c6e84",
+      "fact_checker_a47088c68fd8403bbd8bbcde890d2af7",
+      "fact_checker_b6a96f4547614ad288ba83d202a44fd6"
+    ],
+    "foldBefore": "Show older (3)",
+    "foldOpen": "Show fewer",
+    "ages": [
+      "now",
+      "now",
+      "now",
+      "now",
+      "now",
+      "now",
+      "1m",
+      "1m"
+    ],
+    "desktopFold": "Show older (3)"
+  },
+  "MSP-15": {
+    "result": "Pass",
+    "seconds": 29,
+    "inProjects": [
+      null,
+      null
+    ],
+    "whileSwitching": [
+      null,
+      null
+    ],
+    "switchSeconds": 12.362,
+    "maxPolls": 4,
+    "workspacesReads": [
+      {
+        "dt": 69,
+        "window": 6
+      },
+      {
+        "dt": 102,
+        "window": 6
+      }
+    ]
+  }
+}

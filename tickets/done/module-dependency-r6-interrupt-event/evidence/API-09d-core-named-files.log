@@ -1,0 +1,98 @@
+# API-09d-core-named-files | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:51:26Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/core-named.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+$ ./node_modules/.bin/vitest run tests/unit/agent/loop/agent-turn-runner.test.ts tests/unit/memory/memory-manager.test.ts tests/unit/agent/runtime/agent-worker.test.ts tests/integration/agent/agent-loop-event-sequence.test.ts --no-watch --reporter=verbose
+stdout | tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not publish final LLM completion after an interrupt accepted at the post-LLM seam
+stdout | tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > commits the final ordered processed batch once before pure continuation construction and emits the ephe
+stdout | tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not process tool results or publish terminal tool success after an interrupt accepted at the post-
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not publish final LLM completion after an interrupt accepted at the post-LLM seam 5ms
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > commits the final ordered processed batch once before pure continuation construction and emits the ephemera
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner interruption fences > does not process tool results or publish terminal tool success after an interrupt accepted at the post-tool
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner size refusals (DS-005) > sends again once after a refusal, without the input again; a second refusal ends the turn with the size 
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner size refusals (DS-005) > a refusal with no compaction requested ends the turn at once: the same request is not sent again (REQ-00
+ ✓ tests/unit/agent/loop/agent-turn-runner.test.ts > AgentTurnRunner size refusals (DS-005) > a tool step between two refusals resets the count: each refusal gets its one resend 1ms
+ ✓ tests/unit/agent/runtime/agent-worker.test.ts > AgentWorker > initializes with context and no normal-flow dispatcher dependency 2ms
+ ✓ tests/unit/agent/runtime/agent-worker.test.ts > AgentWorker > direct bootstrap lifecycle reaches idle when bootstrap succeeds 2ms
+ ✓ tests/unit/agent/runtime/agent-worker.test.ts > AgentWorker > direct bootstrap lifecycle reaches error when bootstrap fails 0ms
+ ✓ tests/unit/agent/runtime/agent-worker.test.ts > AgentWorker > runs one AgentTurnRunner for an external scheduler event 30ms
+ ✓ tests/unit/agent/runtime/agent-worker.test.ts > AgentWorker > start/stop lifecycle toggles isAlive and runs shutdown cleanup 14ms
+ ✓ tests/unit/agent/runtime/agent-worker.test.ts > AgentWorker > does not start a queued external turn after stop is requested 1ms
+ ✓ tests/unit/agent/runtime/agent-worker.test.ts > AgentWorker > keeps the scheduler loop alive for active-turn tool approval messages while a runner is active 39ms
+ ✓ tests/unit/agent/runtime/agent-worker.test.ts > AgentWorker > settles queued awaitable inbox commands during shutdown drain 0ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > ingests user message and assistant response with sequencing 5ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > ingests tool intent and result into working context snapshot 3ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > builds tool interactions from stored traces 2ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > persists denied native results with the canonical name and invocation arguments 1ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > groups multiple tool intents into one assistant tool-call message 1ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > rejects a mixed invalid assistant tool batch before any raw or Working Context mutation 2ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > preserves provider-native tool-call context in grouped tool intents 1ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > ingests ordered tool result batches in received order 2ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > can skip appending assistant response to working context snapshot 1ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > filters tool interactions by turn id 10ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > lists ordered raw traces from the store append order 1ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > reads historical continuation records as inert generic traces without a current writer API 2ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > ensures crash-recovered incomplete tool calls get one idempotent synthetic terminal result 2ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > appends operation-boundary notes and closes interrupted tool calls with source-accurate synthetic results 4ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > keeps complete native tool-call history while adding an operation-boundary note 2ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > repairs partial native tool batches as native results while retaining completed facts 2ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > keeps model-issued arguments on the early call and records prepared arguments on failure results 1ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > rejects a missing-id terminal batch before raw or Working Context mutation 1ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > rejects a conflicting terminal name before batch mutation and accepts a later name-less terminal 1ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > rejects result-before-call and suppresses reconstructed duplicate results 1ms
+ ✓ tests/unit/memory/memory-manager.test.ts > MemoryManager > hydrates an archived native call before appending one active name-bearing result 12ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > final text answer with reasoning 138ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > one tool cycle 122ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: a cut tool call, then success 117ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: text cut, then resumed 114ms
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit exhaustion after 3 recoveries 119ms
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream 118ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > accepted inputs on a failed call (REQ-013) > a provider error keeps the turn input in the context a
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > accepted inputs on a failed call (REQ-013) > a Stop during the call keeps the turn input with its m
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3) 116ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > provider error mid-stream 117ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > content_filter stop error 118ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > malformed tool call is rejected, then the turn continues 121ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > after-final compaction requested and executed 230ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > compaction_blocked, then the retry runs the held turn 3245ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a compaction requested mid-turn runs before the next request of the same turn (AC-001) 208ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006) 33
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a tool step no compaction can make fit ends the turn with the cannot-fit message, without a hold (A
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > when a compaction is due at that boundary, the re
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > messages offered during a tool call are in the next r
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > when a compaction is due at that boundary, the re
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > waiting messages count toward the boundary projec
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > when a compaction is due at that boundary, the reques
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > waiting messages count toward the boundary projec
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > waiting messages count toward the boundary projection
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a taken message is settled even when the request asse
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop during the boundary compaction with a mess
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message offered during the final answer is refused 
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop while a message waits refuses it; it never ent
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop during the boundary compaction with a mess
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop during the boundary compaction with a message 
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > stopping the agent with a message waiting refuses it 
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > offers to another turn or with no turn running are re
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a taken message memory could not record is refused an
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop while a taken message is processed: it is stil
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing ca
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing ca
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing ca
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken into a call refused as too long is se
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > is compacted and sent again once, with the input's medi
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > with no compaction configured, ends the turn at once wi
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > with compaction on but the model's context window unkno
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > refused again, ends the turn with the size message; the
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of its count (AR-
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of its limit + 1 
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of the context wi
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of the latest cal
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > at the hard cap, a history larger than one summary request can carry is compacted from its oldest p
+ Test Files  4 passed (4)
+      Tests  76 passed (76)
+--- snapshot present and unchanged: 2 snapshot file(s); git status of tests: 0 lines
+# exit 0  (2026-12-14T09:51:39Z)

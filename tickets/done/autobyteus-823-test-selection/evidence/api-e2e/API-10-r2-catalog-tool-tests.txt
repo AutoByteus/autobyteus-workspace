@@ -1,0 +1,37 @@
+Case: API-10 (round 2, catalog tool only)
+Command: node --test scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+ok 1 - isTestFile: the definition, tickets excluded
+ok 2 - a correct catalog: each file resolves to its one line, no problem
+ok 3 - refusal: a test file in no line's folder (uncovered)
+ok 4 - refusal: a line under no defined group (unknown group)
+ok 5 - refusal: a line that names a file
+ok 6 - refusal: a line that names a missing folder
+ok 7 - refusal: a line that covers no test file (empty line)
+ok 8 - refusal: a line without the trailing slash
+ok 9 - refusal: a repeated line
+ok 10 - refusal: a nested line
+ok 11 - refusal: a group without a line
+ok 12 - refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id)
+ok 13 - a group's other prose and the sections after Groups are not read as lines
+ok 14 - layerOf: each row of the ordered rule, first match wins
+ok 15 - layerOf row 9: a case module by the probe that imports it and the arguments it declares
+ok 16 - layerOf row 20: the package's test script, another script that names the file, or no script
+ok 17 - runnersIn on a tree: static and dynamic imports, ../ specifiers, a case module imported by a case module, run lines, scripts
+ok 18 - check: exit 0 and a summary on a tree that agrees with its catalog, from a subfolder too
+ok 19 - check: exit 1 names an untracked test file outside every line, and a line that covers nothing
+ok 20 - check: a test file deleted from disk but not from the index is not counted (a plain rm)
+ok 21 - check: exit 1 names a case module that no probe imports
+ok 22 - check: exit 1 names a case module of another probe than the phone's with no run line or two; the phone's need none
+ok 23 - check: exit 1 on a catalog it cannot parse
+ok 24 - check: exit 2 without a catalog, outside a repository, or with an argument
+ok 25 - files: each file of the named groups under its layer key, groups in the order named
+ok 26 - files: exit 1 on an unknown id, on no id, and on a catalog it cannot parse; a check problem only warns
+ok 27 - files: exit 2 without a catalog
+# tests 27
+# pass 27
+# fail 0
+# skipped 0

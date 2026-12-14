@@ -1,0 +1,17 @@
+# IMP-112-start-red 2026-12-13T16:47:14Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 9b6d6d5ae303c44fbc3f6a138df44c7ba27e90cf; env -i PATH=... HOME=TMPDIR=<scratch>
+# cd autobyteus-server-ts/docker && node --test --test-concurrency=1 --test-name-pattern='sweeps detached|residual uid|clears and logs|preserves a planted|replaces an empty|loopback SYN' wsl/tests/start.test.mjs starter/tests/server-supervisor.test.mjs
+# Red before production edits; test-only working changes for this case on the SHA above.
+not ok 1 - a loopback SYN that never answers releases the probe after one second
+not ok 2 - stop sweeps detached user sessions only after starter and desktop exit
+not ok 3 - only residual uid 1000 tasks get KILL after the five-second grace
+not ok 4 - start clears and logs orphan names before mapping folders, never on a short share call
+    usage: mv [-f | -i | -n] [-hv] source target
+not ok 5 - preserves a planted link and mounts a new pinned directory
+not ok 6 - preserves a planted file and mounts a new pinned directory
+not ok 7 - preserves a planted non-empty directory and mounts a new pinned directory
+not ok 8 - replaces an empty user directory and keeps the new root-owned one
+# tests 8
+# pass 0
+# fail 8
+# exit 1

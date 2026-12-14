@@ -1,0 +1,9 @@
+API-07P Sun Dec 13 10:17:22 CET 2026 | worktree root d548cf1531 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:17  up  3:06, 8 users, load averages: 60.86 46.22 39.69
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2 --reporter=verbose TurnFailureSegment.spec turnFailureHandler.spec -t switched_not_continued\|every\ other\ refusal
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+ Test Files  2 passed (2)
+      Tests  2 passed | 30 skipped (32)
+   Duration  8.68s (transform 4.76s, setup 15.84s, collect 423ms, tests 28ms, environment 434ms, prepare 253ms)
+exit 0
+ ✓ services/agentStreaming/handlers/__tests__/turnFailureHandler.spec.ts > the answer to a Continue (autobyteus-83 DS-007) > every other refusal is one line and changes nothing: the buttons stay, and a refused switch carries the node's words 2ms
+ ✓ components/conversation/segments/__tests__/TurnFailureSegment.spec.ts > TurnFailureSegment (autobyteus-83 UI spec) > a refusal (switched_not_continued) is one line on the card, announced politely 25ms

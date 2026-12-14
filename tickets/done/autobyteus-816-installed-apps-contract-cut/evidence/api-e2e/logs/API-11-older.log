@@ -1,0 +1,14 @@
+# API-11 older Sun Dec 13 09:59:25 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+ 9:59  up  2:48, 8 users, load averages: 44.76 44.63 36.40
+60.2 node
+57.4 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+40.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+17.2 codex
+(node:69583) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.2.0 0.2.2
+Start 9 older
+beta.9 unchanged reader accepted valid, absent and malformed optional minimum {"status":"VERIFIED","items":[{"listingId":"autobyteus/lead-radar","installedVersion":"1.1.0","version":"1.2.0","installedPackageId":"application-listing:autobyteus/lead-radar","updateAvailable":false},{"listingId":"acme/minimum","installedVersion":null,"version":"1.2.0","installedPackageId":null,"updateAvailable":false},{"listingId":"acme/missing","installedVersion":null,"version":"1.2.0","installedPackageId":null,"updateAvailable":false},{"listingId":"acme/malformed","installedVersion":null,"version":"1.2.0","installedPackageId":null,"updateAvailable":false},{"listingId":"acme/older","installedVersion":null,"version":"1.2.0","installedPackageId":null,"updateAvailable":false},{"listingId":"autobyteus/proofline","installedVersion":"0.2.2","version":null,"installedPackageId":"application-listing:autobyteus/proofline","updateAvailable":false}]}
+rc=0
+Sun Dec 13 09:59:29 CET 2026
+ 9:59  up  2:48, 8 users, load averages: 44.76 44.63 36.40

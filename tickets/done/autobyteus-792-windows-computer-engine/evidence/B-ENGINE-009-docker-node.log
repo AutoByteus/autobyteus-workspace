@@ -1,0 +1,209 @@
+# B-ENGINE-009-docker-node | 2026-12-13T19:54:38Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | DEC-026 item 2: in the authorized test Linux (not a Docker container), app down; as vncuser the image command for the starter (supervisor-autobyteus-server.conf:6) with a throwaway data folder, loopback port 42820, no launch-credential flag, no WSL environment
+Sun Dec 13 19:54:38 UTC 2026
+UTC=2026-12-13T19:54:39.7625195Z running before boot: []
+created /run/autobyteus
+cli.mjs
+data-copy.mjs
+node-starter.mjs
+package-store.mjs
+package-verifier.mjs
+release-source.mjs
+release-version.mjs
+self-check.mjs
+server-package-signing-key.pem
+server-process.mjs
+server-supervisor.mjs
+starter-log.mjs
+starter.mjs
+starter-paths.mjs
+starter-socket.mjs
+state-file.mjs
+system-facts.mjs
+update-error.mjs
+update-run.mjs
+update-service.mjs
+update-status.mjs
+a3bbdd754597424010a37c64a0b466d0088f03064c4fb734a47671024d056c34  starter.mjs
+5f70a0bb998c9a35ad74d62ec45b261bbbe072f569a0399888860776efa3ca7f  node-starter.mjs
+4e413af775375237978735385b11b292dee22dfe6b0822a53ef654fdf3735dee  server-process.mjs
+4982d25f103f9602a7d6bda3c9e47aa9aae21786f6f38d1e5e226a97305bcdfd  server-supervisor.mjs
+e67f00a77da386860b90cc85dfa520acbccf85fadbf9143af6610513a18ab7f9  starter-paths.mjs
+Docker limit 30000 ms
+{"time":"2026-12-13T19:54:41.982Z","starter":"server-started","pid":48,"version":"1.5.16","source":"builtIn"}
+{"time":"2026-12-13T19:54:42.069Z","starter":"server-exited","pid":48,"version":"1.5.16","code":1,"signal":null}
+throwaway data removed true
+removed /run/autobyteus
+exit=1
+Sun Dec 13 19:55:02 UTC 2026
+UTC=2026-12-13T19:55:03.9516168Z running before boot: []
+created /run/autobyteus
+cli.mjs
+data-copy.mjs
+node-starter.mjs
+package-store.mjs
+package-verifier.mjs
+release-source.mjs
+release-version.mjs
+self-check.mjs
+server-package-signing-key.pem
+server-process.mjs
+server-supervisor.mjs
+starter-log.mjs
+starter.mjs
+starter-paths.mjs
+starter-socket.mjs
+state-file.mjs
+system-facts.mjs
+update-error.mjs
+update-run.mjs
+update-service.mjs
+update-status.mjs
+a3bbdd754597424010a37c64a0b466d0088f03064c4fb734a47671024d056c34  starter.mjs
+5f70a0bb998c9a35ad74d62ec45b261bbbe072f569a0399888860776efa3ca7f  node-starter.mjs
+4e413af775375237978735385b11b292dee22dfe6b0822a53ef654fdf3735dee  server-process.mjs
+4982d25f103f9602a7d6bda3c9e47aa9aae21786f6f38d1e5e226a97305bcdfd  server-supervisor.mjs
+e67f00a77da386860b90cc85dfa520acbccf85fadbf9143af6610513a18ab7f9  starter-paths.mjs
+Docker limit 30000 ms
+{"time":"2026-12-13T19:55:04.923Z","starter":"server-started","pid":48,"version":"1.5.16","source":"builtIn"}
+{"time":"2026-12-13T19:55:05.011Z","starter":"server-exited","pid":48,"version":"1.5.16","code":1,"signal":null}
+--- last server output:
+Platform detection: Windows=false
+App root directory: /opt/autobyteus/server-package
+App data directory: /home/vncuser/api792r9-docker.yXJMoa9C/data
+ERROR: Configuration file not found: Error: Configuration file not found: /home/vncuser/api792r9-docker.yXJMoa9C/data/.env
+Failed to initialize AppConfig: AppConfigError: Configuration file not found: Error: Configuration file not found: /home/vncuser/api792r9-docker.yXJMoa9C/data/.env
+{"protocol":"autobyteus.embedded-server.platform-fatal.v1","code":"APP_CONFIG_INITIALIZATION_FAILED","summary":"Failed to initialize AppConfig: AppConfigError: Configuration file not found: Error: Configuration file not found: /home/vncuser/api792r9-docker.yXJ
+---
+throwaway data removed true
+removed /run/autobyteus
+exit=1
+# rerun 2026-12-13T19:55:22Z: first two boots failed only because the fixture lacked the data folder env file that entrypoint.sh creates; it is now written as the entrypoint does
+Sun Dec 13 19:55:23 UTC 2026
+UTC=2026-12-13T19:55:24.3770559Z running before boot: []
+created /run/autobyteus
+cli.mjs
+data-copy.mjs
+node-starter.mjs
+package-store.mjs
+package-verifier.mjs
+release-source.mjs
+release-version.mjs
+self-check.mjs
+server-package-signing-key.pem
+server-process.mjs
+server-supervisor.mjs
+starter-log.mjs
+starter.mjs
+starter-paths.mjs
+starter-socket.mjs
+state-file.mjs
+system-facts.mjs
+update-error.mjs
+update-run.mjs
+update-service.mjs
+update-status.mjs
+a3bbdd754597424010a37c64a0b466d0088f03064c4fb734a47671024d056c34  starter.mjs
+5f70a0bb998c9a35ad74d62ec45b261bbbe072f569a0399888860776efa3ca7f  node-starter.mjs
+4e413af775375237978735385b11b292dee22dfe6b0822a53ef654fdf3735dee  server-process.mjs
+4982d25f103f9602a7d6bda3c9e47aa9aae21786f6f38d1e5e226a97305bcdfd  server-supervisor.mjs
+e67f00a77da386860b90cc85dfa520acbccf85fadbf9143af6610513a18ab7f9  starter-paths.mjs
+Docker limit 30000 ms
+starter environment: AUTOBYTEUS_WSL_NETWORKING entries=0, args=node /opt/autobyteus/starter/starter.mjs
+Docker entry (supervisor conf:6 command) PID=38, UID=1000, no flag, no WSL environment, no owner credential
+GET /rest/health HTTP 200 status ok; child of starter: LISTEN 0      511         127.0.0.1:42820 0.0.0.0:* users:(("node",pid=48,fd=41))
+starter exit 0; 42820 released
+{"time":"2026-12-13T19:55:25.338Z","starter":"server-started","pid":48,"version":"1.5.16","source":"builtIn"}
+{"time":"2026-12-13T19:55:32.796Z","starter":"stopping","signal":"SIGTERM"}
+{"time":"2026-12-13T19:55:32.867Z","starter":"server-exited","pid":48,"version":"1.5.16","code":0,"signal":null}
+--- last server output:
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1797191732407,"pid":48,"hostname":"[test-host]","msg":"Server listening at http://127.0.0.1:34259"}
+{"level":30,"time":1797191732450,"pid":48,"hostname":"[test-host]","msg":"Server listening at http://127.0.0.1:42820"}
+[2026-12-13T19:55:32.450Z] [INFO] [server.runtime] Server listening on 127.0.0.1:42820
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+---
+throwaway data removed true
+removed /run/autobyteus
+UTC=2026-12-13T19:55:33.1016167Z done
+exit=0
+
+--- script run in the test Linux (docker-node.sh, as vncuser):
+# B-ENGINE-009 Docker mode on DEC-026 isolated test Linux; not a Docker container.
+set -euo pipefail
+test "$(id -u)" = 1000
+cd /opt/autobyteus/starter
+test -f node-starter.mjs -a -f starter.mjs
+test -d /run/autobyteus && test -w /run/autobyteus
+test -d /home/autobyteus/server-packages && test -w /home/autobyteus/server-packages
+test ! -L /run/autobyteus/starter.sock
+if pgrep -u 1000 -x node >/dev/null || ss -lxH | grep -q /run/autobyteus/starter.sock; then echo 'active node/socket'; exit 2; fi
+if ss -ltnH | grep -Eq ':(42817|42820) '; then echo 'active test port'; exit 2;fi
+ls -1 /opt/autobyteus/starter
+sha256sum starter.mjs node-starter.mjs server-process.mjs server-supervisor.mjs starter-paths.mjs
+t=$(mktemp -d /home/vncuser/api792r9-docker.XXXXXXXX)
+cleanup(){
+ if test -n "$pid" && kill -0 "$pid" 2>/dev/null;then kill -TERM "$pid";wait "$pid" || :;fi
+ grep -E '"starter":"(server-started|server-exited|stopping|server-port-busy)' "$t/check.log" || :
+ echo '--- last server output:'; grep -v '"starter":' "$t/check.log" | grep -viE 'credential|token|secret|password|apikey|api_key' | tail -n 25 | cut -c1-260 || :; echo '---'
+ node -e 'const fs=require("fs"),p=process.argv[1];if(!/^\/home\/vncuser\/api792r9-docker\.[A-Za-z0-9]{8}$/.test(p)||fs.realpathSync(p)!==p||fs.statSync(p).uid!==process.getuid())process.exit(2);fs.rmSync(p,{recursive:true}); console.log("throwaway data removed",!fs.existsSync(p))' "$t"
+}
+pid=''
+trap cleanup EXIT
+mkdir "$t/data" "$t/tmp"
+# entrypoint.sh:17-25 writes this file in a container before supervisord starts the starter.
+printf 'APP_ENV=production\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:42820\nLOG_LEVEL=INFO\n' > "$t/data/.env"
+nodebin=$(command -v node)
+env -i PATH=/usr/bin:/bin HOME="$t" "$nodebin" --input-type=module -e 'import {STARTER_LIMITS as L} from "./starter-paths.mjs"; if(L.portFreeMs!==30000)process.exit(2);console.log("Docker limit",L.portFreeMs,"ms")'
+env -i PATH=/usr/bin:/bin HOME="$t" TMPDIR="$t/tmp" USER=vncuser NODE_ENV=production AUTOBYTEUS_DATA_DIR="$t/data" AUTOBYTEUS_SERVER_PORT=42820 AUTOBYTEUS_BIND_HOST=127.0.0.1 AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:42820 /bin/bash -lc 'exec node /opt/autobyteus/starter/starter.mjs' >"$t/check.log" 2>&1 &
+pid=$!
+sleep 1
+test "$(readlink /proc/$pid/exe)" = "$(readlink -f "$nodebin")"
+echo "starter environment: AUTOBYTEUS_WSL_NETWORKING entries=$(tr '\0' '\n' < /proc/$pid/environ | grep -c '^AUTOBYTEUS_WSL_NETWORKING=' || :), args=$(tr '\0' ' ' < /proc/$pid/cmdline)"
+echo "Docker entry (supervisor conf:6 command) PID=$pid, UID=$(id -u), no flag, no WSL environment, no owner credential"
+if ! node --input-type=module - "$pid" <<'JS'
+import {setTimeout as delay} from 'node:timers/promises'
+import fs from 'node:fs'
+import {execFileSync} from 'node:child_process'
+const pid=Number(process.argv[2])
+for(let n=0;n<150;n++){
+ process.kill(pid,0)
+ const r=await fetch('http://127.0.0.1:42820/rest/health',{signal:AbortSignal.timeout(1500)}).catch(()=>null)
+ if(r?.ok&&(await r.json()).status==='ok'){
+  const line=execFileSync('ss',['-ltnHp'],{encoding:'utf8'}).split('\n').find(l=>l.includes('127.0.0.1:42820 '))
+  const num=line.match(/pid=(\d+)/)[1]
+  if(+fs.readFileSync('/proc/'+num+'/status','utf8').match(/^PPid:\s+(\d+)/m)[1]!==pid)throw Error('wrong parent')
+  console.log('GET /rest/health HTTP',r.status,'status ok; child of starter:',line);process.exit(0)
+ }
+ await delay(400)
+}
+throw Error('health timeout')
+JS
+then
+ grep -Eo '(EADDRINUSE|EACCES|EPERM|ENOENT|MODULE_NOT_FOUND|EROFS|[A-Z_]{4,}_FAILED)' "$t/check.log" |sort -u |head
+ exit 3
+fi
+kill -TERM "$pid"
+wait "$pid"
+pid=''
+if ss -ltnH | grep -q ':42820 ';then exit 2;fi
+echo 'starter exit 0; 42820 released'

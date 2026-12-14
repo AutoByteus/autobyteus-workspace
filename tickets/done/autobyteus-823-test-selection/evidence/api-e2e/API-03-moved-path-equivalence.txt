@@ -1,0 +1,28 @@
+Case: API-03
+Command: node located_paths.cjs <typescript> <clone> 0c5c22e231 ebd6b9df3a; python3 -I filter_located.py
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+base 0c5c22e231f9102a1842d1131cf37713bace8770 head ebd6b9df3af3918f65d41a7c833e0907515f28d7
+changed or moved code files: 1173
+location-derived path expressions: base 1410, head 1410, same target 1279, files with a difference 126
+DIFF autobyteus-server-ts/tests/architecture/build-release/server-package-contents.test.ts  (was autobyteus-server-ts/tests/architecture/server-package-contents.test.ts)
+
+== after dropping 'the file's own folder moved with the file'
+own-folder expressions that moved with their file: 254 | files with any other difference: 2
+autobyteus-web/tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts
+   base-only L26 -> autobyteus-web/tests/e2e   path.resolve(__dirname, '..')
+   base-only L31 -> autobyteus-web/tests/e2e   path.join(dir, name)
+   head-only L36 -> autobyteus-web/tests/e2e/phone   path.resolve(__dirname, '../../phone')
+   head-only L44 -> autobyteus-web/tests/e2e/phone   path.resolve(dir, specifier)
+autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs
+   base-only L356 -> autobyteus-web/tests/e2e   path.join(path.dirname(probeFile), name)
+   base-only L356 -> autobyteus-web/tests/e2e   path.dirname(probeFile)
+   head-only L356 -> autobyteus-web/tests/e2e/phone   path.resolve(path.dirname(probeFile), specifier)
+   head-only L356 -> autobyteus-web/tests/e2e/phone   path.dirname(probeFile)
+
+== module specifiers
+base: 8742 code files, 36685 relative/alias specifiers, 123 name no tracked file
+head: 8747 code files, 36693 relative/alias specifiers, 123 name no tracked file
+new at head: 0

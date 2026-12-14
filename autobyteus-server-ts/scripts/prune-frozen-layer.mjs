@@ -15,7 +15,7 @@
 //      every test that mentions it;
 //   3. delete frozen copies no migration folder reaches through relative imports, and files left empty;
 //   4. tidy the blank lines and empty specifier lists the removals leave.
-// The boundary test (tests/architecture/app-data-migration-boundaries.test.ts) and the migration suites decide
+// The boundary test (tests/architecture/others/app-data-migration-boundaries.test.ts) and the migration suites decide
 // whether the result is right.
 import { createRequire } from "node:module";
 import fs from "node:fs";

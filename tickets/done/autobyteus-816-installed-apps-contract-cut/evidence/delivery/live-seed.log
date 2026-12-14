@@ -1,0 +1,7 @@
+Test signed listing 1.1.0 0.2.2
+Start 6 seed
+Search 1 done 3 leads
+Search 2 done 3 leads
+Search 3 done 3 leads
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.1.0"],["autobyteus/proofline","0.2.2"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"10c0a832dd061d3ad6a6d020aab9f41c12c1a6126c3af8f4bfda418a2fa60687"}
+Stopped snapshot saved

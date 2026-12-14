@@ -10,6 +10,7 @@ import {
   type AcceptedInputLocation,
   type AcceptedInputsStart,
 } from './accepted-input-media.js';
+import { LLM_REQUEST_RECOVERY_TRACE_TYPE } from './llm-request-recovery-trace.js';
 
 export type LlmRequestRecoverySnapshot = {
   snapshotId: string;
@@ -94,7 +95,7 @@ export class LlmRequestRecoveryBoundary {
     this.host.persistWorkingContextSnapshot();
     this.host.appendRawTrace({
       turnId: snapshot.turnId,
-      traceType: 'llm_request_recovery',
+      traceType: LLM_REQUEST_RECOVERY_TRACE_TYPE,
       content: `LLM request '${snapshot.requestId}' rolled back: ${options.reason}`,
       sourceEvent: options.sourceEvent?.trim() || 'LlmPhase.requestRecovery',
       correlationId: snapshot.snapshotId,

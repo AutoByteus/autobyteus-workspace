@@ -1,0 +1,99 @@
+API-08 Sun Dec 13 10:13:47 CET 2026 | worktree root 7c9fd105d8 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:13  up  3:02, 8 users, load averages: 42.68 38.05 35.97
+clean COREPACK_HOME=/Users/normy/.cache/node/corepack pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-2\,MSP-83-4\,MSP-83-5\,MSP-83-6 --output-dir=/tmp/api820.xzBNIx/phone08
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 0
+{
+  "result": "Pass",
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "cases": {
+    "MSP-83-2": {
+      "result": "Pass",
+      "seconds": 34.4,
+      "teamRunId": "failing_team_46e75da6acec4647b984ae9a3a704309",
+      "headerLive": "Error · in Failing Team",
+      "headerStopped": "Error · in Failing Team",
+      "collapsedIdle": "offline",
+      "collapsedLive": "error",
+      "collapsedStopped": "error",
+      "dotStopped": "error",
+      "teamRowDot": "error",
+      "memberRows": [
+        {
+          "key": "team:failing_team_46e75da6acec4647b984ae9a3a704309/team_member:failing_team_46e75da6acec4647b984ae9a3a704309:failing_lead_aff5980855c145059e515c51e4c21ae3",
+          "depth": 1,
+          "name": "lead",
+          "dot": "error"
+        },
+        {
+          "key": "team:failing_team_46e75da6acec4647b984ae9a3a704309/team_member:failing_team_46e75da6acec4647b984ae9a3a704309:quiet_mate_4b65a16e38924c978facd215fd666df6",
+          "depth": 1,
+          "name": "mate",
+          "dot": "offline"
+        }
+      ],
+      "picker": {
+        "suggested": true,
+        "shown": "turn-failure-fixture:lmstudio@127.0.0.1:51103"
+      },
+      "full": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in /private/v"
+    },
+    "MSP-83-4": {
+      "result": "Pass",
+      "seconds": 6.2,
+      "runId": "refused_switcher_2665797ea31743d2b0377744b91c26c9",
+      "picker": {
+        "suggested": true,
+        "shown": "turn-failure-fixture:lmstudio@127.0.0.1:51103"
+      },
+      "refusal": "Couldn’t switch: turn-failure-fixture:lmstudio@127.0.0.1:51103 can't run now: its runtime does not offer it Nothing changed."
+    },
+    "MSP-83-5": {
+      "result": "Pass",
+      "seconds": 22.8,
+      "outcomes": [
+        {
+          "order": "continue-first",
+          "continued": 1,
+          "answered": [
+            {
+              "phone": "a",
+              "outcome": "accepted"
+            },
+            {
+              "phone": "b",
+              "outcome": "already_continued"
+            }
+          ],
+          "a": null,
+          "b": "Already continued."
+        },
+        {
+          "order": "switch-first",
+          "continued": 1,
+          "answered": [
+            {
+              "phone": "a",
+              "outcome": "already_continued"
+            },
+            {
+              "phone": "b",
+              "outcome": "accepted"
+            }
+          ],
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    "MSP-83-6": {
+      "result": "Pass",
+      "seconds": 3.5,
+      "runId": "nothing_to_switch_to_c554a10514814046914eaddcd364b26b",
+      "text": "No other model can run now; continue after the reset."
+    }
+  }
+}

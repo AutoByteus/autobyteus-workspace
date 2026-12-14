@@ -1,0 +1,21 @@
+time 2026-12-14 11:46:54
+wsl distros: AutoByteus
+apps entry: AutoByteus 1.5.17-beta.3 1.5.17-beta.3
+True  D:\Program Files\AutoByteus
+False C:\Users\happy\AppData\Local\Programs\AutoByteus
+True  D:\AutoByteus\Linux
+True  D:\AutoByteus\downloads
+True  C:\Users\happy\AppData\Roaming\AutoByteus
+True  C:\Users\happy\AppData\Roaming\autobyteus
+True  C:\Users\happy\AppData\Roaming\AutoByteus\windows-shared-folders.json
+True  C:\Users\happy\AutoByteus-Shared
+True  C:\Users\happy\.autobyteus
+True  C:\Users\happy\AppData\Local\autobyteus-updater
+True  C:\Users\happy\.wslconfig
+True  C:\Users\Public\Desktop\AutoByteus.lnk
+True  C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk
+D:\AutoByteus top level: autobyteus, autobyteus-server, autobyteus-server-ts, autobyteus-ts, autobyteus-web, downloads, google-python-genai, Linux, node_modules, repository_prisma, pnpm-lock.yaml, pnpm-workspace.yaml
+firewall rule: AutoByteus True
+WSL feature: Disabled, VM platform: Enabled
+C: free 40.22 GB
+D: free 129.13 GB

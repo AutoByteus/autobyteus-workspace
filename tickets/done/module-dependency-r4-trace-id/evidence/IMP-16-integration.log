@@ -1,0 +1,9 @@
+# IMP-16-integration | 4cd43dd36b1fb86b9ea3ae548069b2ec9adf8149 | 2026-12-13T19:18:43Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts --no-watch --reporter=verbose
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+  ✓ tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts: 1 passed
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:18:44
+   Duration  4.51s (transform 2.32s, setup 194ms, import 3.62s, tests 10ms, environment 0ms)
+# exit 0

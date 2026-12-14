@@ -34,8 +34,11 @@ The four packages always carry the same version. A version records the applicati
 | 0.3.0 | 5 | 6 | 7 | 1 | 1.5.16-beta.6 |
 | 0.4.0 | 5 | 7 | 7 | 1 | 1.5.16-beta.7 |
 | 0.4.1 | 5 | 7 | 7 | 1 | 1.5.16-beta.9 |
+| 0.4.2 | 5 | 7 | 7 | 1 | 1.5.17-beta.1 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
+
+**0.4.2:** The chat button is a round icon-only button; its state is its accessible name and tooltip. The message hint stays on one line.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -268,9 +271,9 @@ is a separate external-client surface.
 
 1. `--autobyteus <path>`
 2. the `AUTOBYTEUS_INSTALLATION` environment variable
-3. the desktop app at its standard install location: macOS `/Applications/AutoByteus.app` or `~/Applications/AutoByteus.app`; Windows `%LOCALAPPDATA%\Programs\AutoByteus`
+3. the desktop app at its standard install location: macOS `/Applications/AutoByteus.app` or `~/Applications/AutoByteus.app`
 
-`<path>` is an installed desktop app (the macOS `AutoByteus.app`, the Windows install folder, or its executable), an **extracted** Linux AppImage folder, or a built `autobyteus-server-ts` folder (a repository checkout). Linux has no standard location, and a packed `.AppImage` is refused: extract it first (`chmod +x <file>.AppImage && ./<file>.AppImage --appimage-extract`, which needs no FUSE) and pass the `squashfs-root` folder it creates. An explicit location that is wrong is an error; the devkit does not fall back to another one. Without any installation, the command exits with code 1 and a message that says how to install AutoByteus or point to one.
+`<path>` is an installed desktop app (the macOS `AutoByteus.app`, or its executable), an **extracted** Linux AppImage folder, or a built `autobyteus-server-ts` folder (a repository checkout). AutoByteus for Windows has no engine for the devkit (it runs in its own Linux), so on Windows only a built `autobyteus-server-ts` folder works. Linux has no standard location, and a packed `.AppImage` is refused: extract it first (`chmod +x <file>.AppImage && ./<file>.AppImage --appimage-extract`, which needs no FUSE) and pass the `squashfs-root` folder it creates. An explicit location that is wrong is an error; the devkit does not fall back to another one. Without any installation, the command exits with code 1 and a message that says how to install AutoByteus or point to one.
 
 Applications inside the AutoByteus repository name the repository's server in their scripts (`autobyteus-app dev --autobyteus ../../autobyteus-server-ts`), which needs the server built (`pnpm -C autobyteus-server-ts build`). A built server folder runs on your own Node: use Node.js ≥ 22.16 for it, so a running host and `config` wait for each other's database writes (up to 5 s) instead of refusing them as busy; an installed AutoByteus brings its own runtime.
 
@@ -605,8 +608,8 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
 
 ### The chat panel
 
-`@autobyteus/application-frontend-sdk/agent-chat` gives your page a ready-made chat with one conversation: a launcher,
-a panel docked on wide pages and a sheet on narrow ones, the stored conversation with earlier pages on scroll, live
+`@autobyteus/application-frontend-sdk/agent-chat` gives your page a ready-made chat with one conversation:
+a round chat button (its label is its name and tooltip), a panel docked on wide pages and a sheet on narrow ones, the stored conversation with earlier pages on scroll, live
 text and tool steps, a waiting message while the agent works, Stop, and an error box with Try again.
 
 ```ts

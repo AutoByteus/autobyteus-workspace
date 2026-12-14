@@ -1,0 +1,39 @@
+API-09D Sun Dec 13 10:15:41 CET 2026 | worktree root 7c9fd105d8 + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:15  up  3:04, 8 users, load averages: 31.95 37.54 36.13
+clean COREPACK_HOME=/Users/normy/.cache/node/corepack node autobyteus-web/tests/e2e/turn-failure-desktop-probe.mjs --settings=draft --output-dir=/tmp/api820.xzBNIx/ui09D
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+exit 0
+{
+  "result": "Pass",
+  "outage": null,
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "browserErrors": [],
+  "cases": {
+    "SW-draft": {
+      "result": "Pass",
+      "id": "editordraft_c3838e572080438a8b0650536fa00b0e",
+      "form": {
+        "initial": "Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Medium Cancel Switch and continue",
+        "chosen": "Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking High Cancel Switch and continue",
+        "effort": "high"
+      },
+      "stored": {
+        "model": "gpt-e2e",
+        "settings": {
+          "reasoning_effort": "high"
+        },
+        "source": {
+          "origin": "settings",
+          "fallbacks": []
+        }
+      },
+      "dirty": "Settings editordraft Idle · in reviewdraft editordraft now uses GPT E2E (default reasoning: medium) (Codex App Server). Refresh Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort low Save",
+      "desktop": "E editordraft Running In reviewdraft Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop this copy to change its model; its next message resumes it on the new model.",
+      "phone": "Settings editordraft Idle · in reviewdraft Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save"
+    }
+  },
+  "error": null
+}

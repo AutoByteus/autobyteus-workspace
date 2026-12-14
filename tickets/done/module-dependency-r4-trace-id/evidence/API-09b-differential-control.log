@@ -1,0 +1,29 @@
+# API-09b-differential-control | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:55:24Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api09b.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+=== M1 clock shifted by 1 ms
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-      id: input.id ?? createRawTraceId(),
++      id: input.id ?? createRawTraceId(Date.now() + 1),
+ FAIL  tests/e2e/memory/api98r4-differential.e2e.test.ts > API-09 base writer vs candidate writer through the real accumulator > A: the same event stream stores the same files, byte for byte, apart fr
+AssertionError: expected 0 to be greater than or equal to 8
+ FAIL  tests/e2e/memory/api98r4-differential.e2e.test.ts > API-09 base writer vs candidate writer through the real accumulator > B: a folder the BASE wrote is read and extended by the candidate: lines
+AssertionError: expected 6 to be 11 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+mutation 1 vitest exit 1
+KILLED: M1 clock shifted by 1 ms
+=== M2 prefix rt- instead of rt_
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-      id: input.id ?? createRawTraceId(),
++      id: input.id ?? createRawTraceId().replace("rt_", "rt-"),
+ FAIL  tests/e2e/memory/api98r4-differential.e2e.test.ts > API-09 base writer vs candidate writer through the real accumulator > A: the same event stream stores the same files, byte for byte, apart fr
+AssertionError: expected 0 to be greater than or equal to 8
+ FAIL  tests/e2e/memory/api98r4-differential.e2e.test.ts > API-09 base writer vs candidate writer through the real accumulator > B: a folder the BASE wrote is read and extended by the candidate: lines
+AssertionError: expected 6 to be 11 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+mutation 2 vitest exit 1
+KILLED: M2 prefix rt- instead of rt_
+# exit 0  (2026-12-13T19:55:29Z)

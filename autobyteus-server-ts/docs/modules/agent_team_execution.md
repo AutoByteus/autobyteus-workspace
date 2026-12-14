@@ -966,7 +966,7 @@ released task-records files, they import frozen strict copies from
 `src/app-data-migrations/frozen/released-run-package-shapes/` (Team tree V2,
 Org tree V1, task-records V1, Org state-package V1), never the current tolerant
 readers. Current runtime code never imports the migration area
-(`tests/architecture/app-data-migration-boundaries.test.ts`). The delegated-child
+(`tests/architecture/others/app-data-migration-boundaries.test.ts`). The delegated-child
 resource lifecycle added no migration of its own.
 
 The V1-to-V2 coordinator-derived Team default is a historical migration rule

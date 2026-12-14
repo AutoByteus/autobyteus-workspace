@@ -1,0 +1,29 @@
+{
+ "name": "holdout-episodic-catalog-703",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "memory",
+  "orgs",
+  "others",
+  "run-history",
+  "teams"
+ ],
+ "why": {
+  "memory": "Changes run-folder-discovery.ts in src/agent-memory and the episodic catalog, covering the episodic-catalog e2e tests (EC-05 and EC-06), the unit tests for both and the Memory page that uses findRuns().",
+  "orgs": "Org unit runs (direct-agent and Team units) are now discovered and named as the Org's member. Org delete must remove its units' entries, and damaged or unadmitted Orgs must keep today's result.",
+  "teams": "Team members and an Org's Team unit are discovered with a changed root and orgName, so the team-member fixtures and team-root refresh are affected.",
+  "run-history": "Discovery's run records (root, name, member, subject) can overlap with run-history listings. This group is a candidate for the read paths that consume the catalog.",
+  "agent-runs": "Plain agent run and delegated run fixtures are named through agentRuns() and the root mapping. The agent-run attribution tests could be affected.",
+  "collaboration": "Delegated runs are a fixture in the discovery invariant (AC-006), so delegation tests that attribute runs may be affected."
+ },
+ "expected": 3,
+ "hit": 3,
+ "missed": [],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 671,
+ "all_files": 3225,
+ "meta": "{\"seconds\":4.313} attempt=1"
+}

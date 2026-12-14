@@ -122,6 +122,7 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
       return {
         computerName,
         runsInContainer: true,
+        wslNetworking: null,
         configuredBaseUrl,
         tailscale: null,
         vpnAddresses: [],
@@ -133,6 +134,14 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
       };
     }
 
+    // Only the active mode inside our Linux is authoritative. NAT addresses are not reachable from a phone.
+    const mode = process.env.AUTOBYTEUS_WSL_NETWORKING;
+    if (mode === "nat") {
+      return {
+        computerName, runsInContainer: false, wslNetworking: "nat", configuredBaseUrl: null,
+        localNetwork: null, tailscale: null, vpnAddresses: [],
+      };
+    }
     const { classified, localNetworkId } = await this.readComputerInterfaces();
     let localNetwork: NodeNetwork["localNetwork"] = null;
     if (classified.localAddresses.length > 0) {
@@ -146,6 +155,7 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
     return {
       computerName,
       runsInContainer: false,
+      wslNetworking: mode === "mirrored" ? mode : null,
       configuredBaseUrl,
       tailscale: classified.tailscale,
       vpnAddresses: classified.vpnAddresses,

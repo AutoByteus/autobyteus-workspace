@@ -240,7 +240,7 @@ the input's outcome is known.
 - A crash during an active turn clears the turn, and the run recovers. The
   "unresolved cleanup" lock of the earlier code needed a crash while an input
   was pending (`turn/start` sent, no outcome yet). The gated live suite
-  `tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts`
+  `tests/e2e/runtime/codex-runtime/codex-app-server-lost-process-live.e2e.test.ts`
   (`RUN_CODEX_E2E=1`, POSIX) reproduces it with a fault-injecting launch
   command.
 
@@ -719,7 +719,7 @@ enable `RUN_CODEX_NATIVE_SURFACE_TESTS=1` and run it with the documented Vitest
 command. It captures actual provider declarations, deliberately returns HTTP
 400 without inference, checks workspace leases and closes its owned resources;
 an ungated skip is not suppression proof. The separate
-`tests/e2e/runtime/codex-native-multi-agent-disabled.e2e.test.ts` requires current
+`tests/e2e/runtime/codex-runtime/codex-native-multi-agent-disabled.e2e.test.ts` requires current
 prebuild/build, explicit `RUN_CODEX_E2E=1` and
 `RUN_CODEX_NATIVE_POLICY_LIVE=1`, plus `CODEX_NATIVE_POLICY_AUTH_FILE` pointing
 to a logged-in external Codex auth file. It uses a protected temporary auth
@@ -731,7 +731,7 @@ the user's running app/data. Follow `TESTING.md` isolation and exact cleanup.
 - Durable long-turn attribution probes live under `tests/integration/runtime-execution/codex-app-server/thread/`.
 - `codex-raw-vs-backend-cadence.probe.test.ts` compares native raw `item/agentMessage/delta` cadence with backend `SEGMENT_CONTENT` cadence in the same run.
 - `codex-long-turn-cadence.probe.test.ts` records backend long-turn event cadence over time.
-- `tests/e2e/runtime/mixed-task-delegation.e2e.test.ts` and
+- `tests/e2e/runtime/collaboration/mixed-task-delegation.e2e.test.ts` and
   `mixed-task-delegation-approval-and-team.e2e.test.ts` are the gated live proof
   of a delegated copy's lifecycle under the Collaboration Model (CM-5, CM-7,
   CM-13; since autobyteus-702). A standalone Claude delegator delegates to a
@@ -754,7 +754,7 @@ the user's running app/data. Follow `TESTING.md` isolation and exact cleanup.
   (`deepseek-v4-flash`). LM Studio is not covered: a run would load a local model
   into the user's LM Studio, which needs the owner's OK to load it just-in-time and
   unload it after.
-- `tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts` is the
+- `tests/e2e/runtime/codex-runtime/codex-app-server-lost-process-live.e2e.test.ts` is the
   gated live proof of [App-server generations per folder](#app-server-generations-per-folder),
   with real Codex on the built server. It kills the app-server under two runs in
   one folder (execve form, wrapper form, and an input in flight), and checks

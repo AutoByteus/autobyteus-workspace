@@ -1,0 +1,62 @@
+{
+ "name": "autobyteus-808-share-any-folder",
+ "picked": [
+  "agent-tools",
+  "app-runtime",
+  "collaboration",
+  "computers",
+  "desktop-shell",
+  "extensions",
+  "mcp-and-tool-lists",
+  "migrations",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "rt-acp",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-deepseek",
+  "rt-grok",
+  "rt-native",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "computers": "Core of the ticket: the shared-folders list, kept computers, the engine lifecycle, refusals, the computers REST routes, and the Computers tab and engine page.",
+  "extensions": "The Computer Engine role moves to extension contract version 4, ExtensionItem gains updateFailure, the installer's swapIn changes, and the extension card and manager UI change.",
+  "agent-tools": "create_computer's sharedFolders shape changes, list_computers is new, and run_in_computer takes computerName.",
+  "mcp-and-tool-lists": "The new list_computers tool and changed computer tool schemas reach MCP adapter and tool-list tests that assert exact tool lists.",
+  "node-access": "New owner-only REST routes need route-permission rows, and the app keeps a controlled computer's access code and owner credential.",
+  "app-runtime": "The application computer service now reads the owner union, the application run lookup is built earlier in the studio composition, and application computers must stay unchanged.",
+  "remote-collaboration": "Kept computers with AutoByteus are paired peers whose addresses change on rebuild, and the Nodes page and node list store change for them.",
+  "server-lifecycle": "The composition root and construction order change, as do the REST registration plumbing, the node start sweep and the engine stop and start behaviour.",
+  "settings": "The Settings \u2192 Extensions page and the engine card now host the Shared folders and Computers panels and the update confirms.",
+  "web-shell": "New en and zh-CN localization files and workspace texts are added, and common layout and panels are touched.",
+  "desktop-shell": "The Electron folder dialog gains createDirectory, and Open and Copy path go through the Electron bridge.",
+  "collaboration": "Agents get a new tool and a changed tool contract, and run-owned versus user-owned computer ownership affects the collaboration tool lists.",
+  "migrations": "Computer records move to a new path and shape and the engine stamp is reshaped, so data-migration and upgrade-path tests must confirm nothing breaks.",
+  "rt-native": "The tools a run gets change, so exact tool-list assertions may break.",
+  "rt-codex": "The tools a run gets change, so exact tool-list assertions may break.",
+  "rt-claude": "The tools a run gets change, so exact tool-list assertions may break.",
+  "rt-agy": "The tools a run gets change, so exact tool-list assertions may break.",
+  "rt-acp": "The tools a run gets change, so exact tool-list assertions may break.",
+  "rt-grok": "The tools a run gets change, so exact tool-list assertions may break.",
+  "rt-deepseek": "The tools a run gets change, so exact tool-list assertions may break."
+ },
+ "expected": 29,
+ "hit": 28,
+ "missed": [
+  [
+   "autobyteus-web/components/agents/__tests__/AgentList.spec.ts",
+   "agent-definitions"
+  ]
+ ],
+ "added": 14,
+ "added_hit": 14,
+ "added_missed": [],
+ "cost_files": 1142,
+ "all_files": 3443,
+ "meta": "{\"seconds\":252.844}"
+}

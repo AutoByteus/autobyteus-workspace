@@ -1,0 +1,349 @@
+# API-11b-server-memory | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:53:44Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/server-group.sh memory server-unit,server-integration tests/e2e/memory/memory/episodic-catalog.e2e.test.ts tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts tests/e2e/memory/memory/memory-collaboration-graphql.e2e.test.ts tests/e2e/memory/memory/memory-explorer-graphql.e2e.test.ts tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+group memory, layer keys [server-unit,server-integration] + extra [tests/e2e/memory/memory/episodic-catalog.e2e.test.ts tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts tests/e2e/memory/memory/memory-collaboration-graphql.e2e.test.ts tests/e2e/memory/memory/memory-explorer-graphql.e2e.test.ts tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts]: 49 files
+$ ./node_modules/.bin/vitest run <those files> --no-watch
+ RUN  v4.1.12 /tmp/api98r6/gate/clone/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+(node:90652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentFactory (Singleton) initialized.
+ ↓ tests/e2e/memory/memory/episodic-catalog.e2e.test.ts (7 tests | 7 skipped)
+AgentFactory (Singleton) initialized.
+Memory file missing: /tmp/api98r6/gate/tmp/runtime-memory-accumulator-u3Pzog/raw_traces_active.jsonl
+Memory file missing: /tmp/api98r6/gate/tmp/runtime-memory-accumulator-DSKitv/raw_traces_active.jsonl
+Memory file missing: /tmp/api98r6/gate/tmp/runtime-memory-accumulator-txtwa6/raw_traces_active.jsonl
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts (30 tests) 131ms
+ ✓ tests/unit/agent-memory/run-folder-discovery.test.ts (10 tests) 62ms
+AgentFactory (Singleton) initialized.
+(node:90694) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/api98r6/gate/tmp/autobyteus-memory-collaboration-YYlfsf
+Config file not found in new data directory: Error: Configuration file not found: /tmp/api98r6/gate/tmp/autobyteus-memory-collaboration-YYlfsf/.env
+Initialized server settings service with 39 predefined settings
+ ✓ tests/e2e/memory/memory/memory-collaboration-graphql.e2e.test.ts (8 tests) 289ms
+AgentFactory (Singleton) initialized.
+(node:90706) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/unit/memory-search/memory-search.test.ts (21 tests) 1508ms
+     ✓ drops only its own Journals step's notifications: a build is not followed by a live pass of every run  345ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog.test.ts (13 tests) 1439ms
+AgentFactory (Singleton) initialized.
+(node:90730) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/api98r6/gate/tmp/autobyteus-memory-view-bXMGkS
+Config file not found in new data directory: Error: Configuration file not found: /tmp/api98r6/gate/tmp/autobyteus-memory-view-bXMGkS/.env
+Removed the damaged end of a memory log. {
+  filePath: '/tmp/api98r6/gate/tmp/autobyteus-memory-view-bXMGkS/memory/agents/memory-view-segmented-raw-traces/raw_traces_active.jsonl',
+  bytesRemoved: 0,
+  recordsKept: 1
+}
+ ✓ tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts (6 tests) 134ms
+ ✓ tests/unit/agent-memory/runtime-tool-trace-sequencer.test.ts (11 tests) 32ms
+AgentFactory (Singleton) initialized.
+(node:90755) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-01moPY/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pViaWT/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agents/direct/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agent_teams/team/lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agents/repeat/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agent_teams/task-team/task-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agents/standalone/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-AKs3VH/memory/agent_teams/standalone-team/standalone-lead/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-6LwzYP/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-OGgdYX/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-wFybv9/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-hez7cO/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-1B66nt/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pppPM5/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-pTYznm/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-ydfbg9/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-L8NtR3/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-9NaS8b/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-YttY4R/memory/agents/isolated/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/attachment-history-jHuw5h/memory/agents/isolated/raw_traces_manifest.json
+ ✓ tests/integration/agent-memory/user-attachment-history.integration.test.ts (15 tests) 2230ms
+     ✓ autobyteus preserves both partitions for exact org members, delegated runs and standalone owners  357ms
+     ✓ codex_app_server preserves both partitions for exact org members, delegated runs and standalone owners  552ms
+     ✓ claude_agent_sdk preserves both partitions for exact org members, delegated runs and standalone owners  552ms
+ ✓ tests/unit/agent-memory/team-memory-explorer-service.test.ts (8 tests) 152ms
+AgentFactory (Singleton) initialized.
+(node:90779) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Memory file missing: /tmp/api98r6/gate/tmp/agent-run-memory-recorder-LLa6Up/raw_traces_active.jsonl
+ ✓ tests/unit/agent-memory/agent-run-memory-recorder.test.ts (10 tests) 83ms
+ ✓ tests/unit/agent-memory/agent-conversation-activity-inspector.test.ts (22 tests) 37ms
+AgentFactory (Singleton) initialized.
+ ✓ tests/unit/agent-memory/runtime-switch-recorder.test.ts (11 tests) 68ms
+ ✓ tests/unit/agent-memory/agent-org-memory-explorer-service.test.ts (7 tests) 274ms
+ ✓ tests/unit/agent-memory/agent-memory-explorer-service.test.ts (10 tests) 54ms
+AgentFactory (Singleton) initialized.
+ ✓ tests/unit/agent-memory/external-runtime-memory-writer.test.ts (8 tests) 44ms
+ ✓ tests/unit/memory-search/memory-search-index-units.test.ts (12 tests) 12ms
+AgentFactory (Singleton) initialized.
+ ✓ tests/unit/agent-memory/agent-memory-service.test.ts (7 tests) 17ms
+ ❯ tests/unit/agent-memory/agent-semantic-memory.test.ts (14 tests | 1 failed) 33ms
+     ✓ computer-use-operator → semantic/computer-use-operator 2ms
+     ✓ team-local-agent:marketing-team:marketing-reply-scout → semantic/team-local-agent%3Amarketing-team%3Amarketing-reply-scout 1ms
+     ✓ agent-org-owned-agent:my-org:helper → semantic/agent-org-owned-agent%3Amy-org%3Ahelper 1ms
+     ✓ app-agent__6a2f9c__brief-writer → semantic/app-agent__6a2f9c__brief-writer 1ms
+     ✓ team/with/slash → semantic/team%2Fwith%2Fslash 1ms
+     ✓ is a sibling of the run folders, not inside one 1ms
+     ✓ refuses a blank ID or one that names no folder 1ms
+     ✓ returns both folders without creating them on a read, and creates both for a run (REQ-001, REQ-010) 4ms
+     ✓ gives every run of the definition the same folders and keeps what is in them (REQ-004, REQ-007, DEC-014) 5ms
+     ✓ gives a team-local agent and a shared agent with the same local name different folders (AC-006) 2ms
+     ✓ refuses a blank ID or one that would leave semantic/, touching no file for it (AC-006, DEC-015) 3ms
+     × prepares the global folder and logs the agent's when semantic/ is unwritable (AC-014) 7ms
+     ✓ prepares the agent's folder and logs the global one when it cannot be created (AC-014) 2ms
+     ✓ reports a folder's state for the Memory page without creating it: missing, empty, holding files (AC-005, AC-010) 2ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-markdown-renderer.test.ts (6 tests) 4ms
+AgentFactory (Singleton) initialized.
+(node:90883) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/api98r6/gate/tmp/imported-team-memory-graphql-iu3t9P
+Config file not found in new data directory: Error: Configuration file not found: /tmp/api98r6/gate/tmp/imported-team-memory-graphql-iu3t9P/.env
+ ✓ tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts (1 test) 144ms
+ ✓ tests/unit/agent-memory/memory-group-members.test.ts (5 tests) 18ms
+Created metadata-only FileSystemWorkspace at /tmp/api98r6/gate/tmp/definition-folder-names-7ABrGd/memory/semantic/yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy%3A.
+Created metadata-only FileSystemWorkspace at /tmp/api98r6/gate/tmp/definition-folder-names-MPVOra/memory/semantic/yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy#50b72cdf60e7fd9f.
+Created metadata-only FileSystemWorkspace at /tmp/api98r6/gate/tmp/definition-folder-names-N20NiD/memory/semantic/team-local-agent%3Abundle-team__6170706c69636174696f6e2d6c6f63616c3a2532465573657273253246736f6d656f6e652532466175746f62#e3b8827b45d37ffe.
+ ✓ tests/unit/agent-memory/definition-folder-names.test.ts (18 tests) 33ms
+ ✓ tests/unit/agent-memory/agent-memory-location-service.test.ts (7 tests) 105ms
+ ✓ tests/unit/agent-memory/run-folder-discovery-root-of.test.ts (2 tests) 116ms
+ ✓ tests/unit/memory-search/memory-search-evaluation.test.ts (3 tests) 10ms
+AgentFactory (Singleton) initialized.
+Memory file missing: /tmp/api98r6/gate/tmp/runtime-memory-notice-iZaKZ9/raw_traces_active.jsonl
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts (6 tests) 15ms
+AgentFactory (Singleton) initialized.
+(node:90959) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/api98r6/gate/tmp/autobyteus-memory-explorer-X3cgEz
+Config file not found in new data directory: Error: Configuration file not found: /tmp/api98r6/gate/tmp/autobyteus-memory-explorer-X3cgEz/.env
+Initialized server settings service with 39 predefined settings
+ ✓ tests/e2e/memory/memory/memory-explorer-graphql.e2e.test.ts (3 tests) 142ms
+AgentFactory (Singleton) initialized.
+Memory file missing: /tmp/api98r6/gate/tmp/message-sender-recording-kNx6dl/agents/run-1/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/message-sender-recording-qixiXh/agents/run-1/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/message-sender-recording-3c6ntz/agents/run-1/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/message-sender-recording-tXRT9b/agents/run-1/raw_traces_manifest.json
+ ✓ tests/unit/agent-memory/message-sender-recording.test.ts (4 tests) 13ms
+AgentFactory (Singleton) initialized.
+(node:90979) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+Created metadata-only FileSystemWorkspace at /tmp/api98r6/gate/tmp/semantic-memory-access-Xpcijl/memory/semantic/operator.
+Created metadata-only FileSystemWorkspace at /tmp/api98r6/gate/tmp/semantic-memory-access-Xpcijl/memory/semantic-global.
+Created WorkspaceFileExplorer for semantic_ws_operator (graphql-folder-children).
+Created WorkspaceFileExplorer for semantic_global_ws (graphql-file-content).
+Creating temp workspace at: /tmp/api98r6/gate/tmp/semantic-memory-access-Xpcijl/temp
+Created metadata-only FileSystemWorkspace at /tmp/api98r6/gate/tmp/semantic-memory-access-Xpcijl/temp.
+Initialized TempWorkspace at /tmp/api98r6/gate/tmp/semantic-memory-access-Xpcijl/temp with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Refused secret-link.md in workspace semantic_ws_operator: WORKSPACE_LINK_NOT_OPENED: 'secret-link.md' is a symbolic link; links in this workspace are listed but never opened.
+Refused shared/secret.md in workspace semantic_ws_operator: WORKSPACE_LINK_NOT_OPENED: 'shared' is a symbolic link; links in this workspace are listed but never opened.
+Refused secret-link.md in workspace semantic_ws_operator: WORKSPACE_LINK_NOT_OPENED: 'secret-link.md' is a symbolic link; links in this workspace are listed but never opened.
+Refused shared/secret.md in workspace semantic_ws_operator: WORKSPACE_LINK_NOT_OPENED: 'shared' is a symbolic link; links in this workspace are listed but never opened.
+Closing FileSystemWorkspace semantic_ws_operator
+Closing FileSystemWorkspace semantic_global_ws
+Closing FileSystemWorkspace temp_ws_default
+ ✓ tests/unit/api/memory/semantic-memory-workspace-access.test.ts (5 tests) 84ms
+AgentFactory (Singleton) initialized.
+(node:90991) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts (2 tests) 167ms
+ ✓ tests/unit/agent-execution/prompt/memory/semantic-memory-prompt-section.test.ts (7 tests) 5ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog-org-unit-refresh.test.ts (1 test) 258ms
+AgentFactory (Singleton) initialized.
+ ✓ tests/unit/api/graphql/types/memory/memory-view-member-resolver.test.ts (4 tests) 67ms
+ ✓ tests/unit/api/graphql/types/memory/memory-explorer-types.test.ts (3 tests) 2ms
+AgentFactory (Singleton) initialized.
+Memory file missing: /tmp/api98r6/gate/tmp/external-user-identity-62kLkJ/agents/run-1/raw_traces_manifest.json
+Memory file missing: /tmp/api98r6/gate/tmp/external-user-identity-Gs8GjQ/agents/run-1/raw_traces_manifest.json
+ ✓ tests/unit/agent-memory/external-runtime-user-message-identity.test.ts (2 tests) 9ms
+AgentFactory (Singleton) initialized.
+[RawTraceRecordNormalizer] omitted malformed system instruction trace row.
+ ✓ tests/unit/agent-memory/raw-trace-record-normalizer.test.ts (7 tests) 6ms
+Memory file missing: /tmp/api98r6/gate/tmp/memory-store-dy917H/missing.json
+Failed to decode JSON file /tmp/api98r6/gate/tmp/memory-store-dy917H/bad.json: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+Skipping malformed JSONL line in /tmp/api98r6/gate/tmp/memory-store-Gfbqd1/agents/agent/raw_traces_active.jsonl: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+Memory file missing: /tmp/api98r6/gate/tmp/memory-store-nFrfuB/missing.jsonl
+ ✓ tests/unit/agent-memory/memory-file-store.test.ts (8 tests) 8ms
+(node:91067) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/memory-search/memory-search-store.test.ts (2 tests) 43ms
+ ✓ tests/unit/agent-memory/runtime-handover-reader.test.ts (8 tests) 8ms
+ ✓ tests/unit/agent-memory/agent-memory-layout.test.ts (5 tests) 7ms
+ ✓ tests/unit/agent-episodic-catalog/catalog-entry-builder.test.ts (2 tests) 4ms
+AgentFactory (Singleton) initialized.
+ ✓ tests/unit/agent-memory/native-interrupted-tool-result-agreement.test.ts (1 test) 5ms
+ ✓ tests/unit/agent-episodic-catalog/episodic-catalog-store.test.ts (2 tests) 27ms
+ ✓ tests/unit/api/graphql/converters/memory/memory-view-converter.test.ts (1 test) 2ms
+ ✓ tests/unit/agent-memory/tool-result-interruption.test.ts (9 tests) 4ms
+ ✓ tests/unit/agent-memory/memory-layout-cleanup-regression.test.ts (1 test) 1056ms
+     ✓ keeps removed run-specific layout symbols out of source and tests  1055ms
+Platform detection: Windows=false
+App root directory: /tmp/api98r6/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api98r6/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/unit/api/graphql/converters/memory/agent-definition-converter-semantic-memory.test.ts (1 test) 3ms
+AgentFactory (Singleton) initialized.
+ ✓ tests/unit/api/graphql/types/memory/memory-view-types.test.ts (1 test) 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/agent-memory/agent-semantic-memory.test.ts > AgentSemanticMemory (every agent has one, autobyteus-554 REQ-001, REQ-010) > prepares the global folder and logs the agent's when semantic/ is unwritable (AC-014)
+AssertionError: expected { …(2) } to deeply equal { agentFolder: null, …(1) }
+- Expected
++ Received
+  {
+-   "agentFolder": null,
++   "agentFolder": "/tmp/api98r6/gate/tmp/semantic-memory-bTnrvw/memory/semantic/computer-use-operator",
+    "globalFolder": "/tmp/api98r6/gate/tmp/semantic-memory-bTnrvw/memory/semantic-global",
+  }
+ ❯ tests/unit/agent-memory/agent-semantic-memory.test.ts:114:23
+    112|     try {
+    113|       const folders = await new AgentSemanticMemory({ memoryDir }).pre…
+    114|       expect(folders).toEqual({ agentFolder: null, globalFolder: globa…
+       |                       ^
+    115|       expect((await fs.stat(globalFolder())).isDirectory()).toBe(true);
+    116|       expect(warn).toHaveBeenCalledTimes(1);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed | 47 passed | 1 skipped (49)
+      Tests  1 failed | 349 passed | 7 skipped (357)
+   Start at  09:53:46
+   Duration  50.53s (transform 10.42s, setup 2.01s, import 34.72s, tests 8.96s, environment 3ms)
+--- tracked changes after: 0
+# exit 1  (2026-12-14T09:54:37Z)

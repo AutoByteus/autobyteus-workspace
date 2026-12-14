@@ -1,0 +1,104 @@
+# IMP-115-start-recheck 2026-12-13T16:49:16Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 01cbc4d0c270fbfd9e458ff305e13a80a2e9cd2b; env -i PATH=... HOME=TMPDIR=<scratch>
+# cd autobyteus-server-ts/docker && node --test --test-name-pattern='clears and logs|running mode|restart detaches|same-session rename|preserves a planted|replaces an empty|move-aside collision|only --start|failed implicit' wsl/tests/start.test.mjs
+TAP version 13
+# Subtest: start clears and logs orphan names before mapping folders, never on a short share call
+ok 1 - start clears and logs orphan names before mapping folders, never on a short share call
+  ---
+  duration_ms: 559.823458
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 2 - running mode: echo " mirrored "
+  ---
+  duration_ms: 653.608542
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 3 - running mode: echo nat
+  ---
+  duration_ms: 592.073625
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 4 - running mode: return 127
+  ---
+  duration_ms: 606.067708
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 5 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 610.530833
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 6 - running mode: echo mirrored-other
+  ---
+  duration_ms: 605.756584
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 7 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 674.302084
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 8 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 606.706709
+  type: 'test'
+  ...
+# Subtest: preserves a planted link and mounts a new pinned directory
+ok 9 - preserves a planted link and mounts a new pinned directory
+  ---
+  duration_ms: 693.952125
+  type: 'test'
+  ...
+# Subtest: preserves a planted file and mounts a new pinned directory
+ok 10 - preserves a planted file and mounts a new pinned directory
+  ---
+  duration_ms: 721.950791
+  type: 'test'
+  ...
+# Subtest: preserves a planted non-empty directory and mounts a new pinned directory
+ok 11 - preserves a planted non-empty directory and mounts a new pinned directory
+  ---
+  duration_ms: 675.078583
+  type: 'test'
+  ...
+# Subtest: replaces an empty user directory and keeps the new root-owned one
+ok 12 - replaces an empty user directory and keeps the new root-owned one
+  ---
+  duration_ms: 664.72725
+  type: 'test'
+  ...
+# Subtest: a move-aside collision overwrites neither entry and does not mount
+ok 13 - a move-aside collision overwrites neither entry and does not mount
+  ---
+  duration_ms: 659.560042
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 14 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 612.655041
+  type: 'test'
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+ok 15 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 753.718125
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9741.423792
+# exit 0

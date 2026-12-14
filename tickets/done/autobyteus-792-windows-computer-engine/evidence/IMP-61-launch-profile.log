@@ -1,0 +1,23 @@
+# IMP-61-launch-profile 2026-12-13T11:13:54Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 58b215dd36530684495d7b0302f7b7b47c69b020; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm test:electron --run --maxWorkers=1 wslHost.spec.ts windowsSetup.spec.ts electronLaunchProfile.spec.ts e2eDataRootSafety.spec.ts WindowsServerManagerShutdown.spec.ts startWindowsNode.spec.ts
+
+> autobyteus@1.5.16-beta.11 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 wslHost.spec.ts windowsSetup.spec.ts electronLaunchProfile.spec.ts e2eDataRootSafety.spec.ts WindowsServerManagerShutdown.spec.ts startWindowsNode.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ windows/__tests__/windowsSetup.spec.ts (15 tests) 15ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (14 tests) 18ms
+ ✓ launch-profile/__tests__/electronLaunchProfile.spec.ts (6 tests) 14ms
+ ✓ windows/__tests__/wslHost.spec.ts (3 tests) 5ms
+ ✓ launch-profile/__tests__/e2eDataRootSafety.spec.ts (6 tests) 7ms
+ ✓ application/__tests__/startWindowsNode.spec.ts (4 tests) 4ms
+
+ Test Files  6 passed (6)
+      Tests  48 passed (48)
+   Start at  12:13:54
+   Duration  1.10s (transform 132ms, setup 0ms, collect 195ms, tests 63ms, environment 1ms, prepare 242ms)
+
+# exit 0

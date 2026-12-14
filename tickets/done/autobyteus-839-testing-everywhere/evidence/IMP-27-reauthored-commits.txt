@@ -1,0 +1,18 @@
+# Re-authored commits (role identity instead of the machine's host name): each old commit and its new commit have the same tree
+command: probes/commit_map.sh <repo> <base> <old head> <new head>; date: 2026-12-14T09:47:20Z
+
+# autobyteus-839-lead-radar: old commit -> new commit, same tree?
+8af89d5 -> fa4c321  tree same: yes  test: move each test into its group's folder
+74a0581 -> 650f589  tree same: yes  test: add the test catalog and its check
+4a562ea -> 0e398aa  tree same: yes  docs(testing): choose tests through the test catalog
+ad29678 -> e7b6a12  tree same: yes  docs: name the moved test paths
+ce91ba0 -> bba0c63  tree same: yes  test: read the catalog without unchecked indexes
+counts: old 5, new 5
+
+# autobyteus-839-proofline: old commit -> new commit, same tree?
+db0b4df -> 18a74c3  tree same: yes  test: move each test into its group's folder
+6df7712 -> 51794da  tree same: yes  test: add the test catalog and its check
+53e8c98 -> e1c9edb  tree same: yes  docs(testing): choose tests through the test catalog
+3212643 -> b37b297  tree same: yes  docs: name the moved test path
+counts: old 4, new 4
+784dfbb (the evidence commit) -> 8197053: the same files, with the README naming the new hashes

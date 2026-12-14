@@ -1,0 +1,4 @@
+# IMP-24-ts 2026-12-13T09:48:36Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 32b1a1d74a418c49a91c035f092206bc44fb8016; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm exec tsc --noEmit -p electron/tsconfig.json
+# exit 0

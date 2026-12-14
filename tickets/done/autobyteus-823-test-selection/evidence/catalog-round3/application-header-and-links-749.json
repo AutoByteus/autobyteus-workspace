@@ -1,0 +1,46 @@
+{
+ "name": "application-header-and-links-749",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "desktop-shell",
+  "extensions",
+  "node-access",
+  "others",
+  "remote-access",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "app-pages": "The entered-application header, the Applications rows, the controls menu, Full screen, the link box and the app page iframe host all change.",
+  "app-sdks": "The iframe contract gains the open-link event, the frontend SDK gains a link router and `openExternalLink`, and the contract validators and the SDK packed check are affected.",
+  "app-runtime": "Link trust is a new table in the orchestration database. The catalog transition service forgets trust, and the `linkTrust` input is removed from the package command service and its runtime wiring.",
+  "app-catalog": "Package removal and catalog transitions now forget link trust, and the package command service constructor changes.",
+  "app-config": "The Links section with 'Ask before opening links' goes into Configure and the launch setup panel. Configuration routes become owner-only.",
+  "node-access": "Route permissions change: the start, stop, reload and configure routes and `link-settings` become owner-only, and the NA-7 node access model doc is updated.",
+  "remote-access": "A paired phone credential is now refused on these application routes, and links must also work in a desktop browser through remote access.",
+  "desktop-shell": "The Electron preload and main-side link channel change, `externalLinkIpc` moves to `electron/links`, and the desktop full-screen Esc note is added.",
+  "web-shell": "The strip tile in `LeftSidebarStrip`, the layout full-screen presentation, and en/zh-CN label changes (strings removed, new ones added) all touch the shared shell.",
+  "extensions": "`externalLinkIpc.ts` moves out of `electron/extensions` and gains a third channel, so existing extension link tests may be affected.",
+  "server-lifecycle": "The server composition and runtime wiring change, and the `application-availability` REST plumbing gains the `link-settings` routes.",
+  "build-release": "The SDK packed verification, the module-cycle checks after the file move, and the beta and SDK release scope."
+ },
+ "expected": 24,
+ "hit": 23,
+ "missed": [
+  [
+   "autobyteus-web/tests/e2e/workspace-responsive-probe.mjs",
+   "workspaces"
+  ]
+ ],
+ "added": 11,
+ "added_hit": 11,
+ "added_missed": [],
+ "cost_files": 529,
+ "all_files": 3305,
+ "meta": "{\"seconds\":12.05}"
+}

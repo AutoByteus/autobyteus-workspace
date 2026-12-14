@@ -1,0 +1,45 @@
+Case: API-10
+Command: node --test <file> (node-test, scripts-node); python3 -m unittest <file>; pnpm -C autobyteus-server-ts test:starter; Docker CLI not on PATH, DOCKER_HOST unused socket
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+commit ebd6b9df3af3918f65d41a7c833e0907515f28d7  date Sun Dec 13 18:57:16 CET 2026
+node-test: files passed 13, failed 0
+scripts-node: files passed 15, failed 0
+scripts-python: files passed 23, failed 0
+server-starter (pnpm -C autobyteus-server-ts test:starter): exit 0
+# tests 49 # pass 49 # fail 0 # skipped 0 
+tracked changes: 0
+
+node-test: {'tests': 78, 'pass': 78, 'fail': 0, 'skipped': 0}
+scripts-node: {'tests': 211, 'pass': 211, 'fail': 0, 'skipped': 0}
+scripts-python: tests 280, failures 0, skip lines ['OK (skipped=1)', 'OK (skipped=2)', 'OK (skipped=1)']
+
+== the catalog tool's own tests (AC-003)
+===== node --test scripts/test-catalog/catalog.test.mjs
+ok 1 - isTestFile: the definition, tickets excluded
+ok 3 - refusal: a test file in no line's folder (uncovered)
+ok 4 - refusal: a line under no defined group (unknown group)
+ok 5 - refusal: a line that names a file
+ok 6 - refusal: a line that names a missing folder
+ok 7 - refusal: a line that covers no test file (empty line)
+ok 8 - refusal: a line without the trailing slash
+ok 9 - refusal: a repeated line
+ok 10 - refusal: a nested line
+ok 11 - refusal: a group without a line
+ok 12 - refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id)
+ok 14 - layerOf: each row of the ordered rule, first match wins
+# tests 14
+# pass 14
+# fail 0
+===== node --test scripts/test-catalog/commands.test.mjs
+ok 1 - check: exit 0 and a summary on a tree that agrees with its catalog, from a subfolder too
+ok 2 - check: exit 1 names an untracked test file outside every line, and a line that covers nothing
+ok 3 - check: exit 1 on a catalog it cannot parse
+ok 4 - check: exit 2 without a catalog, outside a repository, or with an argument
+ok 6 - files: exit 1 on an unknown id, on no id, and on a catalog it cannot parse; a check problem only warns
+ok 7 - files: exit 2 without a catalog
+# tests 7
+# pass 7
+# fail 0

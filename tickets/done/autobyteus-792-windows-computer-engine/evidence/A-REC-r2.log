@@ -1,0 +1,37 @@
+# A-REC (API-REV-002) Sun Dec 13 05:23:10 CET 2026 Darwin arm64 Node v22.23.1 uid 501
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-stamp-read @ 5b097d97b5347cc5144d03ff65b84545239997be
+# env -i PATH="$PATH" node <ticket>/evidence/A-REC-r2.mjs
+packed computer-engine 1.0.0 contract 4 unchanged server SHA256 58aed841c1c30190da5fdee922e54e00ded94c1b45a0c8a622fb8cb5694d5b91
+TAP version 13
+# expected refusal: Its setup record cannot be read: its content is not a setup record. Nothing was deleted.
+# refused incomplete-v4 : status/start/update/same-version install; no calls, progress or cleanup; record and identities unchanged
+# refused interrupted-v4 : status/start/update/same-version install; no calls, progress or cleanup; record and identities unchanged
+# refused empty-pins : status/start/update/same-version install; no calls, progress or cleanup; record and identities unchanged
+# refused wrong-keys : status/start/update/same-version install; no calls, progress or cleanup; record and identities unchanged
+# refused bad-770-value : status/start/update/same-version install; no calls, progress or cleanup; record and identities unchanged
+# refused extra-pin : status/start/update/same-version install; no calls, progress or cleanup; record and identities unchanged
+# complete v4 restored by fixture: ready, kept disk
+# separate ac4ed3d four-hash control: not set up; install stopped, deleted and rebuilt; current record ready
+# fault: Its setup record cannot be read: EACCES. Nothing was deleted. install/status/start; 0 tool calls, 0 progress, partial and 4 identities preserved
+# restored permission only; exact original record, ready, unchanged install downloaded nothing
+# refused actual failed update marker minus image : status/start/update/same-version install; no calls, progress or cleanup; record and identities unchanged
+# restored complete marker: not set up, retry required
+# interruption marked only engine; only upstream file: [ 'engine-2.tgz' ] retry: [ 'Downloading Docker Engine 2 (1 of 1)' ]
+# restarted and stopped via packaged actions; no delete or new machine; disk/image/CLI/Lima inodes and hashes identical
+# Subtest: A-REC: exact 770 decision and interrupted update recovery
+ok 1 - A-REC: exact 770 decision and interrupted update recovery
+  ---
+  duration_ms: 1709.568584
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1771.191584
+scratch removed: /private/tmp/a792-QCVPvm
+# exit 0

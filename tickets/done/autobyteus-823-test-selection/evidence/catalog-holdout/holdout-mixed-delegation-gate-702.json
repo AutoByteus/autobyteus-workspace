@@ -1,0 +1,33 @@
+{
+ "name": "holdout-mixed-delegation-gate-702",
+ "picked": [
+  "agent-runs",
+  "background-tasks",
+  "collaboration",
+  "others",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "teams"
+ ],
+ "why": {
+  "rt-codex": "The rewritten live delegated-copy suite runs on Codex; its e2e/runtime tests are rewritten and run.",
+  "rt-claude": "Claude is the primary runtime for the rewritten live cases and the mutation runs.",
+  "rt-native": "The AutoByteus runtime (on a DeepSeek vault provider) is a named runtime for the delegated-copy cases.",
+  "rt-agy": "The helper that 701's AGY background gate uses is extended, so those AGY gates must still typecheck and behave the same.",
+  "collaboration": "The suite covers delegation, idle shutdown, the not-running refusal, wake by run ID and the delegated-run-outlives-delegator suite that shares the helper.",
+  "teams": "The suite covers a delegated Team copy idling out as a whole and waking through its coordinator, and a grandchild waking its delegator.",
+  "agent-runs": "The suite covers run lifecycle: idle shutdown, wake, stop of the delegator, and the run status read on /ws/run-status.",
+  "background-tasks": "The 701 background-task gate shares the extended helper and sits in the same e2e/runtime area."
+ },
+ "expected": 1,
+ "hit": 1,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 559,
+ "all_files": 3218,
+ "meta": "{\"seconds\":7.699}"
+}

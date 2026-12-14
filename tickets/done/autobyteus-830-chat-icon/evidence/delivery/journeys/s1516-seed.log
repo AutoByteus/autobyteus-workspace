@@ -1,0 +1,5 @@
+[s1516 seed] node up {"status":"ok","message":"Server is running"}
+[s1516 seed] search 1 done 3 leads
+[s1516 seed] search 2 done 3 leads
+[s1516 seed] seeded from the live list {"records":[["autobyteus/lead-radar","1.2.0"]],"searches":2,"leads":6,"drafts":6,"vaultEntries":1,"detailsDigest":"1b45193af57d1dde"}
+[s1516 seed] FAIL page.waitForSelector: Timeout 120000ms exceeded.

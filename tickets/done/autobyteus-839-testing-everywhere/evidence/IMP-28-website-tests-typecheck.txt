@@ -1,0 +1,3 @@
+# Website: the new test files type-checked as TESTING.md prescribes (temporary tsconfig, strict, noUncheckedIndexedAccess)
+command: npx tsc -p <temp>/tsconfig.json; commit 5705a4f; date: 2026-12-14T09:47:56Z; files: tests/others/test-catalog.ts tests/others/test-catalog.test.ts
+exit 0

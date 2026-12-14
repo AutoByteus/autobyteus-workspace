@@ -1,0 +1,10 @@
+# IMP-12d-fresh-built-path-check | 560aae86da | 2026-12-14T09:16:23Z | Linux aarch64, node v22.23.5
+# cmd: iso node /home/autobyteus/workspace/.codex/worktrees/module-dependency-r6-interrupt-event/tickets/in-progress/module-dependency-r6-interrupt-event/evidence/IMP-scripts/imp-built-rule-check.mjs /tmp/98r6-imp-FNc9/fresh
+Private net: loopback only
+PASS constant value is the stored value
+PASS built manager stored the constant as source_event
+PASS stored error is the reason
+PASS guard: error alone is not interrupted
+PASS built rule: stored { sourceEvent, error } is interrupted
+built-path checks: 5 PASS, 0 FAIL
+# exit 0

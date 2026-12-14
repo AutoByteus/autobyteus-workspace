@@ -3,6 +3,7 @@ import {
   GET_APPLICATION_LISTING,
   INSTALL_LISTED_APPLICATION,
   UPDATE_LISTED_APPLICATION,
+  REINSTALL_LISTED_APPLICATION,
 } from '~/graphql/applicationListing'
 import { useApplicationPackagesStore } from '~/stores/applicationPackagesStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -13,7 +14,7 @@ import { isOwnerRefusal, messageOf } from '~/utils/ownerRefusal'
 /** While an application of the listing is busy, the section reads the listing again this often. */
 export const APPLICATION_LISTING_POLL_INTERVAL_MS = 1000
 
-type PendingAction = 'install' | 'update' | 'remove'
+type PendingAction = 'install' | 'update' | 'reinstall' | 'remove'
 
 interface ApplicationListingStoreState {
   /** The node's listing view; null until the first read answers. */
@@ -24,7 +25,7 @@ interface ApplicationListingStoreState {
   error: string | null
   /** The lifecycle request this window sent and is waiting for, per listing ID. */
   pending: Record<string, PendingAction>
-  /** Why the latest Install, Update or Remove of a listing application failed, per listing ID. */
+  /** Why the latest Install, Update, Reinstall or Remove of a listing application failed, per listing ID. */
   failures: Record<string, string>
   pageOpen: boolean
   bindingRevision: number
@@ -34,7 +35,7 @@ let pollTimer: ReturnType<typeof setTimeout> | null = null
 
 /**
  * The Applications page, the listing part: the applications AutoByteus offers from its signed listing, with Install,
- * Update and Remove (REQ-001, REQ-006..REQ-009, REQ-014). The node decides what each card may do; this store asks it,
+ * Update, Reinstall and Remove (REQ-001, REQ-006..REQ-009, REQ-014). The node decides what each card may do; this store asks it,
  * keeps the reason of a failed action beside its card, and reads the listing again while a card is busy.
  */
 export const useApplicationListingStore = defineStore('applicationListing', {
@@ -50,7 +51,7 @@ export const useApplicationListingStore = defineStore('applicationListing', {
 
   getters: {
     items: (state): ApplicationListingItem[] => state.listing?.items ?? [],
-    /** Install and Update need a listing this node verified just now. */
+    /** Install, Update and Reinstall need a listing this node verified just now. */
     canInstall: (state): boolean => state.listing?.status === 'VERIFIED',
     isBusy(): boolean {
       return this.items.some((item) => item.busy) || Object.keys(this.pending).length > 0
@@ -117,6 +118,15 @@ export const useApplicationListingStore = defineStore('applicationListing', {
       })
     },
 
+    async reinstall(listingId: string): Promise<void> {
+      await this.lifecycle(listingId, 'reinstall', async () => {
+        const { data } = await getApolloClient().mutate<{ reinstallListedApplication: ApplicationListing }>({
+          mutation: REINSTALL_LISTED_APPLICATION, variables: { listingId },
+        })
+        return data!.reinstallListedApplication
+      })
+    },
+
     /** Remove of an installed listing application is the package Remove of the packages store (REQ-007). */
     async remove(item: ApplicationListingItem): Promise<void> {
       if (!item.installedPackageId) return
@@ -128,7 +138,7 @@ export const useApplicationListingStore = defineStore('applicationListing', {
     },
 
     /**
-     * One lifecycle request for one card. The answer of Install and Update is the listing view after it; after a failure
+     * One lifecycle request for one card. The answer of Install, Update and Reinstall is the listing view after it; after a failure
      * the listing is read again without a fetch, so the banner shows what the node found (unreachable, unverified).
      */
     async lifecycle(listingId: string, action: PendingAction, request: () => Promise<ApplicationListing | null>): Promise<void> {

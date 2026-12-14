@@ -1,0 +1,24 @@
+# IMP-43-config 2026-12-13T10:33:54Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 7d5be090956b22e721b6e00c3b47eb4a4cfececc; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm test:electron --run --maxWorkers=1 windows/__tests__/ WindowsServerManagerShutdown.spec.ts BaseServerManager.spec.ts ServerStatusManager.spec.ts StartupDelayLifecycle.spec.ts && pnpm exec tsc --noEmit -p electron/tsconfig.json
+
+> autobyteus@1.5.16-beta.11 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 windows/__tests__/ WindowsServerManagerShutdown.spec.ts BaseServerManager.spec.ts ServerStatusManager.spec.ts StartupDelayLifecycle.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 97ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 68ms
+ ✓ windows/__tests__/windowsStorage.spec.ts (24 tests) 32ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (14 tests) 18ms
+ ✓ windows/__tests__/windowsSetup.spec.ts (15 tests) 14ms
+ ✓ windows/__tests__/wslHost.spec.ts (3 tests) 5ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 4ms
+
+ Test Files  7 passed (7)
+      Tests  79 passed (79)
+   Start at  11:33:55
+   Duration  1.53s (transform 156ms, setup 0ms, collect 265ms, tests 238ms, environment 1ms, prepare 282ms)
+
+# exit 0

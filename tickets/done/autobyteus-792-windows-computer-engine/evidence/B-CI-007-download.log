@@ -1,0 +1,16 @@
+# B-CI-007-download | 2026-12-13 | 05604f6fe0 | GitHub Actions / Darwin arm64 | download artifact ZIPs, verify size and digest
+2026-12-13T15:43:53Z # B-CI 007 branch artifact retrieval gh api & length/SHA-256 check 49128267056 05604f6fe01b696f95824919939f9d865496da9a Darwin /private/tmp/ab792r7.RudgYt
+2026-12-13T15:43:54Z job 151125656703 artifact windows-x64 artifacts/16682561634/zip 144025275 sha256:4d0427198ffd980c677bbec9fd27f9beadcf749abfd6f1a90e7ed85519dd14b0
+2026-12-13T15:44:21Z windows-x64 ZIP verified
+AutoByteus_personal_windows-1.5.16.exe 144275051
+latest.yml 354
+2026-12-13T15:44:21Z job 151125656727 artifact wsl-x64 artifacts/16682292622/zip 2433243024 sha256:b40dc8e62c05ab31ec118a34beae9e492f4d05af7bb2f6b3d6fd76af0d283585
+2026-12-13T15:52:46Z wsl-x64 ZIP verified
+autobyteus-wsl-1.5.16-x64.json 552
+autobyteus-wsl-1.5.16-x64.tar.gz.001 1900000000
+autobyteus-wsl-1.5.16-x64.tar.gz.002 533241970
+2026-12-13T15:52:49Z manifest d05e90971ed2192a16e1fec94e627b3275a84b503bbbdf552332fef2c4b28ed0 unpackedBytes 5844123648
+2026-12-13T15:52:51Z part 1 1900000000 96561ff6a1be9d0b507ec0cd21d6e931aa30361ca1db47597703e91861e301e4 verified
+2026-12-13T15:52:51Z part 2 533241970 31893f91ead389d42362d16c0ec6a0404bbc3574130b73a8e96d59e8493d0234 verified
+2026-12-13T15:52:51Z joined 2433241970 fb126334e7ab39d297e094e4d09d1e01042f8312a0c02d44f10a103ac09fde78 verified
+2026-12-13T15:52:51Z ok

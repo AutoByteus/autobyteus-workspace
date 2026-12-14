@@ -1,0 +1,9 @@
+# IMP-05-core-build | 560aae86da | 2026-12-14T09:07:37Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm -C autobyteus-ts build
+Private net: loopback only
+
+> autobyteus-ts@1.0.0 build /home/autobyteus/workspace/.codex/worktrees/module-dependency-r6-interrupt-event/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+
+[verify:runtime-deps] OK
+# exit 0

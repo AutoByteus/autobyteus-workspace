@@ -1,0 +1,13 @@
+# B-CI 005, ace5b3d1dd, Sun Dec 13 14:01:28 UTC 2026, Darwin arm64 extract NSIS 7z without execution; inspect and substitute only WslArchive source URL in unpacked test copy
+NSIS windows-x64/AutoByteus_personal_windows-1.5.16-beta.11.exe 144250855 verified latest.yml SHA512 eEliSEI2LCKT7YTWtWAZGLbvoOHZmK5g4apUUwh8LHqeSBEbtp7N4X5UdvLPKSk1MQGLbBMF63eA22mPFn3XnA==
+payload 143410040 unpacked 737990892 resources/server absent
+unmodified WslArchive SHA-256 5960f52ec6785d9df78083d6b23eecf5d663d5ac61c489b1ad9290df886bd17a
+confirmed r+ exclusive wx+ and positional write loop
+1.5.16-beta.11 isolatedLaunchContract=2; only application edit: WslArchive URL -> http://127.0.0.1:42819/
+351c04cd0787c0e2d477d0503b836c349e990224f2c509090a20997bd9afd526  copy.tgz
+
+AC-B12 comparison 2026-12-13, Mac, metadata only, no published artifact retrieved:
+gh api repos/AutoByteus/autobyteus-workspace/releases/tags/v1.5.16-beta.11 --jq '.assets[] | select(.name | endswith(".exe")) | [.name,.size,.id] | @tsv'
+AutoByteus_personal_windows-1.5.16-beta.11.exe	276222637	874133243
+Tag 147b717d2adc850e9f62fb85b885d5b4480469fc autobyteus-web/build/scripts/build.ts:249-250 includes resources/server -> server.
+Branch artifact 16677846620 at ace5b3d1dd, same label but different build: 144250855. Difference -131971782 bytes (-47.78%); not attributing all size change to any one input.

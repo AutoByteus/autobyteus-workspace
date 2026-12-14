@@ -1,0 +1,6 @@
+# IMP-79-pc-readiness 2026-12-13T13:31:38Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 7e5824ad1e3003f55831ae33c2d9c97e8413e454; env -i PATH=... HOME=TMPDIR=<scratch>
+# Windows x64 via SSH; step summary and complete result (command transport omitted).
+# DEC-023b preflight over configured SSH, PowerShell -NoProfile; compare Win32_ComputerSystem.UserName / WindowsIdentity, Get-PSDrive C,D, test parent directory, reparse, node and unused task/path. SSH not limited; run only through limited interactive task.
+{"sameLoggedOnUser":true,"CFree":20227915776,"DFree":126684401664,"safeRoot":true,"testNamesFree":true,"nodeAvailable":true,"alreadyLimited":false}
+# exit 0

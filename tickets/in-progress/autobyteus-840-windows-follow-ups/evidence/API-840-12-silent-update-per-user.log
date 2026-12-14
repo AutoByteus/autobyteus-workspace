@@ -1,0 +1,19 @@
+# API-840-12 (AC-11), per-user install: the build's installer started with the arguments beta.3's updater passes (--updated --force-run), from the user's session, not elevated; then the app closed.
+# commit built: 51c036ad56 (47bc6d250f merged with origin/personal 76002e753d); 2026-12-14; founder's PC, Windows 11 Home 10.0.22631 x64
+installer started 12:59:55; new app running at 13:00:12; command line: "D:\Program Files\AutoByteus\AutoByteus.exe" --updated
+AutoByteus.exe written 11:23:24 before, 12:33:38 after (the build's); resources\wsl-layer.tar 22016 bytes; Apps entry AutoByteus 1.5.17-beta.3
+every visible window seen from 3 s before the installer to 120 s after (polled every 100 ms), and installer processes:
+--- windows seen during the update
+watch start 12:59:52.828
+12:59:52.891 window pid=9764 process=AutoByteus title=autobyteus
+12:59:52.907 window pid=7896 process=SystemSettings title=Settings
+12:59:52.907 window pid=2860 process=ApplicationFrameHost title=Settings
+12:59:52.907 window pid=8440 process=ShellExperienceHost title=Windows Shell Experience Host
+12:59:52.907 window pid=7196 process=explorer title=Program Manager
+12:59:56.164 process ab840-build pid=9976
+13:00:00.699 process old-uninstaller pid=6460
+13:00:11.438 window pid=6132 process=AutoByteus title=autobyteus
+13:01:05.101 window pid=7116 process=AutoByteus title=autobyteus
+13:01:41.712 window pid=8652 process=AutoByteus title=autobyteus
+watch end 13:01:52.946
+(SystemSettings, ShellExperienceHost and explorer windows were open before the installer started.) No installer window, no consent.exe.

@@ -1,6 +1,7 @@
 import type { ChildProcess } from 'child_process'
 import { randomBytes } from 'crypto'
-import axios from 'axios'
+import type { Agent } from 'node:http'
+import { HealthChecker } from './services/HealthChecker'
 import { EventEmitter } from 'events'
 import { waitForBackendPort, assertBackendPortAvailable, isAddressInUse, PortConflictError } from './backendPortAvailability'
 import { inspectPortOwner } from './portOwnerInspector'
@@ -11,7 +12,6 @@ import {
   formatEmbeddedServerClientBaseUrl,
   formatEmbeddedServerClientWebSocketBaseUrl,
 } from '../../shared/embeddedServerClientEndpoint'
-import { AppDataService } from './services/AppDataService'
 import { createServerProcessOutputForwarder } from './serverOutputLogging'
 import { parseEmbeddedServerPlatformFatal, platformFatalError } from './embeddedServerPlatformFatal'
 import type { EmbeddedServerLaunchConfig } from './embeddedServerLaunchConfig'
@@ -45,11 +45,7 @@ export abstract class BaseServerManager extends EventEmitter {
   protected ready: boolean = false
   protected serverStartTime: number = 0
   protected startupWarningAfterMs: number = 100000 // Informational only; not a deadline
-  protected appDataDir: string = ''
-  protected firstRun: boolean = false
-  protected serverDir: string = ''
   protected gracefulShutdownTimeoutMs: number = 20000
-  protected appDataService: AppDataService
   protected runtimeEnvOverrides: Record<string, string> = {}
   /** This start's launch owner credential: memory only, never stored or logged; a new one at every start. */
   private launchOwnerCredential: string | null = null
@@ -60,25 +56,17 @@ export abstract class BaseServerManager extends EventEmitter {
   private settledStartupGeneration: number = 0
   private lastStartupError: Error | null = null
 
-  constructor(protected readonly launchConfig: EmbeddedServerLaunchConfig) {
+  private readonly health: HealthChecker
+
+  constructor(protected readonly launchConfig: EmbeddedServerLaunchConfig, httpAgent?: Agent) {
     super()
     if (launchConfig.listenerPolicy !== 'preserve-backend-default') {
       throw new Error(`Unsupported embedded server listener policy: ${launchConfig.listenerPolicy}`)
     }
     this.serverPort = launchConfig.clientEndpoint.port
     this.serverUrl = formatEmbeddedServerClientBaseUrl(launchConfig.clientEndpoint)
+    this.health = new HealthChecker(this.serverUrl, httpAgent)
     this.serverWebSocketUrl = formatEmbeddedServerClientWebSocketBaseUrl(launchConfig.clientEndpoint)
-    this.appDataService = new AppDataService(launchConfig.baseDataRoot, this.serverUrl)
-    this.appDataDir = this.appDataService.getAppDataDir()
-    this.firstRun = this.appDataService.isFirstRun()
-    this.appDataService.initialize()
-  }
-
-  /**
-   * Validate that all required files and directories exist.
-   */
-  protected validateServerEnvironment(serverDir: string): string[] {
-    return this.appDataService.validateEnvironment(serverDir)
   }
 
   /**
@@ -135,25 +123,8 @@ export abstract class BaseServerManager extends EventEmitter {
   private async startAttempt(generation: number, signal: AbortSignal): Promise<void> {
     try {
       signal.throwIfAborted()
-      const serverRoot = this.getServerRoot()
-      this.serverDir = serverRoot
-      
-      logger.info(`Server installation directory: ${this.serverDir}`)
-      logger.info(`App data directory: ${this.appDataDir}`)
-      
-      this.firstRun = this.appDataService.isFirstRun()
-      if (this.firstRun) {
-        this.appDataService.initializeFirstRun(this.serverDir)
-        this.firstRun = this.appDataService.isFirstRun()
-      }
-      
-      const validationErrors = this.validateServerEnvironment(this.serverDir)
-      if (validationErrors.length > 0) {
-        const errorMessage = `Server environment validation failed:\n- ${validationErrors.join('\n- ')}`
-        logger.error(errorMessage)
-        throw new Error(errorMessage)
-      }
-
+      await this.prepareStart(signal)
+      signal.throwIfAborted()
       this.serverStartTime = Date.now()
 
       // Wait for the port to be free to avoid TIME_WAIT conflicts
@@ -161,13 +132,22 @@ export abstract class BaseServerManager extends EventEmitter {
       signal.throwIfAborted()
 
       // Always start a new internal server process.
-      await this.launchServerProcess()
+      await this.launchServerProcess(signal)
       const launchedProcess = this.serverProcess
       if (!launchedProcess) {
         throw new Error('Server launcher did not provide a child process')
       }
       signal.throwIfAborted()
       await this.waitForServerReady(generation, launchedProcess, signal)
+      signal.throwIfAborted()
+      await this.afterHealth(signal)
+      signal.throwIfAborted()
+      if (this.lastStartupError) throw this.lastStartupError
+      if (generation !== this.startupGeneration || launchedProcess !== this.serverProcess) throw new Error('Backend exited during startup')
+      this.isServerRunning = true
+      this.ready = true
+      this.settledStartupGeneration = generation
+      this.emit('ready')
     } catch (error) {
       logger.error('Failed to start server:', error)
       const normalized = error instanceof Error ? error : new Error(`${error}`)
@@ -176,10 +156,13 @@ export abstract class BaseServerManager extends EventEmitter {
     }
   }
 
+  protected abstract prepareStart(signal: AbortSignal): Promise<void>
+  protected async afterHealth(_signal: AbortSignal): Promise<void> {}
+
   /**
    * Launch the server process - to be implemented by platform-specific subclasses.
    */
-  protected abstract launchServerProcess(): Promise<void>;
+  protected abstract launchServerProcess(signal: AbortSignal): Promise<void>;
 
   /**
    * Stop the backend server with graceful-to-forceful fallback.
@@ -190,8 +173,7 @@ export abstract class BaseServerManager extends EventEmitter {
     if (this.stopPromise) return this.stopPromise
     const proc = this.serverProcess
     if (!proc) return Promise.resolve()
-    this.stopPromise = stopManagedBackend(proc, this.gracefulShutdownTimeoutMs,
-      () => this.requestGracefulStop(proc), () => this.forceStop(proc)).finally(() => {
+    this.stopPromise = this.stopProcess(proc).finally(() => {
         if (childExited(proc) && this.serverProcess === proc) {
           this.serverProcess = null; this.isServerRunning = false; this.ready = false; this.emit('stopped')
         }
@@ -202,6 +184,10 @@ export abstract class BaseServerManager extends EventEmitter {
   /** The managed server process is confirmed gone: none was started, or it has an exit code or signal. */
   public isServerProcessGone(): boolean {
     return !this.serverProcess || childExited(this.serverProcess)
+  }
+  protected stopProcess(proc: ChildProcess): Promise<void> {
+    return stopManagedBackend(proc, this.gracefulShutdownTimeoutMs,
+      () => this.requestGracefulStop(proc), () => this.forceStop(proc))
   }
   protected async requestGracefulStop(proc: ChildProcess): Promise<void> {
     if (!childExited(proc)) proc.kill('SIGTERM')
@@ -229,28 +215,22 @@ export abstract class BaseServerManager extends EventEmitter {
     logFailures(signalTargets(survivors, 'SIGKILL', kill), 'SIGKILL')
   }
 
-  /**
-   * Check if the server is healthy by calling the health check endpoint.
-   */
+  public requestHealth(timeout: number, signal?: AbortSignal) {
+    return this.health.request(timeout, signal)
+  }
+
+  /** Check if the server is healthy by calling the health check endpoint. */
   protected async checkServerHealth(
     generation: number = this.startupGeneration,
     process: ChildProcess | null = this.serverProcess
   ): Promise<void> {
     try {
-      const response = await axios.get(`${this.serverUrl}/rest/health`, {
-        timeout: 2000
-      })
+      const response = await this.requestHealth(2000)
       if (response.status === 200 && response.data.status === 'ok') {
         if (generation !== this.startupGeneration || process !== this.serverProcess) {
           return
         }
-        logger.info('Server health check successful, server is ready')
-        if (!this.ready && this.settledStartupGeneration !== generation) {
-          this.isServerRunning = true
-          this.ready = true
-          this.settledStartupGeneration = generation
-          this.emit('ready')
-        }
+        if (!this.ready && this.settledStartupGeneration !== generation) this.emit('healthy')
       }
     } catch (error) {
       // Ignore errors during health check polling.
@@ -291,19 +271,6 @@ export abstract class BaseServerManager extends EventEmitter {
     }
   }
 
-  /**
-   * Get path to the server executable based on the platform.
-   * Must be implemented by subclasses.
-   */
-  protected abstract getServerRoot(): string;
-
-  /**
-   * Get the application's data directory path.
-   */
-  public getAppDataDir(): string {
-    return this.appDataService.getAppDataDir()
-  }
-
   public setRuntimeEnvOverrides(overrides: Record<string, string | null | undefined>): void {
     const next: Record<string, string> = {}
     for (const [key, value] of Object.entries(overrides)) {
@@ -323,13 +290,17 @@ export abstract class BaseServerManager extends EventEmitter {
     return this.launchOwnerCredential
   }
 
+  protected newLaunchCredential(): string {
+    this.launchOwnerCredential = createLaunchOwnerCredential()
+    this.emit('launch-credential-changed')
+    return this.launchOwnerCredential
+  }
+
   /**
    * Compose the server child environment under this launch's environment policy, with a fresh launch owner
    * credential for this start (the spawn environment only; never Electron's own environment).
    */
   protected buildServerEnv(loginShellPath: string | null): NodeJS.ProcessEnv {
-    this.launchOwnerCredential = createLaunchOwnerCredential()
-    this.emit('launch-credential-changed')
     return {
       ...buildServerProcessEnv({
         policy: this.launchConfig.environmentPolicy,
@@ -339,7 +310,7 @@ export abstract class BaseServerManager extends EventEmitter {
         developmentRendererOrigin: this.launchConfig.developmentRendererOrigin,
         runtimeOverrides: this.getRuntimeEnvOverrides(),
       }),
-      [LAUNCH_OWNER_CREDENTIAL_ENV]: this.launchOwnerCredential,
+      [LAUNCH_OWNER_CREDENTIAL_ENV]: this.newLaunchCredential(),
       // autobyteus-581: the release the node runs, so its computers with AutoByteus start from the same server image (DESIGN rule 9);
       // autobyteus-685 E3-2: also the version its node-update route answers (the Nodes page's "Server <version>").
       [RELEASE_VERSION_ENV]: this.launchConfig.releaseVersion,
@@ -347,23 +318,9 @@ export abstract class BaseServerManager extends EventEmitter {
   }
 
   /**
-   * Reset the app data directory to a clean state.
-   */
-  public async resetAppDataDir(): Promise<void> {
-    try {
-      await this.appDataService.resetAppDataDir()
-      this.appDataDir = this.appDataService.getAppDataDir()
-      this.firstRun = this.appDataService.isFirstRun()
-    } catch (error) {
-      logger.error('Failed to reset app data directory:', error)
-      throw error
-    }
-  }
-
-  /**
    * Set up event handlers for the server process.
    */
-  protected setupProcessHandlers(): void {
+  protected setupProcessHandlers(options?: { startupDetail: () => string; reportCleanExit: boolean }): void {
     if (!this.serverProcess) return
     const process = this.serverProcess
     const generation = this.startupGeneration
@@ -421,8 +378,8 @@ export abstract class BaseServerManager extends EventEmitter {
       this.ready = false
       this.serverProcess = null
       if (closedBeforeHealth && !this.stopPromise) {
-        void this.diagnoseExitedStartup(generation, httpStartupFailure ?? new Error(`Server process exited before health was available (code ${code ?? 'unknown'})`))
-      } else if (code !== 0 && code !== null) {
+        void this.diagnoseExitedStartup(generation, httpStartupFailure ?? new Error(`Server process exited before health was available (code ${code ?? 'unknown'})${options?.startupDetail() ?? ''}`))
+      } else if (!this.stopPromise && (options?.reportCleanExit || (code !== 0 && code !== null))) {
         this.emit('error', new Error(`Server process exited with code ${code}`))
       }
       if (this.stopPromise || !closedBeforeHealth) this.emit('stopped');
@@ -430,11 +387,16 @@ export abstract class BaseServerManager extends EventEmitter {
   }
 
   private async diagnoseExitedStartup(generation: number, error: Error): Promise<void> {
+    this.settleStartupError(generation, await this.findPortConflict() ?? error)
+  }
+
+  /** The conflict on the server's port, if something else holds it now. */
+  protected async findPortConflict(): Promise<PortConflictError | undefined> {
     try { await assertBackendPortAvailable(this.serverPort) }
     catch (bindError) {
-      if (isAddressInUse(bindError)) error = new PortConflictError(await inspectPortOwner(this.serverPort))
+      if (isAddressInUse(bindError)) return new PortConflictError(await inspectPortOwner(this.serverPort))
     }
-    this.settleStartupError(generation, error)
+    return undefined
   }
 
   private settleStartupError(generation: number, error: Error): void {
@@ -446,6 +408,7 @@ export abstract class BaseServerManager extends EventEmitter {
     }
     this.settledStartupGeneration = generation
     this.lastStartupError = error
+    this.cancelPendingStartup()
     if (this.listenerCount('error') > 0) {
       this.emit('error', error)
     }
@@ -471,7 +434,7 @@ export abstract class BaseServerManager extends EventEmitter {
         settled = true
         clearTimeout(warningTimer)
         clearInterval(healthInterval)
-        this.removeListener('ready', onReady)
+        this.removeListener('healthy', onReady)
         this.removeListener('error', onError)
         signal.removeEventListener('abort', onAbort)
         if (error) reject(error)
@@ -480,7 +443,7 @@ export abstract class BaseServerManager extends EventEmitter {
       const onReady = () => finish()
       const onError = (error: Error) => finish(error)
       const onAbort = () => finish(signal.reason)
-      this.once('ready', onReady)
+      this.once('healthy', onReady)
       this.once('error', onError)
       signal.addEventListener('abort', onAbort, { once: true })
 

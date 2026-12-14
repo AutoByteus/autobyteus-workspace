@@ -1,0 +1,9 @@
+# IMP-24 | 4edba7721d | 2026-12-13 macOS arm64 Node 22 | pnpm test:nuxt run --maxWorkers=1 (web, exact args below) | 1 min load 39.28
+Two specs under env -i temporary HOME and TMPDIR; capped threads and one worker.
+ 6:16  up 11 days, 12:41, 9 users, load averages: 39.28 41.74 44.37
+> cross-env NUXT_TEST=true vitest run --maxWorkers=1 components/applications/__tests__/ApplicationUnavailableCard.spec.ts components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (24 tests) 74ms
+ ✓ components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts (8 tests) 16ms
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+   Duration  10.24s (transform 4.47s, setup 9.03s, collect 111ms, tests 90ms, environment 452ms, prepare 250ms)

@@ -1,3 +1,4 @@
+import type { ContinueTurnSwitchTo } from '@autobyteus/agent-presentation-contracts';
 import type { AgentInputStateDto, CompactionRecoveryBlockDto, CompactionRecoveryEventDto } from "@autobyteus/agent-presentation-contracts";
 /**
  * Protocol layer - Message type definitions matching backend WebSocket protocol.
@@ -395,7 +396,7 @@ export type SendMessageClientMessage = {
 /** The user's Continue on the run's failed turn, with the model to switch to first when one was picked (autobyteus-83). */
 export interface ContinueTurnPayload {
   turn_id: string;
-  switch_to: { runtime_kind: string; llm_model_identifier: string } | null;
+  switch_to: ContinueTurnSwitchTo | null;
 }
 
 export type ContinueTurnClientMessage = {

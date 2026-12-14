@@ -1,0 +1,155 @@
+path	from	to	why
+autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts	agent-definitions	agent-packages	Live refresh of agent package definitions is an agent-packages feature.
+autobyteus-server-ts/tests/e2e/agent-definitions/agent-package-private-skills.e2e.test.ts	agent-definitions	agent-packages	Its main subject is private skills inside agent packages.
+autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages-graphql.e2e.test.ts	agent-definitions	agent-packages	It tests the agent packages GraphQL API.
+autobyteus-server-ts/tests/integration/agent-definition/github-agent-package-import.integration.test.ts	agent-definitions	agent-packages	It tests importing an agent package from GitHub.
+autobyteus-server-ts/tests/unit/agent-customization/processors/persistence/token-usage-persistence-processor.test.ts	agent-definitions	token-usage	It tests persistence of token usage records.
+autobyteus-server-ts/tests/unit/api/graphql/converters/tool-definition-converter.test.ts	agent-definitions	mcp-and-tool-lists	It converts tool definitions for the API, which is tool management, not agent definitions.
+autobyteus-web/pages/__tests__/org-definition-navigation.spec.ts	agent-definitions	orgs	It tests navigation for org definitions.
+autobyteus-web/electron/server/__tests__/ServerForceStopTree.spec.ts	agent-runs	desktop-shell	Force-stops the Electron server process tree, which belongs to the desktop shell and not to an agent run.
+autobyteus-web/services/eventMonitor/__tests__/compactionCardPlacement.spec.ts	agent-runs	compaction	Main subject is where compaction cards are placed in the view.
+autobyteus-server-ts/tests/unit/agent-execution/domain/model-call-throughput.test.ts	agent-runs	token-usage	Model call throughput is a token usage and meter feature.
+autobyteus-server-ts/tests/unit/agent-execution/events/file-change-event-processor.test.ts	agent-runs	user-files	Processes run file change events, which belong to run file changes.
+autobyteus-server-ts/tests/unit/standalone-agent-run-root/org-unit-runtime-switch.test.ts	agent-runs	runtime-switch	Proves switching the runtime of an org unit.
+autobyteus-server-ts/tests/unit/standalone-agent-run-root/standalone-root-runtime-switch.test.ts	agent-runs	runtime-switch	Proves switching the runtime and model of a standalone root run.
+autobyteus-server-ts/tests/unit/standalone-agent-run-root/standalone-runtime-switch-first-message.test.ts	agent-runs	runtime-switch	Proves the first message after a runtime switch.
+autobyteus-server-ts/tests/integration/agent-execution/autobyteus-agent-run-backend-factory.integration.test.ts	agent-runs	autobyteus-runtime	Tests the native AutoByteus runtime backend factory.
+autobyteus-server-ts/tests/integration/agent-execution/autobyteus-agent-run-backend-factory.lmstudio.integration.test.ts	agent-runs	autobyteus-runtime	Tests the native AutoByteus backend factory with LM Studio.
+autobyteus-server-ts/tests/integration/agent-execution/autobyteus-active-turn-append.integration.test.ts	agent-runs	autobyteus-runtime	Tests appending to an active turn in the native runtime.
+autobyteus-web/components/workspace/tools/__tests__/BrowserPanel.spec.ts	agent-tools	desktop-shell	Tests the web UI panel for the embedded browser, which is a desktop-shell feature. It is not a server-provided agent tool.
+autobyteus-web/components/workspace/tools/__tests__/DesktopTile.spec.ts	agent-tools	computers	Tests a web desktop tile that shows computer and desktop streams, which belongs to computers. It is not a server agent tool.
+autobyteus-server-ts/tests/unit/api/rest/application-link-settings-route.test.ts	app-config	app-pages	Its main subject is the application link settings route. Links belong to the app-pages group, not to application configuration or launch.
+autobyteus-server-ts/tests/e2e/applications/application-computers-live.e2e.test.ts	app-pages	computers	Main subject is application computers and live desktops.
+autobyteus-server-ts/tests/e2e/applications/application-configuration.e2e.test.ts	app-pages	app-config	Tests application configuration.
+autobyteus-server-ts/tests/e2e/applications/application-launch-settings.e2e.test.ts	app-pages	app-config	Tests application launch settings.
+autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts	app-pages	app-config	Tests configuring a standalone application.
+autobyteus-server-ts/tests/e2e/applications/application-listing-lifecycle.e2e.test.ts	app-pages	app-catalog	Tests application listing, install and removal lifecycle.
+autobyteus-server-ts/tests/e2e/applications/application-listing.e2e.test.ts	app-pages	app-catalog	Tests application listing.
+autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts	app-pages	autobyteus-runtime	Tests native tool search in the native runtime.
+autobyteus-web/electron/application/__tests__/ElectronAutomaticUpdateWiring.spec.ts	app-pages	updates	Tests desktop automatic update wiring.
+autobyteus-web/electron/application/__tests__/ElectronInstallPreparation.spec.ts	app-pages	updates	Tests preparing the desktop app for an update install.
+autobyteus-web/electron/application/__tests__/managedUpdateSession.spec.ts	app-pages	updates	Tests the managed update session.
+autobyteus-web/electron/application/__tests__/ApplicationShutdown.spec.ts	app-pages	desktop-shell	Tests Electron app shutdown, not the Applications feature.
+autobyteus-web/electron/application/__tests__/ElectronNodeRemovalRevocation.spec.ts	app-pages	remote-collaboration	Tests revoking access when a node is removed.
+autobyteus-server-ts/tests/unit/scripts/migrate-agent-run-history-index-v2.test.ts	build-release	migrations	Tests a migration script for stored run-history index data (v2 upgrade), not a build or release script.
+autobyteus-web/scripts/__tests__/demoImportBoundary.spec.ts	build-release	others	It is a code-base-wide import boundary guard, not a build or packaging check.
+autobyteus-web/components/settings/__tests__/RemoteCollaborationOfferToggle.spec.ts	collaboration	remote-collaboration	Settings toggle for offering collaboration to other nodes; this is remote collaboration, not delegation.
+autobyteus-web/stores/__tests__/remoteCollaborationOffersStore.spec.ts	collaboration	remote-collaboration	Store for remote collaboration offers between nodes.
+autobyteus-web/stores/__tests__/remoteCollaborationStore.spec.ts	collaboration	remote-collaboration	Store for remote collaboration with other nodes.
+autobyteus-web/stores/__tests__/taskLocatorStore.spec.ts	collaboration	projects	Locates project tasks; this is a project task view.
+autobyteus-web/tests/e2e/project-manager-ux-task-locator-cases.mjs	collaboration	projects	Project manager UX and task locator cases belong to projects.
+autobyteus-server-ts/tests/unit/agent-collaboration/runtime-switch-member-activation.test.ts	collaboration	runtime-switch	Main subject is activating a member after a runtime switch.
+autobyteus-server-ts/tests/unit/agent-execution/prompt/carpenter-prompt-composer.test.ts	composer	agent-runs	This tests a server-side agent prompt composer in agent-execution, not the message composer in the web UI.
+autobyteus-server-ts/tests/app-data-migrations/sandboxes-to-computers/sandboxes-to-computers-migration.test.ts	computers	migrations	Tests an app-data migration (sandboxes to computers); it sits in the app-data-migrations suite and proves the migration, not the computers feature.
+autobyteus-server-ts/tests/unit/agent-execution/backends/codex/backend/codex-sandbox-workspace-write-config.test.ts	computers	codex-runtime	Tests Codex backend sandbox/workspace-write config; it is Codex runtime behaviour, not computers.
+autobyteus-server-ts/tests/e2e/runtime/all-runtime-send-message-matrix.e2e.test.ts	conversation-view	agent-runs	Server e2e that sends messages to a run on every runtime, which is run lifecycle rather than rendering.
+autobyteus-server-ts/tests/unit/agent-execution/pending-system-instruction-event.test.ts	conversation-view	agent-runs	Server-side agent-execution event test, not conversation rendering.
+autobyteus-web/components/chat/__tests__/ChatComposer.spec.ts	conversation-view	composer	Tests the message composer.
+autobyteus-web/components/chat/__tests__/ChatMessageInput.spec.ts	conversation-view	composer	Tests the message input box.
+autobyteus-web/components/chat/__tests__/ChatDraftRows.spec.ts	conversation-view	composer	Tests composer draft rows.
+autobyteus-web/components/chat/__tests__/chatComposerMenus.spec.ts	conversation-view	composer	Tests composer menus.
+autobyteus-web/components/chat/__tests__/ChatModelMenu.spec.ts	conversation-view	run-settings	Model selection menu.
+autobyteus-web/components/chat/__tests__/ChatModelMenu.refresh.spec.ts	conversation-view	run-settings	Model selection menu refresh.
+autobyteus-web/components/chat/__tests__/ChatThinkingControl.spec.ts	conversation-view	run-settings	Thinking and model config control.
+autobyteus-web/components/chat/__tests__/chatThinkingMenu.spec.ts	conversation-view	run-settings	Thinking and model config menu.
+autobyteus-web/components/chat/__tests__/ChatWorkspaceMenu.spec.ts	conversation-view	workspaces	Workspace selection menu.
+autobyteus-web/components/chat/__tests__/ChatWorkspaceMenu.nativeFolder.spec.ts	conversation-view	workspaces	Workspace folder selection.
+autobyteus-web/components/chat/__tests__/ChatWorkspaceMenu.projects.spec.ts	conversation-view	workspaces	Workspace menu behavior.
+autobyteus-web/components/chat/__tests__/ChatWorkspaceMenu.remove.spec.ts	conversation-view	workspaces	Workspace removal in the menu.
+autobyteus-web/composables/chat/__tests__/useChatModelCatalog.spec.ts	conversation-view	run-settings	Model catalog for model choice.
+autobyteus-web/composables/chat/__tests__/useChatModelCatalog.refresh.spec.ts	conversation-view	run-settings	Model catalog refresh.
+autobyteus-web/utils/chat/__tests__/chatLastModelPreference.spec.ts	conversation-view	run-settings	Last-used model preference.
+autobyteus-web/components/conversation/__tests__/TurnFailureSwitchPicker.spec.ts	conversation-view	runtime-switch	Picker for switching runtime or model after a turn failure.
+autobyteus-web/components/progress/__tests__/BackgroundTaskPanel.spec.ts	conversation-view	background-tasks	Background task panel.
+autobyteus-web/components/progress/__tests__/BackgroundTaskPanel.inspection.spec.ts	conversation-view	background-tasks	Background task panel inspection.
+autobyteus-web/components/progress/__tests__/CompactionActivityItem.spec.ts	conversation-view	compaction	Compaction card display.
+autobyteus-web/components/tools/__tests__/McpBulkImportView.spec.ts	conversation-view	mcp-and-tool-lists	MCP management.
+autobyteus-web/components/tools/__tests__/McpGatewayPanel.spec.ts	conversation-view	mcp-and-tool-lists	MCP gateway.
+autobyteus-web/components/tools/__tests__/McpManagementTabs.spec.ts	conversation-view	mcp-and-tool-lists	MCP management tabs.
+autobyteus-web/components/tools/__tests__/McpSecretMoveBanner.spec.ts	conversation-view	mcp-and-tool-lists	MCP server management.
+autobyteus-web/components/tools/__tests__/McpServerCard.spec.ts	conversation-view	mcp-and-tool-lists	MCP server card.
+autobyteus-web/components/tools/__tests__/McpServerFormModal.spec.ts	conversation-view	mcp-and-tool-lists	MCP server form.
+autobyteus-web/components/tools/__tests__/ToolCard.spec.ts	conversation-view	mcp-and-tool-lists	Tool management listing card.
+autobyteus-web/components/tools/__tests__/ToolDetailsModal.spec.ts	conversation-view	mcp-and-tool-lists	Tool management details modal.
+autobyteus-web/components/tools/__tests__/ToolsManagementWorkspace.reloadSchema.spec.ts	conversation-view	mcp-and-tool-lists	Tool management schema reload.
+autobyteus-web/stores/__tests__/runStatusStoreLastActivity.spec.ts	conversation-view	agent-runs	Run status store.
+autobyteus-web/components/settings/__tests__/UpdateChecksCard.githubWait.spec.ts	extensions	updates	Its main subject is the UpdateChecksCard (update-check UI); the GitHub wait is only a state of that card, so it belongs with update checks.
+autobyteus-web/tests/e2e/workspace-folder-picker-probe.mjs	file-explorer	workspaces	Browser probe for the workspace folder picker. Choosing workspace folders is a workspaces feature, not file browsing.
+autobyteus-web/components/settings/model-routing/__tests__/AgentRuntimesNowSection.spec.ts	llm-providers	runtime-management	Its main subject is the Agent Runtimes settings section, which the catalog places under runtime-management, not provider or model routing.
+autobyteus-web/utils/catalog/__tests__/agentDefinitionOriginGroups.spec.ts	llm-providers	agent-definitions	It tests how agent definitions are grouped by origin, so it proves an agent-definitions feature. The 'catalog' folder name does not make it a provider test.
+autobyteus-server-ts/tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts	memory	work-journal	Its main subject is the agent work journal's vocabulary, which is the work-journal feature and not agent memory.
+autobyteus-server-ts/tests/unit/secret-management/live-e2e-audio-assertions.test.ts	node-access	others	Tests a helper that makes audio assertions in live e2e runs. It is test infrastructure, not secrets or node access.
+autobyteus-server-ts/tests/unit/secret-management/live-e2e-compaction-boundary.test.ts	node-access	others	Tests a live-e2e helper for compaction boundaries. It is test infrastructure, not secrets or node access.
+autobyteus-server-ts/tests/unit/secret-management/live-e2e-compaction-observation.test.ts	node-access	others	Tests a live-e2e helper for observing compaction. It is test infrastructure, not secrets or node access.
+autobyteus-server-ts/tests/architecture/server-package-contents.test.ts	others	build-release	Checks what the packaged server contains, which the catalog lists under build-release (server package contents), not a code-base architecture rule.
+autobyteus-server-ts/tests/e2e/projects/collaboration-contract-stories.e2e.test.ts	projects	collaboration	Collaboration contract stories are the delegation feature, not projects.
+autobyteus-server-ts/tests/e2e/projects/collaboration-model-contract.e2e.test.ts	projects	collaboration	Its main subject is the collaboration model contract.
+autobyteus-server-ts/tests/e2e/projects/collaboration-prompt-wording.e2e.test.ts	projects	collaboration	It checks the wording of the collaboration prompt.
+autobyteus-server-ts/tests/e2e/projects/daily-assistant-collaborator.e2e.test.ts	projects	collaboration	It tests a collaborator agent.
+autobyteus-server-ts/tests/e2e/projects/delegation-runtime-choice.e2e.test.ts	projects	collaboration	It tests which runtime a delegation uses.
+autobyteus-server-ts/tests/e2e/projects/delegator-view-follows-child.e2e.test.ts	projects	collaboration	It tests the delegator's view of a delegated child run.
+autobyteus-server-ts/tests/e2e/projects/delegated-run-outlives-delegator-live.e2e.test.ts	projects	collaboration	It tests how a delegated run lives relative to its delegator.
+autobyteus-server-ts/tests/e2e/projects/delegation-forest-restore.e2e.test.ts	projects	restart-resume	It tests restoring a delegation forest after a restart.
+autobyteus-server-ts/tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts	projects	restart-resume	It tests restore after an unclean shutdown.
+autobyteus-server-ts/tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts	projects	teams	It tests lazy activation of team members.
+autobyteus-server-ts/tests/e2e/projects/team-tab-subtree-messages.e2e.test.ts	projects	teams	It tests the team tab's subtree messages view.
+autobyteus-server-ts/tests/e2e/projects/embedding-settings.e2e.test.ts	projects	llm-providers	Embedding settings belong to embeddings and providers.
+autobyteus-server-ts/tests/e2e/projects/hand-started-run-refusal.e2e.test.ts	projects	agent-runs	It tests a run-start refusal.
+autobyteus-server-ts/tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts	projects	streaming	It tests how run stream turns are read.
+autobyteus-server-ts/tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts	projects	user-files	It tests run file changes.
+autobyteus-server-ts/tests/unit/agent-execution/agent-api-status-projectors.test.ts	projects	agent-runs	It tests run status projection.
+autobyteus-server-ts/tests/unit/agent-execution/agent-run-status-projection-service.test.ts	projects	agent-runs	It tests run status projection.
+autobyteus-server-ts/tests/unit/services/agent-streaming/launch-source-dto-projection.test.ts	projects	streaming	It tests agent-streaming DTO projection.
+autobyteus-server-ts/tests/unit/services/run-file-changes/run-file-change-projection-store.test.ts	projects	user-files	It tests the run file changes store.
+autobyteus-web/stores/__tests__/runHistoryNavigationProjection.spec.ts	projects	run-history	It tests run history navigation.
+autobyteus-web/utils/__tests__/runListProjection.spec.ts	projects	run-history	It tests the run list projection.
+autobyteus-web/utils/__tests__/runTreeProjection.spec.ts	projects	run-history	It tests the run tree projection.
+autobyteus-web/components/settings/nodes/__tests__/NodeAutoUpdate.spec.ts	remote-collaboration	updates	Node auto-update UI; the updates group covers node updates (code named nodeautoupdate).
+autobyteus-web/components/settings/nodes/__tests__/NodeServerUpdate.spec.ts	remote-collaboration	updates	Server update of a node is a node-update feature, not peer collaboration.
+autobyteus-web/components/settings/nodes/__tests__/nodeServerUpdateStore.spec.ts	remote-collaboration	updates	Store for node server updates, which belongs to the updates group.
+autobyteus-web/components/settings/nodes/__tests__/NodeAccessNotice.spec.ts	remote-collaboration	node-access	Notice about node access rules and permissions, which the node-access group covers.
+autobyteus-server-ts/tests/agent-work-journal/services/work-journal-agy-read-file-and-spills.test.ts	antigravity-runtime	work-journal	Tests a work-journal service
+autobyteus-server-ts/tests/agent-work-journal/services/work-journal-agy-schema-reads.test.ts	antigravity-runtime	work-journal	Tests a work-journal service
+autobyteus-server-ts/tests/agent-work-journal/services/work-journal-agy-tool-result-content.test.ts	antigravity-runtime	work-journal	Tests a work-journal service
+autobyteus-server-ts/tests/e2e/runtime/work-journal-agy-read-file-spill-scripted-agy.e2e.test.ts	antigravity-runtime	work-journal	E2E check of work-journal read-file spill handling
+autobyteus-server-ts/tests/e2e/runtime/work-journal-agy-schema-reads-scripted-agy.e2e.test.ts	antigravity-runtime	work-journal	E2E check of work-journal schema reads
+autobyteus-web/components/settings/__tests__/ClaudeRuntimeCard.spec.ts	claude-runtime	runtime-management	Tests the Claude card in the Agent Runtimes settings page, which belongs to runtime management.
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-claude-5-5-live.e2e.test.ts	claude-runtime	autobyteus-runtime	Name suggests the AutoByteus native runtime run on a Claude model, not the Claude Agent SDK runtime.
+autobyteus-server-ts/tests/e2e/runtime/application-import-codex-launch.e2e.test.ts	codex-runtime	app-config	Main subject is importing an application and launching it, which is application configuration and launch. Codex is only the runtime used.
+autobyteus-web/components/settings/__tests__/CodexFullAccessCard.spec.ts	codex-runtime	runtime-management	A web settings card in the Agent Runtimes settings, not Codex server runtime behavior.
+autobyteus-web/tests/e2e/native-video-node.mjs	autobyteus-runtime	others	A web e2e probe helper script (not a test of the native agent runtime); 'native' refers to video, not the AutoByteus native runtime.
+autobyteus-web/tests/e2e/stored-model-not-offered-cases.mjs	runtime-management	run-settings	Browser-probe cases for how a stored model that is no longer offered is handled in the model selection UI, which is run-settings behaviour rather than runtime availability.
+autobyteus-server-ts/tests/integration/api/rest/upload-file.integration.test.ts	server-lifecycle	context-files	Tests the file upload REST route used to attach files to runs. The context-files group already holds tests in integration/api/rest.
+autobyteus-server-ts/tests/unit/setup/test-environment-isolation.test.ts	server-lifecycle	others	Checks test-environment setup and isolation, which is a test helper rather than a server feature.
+autobyteus-web/tests/integration/md-centric-graphql-documents.integration.test.ts	server-lifecycle	others	Web-side check over GraphQL documents across the code base. It lives in autobyteus-web/tests/integration, which belongs to others, and is not server-lifecycle.
+autobyteus-web/components/settings/__tests__/NodeManager.spec.ts	settings	remote-collaboration	NodeManager manages peer nodes, which is the nodes and remote collaboration feature, not a general settings page.
+autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs	settings	desktop-shell	It probes Electron launch profiles, which belong to the desktop app shell.
+autobyteus-web/composables/settings/__tests__/useAgentRuntimes.readOnly.spec.ts	settings	runtime-management	It covers the Agent Runtimes settings and runtime availability, which belong to runtime-management.
+autobyteus-web/utils/__tests__/runTreeSummary.skillRequest.spec.ts	skills	run-history	Its main subject is how the run tree summary is built. Run list and run tree code belong to run-history, and the skill request is only the input being summarised.
+autobyteus-server-ts/tests/unit/api/graphql/types/team-run-history.test.ts	teams	run-history	Tests the team run history GraphQL type, which is run history.
+autobyteus-web/stores/__tests__/runHistoryTeamExecutionRows.spec.ts	teams	run-history	Tests run history rows for team executions, which is run list and tree.
+autobyteus-web/stores/__tests__/runHistoryTeamMemberInspectionActions.spec.ts	teams	run-history	Tests run history actions for inspecting team members.
+autobyteus-web/stores/__tests__/runHistoryTeamRows.spec.ts	teams	run-history	Tests run history team rows in the run list.
+autobyteus-server-ts/tests/unit/agent-team-execution/team-member-runtime-switch.test.ts	teams	runtime-switch	Proves switching a team member's runtime and model.
+autobyteus-server-ts/tests/e2e/agent-team-runs/task-delegation-api-surface.e2e.test.ts	teams	collaboration	Main subject is task delegation.
+autobyteus-server-ts/tests/unit/agent-team-execution/inter-agent-message-delivery.test.ts	teams	collaboration	Inter-agent message delivery belongs to collaboration.
+autobyteus-server-ts/tests/unit/agent-team-execution/inter-agent-message-delivery-intent-builder.test.ts	teams	collaboration	Builds intents for inter-agent messages, which is collaboration.
+autobyteus-server-ts/tests/unit/agent-team-execution/inter-agent-message-runtime-builders.test.ts	teams	collaboration	Builds runtime inputs for inter-agent messages, which is collaboration.
+autobyteus-server-ts/tests/unit/agent-team-execution/application-owned-member-delegation.test.ts	teams	collaboration	Main subject is delegation to a member.
+autobyteus-server-ts/tests/unit/agent-execution/agent-run-empty-never-started-removal.test.ts	terminal	agent-runs	Tests removal of agent runs that never started, which is agent run lifecycle in agent-execution and not the terminal.
+autobyteus-ts/tests/unit/setup.test.ts	ts-other	others	Tests the shared test setup helper, not a feature of autobyteus-ts.
+autobyteus-ts/tests/unit/test-setup-credential-isolation.test.ts	ts-other	others	Tests the test-setup credential isolation helper, which is test infrastructure.
+autobyteus-server-ts/tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts	updates	agent-runs	Tests how a stopped standalone run is selected, which is agent run lifecycle. It has nothing to do with app or node updates; only the word 'updater' in the name matches.
+autobyteus-server-ts/tests/unit/api/rest/person-picture-access.test.ts	user-files	settings	Person profile picture access is a person-profile feature, not a user file, artifact or media route.
+autobyteus-web/components/settings/__tests__/MediaDefaultModelsCard.spec.ts	user-files	settings	This is a Settings page card for choosing default media models, so its main subject is the Settings pages.
+autobyteus-web/pages/__tests__/memory.spec.ts	web-shell	memory	Tests the Memory page and its views, which belong to the agent memory feature.
+autobyteus-web/pages/__tests__/nodes.spec.ts	web-shell	remote-collaboration	Tests the Nodes page, which is about peers and other nodes.
+autobyteus-web/shared/__tests__/localFileUrl.spec.ts	web-shell	desktop-shell	Tests local file URL handling, which belongs to the desktop shell's local-file-protocol.
+autobyteus-web/stores/__tests__/memoryJournalStore.spec.ts	work-journal	memory	This tests the web memory journal store. The catalog lists the memory views and journal store under `memory`, not the server-side agent work journal.
+autobyteus-server-ts/tests/e2e/workspaces/archive-run-history-graphql.e2e.test.ts	workspaces	run-history	Proves archiving through the run-history GraphQL API, which is a run history feature.
+autobyteus-server-ts/tests/e2e/workspaces/workspace-run-history-graphql.e2e.test.ts	workspaces	run-history	Proves workspace history groups from the run-history GraphQL API, which belong to run history.
+autobyteus-web/components/workspace/agent/__tests__/AgentEventMonitor.spec.ts	workspaces	agent-runs	The event monitor is part of the agent-runs web code, not the workspace views.
+autobyteus-web/components/workspace/agent/__tests__/AgentEventMonitor.remoteRunFiles.spec.ts	workspaces	agent-runs	Tests the AgentEventMonitor component, which belongs to agent-runs.
+autobyteus-web/components/workspace/agent/__tests__/ArtifactContentViewer.spec.ts	workspaces	user-files	Artifact viewing is the published-artifacts feature in user-files.
+autobyteus-web/components/workspace/agent/__tests__/ArtifactList.spec.ts	workspaces	user-files	The artifact list shows files an agent produced, which is a user-files feature.
+autobyteus-web/components/workspace/agent/__tests__/ArtifactsTab.spec.ts	workspaces	user-files	The artifacts tab shows published artifacts, which is a user-files feature.

@@ -1,0 +1,7 @@
+run	file_before	file_after	line	col	kind	old	new	target
+r06-web-tests-zm01	TESTING.md	TESTING.md	74	48	manual	tests/e2e/mobile-shell-case-ids.mjs	tests/e2e/helpers/mobile-shell-case-ids.mjs	-
+r06-web-tests-zm02	TESTING.md	TESTING.md	121	292	manual	scripts/__tests__/mobileBuildChecks.spec.ts	scripts/__tests__/build-release/mobileBuildChecks.spec.ts	-
+r06-web-tests-zm03	autobyteus-web/package.json	autobyteus-web/package.json	55	81	manual	node tests/e2e/mobile-demo-sheets-probe.mjs	node tests/e2e/phone/mobile-demo-sheets-probe.mjs	-
+r06-web-tests-zm04	autobyteus-web/package.json	autobyteus-web/package.json	55	134	manual	node tests/e2e/mobile-demo-upload-probe.mjs	node tests/e2e/phone/mobile-demo-upload-probe.mjs	-
+r06-web-tests-zm05	autobyteus-web/package.json	autobyteus-web/package.json	55	187	manual	node tests/e2e/mobile-demo-final-probe.mjs	node tests/e2e/phone/mobile-demo-final-probe.mjs	-
+r06-web-tests-zm06	scripts/check-declared-imports.mjs	scripts/check-declared-imports.mjs	36	23	manual	tests/e2e/token-statistics-seed.mjs	tests/e2e/helpers/token-statistics-seed.mjs	-

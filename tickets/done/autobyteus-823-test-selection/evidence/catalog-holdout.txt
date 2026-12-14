@@ -1,0 +1,33 @@
+holdout-autobyteus-816-installed-apps-contract-cut	changed/removed 19/19	added 9/9	cost 768/3457 (22%)	groups 15
+holdout-phone-setup-lan-self-admission	changed/removed 1/1	added 0/0	cost 364/3262 (11%)	groups 7
+holdout-native-app-tool-search	changed/removed 3/3	added 1/2	cost 849/3256 (26%)	groups 12
+holdout-application-configuration-follow-ups	changed/removed 7/7	added 13/13	cost 498/3243 (15%)	groups 12
+holdout-runtime-switch-delegated-restore	changed/removed 6/6	added 0/0	cost 763/3248 (23%)	groups 11
+holdout-applications-catalog	changed/removed 16/19	added 21/21	cost 761/3227 (24%)	groups 16
+    MISSED autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts  [agent-definitions]
+    MISSED autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts  [teams]
+    MISSED autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts  [user-files]
+holdout-episodic-catalog-703	changed/removed 3/3	added 2/2	cost 963/3225 (30%)	groups 13
+holdout-codex-relay-https-19	changed/removed 4/4	added 1/1	cost 446/3224 (14%)	groups 9
+holdout-claude-self-turn-input	changed/removed 14/16	added 3/3	cost 1005/3221 (31%)	groups 17
+    MISSED autobyteus-server-ts/tests/integration/agent-execution/single-run-unsent-input-failure.integration.test.ts  [extensions]
+    MISSED autobyteus-server-ts/tests/unit/secret-management/live-e2e-harness.test.ts  [node-access]
+holdout-agy-lost-conversation-718	changed/removed 5/5	added 0/0	cost 637/3221 (20%)	groups 10
+holdout-agy-live-model-706	changed/removed 20/23	added 2/2	cost 902/3219 (28%)	groups 16
+    MISSED autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts  [node-access]
+    MISSED autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts  [memory]
+    MISSED autobyteus-server-ts/tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts  [streaming]
+holdout-mixed-delegation-gate-702	changed/removed 1/1	added 1/1	cost 559/3218 (17%)	groups 9
+holdout-org-lookups-704	changed/removed 4/4	added 1/1	cost 820/3217 (25%)	groups 9
+holdout-agy-background-gate-701	changed/removed 2/2	added 0/0	cost 386/3215 (12%)	groups 6
+holdout-org-task-root-696	changed/removed 2/2	added 1/1	cost 717/3209 (22%)	groups 8
+holdout-autobyteus-661-private-network	changed/removed 73/80	added 35/35	cost 973/3168 (31%)	groups 16
+    MISSED autobyteus-server-ts/tests/e2e/projects/collaboration-contract-stories.e2e.test.ts  [projects]
+    MISSED autobyteus-server-ts/tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts  [restart-resume]
+    MISSED autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts  [agent-runs]
+    MISSED autobyteus-server-ts/tests/unit/agent-tools/agent-discovery/list-running-agents-tool.test.ts  [agent-tools]
+    MISSED autobyteus-web/electron/nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts  [updates]
+    MISSED autobyteus-web/tests/e2e/model-routing-decisions-probe.mjs  [llm-providers]
+    MISSED autobyteus-web/tests/e2e/standalone-messages-probe.mjs  [conversation-view]
+holdout-org-view-live-684	changed/removed 2/2	added 1/1	cost 736/3160 (23%)	groups 9
+TOTAL changed/removed 182/197 = 92.4%; added 91/92 = 98.9%; cost median 23%, mean 22%

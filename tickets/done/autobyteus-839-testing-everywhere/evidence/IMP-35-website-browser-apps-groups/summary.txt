@@ -1,0 +1,10 @@
+# Website: browser folders tests/browser/apps-page/ tests/browser/homepage-apps/ on the built app
+commit: 3e0fb1d; dirty paths: 0; date: 2026-12-14T11:55:34Z; load: { 24.83 25.61 29.28 }
+env: the user's shell environment with DATABASE_URL unset
+build: the existing .output, built 2026-12-14T11:09:08Z from this commit (no source change since)
+command: env -u DATABASE_URL yarn test:browser tests/browser/apps-page/ tests/browser/homepage-apps/
+yarn test:browser: exit 0; 286s
+ Test Files  2 passed (2)
+      Tests  49 passed (49)
+
+The build (build.log) ran at 2026-12-14T11:09Z on 3e0fb1d, in a first attempt of this run that the application restart stopped during the browser step; that partial browser log is not kept. This run used that build.

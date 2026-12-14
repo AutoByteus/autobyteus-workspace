@@ -1,0 +1,13 @@
+# IMP-133-bind 2026-12-13T18:17:47Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 27ec7fa98d3a74de482957aa62ecb083c3fe6014; env -i PATH=... HOME=TMPDIR=<scratch>
+# cd autobyteus-server-ts/docker/starter && node --test --test-concurrency=1 tests/{server-supervisor,node-starter,update-flow}.test.mjs
+ok 11 - a start waits for a successful bind without connecting to the current listener
+ok 12 - a held port at the deadline is logged, then the real bind reports the failure
+ok 13 - shutdown while waiting for the bind never launches a late server
+ok 14 - a non-EADDRINUSE bind error ends the wait without retrying
+ok 15 - bind probe listens on the exact address and resolves only after close
+ok 16 - port wait covers Windows TIME_WAIT for WSL only, NAT and mirrored
+# tests 41
+# pass 41
+# fail 0
+# exit 0

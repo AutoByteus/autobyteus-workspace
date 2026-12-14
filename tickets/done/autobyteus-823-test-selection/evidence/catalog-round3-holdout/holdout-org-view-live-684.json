@@ -1,0 +1,35 @@
+{
+ "name": "holdout-org-view-live-684",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "composer",
+  "orgs",
+  "others",
+  "phone",
+  "run-history",
+  "run-settings",
+  "streaming",
+  "workspaces"
+ ],
+ "why": {
+  "orgs": "The change is in agentOrgContextsStore, the org run contexts store, and its spec lives with the org store tests.",
+  "composer": "The bug is the composer's access state: Stop and Send enabled or disabled after a send is acknowledged.",
+  "phone": "The acceptance cases MSP-82 and MSP-87 are phone probe cases, and the whole phone probe must be green.",
+  "agent-runs": "Composer access changes what the user can do while a run is working, which covers stopping and interrupting runs and run status in the web.",
+  "streaming": "Live output and the in-band snapshot for an org member go through the same store and stream handling.",
+  "collaboration": "Org members are a collaboration surface, and the web collaboration e2e cases use the org member send path.",
+  "run-settings": "activeContextStore.activeWorkspaceTarget and the run settings panels read the same derived access.",
+  "workspaces": "activeWorkspaceTarget is the workspace target, and workspace views and the chat components read the derived access.",
+  "run-history": "Reopening or restoring an org run reads org contexts from the store, and the history stores tests cover them."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 761,
+ "all_files": 3160,
+ "meta": "{\"seconds\":3.957}"
+}

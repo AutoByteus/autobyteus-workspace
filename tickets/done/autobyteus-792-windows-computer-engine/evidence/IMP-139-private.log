@@ -1,0 +1,25 @@
+# IMP-139-private 2026-12-13T18:24:51Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 5f2444b29975bd7a3e988435a5d18f1fc98ce40c; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm -C autobyteus-web test:electron --run --maxWorkers=1 WindowsServerConnections.spec.ts WindowsServerManagerShutdown.spec.ts HealthChecker.spec.ts privateNetworkProxy.spec.ts nodeRequestFetch.spec.ts ElectronInstallPreparation.spec.ts ElectronAutomaticUpdateWiring.spec.ts ElectronNodeRemovalRevocation.spec.ts
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 WindowsServerConnections.spec.ts WindowsServerManagerShutdown.spec.ts HealthChecker.spec.ts privateNetworkProxy.spec.ts nodeRequestFetch.spec.ts ElectronInstallPreparation.spec.ts ElectronAutomaticUpdateWiring.spec.ts ElectronNodeRemovalRevocation.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ privateNetwork/__tests__/privateNetworkProxy.spec.ts (8 tests) 7ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 244ms
+ ✓ privateNetwork/__tests__/nodeRequestFetch.spec.ts (4 tests) 259ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (10 tests) 89ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 26ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 6ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts (3 tests) 4ms
+
+ Test Files  8 passed (8)
+      Tests  63 passed (63)
+   Start at  19:24:51
+   Duration  2.42s (transform 232ms, setup 0ms, collect 561ms, tests 640ms, environment 1ms, prepare 321ms)
+
+# exit 0

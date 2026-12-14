@@ -1,0 +1,186 @@
+# B-NET-009-mirrored | 2026-12-13T19:01:16Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | Windows 11 x64 WSL2, isolated e2e copy, Mac 192.168.2.158 as LAN client | NAT baseline, saved mirrored setting plus Hyper-V firewall rule (DEC-023), restart from Phone Setup (F-792-B15-bind)
+Sun Dec 13 19:01:17 UTC 2026
+UTC=2026-12-13T19:01:18.0019792Z
+{"status":"running","health":"Healthy","message":"","screen":""}
+exit=0
+Sun Dec 13 19:01:17 UTC 2026
+UTC=2026-12-13T19:01:18.9090022Z
+nat
+tcp42817:      20 ESTAB       1 LISTEN
+LISTEN 127.0.0.1:42817 users:(("node",pid=42,fd=42))
+    6     5  1000      26 node            /usr/bin/node /opt/autobyteus/starter/starter.mjs --launch-credential-from-env
+   32     5     0      25 supervisord     /opt/browser-tools/bin/python /usr/local/bin/supervisord -c /etc/supervisor/wsl/supervisord.conf
+   42     6  1000      25 node            /usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 127.0.0.1 --port 42817 --data-dir /home/autobyteus/data
+   50    32  1000      24 Xvnc            /usr/bin/Xvnc :99 -geometry 1920x1080 -depth 24 -rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600 -SecurityTypes=None -localhost no -AlwaysS
+exit=0
+Sun Dec 13 19:01:18 UTC 2026
+marker written
+vncuser 600 14
+e49676ec430c0d03
+node .env exists
+exit=0
+Sun Dec 13 19:01:24 UTC 2026
+UTC=2026-12-13T19:01:25.6287867Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+windows42817=Established:20 Listen:1
+wslconfig=False
+exit=0
+Sun Dec 13 19:01:30 UTC 2026
+"clicked Back to Workspace"
+exit=0
+Sun Dec 13 19:01:31 UTC 2026
+"clicked Nodes"
+exit=0
+Sun Dec 13 19:01:32 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:01:33 UTC 2026
+{"state":"Off","card":"Let other devices reach Your AutoByteus\n\nFor now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.\n\n1\n\nAdd these two lines to %USERPROFILE%\\.wslconfig:\n\n[wsl2]\nnetworkingMode=mirrored\nCopy\n\nThis changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.\n\n2\n\nAllow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:\n\nNew-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\nRestart WSL and AutoByteus","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","wsl-setup-card","wsl-setup-step-1","wsl-setup-wslconfig","wsl-setup-copy-wslconfig","wsl-setup-warning","wsl-setup-step-2","wsl-setup-firewall","wsl-setup-copy-firewall","wsl-setup-step-3","wsl-setup-restart","connected-phones","phones-empty"],"addr":[]}
+exit=0
+Sun Dec 13 19:01:38 UTC 2026
+UTC=2026-12-13T19:01:41.4118809Z config bytes=33 rule count=1 ports=42817
+exit=0
+Sun Dec 13 19:01:44 UTC 2026
+"clicked Manage Nodes"
+exit=0
+Sun Dec 13 19:01:46 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:01:47 UTC 2026
+{"state":"Off","card":"Let other devices reach Your AutoByteus\n\nFor now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.\n\n1\n\nAdd these two lines to %USERPROFILE%\\.wslconfig:\n\n[wsl2]\nnetworkingMode=mirrored\nCopy\n\nThis changes networking for all of WSL on this PC, including Docker Desktop and your own Linux. Microsoft recommends it; you can undo it by removing the lines.\n\n2\n\nAllow AutoByteus in WSL’s firewall: run this once in PowerShell as administrator:\n\nNew-NetFirewallHyperVRule -Name AutoByteus -DisplayName AutoByteus -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 42817\nCopy\n3\n\nSaved. WSL needs a restart to us","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","wsl-setup-card","wsl-setup-step-1","wsl-setup-wslconfig","wsl-setup-copy-wslconfig","wsl-setup-warning","wsl-setup-step-2","wsl-setup-firewall","wsl-setup-copy-firewall","wsl-setup-step-3","wsl-setup-state","wsl-setup-restart","connected-phones","phones-empty"],"addr":[]}
+exit=0
+Sun Dec 13 19:01:58 UTC 2026
+app.log lines=288 from=0
+exit=0
+Sun Dec 13 19:01:59 UTC 2026
+"sampler from 2026-12-13T19:02:00.848Z"
+exit=0
+Sun Dec 13 19:02:00 UTC 2026
+UTC=2026-12-13T19:02:02.0651457Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+windows42817=Established:20 Listen:1
+wslconfig=True
+exit=0
+Sun Dec 13 19:02:06 UTC 2026
+UTC=2026-12-13T19:02:08.0375467Z before-click
+{"confirmed":true,"dialog":"Restart WSL and AutoByteus? Your other WSL Linux programs and Docker Desktop will stop once. Cancel Restart","at":"2026-12-13T19:02:09.075Z"}
+UTC=2026-12-13T19:02:09.1197793Z after-click
+19:02:09.639Z windows local-port-42817 Listen:1 TimeWait:3
+19:02:10.056Z windows local-port-42817 TimeWait:3
+exit=0
+Sun Dec 13 19:02:53 UTC 2026
+{"now":"2026-12-13T19:02:54.874Z","samples":["19:02:01.051 running | Healthy | ","19:02:09.251 restarting | Healthy | Restarting WSL and AutoByteus…"]}
+exit=0
+Sun Dec 13 19:02:54 UTC 2026
+app.log lines=515 from=288
+[2026-12-13T19:02:09.082Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T19:02:09.202Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:09.199Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:02:09.278Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:09.277Z","starter":"server-exited","pid":42,"version":"1.5.16","code":0,"signal":null}
+[2026-12-13T19:02:14.826Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:14.819Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":149990}
+[2026-12-13T19:02:19.918Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:19.917Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":144892}
+[2026-12-13T19:02:25.020Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:25.019Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":139790}
+[2026-12-13T19:02:30.150Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:30.149Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":134660}
+[2026-12-13T19:02:35.277Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:35.276Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":129533}
+[2026-12-13T19:02:40.428Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:40.425Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":124384}
+[2026-12-13T19:02:45.544Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:45.541Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":119268}
+[2026-12-13T19:02:50.689Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:50.686Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":114123}
+exit=0
+Sun Dec 13 19:03:12 UTC 2026
+UTC=2026-12-13T19:03:13.4775246Z
+client TimeWait n=10 127.0.0.1->127.0.0.1 pid=0 - ports=42817,42817,42817,50368,53241,60228,60976,61073,62500,62929
+exit=0
+Sun Dec 13 19:03:21 UTC 2026
+UTC=2026-12-13T19:03:22.0605939Z
+TimeWait 127.0.0.1:42817->127.0.0.1:61244 -
+TimeWait 127.0.0.1:42817->127.0.0.1:64011 -
+TimeWait 127.0.0.1:42817->127.0.0.1:64878 -
+TimeWait 127.0.0.1:50368->127.0.0.1:42817 -
+TimeWait 127.0.0.1:53241->127.0.0.1:42817 -
+TimeWait 127.0.0.1:60228->127.0.0.1:42817 -
+TimeWait 127.0.0.1:60976->127.0.0.1:42817 -
+TimeWait 127.0.0.1:61073->127.0.0.1:42817 -
+TimeWait 127.0.0.1:62500->127.0.0.1:42817 -
+TimeWait 127.0.0.1:62929->127.0.0.1:42817 -
+exit=0
+Sun Dec 13 19:03:59 UTC 2026
+UTC=2026-12-13T19:04:00.5802947Z
+TimeWait 127.0.0.1:42817->127.0.0.1:64878 -
+TimeWait 127.0.0.1:42817->127.0.0.1:64011 -
+TimeWait 127.0.0.1:42817->127.0.0.1:61244 -
+TimeWait 127.0.0.1:50368->127.0.0.1:42817 -
+TimeWait 127.0.0.1:53241->127.0.0.1:42817 -
+TimeWait 127.0.0.1:60228->127.0.0.1:42817 -
+TimeWait 127.0.0.1:60976->127.0.0.1:42817 -
+TimeWait 127.0.0.1:61073->127.0.0.1:42817 -
+TimeWait 127.0.0.1:62500->127.0.0.1:42817 -
+TimeWait 127.0.0.1:62929->127.0.0.1:42817 -
+exit=0
+Sun Dec 13 19:04:13 UTC 2026
+app.log lines=1062 from=288
+[2026-12-13T19:03:31.832Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:03:31.831Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":72978}
+[2026-12-13T19:03:36.970Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:03:36.969Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":67840}
+[2026-12-13T19:03:42.088Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:03:42.088Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":62721}
+[2026-12-13T19:03:47.198Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:03:47.197Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":57612}
+[2026-12-13T19:03:51.925Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-13T19:03:52.329Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:03:52.328Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":52481}
+[2026-12-13T19:03:57.464Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:03:57.463Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":47346}
+[2026-12-13T19:04:02.581Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:04:02.582Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":42227}
+[2026-12-13T19:04:07.679Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:04:07.680Z","starter":"server-port-busy","host":"0.0.0.0","port":42817,"remainingMs":37129}
+[2026-12-13T19:04:08.715Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:04:08.716Z","starter":"server-started","pid":77,"version":"1.5.16","source":"builtIn"}
+[2026-12-13T19:04:13.948Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T19:04:14.008Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T19:04:14.290Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-13T19:04:14.297Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+exit=0
+Sun Dec 13 19:04:14 UTC 2026
+{"now":"2026-12-13T19:04:15.480Z","samples":["19:02:01.051 running | Healthy | ","19:02:09.251 restarting | Healthy | Restarting WSL and AutoByteus…","19:04:14.056 running | Healthy | "]}
+exit=0
+Sun Dec 13 19:06:00 UTC 2026
+UTC=2026-12-13T19:06:01.7110107Z
+{"status":"running","health":"Healthy","message":"","screen":""}
+exit=0
+Sun Dec 13 19:06:01 UTC 2026
+UTC=2026-12-13T19:06:02.6494559Z
+mirrored
+tcp42817:       6 ESTAB       1 LISTEN
+LISTEN 0.0.0.0:42817 users:(("node",pid=77,fd=35))
+    6     5  1000     228 node            /usr/bin/node /opt/autobyteus/starter/starter.mjs --launch-credential-from-env
+   32     5     0     228 supervisord     /opt/browser-tools/bin/python /usr/local/bin/supervisord -c /etc/supervisor/wsl/supervisord.conf
+   43    32  1000     227 Xvnc            /usr/bin/Xvnc :99 -geometry 1920x1080 -depth 24 -rfbport -1 -rfbunixpath /run/autobyteus/vnc.sock -rfbunixmode 0600 -SecurityTypes=None -localhost no -AlwaysS
+   77     6  1000     114 node            /usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 0.0.0.0 --port 42817 --data-dir /home/autobyteus/data
+exit=0
+Sun Dec 13 19:06:02 UTC 2026
+UTC=2026-12-13T19:06:03.6973130Z
+Established 127.0.0.1:55397->127.0.0.1:42817 AutoByteus.exe(main) pid=4788
+Established 127.0.0.1:56601->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:58960->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:59256->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:60566->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+Established 127.0.0.1:61227->127.0.0.1:42817 AutoByteus.exe(network.mojom.NetworkService) pid=9684
+TimeWait 127.0.0.1:50396->127.0.0.1:42817 -
+TimeWait 127.0.0.1:55629->127.0.0.1:42817 -
+TimeWait 127.0.0.1:59010->127.0.0.1:42817 -
+TimeWait 127.0.0.1:64419->127.0.0.1:42817 -
+exit=0
+2026-12-13T19:06:04Z Mac 192.168.2.158 -> PC, unpaired LAN request
+{"error":"NODE_NETWORK_REFUSED","code":"NODE_NETWORK_REFUSED","message":"This node does not accept connections from your network."} HTTP 403

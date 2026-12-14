@@ -1,0 +1,68 @@
+{
+ "name": "autobyteus-808-share-any-folder",
+ "picked": [
+  "agent-tools",
+  "app-runtime",
+  "collaboration",
+  "computers",
+  "desktop-shell",
+  "extensions",
+  "mcp-and-tool-lists",
+  "migrations",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "rt-acp",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-deepseek",
+  "rt-grok",
+  "rt-native",
+  "server-lifecycle",
+  "settings",
+  "terminal",
+  "web-shell"
+ ],
+ "why": {
+  "computers": "Core of the ticket: shared folders list, kept computers, ComputerManager, engine, REST routes, engine card UI and Computers tab.",
+  "extensions": "Extension contract moves to version 4, the manager gains updateFailure, the installer restores a refused publish, and the engine card has new confirms.",
+  "agent-tools": "create_computer folder inputs change, list_computers is new, and run_in_computer and destroy_computer behave differently.",
+  "mcp-and-tool-lists": "A new tool, list_computers, reaches the MCP adapter, which iterates the tool manifests, so exact tool-list assertions change.",
+  "rt-native": "A new default tool is exposed to every run, so exact tool-list assertions change.",
+  "rt-codex": "A new default tool is exposed to every run, so exact tool-list assertions change.",
+  "rt-claude": "A new default tool is exposed to every run, so exact tool-list assertions change.",
+  "rt-agy": "A new default tool is exposed to every run, so exact tool-list assertions change.",
+  "rt-acp": "Runtimes built on the ACP layer also get the new tool.",
+  "rt-grok": "A new default tool is exposed to every run, so exact tool-list assertions change.",
+  "rt-deepseek": "A new default tool is exposed to every run, so exact tool-list assertions change.",
+  "collaboration": "Rule 2 on tool exposure: tests assert the tools a run gets, and list_computers is new.",
+  "app-runtime": "The application computer service reads the owner union, the run lookup is built earlier in the composition, and application computers are listed without actions.",
+  "node-access": "New owner-only routes under /rest/computers, /rest/shared-folders and /rest/computer-engine need rows in the route permissions; access codes are reused.",
+  "remote-collaboration": "Kept computers with AutoByteus are paired and controlled as nodes; the peer directory, address changes and the Nodes page change.",
+  "settings": "Settings \u2192 Extensions card panels, confirms and the Nodes page change.",
+  "web-shell": "en and zh-CN localization gains many texts, and the Agents page empty state changes.",
+  "desktop-shell": "The Electron folder dialog gains createDirectory, Open and Copy path go through the desktop bridge, and nodes open in their own window.",
+  "terminal": "The Computers tab, ComputersPanel and its tiles live in components/workspace/tools, whose tests sit with the terminal group.",
+  "server-lifecycle": "The composition root's construction order, computer-composition, build-studio-server and the engine's startup sweeps change.",
+  "migrations": "The computer records move from <appData>/computers to <appData>/computer-lists with a new shape, and a new stored list is added."
+ },
+ "expected": 29,
+ "hit": 27,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/applications/application-computers-live.e2e.test.ts",
+   "app-pages"
+  ],
+  [
+   "autobyteus-web/components/agents/__tests__/AgentList.spec.ts",
+   "agent-definitions"
+  ]
+ ],
+ "added": 14,
+ "added_hit": 14,
+ "added_missed": [],
+ "cost_files": 1147,
+ "all_files": 3443,
+ "meta": "{\"seconds\":15.49}"
+}

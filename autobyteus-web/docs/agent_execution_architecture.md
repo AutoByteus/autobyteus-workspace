@@ -1643,7 +1643,7 @@ Org-root/addressed-member and saved-config owners retain draft, registration,
 locking and explicit Send/Run/Save policy. Saved roots do not become editable.
 This replaces the shared form's text-only presentation, not its owners or the
 retired configuration-form stack. See [Run Workspace Choice On Start Surfaces](#run-workspace-choice-on-start-surfaces)
-and the [native-picker regression probe](../tests/e2e/workspace-folder-picker-probe.mjs)
+and the [native-picker regression probe](../tests/e2e/workspaces/workspace-folder-picker-probe.mjs)
 for user behavior and the separate native/controlled test boundaries.
 
 The Existing workspace picker used elsewhere is the shared
@@ -2432,13 +2432,17 @@ llm_model_identifier, occurred_at }`
   A command that cannot be sent ends the pending state at once with the "nothing
   changed" line. The node decides the claim: two screens clicking at the same time
   get one `accepted` and one `already_continued`.
-- **Switch model** opens `TurnFailureSwitchPicker.vue` under the buttons: the
-  product's `ChatModelMenu` (the same control as Settings' Model row) filled from
-  the node's reading of what can run now (`services/runContinuation/nodeReadingCatalog.ts`,
-  `nodeRuntimeReading.ts`); only models that can run now are listed, the node's
-  suggestion (`fallbackSuggestionReading.ts`, the `fallbackLaunchSuggestion` query)
-  is listed first and preselected, and the one action is "Switch and continue". The
-  picker closes with the buttons or on Cancel.
+- **Switch model** opens `TurnFailureSwitchPicker.vue` under the buttons. It uses
+  Settings' `RunSettingsCard` on desktop and `MobileRuntimeModelRows` on the phone.
+  Only alternatives the node can run now appear. A usable suggestion comes first
+  and starts selected; otherwise pick a model. Each new selection starts with that
+  model's defaults. Set Thinking, Fast mode or other options the model offers.
+  Workspace and tool approval stay unchanged. **Switch and continue** sends the
+  selection and its settings in `switch_to`. A refusal leaves the form open with
+  the node's reason. With no available alternative, only Cancel appears in the
+  form. If the switch succeeded but the continuation failed, use Continue on the
+  new model. [Open Settings](./settings.md#existing-run-configuration) follows
+  the committed change independently of the card.
 - **The hand-over preface** (REQ-011). When a row's input carried a platform
   preface (the text a runtime hand-over puts in front of the user's message), the
   row keeps it beside its text (`preface` on the user message, the notice and the

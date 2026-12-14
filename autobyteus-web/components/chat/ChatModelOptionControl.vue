@@ -13,7 +13,7 @@
     :data-state="option.set ? 'on' : 'off'"
     @click="emit('update', option.set ? undefined : option.onValue)"
   >
-    <Icon :icon="option.set ? `${option.icon}-solid` : option.icon" class="h-3.5 w-3.5" :class="option.set ? 'text-blue-600' : 'text-gray-400'" aria-hidden="true" />
+    <Icon :icon="option.set ? option.activeIcon : option.icon" class="h-3.5 w-3.5" :class="option.set ? 'text-blue-600' : 'text-gray-400'" aria-hidden="true" />
     <!-- Phones: the icon alone (the name stays in the accessible label and tooltip), so Send keeps its place. -->
     <span class="whitespace-nowrap" :class="compactOnPhone ? 'max-sm:hidden' : ''">{{ option.onLabel }}</span>
   </button>

@@ -1,0 +1,7 @@
+[b17 seed] node up {"status":"ok","message":"Server is running"}
+[b17 seed] search 1 done 3 leads
+[b17 seed] search 2 done 3 leads
+[b17 seed] seeded from the live list {"records":[["autobyteus/lead-radar","1.2.0"]],"searches":2,"leads":6,"drafts":6,"vaultEntries":1,"detailsDigest":"a0f9b161e4c6df18"}
+[b17 seed] 1.2.0 button words "Chat with the agent" | title bar "Lead Radar Runs on your own runtime · nothing is posted"
+[b17 seed] snapshot saved
+[b17 seed] PASS

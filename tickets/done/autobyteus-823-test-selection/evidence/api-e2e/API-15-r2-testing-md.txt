@@ -1,0 +1,22 @@
+Case: API-15 (round 2, layer keys only)
+Command: git diff of TESTING.md; table rows against every key `test-catalog:files` prints
+Commit: 240a5b098d (code 292600ae1f); base 0c5c22e231
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own --shared clone of the commit under /private/tmp/api823r2.ZBaUUM; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+TESTING.md hunks ebd6b9df3a..240a5b098d:
+@@ -60,2 +60,2 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
+@@ -66,0 +67 @@ decides them:
+@@ -72 +73,2 @@ decides them:
+@@ -81,0 +84 @@ decides them:
+@@ -82,0 +86 @@ decides them:
+section of each hunk: all between these lines:
+59:**Layer keys.** `pnpm test-catalog:files` prints each test file with the key 
+86:| `package-script:<dir>#<script>` | A file that a package script other than `
+111:## Choosing the path
+table rows 22; distinct keys the tool prints 46; keys without a row 0 ; rows no file uses 0 
+autobyteus-server-ts/package.json:27:    "migrations:record-released": "RECORD_RELEASED_MIGRATION_ORDER=1 vitest run --no-watch tests/release/record-released-migration-order.test.ts",
+package.json:16:    "application-sdk:verify-packed": "node scripts/application-sdk/verify-packed-packages.mjs",
+5://   node scripts/application-sdk/verify-packed-packages.mjs [--keep <dir>] [--installed-pnpm-only]
+17://       `--installed-pnpm-only` skips the newer lines (no network for them).
+206:    throw new Error(`Could not install pnpm@${spec} with npm (no network? pass --installed-pnpm-only):\n${error.message}`);

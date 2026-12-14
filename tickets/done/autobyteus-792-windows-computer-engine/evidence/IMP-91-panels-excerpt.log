@@ -1,0 +1,25 @@
+# IMP-91-panels 2026-12-13T14:36:59Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web cf81e6fcb280f5eac98a77d95b8e41ca503983c3; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm test:nuxt --run --maxWorkers=1 ExtensionsManager.spec.ts
+   ✓ ExtensionsManager > this computer's window: the node line, the cards of its node, no voice note (V1-01) 16ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=true > engine: missing 27ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=true > engine: no Linux build 10ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=true > engine: off 10ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=true > engine: on 11ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=false > engine: missing 3ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=false > engine: off 5ms
+   ✓ ExtensionsManager > DS-B10 own window, Windows=false > engine: on 10ms
+   ✓ ExtensionsManager > a Docker node's window: its address, its own list, and the note that Voice Input belongs to this computer (V1-02) 2ms
+   ✓ ExtensionsManager > a node this desktop does not control: only the note with the link, and no request (V1-03) 2ms
+   ✓ ExtensionsManager > a browser window: the desktop-app note and no list (V1-04) 1ms
+   ✓ ExtensionsManager > says when the catalog could not be verified or reached; installed extensions are still listed (V13-01, V13-03) 3ms
+   ✓ ExtensionsManager > autobyteus-737 AC-015: the network providers (by role, never by id) are grouped under "Network providers"; the others stay ungrouped 3ms
+   ✓ ExtensionsManager > autobyteus-808 C-J: the failed Update of the Computer Engine > shows the steps with the version it tried, promising nothing about the installed one (SR-025) 3ms
+   ✓ ExtensionsManager > autobyteus-808 C-J: the failed Update of the Computer Engine > shows no steps without a failed Update, nor for another extension that has one 3ms
+ FAIL  components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10 own window, Windows=false > engine: no Linux build
+AssertionError: expected 'There is no build for this computer, …' to contain 'Mac'
+Expected: "Mac"
+Received: "There is no build for this computer, macOS (Apple silicon). Offered for macOS (Intel)."
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+# exit 1

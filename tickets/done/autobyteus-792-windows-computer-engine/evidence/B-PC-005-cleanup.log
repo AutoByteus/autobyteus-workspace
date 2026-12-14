@@ -1,0 +1,47 @@
+# B-PC 005 2026-12-13 ace5b3d1dd teardown: ensure no processes, task Ready, exact marker and distro identity; only own registration, task and scratch directory.
+Sun Dec 13 14:10:19 UTC 2026
+target=AutoByteus-E2E-093b64660d1070a09461
+base=D:\autobyteus-test\api792r5\profile\AutoByteus-E2E-093b64660d1070a09461\Linux
+state=Ready
+action=/d /c D:\autobyteus-test\api792r5\run.cmd
+freeC=20145106944
+links=0
+copy
+outside
+profile
+readonly
+tmp
+writable
+wsl-x64
+app-pid.txt
+app.err
+app.out
+choose.txt
+copy.tgz
+launch.cjs
+launch.log
+owner.txt
+run.cmd
+tar.err
+view.mjs
+running distros:
+task result=0
+config present=False
+Sun Dec 13 14:10:35 UTC 2026
+App closed, ports free, task Ready, no running distros. Unregister only AutoByteus-E2E-093b64660d1070a09461 at D:\autobyteus-test\api792r5\profile\AutoByteus-E2E-093b64660d1070a09461\Linux
+The operation completed successfully.
+  NAME                STATE           VERSION
+* Ubuntu              Stopped         2
+  autobyteus-proto    Stopped         2
+  autobyteus-test     Stopped         2
+  docker-desktop      Stopped         2
+disk remaining=False
+Sun Dec 13 14:10:40 UTC 2026
+root ownership verified; task ready; app and listeners absent; no e2e registration; no links
+SUCCESS: The scheduled task "ab-api792r5" was successfully deleted.
+{"taskRemaining":false,"rootRemaining":false,"wslConfig":false,"Cfree":20145766400,"Dfree":126677061632}
+  NAME                STATE           VERSION
+* Ubuntu              Stopped         2
+  autobyteus-proto    Stopped         2
+  autobyteus-test     Stopped         2
+  docker-desktop      Stopped         2

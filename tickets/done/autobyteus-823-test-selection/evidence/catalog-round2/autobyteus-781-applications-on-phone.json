@@ -1,0 +1,42 @@
+{
+ "name": "autobyteus-781-applications-on-phone",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "node-access": "Resolver gets a fourth credential form (the phone page pass), the gate passes page params, and route permissions change (ensure-ready, configuration writes, page WebSockets and the running feed open to phones). NAS rows and the secret-write refusal are tested here.",
+  "remote-access": "The phone credential verifier gains `verifyDevice`, the paired-device service gains `findDeviceById`, and revocation must close the page WebSockets and refuse the pass. Phone Access off must also kill the pass.",
+  "app-runtime": "Page tokens and phone passes, the running-applications feed (new `nodeInstanceId`), the configuration service (`saveNonSecretChanges`) and the platform runtime binding all change.",
+  "app-config": "The configuration REST route and service change to refuse phone secret writes. The setup sequence is extracted into `useApplicationLaunchSetup`, and readiness and fix-place logic are added.",
+  "app-pages": "`ApplicationSurface`, `applicationHostStore`, links store, `runningApplicationsStore`, `ApplicationIconTile`, the page descriptor route and the asset `no-referrer` header change. Desktop behavior must stay unchanged.",
+  "phone": "New phone Applications screens (list, host, state, configure, link confirm), the four-squares entry, the mobile feature gate removal and the paired shell host mount.",
+  "server-lifecycle": "The node-access composition and `build-studio-server` change (`pageTokens` built first and passed in). Composition tests and startup order are affected.",
+  "web-shell": "`useShellPrimaryNavigation` and `MobileRemoteAccessShell` gating change, so the Applications navigation item is no longer gated by runtime.",
+  "remote-collaboration": "The resolver's credential-form counting now includes a fourth form and the composition changes. Peer-signature admission tests and the startup e2e could be affected.",
+  "app-catalog": "The phone list reuses `applicationStore` catalog fetching and the Applications list model, so store tests may need adjusting."
+ },
+ "expected": 31,
+ "hit": 30,
+ "missed": [
+  [
+   "autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs",
+   "agent-runs"
+  ]
+ ],
+ "added": 10,
+ "added_hit": 10,
+ "added_missed": [],
+ "cost_files": 610,
+ "all_files": 3364,
+ "meta": "{\"seconds\":11.012}"
+}

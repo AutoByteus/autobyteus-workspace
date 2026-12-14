@@ -1,0 +1,49 @@
+# IMP-156-electron 2026-12-14T02:58:00Z macOS 26.5.2 arm64 Node v22.23.1 load { 38.58 19.12 11.44 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:electron --run --maxWorkers=1 electron/server/ electron/windows/ electron/application/__tests__/startWindowsNode.spec.ts electron/application/__tests__/windowsIpc.spec.ts
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 electron/server/ electron/windows/ electron/application/__tests__/startWindowsNode.spec.ts electron/application/__tests__/windowsIpc.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1967ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  1966ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 242ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 93ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (20 tests) 5ms
+ ✓ server/services/__tests__/AppDataService.spec.ts (13 tests) 9ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (10 tests) 86ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 71ms
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (6 tests) 61ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 25ms
+ ✓ windows/__tests__/windowsStorage.spec.ts (25 tests) 32ms
+ ✓ windows/__tests__/windowsSetup.spec.ts (15 tests) 15ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 12ms
+ ✓ server/__tests__/serverOutputLogging.spec.ts (4 tests) 135ms
+ ✓ server/__tests__/ManagedBackendShutdown.spec.ts (7 tests) 9ms
+ ✓ server/__tests__/BackendPortBindFaults.spec.ts (5 tests) 6ms
+ ✓ application/__tests__/windowsIpc.spec.ts (5 tests) 6ms
+stdout | server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+AC002 actual deadline receipt {"elapsedMs":1004,"pid":53235,"absent":true}
+
+ ✓ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests) 3430ms
+   ✓ actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child  1007ms
+   ✓ actual advisory inspector faults > rejects over-32KiB output rather than publishing a truncated owner  307ms
+   ✓ actual advisory inspector faults > discards racing/nonzero partial evidence, recovers fresh, then forgets vanished owners  371ms
+ ✓ windows/__tests__/windowsPortHolder.spec.ts (18 tests) 5ms
+ ✓ windows/__tests__/wslHost.spec.ts (3 tests) 5ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 5ms
+ ✓ server/__tests__/BackendPortAvailability.spec.ts (4 tests) 1341ms
+   ✓ reports a conflict from an [::] dual-stack holder (the incident shape) without killing it; recovers once it exits (AC-005)  575ms
+   ✓ reports real loopback conflict without killing listener; fresh retry succeeds  765ms
+ ✓ server/__tests__/serverProcessTree.spec.ts (5 tests) 107ms
+ ✓ application/__tests__/startWindowsNode.spec.ts (4 tests) 4ms
+
+ Test Files  23 passed (23)
+      Tests  210 passed (210)
+   Start at  03:58:00
+   Duration  11.58s (transform 253ms, setup 0ms, collect 724ms, tests 7.67s, environment 2ms, prepare 863ms)
+
+# exit 0

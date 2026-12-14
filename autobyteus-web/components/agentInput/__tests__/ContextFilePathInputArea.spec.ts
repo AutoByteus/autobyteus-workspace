@@ -89,7 +89,7 @@ const contextFileUploadStoreMock = reactive({
 });
 
 const windowNodeContextStoreMock = reactive({
-  isEmbeddedWindow: true,
+  sharesThisComputersFiles: true,
   initialized: true,
   nodeBaseUrl: 'http://127.0.0.1:31000',
   getBoundEndpoints: () => ({ rest: 'http://127.0.0.1:31000/rest' }),
@@ -192,7 +192,7 @@ describe('ContextFilePathInputArea', () => {
     agentTeamContextsStoreMock.activeTeamContext = null;
     agentTeamContextsStoreMock.activeExecutionFocusedMemberContext = null;
     contextFileUploadStoreMock.isUploading = false;
-    windowNodeContextStoreMock.isEmbeddedWindow = true;
+    windowNodeContextStoreMock.sharesThisComputersFiles = true;
     workspaceStoreMock.activeWorkspace = { workspaceId: 'ws-1' };
     (window as any).electronAPI = {};
   });
@@ -629,7 +629,7 @@ describe('ContextFilePathInputArea', () => {
       expect(wrapper.find('[role="alert"]').text()).toBe("This agent can't receive uploaded files right now.");
 
       const browserDrop = new Event('drop', { bubbles: true, cancelable: true }) as Event & { dataTransfer?: unknown };
-      windowNodeContextStoreMock.isEmbeddedWindow = false;
+      windowNodeContextStoreMock.sharesThisComputersFiles = false;
       Object.defineProperty(browserDrop, 'dataTransfer', {
         value: { getData: () => '', files: [new File(['x'], 'dropped.txt')] },
       });
@@ -650,7 +650,7 @@ describe('ContextFilePathInputArea', () => {
 
     it('keeps the Electron native file drop as path attachments without an upload owner', async () => {
       const context = selectDelegatedChild('agent_run_task_agent', 'read_only');
-      windowNodeContextStoreMock.isEmbeddedWindow = true;
+      windowNodeContextStoreMock.sharesThisComputersFiles = true;
       (window as any).electronAPI = { getPathForFile: vi.fn().mockResolvedValue('/Users/me/diagram.png') };
       const wrapper = mountComposer();
 
@@ -852,7 +852,7 @@ describe('ContextFilePathInputArea', () => {
       phone.isPhone = true;
       phone.open.mockReset();
       phone.authorized.clear();
-      windowNodeContextStoreMock.isEmbeddedWindow = false;
+      windowNodeContextStoreMock.sharesThisComputersFiles = false;
       (window as any).electronAPI = undefined;
       phone.authorized.set(`http://127.0.0.1:31000${draftImage.locator}`, 'blob:phone/draft-1');
     });

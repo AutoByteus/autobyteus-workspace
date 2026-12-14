@@ -1,0 +1,43 @@
+{
+ "name": "holdout-application-configuration-follow-ups",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "extensions",
+  "node-access",
+  "others",
+  "remote-access",
+  "run-history",
+  "server-lifecycle",
+  "user-files",
+  "web-shell"
+ ],
+ "why": {
+  "app-pages": "The iframe host is sandboxed, the handshake works by window identity, the descriptor is fetched, the setup header and gate wording change, and the page routes, the page token and the Origin:null admission all change.",
+  "app-runtime": "The backend gateway REST routes and the three application WebSockets move under the page path with a token hook. The application-storage database open gets a busy timeout, and the application host transport changes.",
+  "app-config": "The standalone `config` command and the configure export are new. Secrets of gone applications are cleaned up on reload, and the setup header variants for settings-only and slots-and-settings apps are added.",
+  "app-catalog": "`entryHtmlAssetPath` is removed from the bundle and from the GraphQL Application type. The transition plan gains gone-application ids, and reload, update and removal clean up secrets.",
+  "app-sdks": "The devkit gets the `config` command, an engine `configure` operation and a standalone target resolver. The iframe contract docs and the author guide change, and the maintained apps must keep working unrebuilt.",
+  "node-access": "The origin rule and CORS grant change to admit Origin:null only on page paths. URL redaction changes, and node-access scenarios NAS-18 and NAS-47 to NAS-50 are added. The vault and secret removal are also touched.",
+  "server-lifecycle": "The composition root creates the page-token owner. REST and WebSocket plumbing and `src/index.ts` exports change, and the standalone data-dir opening is shared with the host startup.",
+  "remote-access": "The remote-access origin policy and its request-origin tests are affected by the new null-origin admission rule.",
+  "extensions": "Extension pages also run with Origin:null and must stay refused, as AC-004 asserts.",
+  "user-files": "Previewed user and agent HTML files run with Origin:null and must stay refused, as AC-004 asserts.",
+  "web-shell": "The en and zh-CN localization files change for the setup gate and header keys, and `ApplicationShell` is touched.",
+  "run-history": "`autobyteus-web/graphql/` holds the application query documents, and removing `entryHtmlAssetPath` changes them. Its tests belong to this group.",
+  "build-release": "The devkit gets a new `test:engine-config` script and a build prepare step. Rule 9 in `DESIGN.md` and the application-sdk scripts are affected."
+ },
+ "expected": 7,
+ "hit": 7,
+ "missed": [],
+ "added": 13,
+ "added_hit": 13,
+ "added_missed": [],
+ "cost_files": 621,
+ "all_files": 3243,
+ "meta": "{\"seconds\":12.185} attempt=1"
+}

@@ -1,0 +1,21 @@
+# Lead Radar fresh-start build of ad29678 (clone --no-local, then check.yml's steps)
+date: 2026-12-14T09:19:07Z; load: { 110.28 65.95 48.01 }; node v22.23.1; env -i HOME=<temp>
+cloned at ad29678
+STEP npm ci --include=dev: exit 0; 3s
+STEP npm run typecheck: exit 0; 2s
+STEP npm test: exit 0; 4s
+  Lead Radar could not subscribe to the run of search 75f76be4-70fb-4b25-849e-fdedc3a386d8: Error: transport
+  Lead Radar could not subscribe to the run of search 03846c65-3c08-4763-a593-ff5a80bdaceb: Error: transport
+   ✓ tests/others/secret-gate.test.ts (7 tests) 323ms
+   Test Files  17 passed | 5 skipped (22)
+        Tests  269 passed | 42 skipped (311)
+STEP npm run build: exit 0; 2s
+STEP npm run validate -- --target package: exit 0; 0s
+  > @autobyteus/lead-radar@1.2.2 validate
+  > autobyteus-app validate --package-root dist/importable-package --target package
+  Package is valid: /private/tmp/ab839-lr-fresh.XKtD4r/lr/dist/importable-package
+STEP npm run package:release: exit 0; 0s
+  lead-radar-1.2.2.tar.gz
+  sha256 b45e0fda3630229fd374c18cde59f623e9718db11b5e8abb06c15d29a05193cc
+STEP scripts/check_secrets.sh: exit 0; 1s
+  No secret-like value in 119 files.

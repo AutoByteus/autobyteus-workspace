@@ -1,0 +1,5 @@
+# IMP-06-licenses | f625bc712c4162992dbf3c90824811e4d3b1cd7e | 2026-12-12T19:00:39Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9703
+# exit 0

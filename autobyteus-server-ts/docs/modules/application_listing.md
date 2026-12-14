@@ -33,6 +33,7 @@ refuses a list signed with another key). It is a key of its own, not the Extensi
       "description": "Finds companies that match your offer and drafts the first message.",
       "publisher": "AutoByteus",
       "version": "1.0.0",
+      "minimumAutoByteus": "1.5.16-beta.9",
       "icon": "data:image/png;base64,iVBORw0KGgo…",
       "translations": { "zh-CN": { "name": "…", "description": "…" } },
       "requires": { "manifestVersion": "5", "frontendSdkContractVersion": "7", "backendDefinitionContractVersion": "7" },
@@ -50,7 +51,8 @@ refuses a list signed with another key). It is a key of its own, not the Extensi
 | `version` | `x.y.z` of the released package; a higher one is offered as an update |
 | `icon` | `data:image/(png\|svg+xml\|webp\|jpeg);base64,…`, at most 65 536 characters |
 | `translations` | optional, per app language `{ name?, description? }` |
-| `requires` | what the application needs from AutoByteus: key → required value (text). Today `manifestVersion`, `frontendSdkContractVersion`, `backendDefinitionContractVersion`; the node knows the supported values from `@autobyteus/application-sdk-contracts`. An entry that names a key the node does not know, or a value it does not support, shows **Needs a newer AutoByteus** and offers no Install or Update |
+| `minimumAutoByteus` | Optional release matching `^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`. This names the minimum release on cards, e.g. **Needs AutoByteus 1.5.16-beta.9+**. Missing or malformed values read as null. Only an entry needing a newer node exposes the minimum on its listing item. It never replaces the compatibility check below. |
+| `requires` | what the application needs from AutoByteus: key → required value (text). Today `manifestVersion`, `frontendSdkContractVersion`, `backendDefinitionContractVersion`; the node knows the supported values from `@autobyteus/application-sdk-contracts`. Only exact matches run. A lower numeric requirement shows **Made for an older AutoByteus**. Unknown keys, higher values and other mismatches take priority and show **Needs a newer AutoByteus** (with the minimum when known). Neither offers Install, Update or Reinstall |
 | `packageUrl` | an `https:` URL of the package file |
 | `sha256` | lowercase hex SHA-256 of the package file |
 
@@ -78,8 +80,8 @@ shared signed list, checked download, safe unpack and release versions), compose
 
 | Endpoint (owner credential only) | Does |
 | --- | --- |
-| GraphQL `applicationListing(refresh: Boolean!)` | `{ status: VERIFIED \| UNVERIFIED \| UNREACHABLE, items }`; item: `listingId, name, description, publisher, version` (null when the verified listing does not hold it), `icon, translations, needsNewerAutoByteus, installedPackageId, installedVersion, updateAvailable, busy`. Items: every verified entry, plus every installed `LISTING` application the verified listing does not hold (its name from the record; they stay installed and removable) |
-| GraphQL `installListedApplication(listingId)`, `updateListedApplication(listingId)` | fetch the listing now and refuse unless it verifies; return the new view |
+| GraphQL `applicationListing(refresh: Boolean!)` | `{ status: VERIFIED \| UNVERIFIED \| UNREACHABLE, items }`; item: `listingId, name, description, publisher, version` (null when the verified listing does not hold it), `icon, translations, minimumAutoByteus, needsNewerAutoByteus, madeForOlderAutoByteus, installedPackageId, installedVersion, updateAvailable, busy`. Items: every verified entry, plus every installed `LISTING` application the verified listing does not hold (its name from the record; they stay installed and removable) |
+| GraphQL `installListedApplication(listingId)`, `updateListedApplication(listingId)`, `reinstallListedApplication(listingId)` | fetch the listing now and refuse unless it verifies; return the new view |
 | GraphQL `applicationPackages`, `applicationPackageDetails(packageId)`, `importApplicationPackage(input: { sourceKind: LOCAL_PATH, source })`, `reloadApplicationPackage(packageId)`, `removeApplicationPackage(packageId)` | the packages of this node (`sourceKind` `BUILT_IN`, `LOCAL_PATH`, `LISTING`, `FILE`; `fileName` for a file install), and the folder install, reload and remove. There is no install from a repository link any more |
 | `POST /rest/application-package-files?fileName=<name>&replace=<true\|false>` | Install from a file: the body is the package file (`application/octet-stream`, at most 100 MiB). `200 { packageId, applicationName, replaced }`; `409 APPLICATION_ALREADY_INSTALLED` (with `applicationName`) when a file install of that application exists and `replace` is not `true`; `409 APPLICATION_BUSY`; `400 APPLICATION_PACKAGE_REFUSED` with the reason; `413` too large |
 
@@ -94,8 +96,10 @@ applications in a file, a link, a version that is already installed).
 ### Who does what
 
 - `ApplicationListingService` asks the **listing questions**: a verified listing, an entry that exists, runs here
-  (`isRunnableHere`, the rule the entry file owns) and, for Update, a listed version higher than the installed one. It
-  reads the records and `isBusy` to build the view, and never decides install state, touches folders or calls the
+  (`runnabilityHere`, the rule the entry file owns) and, for Update, a listed version higher than the installed one.
+  Reinstall requires the same installed and listed version. It replaces the package through Update's in-place command,
+  never Remove, so even a damaged install keeps its secrets. The service builds the view from records and `isBusy`,
+  but never touches folders or calls the
   catalog transition.
 - `ApplicationPackageCommandService` decides **install state and how**: under the busy lock it answers
   `APPLICATION_BUSY`, `APPLICATION_ALREADY_INSTALLED` and `APPLICATION_NOT_INSTALLED` for a listing install and a file
@@ -125,7 +129,7 @@ is two installs, each with its own card or row.
 ### Behavior worth knowing
 
 - **Fetches** (each bounded at 10 s, shared while one runs): when the Applications page opens, and at the start of
-  Install and Update. Every other read uses the copy in memory. Installed applications work whatever the listing's state.
+  Install, Update and Reinstall. Every other read uses the copy in memory. Installed applications work whatever the listing's state.
   Nothing is fetched at start.
 - **Install from a file** has no signature: the node runs the package checks only (no checksum), after the owner's
   warning. A second file of the same application replaces the first after the owner's confirmation (`replace=true`),

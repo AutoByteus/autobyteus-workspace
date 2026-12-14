@@ -1,0 +1,15 @@
+# API-840-12 (AC-11, UC-4), the user answers No: published beta.3 put back for all users (silently), running; the build's installer started with --updated --force-run; the app closed. The founder clicked No on the permission prompt. PC time.
+# commit built: 51c036ad56 (47bc6d250f merged with origin/personal 76002e753d); 2026-12-14; founder's PC, Windows 11 Home 10.0.22631 x64
+13:18:51 app processes 6; exe written 11:23:24
+13:18:54 installer started
+13:18:55 permission prompt open
+13:18:59 permission prompt answered
+13:19:13 installer processes 0; new app processes 0; all app processes 0
+task result: 1223
+exe written 11:23:24; layer bundle present False
+apps entry: AutoByteus 1.5.17-beta.3
+--- windows seen from the installer's start until 13:20:07 (no installer window, no error box)
+13:18:54.214 process ab840-build pid=10936
+13:18:54.655 process consent pid=6488
+13:19:24.859 window pid=5032 process=AutoByteus title=autobyteus
+(13:19:24 is AutoByteus opened again by API/E2E, as the user would; healthy 13:19:32, desktop 1-2 s. 1223 = ERROR_CANCELLED.)

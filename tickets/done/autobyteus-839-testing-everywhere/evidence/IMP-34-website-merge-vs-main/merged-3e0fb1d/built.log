@@ -1,0 +1,36 @@
+yarn run v1.22.22
+$ vitest run --config vitest.built.config.ts --reporter=default --reporter=json --outputFile.json=/tmp/ab839-w-merged/built.json
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing
+
+ ✓ tests/built/downloads/downloads.test.ts (26 tests) 8912ms
+     ✓ ignores forwarded headers from a peer that is not a trusted proxy  1000ms
+     ✓ answers 502 for the listing and the redirect and counts nothing  933ms
+     ✓ keeps v1.5.11 on all six platforms (window; AC-001, AC-002, AC-011), and …/latest follows it (AC-007)  1161ms
+     ✓ keeps v1.5.11 on all six platforms (failed; AC-001, AC-002, AC-011), and …/latest follows it (AC-007)  1067ms
+     ✓ keeps v1.5.11 on all six platforms (dmg-open; AC-001, AC-002, AC-011), and …/latest follows it (AC-007)  1198ms
+     ✓ offers v1.5.12 on all six platforms once it is complete (AC-003)  1141ms
+     ✓ answers "No downloads available" without a complete stable release, and counts nothing (AC-008)  939ms
+ ✓ tests/built/admin-auth/admin-auth.test.ts (15 tests) 7222ms
+     ✓ refuses missing values and a database that is not the app's  456ms
+     ✓ changes the password when run again, and ends the old sessions  1319ms
+     ✓ lets the owner log in after 4 wrong passwords  973ms
+     ✓ refuses even the right password for 15 minutes after 5 wrong ones; another IP is unaffected  1220ms
+     ✓ verifies at most 5 passwords from a parallel burst of 20 (CR-001)  430ms
+ ✓ tests/built/downloads/download-release-window.test.ts (5 tests) 2186ms
+ ✓ tests/built/articles/article-packages.test.ts (6 tests) 2193ms
+     ✓ imports Markdown in a subfolder whose images sit in sibling and nested folders (../, ./, deeper)  439ms
+ ✓ tests/built/articles/blog-publishing.test.ts (27 tests) 2660ms
+     ✓ imports a v6-shaped folder as a draft: title once, subtitle first, all four images, nothing to fix  333ms
+ ✓ tests/built/html-articles/html-articles.test.ts (14 tests) 2143ms
+ ✓ tests/built/apps-page/applications.test.ts (12 tests) 2251ms
+ ✓ tests/built/site/site.test.ts (17 tests) 1530ms
+ ✓ tests/built/site/trailing-slash.test.ts (7 tests) 1439ms
+
+ Test Files  9 passed (9)
+      Tests  129 passed (129)
+   Start at  12:06:39
+   Duration  31.86s (transform 145ms, setup 0ms, import 421ms, tests 30.54s, environment 0ms)
+
+JSON report written to /tmp/ab839-w-merged/built.json
+Done in 32.37s.

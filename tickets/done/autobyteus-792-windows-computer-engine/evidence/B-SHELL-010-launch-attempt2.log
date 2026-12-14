@@ -1,0 +1,29 @@
+# B-SHELL-010 | 2026-12-14T03:56:34Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | Darwin arm64, packaged app from run 49205296751 | env -i PATH, HOME and TMPDIR under scratch; node <mac-launch.mjs> <scratch> from autobyteus-web
+2026-12-14T03:56:35.214Z contract 2 isolated e2e {
+  executablePath: '<scratch>/mac/AutoByteus.app/Contents/MacOS/AutoByteus',
+  port: 52064,
+  dataRoot: '<scratch>/mac-tmp/autobyteus-e2e-VFEkDp',
+  ownsDataRoot: true,
+  clientBaseUrl: 'http://127.0.0.1:52064',
+  healthUrl: 'http://127.0.0.1:52064/rest/health'
+}
+2026-12-14T03:56:35.576Z isolated desktop pid 55217
+2026-12-14T03:56:38.972Z original status [ 'running', '' ] diagnostic ok GET 200 ok listen [ 55226 ]
+2026-12-14T03:56:39.085Z click Nodes
+2026-12-14T03:56:39.142Z click node-manager-tab-phoneSetup
+2026-12-14T03:56:39.165Z Phone Setup Off network { code: 200, mode: null, container: false }
+2026-12-14T03:56:39.193Z click Settings
+2026-12-14T03:56:39.442Z click settings-nav-server-settings
+2026-12-14T03:56:39.489Z click settings-nav-server-settings-advanced
+2026-12-14T03:56:39.511Z click Server Status & Logs
+2026-12-14T03:56:39.534Z click server-monitor-refresh-button
+2026-12-14T03:56:39.551Z click server-monitor-restart-button
+2026-12-14T03:56:39.803Z transition restarting 269
+2026-12-14T03:56:42.234Z transition running 2700
+2026-12-14T03:56:42.633Z restarted status [ 'running', 'Healthy' ] diagnostic ok GET 200 ok listen [ 55686 ]
+2026-12-14T03:56:42.637Z old server gone; same port, different child
+2026-12-14T03:56:45.644Z page after restart #/settings restart button visible false
+2026-12-14T03:57:07.647Z journey failed TimeoutError locator.click: Timeout 22000ms exceeded.
+2026-12-14T03:57:08.252Z closed complete forced false desktop exit 0 signal null port available listeners [] root gone true child pids gone true
+exit=1
+# note: attempt 2: same test-harness click timeout while navigating back to Server Status & Logs (the extra Settings click). Harness fixed, rerun in B-SHELL-010-launch.log

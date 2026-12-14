@@ -15,7 +15,7 @@ import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamT
 const mocks = await vi.hoisted(async () => {
   const { reactive, ref } = await import('vue')
   return {
-    store: reactive({ draft: null as any, loadingCanonical: false, saving: false, reconciling: false, reconciliationRequired: false, feedback: null,
+    store: reactive({ draft: null as any, loadingCanonical: false, saving: false, reconciling: false, switchedUnderEdit: {}, reconciliationRequired: false, feedback: null,
       fieldErrors: [], modelOptionsByAddress: {}, dirty: false, canSave: false, clear: vi.fn(), loadTeamCanonical: vi.fn(), loadAgentOrgCanonical: vi.fn() }),
     teamFocus: ref('lead-run'),
     orgSelection: ref<unknown>(null),
@@ -47,7 +47,7 @@ vi.mock('~/stores/agentOrgContextsStore', () => ({ useAgentOrgContextsStore: () 
     get executionTree() { return (mocks.store as { draft?: { executionTree?: unknown } } | null)?.draft?.executionTree } }),
 }) }))
 vi.mock('~/stores/delegatedLaunchDraftStore', () => ({ useDelegatedLaunchDraftStore: () => ({
-  edits: {}, changes: [], originals: {}, optionsByKey: {}, stored: {}, dirty: false, saving: false, feedback: null, stopFeedback: null, changesAllowed: true,
+  switchedUnderEdit: {}, edits: {}, changes: [], originals: {}, optionsByKey: {}, stored: {}, dirty: false, saving: false, feedback: null, stopFeedback: null, changesAllowed: true,
   bind: vi.fn(), setTargets: vi.fn(), isStopping: () => false,
 }) }))
 vi.mock('~/composables/runSettings/useRunStopAction', async () => {

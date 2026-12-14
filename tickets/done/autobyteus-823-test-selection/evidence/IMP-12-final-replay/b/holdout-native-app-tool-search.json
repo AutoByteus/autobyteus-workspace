@@ -1,0 +1,35 @@
+{
+ "name": "holdout-native-app-tool-search",
+ "picked": [
+  "agent-tools",
+  "antigravity-runtime",
+  "app-runtime",
+  "autobyteus-runtime",
+  "claude-runtime",
+  "codex-runtime",
+  "mcp-and-tool-lists",
+  "others",
+  "ts-agent",
+  "ts-tools"
+ ],
+ "why": {
+  "autobyteus-runtime": "The native runtime's application tool adapter (ApplicationAgentTool) changes, and the AC-005 live native-runtime run with real models belongs here.",
+  "ts-agent": "The LLM phase and tool phase of the autobyteus-ts agent loop change, along with AgentToolSearch and search_tools, so the request tool definitions and the tool-error answers change.",
+  "ts-tools": "BaseTool now throws the new ToolArgumentsError, and existing tests that assert the 'Invalid arguments' text and the tool exports must stay green.",
+  "app-runtime": "Application agent tools and the shared gateway are untouched but must stay unchanged (AC-007), and application tool tests build ApplicationAgentTool instances.",
+  "agent-tools": "Server agent tools and tool search are covered here, and the agent_tools doc is updated. The group asserts tool error and result texts and exact tool lists.",
+  "mcp-and-tool-lists": "MCP tools are found through search_tools by their own definition (the reconfiguration case R-02), and tests there assert tool definitions and lists.",
+  "codex-runtime": "AC-007 requires the Codex runtime's application-tool behaviour and error texts to pass unchanged.",
+  "claude-runtime": "AC-007 requires the Claude runtime's application-tool behaviour and error texts to pass unchanged.",
+  "antigravity-runtime": "AC-007 requires the Antigravity runtime's application-tool behaviour and error texts to pass unchanged."
+ },
+ "expected": 3,
+ "hit": 3,
+ "missed": [],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 628,
+ "all_files": 3256,
+ "meta": "{\"seconds\":10.457} attempt=1"
+}

@@ -1,0 +1,50 @@
+{
+ "name": "context-files-any-type-101",
+ "picked": [
+  "agent-runs",
+  "agent-tools",
+  "composer",
+  "context-files",
+  "conversation-view",
+  "others",
+  "phone",
+  "projects",
+  "rt-acp",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "user-files",
+  "web-shell"
+ ],
+ "why": {
+  "context-files": "The upload policy, writer, stored names and MIME handling change, and the 415 refusal is removed.",
+  "projects": "The Task context store drops the type refusal, and the Task context upload route and list change.",
+  "agent-tools": "The create_task and update_task tool descriptions and context_files texts change.",
+  "agent-runs": "The server input normalizer and shared agent-execution input may change to resolve absolute paths for non-image files.",
+  "rt-native": "The native runtime must receive non-image files as absolute paths, which may need a locator fix.",
+  "rt-codex": "The Codex input builder must deliver a non-image file as a path.",
+  "rt-claude": "The Claude input builder must deliver a non-image file as a path.",
+  "rt-agy": "The Antigravity input builder must deliver a non-image file as a path.",
+  "rt-acp": "The shared ACP layer builds the input for ACP-based runtimes, so path delivery must be checked there.",
+  "composer": "Chat attachment upload and send accept any file type, and the unsupported_type failure is removed.",
+  "conversation-view": "Attachment chips and the open or download behavior in the conversation change for files without a preview.",
+  "phone": "The phone viewer's Download and 'can't be shown' behavior change, and phone chat uploads accept any type.",
+  "web-shell": "The unsupported_type texts are removed from the en and zh-CN localization files, which have key-parity tests.",
+  "user-files": "File preview, open and download of uploaded files, and the serving headers for them, are checked."
+ },
+ "expected": 22,
+ "hit": 21,
+ "missed": [
+  [
+   "autobyteus-web/stores/__tests__/fileExplorerNodeRouting.spec.ts",
+   "file-explorer"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 816,
+ "all_files": 3332,
+ "meta": "{\"seconds\":9.635}"
+}

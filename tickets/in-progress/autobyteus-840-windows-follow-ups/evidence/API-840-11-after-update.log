@@ -1,0 +1,15 @@
+# API-840-11 (AC-4): screen server start to desktop programs, from ps start times. PC time.
+# commit built: 51c036ad56 (47bc6d250f merged with origin/personal 76002e753d); 2026-12-14; founder's PC, Windows 11 Home 10.0.22631 x64
+## after the update: start 1 (13:00:14), start 2 (13:01:06), start 3 after wsl --shutdown (13:01:46)
+start 1  xfce4-session 0 s  xfwm4 1 s  xfce4-panel 1 s  xfdesktop 1 s
+start 2  xfce4-session 0 s  xfwm4 1 s  xfce4-panel 1 s  xfdesktop 1 s
+start 3  xfce4-session 0 s  xfwm4 1 s  xfce4-panel 1 s  xfdesktop 2 s
+picture of start 3 in Computers: API-840-11-desktop-after-update.png
+## before: API-840-11-before-baseline.log (134 s)
+## WSL default (NAT) networking, one cold start (.wslconfig set aside for this start, then restored)
+mode: nat   distro up 10.71 s
+AFTER-X xfce4-session 0 s
+AFTER-X xfwm4 0 s
+AFTER-X xfce4-panel 1 s
+AFTER-X xfdesktop 1 s
+[2026-12-14T12:03:54.760Z] [INFO] [electron] Linux layer unchanged 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2

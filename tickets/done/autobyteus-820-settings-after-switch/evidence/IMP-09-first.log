@@ -1,0 +1,31 @@
+IMP-09-first | 2026-12-13 CET | macOS arm64 Node 22.23.1 pnpm 10.28.2 | pre-298247ef77 working tree, 7fb8a10014 server
+Worktree root; t=tickets/in-progress/autobyteus-820-settings-after-switch; d=/tmp/impl820.g3ZJvi (temporary scratch and isolated home). Full logs there, excerpts below.
+
+pnpm -C autobyteus-web exec nuxt prepare
+9:12  up 2 hrs, 8 users, load averages: 6.82 12.97 12.74
+nuxt.log
+◆  Types generated in .nuxt.
+exit 0
+
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2 existingRunConfigStore.spec delegatedLaunchDraftStore.spec ExistingRunConfigEditor MobileRunSettings.spec ExistingRunSettings.spec TurnFailureSwitchPicker TurnFailureSegment RunMemberRowModelRouting useRuntimeScopedModelSelection MobileRuntimeModelRows AgentStreamingService.spec TeamStreamingService.execution-address RunSettingsCard RunSubjectCard
+9:18  up  2:07, 8 users, load averages: 6.37 7.56 10.00
+web3.log
+ ✓ services/agentStreaming/__tests__/AgentStreamingService.spec.ts (45 tests) 41ms
+ ✓ stores/__tests__/existingRunConfigStore.spec.ts (35 tests) 159ms
+ ✓ components/mobile/views/__tests__/MobileRunSettings.spec.ts (13 tests) 58ms
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts (14 tests) 197ms
+ ✓ stores/__tests__/delegatedLaunchDraftStore.spec.ts (14 tests) 33ms
+ ✓ services/agentStreaming/__tests__/TeamStreamingService.execution-address.spec.ts (23 tests) 51ms
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts (6 tests) 58ms
+ ✓ components/conversation/segments/__tests__/TurnFailureSegment.spec.ts (18 tests) 96ms
+ ✓ composables/__tests__/useRuntimeScopedModelSelection.spec.ts (8 tests) 7ms
+ ✓ components/conversation/__tests__/TurnFailureSwitchPicker.spec.ts (10 tests) 60ms
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.delegatedSave.spec.ts (4 tests) 44ms
+ ✓ components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts (8 tests) 88ms
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.workspace.spec.ts (3 tests) 24ms
+ ✓ components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts (3 tests) 35ms
+ ✓ components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts (4 tests) 20ms
+ Test Files  15 passed (15)
+      Tests  208 passed (208)
+   Duration  20.31s (transform 4.56s, setup 30.41s, collect 2.36s, tests 972ms, environment 2.12s, prepare 1.24s)
+exit 0

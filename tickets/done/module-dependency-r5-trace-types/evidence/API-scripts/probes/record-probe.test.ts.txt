@@ -1,0 +1,58 @@
+// API-09 temporary probe (copied into the clone, removed afterwards): the stored record of a rolled-back LLM request.
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { MemoryManager } from '../../../src/memory/memory-manager.js';
+import { FileMemoryStore } from '../../../src/memory/store/file-store.js';
+import { Message, MessageRole } from '../../../src/llm/utils/messages.js';
+import { WorkingContext } from '../../../src/memory/working-context.js';
+
+const walk = (dir: string): string[] =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+
+describe('API-09 stored record of a rolled-back LLM request', () => {
+  it('prints the stored lines', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'api09-'));
+    try {
+      const manager = new MemoryManager({
+        store: new FileMemoryStore(dir, 'agent-api09'),
+        workingContext: new WorkingContext([
+          new Message(MessageRole.SYSTEM, { content: 'API09 system prompt' }),
+          new Message(MessageRole.USER, { content: 'API09 earlier user turn' }),
+        ]),
+      });
+      manager.appendRawTrace({ turnId: 'turn-0', traceType: 'user', content: 'API09 earlier user turn', sourceEvent: 'api09' });
+      const cases: Array<[string, string, { sourceEvent?: string | null; reason: string; acceptedInputMedia?: 'keep' | 'drop' }]> = [
+        ['turn-1', 'turn-1:llm:1', { sourceEvent: 'api09.restore', reason: 'synthetic provider failure' }],
+        ['turn-2', 'turn-2:llm:1', { reason: 'no source event given', acceptedInputMedia: 'keep' }],
+        ['turn-3', 'turn-3:llm:1', { sourceEvent: '  ', reason: 'blank source event' }],
+      ];
+      for (const [turnId, requestId, options] of cases) {
+        const snap = manager.captureLlmRequestRecoverySnapshot({ turnId, requestId });
+        manager.restoreLlmRequestRecoverySnapshot(snap, options);
+      }
+      const norm = (text: string) => text
+        .replace(/"id":"[^"]*"/g, '"id":"<id>"')
+        .replace(/"ts":[0-9.eE+-]+/g, '"ts":<ts>')
+        .replace(/llm_recovery_[0-9a-z]+_\d+/g, 'llm_recovery_<t>_<n>');
+      const out: string[] = [];
+      out.push('--- listRawTraceDicts() (normalized)');
+      for (const d of manager.listTurnRawTracesOrdered()) {
+        out.push(norm(JSON.stringify(d.toDict ? d.toDict() : d)));
+      }
+      out.push('--- files under the run memory folder (normalized lines)');
+      for (const f of walk(dir).sort()) {
+        const rel = path.relative(dir, f);
+        const text = fs.readFileSync(f, 'utf8');
+        out.push(`[file ${rel}] ${text.length} chars`);
+        for (const line of text.split('\n').filter(Boolean)) out.push('  ' + norm(line));
+      }
+      fs.writeFileSync(process.env.PROBE_OUT!, out.join('\n') + '\n');
+      expect(out.length).toBeGreaterThan(4);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

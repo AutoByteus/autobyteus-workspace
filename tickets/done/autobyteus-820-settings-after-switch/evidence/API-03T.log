@@ -1,0 +1,36 @@
+API-03T Sun Dec 13 10:02:49 CET 2026 | worktree root ed7da2393a + listed tests / macOS arm64 Node v22.23.1 pnpm 10.28.2 | 10:02  up  2:51, 8 users, load averages: 34.96 39.67 36.02
+clean RUN_TURN_FAILURE_CONTINUE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose --maxWorkers=4 tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts -t TFC-\[01\]\[0-9\]
+clean = env -i PATH="$PATH" HOME=<new resolved temporary directory> TMPDIR="$TMPDIR"
+ Test Files  1 passed (1)
+      Tests  26 passed | 3 skipped (29)
+   Duration  232.93s (transform 202ms, setup 123ms, import 195ms, tests 232.13s, environment 0ms)
+exit 0
+ ↓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-820 rejects an invalid switch setting before commit, then applies the corrected effort on the first turn
+ ↓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A real Claude run fails its first turn and Continue makes it answer (built server, test vault) > TFC-14 a real Claude run: the first turn fails (not signed in), one card and Error; after a restart signed in, Continue is accepted once and the real model answers the kept input
+ ↓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A stopped Team of many members whose latest turns failed: the failure flag's read cost (built server, scripted Codex) > TFC-15 a stopped Team of many members whose latest turns failed, each with a long raw trace: the failure flag's read stays a tail read
+✓ TFC-01 a Team member, the Team running: one failure, Error on the status frames, Continue accepted once without replaying the failed request; a second is already_continued; a member that never failed has no card 4167ms
+✓ TFC-02 the Team stopped, the server restarted: the lists keep the member in Error; Continue on a member that has not started since restarts it and continues once (PRB-002, AC-012 b, AC-013) 4241ms
+✓ TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new launch; marker row then continue row with its preface (AC-012 b, AC-013, AC-016 a) 5733ms
+✓ TFC-13 the Team stopped and restarted, a Settings switch of the failed lead to AutoByteus, then a typed message: the new runtime reads the hand-over before the text, the stored row carries it as its `preface`, no other row does (AC-016 b, REQ-011) 4742ms
+✓ TFC-04 an Org stopped and its server restarted, a direct agent unit: Continue 6700ms
+✓ TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue 6766ms
+✓ TFC-04d an Org stopped (the server not restarted), a direct agent unit: Continue 2582ms
+✓ TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue 3300ms
+✓ TFC-04h an Org stopped (the server not restarted), a direct agent unit: Switch and continue 3511ms
+✓ TFC-04i an Org stopped (the server not restarted), a Team unit's member: Continue 2575ms
+✓ TFC-04k an Org running, a direct agent unit: Switch and continue 3386ms
+✓ TFC-04g control: a typed message to the same stopped Org's units starts them (the Org restores and the unit takes the input), so only Continue is left out 2312ms
+✓ TFC-04c an Org that is running: Continue on a direct agent unit and Switch and continue on a Team unit's member 3196ms
+✓ TFC-04b a stopped Org's member rows read Error, as REQ-004 says of every status on desktop and phone: the Org's rows as a client builds them (its tree, then the run-status feed of what the rows hold), after the Stop and the server restart 4916ms
+✓ TFC-04j a stale click on a stopped Org: the failure was continued, the Org stopped again, a second Continue answers already_continued with no second turn (the unit is restored before the claim answers: IR-004 known risk 3, its state recorded) 6644ms
+✓ TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continues on AutoByteus, the Org's tree holds the new launch, the switch is recorded 1720ms
+✓ TFC-17 an archived Org's direct agent unit: Switch and continue is refused, 'the run was archived', and nothing starts (SR-015: a unit is listed, archived and deleted with its Org) 5118ms
+✓ TFC-18 a live Org with one unit working and another failed: the Org's own entry in the feed reads running (busy before error) while the failure is open on the failed unit; when the working unit fails too it reads error (DEC-021, the fold the Org row shows) 14132ms
+✓ TFC-05 two clients click Continue on the same failure (AC-008): one continue turn, the other is already_continued; the continue fails again: a new card, the old card cannot continue again 2016ms
+✓ TFC-06 Continue and Switch and continue raced from two clients, in both orders (AC-015, QR-002): exactly one continue turn, the other refused as already continued 96126ms
+✓ TFC-07 the user types a message after a failure (AC-009): it runs, the status leaves Error, the old failure cannot be continued, its card stays 957ms
+✓ TFC-08 a refused switch changes nothing (a model the node cannot run, an unknown runtime); the same failure then continues on a valid pick 4218ms
+✓ TFC-09 a native AutoByteus run: the provider fails (HTTP 500) on the first call, and after a tool call; one card each, also after a reload and a restart; Continue's request holds the failed input once, the earlier tool call and its result, and the continue sentence (AC-006, AC-007, AC-011) 9606ms
+✓ TFC-10 ARCH-REV-009's named residual: a newer turn stopped as soon as it starts (before its first record can be read back): the failed flag is the same on the run's ending frame as on the not-live lists, in every attempt 27668ms
+✓ TFC-11 the failure card carries the same text the wire carries today, and no raw provider payload (QR-001): on a native run the card's message equals the run's terminal ERROR message, live, in the stored history and in the run's files 424ms
+✓ TFC-12 no model can run now (AC-014, server side): the node's reading lists no usable model but the failed one's blocked, the suggestion is null, and Continue is still available 1725ms

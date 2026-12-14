@@ -81,9 +81,12 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   const drawLauncher = (): void => {
     launcher.hidden = opened || !launcherShown;
     launcher.classList.toggle("abc-launcher-working", state.working);
-    launcher.innerHTML = `${state.working ? '<span class="abc-spin" aria-hidden="true"></span>' : ICON.chat}<span></span>${unseen && !state.working ? '<span class="abc-dot" role="img" aria-label="New reply"></span>' : ""}`;
-    launcher.querySelector("span:not(.abc-spin):not(.abc-dot)")!.textContent = state.working
-      ? "Agent working…" : options.launcherLabel ?? "Chat with the agent";
+    const dot = unseen && !state.working;
+    const label = state.working ? "Agent working…" : options.launcherLabel ?? "Chat with the agent";
+    const name = dot ? `${label}, new reply` : label;
+    launcher.setAttribute("aria-label", name);
+    launcher.title = name;
+    launcher.innerHTML = `${state.working ? '<span class="abc-spin" aria-hidden="true"></span>' : ICON.chat}${dot ? '<span class="abc-dot" aria-hidden="true"></span>' : ""}`;
   };
   launcher.addEventListener("click", () => open());
 
