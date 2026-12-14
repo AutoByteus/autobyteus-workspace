@@ -104,7 +104,15 @@ three failures are Codex's usage limit. Known gap: Codex run start was not exerc
   `6ae9c73e53` (version only), annotated tag; the script's signing-trust check passed again.
 - Secret Gate on the pushed commit passed; `personal` fast-forwarded `49738e5299..6ae9c73e53`; tag pushed.
 - The user's checkout: fast-forwarded to `6ae9c73e53`; its uncommitted entries were not touched.
-- Workflow runs: Desktop `49203681762`, Android `49203681743`, iOS `49203681805`, Server Docker `49203681810`.
+- Workflow runs: Desktop `49203681762`, Android `49203681743`, iOS `49203681805`, Server Docker `49203681810`. All
+  four succeeded on their first attempt.
+- Published: pre-release, 27 assets, `latest*.yml` uploaded after the six server package files; GitHub Latest is still
+  `v1.5.16`. Docker `:1.5.17-beta.1` = `:beta` (`sha256:030ff15e…`, amd64 and arm64); `:latest` = `:1.5.16`
+  (`sha256:f4b4ddb9…`), unchanged. iOS 1.5.17 (395) uploaded to App Store Connect.
+- Notes: the generated body had the Full Changelog line twice; edited to one, under a `## Known gap` section naming the
+  Codex waiver. No user action section (no ticket in the release has one).
+- macOS arm64 zip downloaded into an empty folder: digest matches GitHub (`9510b1ca…`), `codesign` and Gatekeeper
+  accept it, version `1.5.17-beta.1`. Its server is the node for AC-006.
 
 ### Application SDK 0.4.2
 
@@ -114,4 +122,14 @@ three failures are Codex's usage limit. Known gap: Codex run start was not exerc
   - Classification: ours (the same commit fails again). Two devkit tests use a fake installation hard-coded to
     `1.5.16`, below the new minimum. Log: `evidence/delivery/sdk-verify-49203775253-failure.txt`.
   - Action: sent to `/api_e2e_engineer` to reproduce and turn into a durable check; the fix follows its failure route.
-  - Result: open. Nothing published.
+  - Result: fixed. API/E2E round 2 (API-REV-002) passed at 95.8%: reproduced on `78c7186c83` (114 of 116), test code
+    changed only, the devkit suites now run with the recorded minimum raised above every release
+    (`aff2407224`), `TESTING.md` rule 15 (`8387649a94`), all seven `verify` steps green on a fresh clone (API-10).
+    Judged from API-08..API-12 and the diff: sufficient. The runner itself is proven by the next dry run.
+- Fast-forwarded the SDK branch to `0f88a33a89`; licensing, hygiene and Secret Gate (6 commits) passed; pushed.
+- `personal` had moved to `f074d0c795` (autobyteus-98 round 4: server memory writer), no file in common.
+- Dry run `49207575858` on `0f88a33a89`: passed.
+- Merged into `personal`: `2102e534b9` (`--no-ff`); licensing, hygiene, Secret Gate (7 commits) passed; pushed
+  `f074d0c795..2102e534b9`; the user's checkout fast-forwarded to it. `verify` run `49208162753` on `personal` passed.
+- Tag `application-sdk-v0.4.2` (annotated) on `2102e534b9`, pushed after the four beta runs succeeded. Run
+  `49209292963`.
