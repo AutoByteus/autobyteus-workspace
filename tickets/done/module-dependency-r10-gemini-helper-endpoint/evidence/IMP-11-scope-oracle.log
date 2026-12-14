@@ -1,0 +1,21 @@
+# IMP-11-scope-oracle | 735c89f767 | 2026-12-14T19:03:35Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: bash /tmp/98r10-imp-2O5f/scope-oracle.sh
+PASS  the product diff against 1100d70291 is exactly the five expected files
+PASS  the diff under autobyteus-ts/src is exactly utils/gemini-helper.ts and llm/api/gemini-llm.ts
+PASS  llm-endpoint.ts untouched
+PASS  index.ts untouched
+PASS  multimedia clients, factory and models untouched
+PASS  no package.json, lockfile, Markdown, workflow or rule-file change outside tickets/
+PASS  git grep -n "/llm/" -- autobyteus-ts/src/utils finds nothing
+PASS  the refusal text still has one home in src: autobyteus-ts/src/utils/gemini-helper.ts:20:  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
+PASS  same single refusal at the base
+INFO  autobyteus-ts/src/utils/gemini-helper.ts non-empty lines base 55 -> now 54
+INFO  autobyteus-ts/src/llm/api/gemini-llm.ts non-empty lines base 343 -> now 345
+INFO  numstat src: 5 3 autobyteus-ts/src/llm/api/gemini-llm.ts;5 6 autobyteus-ts/src/utils/gemini-helper.ts;
+INFO  numstat tests: 66 0 autobyteus-ts/tests/unit/llm/api/gemini-llm-helper-transport.test.ts;2 0 autobyteus-ts/tests/unit/llm/api/llm-endpoint-requests.test.ts;105 0 autobyteus-ts/tests/unit/utils/gemini-helper.test.ts;
+PASS  no untracked file under autobyteus-ts (build output is ignored)
+INFO  untracked outside autobyteus-ts (build output of the typechecks, never staged):      16 autobyteus-application-backend-sdk/dist;     72 autobyteus-application-sdk-contracts/dist;
+INFO  tracked-file diff in the working tree: 
+INFO  origin/personal 1100d70291c82896d3e051a2c9c9ba0439d86be2 merge-base 1100d70291c82896d3e051a2c9c9ba0439d86be2
+RESULT all checks pass
+# exit 0

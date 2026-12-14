@@ -1,0 +1,17 @@
+# API-08b-journey-diff | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:33:51Z | host shell over the two committed journey logs (API-08a at HEAD, API-08b at the base build)
+# bash probes/journey-diff.sh evidence
+OBS lines: HEAD 78, base 78; scenario errors: HEAD 0, base 0
+--- INFO lines (not compared):
+INFO node v22.23.5; @google/genai 2.24.0; shape head; dist autobyteus-ts/dist; relay on loopback, port not recorded
+INFO S4b default retry took 0 s
+INFO S5 singleAttempt=true 503 took 0 s
+INFO S5 singleAttempt=false 503 took 0 s
+INFO done
+INFO node v22.23.5; @google/genai 2.24.0; shape base; dist autobyteus-ts/dist-base; relay on loopback, port not recorded
+INFO S4b default retry took 0 s
+INFO S5 singleAttempt=true 503 took 0 s
+INFO S5 singleAttempt=false 503 took 0 s
+INFO done
+--- diff of the OBS lines, base -> HEAD:
+diff exit 0 (0 = the two journeys are observation-for-observation identical)
+# exit 0

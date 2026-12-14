@@ -1,0 +1,245 @@
+# IMP-05-picked-groups-after | 735c89f767 | 2026-12-14T19:02:11Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: iso pnpm -C autobyteus-ts exec vitest run tests/integration/llm/api/anthropic-llm-image.test.ts tests/integration/llm/api/anthropic-llm.test.ts tests/integration/llm/api/deepseek-llm.test.ts tests/integration/llm/api/gemini-llm.test.ts tests/integration/llm/api/gemini-llm-wire-contract.test.ts tests/integration/llm/api/glm-llm.test.ts tests/integration/llm/api/grok-llm.test.ts tests/integration/llm/api/kimi-llm.test.ts tests/integration/llm/api/lmstudio-llm.test.ts tests/integration/llm/api/mistral-llm.test.ts tests/integration/llm/api/ollama-llm.test.ts tests/integration/llm/api/openai-compatible-llm.test.ts tests/integration/llm/api/openai-llm-image.test.ts tests/integration/llm/api/openai-llm.test.ts tests/integration/llm/api/qwen-llm.test.ts tests/integration/llm/base.test.ts tests/integration/llm/converters/anthropic-tool-call-converter.test.ts tests/integration/llm/converters/openai-tool-call-converter.test.ts tests/integration/llm/enums.test.ts tests/integration/llm/extensions/base-extension.test.ts tests/integration/llm/extensions/extension-registry.test.ts tests/integration/llm/extensions/token-usage-tracking-extension.test.ts tests/integration/llm/llm-factory-metadata-resolution.test.ts tests/integration/llm/llm-reloading.test.ts tests/integration/llm/models.test.ts tests/integration/llm/token-counter/base-token-counter.test.ts tests/integration/llm/user-message.test.ts tests/integration/llm/utils/llm-config.test.ts tests/integration/llm/utils/media-payload-formatter.test.ts tests/integration/llm/utils/messages.test.ts tests/integration/llm/utils/response-types.test.ts tests/integration/llm/utils/token-usage.test.ts tests/integration/llm/utils/token-usage-tracker.test.ts tests/integration/llm/utils/tool-call-delta.test.ts tests/integration/public-surface/cli-tui-removal.test.ts tests/integration/skills/loader.test.ts tests/integration/skills/registry.test.ts tests/integration/utils/dynamic-enum.test.ts tests/integration/utils/file-utils.test.ts tests/integration/utils/html-cleaner.test.ts tests/integration/utils/parameter-schema.test.ts tests/integration/utils/singleton.test.ts tests/unit/llm/api/anthropic-conversation-prefix-flow.test.ts tests/unit/llm/api/anthropic-llm-claude-5-5.test.ts tests/unit/llm/api/anthropic-llm-prompt-caching.test.ts tests/unit/llm/api/anthropic-llm.test.ts tests/unit/llm/api/anthropic-model-request-policy.test.ts tests/unit/llm/api/anthropic-signed-tool-continuation.test.ts tests/unit/llm/api/compaction-single-attempt-transport.test.ts tests/unit/llm/api/deepseek-llm.test.ts tests/unit/llm/api/gemini-llm-helper-transport.test.ts tests/unit/llm/api/gemini-llm.test.ts tests/unit/llm/api/glm-llm.test.ts tests/unit/llm/api/grok-llm.test.ts tests/unit/llm/api/kimi-llm.test.ts tests/unit/llm/api/llm-endpoint-requests.test.ts tests/unit/llm/api/lmstudio-llm.test.ts tests/unit/llm/api/nonstreaming-finish.test.ts tests/unit/llm/api/ollama-llm.test.ts tests/unit/llm/api/openai-compatible-llm.test.ts tests/unit/llm/api/openai-compatible-request-builder.test.ts tests/unit/llm/api/openai-llm.test.ts tests/unit/llm/api/provider-native-request-payloads.test.ts tests/unit/llm/api/provider-request-kwargs.test.ts tests/unit/llm/api/request-output-limit.test.ts tests/unit/llm/api/stream-finish.test.ts tests/unit/llm/api/token-usage-normalizers.test.ts tests/unit/llm/base.test.ts tests/unit/llm/converters/anthropic-tool-call-converter.test.ts tests/unit/llm/converters/gemini-tool-call-converter.test.ts tests/unit/llm/converters-media.test.ts tests/unit/llm/converters/ollama-tool-call-converter.test.ts tests/unit/llm/converters/openai-tool-call-converter.test.ts tests/unit/llm/custom-llm-provider-identity.test.ts tests/unit/llm/discovery-endpoint-identity.test.ts tests/unit/llm/dynamic-model-identifiers.test.ts tests/unit/llm/enums.test.ts tests/unit/llm/errors/context-length-refusal.test.ts tests/unit/llm/errors/provider-error.test.ts tests/unit/llm/extensions/base-extension.test.ts tests/unit/llm/extensions/extension-registry.test.ts tests/unit/llm/extensions/token-usage-tracking-extension.test.ts tests/unit/llm/llm-factory-config-composition.test.ts tests/unit/llm/llm-factory-declared-settings.test.ts tests/unit/llm/llm-factory-provider-helper.test.ts tests/unit/llm/lmstudio-provider.test.ts tests/unit/llm/metadata/gemini-developer-api-model-metadata-provider.test.ts tests/unit/llm/metadata/model-metadata-resolver.test.ts tests/unit/llm/metadata/openai-compatible-endpoint-model-metadata.test.ts tests/unit/llm/models.test.ts tests/unit/llm/ollama-provider.test.ts tests/unit/llm/openai-compatible-endpoint-discovery.test.ts tests/unit/llm/openai-compatible-endpoint-provider.test.ts tests/unit/llm/prompt-renderers/anthropic-prompt-renderer.test.ts tests/unit/llm/prompt-renderers/deepseek-chat-renderer.test.ts tests/unit/llm/prompt-renderers/gemini-prompt-renderer.test.ts tests/unit/llm/prompt-renderers/mistral-prompt-renderer.test.ts tests/unit/llm/prompt-renderers/ollama-prompt-renderer.test.ts tests/unit/llm/prompt-renderers/openai-chat-renderer.test.ts tests/unit/llm/prompt-renderers/openai-responses-renderer.test.ts tests/unit/llm/prompt-renderers/provider-native-tool-history-renderers.test.ts tests/unit/llm/provider-native/provider-native-history.test.ts tests/unit/llm/qwen-provider-config.test.ts tests/unit/llm/supported-model-definitions.test.ts tests/unit/llm/token-counter/base-token-counter.test.ts tests/unit/llm/transport/local-long-running-fetch.test.ts tests/unit/llm/user-message.test.ts tests/unit/llm/utils/llm-config-overrides.test.ts tests/unit/llm/utils/llm-config.test.ts tests/unit/llm/utils/llm-response-finish.test.ts tests/unit/llm/utils/media-input-sanitizer.test.ts tests/unit/llm/utils/media-payload-formatter.test.ts tests/unit/llm/utils/messages.test.ts tests/unit/llm/utils/response-types.test.ts tests/unit/llm/utils/token-usage.test.ts tests/unit/llm/utils/token-usage-tracker.test.ts tests/unit/llm/utils/tool-call-delta.test.ts tests/unit/multimedia/audio/api/gemini-audio-client.test.ts tests/unit/multimedia/audio/api/openai-audio-client.test.ts tests/unit/multimedia/audio/audio-client-factory.test.ts tests/unit/multimedia/audio/audio-model.test.ts tests/unit/multimedia/gemini-runtime-resolver-gate.test.ts tests/unit/multimedia/image/api/gemini-image-client.test.ts tests/unit/multimedia/image/api/openai-image-client.test.ts tests/unit/multimedia/image/image-client-factory.test.ts tests/unit/multimedia/image/image-model.test.ts tests/unit/multimedia/providers.test.ts tests/unit/multimedia/utils/api-utils.test.ts tests/unit/multimedia/utils/multimedia-config.test.ts tests/unit/multimedia/utils/response-types.test.ts tests/unit/multimedia/video/api/gemini-video-client.test.ts tests/unit/multimedia/video/video-client-factory.test.ts tests/unit/multimedia/video/video-model.test.ts tests/unit/package/package-manifest.test.ts tests/unit/prompt/prompt-builder.test.ts tests/unit/prompt/prompt-template.test.ts tests/unit/secrets/provider-api-key-resolver.test.ts tests/unit/secrets/secret-value.test.ts tests/unit/secrets/vault-module-graph.test.ts tests/unit/secrets/vault/read-secret-entry.test.ts tests/unit/skills/loader.test.ts tests/unit/skills/model.test.ts tests/unit/skills/registry.test.ts tests/unit/ts-other/legacy-tool-calling-public-surfaces-removed.test.ts tests/unit/ts-other/provider-native-boundary.test.ts tests/unit/utils/download-utils.test.ts tests/unit/utils/dynamic-enum.test.ts tests/unit/utils/file-utils.test.ts tests/unit/utils/gemini-helper.test.ts tests/unit/utils/gemini-model-mapping.test.ts tests/unit/utils/html-cleaner.test.ts tests/unit/utils/llm-output-formatter.test.ts tests/unit/utils/logger.test.ts tests/unit/utils/media-file-kind.test.ts tests/unit/utils/parameter-schema.test.ts tests/unit/utils/singleton.test.ts --no-watch
+Private net: loopback only
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/module-dependency-r10-gemini-helper-endpoint/autobyteus-ts
+
+(node:84637) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84613) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/secrets/vault/read-secret-entry.test.ts (5 tests) 226ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts (59 tests) 73ms
+ ✓ tests/unit/llm/utils/media-input-sanitizer.test.ts (6 tests) 49ms
+ ✓ tests/unit/ts-other/provider-native-boundary.test.ts (4 tests) 625ms
+     ✓ renders requests only inside provider adapters  348ms
+ ✓ tests/unit/utils/logger.test.ts (2 tests) 37ms
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts (11 tests) 1027ms
+     ✓ continues polling object-shaped PROCESSING states until ACTIVE before download  1004ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts (9 tests) 1383ms
+     ✓ loads no vault module and no node:sqlite statically from index.ts  343ms
+     ✓ reaches the vault only through the environment default dynamic import  459ms
+     ✓ detects the vault when the dynamic import is followed (control)  402ms
+ ✓ tests/unit/secrets/provider-api-key-resolver.test.ts (11 tests) 1324ms
+     ✓ lets a client built without a resolver use the test vault (no extra key code)  958ms
+stderr | tests/unit/llm/utils/media-payload-formatter.test.ts > media_payload_formatter > fileToBase64 reads files
+Failed to read and encode file at /tmp/98r10-imp-2O5f/temp/media-test-LIO1A1/missing.png: Error: ENOENT: no such file or directory, open '/tmp/98r10-imp-2O5f/temp/media-test-LIO1A1/missing.png'
+
+stderr | tests/unit/llm/utils/media-payload-formatter.test.ts > media_payload_formatter > urlToBase64 downloads content
+Failed to download from URL https://example.com/notfound.jpg: Error: Not Found
+
+stderr | tests/unit/llm/utils/media-payload-formatter.test.ts > media_payload_formatter > rejects empty local files, downloads, raw base64, and data URI payloads
+Failed to read and encode file at /tmp/98r10-imp-2O5f/temp/media-test-fATG9o/empty.png: Error: Media file '/tmp/98r10-imp-2O5f/temp/media-test-fATG9o/empty.png' is empty.
+
+stderr | tests/unit/llm/utils/media-payload-formatter.test.ts > media_payload_formatter > rejects empty local files, downloads, raw base64, and data URI payloads
+Failed to download from URL https://127.0.0.1:51739/media/images/b132adbb-80e4-4faf-bd36-44d965d2e095.jpg: Error: Media URL 'https://127.0.0.1:51739/media/images/b132adbb-80e4-4faf-bd36-44d965d2e095.jpg' returned an empty payload.
+
+ ✓ tests/unit/llm/utils/media-payload-formatter.test.ts (12 tests) 122ms
+ ✓ tests/unit/llm/api/anthropic-conversation-prefix-flow.test.ts (5 tests) 240ms
+ ✓ tests/integration/llm/api/gemini-llm-wire-contract.test.ts (4 tests) 43ms
+ ✓ tests/unit/llm/api/anthropic-llm-claude-5-5.test.ts (29 tests) 34ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts (10 tests) 26ms
+ ✓ tests/unit/llm/api/anthropic-signed-tool-continuation.test.ts (3 tests) 22ms
+ ✓ tests/unit/llm/api/compaction-single-attempt-transport.test.ts (36 tests) 63ms
+ ✓ tests/unit/llm/api/anthropic-llm.test.ts (40 tests) 24ms
+ ✓ tests/unit/llm/api/provider-native-request-payloads.test.ts (13 tests) 24ms
+ ✓ tests/unit/utils/html-cleaner.test.ts (13 tests) 23ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts (11 tests) 32ms
+ ✓ tests/unit/llm/openai-compatible-endpoint-discovery.test.ts (6 tests) 19ms
+ ✓ tests/unit/llm/api/stream-finish.test.ts (37 tests) 23ms
+ ✓ tests/unit/llm/api/request-output-limit.test.ts (33 tests) 22ms
+ ✓ tests/unit/llm/llm-factory-declared-settings.test.ts (15 tests) 22ms
+ ✓ tests/unit/llm/api/ollama-llm.test.ts (3 tests) 19ms
+ ✓ tests/unit/utils/download-utils.test.ts (3 tests) 15ms
+ ✓ tests/unit/llm/api/openai-compatible-llm.test.ts (12 tests) 11ms
+ ✓ tests/integration/llm/llm-factory-metadata-resolution.test.ts (4 tests) 22ms
+ ✓ tests/unit/llm/metadata/model-metadata-resolver.test.ts (7 tests) 8ms
+ ✓ tests/unit/multimedia/image/api/openai-image-client.test.ts (5 tests) 12ms
+stdout | tests/integration/public-surface/cli-tui-removal.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/integration/llm/llm-reloading.test.ts > LLMFactory reload models > reloadModels preserves existing provider models when fetch fails
+Failed to fetch models for OLLAMA. Registry for this provider is unchanged. Server Down
+
+stdout | tests/integration/llm/llm-reloading.test.ts > LLMFactory reload models > reloadModels repopulates the requested Ollama bucket for vendor-keyword model names
+Discovering Ollama models from host: http://127.0.0.1:11434
+
+stderr | tests/integration/llm/llm-reloading.test.ts > LLMFactory reload models > reloadModels leaves unsupported providers unchanged
+Reloading is not supported for provider: OPENAI
+
+ ✓ tests/integration/llm/llm-reloading.test.ts (4 tests) 19ms
+ ✓ tests/integration/public-surface/cli-tui-removal.test.ts (8 tests) 18ms
+ ✓ tests/unit/llm/api/gemini-llm.test.ts (31 tests) 13ms
+ ✓ tests/integration/llm/api/deepseek-llm.test.ts (6 tests | 5 skipped) 11ms
+ ✓ tests/unit/prompt/prompt-builder.test.ts (3 tests) 7ms
+ ✓ tests/unit/llm/utils/llm-config.test.ts (26 tests) 9ms
+ ✓ tests/unit/utils/gemini-helper.test.ts (16 tests) 10ms
+stderr | tests/unit/multimedia/utils/api-utils.test.ts > loadImageFromUrl > throws for missing file path
+Failed to load image from URL/path '/tmp/98r10-imp-2O5f/temp/api-utils-mAQTWV/missing.png': ENOENT: no such file or directory, open '/tmp/98r10-imp-2O5f/temp/api-utils-mAQTWV/missing.png'
+
+ ✓ tests/unit/multimedia/utils/api-utils.test.ts (3 tests) 10ms
+ ✓ tests/unit/llm/api/nonstreaming-finish.test.ts (31 tests) 17ms
+ ✓ tests/unit/llm/supported-model-definitions.test.ts (24 tests) 15ms
+ ✓ tests/unit/llm/transport/local-long-running-fetch.test.ts (2 tests) 7ms
+ ✓ tests/unit/package/package-manifest.test.ts (1 test) 5ms
+stdout | tests/unit/llm/prompt-renderers/provider-native-tool-history-renderers.test.ts > provider native tool history renderers > reconciles stream-start native metadata with final normalized arguments
+LlmStreamingResponseHandler finalized 1 tool invocations.
+
+stdout | tests/unit/llm/prompt-renderers/provider-native-tool-history-renderers.test.ts > provider native tool history renderers > reconciles stream-start native metadata with final normalized arguments
+LlmStreamingResponseHandler finalized 1 tool invocations.
+
+stdout | tests/unit/llm/prompt-renderers/provider-native-tool-history-renderers.test.ts > provider native tool history renderers > reconciles stream-start native metadata with final normalized arguments
+LlmStreamingResponseHandler finalized 1 tool invocations.
+
+ ✓ tests/unit/llm/prompt-renderers/provider-native-tool-history-renderers.test.ts (5 tests) 10ms
+ ✓ tests/unit/multimedia/audio/api/openai-audio-client.test.ts (1 test) 5ms
+ ✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts (6 tests) 11ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts (13 tests) 11ms
+ ✓ tests/unit/llm/prompt-renderers/gemini-prompt-renderer.test.ts (5 tests) 9ms
+ ✓ tests/unit/llm/api/glm-llm.test.ts (6 tests) 8ms
+ ✓ tests/unit/llm/custom-llm-provider-identity.test.ts (8 tests) 7ms
+stdout | tests/unit/ts-other/legacy-tool-calling-public-surfaces-removed.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/ts-other/legacy-tool-calling-public-surfaces-removed.test.ts (34 tests) 9ms
+ ✓ tests/unit/llm/api/anthropic-llm-prompt-caching.test.ts (6 tests) 8ms
+ ✓ tests/unit/llm/api/grok-llm.test.ts (2 tests) 7ms
+stderr | tests/unit/llm/prompt-renderers/openai-responses-renderer.test.ts > OpenAIResponsesRenderer > degrades user audio input in responses renderer and keeps text content
+OpenAI Responses input audio is not supported in this runtime path; skipping.
+
+stderr | tests/unit/llm/prompt-renderers/openai-responses-renderer.test.ts > OpenAIResponsesRenderer > omits an empty image conversion while preserving the message text
+Error processing image data:image/png;base64,: Error: Invalid data URI media source: the base64 payload is empty or invalid.
+
+ ✓ tests/unit/llm/prompt-renderers/openai-responses-renderer.test.ts (8 tests) 7ms
+ ✓ tests/integration/llm/api/lmstudio-llm.test.ts (7 tests | 7 skipped) 13ms
+ ✓ tests/integration/utils/html-cleaner.test.ts (1 test) 8ms
+ ✓ tests/unit/llm/errors/context-length-refusal.test.ts (13 tests) 6ms
+ ✓ tests/unit/utils/parameter-schema.test.ts (7 tests) 6ms
+ ✓ tests/unit/llm/prompt-renderers/openai-chat-renderer.test.ts (8 tests) 7ms
+ ✓ tests/unit/llm/api/token-usage-normalizers.test.ts (10 tests) 7ms
+ ✓ tests/unit/multimedia/gemini-runtime-resolver-gate.test.ts (7 tests) 7ms
+stdout | tests/unit/llm/ollama-provider.test.ts > OllamaModelProvider > keeps discovered Ollama models in the OLLAMA provider bucket and captures context metadata
+Discovering Ollama models from host: http://127.0.0.1:11434
+
+stdout | tests/unit/llm/ollama-provider.test.ts > OllamaModelProvider > falls back to configured num_ctx when the model is not currently running
+Discovering Ollama models from host: http://127.0.0.1:11434
+
+stdout | tests/unit/llm/ollama-provider.test.ts > OllamaModelProvider > keeps the listed model when detail enrichment fails and leaves metadata unknown
+Discovering Ollama models from host: http://127.0.0.1:11434
+
+stderr | tests/unit/llm/ollama-provider.test.ts > OllamaModelProvider > keeps the listed model when detail enrichment fails and leaves metadata unknown
+Failed to fetch Ollama model details for 'llama3.3:70b' from http://127.0.0.1:11434: show failed
+
+ ✓ tests/unit/llm/ollama-provider.test.ts (3 tests) 7ms
+ ✓ tests/unit/llm/provider-native/provider-native-history.test.ts (5 tests) 5ms
+ ✓ tests/unit/llm/extensions/token-usage-tracking-extension.test.ts (2 tests) 6ms
+ ✓ tests/unit/llm/base.test.ts (5 tests) 5ms
+ ✓ tests/unit/llm/api/gemini-llm-helper-transport.test.ts (4 tests) 6ms
+ ✓ tests/unit/skills/loader.test.ts (5 tests) 6ms
+ ✓ tests/unit/llm/utils/llm-response-finish.test.ts (10 tests) 5ms
+ ✓ tests/unit/skills/registry.test.ts (3 tests) 6ms
+ ✓ tests/unit/llm/openai-compatible-endpoint-provider.test.ts (6 tests) 9ms
+ ✓ tests/unit/llm/api/deepseek-llm.test.ts (2 tests) 5ms
+ ✓ tests/unit/multimedia/video/video-client-factory.test.ts (4 tests) 5ms
+ ✓ tests/unit/llm/api/kimi-llm.test.ts (2 tests) 5ms
+ ✓ tests/unit/llm/models.test.ts (4 tests) 5ms
+ ✓ tests/unit/llm/utils/llm-config-overrides.test.ts (7 tests) 4ms
+ ✓ tests/unit/llm/llm-factory-config-composition.test.ts (8 tests) 8ms
+ ✓ tests/unit/llm/utils/token-usage-tracker.test.ts (3 tests) 3ms
+ ✓ tests/unit/llm/dynamic-model-identifiers.test.ts (4 tests) 6ms
+ ✓ tests/unit/llm/metadata/gemini-developer-api-model-metadata-provider.test.ts (2 tests) 5ms
+ ✓ tests/unit/llm/api/openai-compatible-request-builder.test.ts (3 tests) 4ms
+ ✓ tests/unit/utils/file-utils.test.ts (7 tests) 4ms
+ ✓ tests/unit/llm/api/lmstudio-llm.test.ts (2 tests) 5ms
+ ✓ tests/unit/llm/user-message.test.ts (4 tests) 4ms
+ ✓ tests/unit/utils/media-file-kind.test.ts (3 tests) 4ms
+stdout | tests/unit/llm/lmstudio-provider.test.ts > LMStudioModelProvider > uses the LM Studio native model list to capture supported and active context metadata
+Discovering LM Studio models from host: http://127.0.0.1:1234
+
+stdout | tests/unit/llm/lmstudio-provider.test.ts > LMStudioModelProvider > returns null active context when loaded instances disagree on configured context length
+Discovering LM Studio models from host: http://127.0.0.1:1234
+
+ ✓ tests/unit/llm/lmstudio-provider.test.ts (2 tests) 7ms
+ ✓ tests/unit/llm/utils/messages.test.ts (6 tests) 5ms
+ ✓ tests/unit/llm/prompt-renderers/deepseek-chat-renderer.test.ts (3 tests) 5ms
+ ✓ tests/unit/utils/llm-output-formatter.test.ts (9 tests) 5ms
+ ✓ tests/unit/llm/utils/tool-call-delta.test.ts (3 tests) 4ms
+ ✓ tests/integration/skills/registry.test.ts (1 test) 3ms
+ ✓ tests/unit/llm/extensions/extension-registry.test.ts (4 tests) 4ms
+ ✓ tests/unit/utils/gemini-model-mapping.test.ts (10 tests) 4ms
+ ✓ tests/unit/llm/utils/token-usage.test.ts (3 tests) 4ms
+ ✓ tests/integration/llm/extensions/token-usage-tracking-extension.test.ts (1 test) 3ms
+ ✓ tests/unit/llm/qwen-provider-config.test.ts (3 tests) 4ms
+ ✓ tests/unit/utils/dynamic-enum.test.ts (6 tests) 4ms
+stderr | tests/unit/llm/llm-factory-provider-helper.test.ts > LLMFactory.getProvider > returns null when model is not found
+Could not find model with identifier 'missing-model' to get its provider.
+
+ ✓ tests/unit/llm/llm-factory-provider-helper.test.ts (4 tests) 5ms
+ ✓ tests/unit/multimedia/audio/audio-model.test.ts (5 tests) 4ms
+ ✓ tests/unit/llm/api/provider-request-kwargs.test.ts (2 tests) 2ms
+ ✓ tests/integration/llm/api/ollama-llm.test.ts (7 tests) 6ms
+ ✓ tests/integration/llm/utils/tool-call-delta.test.ts (1 test) 3ms
+ ✓ tests/unit/llm/metadata/openai-compatible-endpoint-model-metadata.test.ts (5 tests) 4ms
+ ✓ tests/unit/llm/utils/response-types.test.ts (4 tests) 4ms
+ ✓ tests/unit/multimedia/image/image-model.test.ts (4 tests) 4ms
+ ✓ tests/unit/llm/errors/provider-error.test.ts (2 tests) 3ms
+ ✓ tests/unit/prompt/prompt-template.test.ts (5 tests) 4ms
+ ✓ tests/unit/llm/converters/anthropic-tool-call-converter.test.ts (3 tests) 7ms
+ ✓ tests/unit/llm/api/anthropic-model-request-policy.test.ts (2 tests) 4ms
+ ✓ tests/integration/llm/utils/token-usage.test.ts (1 test) 3ms
+ ✓ tests/unit/llm/converters/ollama-tool-call-converter.test.ts (3 tests) 3ms
+ ✓ tests/unit/multimedia/utils/multimedia-config.test.ts (4 tests) 3ms
+ ✓ tests/unit/llm/converters-media.test.ts (4 tests) 3ms
+ ✓ tests/integration/llm/utils/response-types.test.ts (2 tests) 3ms
+ ✓ tests/unit/llm/discovery-endpoint-identity.test.ts (3 tests) 3ms
+ ✓ tests/unit/llm/converters/gemini-tool-call-converter.test.ts (3 tests) 3ms
+ ✓ tests/unit/llm/prompt-renderers/anthropic-prompt-renderer.test.ts (2 tests) 3ms
+ ✓ tests/integration/skills/loader.test.ts (1 test) 3ms
+ ✓ tests/unit/multimedia/video/video-model.test.ts (2 tests) 3ms
+ ✓ tests/integration/llm/utils/token-usage-tracker.test.ts (1 test) 3ms
+ ✓ tests/unit/multimedia/utils/response-types.test.ts (3 tests) 3ms
+ ✓ tests/unit/llm/prompt-renderers/mistral-prompt-renderer.test.ts (2 tests) 3ms
+ ✓ tests/integration/llm/base.test.ts (1 test) 3ms
+ ✓ tests/unit/llm/prompt-renderers/ollama-prompt-renderer.test.ts (2 tests) 4ms
+ ✓ tests/integration/utils/singleton.test.ts (1 test) 2ms
+ ✓ tests/unit/llm/converters/openai-tool-call-converter.test.ts (2 tests) 3ms
+ ✓ tests/integration/llm/models.test.ts (2 tests) 3ms
+ ✓ tests/unit/llm/token-counter/base-token-counter.test.ts (2 tests) 2ms
+ ✓ tests/integration/llm/user-message.test.ts (1 test) 3ms
+ ✓ tests/unit/secrets/secret-value.test.ts (1 test) 2ms
+ ✓ tests/integration/llm/utils/messages.test.ts (1 test) 3ms
+ ✓ tests/integration/llm/extensions/extension-registry.test.ts (1 test) 3ms
+ ✓ tests/integration/llm/converters/openai-tool-call-converter.test.ts (1 test) 2ms
+ ✓ tests/integration/llm/utils/llm-config.test.ts (1 test) 3ms
+ ✓ tests/unit/skills/model.test.ts (1 test) 3ms
+ ✓ tests/unit/multimedia/providers.test.ts (1 test) 2ms
+ ✓ tests/integration/llm/utils/media-payload-formatter.test.ts (1 test) 2ms
+ ✓ tests/integration/llm/token-counter/base-token-counter.test.ts (1 test) 2ms
+ ✓ tests/unit/llm/enums.test.ts (2 tests) 2ms
+ ✓ tests/integration/llm/enums.test.ts (1 test) 2ms
+ ✓ tests/unit/llm/api/openai-llm.test.ts (1 test) 4ms
+ ✓ tests/integration/utils/parameter-schema.test.ts (1 test) 2ms
+ ✓ tests/integration/utils/file-utils.test.ts (1 test) 2ms
+ ✓ tests/unit/utils/singleton.test.ts (1 test) 2ms
+ ✓ tests/integration/utils/dynamic-enum.test.ts (1 test) 2ms
+ ✓ tests/unit/llm/extensions/base-extension.test.ts (1 test) 2ms
+ ✓ tests/integration/llm/converters/anthropic-tool-call-converter.test.ts (1 test) 2ms
+ ✓ tests/integration/llm/extensions/base-extension.test.ts (1 test) 2ms
+ ↓ tests/integration/llm/api/glm-llm.test.ts (7 tests | 7 skipped)
+ ↓ tests/integration/llm/api/kimi-llm.test.ts (7 tests | 7 skipped)
+ ↓ tests/integration/llm/api/grok-llm.test.ts (2 tests | 2 skipped)
+ ↓ tests/integration/llm/api/anthropic-llm-image.test.ts (5 tests | 5 skipped)
+ ↓ tests/integration/llm/api/gemini-llm.test.ts (8 tests | 8 skipped)
+ ↓ tests/integration/llm/api/openai-compatible-llm.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/llm/api/openai-llm-image.test.ts (6 tests | 6 skipped)
+ ↓ tests/integration/llm/api/qwen-llm.test.ts (4 tests | 4 skipped)
+ ↓ tests/integration/llm/api/openai-llm.test.ts (7 tests | 7 skipped)
+ ↓ tests/integration/llm/api/mistral-llm.test.ts (5 tests | 5 skipped)
+ ↓ tests/integration/llm/api/anthropic-llm.test.ts (28 tests | 28 skipped)
+
+ Test Files  145 passed | 11 skipped (156)
+      Tests  953 passed | 92 skipped (1045)
+   Start at  19:02:12
+   Duration  24.58s (transform 5.68s, setup 6.65s, import 123.46s, tests 6.18s, environment 10ms)
+
+# exit 0

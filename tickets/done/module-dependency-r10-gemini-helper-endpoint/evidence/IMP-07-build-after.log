@@ -1,0 +1,9 @@
+# IMP-07-build-after | 735c89f767 | 2026-12-14T19:02:01Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: iso pnpm -C autobyteus-ts build
+Private net: loopback only
+
+> autobyteus-ts@1.0.0 build /home/autobyteus/workspace/.codex/worktrees/module-dependency-r10-gemini-helper-endpoint/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+
+[verify:runtime-deps] OK
+# exit 0

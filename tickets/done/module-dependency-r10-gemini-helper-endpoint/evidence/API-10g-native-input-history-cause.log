@@ -1,0 +1,13 @@
+# API-10g-native-input-history-cause | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:41:59Z | host shell, read-only git queries in the R10 worktree (no run)
+# the failing import named by API-10f: ~/services/agentCollaboration/agentRunCollaborationChildHydration (from ../test-support/native-input-history/native-accepted-input-history.integration.test.ts, i.e. test-support/ at the repository root)
+## the module file at the base 1100d70291 and at HEAD:
+1100d70291: 0 tracked paths named agentRunCollaborationChildHydration*
+HEAD: 0 tracked paths named agentRunCollaborationChildHydration*
+## the commit that removed it:
+c17a11f2ef normy 2026-11-15 refactor(461): a peer run's output leaves its delegator's views (SR-086 G-D1, removals)
+## the test file still imports it, at base and at HEAD (git grep -c, lines naming it):
+1100d70291: 1100d70291:test-support/native-input-history/native-accepted-input-history.integration.test.ts:1 
+HEAD: HEAD:test-support/native-input-history/native-accepted-input-history.integration.test.ts:1 
+## the test file is unchanged by this ticket: 0 test-support paths in the product diff
+## does this ticket's product diff touch autobyteus-web or test-support? 0 paths
+# exit 0

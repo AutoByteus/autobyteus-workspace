@@ -1,0 +1,21 @@
+# IMP-12-tsc-and-unused-sweep | 735c89f767 | 2026-12-14T19:03:42Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: bash /tmp/98r10-imp-2O5f/tsc-sweep.sh
+base tsc (tsconfig.json, src+tests) error count:
+202
+head tsc (tsconfig.json, src+tests) error count:
+202
+errors in the touched files at head:
+tests/unit/llm/api/llm-endpoint-requests.test.ts(26,74): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider; }' is not assignable to parameter of type 'LLMModelOptions'.
+tests/unit/llm/api/llm-endpoint-requests.test.ts(32,46): error TS2552: Cannot find name 'RequestInfo'. Did you mean 'RequestInit'?
+tests/unit/llm/api/llm-endpoint-requests.test.ts(88,32): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider.OLLAMA; hostUrl: string; llmClass: typeof GrokLLM; }' is not assignable to parameter of type 'LLMModelOptions'.
+errors in the touched files at base:
+tests/unit/llm/api/llm-endpoint-requests.test.ts(26,74): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider; }' is not assignable to parameter of type 'LLMModelOptions'.
+tests/unit/llm/api/llm-endpoint-requests.test.ts(32,46): error TS2552: Cannot find name 'RequestInfo'. Did you mean 'RequestInit'?
+tests/unit/llm/api/llm-endpoint-requests.test.ts(86,32): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider.OLLAMA; hostUrl: string; llmClass: typeof GrokLLM; }' is not assignable to parameter of type 'LLMModelOptions'.
+diff of the sorted tsc error lines (base vs head), absolute roots masked as <ROOT>, line numbers masked:
+identical (202 lines each)
+unused locals/parameters sweep over the two touched src files at the BASE (before the change):
+src/llm/api/gemini-llm.ts(4,1): error TS6133: 'LLMProvider' is declared but its value is never read.
+unused locals/parameters sweep over the two touched src files at head:
+none
+# exit 0

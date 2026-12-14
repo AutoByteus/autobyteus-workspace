@@ -1,0 +1,10 @@
+# API-05a-core-build | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:29:42Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# pnpm -C autobyteus-ts build
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+
+> autobyteus-ts@1.0.0 build /tmp/api105r10/gate/clone/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+
+[verify:runtime-deps] OK
+# exit 0  (2026-12-14T19:29:47Z)
