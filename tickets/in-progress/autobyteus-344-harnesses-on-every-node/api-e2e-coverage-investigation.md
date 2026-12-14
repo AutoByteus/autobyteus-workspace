@@ -165,6 +165,8 @@ Union, after reading the Test Impact Plan:
 | API-05 | AC-005…AC-007, T-1, C-10, C-11, UC-001, UC-004…UC-007, UC-009 (restart), UC-008 (home markers) | today's `:beta` image + this server package, through GraphQL, real vendor versions | Durable (gated container E2E) | build the server package (`--target server-package`, linux/arm64); new test `tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts`: NI-01 switch off, NI-02 three updates at once, NI-03 use previous, NI-04 broken newest Codex, NI-05 switch on installs dsh, NI-06 restart | design's AC-005…AC-007 server e2e; only a Linux container runs node installs |
 | API-10 | UC-001, UC-004, C-10 (found in execution) | `:beta` + this server package, default settings (automatic on) | Journey | a fresh test node; its first pass updates four runtimes and installs dsh at once; every operation's outcome, the store's `.staging`, a manual retry of two together, Codex's newest installed alone in a temporary folder | a node's first pass on an older image runs installs of several runtimes at the same time |
 | API-10b | C-10, UC-009 (round 2: the fix's start-time cleanup) | `:beta` + the fixed package, default settings | Journey | kill the node (`docker kill`) while npm installs run; start it; `.staging` at start and after the next pass | a server killed mid-install must not leave staging or caches, nor skip versions |
+| API-11 | AC-001, U-02 (round 3, DEC-010) | a node from the built image, the vault's DeepSeek key | Journey | save the key through GraphQL (never printed), create a `deepseek_harness` run, send one message over the agent WebSocket, terminate | the image's dsh answers a real turn through the store shim on its own Node |
+| API-12 | AC-003, UC-003 (round 3, DEC-011) | test Computer Engine with the built image loaded; vault Anthropic, OpenAI, xAI keys | Journey | `computer-live.e2e.test.ts`: CMP-01 (temporary) with AC-003 assertions; new CMP-09 creates, checks and deletes a kept computer | temporary and kept computers use the image's five copies, install nothing, and have the right switches |
 | API-06 | AC-008, UC-009 | a node's volumes moved from `:beta` + new server to the image of API-01 | Journey | recreate the API-05 node on the new image with the same volumes | upgrade keeps store, versions (no downgrade) and logins |
 | API-07 | AC-002, UC-002 | the new image's server run as `vncuser` (uid 1000) | Journey | `docker run --user 1000:1000` of the new image with `/home/autobyteus/data` volume; an install/update through GraphQL | updates as `vncuser` |
 | API-08 | AC-003, UC-003 | a temporary and a kept computer from the new image | Journey | a test-owned host (in-process studio server) with `AUTOBYTEUS_COMPUTER_NODE_IMAGE` = the new image | the computer path |
@@ -180,13 +182,13 @@ Union, after reading the Test Impact Plan:
 
 ## Durable Coverage To Update / Remove
 
-None planned.
+- Round 3: `autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts`: AC-003 assertions in CMP-01, a new CMP-09 for a kept computer (API-12).
 
 ## Not Tested / Infeasible / Deferred
 
 | Behavior | Reason | Risk | User-only? | Follow-up |
 | --- | --- | --- | --- | --- |
-| A real dsh agent run (U-02) and per-runtime sign-ins | the founder's consent required | ASM-001 is checked with home markers only | Yes (consent) | ask through the Solution Designer if needed |
+| Per-runtime sign-ins | the founder's consent required | ASM-001 is checked with home markers only; the real dsh run (U-02) was decided (DEC-010) and ran as API-11 | Yes (consent) | — |
 | The WSL node on a real Windows PC | no Windows here; archive by the build-only run, `vncuser` by API-07 | — | No | evidence decision if AC-002 needs more |
 
 ## Ambiguities Or Reroute Triggers

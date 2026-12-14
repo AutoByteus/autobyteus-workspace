@@ -13,6 +13,8 @@
  *   computer answers from the internet, reaches the host and finds it available as a peer; its relayed runtimes are
  *   signed in; one real turn each on native, Claude, Codex and Grok on its node, each with relayed `apiKey` 200 lines in
  *   the host's relay log (exact keys); and the unrelayed host's own native and Claude turns go direct (no relay line).
+ *   autobyteus-344 AC-003: the temporary computer's node has `AUTOBYTEUS_TEMPORARY_COMPUTER=1`, install mode NODE, both
+ *   agent-runtime switches off, the five runtimes installed from its image, and a store with only its shims and state.
  * - CMP-02 (autobyteus-581 QR-002, kept): time to the first streamed content of the same native model, host direct vs. on the computer's
  *   node, 5 turns each, alternating; the medians differ by ≤ 1 s.
  * - CMP-03 (AC-003 delegation; the value scan kept from autobyteus-581): the evaluator delegates to the computer's imported agent (native, through the relay); it
@@ -33,6 +35,9 @@
  *   create) removes its container (found by this host's label).
  * - CMP-08 (the shared-folder rule kept): with the home folder shared, creation is refused with its code and nothing is
  *   created. (The limit of four is unit-tested: live tests run one computer at a time.)
+ * - CMP-09 (autobyteus-344 AC-003): a kept computer With AutoByteus (`POST /rest/computers`, kind `autobyteus`), reached by
+ *   its access code: no temporary flag, both switches on, the five runtimes installed from its image, nothing downloaded
+ *   at start; Delete removes it.
  *
  * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
  * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), AUTOBYTEUS_TEST_VAULT (the relayed
@@ -303,6 +308,36 @@ const nodeCredential = async (computerId: string, nodePort: number): Promise<str
   if (typeof issued.credential !== "string") throw new Error("no computer credential");
   return issued.credential;
 };
+const RUNTIME_COMMANDS = ["agy", "claude", "codex", "dsh", "grok"];
+/**
+ * autobyteus-344 AC-003: what a computer's node does with its agent runtimes at first start: its install mode and
+ * switches, the five rows after a check, the temporary flag in the container, and the store (state and folders; a
+ * downloaded copy or the private Node would be a folder there).
+ */
+const agentRuntimesOf = async (computerId: string, nodeUrl: string, nodeCredentialValue: string): Promise<Json> => {
+  const container = `autobyteus-${computerId}`;
+  const read = async () => await gql(nodeUrl, "{ agentRuntimeInstallMode updateAutomationSettings { checksAgentRuntimes automaticUpdates { agentRuntimes } } "
+    + "agentRuntimes { runtimeKind installed installedVersion updates { state } operation { kind state } } }", {}, nodeCredentialValue);
+  const state = async () => JSON.parse((await docker("exec", container, "cat", "/home/autobyteus/data/agent-runtimes/state.json")).stdout || "{}") as Json;
+  await until(async () => { const current = await state(); return RUNTIME_COMMANDS.every((command) => Boolean(current.runtimes?.[command]?.active)); },
+    "the store references the five image copies", 120_000);
+  const firstState = await state();
+  const store = (await docker("exec", container, "sh", "-c", "ls -A /home/autobyteus/data/agent-runtimes; ls -A /home/autobyteus/data/agent-runtimes/.staging 2>/dev/null"))
+    .stdout.split("\n").filter(Boolean).sort();
+  await gql(nodeUrl, "mutation { checkAgentRuntimes }", {}, nodeCredentialValue);
+  let rows: Json = {};
+  await until(async () => { rows = await read(); return (rows.agentRuntimes as Json[]).every((row) => row.installedVersion); }, "the five rows checked", 180_000);
+  const flag = (await docker("exec", container, "printenv", "AUTOBYTEUS_TEMPORARY_COMPUTER")).stdout.trim() || null;
+  return { mode: rows.agentRuntimeInstallMode, settings: rows.updateAutomationSettings, rows: rows.agentRuntimes, flag, store, state: firstState };
+};
+const expectImageCopiesOnly = (runtimes: Json) => {
+  expect(runtimes.mode).toBe("NODE");
+  expect((runtimes.rows as Json[]).map((row) => [row.runtimeKind, row.installed])).toEqual([
+    ["codex_app_server", true], ["claude_agent_sdk", true], ["antigravity_cli", true], ["grok_build", true], ["deepseek_harness", true]]);
+  for (const command of RUNTIME_COMMANDS) expect(runtimes.state.runtimes[command].active.source, command).toBe("image");
+  // No copy, no private Node, nothing staged at first start: the store holds only the shims and the state.
+  expect(runtimes.store).toEqual(["bin", "state.json"]);
+};
 const nativeModel = async (url: string, credential: string | null, provider = "ANTHROPIC", wanted = /haiku/i): Promise<string> => {
   const models = (await gql(url, "mutation($p: String!, $r: String) { ensureProviderModelCatalog(providerId: $p, runtimeKind: $r) { llmModels { modelIdentifier } } }",
     { p: provider, r: "autobyteus" }, credential)).ensureProviderModelCatalog.llmModels as Json[];
@@ -398,6 +433,13 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     expect(peers.filter((p) => p.computer === true)).toEqual([expect.objectContaining({ name: record!.computerId, paired: true, nodeId: record!.node.nodeId })]);
 
     credential = await nodeCredential(record!.computerId, record!.node.port);
+    // autobyteus-344 AC-003 (a temporary computer): its node runs its image's five agent runtimes, downloads none at
+    // start and checks or updates nothing on its own.
+    const runtimes = await agentRuntimesOf(record!.computerId, `http://127.0.0.1:${record!.node.port}`, credential);
+    evidence("CMP-01-agent-runtimes", runtimes);
+    expect(runtimes.flag).toBe("1");
+    expect(runtimes.settings).toEqual({ checksAgentRuntimes: false, automaticUpdates: { agentRuntimes: false } });
+    expectImageCopiesOnly(runtimes);
     const internet = await callTool(evaluator, "run_in_computer", { computerId: record!.computerId, timeoutSeconds: 60,
       argv: ["node", "-e", `Promise.all([fetch("https://example.com").then((r) => "internet " + r.status), fetch("http://host.docker.internal:${host!.port}/rest/health").then((r) => "host " + r.status)]).then((a) => console.log(a.join(" ")), (e) => { console.log("failed " + e.message); process.exit(1); })`] });
     expect(internet.ok, internet.text.slice(0, 400)).toBe(true);
@@ -708,5 +750,37 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     expect(left).toEqual({ records: 0, computerPeers: 0 });
     // autobyteus-770 REQ-006: in all these cases the host never called a PATH `docker` (the host's Docker).
     expect(dockerCallsOf(hostDocker)).toEqual([]);
+  }, CASE_TIMEOUT);
+
+  it("CMP-09 (autobyteus-344 AC-003): a kept computer With AutoByteus starts with its image's five agent runtimes and updates them itself", async () => {
+    const rest = async (method: string, route: string, body?: Json) => {
+      const response = await fetch(`${hostUrl}/rest${route}`, { method,
+        headers: body === undefined ? {} : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+      const text = await response.text();
+      return { status: response.status, body: text ? JSON.parse(text) as Json : null };
+    };
+    const created = await rest("POST", "/computers", { name: "Kept344", kind: "autobyteus", folders: [] });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const keptId = String(created.body!.computerId);
+    createdIds.add(keptId);
+    try {
+      await until(async () => ((await rest("GET", "/computers")).body!.computers as Json[]).find((entry) => entry.computerId === keptId)?.state === "ready",
+        "the kept computer is ready", 900_000);
+      const code = await rest("POST", `/computers/${keptId}/access-code`);
+      const fields = JSON.parse(Buffer.from(String(code.body?.accessCode).slice("abps_".length), "base64url").toString("utf8")) as Json;
+      const issued = await (await fetch(`http://${fields.address}/rest/node-access/setup-exchanges`, { method: "POST",
+        headers: { "content-type": "application/json" }, body: JSON.stringify({ setupCode: fields.setupCode, desktopName: "computer live e2e" }) })).json() as Json;
+      fields.setupCode = "";
+      expect(typeof issued.credential).toBe("string");
+      const runtimes = await agentRuntimesOf(keptId, `http://${fields.address}`, String(issued.credential));
+      evidence("CMP-09-agent-runtimes", runtimes);
+      expect(runtimes.flag).toBeNull();
+      expect(runtimes.settings).toEqual({ checksAgentRuntimes: true, automaticUpdates: { agentRuntimes: true } });
+      expectImageCopiesOnly(runtimes);
+    } finally {
+      const deleted = await rest("DELETE", `/computers/${keptId}`);
+      evidence("CMP-09-delete", { status: deleted.status, containerLeft: await containerExists(keptId) });
+    }
+    expect(await containerExists(keptId)).toBe(false);
   }, CASE_TIMEOUT);
 });

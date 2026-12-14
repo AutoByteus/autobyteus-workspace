@@ -34,3 +34,8 @@
 | 2026-12-14 | API-07 | Completed | Pass | uid 1000, default settings: concurrent first pass, five SUCCEEDED, store owned by 1000 |
 | 2026-12-14 | API-05 | Completed | Pass | run 4: 6/6; NI-02 grok RUNNING when the others finished, all three SUCCEEDED |
 | 2026-12-14 | — | Completed | Blocked | waiting for evidence decisions AC-001 (U-02), AC-003 |
+| 2026-12-14 | — | Checkpoint | | evidence decisions DEC-010 (one real dsh turn) and DEC-011 (Computer Engine, temporary and kept) received (`f22c4c0b49`) |
+| 2026-12-14 | API-11 | Completed | Pass | node from the built image; vault DeepSeek key saved through GraphQL (never printed); deepseek-v4-flash turn TURN_COMPLETED "AB344-DSH-OK"; the image's dsh on its Node |
+| 2026-12-14 | API-12 | Started | | host built from `f22c4c0b49`; test engine started; built image loaded into it; computer-live with CMP-01 AC-003 assertions and new CMP-09 (kept) |
+| 2026-12-14 | API-12 | Completed | Pass | computer-live 9/9 (160 s); CMP-01 temporary: flag 1, switches off, five image copies, store [bin, state.json]; CMP-09 kept: switches on, the same copies, deleted (204), container gone; engine removed |
+| 2026-12-14 | — | Completed | Pass | round 3: AC-001 and AC-003 proven; final confidence 94%; next `/code_reviewer` |
