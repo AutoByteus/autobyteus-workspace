@@ -8,6 +8,7 @@
 | SR-002 | Design | Architecture design after the approved SR-001 basis | N/A | Approved requirements | Design Ready; approved by the founder | UC-001…UC-013; DEC-005 wording; FU-001, FU-002 | Node installs in the data folder, image copies with dsh after the system part (no system-level raise), one installer port, one node policy; launcher follow-ups |
 | SR-003 | Design | ARCH-REV-001 (Fail, Design Impact, round 1) | AR-001…AR-010 | Design Ready (SR-002) | Design Ready | DS-002, DS-003, DS-005, DS-008, DS-009; C-1…C-11 | Technical revision within the approved requirements; no behavior change |
 | SR-004 | Design | The founder asked about `AGY_CLI_DISABLE_AUTO_UPDATE` | U-05 | Design Ready (SR-003, ARCH-REV-002 Pass) | Design Ready | C-4 | Fact correction: agy's documented value is `true`, not `1` |
+| SR-005 | Requirements | The founder added a beta release (2026-12-14), during delivery | N/A | Approved (SR-002 basis) | Approved | REQ-013, AC-014, DEC-012; Out Of Scope | Delivery requirement added; no software, design or test change |
 
 ## Revision Entries
 
@@ -65,3 +66,10 @@
 - Finding: Google's Antigravity CLI troubleshooting page documents `export AGY_CLI_DISABLE_AUTO_UPDATE=true`. The design had `=1`, read from the binary's strings without a value (U-05).
 - Change: C-4 and Guidance For Implementation say `true`; U-05 is resolved in the investigation notes.
 - Next action: the implementation engineer, who is building SR-003 now, is told to use `true` in the catalog and the docker README.
+
+### SR-005 — Beta release added
+
+- Phase and classification: Requirements. The founder added a delivery requirement; he approved it in his own words. No use case, design, code or test changes, so no review round is needed.
+- Trigger: the founder, 2026-12-14, while the ticket was with the delivery engineer: "Let's add requirement to do beta release for this ticket".
+- Change: REQ-013 (beta release by RELEASE.md after finalization on `personal`), AC-014, DEC-012. The Out Of Scope line now excludes only a stable release, and the Architecture Phase Input constraint now allows publication through the beta.
+- Next action: the delivery engineer, who holds the ticket, is told to release the beta after finalization and report the tag, workflows and assets in Delivery Completed.

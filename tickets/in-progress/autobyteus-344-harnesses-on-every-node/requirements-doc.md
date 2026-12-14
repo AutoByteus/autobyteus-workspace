@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002` (wording of UC-007, DEC-005 and QR-003 aligned with DEC-002; no change of intended behavior, so the SR-001 approval stands)
+- Current solution revision ID: `SR-005` (the founder added a beta release to this ticket: REQ-013, AC-014, DEC-012). Earlier: SR-002 aligned the wording of UC-007, DEC-005 and QR-003 with DEC-002, with no change of intended behavior
 - Package identifier: `autobyteus-344-harnesses-on-every-node`
 - Request / ticket: Project Task `autobyteus-344`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's words of 2026-12-14
 - Requirements owner: Solution Designer
 - Date: 2026-12-14
-- Approved by and reference: `User` — the founder's answers in the Solution Designer conversation, 2026-12-14 (DEC-002: "for Mac or for Linux, the user normally installed by themselves but for our docker and for the computer feature … we make it available especially … Windows"; DEC-004: "of course anti-gravity should be there"); the other decisions are the Solution Designer's within the direction, founder informed
-- Exact approved requirements baseline / solution revision: this document at SR-001, with the SR-002 wording alignment (UC-007, DEC-005, QR-003)
+- Approved by and reference: `User` — the founder's answers in the Solution Designer conversation, 2026-12-14 (DEC-002: "for Mac or for Linux, the user normally installed by themselves but for our docker and for the computer feature … we make it available especially … Windows"; DEC-004: "of course anti-gravity should be there"); the other decisions are the Solution Designer's within the direction, founder informed. SR-005 (REQ-013 beta release): the founder, 2026-12-14, "Let's add requirement to do beta release for this ticket"
+- Exact approved requirements baseline / solution revision: this document at SR-005 (SR-001, the SR-002 wording alignment, and REQ-013 added at SR-005)
 - Behavior-defining supplements and their approved versions: None
 
 ## Problem And Desired Outcome
@@ -64,7 +64,7 @@ UC-001…UC-007, UC-009…UC-012. UC-013 (Mac/Linux desktop node and standalone 
 
 - Signing in (UC-008) and any credential handling; keys never in files, chat or logs.
 - New harnesses, and changes to how agents run on a harness.
-- Releasing the app or publishing an image (the founder's word, later).
+- A stable release (only the beta of REQ-013 is in scope; the founder's word, 2026-12-14).
 - Updating the desktop app itself.
 
 ### Non-Goals
@@ -103,6 +103,7 @@ None known.
 | REQ-010 | New Docker nodes no longer mount `<node>-workspace`; existing nodes and volumes are untouched | UC-010 | Should | FU-004 | F-10 | DEC-006 |
 | REQ-011 | The launcher's upgrade, update and status print one line when a newer launcher is published, with the reinstall command; no API quota; a failed fetch prints nothing | UC-011 | Could | FU-009 | — | DEC-008 |
 | REQ-012 | The PowerShell launcher's port selection is covered by a test that pwsh runs | UC-012 | Should | FU-006 | F-09 | DEC-007 |
+| REQ-013 | After finalization on `personal`, this ticket ships as a beta release by the project's release guide (`RELEASE.md`): the next `vX.Y.Z-beta.N` tag, its GitHub pre-release, and the server image and packages its release workflows publish (the beta moves `:beta`, never `:latest`) | UC-001…UC-004 | Must | Founder | RELEASE.md (Beta; Server Docker Release) | DEC-012 |
 
 ## Acceptance Criteria
 
@@ -121,6 +122,7 @@ None known.
 | AC-010 | REQ-010 | UC-010 | `new-container` (bash and PowerShell) | No `<node>-workspace` mount; existing nodes keep theirs | — | Launcher tests with fake docker |
 | AC-011 | REQ-011 | UC-011 | Older launcher installed | One line with the reinstall command; offline → nothing | — | Launcher tests |
 | AC-012 | REQ-012 | UC-012 | pwsh available | Port-selection test runs under pwsh and passes | — | Launcher tests |
+| AC-014 | REQ-013 | UC-001…UC-004 | Ticket finalized on `personal` | A `vX.Y.Z-beta.N` tag from the finalized `personal` exists as a GitHub pre-release; its release workflows succeeded and published the expected assets, including `autobyteus/autobyteus-server:X.Y.Z-beta.N` with `:beta` moved and `:latest` unchanged; the published image lists all five agent runtimes | A failed workflow is triaged and fixed by RELEASE.md, never by moving a tag by hand | Delivery engineer's release checks per RELEASE.md, recorded in the delivery report |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -173,6 +175,7 @@ None.
 | DEC-007 | FU-006 | Already fixed (`17cb3dc5b8`) | — | Keep the fix; add a pwsh-run test if none exists | Solution Designer | Decided |
 | DEC-008 | FU-009 | Small, not urgent, in the Task | — | Include: one line on upgrade, update and status | Solution Designer | Decided |
 | DEC-009 | dsh's npm `latest` is a release candidate | Updates take prereleases | Follow `latest`; or pin | Follow the vendor's `latest`, as for the other harnesses: dsh is a developer preview with no stable line; REQ-005 protects against a broken one | Solution Designer | Decided |
+| DEC-012 | Release this ticket? | The Task said "No release without his word"; nodes get dsh and the new install path only from a published release | (a) no release; (b) a beta release; (c) a stable release | (b), the founder's word (2026-12-14): "Let's add requirement to do beta release for this ticket". The delivery engineer releases by RELEASE.md (next beta number, signing readiness and pre-tag checks); no stable tag. The image keeps system level 3, so existing nodes accept the beta's server package | Founder | Decided |
 | DEC-010 | Evidence for AC-001: may a real dsh agent turn use the DeepSeek test key? | The only check left that dsh 0.3.0-rc.2 works with AutoByteus; it spends a test key | (a) one real turn on an isolated throwaway node from this commit's image, key from the test vault; (b) accept the listing and availability evidence only | (a), the founder's word (2026-12-14): "No worries can use any keys". Key read from `AUTOBYTEUS_TEST_VAULT` only, never printed or written to files or logs; isolated node and test data only | Founder | Decided |
 | DEC-011 | Evidence for AC-003: run the real Computer Engine test or accept the emulated computer runs? | Emulation leaves untested only the temporary flag's delivery through a real Computer Engine create; the real run takes ≈15 min and spends the vault's Anthropic, OpenAI and xAI test keys | (a) real isolated Computer Engine run (`computer-live.e2e.test.ts`) with the locally built image, no publication; (b) accept the emulated evidence | (a): the founder allowed any test keys (2026-12-14, "No worries can use any keys"), so AC-003 is validated as written. Keys from the test vault only, never printed; isolated computers only, none of his own | Founder | Decided |
 
@@ -192,11 +195,12 @@ None.
 | REQ-010 | UC-010 | AC-010 |
 | REQ-011 | UC-011 | AC-011 |
 | REQ-012 | UC-012 | AC-012 |
+| REQ-013 | UC-001…UC-004 | AC-014 |
 
 ## Architecture Phase Input
 
 - Approved use cases: UC-001…UC-013.
-- Constraints: running-agent rule; vendor terms; never the founder's nodes, containers or volumes; no image publication without his word.
+- Constraints: running-agent rule; vendor terms; never the founder's nodes, containers or volumes; publication only through the beta release of REQ-013 (DEC-012).
 - Deferred to design: install locations and layout, Node 24 for dsh, how strategies find node-installed copies, the post-update check, the image's system level.
 - Facts to verify: U-01…U-03, ASM-001.
 - Risks: dsh 0.3.0-rc.1 compatibility; vendors changing installers.
