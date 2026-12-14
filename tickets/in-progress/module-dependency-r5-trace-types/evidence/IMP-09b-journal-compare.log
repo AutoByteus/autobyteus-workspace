@@ -1,0 +1,9 @@
+# IMP-09b-journal-compare | bfbb10975f | 2026-12-14T06:53:18Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# env D=/tmp/98r5-imp-zKEmTVFz sh /tmp/98r5-imp-zKEmTVFz/cmp.sh
+journal bytes: identical
+before: 1270 bytes sha256 35d337edd72467035f0898abbd33ef3a1d53bebe6ab03d4cbfea1b6e14c087ea
+after:  1270 bytes sha256 35d337edd72467035f0898abbd33ef3a1d53bebe6ab03d4cbfea1b6e14c087ea
+runtimes rendered: 2
+=== runtime claude_agent_sdk · rendered 4 · omitted 7 · source 11
+=== runtime null · rendered 4 · omitted 7 · source 11
+# exit 0

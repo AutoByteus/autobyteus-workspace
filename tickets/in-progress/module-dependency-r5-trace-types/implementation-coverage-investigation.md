@@ -63,19 +63,19 @@ Typecheck proof (compile-time, not a test): C typecheck/build, S typecheck gate 
 
 No test is added, updated or removed (the design: literal oracles stay). The tests above already carry literal oracles for all four values, so no coverage gap is left for the change itself. To show those tests would catch the relevant mistakes, I run mutation checks on the changed tree (IMP-11): a wrong constant value, a wrong `case` label, a swapped `typeof` source, each expected to fail the right test and nothing else.
 
-## 5. Checks planned (final numbering in the handoff)
+## 5. Checks (final numbering; commits, commands and key lines are in the handoff's Checks Run table)
 
 | Check | Proves |
 | --- | --- |
 | IMP-01, IMP-07 | AC-001 inventory before and after, classified (§3) |
 | IMP-02 | `prepare:source` on the unchanged tree (setup; builds core, contracts, backend SDK, Prisma) |
-| IMP-03, IMP-09 | AC-003: journal bytes before and after (cmp) |
-| IMP-04, IMP-05 | AC-002: core recovery tests, memory unit folder, loop event-sequence snapshot unchanged |
+| IMP-03, IMP-09a/b | AC-003: journal bytes before and after (`cmp`) |
+| IMP-04a/b/c, IMP-05, IMP-05b | AC-002: core build, core `tsc -p tsconfig.json` classified, memory unit folder, recovery tests, loop event-sequence, snapshot untouched |
 | IMP-06 | AC-001: `pnpm check:module-cycles --ticket` (baseline 94/231/265, expect 0 new) |
 | IMP-08, IMP-10 | AC-003/AC-004: server journal tests; agent-memory and run-history tests |
-| IMP-11 | Mutations killed for the right reasons |
-| IMP-12–IMP-14 | Rule 12 fresh start: clean clone, `pnpm install --frozen-lockfile` only; server typecheck, server build, web typecheck |
-| IMP-15, IMP-16, IMP-17 | Licensing, hygiene, scope oracle; secret gate after committing |
+| IMP-11 | Mutations killed for the right reasons, all reverted |
+| IMP-12a–g | Rule 12 fresh start: clean clone, `pnpm install --frozen-lockfile` only; server typecheck, server build, built-path probe, web typecheck; core `tsc -p tsconfig.json` error count at the product commit and at the base |
+| IMP-13, IMP-14, IMP-15, IMP-16 | Licensing, hygiene, scope oracle, secret gate |
 
 ## 6. Gaps and what is not covered
 
