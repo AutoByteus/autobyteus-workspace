@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Project Task autobyteus-344 (founder's words 2026-12-14) | N/A | N/A | Approved | UC-001…UC-013, REQ-001…REQ-012 | Requirements drafted; the founder set the scope (DEC-002: harnesses in the AutoByteus image, not on the Mac/Linux desktop); DEC-004 asked |
 | SR-002 | Design | Architecture design after the approved SR-001 basis | N/A | Approved requirements | Design Ready; approved by the founder | UC-001…UC-013; DEC-005 wording; FU-001, FU-002 | Node installs in the data folder, image copies with dsh after the system part (no system-level raise), one installer port, one node policy; launcher follow-ups |
+| SR-003 | Design | ARCH-REV-001 (Fail, Design Impact, round 1) | AR-001…AR-010 | Design Ready (SR-002) | Design Ready | DS-002, DS-003, DS-005, DS-008, DS-009; C-1…C-11 | Technical revision within the approved requirements; no behavior change |
 
 ## Revision Entries
 
@@ -35,3 +36,23 @@
 - Follow-ups: FU-001 (Windows has no path to a newer image), FU-002 (four harnesses stay in the system part).
 - Classification: Large / High.
 - Next action: the configured handoff for Large / High: architecture review.
+
+### SR-003 — Architecture review round 1 corrections
+
+- Phase and classification: Design. A technical revision after ARCH-REV-001 (`Fail`, `Design Impact`, AR-001…AR-010, all within the approved requirements). No requirement and no behavior the founder was shown changes, so neither the requirements approval nor his design approval needs renewing.
+- Trigger: `design-review-report.md` round 1.
+- Corrections in `design-spec.md`:
+  - AR-001: the skipped-version rule (C-11). A failed check keeps latest N, so the `AUTO_FAILED` record stays until a newer version replaces it. Every update of a skipped version is refused with `VERSION_SKIPPED`, which records nothing. For a version the owner left, latest reads as installed. DS-005 is walked after the rollback.
+  - AR-002: each installer settles a verified outcome (C-10). The node installer owns its pre-check, switch, check through the shim, rollback and skip. `UserInstalls` owns today's success rule, moved. The status service applies one rule. `revertFailedSwitch` is removed.
+  - AR-003: DS-008, the copies-changed event (payload: runtime kind; only for DS-002's switches; dropped harmlessly before the listener is set). DS-009 is now the one row-visible path that installs a missing agent runtime; DS-002 installs nothing.
+  - AR-004: no `schemaVersion`; tolerant reader, exact writer.
+  - AR-005: `install.json` removed (the version is the folder name; entry and runner are in the catalog). Private Node lifecycle in C-6.
+  - AR-006: DS-002 refreshes image references and drops a `previous` equal to `active`.
+  - AR-007: the running-agent invariant states what holds.
+  - AR-008: "agent runtime" throughout; the new terms go into `GLOSSARY.md`.
+  - AR-009: `persistence/file` owns atomic writes, extended with `writeAtomicTextSync`.
+  - AR-010: citations `:328-359`, `:273-305`.
+- Evidence: investigation notes F-21 (records, pass, atomic write, glossary, guideline).
+- Follow-ups: FU-003 (added by the architecture reviewer: the kept cycle), not extended by this design.
+- Classification: Large / High (confirmed by the review).
+- Next action: back to architecture review (round 2).
