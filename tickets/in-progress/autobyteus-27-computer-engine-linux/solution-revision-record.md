@@ -44,6 +44,7 @@
 | SR-038 | Evidence Decision | API/E2E stop: pairing-requests-real-servers 3 nodes at 120 s | L53 DEC-037 | Supplementary 661 check cannot start in its budget on this HDD | Cause measured (disk-bound, healthy at about 180 s); scratch-copy run with raised deadlines; primary retest proceeds | UC-003; AC-002 | Evidence Decision to API/E2E; FU-27-11 urgent |
 | SR-039 | Evidence Decision | API/E2E stop: RLY-06 stage 3 no reply | L54 DEC-038 | Test host restarted on another port; kept computer's stored host address stale | Harness keeps the port across RLY-06's restart; rerun from RLY-06 | UC-003; AC-011 | Evidence Decision to API/E2E; FU-27-12 |
 | SR-040 | Evidence Decision + user decision | Delivery DR-001 Blocked | DEC-039, DEC-040 | Final evidence incomplete; QR-001 undecided; no merge authorization | Rerun relay suite at merged base; evidence standard for partial parts; final report; evidence into ticket; QR-001 to founder | AC-005/010/011/012, QR-001 | Evidence Decision to API/E2E; founder asked directly |
+| SR-041 | Evidence Decision | Delivery DR-002 Blocked | DEC-041 | AC-006 and QR-003 partial without DEC | AC-006 bounded risk accepted; QR-003 by measured parts (≥ about 36 Mbit/s) | AC-006, QR-003 | To API/E2E per rule; delivery when the founder answers |
 
 ## Revision Entries
 
@@ -349,3 +350,7 @@ Founder directly instructed Linux SD to disregard the Mac-suggested swap thresho
 ### SR-040 — 2026-12-14 · Closing the evidence after DR-001
 
 [DEC-039/040](handoff-evidence-sr040.md). Delivery merged origin/personal 5b7bc71aea (f5f9e4695e) and blocked finalization on four items. DEC-039 (SD): rerun the relay suite where autobyteus-344 meets the Linux VM (computer node image, kept runtime install, temporary flag). Prove the partial AC parts by cited tests where the code is not Linux-specific, by E tests or a live step where it is, otherwise Not proven to the SD. One final report, API-REV-003, with the evidence copied into the ticket. DEC-040 (QR-001, 34.3 and 31.9 s against 30 s from a stopped engine, VM boot on the HDD): Needs user, recommendation A (keep 30 s, record the HDD result, follow up on SSD). Merge authorization was asked of the founder in the same message.
+
+### SR-041 — 2026-12-14 · DEC-041 after DR-002
+
+[DEC-041](handoff-evidence-sr041.md). Delivery DR-002 (base 81bc988980, API-REV-003 standing) asked for AC-006 and QR-003. AC-006: the refusal logic is proven, and the real probe's negative outcomes are accepted as a bounded, untested risk (four direct calls with errno mappings). QR-003: the cached Install time (about 87 s) plus 963.7 MB of downloads meets 5 minutes at about 36 Mbit/s or faster; a timed real-connection Install stays unproven. Still with the founder: DEC-040 and the merge authorization.
