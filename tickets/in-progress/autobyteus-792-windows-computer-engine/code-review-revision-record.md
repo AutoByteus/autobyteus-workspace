@@ -559,3 +559,35 @@ None.
 - Remaining risks or uncertainty:
   - AC-B2 and AC-B10 remain Accepted Unverified Risk.
   - A failed `netstat` read and non-English Windows are covered by unit tests only.
+
+### CRR-017 — IR-014 (O-1 copy, base merge): Pass 9.95, CR-21 Low
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 16
+- Review scope: `Targeted Delta Review` of `5681b3c4d7` and `01057df23e`, plus the merges `17e97c25ce` and `10564ed112`, checked where the two sides meet (remerge diff: three test conflicts, nine import-only moves, catalog lines, no source conflict)
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` at `71591bda53` (IR-014); O-1
+- Relevant solution revision IDs: SR-031
+- Relevant architecture-review revision IDs: ARCH-REV-011
+- Relevant implementation revision IDs: IR-014
+- Relevant API/E2E revision IDs: API-REV-010
+- Relevant delivery revision IDs: the merge requested by the Delivery Engineer (no DR entry)
+- Prior authoritative result: Pass, 10/10 (CRR-015); test review Pass (CRR-016)
+- Current authoritative result: Pass, 9.95
+- What changed in the review result and why:
+  - **O-1:** each Windows screen's guidance names its own button, and Mac and Linux are unchanged.
+  - **The merge:** verified.
+  - **CR-21 (Low):** a changed test in group `settings` was missing from the Picked groups. It ran in the whole web suite.
+  - **Earlier review gap (mine):** `fileExplorerReopen.spec.ts` had failed since IR-005, and the reviews didn't catch it.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| O-1 (CRR-016) | Pending the copy decision | Resolved | SR-031, IR-014, `5681b3c4d7` | `PortConflictDetails.vue` `buttonLabel`; `WindowsSetup.spec.ts` en and zh-CN; IMP-176 rendered |
+| CR-1…CR-20 | Resolved | Resolved | — | Unchanged; whole web 7236 and Electron 688 pass after the merge |
+
+- New or remaining finding IDs: CR-21 (Low, category 11, a test-plan record)
+- Material score or classification changes: category 11 is 9.5; overall 9.95 (Pass)
+- Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty: fresh build_only runs are needed after the merge.

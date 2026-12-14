@@ -2,6 +2,27 @@
 
 ## Review Round Meta
 
+### Round 16 — Implementation Review, Targeted Delta plus base merge (CRR-017)
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-017`. Current Review Round: 16.
+- Review Scope: `Targeted Delta Review` of:
+  - IR-014's copy fix `5681b3c4d7` (SR-031, the O-1 decision);
+  - the test-only fix `01057df23e`;
+  - the base merges `17e97c25ce` (`origin/personal` `2102e534b9`) and `10564ed112` (`b8485fcf1b`, ticket documents only), checked where the two sides meet (`reusing-test-results.md`).
+  - Unaffected checks carry from CRR-015.
+- Review Scope Evidence:
+  - The remerge diff of `17e97c25ce` shows:
+    - three test conflicts: `ChatWorkspaceMenu.nativeFolder.spec.ts` and `ExtensionsManager.spec.ts` keep the ticket's content at the incoming paths, and `npm-before.spec.ts` stays deleted, because the ticket removed `scripts/lib/npm-before.mjs` in `e8eff1636c` and the incoming side only moved the test;
+    - nine moves that change imports only;
+    - the `TEST-CATALOG.md` lines;
+    - no source conflict.
+  - After the merge, the only non-document change is `01057df23e`.
+  - Handoff `71591bda53`. The merge rerun plan covers all four places where the sides meet: IMP-177…191.
+  - Since the merge, the project has a test catalog, so the Test Plan And Placement rows apply.
+- Trigger: IR-014, after CRR-016
+- Prior Review Round Reviewed: 15 (CRR-015, Pass), plus CRR-016 (test review, Pass with O-1)
+- Relevant revision IDs: implementation IR-014; solution SR-031; architecture review ARCH-REV-011.
+
 ### Round 15 — Implementation Review, Targeted Delta (CRR-015)
 
 - Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-015`. Current Review Round: 15.
@@ -393,11 +414,47 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 | 8 | `Naming Quality And Local Readability` | 10 | — |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | — |
 | 10 | `Cleanup Completeness` | 10 | — (CR-2 resolved) |
-| 11 | `Tests And API/E2E Readiness` | 10 | — (CR-11 resolved in CRR-008) |
+| 11 | `Tests And API/E2E Readiness` | 9.5 | CR-21 (Low). CR-11 resolved in CRR-008 |
 
-- Overall: **10 / 10** (CRR-015, Targeted Delta Review). CR-19 and CR-20 are resolved, so category 1 returns to 10. Earlier: CRR-014 scored 9.8 / 10 (Full Re-Audit of the IR-012 delta). **Fail:** category 1 is below the 9.2 bar because CR-19 (Medium) is open, along with CR-20 (Low). Every other category is 10. Earlier: CRR-012 scored 10 / 10 (Full Re-Audit of the IR-011 delta). CR-15 and CR-16 (category 1) are resolved. The transport-ownership, dependency, interface, size and test-readiness checks were rerun for the delta, with no new finding. Earlier: CRR-010 scored 10 / 10 (a Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
+- Overall: **9.95 / 10** (CRR-017, Targeted Delta Review plus the base merge). **Pass:** every category is at or above 9.2; category 11 has one Low (CR-21). Earlier: CRR-015 scored 10 / 10 (Targeted Delta Review). CR-19 and CR-20 are resolved, so category 1 returns to 10. Earlier: CRR-014 scored 9.8 / 10 (Full Re-Audit of the IR-012 delta). **Fail:** category 1 is below the 9.2 bar because CR-19 (Medium) is open, along with CR-20 (Low). Every other category is 10. Earlier: CRR-012 scored 10 / 10 (Full Re-Audit of the IR-011 delta). CR-15 and CR-16 (category 1) are resolved. The transport-ownership, dependency, interface, size and test-readiness checks were rerun for the delta, with no new finding. Earlier: CRR-010 scored 10 / 10 (a Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-017 status: **Pass, 9.95.** O-1 is resolved. One Low is open: CR-21, category 11, the test plan's group record.
+
+### Round 16 resolution and findings (CRR-017)
+
+**O-1 resolved** (`5681b3c4d7`, SR-031 as corrected at `f34dbbd224`):
+- `PortConflictDetails.vue` takes an optional `buttonLabel`. With it, the block shows the new `server.conflict.guidanceWindows`, in en and zh-CN, worded as in the design.
+- `WindowsSetup.vue` passes `windowsSetup.notAnswering.restart` (Restart AutoByteus), and `WindowsFirstStartView.vue` passes `windowsFirstStart.tryAgain` (Try again). `ServerLoading.vue` passes nothing, so Mac and Linux keep `server.conflict.guidance`.
+- **Tests:**
+  - `WindowsSetup.spec.ts` checks that each Windows screen names its own button text, in en and zh-CN, and never says "Restart Server";
+  - `PortConflictPresentation.spec.ts` checks that Mac and Linux are unchanged.
+  - IMP-176 renders it in en and zh-CN.
+
+**Merge:** correct where the two sides meet.
+- **Whole-tree checks:** both type gates are at their baselines (IMP-177, IMP-178). Integrated cycles find no new pair. The catalog check reports "3588 test files in 65 groups … OK" (IMP-180).
+- **Resolved and moved tests:** IMP-181 and IMP-182, then the whole suites: web 7236 passed / 3 skipped, Electron 688.
+- **This ticket's tests whose base changed:** the devkit tests, 117/117 (IMP-188).
+- **Incoming tests that exercise ticket code:** IMP-181, IMP-182, IMP-186.
+- **Stands:** the starter and WSL tests, because nothing under `autobyteus-server-ts/docker` changed.
+
+**The test-only fix** (`01057df23e`): `fileExplorerReopen.spec.ts`'s fake store gains `sharesThisComputersFiles`. That spec had been failing since IR-005 (`cd982944b9`).
+- **Earlier review gap (mine):** IR-005 added a property to a store that many tests fake. I accepted the hand-picked test runs without asking for a search of those fakes. Neither review nor API/E2E caught it until the whole suite ran.
+
+#### CR-21 — Low — category 11 — a changed test sits in a group the Test Impact Plan did not pick
+
+- **What:** `autobyteus-web/components/server/__tests__/PortConflictPresentation.spec.ts` changed in `5681b3c4d7`. It belongs to the catalog group `settings` (folder line `autobyteus-web/components/server/`, `TEST-CATALOG.md:925`). The handoff's Picked groups do not include `settings`, even though `ServerLoading.vue`, in that folder, renders the changed `PortConflictDetails`.
+- **Consequence:** small. The test was run, through the widened whole web suite (IMP-184), and it passes. What is wrong is the plan record, not the coverage.
+- **Required action (Local Fix, implementation):** add `settings` to IR-014's Picked groups, with that reason, citing IMP-184. This can go with the next implementation or delivery document update.
+
+**Test Plan And Placement:**
+
+| Check | Result |
+| --- | --- |
+| Tests changed outside the picked groups | `PortConflictPresentation.spec.ts`, in group `settings` → CR-21 |
+| Moved or added tests: folder and name | Pass. The six Windows specs sit under `desktop-shell/`. `nativeFolderConsumers` and `ChatWorkspaceMenu.nativeFolder` sit under `workspaces/`, `ExtensionsManager` under `extensions/`, `fileExplorerReopen` under `file-explorer/`. Each name says what it proves. `npm-before.spec.ts` is removed with its module. |
+| Catalog entries and check | Pass. Three folder lines were added, and `desktop-shell` names the Windows node and its screens. `check:test-catalog` reports OK (IMP-180). |
 
 CRR-015 status: **CR-19 and CR-20 are resolved and verified at `ce37ed5c8e`.** Every finding (CR-1…CR-20) is resolved in the code. The PC proof is next.
 
@@ -1126,6 +1183,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-017 added no follow-ups. The known `test:native-input-history` load failure is the base's, already sent as autobyteus-823 FU-001.
 - CRR-015 added no follow-ups.
 - CRR-014 added no follow-ups.
 - CRR-013 added no follow-ups: CR-17 and CR-18 are AC-B5 and AC-B15 in this ticket.
@@ -1139,6 +1197,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- CRR-017: Pass. CR-21 (Low, a test-plan record) is classed as an implementation `Local Fix`. It does not block.
 - CRR-015: Pass, so no classification applies.
 - **CRR-014:** CR-19 and CR-20 are both an implementation `Local Fix`. The design rule (DS-B2 step 0) already covers them, so no design change is needed. Task size `Large` and architectural risk `High` are unchanged.
 - **CRR-013 (failure-origin):**
@@ -1177,6 +1236,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-017: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-015: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-014: `/implementation_engineer`.
 - CRR-013: `/solution_designer` (Design Impact).
@@ -1194,6 +1254,9 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-017:
+  - **Fresh builds needed:** the Desktop and Server Docker build_only runs last passed at `ab74281aeb`, before the merge, and need a fresh run.
+  - **Merge rerun for API/E2E:** API-REV-010's PC evidence stands for the ticket's code, because the merge brought no source conflict and touches no Windows source. API/E2E's rerun is the four places where the sides meet, plus the renamed Windows screen text.
 - CRR-016 (test review, recorded here because it concerns source):
   - **O-1:** API-REV-010 found that the shared `server.conflict.guidance` on both Windows screens names "Restart Server", a button those screens do not have.
   - This is an earlier review gap of mine in CRR-014: I accepted the "no new copy" reuse without reading the copy in its new place.
@@ -1251,13 +1314,15 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-015, round 15, Targeted Delta Review)
+- Review Decision: **Pass** (CRR-017, round 16, Targeted Delta Review plus the base merge)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10 / 10, with every category at 10. CR-1…CR-20 are resolved, and no `Low` findings are open.
+- Score: 9.95 / 10. Category 11 is 9.5 (CR-21, Low); every other category is 10. CR-1…CR-20 and O-1 are resolved.
 - Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
-- Next: the PC checks listed under Residual Risks (CRR-015).
+- Next: fresh build_only runs; API/E2E's merge rerun and the screen text check; then the test-review status and delivery.
+
+Previous result (CRR-015): Pass, 10/10, Targeted Delta Review.
 
 Previous result (CRR-014): Fail, 9.8, an implementation `Local Fix` (CR-19, CR-20).
 - Material-Premise Gate (CRR-014): `Pass`. DS-B2 step 0 rests on CRR-013's PC evidence.
