@@ -3,7 +3,7 @@
 - Status: **Approved** for part 1 (FU-792-14), by the Solution Designer within the direction (the Task's first priority; the founder 2026-12-14: "we needed to work on this back fix right now after it's fixed though then we can release a new beta"). **Approved** for part 2 (840-F3), by the Solution Designer within the direction (DEC-4), and part 3 (the Linux's own files follow the app, from FU-792-01), within the founder's direction (DEC-7). The other parts are not yet engineered.
 - Requested by: `/project_task_manager` (Task autobyteus-840, Project project_a1377344-25db-482a-97cc-ecfdb0fb495a), on the founder's word.
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups`, branch `codex/autobyteus-840-windows-follow-ups`, base `origin/personal` `960f5cdd2f`; finalization target `personal`.
-- Current solution revision: SR-003.
+- Current solution revision: SR-004.
 - Source: `source-follow-ups-792.md` (the 13 rows).
 
 ## Phasing
@@ -44,7 +44,7 @@ Scope guardrail: only the order in which Your AutoByteus's desktop programs star
 | REQ-7 | The Linux's own files that AutoByteus writes (the root start script, WSL settings, the desktop's supervisor files and start scripts) are brought to the app's version before each start, keeping all data, without a new download | AC-7: on the founder's PC, a setup made from beta.2's or beta.3's archive, after updating to the next beta, runs the new files (part 2's wait among them) at its first start; data, sign-ins and shared folders unchanged |
 | REQ-8 | When the files already match, the start costs one short extra call and changes nothing | AC-8: a second start reports "unchanged" and writes nothing (test and PC log) |
 | REQ-9 | A failed update never leaves the Linux unable to start with its earlier files: files are checked before any is replaced, the version mark is written last, and a failure is logged and retried at the next start | AC-9: tests: a broken file in the bundle (fails the check) changes nothing; the start goes on with the earlier files |
-| REQ-10 | A new setup gets the same files from its archive, so its first start finds them unchanged | AC-10: the archive's mark equals the app's bundle (build check) |
+| REQ-10 | A new setup gets the same files from its archive, so its first start finds them unchanged | AC-10: the id of the layer in the released Windows app (`build-windows`) equals the mark in the released archive (`build-wsl`) |
 
 Scope guardrail: only the files the WSL build itself writes (the "Linux layer"). Not in scope: system packages, the base image, the in-image starter at `/opt/autobyteus/starter` and the built-in server package (the in-place update keeps the server current); replacing the base while keeping data stays FU-792-01, needed only when the system level moves, before stable (DEC-6).
 

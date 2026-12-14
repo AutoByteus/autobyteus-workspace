@@ -78,27 +78,31 @@ The files the WSL build writes on top of the base image, all from one folder **`
 
 System packages, the vncuser groups (the apt `RUN` in `Dockerfile.wsl`), the in-image starter and the built-in server package stay in the image (system level; not in the layer).
 
+**The layer's contract with the image (AR-002).** The layer follows the app, while everything it relies on stays as the user's imported archive has it: `/usr/bin/node`, `bash`, `tar`, `mktemp`, `setpriv`, `supervisord`, `base.conf`, `start-vnc.sh` and the in-image starter with its flags. **Invariant:** layer files use only what every released archive has (today: v1.5.17-beta.2's; `git diff v1.5.17-beta.2 HEAD -- docker/wsl docker/starter` is empty apart from this Task). A change that needs more (a new package, a newer starter) goes through FU-792-01's base swap, not the layer. The same text heads `install-wsl-layer.sh` as a comment.
+
+**The layer's bytes are the same on every OS (AR-001).** The archive is built on Linux (`build-wsl`, `ubuntu-latest`) and the app on Windows (`build-windows`, `windows-2022`, `core.autocrlf` on), and the id is a hash of the bytes. A new root **`.gitattributes`** line `autobyteus-server-ts/docker/wsl/layer/** text eol=lf` makes every checkout write these files with LF, so both builds pack the same bytes.
+
 ## `install-wsl-layer.sh <dir>` (new, runs as root in the Linux)
 
 1. **Its id:** `sha256sum` over the fixed list of source files above, in that order, hashed again (`--id <dir>` prints only this). A missing listed file fails.
 2. **Unchanged:** if `/etc/autobyteus/wsl-layer-id` holds the id, print `LAYER unchanged <id>` and exit 0, writing nothing (REQ-8).
 3. **Stage and check first (REQ-9):** in a new root-only folder `/etc/autobyteus/.layer-staging`, make every file: copies, `desktop-wsl.conf` with `node desktop-programs.mjs generate` then `check`, `start-vnc-wsl.sh` with the `sed` and its `grep`, `bash -n` on each shell script. Any failure exits non-zero before anything is replaced.
-4. **Replace:** for each file, `install -o root -g root -m <mode>` to `<target>.new` in the target's own folder, then `mv -fT` over the target (one rename each). Note whether `/etc/wsl.conf` changed (`cmp`).
+4. **Replace:** first write every file with `install -o root -g root -m <mode>` to `<target>.new` in the target's own folder (absolute paths). Only when all are written, `mv -fT` each over its target, `/etc/wsl.conf` last. Note whether `/etc/wsl.conf` changed (`cmp`).
 5. **Mark last:** write the id to `/etc/autobyteus/wsl-layer-id` the same way, remove the staging folder, print `LAYER installed <id>`, plus ` restart` when `wsl.conf` changed (WSL reads it only when the Linux boots).
 6. A `LAYER_ROOT` variable (default empty) prefixes every absolute path, for tests only.
 
 ## The image build (REQ-10)
 
-`Dockerfile.wsl`: keep the apt `RUN`; replace the three `COPY` lines and the generate `RUN` with `RUN --mount=type=bind,source=layer,target=/tmp/layer bash /tmp/layer/install-wsl-layer.sh /tmp/layer`. `check-archive.sh`: also check `/etc/autobyteus/wsl-layer-id` equals `install-wsl-layer.sh --id` of the checkout's `layer/`, and that `wait-for-x-wsl.sh` is executable; the existing checks stay.
+`Dockerfile.wsl`: keep the apt `RUN`; replace the three `COPY` lines and the generate `RUN` with `RUN --mount=type=bind,source=layer,target=/tmp/layer bash /tmp/layer/install-wsl-layer.sh /tmp/layer`. `check-archive.sh`: also check `/etc/autobyteus/wsl-layer-id` equals `install-wsl-layer.sh --id` of the checkout's `layer/` (the bind path `/archive-check/layer/`), and that `wait-for-x-wsl.sh` is executable; the existing checks stay.
 
 ## The app
 
-1. **Build (`autobyteus-web/build/scripts/build.ts`, Windows only):** pack `resources/wsl-layer.tar` from `../autobyteus-server-ts/docker/wsl/layer/` with the `tar` package (regular files only, no owners); `win.extraResources: [{ from: 'resources/wsl-layer.tar', to: 'wsl-layer.tar' }]`.
+1. **Build (`autobyteus-web/build/scripts/build.ts`, Windows only):** pack `resources/wsl-layer.tar` from `../autobyteus-server-ts/docker/wsl/layer/` with the `tar` package (regular files only, no owners); `win.extraResources: [{ from: 'resources/wsl-layer.tar', to: 'wsl-layer.tar' }]`. **Before packing, check the bytes (AR-001):** the build fails if any layer file contains `\r`; when `CI` is set (every release build), it also fails if any file differs from `git show HEAD:<path>`. A local build with uncommitted layer edits only warns. The id algorithm stays only in `install-wsl-layer.sh`.
 2. **`WslHost` (`electron/windows/wslHost.ts`):** a new `rootWithInput(script: string, input: Buffer, timeout)` that spawns `wsl.exe -d <name> -u root --exec /bin/bash -c <script>` with the same reduced `environment()`, writes `input` to stdin, and resolves with stdout or rejects with exit code and stderr. It stays the one place Windows programs are started.
 3. **New `electron/windows/wslLayer.ts`:** `syncWslLayer(host, bundlePath)` reads the bundle and runs this fixed script (no user data in it):
    `set -eu; umask 077; d=$(mktemp -d /run/autobyteus-layer.XXXXXX); trap 'rm -rf -- "$d"' EXIT; tar -x --no-same-owner -f - -C "$d"; bash "$d/install-wsl-layer.sh" "$d"`.
-   It uses only `bash`, `mktemp` and `tar`, which every earlier archive has. It returns `{ state: 'unchanged' | 'installed', id, restart }` from the `LAYER` line; anything else is an error. Timeout 120 s.
-4. **`WindowsServerManager.prepareStart` (`electron/server/windowsServerManager.ts`):** after its existing stop of a running node, call `syncWslLayer` with `join(process.resourcesPath, 'wsl-layer.tar')`. Log the result. On `restart`, `host.terminate()` before the hold, so WSL reads the new `wsl.conf`. On an error, log it (with stderr) and start with the earlier files; the next start tries again (REQ-9). No bundle (development run): log and skip. No new screen or text.
+   It uses only `bash`, `mktemp` and `tar`, which every earlier archive has. It returns `{ state: 'unchanged' | 'installed', id, restart }` from the `LAYER` line; anything else is an error. Timeout 120 s; it takes the start's abort signal.
+4. **`WindowsServerManager.prepareStart` (`electron/server/windowsServerManager.ts`):** after its existing stop of a running node, call `syncWslLayer` with `join(process.resourcesPath, 'wsl-layer.tar')`. Log the result. On `restart`, `host.terminate()` before the hold, so WSL reads the new `wsl.conf`. On an error, log it (with stderr) and start with the earlier files; the next start tries again (REQ-9). A development run (`app.isPackaged` false): log and skip. A packaged app without the bundle is an error, logged as above. No new screen or text.
 
 **Order on an existing install after an app update:** app start → `prepareStart` (stop, layer sync) → hold `autobyteus-wsl-start --start` (now the new script) → health → DS-B4 updates the server to the app's version in place. On a new setup: import → first start → `LAYER unchanged` (REQ-10).
 
@@ -110,10 +114,11 @@ System packages, the vncuser groups (the apt `RUN` in `Dockerfile.wsl`), the in-
 - `desktop.test.mjs`, `start.test.mjs`: paths updated to `layer/`.
 - `wslLayer.spec.ts` (new): parses both `LAYER` lines; rejects other output; passes the fixed script and the bundle bytes.
 - `windowsServerManager.spec.ts`: the sync runs after the stop and before the hold; `restart` terminates before the hold; a failed sync is logged and the hold still runs; no bundle skips.
-- The build: the Windows build's `wsl-layer.tar` lists exactly the layer files.
+- The build: the Windows build's `wsl-layer.tar` lists exactly the layer files; a layer file with `\r` fails the build; under `CI`, a file that differs from `HEAD` fails it.
 - The WSL archive build and `check-archive.sh` pass, with the id check (AC-10).
-- On the founder's PC (API/E2E): the existing setup (beta.2's archive, updated to beta.3) updated to the next beta: the first start logs `LAYER installed`, the files match, part 2's AC-4 passes without a reinstall, the data, sign-ins and shared folders are unchanged (AC-7); the next start logs `unchanged` (AC-8).
+- **The released bytes (AC-10, AR-001):** on the next beta's (or a `build_only` run's) artifacts, `install-wsl-layer.sh --id` over the `wsl-layer.tar` extracted from the `build-windows` installer equals the `/etc/autobyteus/wsl-layer-id` of the `build-wsl` archive.
+- On the founder's PC (API/E2E), with the `build-windows` artifact (the next beta or a `build_only` run), never a local Mac build: the existing setup (beta.2's archive, updated to beta.3) updated to the next beta: the first start logs `LAYER installed`, the files match, part 2's AC-4 passes without a reinstall, the data, sign-ins and shared folders are unchanged (AC-7); the next start logs `unchanged` (AC-8).
 
 ## Change scope
 
-Modifies: `autobyteus-server-ts/docker/wsl/` (the files move into `layer/`; new `install-wsl-layer.sh`; `Dockerfile.wsl`; `check-archive.sh`; tests), `autobyteus-web/build/scripts/build.ts`, `autobyteus-web/electron/windows/{wslHost.ts, wslLayer.ts (new)}`, `autobyteus-web/electron/server/windowsServerManager.ts`, and their tests. Leaves alone: the Docker image, the setup's import, the server's in-place update, system packages and the base (FU-792-01's base swap, before stable). Part 2's design stands; its `Dockerfile.wsl` and `check-archive.sh` items are absorbed here.
+Modifies: the root `.gitattributes` (new, one line), `autobyteus-server-ts/docker/wsl/` (the files move into `layer/`; new `install-wsl-layer.sh`; `Dockerfile.wsl`; `check-archive.sh`; tests), `autobyteus-web/build/scripts/build.ts`, `autobyteus-web/electron/windows/{wslHost.ts, wslLayer.ts (new)}`, `autobyteus-web/electron/server/windowsServerManager.ts`, and their tests. Leaves alone: the Docker image, the setup's import, the server's in-place update, system packages and the base (FU-792-01's base swap, before stable). Part 2's design stands; its `Dockerfile.wsl` and `check-archive.sh` items are absorbed here.

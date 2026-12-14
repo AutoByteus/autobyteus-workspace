@@ -9,3 +9,4 @@
 - Workspace: worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups`, branch `codex/autobyteus-840-windows-follow-ups` (part 1 released as v1.5.17-beta.3 by delivery; part 2 with the implementation engineer).
 - Next: architecture review; on Pass, implementation of parts 2 and 3 together, API/E2E on the founder's PC (AC-4, AC-7, AC-8), then the next beta.
 - Route: sent to `/architecture_reviewer` on 2026-12-14 (rule: Architecture Design Complete with architectural_risk=High).
+- ARCH-REV-001 Fail (AR-001, AR-002) answered in SR-004; re-review requested 2026-12-14. DEC-8: the base swap waits until after stable.
