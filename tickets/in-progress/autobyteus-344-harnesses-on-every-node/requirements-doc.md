@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (wording of UC-007, DEC-005 and QR-003 aligned with DEC-002; no change of intended behavior, so the SR-001 approval stands)
 - Package identifier: `autobyteus-344-harnesses-on-every-node`
 - Request / ticket: Project Task `autobyteus-344`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's words of 2026-12-14
 - Requirements owner: Solution Designer
 - Date: 2026-12-14
 - Approved by and reference: `User` — the founder's answers in the Solution Designer conversation, 2026-12-14 (DEC-002: "for Mac or for Linux, the user normally installed by themselves but for our docker and for the computer feature … we make it available especially … Windows"; DEC-004: "of course anti-gravity should be there"); the other decisions are the Solution Designer's within the direction, founder informed
-- Exact approved requirements baseline / solution revision: this document at SR-001
+- Exact approved requirements baseline / solution revision: this document at SR-001, with the SR-002 wording alignment (UC-007, DEC-005, QR-003)
 - Behavior-defining supplements and their approved versions: None
 
 ## Problem And Desired Outcome
@@ -39,7 +39,7 @@
 | UC-004 | System | Background check on a node running the AutoByteus image (Docker node, kept computer, Windows app's node) finds a newer harness version | The node installs it without the user acting; waits while that harness's agents run; then checks it | Check fails → the previous version is restored and the failure shown; download fails → previous version stays, retried at the next pass | Changed | Desktop's own node only, switch off by default, no recovery (F-04) | Every node running the image, on by default, recoverable. A temporary computer uses the image's versions (it lives briefly; each release image brings current ones) | Supported Normal Scenario (founder) |
 | UC-005 | User | Owner presses Update on Settings → Agent Runtimes | As UC-004, now | Refused while agents run (preserved wording) | Changed | Desktop's own node only | Every node that runs the image, and the Mac/Linux desktop's own node as today | Supported Normal Scenario |
 | UC-006 | User | Owner goes back to the previous version of a harness | Previous version restored; automatic updates skip the version he left until a newer one appears | No previous version → not offered | New | No current supported behavior | Proposed: a "Use previous version" action on the row | Supported Explicit Edge Scenario (Task: "a bad new version must be recoverable") |
-| UC-007 | User | Owner turns automatic harness installs and updates off for a node | The node stops installing and updating; installed harnesses stay | — | Changed | Per-kind switch exists (desktop) | Setting on every node, on by default | Supported Normal Scenario |
+| UC-007 | User | Owner turns automatic harness installs and updates off for a node | The node stops installing and updating; installed harnesses stay | — | Changed | Per-kind switch exists (desktop) | Setting on every long-lived node that runs the image, on by default there; the Mac/Linux desktop's own node keeps today's switch (off by default) | Supported Normal Scenario |
 | UC-008 | User | Owner signs in to a harness | Unchanged: the harness's own login (browser, command line or API key) | Unchanged | Passing through | agent_runtimes.md | Same as current | Supported Normal Scenario |
 | UC-009 | Operational | A Docker node is upgraded (new image) or its server updated in place; a kept computer is rebuilt for a new release; the Windows app is updated | Harnesses and their logins are kept; no harness is downgraded | — | Changed | Upgrade replaces harnesses with the image's (F-01, 305 FU-002) | Harnesses survive both | Supported Normal Scenario |
 | UC-010 | Operational | Owner creates a Docker node with the launcher | `<node>-workspace` is no longer mounted for new nodes (FU-004) | — | Changed | Mounted, likely unused (F-10) | Not mounted on new nodes; existing nodes unchanged | Supported Normal Scenario |
@@ -132,7 +132,7 @@ None known.
 | --- | --- | --- | --- | --- | --- |
 | QR-001 | REQ-001 | Operability | Installs run in the background; the node and its UI are usable during them | Every node | E2E |
 | QR-002 | REQ-009 | Security | Installs only from the vendor's official source over HTTPS; nothing modified; no credential read or written | Every node | Review |
-| QR-003 | REQ-001 | Operability | Disk: about 2 GB for the five harnesses (measured), shown to the owner where installs are explained | Desktop | — |
+| QR-003 | REQ-001 | Operability | Disk: about 2 GB for the five harnesses (measured), up to twice that while a previous version is kept; stated in the Docker and computer docs | Nodes that run the image | Docs review |
 
 ## Data Continuity And Acceptable Loss
 
@@ -168,7 +168,7 @@ None.
 | DEC-002 | On the desktop, does the node install the harnesses on the user's computer? | ≈2 GB of other companies' programs on his computer | (a) automatically; (b) ask once; (c) one-click; (d) not on the Mac/Linux desktop: the harnesses live in the AutoByteus image (Docker nodes, computers, the Windows app's WSL node) | (d), the founder's choice (2026-12-14): "for Mac or for Linux, the user normally installed by themselves but for our docker and for the computer feature … we make it available especially … Windows". It keeps the user's computer untouched, isolates agents' shells, and needs one Linux setup instead of one per OS | Founder | Decided |
 | DEC-003 | Where do the harnesses live in the image, and where do updates go? | Temporary computers start often; updates must survive rebuilds and work as `vncuser` | Baked into the image; updates in a place that persists and the node's user can write | Baked into the image (a computer must not download ≈2 GB at each start; founder agreed to the computer approach). Where updates and the previous version are kept is a design decision (persisting volume or data folder per node kind) | Solution Designer (after the founder's DEC-002) | Decided |
 | DEC-004 | Antigravity inside the published image | Google grants no redistribution that I found; Claude Code allows preinstalling under its conditions (met) | (a) keep `agy` in the image as today; (b) install it from Google at a node's first start | (a), the founder's decision (2026-12-14): "of course anti-gravity should be there right isn't it because it's also a harness with support". All five harnesses are baked into the image; the terms finding stays recorded (F-08) | Founder | Decided |
-| DEC-005 | Automatic updates default | Founder: "automatically updates" | Off today, desktop only | On by default on every node; waits while agents run; checked after update; previous version restored on failure | Solution Designer (founder's words) | Decided |
+| DEC-005 | Automatic updates default | Founder: "automatically updates" | Off today, desktop only | On by default on every long-lived node that runs the image (Docker node, kept computer, Windows app's node); waits while agents run; checked after update; previous version restored on failure. The Mac/Linux desktop's own node keeps today's switch, off by default (DEC-002: the user installs there). Worded at SR-002 to match DEC-002; no change of intent | Solution Designer (founder's words) | Decided |
 | DEC-006 | FU-004 `<node>-workspace` | User files may be in it | (a) inspect his volumes (needs approval and backup); (b) stop mounting on new nodes only | (b): no existing node or volume is touched, so no approval or backup is needed; existing nodes keep the mount until he decides | Solution Designer | Decided |
 | DEC-007 | FU-006 | Already fixed (`17cb3dc5b8`) | — | Keep the fix; add a pwsh-run test if none exists | Solution Designer | Decided |
 | DEC-008 | FU-009 | Small, not urgent, in the Task | — | Include: one line on upgrade, update and status | Solution Designer | Decided |
