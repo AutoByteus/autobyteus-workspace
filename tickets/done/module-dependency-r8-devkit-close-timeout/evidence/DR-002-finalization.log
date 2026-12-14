@@ -1,0 +1,128 @@
+# DR-002 finalization evidence | autobyteus-98 Round 8 (autobyteus-101) | module-dependency-r8-devkit-close-timeout | delivery engineer | 2026-12-14 UTC
+# Authority: DEC-005 (standing user rule) and the Task 101 constraints (re-fetch before the merge; tell the Project Task Manager the merge commit). No release, publish, version change or tag (DEC-001).
+
+=== 1. Commits
+base origin/personal before the merge:      2a697882e3493be3b0a62ad779542493ad2f7c52 (fetched 14:37:32, 14:41:53, 14:47:38 and, immediately before the push, 14:51:23 UTC; unchanged)
+ticket head before the base merge:          5c2080488e6e686e971e3f875cf9d21169a7ea9d
+base merge (checked in DR-001):             ad393cbc7b7d620c249bf83fb2b1e945024ba57a
+ticket archive commit:                      33f7c26c6eefd76d99d1b9ff417146117fbf8b8e (120 renames, 6 additions; 126 files in tickets/done/module-dependency-r8-devkit-close-timeout)
+--no-ff merge into personal (pushed):       1ab132b7bda72da9d41f04338517aa00aba45d21 (parents 2a697882e3, 33f7c26c6e)
+merge tree equals ticket tree:              db3039f6c182 / db3039f6c182
+
+=== 2. The guide's dry run (RELEASE.md, Application SDK packages, Dry run): push the ticket branch, confirm its verify run
+scripts/check_secrets.sh origin/personal..codex/module-dependency-r8-devkit-close-timeout (before the first push of the branch): scanning 12 commits, PASS (no secrets found)
+git push origin codex/module-dependency-r8-devkit-close-timeout: new branch, tip 33f7c26c6e (14:43 UTC)
+gh run list --workflow release-application-sdk.yml --branch codex/module-dependency-r8-devkit-close-timeout: run 49312458370, event push, headSha 33f7c26c6eefd76d99d1b9ff417146117fbf8b8e
+gh run watch 49312458370 --exit-status: exit 0. Result: conclusion success. Jobs: "Verify the four packages" success (3m27s), "Publish to npm" skipped (a branch run never reaches the credential; publish needs an application-sdk-v* tag, none was created).
+Verify job steps, all passed: Test the publish step with the real npm; Install dependencies; Build the four packages; Test the four packages; Check the versions and, for a tag, the tag and the minimum AutoByteus version; Pack, inspect and install the packed packages from an empty folder; Dry-run npm publish for each tarball; Keep the verified tarballs.
+These cover the two registry legs API/E2E could not run offline (the application-sdk:verify-packed install and the npm@^11.5.1 publish-step unit test).
+
+=== 3. Merge incident: git printed "fatal: stash failed" and merged nothing
+The first command, git merge --no-ff -q -F <message> codex/module-dependency-r8-devkit-close-timeout on finalize/module-dependency-r8-devkit-close-timeout, printed "fatal: stash failed". HEAD stayed on the base 2a697882e3 (no merge commit, no stash entry, working tree untouched, the ticket branch intact). The gates that ran in the same command afterwards ran on the unmerged base: the Secret Gate said "scanning 0 commit(s)" and the module-cycle check showed devkit 12/29/2 with 0 removed pairs. Those results were discarded and their logs deleted. The command was repeated without -q, the merge succeeded, and every gate was rerun on the real merge (section 4). Nothing was pushed in between. The cause was not found; the repeat is identical to the first call apart from -q and GIT_TRACE.
+After the merge, HEAD's two parents were checked against the expected commits before any gate ran (HEAD^1 = base, HEAD^2 = ticket tip, merge tree = ticket tree).
+
+=== 4. Gates on the merge commit 1ab132b7bd
+--- gate log: fin-secrets
+Mon Dec 14 14:50:57 UTC 2026
+1ab132b7bda72da9d41f04338517aa00aba45d21
+# scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 13 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+Mon Dec 14 14:50:58 UTC 2026
+
+--- gate log: fin-cycles
+Mon Dec 14 14:50:58 UTC 2026
+1ab132b7bda72da9d41f04338517aa00aba45d21
+# pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/module-dependency-r8-devkit-close-timeout
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 2a697882e3493be3b0a62ad779542493ad2f7c52
+base:      2a697882e3493be3b0a62ad779542493ad2f7c52
+candidate: 1ab132b7bda72da9d41f04338517aa00aba45d21 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4786 source files in 17 scopes (base), 4787 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 49 -> 50; depth 1 12/29/2 -> 12/28/1; depth 2 12/29/2 -> 12/28/1; depth 3 12/29/2 -> 12/28/1
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2366; depth 1 83/672/77; depth 2 305/1936/114; depth 3 396/2476/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 468; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1650; depth 1 21/72/11; depth 2 169/977/70; depth 3 212/1227/79
+  total pairs: depth 1 94 -> 93; depth 2 229 -> 228; depth 3 263 -> 262
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-application-devkit/src depth 1: development <-> engine
+  gone autobyteus-application-devkit/src depth 2: development <-> engine
+  gone autobyteus-application-devkit/src depth 3: development <-> engine
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+Mon Dec 14 14:51:08 UTC 2026
+
+--- gate log: fin-licensing
+Mon Dec 14 14:51:08 UTC 2026
+1ab132b7bda72da9d41f04338517aa00aba45d21
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9890
+# exit 0
+Mon Dec 14 14:51:11 UTC 2026
+
+--- gate log: fin-hygiene
+Mon Dec 14 14:51:11 UTC 2026
+1ab132b7bda72da9d41f04338517aa00aba45d21
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 122326
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+Mon Dec 14 14:51:14 UTC 2026
+
+--- gate log: fin-catalog
+Mon Dec 14 14:51:14 UTC 2026
+1ab132b7bda72da9d41f04338517aa00aba45d21
+# pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r8-devkit-close-timeout
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3595 test files in 65 groups, 718 folder lines; OK
+# exit 0
+Mon Dec 14 14:51:18 UTC 2026
+
+=== 5. Push
+git push origin HEAD:personal (normal push, no force): 2a697882e3..1ab132b7bd
+git ls-remote origin refs/heads/personal: 1ab132b7bda72da9d41f04338517aa00aba45d21 (equals the merge commit)
+
+=== 6. The workflow run the push to personal started (verify only)
+run 49314087822, event push, headBranch personal, headSha 1ab132b7bda72da9d41f04338517aa00aba45d21: conclusion success; "Verify the four packages" success, "Publish to npm" skipped.
+
+=== 7. The user's checkout (/home/autobyteus/workspace/autobyteus-workspace)
+before: branch personal, HEAD 0de9c32a7c04ade59cd30a387ae02a91406ffc99, local-only commits 0, one tracked modification, 16 commits behind (3 incoming base commits and 13 of ours); untracked: .claude/, autobyteus-application-sdk-contracts/dist/, task-plans/, web-ui-sites/
+git merge --ff-only origin/personal: succeeded (git refuses when an update would overwrite a local change; it did not). HEAD 1ab132b7bda72da9d41f04338517aa00aba45d21; local-only commits 0; tracked modifications 0 afterwards; the same four untracked paths; the moved module is present at autobyteus-application-devkit/src/engine/close-within-timeout.ts.
+Note: the one tracked modification seen before the update is gone afterwards. It was not a stash (no stash entry exists) and git raised no error, so no local change was overwritten; which file it was was not recorded.
+
+=== 8. Cleanup (before the records-only commit)
+git push origin --delete codex/module-dependency-r8-devkit-close-timeout: deleted. The branch existed only for the dry run; its tip 33f7c26c6e is an ancestor of personal, so every commit stays reachable.
+git branch -d codex/module-dependency-r8-devkit-close-timeout: deleted (merged into personal).

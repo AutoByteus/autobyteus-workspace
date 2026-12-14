@@ -1,5 +1,25 @@
 # autobyteus-98 · Round 8 (autobyteus-101) · The devkit's close-within-timeout primitive moves to `engine/`
 
+## DR-002 · 2026-12-14 UTC · Merged and pushed to personal
+
+Finalized under the standing rule DEC-005 and the Task 101 constraints (re-fetch before the merge; tell the Project Task Manager the merge commit): no separate question, because the round passed its reviews and validation and no scope, release or `Needs user` decision was open. Task autobyteus-98 stays open.
+
+- `origin/personal` was still `2a697882e3` at 14:37, 14:41, 14:47 and 14:51 UTC (fetched again immediately before the push), so the DR-001 results stand on the merged state.
+- **The guide's dry run passed before the merge.** RELEASE.md asks for it when a change touches an SDK package: after the Secret Gate (12 commits, PASS) the ticket branch was pushed, and the SDK workflow's run `49312458370` on it succeeded: `Verify the four packages` passed in 3 minutes 27 seconds (build, the four packages' tests, versions, pack and install from an empty folder, the `npm@^11.5.1` publish-step test, `npm publish --dry-run`) and `Publish to npm` was skipped. That run covers the two registry legs API/E2E could not run offline. The push to `personal` started the same verify-only workflow (run `49314087822`): success, publish skipped. Nothing was published and no tag was created. The remote ticket branch (it existed only for the dry run) was deleted after the merge; its tip `33f7c26c6e` stays reachable from `personal`.
+- Ticket archive commit **`33f7c26c6eefd76d99d1b9ff417146117fbf8b8e`** moved the folder to `tickets/done/module-dependency-r8-devkit-close-timeout` (120 renames, 6 additions). The `--no-ff` merge is **`1ab132b7bda72da9d41f04338517aa00aba45d21`** (first parent `2a697882e3`, second `33f7c26c6e`), and its tree equals the ticket's tree. **This is the merge commit for the Project Task Manager.**
+- On the merge commit: the strict `pnpm check:module-cycles` (devkit 12/28/1 at every depth; 94 / 229 / 263 to 93 / 228 / 262; `development <-> engine` gone at all three depths; 0 new), licensing, repository artifact hygiene, `pnpm check:test-catalog` (3,595 files, 65 groups) and the Secret Gate over 13 commits all passed. A normal push (`2a697882e3..1ab132b7bd`) updated `personal`, and `ls-remote` confirmed the exact merge. [Finalization evidence](evidence/DR-002-finalization.log).
+- **One incident, caught before anything was pushed:** the first merge command printed `fatal: stash failed` and merged nothing; the gates that ran right after it ran on the unmerged base (they scanned 0 commits and showed no change), so I discarded them, repeated the merge, checked both parents and the tree, and reran every gate on the real merge. The cause was not found.
+- The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` was on `personal` with 0 local-only commits and was fast-forwarded with `git merge --ff-only` (`0de9c32a7c` to the merge, 16 commits). It showed one tracked modification before the update and none after; git raised no error, so no local change was overwritten, but I did not record which file it was. Its untracked paths (`.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/`, `web-ui-sites/`) were not touched. A records-only commit that follows this one carries the DR-002 records; `personal` and the checkout are fast-forwarded to it too.
+- Cleanup: the merged local and remote `codex/module-dependency-r8-devkit-close-timeout` branches are deleted; the dedicated worktree, the `finalize/` branch and the scratch folder are removed after the records-only commit. Generated `dist/` folders stay out of Git.
+- No release, publish, version change or tag. Rollback: revert the merge against its first parent.
+- Follow-ups for the Solution Designer: [FU-001](follow-ups.md) and [FU-002](follow-ups.md) (not urgent: send them when the ticket leaves the team), [FU-003](follow-ups.md) (urgent, already sent as Task autobyteus-827; still red on the new base).
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "finalizing", DR-002 above supersedes it.
+
+---
+
 ## DR-001 · 2026-12-14 UTC · Verified locally; finalizing under DEC-005
 
 Task autobyteus-98 stays open. This round takes the smallest remaining rank-4 cut, the devkit's process lifetime: the engine controller imported `closeWithinTimeout` and `ProcessShutdownTimeoutError` from `development/development-process-lifetime.ts`, and that file is used by the development commands, so `development` and `engine` depended on each other.

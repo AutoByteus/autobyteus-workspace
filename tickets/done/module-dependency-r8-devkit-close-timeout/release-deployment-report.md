@@ -1,5 +1,33 @@
 # Delivery report · Round 8 · autobyteus-98 (autobyteus-101) / module-dependency-r8-devkit-close-timeout
 
+## DR-002 · 2026-12-14 UTC · Finalization
+
+**Authority.** DEC-005 (standing user rule): a round that passes its reviews and validation is archived, merged `--no-ff` and pushed to `personal` without a separate question. No release, publish, version change or tag (DEC-001). Task 101 adds: re-fetch before the merge (done), and tell the Project Task Manager the merge commit (given to the Solution Designer in the terminal message, see below). Scope, release and any `Needs user` decision still go to the user; none was open.
+
+**Review and verification.** Requirements and design unchanged since SR-001 and SR-002. Small / Low direct route plus the standing review rule: [ARCH-REV-001](design-review-report.md) Pass 10.0, [CRR-001](code-review-report.md) Pass 10/10, [API-REV-001](api-e2e-execution-coverage-report.md) Pass 95.2%. AC-001 to AC-004 Proven. Evidence `Sufficient` (DR-001).
+
+**Refresh and impact.** `origin/personal` was `2a697882e3493be3b0a62ad779542493ad2f7c52` at every fetch after the DR-001 merge (14:41, 14:47 and 14:51 UTC, the last one immediately before the push). Nothing new was incoming, so the DR-001 results stand and no rerun was needed beyond the gates on the real commits.
+
+**Guide step: the SDK workflow's dry run, completed before the merge.** `RELEASE.md`, "Application SDK packages (npm)", Dry run. After the Secret Gate over the ticket branch (12 commits, PASS) I pushed `codex/module-dependency-r8-devkit-close-timeout` (tip `33f7c26c6e`) and watched run `49312458370` of `release-application-sdk.yml` to the end: `success`; `Verify the four packages` passed in 3 minutes 27 seconds with every step green (the publish-step test with the real npm, install, the four builds and test runs, the version check, pack and install from an empty folder, `npm publish --dry-run` of each tarball, keeping the tarballs); `Publish to npm` was skipped, because a branch run never reaches the credential and no `application-sdk-v*` tag exists. This run is the evidence for the two legs API/E2E listed as `Not Tested` (the registry install in `application-sdk:verify-packed`, and the `npm@^11.5.1` leg of the publish-step unit test). The push to `personal` started the same workflow (run `49314087822`, head `1ab132b7bd`): `success`, publish skipped. No failed job, so no failure classification was needed.
+
+**Repository finalization: completed.** [Finalization evidence](evidence/DR-002-finalization.log).
+
+- Archived the ticket folder under `tickets/done/module-dependency-r8-devkit-close-timeout` (120 renames, 6 additions: the five delivery records and the DR-001 integration log). Only ticket paths were staged; the untracked `dist/` folders were not and no `.tmp-tests/` folder existed.
+- Ticket commit **`33f7c26c6eefd76d99d1b9ff417146117fbf8b8e`**; `--no-ff` merge **`1ab132b7bda72da9d41f04338517aa00aba45d21`** (first parent `2a697882e3`, second `33f7c26c6e`) from `finalize/module-dependency-r8-devkit-close-timeout`. Identical ticket and merge trees (`db3039f6c182`).
+- **One merge incident, no effect on the result.** The first `git merge --no-ff -q` printed `fatal: stash failed` and merged nothing (HEAD stayed on the base; no merge commit, no stash entry). The gates run in the same command afterwards looked green but had run on the unmerged base (the Secret Gate scanned 0 commits, the module-cycle check showed no change), so they were discarded. The merge was repeated without `-q`, succeeded, and its two parents and tree were checked before every gate was rerun. The cause was not found. Lesson: confirm the merge exists (two parents) before trusting the gates that follow it.
+- On the merge: strict `pnpm check:module-cycles` against the freshly fetched base: devkit 12/29/2 to 12/28/1 at every depth, 94 / 229 / 263 to 93 / 228 / 262 reciprocal pairs, `development <-> engine` gone at depths 1, 2 and 3, 0 new, no finding. Licensing consistent, artifact hygiene passed, test catalog OK (3,595 files, 65 groups), Secret Gate PASS over 13 commits.
+- Normal `git push origin HEAD:personal` (`2a697882e3..1ab132b7bd`); `ls-remote` confirmed the exact merge at 14:51 UTC.
+- The user's checkout was on `personal`, 0 local-only commits, and was fast-forwarded with `git merge --ff-only` (`0de9c32a7c` to `1ab132b7bd`, 16 commits). It had one tracked modification before and none after; git raised no error and no stash exists, so nothing was overwritten, but the file was not recorded. Its untracked `.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/` and `web-ui-sites/` were left alone.
+- Deleted the remote and the local ticket branch (the remote one existed only for the dry run; its tip is an ancestor of `personal`). The dedicated worktree, the `finalize/` branch and scratch are removed after the records-only commit that carries these updated records.
+- **Merge commit for the Project Task Manager (Task 101): `1ab132b7bda72da9d41f04338517aa00aba45d21`.** Delivery's handoff rules name only the Solution Designer, so the commit goes to it in the terminal message with the request to relay it.
+- No release, publish, version change or tag. If necessary, revert the merge against parent 1 in a reviewed change; no data rollback is required.
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "pending" or "in progress", DR-002 above supersedes it.
+
+---
+
 ## DR-001 · 2026-12-14 UTC · Verified locally; finalization under DEC-005 in progress
 
 ## Release / Publication / Deployment Scope
@@ -56,7 +84,7 @@ Evidence: `Sufficient`. Judged by opening the cited lines of API/E2E's logs, not
 
 ## Repository Finalization
 
-Pending: records and archive commit, Secret Gate, the guide's dry run on the pushed ticket branch, then the `--no-ff` merge, push, the user's checkout update and cleanup under DEC-005. DR-002 will replace this section.
+See DR-002 at the top of this report.
 
 ## Rollback
 
