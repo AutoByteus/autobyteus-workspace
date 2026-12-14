@@ -20,3 +20,4 @@
 - Leaf owner module for `llm_request_recovery` (DEC-003); `typeof` derivation for the run-scope record (DEC-002); test oracles stay literal.
 - Rule 12: no prepare or build-step change; fresh-start proof of server typecheck, server build and web typecheck.
 - Route: /architecture_reviewer (standing user rule), then implementation, independent code review, validation, finalization per DEC-005.
+- 2026-12-14, after ARCH-REV-001 Pass: E6 names the five `SYSTEM_INSTRUCTIONS_SUPPLIED` event-type spellings AR-001 listed (wording only; no requirement or design change).
