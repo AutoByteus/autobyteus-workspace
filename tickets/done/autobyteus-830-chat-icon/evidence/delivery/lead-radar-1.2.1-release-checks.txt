@@ -1,0 +1,31 @@
+Lead Radar fresh clone of 1f3d0c3, 2026-12-14 05:11 CET: every step exit 0
+ Test Files  16 passed | 5 skipped (21)
+      Tests  255 passed | 42 skipped (297)
+d963f01ec30e513c32faa5241977117893dc0cb093fab98e42269b9f0e2ae2cf  lead-radar-1.2.1.tar.gz
+tar members:
+./
+./LICENSE
+./README.md
+./applications/
+./applications/lead-radar/
+./applications/lead-radar/ui/
+./applications/lead-radar/agents/
+./applications/lead-radar/backend/
+./applications/lead-radar/application.json
+./applications/lead-radar/backend/migrations/
+./applications/lead-radar/backend/dist/
+./applications/lead-radar/backend/bundle.json
+./applications/lead-radar/backend/dist/entry.mjs
+./applications/lead-radar/backend/migrations/002_chat_and_request.sql
+./applications/lead-radar/backend/migrations/001_create_lead_radar_tables.sql
+./applications/lead-radar/agents/lead-radar/
+./applications/lead-radar/agents/lead-radar/agent.md
+./applications/lead-radar/agents/lead-radar/agent-config.json
+./applications/lead-radar/ui/index.html
+./applications/lead-radar/ui/styles.css
+./applications/lead-radar/ui/icon.svg
+./applications/lead-radar/ui/app.js
+
+Rechecked on 3725266: typecheck, test, check_secrets exit 0
+ Test Files  16 passed | 5 skipped (21)
+      Tests  255 passed | 42 skipped (297)

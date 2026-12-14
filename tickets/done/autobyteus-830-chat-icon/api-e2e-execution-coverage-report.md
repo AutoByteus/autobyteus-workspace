@@ -3,12 +3,12 @@
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-002`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-003`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 2, `/delivery_engineer` release failure: `release-application-sdk.yml` run 49203775253 (round 1:
+- Round and trigger: 3, `/delivery_engineer`: the phone e2e failed on Lead Radar's 1.2.1 release file before tagging. Round 2: `release-application-sdk.yml` run 49203775253 (round 1:
   `/implementation_engineer` handoff IR-002)
-- Prior round reviewed: 1 (`Pass`, 95.7%)
-- Base merged since the prior round: `No` (round 2 starts from delivery's release commit `78c7186c83`)
+- Prior round reviewed: 2 (`Pass`, 95.8%)
+- Base merged since the prior round: `No` (round 3 starts from Lead Radar `1f3d0c3`)
 - Deviations from the investigation's plan: two test-harness fixes added (API-04); the device probe page is bundled with
   esbuild and has a sixth state with an overflowing hint (API-06/07)
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-sdk-fix/tickets/in-progress/autobyteus-830-chat-icon/evidence/api-e2e`
@@ -31,6 +31,7 @@
 | ENV-4 | same as ENV-3 | Android 15 emulator (arm64) | Chrome 124.0.6367.219 | see the facts file |
 | ENV-5 | AutoByteus `78c7186c83`, fresh clone (round 2) | macOS 26.5.2 arm64 | Node 22.23.1, npm 10.9.8, pnpm 10.28.2 (corepack shim) | Isolated `HOME`, `CI=true`, no `node_modules` or `dist` |
 | ENV-6 | AutoByteus `8387649a94`, fresh clone (round 2) | same | same; pnpm 10.28.2 installed with npm for steps 6, 7 and API-11 | same |
+| ENV-7 | AutoByteus `6ae9c73e53` (`v1.5.17-beta.1`), own clone; Lead Radar `1f3d0c3`, fresh clone (round 3) | macOS 26.5.2 arm64 | Node 22.23.1; built server and phone bundle; Playwright headless Chromium as the paired phone; published SDK 0.4.2; delivery's release file `d963f01e…` | `env -i`, scratch `HOME`, scripted model, Tavily stub, an empty stand-in for the Codex login file |
 
 Load was high throughout (14 to 280 on this machine); no wait was made for it.
 
@@ -50,6 +51,8 @@ Load was high throughout (14 to 280 on this machine); no wait was made for it.
 | API-10 | AC-005 (release) | The SDK release job on the fix | All seven steps of the `verify` job | ENV-6 | Pass | `API-10-verify-job-at-8387649a94.log`, `API-10-pnpm-corepack-shim.log` | `07-publish-dry-run exit=0`; `# pass 117`, `# fail 0`; four `+ @autobyteus/…@0.4.2` | Step 6 first stopped on this machine's corepack shim (`Cannot find module … pnpm/12.29.0/bin/pnpm.cjs`), reproduced with no repository; rerun with the runner's kind of pnpm. FU-004 |
 | API-11 | AC-005 (release) | The next release's version step | `pnpm application-sdk:version 9.9.9`, build, four suites, release script test, `application-sdk:verify` | ENV-6 | Pass | `API-11-next-release-version-step.log` | `are at 9.9.9`; `# pass 15`, `48`, `117`, `13`; `versions are consistent` | Restored afterwards |
 | API-12 | — | Repository gates | `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py` in a clean checkout of the branch; the tag run's own gate, `application-sdk-release.mjs verify --tag application-sdk-v0.4.2`, on `d36326e3f7` | ENV-6 | Pass | `API-12-repository-gates.log`, `API-12-verify-tag.log` | exit 0 for all; `Application SDK versions are consistent.` | The workflow has no step for the first two; `TESTING.md` asks for them on a release. No tag was created |
+| API-13 | AC-005 (release) | Paired phone + real node, delivery's release file | `npx vitest run tests/e2e/lead-radar.phone.e2e.test.ts --no-watch` at `1f3d0c3`: unchanged, then with only the search's last reply delayed 5 s | ENV-7 | Fail | `API-13-original-as-delivered.log`, `API-13-original-reply-delayed.log`, `API-13-environment-and-release-file.txt` | Unchanged: `1 passed`. Delayed: `+   "name": "Chat with the agent, new reply",`, `1 failed` | Delivery's failure, forced; the unchanged run passing shows the timing dependence. Fixed by `3725266`; see Round 3 below |
+| API-14 | AC-001, AC-002, AC-005 | Paired phone + real node, delivery's release file | The phone suite with the fix, three runs in sequence | ENV-7 | Pass | `API-14-fixed-run1.log`, `-run2.log`, `-run3.log`, `API-14-phone-results-dot.png`, `API-14-phone-closed-idle.png` | `Tests  1 passed (1)` three times (load 44 to 52); screenshots: dot after the search, none after reading | The tested file is byte-identical to the committed one |
 
 ### Round 2: the SDK 0.4.2 dry run failure
 
@@ -65,6 +68,18 @@ Load was high throughout (14 to 280 on this machine); no wait was made for it.
   `test` script runs with the recorded minimum replaced by `98.0.0`, also in spawned CLIs, so such a test fails when it
   is written. `TESTING.md` rule 15 (`8387649a94`) states the general rule.
 - **Result:** API-10 green on the fix.
+
+### Round 3: the phone e2e on the release file
+
+- **Failing case (`Fail`, API-13; AC-005):** PHONE-789-01 expected the idle button ("Chat with the agent") after the search;
+  observed "Chat with the agent, new reply", name and tooltip; the other six facts as expected.
+- **Cause:** the case asserted a state that depends on whether the panel was connected to the search's run before its turn
+  ended. Connected: the dot (correct product behaviour, the reply is unread). Not connected: no dot (FU-002). Test code only.
+  Classification: `Local Fix`, API/E2E-owned; no product finding. The assertion was mine from round 1, where I had found
+  this cause in the UI suite and not applied it here.
+- **Fix (Lead Radar `3725266`):** the search's last reply is held until the panel received the node's `READY` frame, so the
+  dot is certain and asserted exactly; the idle button is asserted after the replies were read.
+- **Release file:** unchanged. Only `tests/e2e/lead-radar.phone.e2e.test.ts` differs from `1f3d0c3`.
 
 ### API-04 failures met and their causes
 
@@ -82,10 +97,10 @@ Each cause was reproduced or measured before the fix; none was product behavior 
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
 | --- | --- | --- | --- | --- |
 | AC-001 round icon button, title bar without the grey line, tap opens (desktop and phone) | Yes | API-04, API-05 | Proven | — |
-| AC-002 names in three states, no visible text | Yes | API-04, API-01, API-06, API-07 | Proven | — |
+| AC-002 names in three states, no visible text | Yes | API-04, API-01, API-06, API-07; new reply and idle on the phone: API-14 | Proven | — |
 | AC-003 spinner while working, icon returns | Yes | API-04, API-01, API-06, API-07 | Proven | — |
 | AC-004 hint whole on one line on a phone; long hint stays one line | Yes | API-05, API-06, API-07, API-01 | Proven | — |
-| AC-005 Lead Radar unit, ui e2e, phone e2e pass; SDK tests pass | Yes | API-01, API-02, API-03, API-04, API-05; SDK tests on the release commit plus fix: API-08 (fail), API-10 | Proven | — |
+| AC-005 Lead Radar unit, ui e2e, phone e2e pass; SDK tests pass | Yes | API-01, API-02, API-03, API-04, API-05; SDK tests on the release commit plus fix: API-08 (fail), API-10; phone e2e on the release file: API-13 (fail), API-14; ui e2e there: delivery's 9/9, reused | Proven | — |
 
 ## Validation Confidence Scorecard
 
@@ -124,6 +139,21 @@ Post-repository = after API-01..05 (Chromium only). Final = after the two device
 - Round 2 confidence: 95.8% (98, 98, 95, 92, 97, 95), simple average. No category below 90%.
 - Broader validation for round 2: `Not Required`. The changed boundary is the test suite and the release job's steps,
   run directly from a fresh start; the one gap, the Linux runner, is closed only by delivery's dry run on the branch.
+
+### Round 3 (the phone e2e)
+
+| Confidence Category | Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 98% | API-14; delivery's UI 9/9 on the same file | Negligible | — |
+| Changed-boundary execution directness | 97% | Delivery's release bytes on the released node and phone bundle | — | — |
+| Cross-boundary integration realism and mock gap | 95% | Real node, real pairing, real panel connection | Scripted model, Tavily stub | — |
+| Environment, configuration, identity, and fixture fidelity | 95% | Own build of the released tag, published SDK 0.4.2 | An emulated phone, a stand-in Codex file | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 95% | API-13 forces the failing timing | A slow connection is covered by the order in the code (the reply is released only after `READY`), not by a probe | — |
+| User-surface, browser, and desktop-shell confidence | 95% | The paired phone journey with screenshots | Chromium, not a physical phone | — |
+| Durable regression coverage quality and relevance | 96% | Exact assertions in both states, ordered by a causal signal | The suite is gated, not in CI | — |
+
+- Round 3 confidence: 95.9% (98, 97, 95, 95, 95, 95, 96), simple average. No category below 90%.
+- Broader validation for round 3: `Not Required` beyond API-14, which is itself the real surface.
 
 ## Broader Validation Decision
 
@@ -170,6 +200,12 @@ application or its data was touched.
 | `autobyteus-application-devkit/package.json` (`test`) | Updated: `--import` the guard, run the new file | API-10 | |
 | `TESTING.md` | Rule 15 | — | |
 
+- Round 3, Lead Radar branch `codex/autobyteus-830-chat-icon` (`3725266`):
+
+| Path / Test | Change | Case IDs | Notes |
+| --- | --- | --- | --- |
+| `tests/e2e/lead-radar.phone.e2e.test.ts` (PHONE-789-01) | Updated: reply held until the panel is live; dot and idle asserted | API-14 | |
+
 - Attached for proportional test-code review: `Not Applicable` (direct route)
 
 ## Dependencies Mocked Or Emulated
@@ -191,6 +227,8 @@ application or its data was touched.
 | Temporary diagnostics (scratch copy only) | Yes | Never committed; scripts kept in `API-04-diag-scripts.txt` | Done |
 | Round 2: `/private/tmp/ab830sdk.f8IrmW` (two clones, scratch `HOME`, job script, logs) | Yes | Deleted after evidence was committed | Done (folder gone; no process left; the temporary folders my failing runs left, removed by name) |
 | Round 2: worktree `autobyteus-830-sdk-fix`, branch `codex/autobyteus-830-sdk-0.4.2-test-fix` | Yes | Kept: delivery takes the commits from it | Kept |
+| Round 3: `/private/tmp/ab830r3.0dFsxe` (own AutoByteus and Lead Radar clones, scratch `HOME`, scripts, the published 1.2.0 file) | Yes | Deleted after evidence was committed | Done (folder gone; no process left) |
+| Round 3: branch `codex/autobyteus-830-api-e2e-round3` (in the worktree above) | Yes | Kept: holds the round's documents | Kept |
 
 ## Latest Authoritative Result
 
@@ -200,10 +238,11 @@ application or its data was touched.
 - Next recipient from `get_handoff_rules`: `/delivery_engineer`
 - Round 2: the release failure is reproduced and fixed. Branch `codex/autobyteus-830-sdk-0.4.2-test-fix`, on top of
   `78c7186c83`. Test-review decision: `Not Required — direct low-risk route`.
+- Round 3: the phone e2e failure is reproduced and fixed by Lead Radar `3725266` on `1f3d0c3`; the release file is
+  unchanged. Test-review decision: `Not Required — direct low-risk route`.
 - Residual risks for delivery:
-  0. The dry run on GitHub (`ubuntu-latest`) is not yet run on these commits.
-  1. Release order (design Release Plan): Lead Radar 1.2.1 must be built on `^0.4.2`. With today's ranges and lockfile it
-     builds on 0.4.1 and keeps the worded button (API-03), and the new e2e assertions fail.
-  2. FU-002: no unseen dot for a reply the page did not see live. Older behavior, not urgent. FU-001 stands.
-  3. Not seen on a physical phone or in the packaged desktop app.
-  4. FU-004 (developer machines with a corepack `pnpm` only), not urgent.
+  1. FU-002: no unseen dot for a reply the page did not see live. Older behavior, not urgent. FU-001 stands.
+  2. Not seen on a physical phone or in the packaged desktop app.
+  3. FU-004 (developer machines with a corepack `pnpm` only), not urgent.
+  4. FU-005: the release file's `README.md` names the build folder (also in the published 1.2.0), not urgent.
+- Closed since round 2: the release order (SDK 0.4.2 is published and Lead Radar `1f3d0c3` is on `^0.4.2`).

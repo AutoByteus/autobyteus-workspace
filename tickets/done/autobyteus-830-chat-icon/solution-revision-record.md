@@ -43,3 +43,7 @@
 - Evidence: `v1.5.16` has frontend contract 7 and contains beta.10. 1.2.1 changes only page code bundled into the app, with the contract unchanged.
 - Decision: the entry's `minimumAutoByteus` stays `1.5.16-beta.9`. AC-007 proves a fresh install and the update from 1.2.0, with data kept, on an isolated stable 1.5.16 node before the listing entry. If that fails, the listing step waits and the PM is told why.
 - The beta is named by `RELEASE.md` (likely `v1.5.17-beta.1`).
+
+### SR-004: DEC-006, the real-search release check
+
+- Delivery asked about Lead Radar `RELEASE.md:20` (one real search with a real Tavily key; no agent holds one). Decision: reuse the founder's 1.2.0 confirmation and record it as a deviation from the guide. The backend, agent and manifest are unchanged, and the SDK diff is the frontend chat files only. Low risk, decided by the Solution Designer, with the founder informed. Requirements and design are unchanged.
