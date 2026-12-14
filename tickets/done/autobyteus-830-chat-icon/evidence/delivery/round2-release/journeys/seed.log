@@ -1,0 +1,8 @@
+[s1516 seed] node up {"status":"ok","message":"Server is running"}
+[s1516 seed] search 1 done 3 leads
+[s1516 seed] search 2 done 3 leads
+[s1516 seed] seeded from the live list {"records":[["autobyteus/lead-radar","1.2.1"],["autobyteus/proofline","0.3.0"]],"searches":2,"leads":6,"drafts":6,"prooflineModel":"nvidia/nemotron-test-830","vaultEntries":3,"detailsDigest":"45474eef0a05851c"}
+[s1516 seed] Lead Radar old {"topRows":2,"heroTop":55,"headlineTop":91,"launcher":{"name":"Chat with the agent","words":"","width":48}}
+[s1516 seed] Proofline old {"rowHeight":60.8,"headlineTop":116.8,"link":"How we measure"}
+[s1516 seed] snapshot saved
+[s1516 seed] PASS

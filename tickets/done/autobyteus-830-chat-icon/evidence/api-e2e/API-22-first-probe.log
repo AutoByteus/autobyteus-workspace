@@ -1,0 +1,64 @@
+# API-22: Proofline 0.3.0 (4d543c3) against 0.3.1 (bed662f) on one node: start, saved dossier, evaluation, back; desktop, Full screen, 390x844 phone, Android emulator
+# command: SERIAL=emulator-5580 npx vite-node ../bin/pl-probe.ts; AutoByteus 6bcf695aef (v1.5.16); fake key; packages built by npm run build from each commit
+# Darwin arm64, Node v22.23.1, env -i, scratch HOME; 2026-12-14 08:46:35; load 34.62 50.30 46.23
+(node:31005) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+== Proofline 030: import
+== Proofline 030: desktop
+PASS 030 desktop start {"rowHeight":60.8,"firstUnderRow":56,"headline":116.8,"result":null,"link":"How we measure","frame":[1117,900]}
+FAIL 030 desktop dossier {"rowHeight":60.8,"firstUnderRow":-46.8,"headline":null,"result":289.97,"link":"How we measure","frame":[1117,900]}
+PASS 030 desktop evaluation {"rowHeight":60.8,"firstUnderRow":28,"headline":null,"result":null,"link":"← Back to the app","frame":[1117,900]}
+FAIL 030 desktop back {"rowHeight":60.8,"firstUnderRow":-46.8,"headline":null,"result":289.97,"link":"How we measure","frame":[1117,900]}
+== Proofline 030: Full screen
+FAIL 030 fullscreen start {"rowHeight":60.8,"firstUnderRow":-46.8,"headline":null,"result":289.97,"link":"How we measure","frame":[1440,900]}
+FAIL 030 fullscreen dossier {"rowHeight":60.8,"firstUnderRow":-46.8,"headline":null,"result":289.97,"link":"How we measure","frame":[1440,900]}
+PASS 030 fullscreen evaluation {"rowHeight":60.8,"firstUnderRow":28,"headline":null,"result":null,"link":"← Back to the app","frame":[1440,900]}
+FAIL 030 fullscreen back {"rowHeight":60.8,"firstUnderRow":-46.8,"headline":null,"result":289.97,"link":"How we measure","frame":[1440,900]}
+== Proofline 030: phone
+PASS 030 phone start {"rowHeight":52.8,"firstUnderRow":56,"headline":108.8,"result":null,"link":"How we measure","frame":[390,796]}
+PASS 030 phone dossier {"rowHeight":52.8,"firstUnderRow":2,"headline":null,"result":124.8,"link":"How we measure","frame":[390,796]}
+PASS 030 phone evaluation {"rowHeight":52.8,"firstUnderRow":28,"headline":null,"result":null,"link":"← Back to the app","frame":[390,796]}
+PASS 030 phone back {"rowHeight":52.8,"firstUnderRow":2,"headline":null,"result":124.8,"link":"How we measure","frame":[390,796]}
+== Proofline 030: android
+PASS 030 android start {"rowHeight":52.8,"firstUnderRow":56,"headline":108.8,"result":null,"link":"How we measure","frame":[412,735]}
+PASS 030 android dossier {"rowHeight":52.8,"firstUnderRow":2,"headline":null,"result":124.32,"link":"How we measure","frame":[412,735]}
+PASS 030 android evaluation {"rowHeight":52.8,"firstUnderRow":28,"headline":null,"result":null,"link":"← Back to the app","frame":[412,735]}
+PASS 030 android back {"rowHeight":52.8,"firstUnderRow":2,"headline":null,"result":124.32,"link":"How we measure","frame":[412,735]}
+== Proofline 031: import
+== Proofline 031: desktop
+PASS 031 desktop start {"rowHeight":48.8,"firstUnderRow":24,"headline":72.8,"result":null,"link":"How we measure","frame":[1117,900]}
+FAIL 031 desktop dossier {"rowHeight":48.8,"firstUnderRow":-34.8,"headline":null,"result":277.97,"link":"How we measure","frame":[1117,900]}
+PASS 031 desktop evaluation {"rowHeight":48.8,"firstUnderRow":28,"headline":null,"result":null,"link":"← Back to the app","frame":[1117,900]}
+FAIL 031 desktop back {"rowHeight":48.8,"firstUnderRow":-34.8,"headline":null,"result":277.97,"link":"How we measure","frame":[1117,900]}
+== Proofline 031: Full screen
+FAIL 031 fullscreen start {"rowHeight":48.8,"firstUnderRow":-34.8,"headline":null,"result":277.97,"link":"How we measure","frame":[1440,900]}
+FAIL 031 fullscreen dossier {"rowHeight":48.8,"firstUnderRow":-34.8,"headline":null,"result":277.97,"link":"How we measure","frame":[1440,900]}
+PASS 031 fullscreen evaluation {"rowHeight":48.8,"firstUnderRow":28,"headline":null,"result":null,"link":"← Back to the app","frame":[1440,900]}
+FAIL 031 fullscreen back {"rowHeight":48.8,"firstUnderRow":-34.8,"headline":null,"result":277.97,"link":"How we measure","frame":[1440,900]}
+== Proofline 031: phone
+PASS 031 phone start {"rowHeight":44.8,"firstUnderRow":12,"headline":56.8,"result":null,"link":"How we measure","frame":[390,796]}
+PASS 031 phone dossier {"rowHeight":44.8,"firstUnderRow":2,"headline":null,"result":116.8,"link":"How we measure","frame":[390,796]}
+PASS 031 phone evaluation {"rowHeight":44.8,"firstUnderRow":28,"headline":null,"result":null,"link":"← Back to the app","frame":[390,796]}
+PASS 031 phone back {"rowHeight":44.8,"firstUnderRow":2,"headline":null,"result":116.8,"link":"How we measure","frame":[390,796]}
+== Proofline 031: android
+PASS 031 android start {"rowHeight":44.8,"firstUnderRow":12,"headline":56.8,"result":null,"link":"How we measure","frame":[412,735]}
+PASS 031 android dossier {"rowHeight":44.8,"firstUnderRow":2,"headline":null,"result":116.32,"link":"How we measure","frame":[412,735]}
+PASS 031 android evaluation {"rowHeight":44.8,"firstUnderRow":28,"headline":null,"result":null,"link":"← Back to the app","frame":[412,735]}
+PASS 031 android back {"rowHeight":44.8,"firstUnderRow":2,"headline":null,"result":116.32,"link":"How we measure","frame":[412,735]}
+== what moved (0.3.0 minus 0.3.1, px; positive is higher)
+PASS moved desktop start {"rowShorter":12,"firstContentHigher":44,"headlineHigher":44,"resultHigher":null}
+FAIL moved desktop dossier {"rowShorter":12,"firstContentHigher":0,"headlineHigher":null,"resultHigher":12}
+PASS moved desktop evaluation {"rowShorter":12,"firstContentHigher":12,"headlineHigher":null,"resultHigher":null}
+FAIL moved fullscreen start {"rowShorter":12,"firstContentHigher":0,"headlineHigher":null,"resultHigher":12}
+FAIL moved fullscreen dossier {"rowShorter":12,"firstContentHigher":0,"headlineHigher":null,"resultHigher":12}
+PASS moved fullscreen evaluation {"rowShorter":12,"firstContentHigher":12,"headlineHigher":null,"resultHigher":null}
+PASS moved phone start {"rowShorter":8,"firstContentHigher":52,"headlineHigher":52,"resultHigher":null}
+PASS moved phone dossier {"rowShorter":8,"firstContentHigher":8,"headlineHigher":null,"resultHigher":8}
+PASS moved phone evaluation {"rowShorter":8,"firstContentHigher":8,"headlineHigher":null,"resultHigher":null}
+PASS moved android start {"rowShorter":8,"firstContentHigher":52,"headlineHigher":52,"resultHigher":null}
+PASS moved android dossier {"rowShorter":8,"firstContentHigher":8,"headlineHigher":null,"resultHigher":8}
+PASS moved android evaluation {"rowShorter":8,"firstContentHigher":8,"headlineHigher":null,"resultHigher":null}
+PASS page errors []
+RESULT FAIL 13
+cleaned up true
+# exit 1

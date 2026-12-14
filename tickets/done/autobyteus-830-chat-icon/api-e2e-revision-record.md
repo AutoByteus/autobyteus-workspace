@@ -7,6 +7,7 @@
 | API-REV-001 | implementation engineer, `implementation-handoff.md`, round 1 | SR-001, SR-001a; IR-001, IR-002 | N/A | Pass / 95.7% |
 | API-REV-002 | delivery engineer, release run 49203775253, round 2 | SR-001, SR-001a; IR-002 | Pass / 95.7% | Pass / 95.8% (release failure reproduced as Fail, then fixed) |
 | API-REV-003 | delivery engineer, phone e2e on the 1.2.1 release file, round 3 | SR-001, SR-001a; IR-002 | Pass / 95.8% | Pass / 95.9% (failure reproduced as Fail, then fixed) |
+| API-REV-004 | implementation engineer, `implementation-handoff.md`, round 4 (no own top row) | SR-005..SR-008; IR-003 | Pass / 95.9% | Pass / 95.7% |
 
 ## Revision Entries
 
@@ -90,3 +91,29 @@ None (first round). The failures met inside this round and their causes are in t
 - New or remaining failure IDs: none
 - Recommended owner: delivery engineer (tag and publish Lead Radar 1.2.1)
 - Remaining risks or untested scope: no physical phone; FU-002, FU-005.
+
+### API-REV-004 — no own top row: Lead Radar 1.2.2 and Proofline 0.3.1
+
+- Triggering role, report path, and round: implementation engineer, `implementation-handoff.md`, round 4 (the ticket's
+  second product round).
+- Triggering finding or case IDs: none (new scope: REQ-007, REQ-008, AC-008, AC-009).
+- Related revision IDs: SR-005..SR-008, IR-003, API-REV-001..003. No review records (direct route).
+- Why recorded: completed validation of the new product round.
+- Coverage decisions or durable test paths changed (Lead Radar `93fdd25`): PHONE-789-01 waits for where "Show" leaves the
+  lead; UI-789-01 asserts that position on the desktop too. No Proofline test changed.
+- Cases added: API-15..API-22.
+- Commands and environment: see the execution report, ENV-8..ENV-10.
+
+#### Prior Failure Resolution
+
+No open failure from earlier rounds. Found in this round, in test code only: the delivered PHONE-789-01 could read the
+lead's position before the smooth scroll started (`expected 2259 to be 16` with a 3 s late scroll; API-17). Fixed in
+`93fdd25`. The product behaved as required.
+
+- Canonical artifacts: as in API-REV-001.
+- Prior result and confidence: `Pass`, 95.9%
+- Current result and confidence: `Pass`, 95.7% (round 4 scope)
+- New or remaining failure IDs: none
+- Recommended owner: delivery engineer (release only on the founder's word, DEC-007)
+- Remaining risks or untested scope: no physical phone, iOS or packaged desktop app (its 3 s Esc note over the headline is
+  shown by emulation only); hosted CI and the linux-x64 release job unrun; AC-010 delivery's.
