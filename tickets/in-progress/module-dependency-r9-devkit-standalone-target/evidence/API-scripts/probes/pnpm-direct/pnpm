@@ -1,0 +1,3 @@
+#!/bin/bash
+# Environment shim for the offline sandbox only: run the pnpm 10.28.2 that the workspace root pins (packageManager; pnpm would otherwise try to download it) straight from the offline corepack cache, so the test's scratch HOME does not make corepack download it.
+exec node /tmp/api103r9/gate/home/.cache/node/corepack/v1/pnpm/10.28.2/bin/pnpm.cjs "$@"
