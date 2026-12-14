@@ -129,9 +129,9 @@ Dependencies: none added. Lead Radar keeps depending on the published packages o
 
 ## Release Plan (in scope: DEC-005, the founder's word of 2026-12-14)
 
-1. An AutoByteus beta (the next free `v1.5.16-beta.N`) carrying the SDK change (`RELEASE.md`: the SDK's minimum AutoByteus).
+1. An AutoByteus beta (the next beta by `RELEASE.md`; stable `v1.5.16` is out, so likely `v1.5.17-beta.1`) carrying the SDK change (`RELEASE.md`: the SDK's minimum AutoByteus).
 2. SDK `application-sdk-v0.4.2` (the four packages), with its row in the compatibility table.
 3. Lead Radar 1.2.1, built on `^0.4.2`, release file `lead-radar-1.2.1.tar.gz`.
-4. The listing PR on `AutoByteus/autobyteus-applications`: `autobyteus/lead-radar` 1.2.1 with the same `requires` (contract 7). `minimumAutoByteus` comes from the SDK compatibility table, per the 816 listing rule.
+4. The listing PR on `AutoByteus/autobyteus-applications`: `autobyteus/lead-radar` 1.2.1 with the same `requires` (contract 7). `minimumAutoByteus` stays **`1.5.16-beta.9`**, not the new beta. The field means the oldest AutoByteus that *runs* the app. The changed SDK code is bundled into Lead Radar's own page, and the frontend contract stays 7, so every contract-7 AutoByteus runs 1.2.1: beta.9 and later, including stable `v1.5.16` (`v1.5.16` has `APPLICATION_FRONTEND_SDK_CONTRACT_VERSION = "7"` and contains beta.10). The SDK table's new minimum is the devkit's *build-time* check, not a runtime need. The field never blocks an install anyway (816 C2: only `requires` decides), but it must not tell stable users they need a beta (SR-003).
 
-Delivery then verifies AC-006 on an isolated node. The founder then gets "Update 1.2.1" on Lead Radar's card, and his data is kept, as with 816's in-place update.
+Delivery then verifies AC-006 and AC-007 on isolated nodes. The founder then gets "Update 1.2.1" on Lead Radar's card, and his data is kept, as with 816's in-place update.

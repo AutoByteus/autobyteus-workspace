@@ -7,6 +7,7 @@
 | SR-001 | Mixed | Task autobyteus-830 (the founder's voice note, two screenshots); the PM's go | N/A | N/A | Requirements Approved (Solution Designer, within the direction); Design Complete, Small / Low | UC-001..006, REQ-001..005, AC-001..005, DEC-001..004 | Direct implementation |
 | SR-001a | Design | IR-001 DI-001 | DI-001 | Design Complete | Design Complete, Small / Low | REQ-005, DEC-004 | Direct implementation (correction) |
 | SR-002 | Requirements | The founder: "This ticket should release thanks" (2026-12-14) | — | Approved | Approved (founder) | REQ-006, DEC-005, AC-006 | The releases are in scope; the route is unchanged |
+| SR-003 | Mixed | The PM's check: stable v1.5.16 is out, and the listing holds one version per app | — | Approved | Approved (Solution Designer, within the direction) | REQ-006, AC-007 | Listing minimum stays 1.5.16-beta.9; proof on stable |
 
 ## Revision Entries
 
@@ -35,3 +36,10 @@
 
 - The founder told the Solution Designer on 2026-12-14: "This ticket should release thanks". REQ-006, DEC-005 and AC-006 are added. The scope now holds the four releases, in the design's Release Plan order, plus the check of the update on an isolated node.
 - The design is otherwise unchanged; Small / Low.
+
+### SR-003: Stable 1.5.16 users keep Lead Radar
+
+- The PM: stable v1.5.16 is out, and the signed listing holds one version per app. A 1.2.1 entry that named the new beta as its minimum would tell stable users they need a beta.
+- Evidence: `v1.5.16` has frontend contract 7 and contains beta.10. 1.2.1 changes only page code bundled into the app, with the contract unchanged.
+- Decision: the entry's `minimumAutoByteus` stays `1.5.16-beta.9`. AC-007 proves a fresh install and the update from 1.2.0, with data kept, on an isolated stable 1.5.16 node before the listing entry. If that fails, the listing step waits and the PM is told why.
+- The beta is named by `RELEASE.md` (likely `v1.5.17-beta.1`).

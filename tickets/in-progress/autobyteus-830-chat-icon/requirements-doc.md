@@ -4,7 +4,7 @@
 
 - Status: **Approved** by the Solution Designer within the direction (the Task and the PM's message: "do not put design questions to him that you can decide from the two screenshots"). The founder is informed in the Solution Designer's conversation on 2026-12-13. No `Needs user` decision.
 - Requested by: Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`, on the founder's word.
-- Current solution revision: `SR-002` (REQ-006 / DEC-005: this ticket releases, at the founder's word).
+- Current solution revision: `SR-003` (AC-007: 1.2.1 installs and updates on stable 1.5.16; the listing minimum stays 1.5.16-beta.9). Earlier: `SR-002` (REQ-006 / DEC-005: this ticket releases, at the founder's word).
 - Authorities read: see `investigation-notes.md` (Investigation Meta).
 
 ## Problem And Desired Outcome
@@ -81,6 +81,7 @@ The founder's two screenshots and words; the Solution Designer's decisions below
 | AC-003 | REQ-003 | UC-002 | The agent works with the chat closed | The round button shows the spinner on white; when the turn ends, the icon returns | — | SDK test; e2e screenshot |
 | AC-004 | REQ-004 | UC-005 | The chat opened on a phone, input empty | The hint "Ask about these leads" shows in full on one line. A long hint (test) stays one line | — | Screenshot; CSS check in the SDK tests |
 | AC-006 | REQ-006 | UC-001, UC-004 | After the four releases, an isolated node on the new beta, with Lead Radar 1.2.0 installed from the listing | The card offers Update 1.2.1; after it, the icon-only button and no grey line, with the searches kept | — | Delivery, on an isolated node; never the founder's |
+| AC-007 | REQ-006 | UC-001, UC-004 | An isolated node of **stable v1.5.16**, from the published listing | Lead Radar 1.2.1 installs fresh and runs. A 1.2.0 install with searches updates in place to 1.2.1 with its data kept. The 1.2.1 listing entry's `minimumAutoByteus` is `1.5.16-beta.9`. If it cannot work on 1.5.16, the listing entry waits and the PM is told why first | — | Delivery, isolated node; never the founder's |
 | AC-005 | — | UC-006 | Lead Radar's existing tests | Lead Radar unit, ui e2e and phone e2e pass; the SDK's tests pass | — | Test runs |
 
 ## Data Continuity And Acceptable Loss
