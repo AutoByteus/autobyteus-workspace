@@ -493,3 +493,34 @@ None.
 - Remaining risks or uncertainty:
   - `netstat` and `tasklist` are not yet proven on the real PC.
   - The test-only `e2eLaunchPreflight` still does the host bind.
+
+### CRR-015 — IR-013 fixes verified: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 15
+- Review scope: `Targeted Delta Review` (`2035660702..ce37ed5c8e`, 7 files, within CR-19's and CR-20's behavior; the base-class extraction keeps its behavior)
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` at `2237f2d3e9` (IR-013); CR-19, CR-20
+- Relevant solution revision IDs: SR-029, SR-030
+- Relevant architecture-review revision IDs: ARCH-REV-011
+- Relevant implementation revision IDs: IR-013
+- Relevant API/E2E revision IDs: API-REV-009
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, 9.8 (CRR-014)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: both findings are fixed and verified in the code and tests.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-19 | Open (Medium) | Resolved | IR-013, `8f9cc05d04`, `ce37ed5c8e` | `findPortConflict` (`baseServerManager.ts:389-400`; Windows override `windowsServerManager.ts:89-104`); IMP-163 red, IMP-165 and IMP-172 green |
+| CR-20 | Open (Low) | Resolved | IR-013, `0a0ad3e5bd` | `WindowsFirstStartView.vue:24-27`; IMP-166 red, IMP-167 green; IMP-168 rendered |
+| CR-1…CR-18 | Resolved | Resolved | — | Unchanged |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 returns to 10; overall 10 (Pass)
+- Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - PC proof pending.
+  - The listener read has not yet seen real `netstat` or `tasklist` output.

@@ -2,6 +2,18 @@
 
 ## Review Round Meta
 
+### Round 15 — Implementation Review, Targeted Delta (CRR-015)
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-015`. Current Review Round: 15.
+- Review Scope: `Targeted Delta Review`. The IR-013 delta stays within CR-19's and CR-20's files and behavior. The one base-class change, `findPortConflict`, moves out the old diagnosis body unchanged, so Mac and Linux keep the same result. Unaffected checks carry from CRR-014.
+- Review Scope Evidence:
+  - IR-013 source and tests: `8f9cc05d04`, `0a0ad3e5bd`, `ce37ed5c8e`. The diff `2035660702..ce37ed5c8e` has 7 files, +126/−13.
+  - Evidence `f5f60c7b0c`; handoff `2237f2d3e9`.
+  - No merge.
+- Trigger: IR-013, after CRR-014
+- Prior Review Round Reviewed: 14 (CRR-014, Fail 9.8)
+- Relevant revision IDs: implementation IR-013; solution SR-029 and SR-030; architecture review ARCH-REV-011.
+
 ### Round 14 — Implementation Review (CRR-014)
 
 - Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-014`. Current Review Round: 14.
@@ -371,7 +383,7 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 8 | CR-19 (Medium), CR-20 (Low). CR-17 and CR-18 resolved in CRR-014; earlier: CR-1, CR-6…CR-8, CR-12, CR-14…CR-16 resolved |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-19, CR-20 resolved in CRR-015; CR-17, CR-18 in CRR-014; earlier: CR-1, CR-6…CR-8, CR-12, CR-14…CR-16) |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -383,9 +395,33 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 | 10 | `Cleanup Completeness` | 10 | — (CR-2 resolved) |
 | 11 | `Tests And API/E2E Readiness` | 10 | — (CR-11 resolved in CRR-008) |
 
-- Overall: **9.8 / 10** (CRR-014, Full Re-Audit of the IR-012 delta). **Fail:** category 1 is below the 9.2 bar because CR-19 (Medium) is open, along with CR-20 (Low). Every other category is 10. Earlier: CRR-012 scored 10 / 10 (Full Re-Audit of the IR-011 delta). CR-15 and CR-16 (category 1) are resolved. The transport-ownership, dependency, interface, size and test-readiness checks were rerun for the delta, with no new finding. Earlier: CRR-010 scored 10 / 10 (a Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
+- Overall: **10 / 10** (CRR-015, Targeted Delta Review). CR-19 and CR-20 are resolved, so category 1 returns to 10. Earlier: CRR-014 scored 9.8 / 10 (Full Re-Audit of the IR-012 delta). **Fail:** category 1 is below the 9.2 bar because CR-19 (Medium) is open, along with CR-20 (Low). Every other category is 10. Earlier: CRR-012 scored 10 / 10 (Full Re-Audit of the IR-011 delta). CR-15 and CR-16 (category 1) are resolved. The transport-ownership, dependency, interface, size and test-readiness checks were rerun for the delta, with no new finding. Earlier: CRR-010 scored 10 / 10 (a Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-015 status: **CR-19 and CR-20 are resolved and verified at `ce37ed5c8e`.** Every finding (CR-1…CR-20) is resolved in the code. The PC proof is next.
+
+### Round 15 resolution (CRR-015)
+
+**CR-19 resolved** (`8f9cc05d04`, `ce37ed5c8e`):
+- **One protected rule:** `findPortConflict()` (`baseServerManager.ts:393-400`) now decides "port busy", both for the preflight and for the diagnosis after an early exit (`:389-391`).
+- **Mac and Linux:** the base version is the old bind check plus owner inspection, moved unchanged, so the same result is kept.
+- **Windows:** `WindowsServerManager.findPortConflict` (`windowsServerManager.ts:89-97`) is the listener read. `waitForPortToBeFree` (`:99-104`) uses it. So the start path and the diagnosis follow the same DS-B2 step 0 rule.
+- **The result:** a node that exits before health keeps its own error, unless a Windows program outside WSL listens on the port. A stop during the diagnosis raises nothing late, because `settleStartupError` is guarded by the generation.
+- **Tests** in `WindowsServerManagerPortCheck.spec.ts:126-130` and onward:
+  - nothing listening, only WSL's relay listening, or a failed `netstat` read keeps the original error;
+  - a Windows owner is named;
+  - a stop during the diagnosis.
+- **Results:** IMP-163 is red (4 failed); IMP-165 (214/214) and IMP-172 (11/11) are green. IMP-164 only added `run` to the shutdown spec's fake host.
+
+**CR-20 resolved** (`0a0ad3e5bd`):
+- `WindowsSetup` passes its port conflict to `WindowsFirstStartView`. Under a failed start step, the view shows the existing `server.conflict.summary` and `PortConflictDetails` (`WindowsFirstStartView.vue:24-27`). There is no new copy.
+- **Results:** IMP-166 is red; IMP-167 is green. IMP-168 renders it in en and zh-CN, and other failures are unchanged.
+
+**Delta checks:**
+- **Sizes:** all files are under 500 lines (`baseServerManager.ts` 461, `windowsServerManager.ts` 239, `WindowsFirstStartView.vue` 166).
+- **Gates:** IMP-170 finds no new folder pair, and the guards pass. IMP-171 web specs pass 45/45. IMP-173 (type gate) is at its baseline.
+- **Test Plan And Placement:** `N/A — no test catalog`.
 
 CRR-014 status: **Fail, 9.8.**
 - **Resolved in the code:** CR-17 and CR-18.
@@ -1090,6 +1126,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-015 added no follow-ups.
 - CRR-014 added no follow-ups.
 - CRR-013 added no follow-ups: CR-17 and CR-18 are AC-B5 and AC-B15 in this ticket.
 - CRR-012 added no follow-ups.
@@ -1102,6 +1139,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- CRR-015: Pass, so no classification applies.
 - **CRR-014:** CR-19 and CR-20 are both an implementation `Local Fix`. The design rule (DS-B2 step 0) already covers them, so no design change is needed. Task size `Large` and architectural risk `High` are unchanged.
 - **CRR-013 (failure-origin):**
   - **CR-17 (F-792-B5-restart):** `Design Impact`. A host-side check, written for a server on the host, now gates a WSL node, and the design does not decide it. There is also an earlier review gap.
@@ -1139,6 +1177,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-015: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-014: `/implementation_engineer`.
 - CRR-013: `/solution_designer` (Design Impact).
 - CRR-012: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
@@ -1155,6 +1194,15 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-015:
+  - **Not yet proven:** nothing in IR-012 or IR-013 has run on the PC, and the listener read has never seen real `netstat` or `tasklist` output.
+  - **For API/E2E on a fresh matched pair, first:**
+    1. Restart Server after the switch.
+    2. Restart AutoByteus with the VM held up.
+    3. A real Windows program holding 42817, which must be refused by its name, on a later opening and on a first install.
+    4. A start that fails after the switch, which must show its real error.
+    5. The switch's bind time, and the note.
+  - **Optional probe the user suggested:** in the held state, bind with `SO_REUSEPORT` (`reusePort`). This checks whether WSL's mirrored check honours it. Expected: no.
 - CRR-014:
   - `windowsPortHolder` has never read real `netstat` or `tasklist` output. API/E2E proves it on the PC, including a real Windows program holding 42817, which must be refused by its name.
   - The test-only `e2eLaunchPreflight.ts` still does the host bind. In the state CR-17 measured, it will refuse an e2e launch; API/E2E already noted this. It is not product code.
@@ -1199,10 +1247,16 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail: implementation `Local Fix` (CR-19 Medium, CR-20 Low)** (CRR-014, round 14, Full Re-Audit of the IR-012 delta)
+- Review Decision: **Pass** (CRR-015, round 15, Targeted Delta Review)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`. DS-B2 step 0 rests on CRR-013's PC evidence.
+- Material-Premise Gate: `Pass`
+- Score: overall 10 / 10, with every category at 10. CR-1…CR-20 are resolved, and no `Low` findings are open.
+- Recommended Recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
+- Next: the PC checks listed under Residual Risks (CRR-015).
+
+Previous result (CRR-014): Fail, 9.8, an implementation `Local Fix` (CR-19, CR-20).
+- Material-Premise Gate (CRR-014): `Pass`. DS-B2 step 0 rests on CRR-013's PC evidence.
 - Score: 9.8 / 10. Category 1 scores 8 (CR-19, CR-20); every other category scores 10. CR-17 and CR-18 are resolved in the code.
 - Recommended Recipient: `/implementation_engineer`
 - Next: fix CR-19 and CR-20, then a targeted review, then API/E2E on a fresh matched pair:
