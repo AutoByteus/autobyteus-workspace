@@ -1,9 +1,9 @@
 # Requirements — autobyteus-840: Windows follow-ups of autobyteus-792
 
-- Status: **Approved** for part 1 (FU-792-14), by the Solution Designer within the direction (the Task's first priority; the founder 2026-12-14: "we needed to work on this back fix right now after it's fixed though then we can release a new beta"). Parts 2-5 are not yet engineered.
+- Status: **Approved** for part 1 (FU-792-14), by the Solution Designer within the direction (the Task's first priority; the founder 2026-12-14: "we needed to work on this back fix right now after it's fixed though then we can release a new beta"). **Approved** for part 2 (840-F3), by the Solution Designer within the direction (DEC-4). The other parts are not yet engineered.
 - Requested by: `/project_task_manager` (Task autobyteus-840, Project project_a1377344-25db-482a-97cc-ecfdb0fb495a), on the founder's word.
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups`, branch `codex/autobyteus-840-windows-follow-ups`, base `origin/personal` `960f5cdd2f`; finalization target `personal`.
-- Current solution revision: SR-001.
+- Current solution revision: SR-002.
 - Source: `source-follow-ups-792.md` (the 13 rows).
 
 ## Phasing
@@ -25,6 +25,17 @@
 
 Scope guardrail: only the restart call, its environment and its failure display. Not in scope: the RunOnce continuation itself (already working; verified by FU-792-11), the WSL install step, other setup steps.
 
+## Part 2: the black desktop after each start (840-F3)
+
+| ID | Use case / requirement | Acceptance |
+| --- | --- | --- |
+| UC-2 | A Windows user whose WSL uses mirrored networking (set up for Phone access) starts Your AutoByteus and opens Computers > Your AutoByteus | — |
+| REQ-4 | The desktop's programs start only once its screen server is ready, so the desktop appears within seconds of the start in either WSL networking mode | AC-4: on the founder's PC in mirrored mode, three starts each show the desktop within 15 s of the screen server starting (today 134-136 s); in NAT mode it still appears normally |
+| REQ-5 | A screen server that never becomes ready changes nothing: the programs still start after a bounded wait, as they do today | AC-5: with no screen server, each wrapped program starts after the wait limit (test) |
+| REQ-6 | Docker nodes and the Docker image are unchanged | AC-6: the Docker image's supervisor files are byte-identical; the WSL build and archive checks pass |
+
+Scope guardrail: only the order in which Your AutoByteus's desktop programs start on Windows. Not in scope: the underlying WSL mirrored-mode bug (a connect to a closed 127.0.0.1 port is not refused, P-6), which Microsoft acknowledged and is fixing; its workarounds change Windows security settings or break localhost access between Windows and the Linux (DEC-5, FU-840-02).
+
 ## Decisions
 
 | ID | Decision | Owner | Status |
@@ -33,3 +44,4 @@ Scope guardrail: only the restart call, its environment and its failure display.
 | DEC-2 | The failure line's wording (en, zh-CN), under 792's DEC-009 UI delegation: "Windows did not restart. Restart your PC from the Start menu; AutoByteus continues after you sign in." / "Windows 未能重新启动。请从“开始”菜单重新启动电脑；登录后 AutoByteus 会继续。" | Solution Designer | Decided |
 | DEC-3 | Waive the Codex release smoke check for v1.5.17-beta.3 (Codex usage limit until 2026-12-19; beta.3 changes nothing about how a Codex run starts) | Founder 2026-12-14: "of course I waive codex" | Decided |
 | DEC-4 | Fix the FU-792-11 findings in this Task as soon as the cause and fix are found; 840-F3 and 840-F1 next, for the beta after beta.3 | Founder 2026-12-14: "if you already found and you're able to find the solution fix it in the current ticket why not" | Decided |
+| DEC-5 | Do not work around the WSL mirrored-mode closed-port bug in AutoByteus. Microsoft acknowledged it on 2026-12-08 and is working on a fix with the vmswitch team. Every known workaround either needs administrator Windows filter changes from an unmaintained community script, adds a GPL eBPF module to the node, or reroutes 127.0.0.1, which cuts localhost access between Windows and the Linux, such as an Ollama on Windows. Our own trigger (the desktop start order) is fixed in part 2; the general wait goes to FU-840-02 | Solution Designer (within DEC-4: the founder asked to fix what we can) | Decided |
