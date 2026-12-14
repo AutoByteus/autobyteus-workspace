@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003` (technical revision after ARCH-REV-001: AR-001…AR-010)
+- Current solution revision ID: `SR-004` (SR-003 after ARCH-REV-001, plus the SR-004 correction of agy's switch value to `true`)
 - Approved requirements baseline: `requirements-doc.md` at SR-001, approved by `User` (the founder, in the Solution Designer conversation, 2026-12-14: DEC-002, DEC-004), with the SR-002 wording alignment of UC-007, DEC-005 and QR-003 to DEC-002 (no change of intent). SR-003 changes no requirement.
 - Behavior-defining supplements: None
 - User approval of the design: `Obtained` for the direction at SR-002. The founder, in the Solution Designer conversation, 2026-12-14, after the plain-words summary and a clarification (Windows is the app's own WSL node, not a computer; the Mac/Linux desktop keeps user installs with automatic updates off by default): "That's great … sent for architecture review kick off it". SR-003 corrects how it is built and keeps every behavior he was shown, so no renewed approval is needed.
@@ -219,7 +219,7 @@ exec '/home/autobyteus/data/agent-runtimes/node/24.24.0/bin/node' '/home/autobyt
 ```
 
 - **Image copy:** `exec '/usr/bin/claude' "$@"`, the absolute path found on the start `PATH`.
-- **Self-update switches** (from the catalog) are exported before `exec`: Claude `DISABLE_AUTOUPDATER=1`, Grok `GROK_DISABLE_AUTOUPDATER=1`, agy `AGY_CLI_DISABLE_AUTO_UPDATE=1` (U-05).
+- **Self-update switches** (from the catalog) are exported before `exec`: Claude `DISABLE_AUTOUPDATER=1`, Grok `GROK_DISABLE_AUTOUPDATER=1`, agy `AGY_CLI_DISABLE_AUTO_UPDATE=true` (the value Google documents: https://antigravity.google/docs/cli/troubleshooting, "Opt-out/Disable auto-updates"; U-05 resolved at SR-004).
 - **No copy:** the shim prints `<command> is not installed on this node yet.` to stderr and exits 127. So the path is stable, and a version read reads "not installed".
 - **Node runner:** a `node`-runner shim always names the private Node chosen by C-6's rule at the time the shim is written.
 
@@ -895,7 +895,7 @@ See the final mapping. The draft split `agent-runtime-node-installs.ts` into sto
 - **Reproduction to start from:** `docker run --rm --entrypoint bash autobyteus/autobyteus-server:beta -lc 'command -v dsh || echo missing'` prints `missing` (investigation notes).
 - **Probes** in `probes/` show working install commands for each source (npm `--prefix` with the private Node's npm; `install.sh --dir`; Node tarball and SHA-256). The probe's `install.json` and shim-writing code are illustrations; the contract above replaces them.
 - **Do not change** anything above the end-of-system-part marker. `node scripts/server-package/check-system-level.mjs` must still pass at level 3.
-- **Confirm U-05** by running agy with `AGY_CLI_DISABLE_AUTO_UPDATE=1`.
+- **U-05 is resolved by Google's own documentation** (https://antigravity.google/docs/cli/troubleshooting): `export AGY_CLI_DISABLE_AUTO_UPDATE=true` turns off agy's background self-updater, which otherwise updates its install directory, checks every 15 minutes and keeps a lock in `~/.gemini/antigravity-cli/updater/update.lock`. Use the value `true`, not `1` (no other value is documented). Claude Code documents `DISABLE_AUTOUPDATER=1`; Grok's `GROK_DISABLE_AUTOUPDATER` value is not documented, so implementation confirms what it accepts.
 - **Keys:** none are needed for any of this. A full dsh run is validation's, with a test key from the vault, isolated, and only after asking the founder.
 - **Tests:**
   - Server: unit and e2e tests with fake sources and fake CLIs for every row of the Data Contract Validation (AC-004…AC-007). They must include the notification state at and after the next check following a rollback (AR-001), the pin change and the image-reference refresh.

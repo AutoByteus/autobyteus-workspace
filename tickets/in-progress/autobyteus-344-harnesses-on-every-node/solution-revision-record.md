@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Project Task autobyteus-344 (founder's words 2026-12-14) | N/A | N/A | Approved | UC-001…UC-013, REQ-001…REQ-012 | Requirements drafted; the founder set the scope (DEC-002: harnesses in the AutoByteus image, not on the Mac/Linux desktop); DEC-004 asked |
 | SR-002 | Design | Architecture design after the approved SR-001 basis | N/A | Approved requirements | Design Ready; approved by the founder | UC-001…UC-013; DEC-005 wording; FU-001, FU-002 | Node installs in the data folder, image copies with dsh after the system part (no system-level raise), one installer port, one node policy; launcher follow-ups |
 | SR-003 | Design | ARCH-REV-001 (Fail, Design Impact, round 1) | AR-001…AR-010 | Design Ready (SR-002) | Design Ready | DS-002, DS-003, DS-005, DS-008, DS-009; C-1…C-11 | Technical revision within the approved requirements; no behavior change |
+| SR-004 | Design | The founder asked about `AGY_CLI_DISABLE_AUTO_UPDATE` | U-05 | Design Ready (SR-003, ARCH-REV-002 Pass) | Design Ready | C-4 | Fact correction: agy's documented value is `true`, not `1` |
 
 ## Revision Entries
 
@@ -56,3 +57,11 @@
 - Follow-ups: FU-003 (added by the architecture reviewer: the kept cycle), not extended by this design.
 - Classification: Large / High (confirmed by the review).
 - Next action: back to architecture review (round 2).
+
+### SR-004 — agy's self-update switch value
+
+- Phase and classification: Design, an evidence-only fact correction. No requirement, behavior or structure changes, so no review round is needed.
+- Trigger: the founder asked why `AGY_CLI_DISABLE_AUTO_UPDATE` exists (2026-12-14).
+- Finding: Google's Antigravity CLI troubleshooting page documents `export AGY_CLI_DISABLE_AUTO_UPDATE=true`. The design had `=1`, read from the binary's strings without a value (U-05).
+- Change: C-4 and Guidance For Implementation say `true`; U-05 is resolved in the investigation notes.
+- Next action: the implementation engineer, who is building SR-003 now, is told to use `true` in the catalog and the docker README.
