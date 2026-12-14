@@ -1,0 +1,9 @@
+# Pre-tag recheck on 3285e42295 (origin/personal ff73938c3b + delivery records) 2026-12-14T17:31:54Z
+== incoming since 4367a3156c: autobyteus-application-devkit/src/standalone/standalone-application-target.ts autobyteus-application-devkit/tests/application-devkit.test.mjs 
+== licensing
+Tracked files scanned: 9915
+== hygiene
+Repository artifact hygiene check passed.
+== secret gate v1.5.17-beta.4..HEAD
+secret gate: scanning 90 commit(s) in v1.5.17-beta.4..HEAD
+secret gate: PASS (no secrets found)
